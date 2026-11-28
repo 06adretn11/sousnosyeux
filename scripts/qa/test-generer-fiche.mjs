@@ -6,7 +6,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { SYSTEME, RE_NOMBRE_ENFANTS, fusionnerPasses, recupererCitation, citationPresente, dateAttestee, quantitesNonAttestees, issuesNonAttestees, verifier, nomsPresents, sembleAnnoncee, extractionValide } from '../lib/fiche-extraction.mjs';
-import { composer, attribue, regressionJudiciaire } from '../lib/fiche-composer.mjs';
+import { composer, echeanceEtape, attribue, regressionJudiciaire } from '../lib/fiche-composer.mjs';
 import { payloadFiche, dossierGeneree, hashDossier } from '../lib/fiche-page.mjs';
 import { messageFiche } from '../lib/discovery-messages.mjs';
 import { boutonValable } from '../lib/telegram-clics.mjs';
@@ -731,19 +731,38 @@ t('prochaine étape ANNONCÉE ≠ issue inconnue : une audience annoncée (FR-20
   const perimee = composer({ c: carte('mise en examen'), extractions: [ext(doc('Charente Libre', 'https://exemple.test/b', '2026-10-13'), { evenements: [mee,
     E({ type: 'renvoi', acteur: null, texte: 'Selon Charente Libre, le mis en cause sera déféré ce mercredi matin au palais de justice.', date: null, date_nature: 'article', citation: 'w' }),
     E({ type: 'audience', acteur: 'juge des libertés et de la détention', texte: 'Selon France 3, le procureur avait requis le placement en détention provisoire.', date: null, date_nature: 'article', citation: 'v' })] })], aujourdhui: '2026-11-28' });
-  assert.ok(perimee.dossier.inconnues.some((i) => /la suite de la procédure est inconnue/.test(i)), JSON.stringify(perimee.dossier.inconnues));
+  // L’annonce d’octobre est DÉPASSÉE par une étape datée postérieure (ici la mise en examen du fixture) : « suite inconnue », comme sur la fiche réelle FR-2026-0137.
+  assert.ok(perimee.dossier.inconnues.some((i) => /la suite de la procédure est inconnue/.test(i)) && !perimee.dossier.inconnues.some((i) => /une audience est annoncée/.test(i)), JSON.stringify(perimee.dossier.inconnues));
   // Échéance RELATIVE dans un article RÉCENT (moins de 30 j) mais DÉPASSÉE : « sera jugé lundi prochain » (article du 10/11, vu le 28/11) n'est plus « à venir » ;
   // l'annonce reste au déroulé, attribuée, sans devenir une audience tenue. Le même texte vu le 12/11 est bien « à venir ».
   const relatif = (aujourdhui) => composer({ c: carte('mise en examen'), extractions: [ext(doc('sweetfm', 'https://exemple.test/c', '2026-11-10'), { evenements: [mee,
     E({ type: 'audience', acteur: 'tribunal', texte: 'Selon sweetfm, le mis en cause sera jugé lundi prochain par le tribunal correctionnel.', date: null, date_nature: 'article', citation: 'u' })] })], aujourdhui });
   const passe = relatif('2026-11-28');
-  assert.ok(passe.dossier.inconnues.some((i) => /la suite de la procédure est inconnue/.test(i)), JSON.stringify(passe.dossier.inconnues));
+  assert.ok(passe.dossier.inconnues.some((i) => /une étape avait été annoncée .voir le déroulé., mais sa date n’est pas établie ou est passée ; sa tenue et son issue ne sont pas documentées/.test(i)), JSON.stringify(passe.dossier.inconnues));
   assert.ok(passe.dossier.deroule.some((e) => /sera jugé lundi prochain/.test(e.texte) && !/^À venir/.test(e.texte)), 'annonce perdue ou dite « à venir »');
   assert.ok(!passe.dossier.deroule.some((e) => e.type === 'decision'), 'audience passée transformée en décision');
   assert.ok(relatif('2026-11-12').dossier.inconnues.some((i) => /une audience est annoncée/.test(i)));
   const demain = composer({ c: carte('mise en examen'), extractions: [ext(doc('sweetfm', 'https://exemple.test/d', '2026-11-20'), { evenements: [mee,
     E({ type: 'renvoi', acteur: null, texte: 'Selon sweetfm, il sera présenté demain à un juge.', date: null, date_nature: 'article', citation: 's' })] })], aujourdhui: '2026-11-28' });
-  assert.ok(demain.dossier.inconnues.some((i) => /la suite de la procédure est inconnue/.test(i)), '« demain » d’il y a 8 jours encore à venir');
+  assert.ok(demain.dossier.inconnues.some((i) => /une étape avait été annoncée .voir le déroulé., mais sa date n’est pas établie ou est passée ; sa tenue et son issue ne sont pas documentées/.test(i)), '« demain » d’il y a 8 jours encore à venir');
+  // CAS DE RÉFÉRENCE (consigne du 29/11/2026) : article du SAMEDI 21/11 « sera jugé lundi prochain », lu le 28/11. Lecture la plus proche : lundi 23/11, passé →
+  // ni « à venir » ni « tenue » ; l'annonce reste au déroulé, attribuée. Le même article lu le 22/11 : « à venir ». Sans date d'article : échéance non établie.
+  assert.equal(echeanceEtape('sera jugé lundi prochain', '2026-11-21'), '2026-11-23');
+  assert.equal(echeanceEtape('sera jugé demain', '2026-11-21'), '2026-11-22');
+  assert.equal(echeanceEtape('sera jugé le lundi 7 décembre', '2026-11-16'), '2026-12-07');
+  assert.equal(echeanceEtape('sera jugé le 7 décembre 2026', '2026-11-12'), '2026-12-07');
+  assert.equal(echeanceEtape('sera rejugé le 12 janvier', '2026-11-27'), '2027-01-12');
+  assert.equal(echeanceEtape('sera jugé prochainement', '2026-11-21'), null);
+  assert.equal(echeanceEtape('sera jugé lundi prochain', null), null);
+  const ref = (aujourdhui, publie = '2026-11-21') => composer({ c: carte('mise en examen'), extractions: [ext(doc('sweetfm', 'https://exemple.test/e', publie), { evenements: [mee,
+    E({ type: 'audience', acteur: 'tribunal', texte: 'Selon sweetfm, le mis en cause sera jugé lundi prochain par le tribunal correctionnel.', date: null, date_nature: 'article', citation: 't' })] })], aujourdhui });
+  const r28 = ref('2026-11-28');
+  assert.ok(r28.dossier.inconnues.some((i) => /une étape avait été annoncée .voir le déroulé., mais sa date n’est pas établie ou est passée ; sa tenue et son issue ne sont pas documentées/.test(i)) && !r28.dossier.inconnues.some((i) => /une audience est annoncée/.test(i)), JSON.stringify(r28.dossier.inconnues));
+  assert.ok(r28.dossier.deroule.some((e) => /Selon sweetfm, .*lundi prochain/.test(e.texte) && !/^À venir/.test(e.texte)) && !r28.dossier.deroule.some((e) => e.type === 'decision'));
+  assert.ok(ref('2026-11-22').dossier.inconnues.some((i) => /une audience est annoncée/.test(i)));
+  const flou = composer({ c: carte('mise en examen'), extractions: [ext(doc('sweetfm', 'https://exemple.test/f', '2026-11-27'), { evenements: [mee,
+    E({ type: 'audience', acteur: 'tribunal', texte: 'Selon sweetfm, il sera jugé prochainement.', date: null, date_nature: 'article', citation: 'q' })] })], aujourdhui: '2026-11-28' });
+  assert.ok(flou.dossier.inconnues.some((i) => /une étape avait été annoncée .voir le déroulé., mais sa date n’est pas établie ou est passée ; sa tenue et son issue ne sont pas documentées/.test(i)), 'échéance non établie présentée comme « à venir »');
   // Audience passée sans résultat connu : l'étape annoncée n'est plus « à venir » ; la formulation historique reste exacte.
   const passee = composer({ c: carte('mise en examen'), extractions: [ext(doc(), { evenements: [mee, E({ type: 'audience', texte: 'Selon sweetfm, l’audience s’est tenue le 3 novembre.', date: '2026-11-03', citation: 'z' })] })], aujourdhui: '2026-11-16' });
   assert.ok(passee.dossier.inconnues.some((i) => /la suite de la procédure est inconnue/.test(i)));

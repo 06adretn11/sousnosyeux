@@ -15,7 +15,7 @@
 //   · un appariement ambigu conserve les deux versions et le dit ; « même source, même date » ne suffit jamais à fusionner.
 // Une relecture qui n'apporte rien d'éditorial rend EXACTEMENT la version approuvée : pas de nouvelle empreinte, pas de nouvelle demande de GO.
 // =====================================================================
-import { jaccard, jetons, INCONNUE_AUDIENCE_ANNONCEE, INCONNUE_SUITE, etapeAnnonceeDans } from './fiche-composer.mjs';
+import { jaccard, jetons, INCONNUE_AUDIENCE_ANNONCEE, INCONNUE_SUITE, INCONNUE_ETAPE_NON_ETABLIE, inconnueIssueDe } from './fiche-composer.mjs';
 import { nomsPresents, RE_NOMBRE_ENFANTS, RE_AGE_MIS_EN_CAUSE, RE_AGE_ENFANT } from './fiche-extraction.mjs';
 import { canonique } from './preuve-claim.mjs';
 
@@ -342,10 +342,12 @@ export function conserverAcquis({ precedent, candidat, sources = [], noms = [], 
   // Audit du 28/11/2026 : FR-2026-0144 servie avec « suite inconnue » alors que son déroulé annonce le jugement du 7/12 (la rectification 1e785e7f, approuvée, a été perdue,
   // et chaque relecture gardait la phrase de la version approuvée en écartant celle du générateur). On la remplace par la phrase de l'étape annoncée — rien d'autre ne change.
   let inconnues = [...lignesA, ...lignesC];
-  if (etapeAnnonceeDans(deroule, aujourdhui) && inconnues.includes(INCONNUE_SUITE)) {
-    inconnues = inconnues.filter((l) => l !== INCONNUE_SUITE && l !== INCONNUE_AUDIENCE_ANNONCEE);
-    inconnues.unshift(INCONNUE_AUDIENCE_ANNONCEE);
-    J.inconnues_recalculees = [{ avant: INCONNUE_SUITE, apres: INCONNUE_AUDIENCE_ANNONCEE, motif: 'ETAPE_ANNONCEE_DANS_LE_DEROULE' }];
+  // Dans les DEUX sens : une audience datée passée sans issue (« annoncée » devenue fausse) redevient une étape non établie ; aucune tenue n'est déduite.
+  const DERIVEES = [INCONNUE_SUITE, INCONNUE_AUDIENCE_ANNONCEE, INCONNUE_ETAPE_NON_ETABLIE];
+  const avant = inconnues.find((l) => DERIVEES.includes(l)), juste = inconnueIssueDe(deroule, aujourdhui);
+  if (avant && avant !== juste) {
+    inconnues = [juste, ...inconnues.filter((l) => !DERIVEES.includes(l))];
+    J.inconnues_recalculees = [{ avant, apres: juste, motif: juste === INCONNUE_AUDIENCE_ANNONCEE ? 'ETAPE_ANNONCEE_DANS_LE_DEROULE' : juste === INCONNUE_ETAPE_NON_ETABLIE ? 'ETAPE_PASSEE_OU_NON_ETABLIE' : 'AUCUNE_ETAPE_A_VENIR' }];
   }
   // Même règle pour une inconnue qui nie tout acte au-delà de l'enquête (FR-2026-0133, PUB-003 : servie alors que le déroulé porte la garde à vue du 17/11, la présentation
   // au juge du 19/11, l'appel du parquet) : retrait MOTIVÉ, visible dans la mise à jour proposée — l'éditeur la voit et décide par son GO.

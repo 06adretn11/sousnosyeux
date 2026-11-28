@@ -347,4 +347,13 @@ t('DOSSIER DE HUB (audit du 29/11/2026 : FR-2026-0113, POC-07 approuvées le 03/
   assert.match(src('scripts/promouvoir-fiche.mjs'), /git', \['checkout', 'HEAD', '--', 'data\/hub-matiere\/'/);
 });
 
+t('audience ANNONCÉE devenue passée sans issue (FR-2026-0144 après le 7/12) : la version approuvée qui dit « annoncée » est recalculée en étape non établie — ni à venir, ni tenue', () => {
+  const ANN = 'Aucun jugement sur le fond n’est rapporté par les sources lues : une audience est annoncée (voir le déroulé) ; son issue est inconnue.';
+  const d = { deroule: [etape('mise_en_examen', '2026-11-12', 'Selon sweetfm, le mis en cause a été mis en examen le 12 novembre 2026.', 'a'), etape('audience', '2026-12-07', 'À venir : selon ici, l’animateur sera jugé le 7 décembre 2026.', 'b')], inconnues: [ANN], reactions: [], statut_affiche: 'mise en examen' };
+  assert.ok(conserverAcquis({ precedent: d, candidat: d, aujourdhui: '2026-12-01' }).journal.inchange, 'encore à venir : rien ne change');
+  const m = conserverAcquis({ precedent: d, candidat: d, aujourdhui: '2026-12-10' });
+  assert.ok(/sa date n’est pas établie ou est passée ; sa tenue et son issue ne sont pas documentées/.test(m.dossier.inconnues[0]) && !m.dossier.inconnues.includes(ANN), JSON.stringify(m.dossier.inconnues));
+  assert.equal(m.journal.inconnues_recalculees[0].motif, 'ETAPE_PASSEE_OU_NON_ETABLIE');
+});
+
 console.log(`\n${n} contrôles acquis (relecture ≠ effacement) : OK`);
