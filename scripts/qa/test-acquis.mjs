@@ -309,4 +309,21 @@ t('cas réel FR-2026-0047 (Copello) : Radio France reste une référence (second
   assert.equal(m.dossier.deroule.filter((e) => /parents d'élèves .*demandent la mise en place de procédures claires/.test(e.texte)).length, 1, 'une seule demande, jamais « mesure annoncée »');
 });
 
+t('inconnues DÉDUITES recalculées sur le déroulé fusionné (audit du 28/11/2026, FR-2026-0144 / FR-2026-0133) : jamais « suite inconnue » face à une audience datée à venir, jamais « aucun acte au-delà de l’enquête » face à une garde à vue ; une audience passée sans date ne change rien', () => {
+  const SUITE = 'Aucun jugement sur le fond n’est rapporté par les sources lues : la suite de la procédure est inconnue.';
+  const base = { deroule: [etape('mise_en_examen', '2026-11-12', 'Selon sweetfm, le mis en cause a été mis en examen le 12 novembre 2026.', 'a')], inconnues: [SUITE, 'Le dossier ne repose que sur 4 articles lus.'], reactions: [], statut_affiche: 'mise en examen' };
+  const avecAudience = { ...base, deroule: [...base.deroule, etape('audience', '2026-12-07', 'À venir : selon ici, l’animateur sera jugé le 7 décembre 2026.', 'b')] };
+  const m = conserverAcquis({ precedent: avecAudience, candidat: avecAudience, aujourdhui: '2026-11-28' });
+  assert.ok(!m.dossier.inconnues.includes(SUITE) && /une audience est annoncée/.test(m.dossier.inconnues[0]), JSON.stringify(m.dossier.inconnues));
+  assert.ok(!m.journal.inchange && m.journal.inconnues_recalculees?.length === 1, 'la correction doit produire une version candidate (GO)');
+  const jld = { ...base, deroule: [...base.deroule, etape('audience', null, 'Selon France 3, le procureur avait requis le placement en détention provisoire.', 'c')] };
+  assert.ok(conserverAcquis({ precedent: jld, candidat: jld, aujourdhui: '2026-11-28' }).journal.inchange, 'audience passée sans date prise pour une annonce');
+  const AUCUN = 'Aucun acte judiciaire autre que l’ouverture de l’enquête n’est rapporté par les sources lues.';
+  const rots = { deroule: [etape('enquete', '2026-09-25', 'Selon le procureur, une enquête a été ouverte.', 'a'), etape('garde_a_vue', '2026-11-17', 'Selon ici, l’animateur a été placé en garde à vue le 17 novembre 2026.', 'b')], inconnues: [AUCUN], reactions: [], statut_affiche: 'enquête' };
+  const r = conserverAcquis({ precedent: rots, candidat: rots, aujourdhui: '2026-11-28' });
+  assert.ok(!(r.dossier.inconnues || []).includes(AUCUN) && r.journal.retirees.some((x) => x.motif === 'INCONNUE_CONTREDITE_PAR_LE_DEROULE'), 'retrait non motivé ou absent');
+  const enqueteSeule = { ...rots, deroule: [rots.deroule[0]] };
+  assert.ok(conserverAcquis({ precedent: enqueteSeule, candidat: enqueteSeule, aujourdhui: '2026-11-28' }).journal.inchange, 'inconnue exacte retirée');
+});
+
 console.log(`\n${n} contrôles acquis (relecture ≠ effacement) : OK`);

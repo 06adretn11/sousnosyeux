@@ -201,6 +201,24 @@ const ROLE_MOTS = (r) =>
     .filter((w) => w.length > 4);
 
 /**
+ * EMPREINTE STABLE d'un article pour une affaire : les paragraphes de prose (≥ 200 caractères) et ceux, même courts, qui nomment l'établissement, la commune
+ * (sans article) ou le rôle. Les encarts « autres actualités » qu'un site fait tourner dans la page n'y entrent pas.
+ * Audit du 28/11/2026 : l'article Actu.fr du 13/11 (FR-2026-0148) a pris 8 empreintes en 12 jours (encarts Chaville, PSG, La Défense…) et a été réanalysé à chaque fois.
+ * Sert UNIQUEMENT à réutiliser une analyse existante ; une mise à jour réelle (paragraphe ajouté, phrase sur l'affaire) change l'empreinte et relance la lecture.
+ */
+export function empreinteStable(corps, fiche) {
+  const n = (s) => String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
+  const ancres = [
+    ...normEtab(fiche.etablissement).split(/\s+/).filter((j) => j.length > 3),
+    n(fiche.commune).replace(/[-'’\s]+/g, ' ').replace(/^(?:les?|la|l) (?=\S{4})/, '').replace(/\s*\d+\s*(?:er|e|eme)?$/, '').trim(),
+    ...ROLE_MOTS(fiche.role_mis_en_cause).filter((w) => !/scolaire/.test(w)),
+  ].filter((a) => a.length > 3);
+  const gardes = String(corps || '').split(/\n+/).map((p) => p.trim()).filter(Boolean)
+    .filter((p) => p.length >= 200 || ancres.some((a) => n(p).replace(/[-'’\s]+/g, ' ').includes(a)));
+  return fingerprint(gardes.join('\n'));
+}
+
+/**
  * Une commune du corpus est-elle désignée par le texte ?
  *
  * Gère la forme « Paris 11e » ≡ « 11e arrondissement de Paris ». La ville ET
@@ -219,6 +237,12 @@ function communePresente(commune, txtNorm, norm) {
   const c = norm(commune);
   if (!c) return false;
   if (txtNorm.includes(c)) return true;
+  // Commune À ARTICLE : « Le Perreux-sur-Marne » s'écrit « au Perreux-sur-Marne », « du Perreux » ; « Les Mureaux » → « aux Mureaux ». Audit du 28/11/2026 :
+  // la reprise AFP du Dauphiné et du Figaro nommait Germaine-Sablon et les Thillards, mais était rejetée NE_NOMME_PAS_ETABLISSEMENT_ET_COMMUNE.
+  // On cherche le nom sans l'article, en mot entier, traits d'union et espaces confondus. L'établissement reste exigé à part.
+  const plat = (s) => s.replace(/[-'’\s]+/g, ' ');
+  const nu = plat(c).replace(/^(?:les?|la|l) (?=\S{4})/, '');
+  if (nu !== plat(c) && new RegExp('(?:^|[^a-z0-9])' + nu.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '(?:$|[^a-z0-9])').test(plat(txtNorm))) return true;
 
   const m = c.match(/^(paris|lyon|marseille)\s*(\d{1,2})\s*(?:er|e|eme|ème)?$/);
   if (!m) return false;

@@ -242,7 +242,9 @@ const STOP_LOCALITES = new Set(['plaisir', 'rue', 'ham', 'albert', 'lens', 'nord
   'sens', 'mars', 'saint', 'chauny', 'roye', 'creil', 'laon', 'melun', 'dax']);
 
 /** Racine de commune : « Paris 11e » → « paris ». */
-export const racineCommune = (c) => aplat(c).replace(/\s*\d+\s*(?:er|e|eme)?\s*$/, '').replace(/[^a-z0-9]+/g, ' ').trim();
+// L'ARTICLE d'une commune n'en fait pas partie pour la recherche : la presse écrit « AU Perreux-sur-Marne », « AUX Mureaux », « DU Mans ». Audit du 28/11/2026 (FR-2026-0148) :
+// avec l'article, aucun titre « Au Perreux-sur-Marne, … » ne passait le filtre de repli. Le reste du nom suffit (l'établissement reste exigé ailleurs).
+export const racineCommune = (c) => aplat(c).replace(/\s*\d+\s*(?:er|e|eme)?\s*$/, '').replace(/[^a-z0-9]+/g, ' ').trim().replace(/^(?:les?|la|l) (?=\S{4})/, '');
 
 /** Jetons distinctifs d'un nom d'établissement. */
 export function jetonsEtab(nom, { saint = false } = {}) {
@@ -498,6 +500,20 @@ export function lireCleClaim(s) {
   return m ? { case_id: m[1], acte: m[2], debut: m[3], fin: m[4], verdict: m[5] || null } : null;
 }
 
+/**
+ * Un claim MÉMORISÉ (même acte, fenêtre recouvrante) fait-il écran au claim courant ?
+ *   · ETABLI, DEPASSE, REVIEW_REQUIRED… : oui (la décision ou l'arbitrage en attente ne se refait pas).
+ *   · SANS_PREUVE : oui, SAUF si le claim courant porte un article publié le jour du dernier essai ou après — une matière NOUVELLE.
+ * Audit du 28/11/2026 (FR-2026-0148) : l'essai du 27/11 16:59 n'avait aucune page lisible ; la reprise d'Actu.fr du même jour, arrivée ensuite, restait masquée
+ * 7 jours par ce verdict. Borné : le lendemain, le nouvel essai devient la référence et le même article ne relance plus rien. Sans article nouveau, l'expiration
+ * de 7 jours (filtre ou source corrigés entre-temps) reste la seule voie de réexamen.
+ */
+export function memoireFaitEcran(memo, claim) {
+  if (memo.verdict !== 'SANS_PREUVE' || !memo.vu_le) return true;
+  const jour = String(memo.vu_le instanceof Date ? memo.vu_le.toISOString() : memo.vu_le).slice(0, 10);
+  return !(claim.items || []).some((i) => i.published && String(i.published).slice(0, 10) >= jour);
+}
+
 // ---------------------------------------------------------------------
 // Claim déjà établi ? (mémoire éditoriale : case_events validés)
 // ---------------------------------------------------------------------
@@ -597,6 +613,21 @@ export function requetesVeille(c, { fenetreJours = 45 } = {}) {
  *   · repli « commune »    : la commune ET un mot du rôle (« animateur ») dans le titre.
  * Ne remplace ni le routage ni la lecture de la page (qui doit nommer l'établissement) : il évite seulement de leur envoyer le bruit.
  */
+/**
+ * La recherche principale est-elle MAIGRE (le repli doit-il partir) ? Toujours : aucun résultat nouveau. Puis :
+ *   · moins de `seuil` résultats au total (règle d'origine) ;
+ *   · OU, pour une affaire ACTIVE (une source citée publiée dans la fenêtre), moins de `seuil` résultats DANS la fenêtre : des articles anciens ne prouvent
+ *     pas que la requête atteint l'actualité (audit du 28/11/2026 : la règle d'origine ne relançait jamais le repli dès 3 résultats, même tous périmés).
+ *     Réservé aux affaires actives pour rester dans le budget de veille : une affaire dormante garde la règle d'origine.
+ */
+export function rechercheMaigre({ articles, nouveaux, sources = [], fenetreJours = 45, seuil = 3, now = Date.now() }) {
+  if (nouveaux > 0) return false;
+  if (articles.length < seuil) return true;
+  const dansFenetre = (d) => !!d && now - Date.parse(d) <= fenetreJours * 864e5;
+  if (!sources.some((s) => dansFenetre(s.publication_date))) return false;
+  return articles.filter((a) => dansFenetre(a.published)).length < seuil;
+}
+
 export function titreDeRepli(titre, forme, ctx) {
   const t = aplat(titreSansMedia(titre));
   const commune = ctx?.commune && ` ${t.replace(/[^a-z0-9]+/g, ' ')} `.includes(` ${ctx.commune} `);

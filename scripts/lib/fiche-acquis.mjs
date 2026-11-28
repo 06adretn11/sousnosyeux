@@ -15,7 +15,7 @@
 //   · un appariement ambigu conserve les deux versions et le dit ; « même source, même date » ne suffit jamais à fusionner.
 // Une relecture qui n'apporte rien d'éditorial rend EXACTEMENT la version approuvée : pas de nouvelle empreinte, pas de nouvelle demande de GO.
 // =====================================================================
-import { jaccard, jetons } from './fiche-composer.mjs';
+import { jaccard, jetons, INCONNUE_AUDIENCE_ANNONCEE, INCONNUE_SUITE, etapeAnnonceeDans } from './fiche-composer.mjs';
 import { nomsPresents, RE_NOMBRE_ENFANTS, RE_AGE_MIS_EN_CAUSE, RE_AGE_ENFANT } from './fiche-extraction.mjs';
 import { canonique } from './preuve-claim.mjs';
 
@@ -223,7 +223,7 @@ const rangType = (t) => { const k = ORDRE_TYPE.indexOf(t); return k < 0 ? 99 : k
  *   precedent : dossier approuvé en ligne · candidat : dossier composé par le passage courant · sources : generation.sources (état de lecture de chaque source)
  * @returns {{dossier:object, journal:object, attention:{niveau:string, code:string, texte:string}[]}}
  */
-export function conserverAcquis({ precedent, candidat, sources = [], noms = [] }) {
+export function conserverAcquis({ precedent, candidat, sources = [], noms = [], aujourdhui = new Date().toISOString().slice(0, 10) }) {
   const A = precedent || {}, C = candidat || {};
   const attention = [];
   const J = { conservees: [], enrichies: [], retirees: [], references_ajoutees: [], devenues_secondaires: [], non_relues: [], dates_corrigees: [], divergences: [], ambigues: [], reactions_conservees: 0, reactions_ajoutees: 0 };
@@ -338,7 +338,25 @@ export function conserverAcquis({ precedent, candidat, sources = [], noms = [] }
   poserSi('etat_actuel', etat.etat_actuel, !etat.etat_actuel?.length);
   poserSi('appel', etat.appel, !etat.appel);
   poserSi('reactions', reactions, !reactions.length);
-  poserSi('inconnues', [...lignesA, ...lignesC], !lignesA.length && !lignesC.length);
+  // « La suite de la procédure est inconnue » est DÉDUITE du déroulé, pas rapportée : sur le déroulé FUSIONNÉ qui annonce une audience, elle se contredit.
+  // Audit du 28/11/2026 : FR-2026-0144 servie avec « suite inconnue » alors que son déroulé annonce le jugement du 7/12 (la rectification 1e785e7f, approuvée, a été perdue,
+  // et chaque relecture gardait la phrase de la version approuvée en écartant celle du générateur). On la remplace par la phrase de l'étape annoncée — rien d'autre ne change.
+  let inconnues = [...lignesA, ...lignesC];
+  if (etapeAnnonceeDans(deroule, aujourdhui) && inconnues.includes(INCONNUE_SUITE)) {
+    inconnues = inconnues.filter((l) => l !== INCONNUE_SUITE && l !== INCONNUE_AUDIENCE_ANNONCEE);
+    inconnues.unshift(INCONNUE_AUDIENCE_ANNONCEE);
+    J.inconnues_recalculees = [{ avant: INCONNUE_SUITE, apres: INCONNUE_AUDIENCE_ANNONCEE, motif: 'ETAPE_ANNONCEE_DANS_LE_DEROULE' }];
+  }
+  // Même règle pour une inconnue qui nie tout acte au-delà de l'enquête (FR-2026-0133, PUB-003 : servie alors que le déroulé porte la garde à vue du 17/11, la présentation
+  // au juge du 19/11, l'appel du parquet) : retrait MOTIVÉ, visible dans la mise à jour proposée — l'éditeur la voit et décide par son GO.
+  const ACTES_AU_DELA = /^(?:garde_a_vue|mise_en_examen|audience|decision|appel|renvoi)$/;
+  if (deroule.some((e) => ACTES_AU_DELA.test(e.type))) {
+    for (const l of inconnues.filter((x) => /^Aucun acte judiciaire autre que l['’]ouverture de l['’]enqu[êe]te/i.test(x))) {
+      inconnues = inconnues.filter((x) => x !== l);
+      J.retirees.push({ texte: l.slice(0, 120), motif: 'INCONNUE_CONTREDITE_PAR_LE_DEROULE' });
+    }
+  }
+  poserSi('inconnues', inconnues, !inconnues.length);
   poserSi('statut_affiche', C.statut_affiche ?? A.statut_affiche, false);
   if (A.faits || C.faits) dossier.faits = A.faits ?? C.faits;
   for (const k of ['synthese', 'situation']) { if (etat[k]) dossier[k] = etat[k]; else if (!(k in A)) delete dossier[k]; }

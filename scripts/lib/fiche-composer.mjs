@@ -108,6 +108,20 @@ export function ligneProcesEnAppel({ deroule, apres = null, aujourdhui }) {
   return 'Procès en appel : ' + sans(audience.texte) + reste;
 }
 
+/** Inconnues dérivées du déroulé (jamais une information de presse) : partagées avec la fusion des acquis (lib/fiche-acquis), qui doit les recalculer sur le déroulé FUSIONNÉ. */
+export const INCONNUE_AUDIENCE_ANNONCEE = 'Aucun jugement sur le fond n’est rapporté par les sources lues : une audience est annoncée (voir le déroulé) ; son issue est inconnue.';
+export const INCONNUE_SUITE = 'Aucun jugement sur le fond n’est rapporté par les sources lues : la suite de la procédure est inconnue.';
+/** Prochaine étape ANNONCÉE du déroulé : audience ou renvoi DATÉ d'aujourd'hui ou après ; SANS date, seulement si le texte l'annonce au futur (« sera jugé le lundi 7 décembre »)
+ *  et que son article a moins de 30 jours. Audit du 28/11/2026 : une audience sans date est souvent passée (juge des libertés : FR-2026-0137, FR-2026-0142), et
+ *  « sera déféré ce mercredi » dans un article d'octobre n'annonce plus rien ; l'écrire « annoncée » serait faux, « suite inconnue » ne l'est pas. */
+const FUTUR_ETAPE = /\bsera (?:finalement |de nouveau )?(?:jug|entendu|pr[ée]sent|d[ée]f[ée]r|rejug)|se prononcera|doit (?:[êe]tre jug|compara[îi]tre)|aura lieu|est (?:pr[ée]vue?|programm[ée]e?|fix[ée]e?) (?:au|le|pour)/i;
+export const etapeAnnonceeDans = (deroule, aujourdhui) => (deroule || []).find((d) => {
+  if (!/^(audience|renvoi)$/.test(d.type)) return false;
+  if (d.date) return String(d.date).slice(0, 10) >= aujourdhui;
+  const publie = d.source?.publie_le ? Date.parse(String(d.source.publie_le).slice(0, 10)) : null;
+  return FUTUR_ETAPE.test(d.texte || '') && (publie == null || Date.parse(aujourdhui) - publie <= 30 * 864e5);
+});
+
 export function composer({ c, extractions, aujourdhui = new Date().toISOString().slice(0, 10), holds = new Set(), fusionsModele = [] }) {
   const blocages = [], attention = [], ecartesComposition = [];
   const bloque = (code, texte) => blocages.push({ code, texte });
@@ -355,8 +369,8 @@ export function composer({ c, extractions, aujourdhui = new Date().toISOString()
   // Une condamnation / un classement déjà sourcé dans la chronologie ne s'écrit pas « aucune décision rapportée » : on dit que l'issue est à documenter.
   const decisionSourcee = deroule.find((d) => d.type === 'decision' && /class[ée]e? sans suite|non-lieu|relax[ée]|acquitt[ée]|condamn[ée]/i.test(d.texte));
   // Prochaine étape ANNONCÉE (audience, renvoi) ≠ issue inconnue : l'étape à venir est connue, c'est son résultat qui ne l'est pas (FR-2026-0144 : jugement annoncé au 7 décembre).
-  const etapeAnnoncee = deroule.find((d) => /^(audience|renvoi)$/.test(d.type) && (!d.date || d.date >= aujourdhui));
-  if (!issue && pertinentes.length && RANG[carte] >= 3) inconnues.push(decisionSourcee ? 'Issue de la procédure à documenter : la chronologie rapporte une décision que les sources lues ne permettent pas d’établir plus précisément (nature, appel, caractère définitif).' : etapeAnnoncee ? 'Aucun jugement sur le fond n’est rapporté par les sources lues : une audience est annoncée (voir le déroulé) ; son issue est inconnue.' : 'Aucun jugement sur le fond n’est rapporté par les sources lues : la suite de la procédure est inconnue.');
+  const etapeAnnoncee = etapeAnnonceeDans(deroule, aujourdhui);
+  if (!issue && pertinentes.length && RANG[carte] >= 3) inconnues.push(decisionSourcee ? 'Issue de la procédure à documenter : la chronologie rapporte une décision que les sources lues ne permettent pas d’établir plus précisément (nature, appel, caractère définitif).' : etapeAnnoncee ? INCONNUE_AUDIENCE_ANNONCEE : INCONNUE_SUITE);
   if (pertinentes.length && !deroule.some((d) => /^mesure_/.test(d.type))) inconnues.push('Mesures prises par l’établissement ou les autorités (suspension, procédure disciplinaire, accompagnement des familles) : non documentées dans les sources lues.');
   // Les lacunes que déclarent les articles (« une 7e plainte pourrait être déposée… ») sont datées par nature : conservées dans la trace, pas publiées comme inconnues durables.
   for (const cc of contradictions) inconnues.push(`Divergence entre sources — ${cc}.`);

@@ -19,8 +19,9 @@ import { tmpdir } from 'node:os';
 import { fileURLToPath } from 'node:url';
 import { join } from 'node:path';
 import { connecter } from './lib/neon.mjs';
-import { dossierFiche, dossierGeneree, changementsFiche, empreinteApprouvee } from './lib/fiche-page.mjs';
-import { selectionnerMisesAJour, selectionnerEcartsEtat } from './lib/fiche-miseajour.mjs';
+import { dossierFiche, dossierGeneree, changementsFiche, empreinteApprouvee, empreintesApprouvees, hashDossier } from './lib/fiche-page.mjs';
+import { selectionnerMisesAJour, selectionnerEcartsEtat, versionsApprouveesPerdues, apportsNonRepris } from './lib/fiche-miseajour.mjs';
+import { jaccard } from './lib/fiche-composer.mjs';
 import { journaliser } from './lib/telegram-clics.mjs';
 import { prevenirUneFois } from './lib/prevenir.mjs';
 
@@ -65,7 +66,35 @@ for (const [id, p] of tousPublies) if (!publie.has(id) && ecarts.groupes.some((g
 console.log(`écarts d'état fiche/carte : ${idsEcart.length} affaire(s) · ${ecarts.groupes.length} retenue(s)${ecarts.ecartees.length ? ` · écartées : ${ecarts.ecartees.map((e) => `${e.case_id} ${e.motif}`).join(', ')}` : ''}`);
 for (const g of ecarts.groupes) console.log(`  · ${g.case_id} : fiche « ${g.ecart.fiche} » ≠ carte « ${g.ecart.carte} » — régénération avec la source de l'événement appliqué`);
 for (const g of groupesEnrichissement) console.log(`  · ${g.case_id} : ${g.sources.length} source(s) nouvelle(s) à intégrer`);
-const groupes = [...ecarts.groupes, ...groupesEnrichissement.filter((g) => !ecarts.groupes.some((x) => x.case_id === g.case_id))];
+// VERSIONS APPROUVÉES PERDUES (lib/fiche-miseajour : versionsApprouveesPerdues) — deux candidates de même base approuvées, une seule servie. Passe après les écarts d'état :
+// la candidate RÉCONCILIÉE (relecture complète sur la version servie, sans source nouvelle) repasse par sa propre proposition, donc un nouveau GO ; le GO de la version perdue
+// ne se transpose pas. Une réconciliation proposée (ou refusée) n'est jamais refaite ; un essai bloqué est retenté après 24 h.
+const accepts = await sql`select left(proposal_id::text, 8) id8, split_part(dedup_key, '|', 2) case_id, split_part(dedup_key, '|', 3) hash,
+  payload->'page'->'mise_a_jour'->>'precedent_hash' precedent, payload->'page'->'dossier' dossier
+  from new_case_proposals where dedup_key like 'fiche|%' and decision = 'ACCEPT' and decided_at > now() - interval '60 days'`;
+const idsPerte = [...new Set(accepts.map((r) => r.case_id))].filter((id) => tousPublies.has(id) && !holds.has(id));
+const revuesPerte = idsPerte.length ? await sql`select case_id, reviewed_by, decision::text decision, comment from reviews where case_id = any(${idsPerte}) and comment like '[Fiche approuvée %'` : [];
+const essaisPerte = new Map((await sql`select cle, resultat, at from telegram_journal where kind = 'application' and cle like 'maj-fiche:concurrente:%' order by at`).map((r) => [r.cle.slice('maj-fiche:'.length), r]));
+const concurrentes = [];
+for (const id of idsPerte) {
+  const ok = empreintesApprouvees(revuesPerte.filter((r) => r.case_id === id), id);
+  const perdues = versionsApprouveesPerdues({ servi: hashDossier(tousPublies.get(id).d), approuvees: accepts.filter((a) => a.case_id === id && ok.includes(a.hash)) });
+  const aTraiter = perdues.filter((p) => { const e = essaisPerte.get(`concurrente:${p.hash}`); return !e || (['bloquee', 'erreur', 'delai'].includes(e.resultat) && Date.now() - new Date(e.at) >= 24 * 3600e3); });
+  for (const p of perdues) console.log(`  · ${id} : version approuvée ${p.id8} (${p.hash}) NON SERVIE — même base que la version servie${aTraiter.includes(p) ? ' → candidate réconciliée' : ' (réconciliation déjà proposée ou décidée)'}`);
+  if (aTraiter.length && !ecarts.groupes.some((g) => g.case_id === id)) { concurrentes.push({ case_id: id, sources: [], ks: aTraiter.map((p) => `concurrente:${p.hash}`), reconcilie: aTraiter }); if (!publie.has(id)) publie.set(id, tousPublies.get(id)); }
+}
+console.log(`versions approuvées perdues : ${concurrentes.length} affaire(s) à réconcilier`);
+// UNE candidate par affaire : priorité écart d'état > réconciliation > enrichissement, mais sources et clés RÉUNIES — les apports compatibles d'une même affaire passent dans une seule
+// version (un seul GO), au lieu de candidates concurrentes qui recréeraient la perte qu'on répare.
+const parAffaire = new Map();
+for (const g of [...ecarts.groupes, ...concurrentes, ...groupesEnrichissement]) {
+  const x = parAffaire.get(g.case_id);
+  if (!x) { parAffaire.set(g.case_id, { ...g, sources: [...g.sources], ks: [...g.ks] }); continue; }
+  for (const s of g.sources) if (!x.sources.some((y) => y.url === s.url)) x.sources.push(s);
+  x.ks.push(...g.ks.filter((k) => !x.ks.includes(k)));
+  if (g.reconcilie && !x.reconcilie) x.reconcilie = g.reconcilie;
+}
+const groupes = [...parAffaire.values()];
 const sortie = (k, v) => { if (process.env.GITHUB_OUTPUT) appendFileSync(process.env.GITHUB_OUTPUT, `${k}=${v}\n`); };
 sortie('change', 'false');
 if (!ECRIRE || !groupes.length) process.exit(0);
@@ -86,6 +115,11 @@ for (const g of groupes.slice(0, LIMITE)) {
   const gen = exec('generer-fiche.mjs', [g.case_id, '--sources-extra', extra, '--docs']);
   rmSync(dir, { recursive: true, force: true });
   const cand = gen.ok ? dossierGeneree(g.case_id) : null;
+  if (g.reconcilie) for (const p of g.reconcilie) {
+    const manque = cand?.d ? apportsNonRepris(p.dossier, cand.d, jaccard) : null;
+    console.log(`  · ${g.case_id} : réconciliation de ${p.id8} — ${manque ? `${manque.length} apport(s) non repris par la candidate` : 'aucune candidate lisible'}`);
+    await prevenirUneFois(sql, { cle: `version-perdue:${p.hash}`, resultat: 'info', texte: `⚠️ <b>Version de fiche approuvée non servie</b> — ${g.case_id}\nLa version ${p.id8}, approuvée, partait de la même base que la version en ligne et n’a pas été publiée (deux GO concurrents). ${cand?.proposable ? 'Une candidate réconciliée suit, pour un NOUVEAU GO' : 'Aucune candidate réconciliée n’a pu être produite'}${manque?.length ? ` ; ${manque.length} apport(s) de ${p.id8} n’y figurent pas et restent consultables dans la proposition d’origine` : ''}. Rien n’est publié sans votre GO.` });
+  }
   // La relecture n'apporte RIEN d'éditorial (la version approuvée fusionnée est identique) : ni proposition, ni message — un changement de disponibilité technique (source payante,
   // illisible, absente de la sélection) n'est pas une décision à demander à l'éditeur.
   if (cand?.generation?.acquis?.inchange) { console.log(`  · ${g.case_id} : la relecture n’apporte rien d’éditorial (version approuvée inchangée) — rien à proposer`); await note(g, 'sans_apport', {}); continue; }

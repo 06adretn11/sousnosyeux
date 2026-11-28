@@ -708,9 +708,15 @@ t('chronologie qui rapporte un classement/verdict sans issue établie → point 
 t('prochaine étape ANNONCÉE ≠ issue inconnue : une audience annoncée (FR-2026-0144 : « jugé le lundi 7 décembre ») n’est jamais dite « suite inconnue » ; sans audience, la phrase historique reste', () => {
   const mee = E({ type: 'mise_en_examen', texte: 'Selon sweetfm, le mis en cause a été mis en examen le 12 novembre.', date: '2026-11-12', citation: 'x' });
   const audience = E({ type: 'audience', acteur: 'tribunal', texte: 'Selon sweetfm, le mis en cause sera jugé le lundi 7 décembre.', date: null, date_nature: 'article', citation: 'y' });
-  const avec = composer({ c: carte('mise en examen'), extractions: [ext(doc(), { evenements: [mee, audience] })], aujourdhui: '2026-11-16' });
+  // L'article sweetfm est de mi-novembre (le fixture par défaut, décembre 2025, rendrait l'annonce périmée).
+  const avec = composer({ c: carte('mise en examen'), extractions: [ext(doc('sweetfm', 'https://exemple.test/a', '2026-11-14'), { evenements: [mee, audience] })], aujourdhui: '2026-11-16' });
   assert.ok(avec.dossier.inconnues.some((i) => /une audience est annoncée \(voir le déroulé\) ; son issue est inconnue/.test(i)), JSON.stringify(avec.dossier.inconnues));
   assert.ok(!avec.dossier.inconnues.some((i) => /la suite de la procédure est inconnue/.test(i)));
+  // Audit du 28/11/2026 (FR-2026-0137) : « sera déféré ce mercredi » dans un article d'OCTOBRE n'annonce plus rien en novembre ; une audience passée sans date (JLD) non plus.
+  const perimee = composer({ c: carte('mise en examen'), extractions: [ext(doc('Charente Libre', 'https://exemple.test/b', '2026-10-13'), { evenements: [mee,
+    E({ type: 'renvoi', acteur: null, texte: 'Selon Charente Libre, le mis en cause sera déféré ce mercredi matin au palais de justice.', date: null, date_nature: 'article', citation: 'w' }),
+    E({ type: 'audience', acteur: 'juge des libertés et de la détention', texte: 'Selon France 3, le procureur avait requis le placement en détention provisoire.', date: null, date_nature: 'article', citation: 'v' })] })], aujourdhui: '2026-11-28' });
+  assert.ok(perimee.dossier.inconnues.some((i) => /la suite de la procédure est inconnue/.test(i)), JSON.stringify(perimee.dossier.inconnues));
   // Audience passée sans résultat connu : l'étape annoncée n'est plus « à venir » ; la formulation historique reste exacte.
   const passee = composer({ c: carte('mise en examen'), extractions: [ext(doc(), { evenements: [mee, E({ type: 'audience', texte: 'Selon sweetfm, l’audience s’est tenue le 3 novembre.', date: '2026-11-03', citation: 'z' })] })], aujourdhui: '2026-11-16' });
   assert.ok(passee.dossier.inconnues.some((i) => /la suite de la procédure est inconnue/.test(i)));

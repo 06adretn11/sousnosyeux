@@ -3,7 +3,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { changementsFiche, payloadFiche, hashDossier } from '../lib/fiche-page.mjs';
-import { selectionnerMisesAJour, selectionnerEcartsEtat } from '../lib/fiche-miseajour.mjs';
+import { selectionnerMisesAJour, selectionnerEcartsEtat, versionsApprouveesPerdues, apportsNonRepris } from '../lib/fiche-miseajour.mjs';
 import { messageFiche } from '../lib/discovery-messages.mjs';
 import { decider } from '../lib/promouvoir-fiche.mjs';
 
@@ -303,6 +303,27 @@ t('écart d’état : rien si fiche = carte, HOLD, version non approuvée, aucun
 t('écart d’état raccordé : proposer-mises-a-jour-fiches le traite avant les enrichissements ; sny-maj-fiches suit le cœur de rythme (sny-clics)', () => {
   assert.ok(/selectionnerEcartsEtat\(/.test(src('scripts/proposer-mises-a-jour-fiches.mjs')));
   assert.ok(/workflow_run:\s*\n\s*workflows: \[sny-clics\]/.test(src('.github/workflows/sny-maj-fiches.yml')));
+});
+
+t('VERSIONS CONCURRENTES (audit du 28/11/2026, FR-2026-0144 / FR-2026-0046) : deux GO sur deux candidates de même base → la version non servie est DÉTECTÉE ; un ancêtre, une version sans base ou une lignée étrangère ne le sont pas ; ses apports non repris sont nommés', () => {
+  // Saint-Aubin réel : e47d (servie le 16/11) → 1e78 (ad1a, inconnues) et cd40 (411b, réactions), approuvées à 1 s d'écart ; 411b est servie.
+  const A = [{ hash: 'e47d', id8: 'fe3f3ae8', precedent: null }, { hash: 'ad1a', id8: '1e785e7f', precedent: 'e47d' }, { hash: '411b', id8: 'cd40fe3a', precedent: 'e47d' }];
+  assert.deepEqual(versionsApprouveesPerdues({ servi: '411b', approuvees: A }).map((p) => p.id8), ['1e785e7f']);
+  assert.deepEqual(versionsApprouveesPerdues({ servi: 'ad1a', approuvees: A }).map((p) => p.id8), ['cd40fe3a'], 'symétrique : l’ordre des GO ne cache aucune perte');
+  // Chaîne linéaire (V1 → V2 → V3 servie) : rien de perdu.
+  assert.equal(versionsApprouveesPerdues({ servi: 'c', approuvees: [{ hash: 'a', id8: '1', precedent: null }, { hash: 'b', id8: '2', precedent: 'a' }, { hash: 'c', id8: '3', precedent: 'b' }] }).length, 0);
+  // Réconciliation approuvée et servie (base = 411b) : l'ancienne perdue reste nommée tant qu'elle n'est pas un ancêtre → c'est le journal (concurrente:<hash>) qui empêche toute relance.
+  assert.equal(versionsApprouveesPerdues({ servi: 'r', approuvees: [...A, { hash: 'r', id8: 'reconc', precedent: '411b' }] }).length, 1);
+  // Consolidation « sans acquis » (base inconnue) : échec fermé, aucune alerte.
+  assert.equal(versionsApprouveesPerdues({ servi: 'z', approuvees: [...A, { hash: 'z', id8: 'conso', precedent: null }] }).length, 0);
+  const perdue = { deroule: [{ texte: 'Selon sweetfm, le mis en cause sera jugé le 7 décembre.' }], inconnues: ['Qualification de la procédure : sweetfm emploie à la fois « mis en examen » et « comparution immédiate ».'] };
+  const cand = { deroule: [{ texte: 'Selon sweetfm, le mis en cause sera jugé le 7 décembre.' }], inconnues: [] };
+  assert.deepEqual(apportsNonRepris(perdue, cand, (a, b) => (a === b ? 1 : 0)).length, 1, 'l’inconnue non reprise doit être nommée');
+});
+t('raccord : la sélection des mises à jour réconcilie les versions perdues, une candidate par affaire, et prévient une fois', () => {
+  const s = src('scripts/proposer-mises-a-jour-fiches.mjs');
+  assert.ok(/versionsApprouveesPerdues\(/.test(s) && /maj-fiche:concurrente:/.test(s) && /version-perdue:/.test(s));
+  assert.ok(/parAffaire/.test(s), 'apports d’une même affaire réunis');
 });
 
 console.log(`\n${n} contrôles : OK`);

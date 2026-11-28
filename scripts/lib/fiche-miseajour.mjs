@@ -77,3 +77,29 @@ export function selectionnerEcartsEtat({ cartes, publie, evenements, approuvee, 
   }
   return { groupes, ecartees };
 }
+
+/**
+ * VERSIONS APPROUVÉES PERDUES. Deux candidates partent de la MÊME base, l'éditeur approuve les deux ; la promotion ne sert que « la dernière approbation » et l'autre
+ * n'est plus qu'une ligne de journal (« supplantée »). Audit du 28/11/2026 : FR-2026-0144 (1e785e7f, inconnues rectifiées) et FR-2026-0046 (40d68f41, 6 étapes) perdues
+ * sans aucun signal. Une version est PERDUE si elle est approuvée, n'est pas servie, n'est pas un ancêtre de la version servie, et part de la même lignée (sa base est
+ * la base de la version servie ou un de ses ancêtres). Une version sans base connue (première fiche, consolidation « sans acquis ») n'est jamais déclarée perdue : échec fermé.
+ * @param {{servi:string|null, approuvees:{hash:string, id8:string, precedent:string|null}[]}} o
+ */
+export function versionsApprouveesPerdues({ servi, approuvees }) {
+  if (!servi) return [];
+  const par = new Map(approuvees.map((a) => [a.hash, a]));
+  const ancetres = new Set();
+  for (let h = par.get(servi)?.precedent; h && !ancetres.has(h); h = par.get(h)?.precedent) ancetres.add(h);
+  const baseServie = par.get(servi)?.precedent;
+  return approuvees.filter((a) => a.hash !== servi && !ancetres.has(a.hash) && a.precedent && (a.precedent === baseServie || ancetres.has(a.precedent)));
+}
+
+/**
+ * Apports d'une version approuvée perdue qu'une candidate ne reprend pas (texte identique ou très proche : jaccard ≥ 0,6) — étapes, inconnues, positions.
+ * La réconciliation les affiche : rien d'approuvé ne disparaît sans être nommé.
+ */
+export function apportsNonRepris(perdue, candidate, proche) {
+  const textes = (d) => [...(d?.deroule || []).map((e) => e.texte), ...(d?.inconnues || []), ...(d?.reactions || []).map((r) => r.texte || r.libelle || '')].filter(Boolean);
+  const dans = textes(candidate);
+  return textes(perdue).filter((t) => !dans.some((x) => x === t || proche(x, t) >= 0.6));
+}

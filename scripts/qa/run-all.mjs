@@ -79,6 +79,11 @@ const ETAPES = [
     bloquant: true,
   },
   {
+    nom: 'Prochain recours / prochaine audience — chaîne enchaînée sur une affaire synthétique sans l’acte (veille → claim → preuve → qualification → application → fiche)',
+    script: 'scripts/qa/test-prochain-acte.mjs',
+    bloquant: true,
+  },
+  {
     nom: 'Sources suivies — publications d’organismes (attribution, rattachement par le texte, mémoire, échecs visibles)',
     script: 'scripts/qa/test-sources-suivies.mjs',
     bloquant: true,

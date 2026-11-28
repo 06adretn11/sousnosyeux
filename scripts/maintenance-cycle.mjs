@@ -47,12 +47,12 @@ import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { connecter } from './lib/neon.mjs';
 import { extraireCorps } from './lib/corps-article.mjs';
-import { etatAffaire, fingerprint, PRIMITIVE_VERSION, rattacher } from './lib/etat-affaire.mjs';
+import { etatAffaire, fingerprint, empreinteStable, PRIMITIVE_VERSION, rattacher } from './lib/etat-affaire.mjs';
 import { comprendre, evidenceLitterale, contratVersion } from './lib/comprendre-source.mjs';
 import { assurerArticle, enregistrerProposition } from './lib/persist-etat-affaire.mjs';
 import {
   ROUTAGE_VERSION, construireContexte, router, clusteriser, cleClaim, lireCleClaim,
-  claimDejaEtabli, requetePreuve, actes, estRegression, STAGE_ACTE, jetonsEtab, racineCommune,
+  claimDejaEtabli, memoireFaitEcran, requetePreuve, actes, estRegression, STAGE_ACTE, jetonsEtab, racineCommune,
   suffisance, entreeCache, entreeDepuisBase, evenementDejaValide,
 } from './lib/routage-veille.mjs';
 import { trouverSources, canonique, lirePage } from './lib/preuve-claim.mjs';
@@ -174,7 +174,7 @@ for (const c of SANS_MEMOIRE ? [] : checks) {
       // « SANS_PREUVE » est réessayable : il expire. ETABLI / REJETE font écran.
       if ((cl.verdict === 'SANS_PREUVE' || cl.verdict === 'REVIEW_REQUIRED') && Date.now() - Date.parse(c.checked_at) > DELAI_SANS_PREUVE_JOURS * 864e5) continue;
       if (!claimsMemorises.has(cl.case_id)) claimsMemorises.set(cl.case_id, []);
-      claimsMemorises.get(cl.case_id).push(cl);
+      claimsMemorises.get(cl.case_id).push({ ...cl, vu_le: c.checked_at });
     } else dejaVus.get(c.case_id).add(v);
   }
 }
@@ -186,12 +186,14 @@ for (const c of SANS_MEMOIRE ? [] : checks) {
 const analysesFaites = new Map(
   (await sql`select case_id, article_id, content_fingerprint, engine, analysis_action,
                     facts, statut_propose, event_date::text as event_date,
-                    payload->>'rattachement' as rattachement, payload->>'_claim' as claim,
+                    payload->>'rattachement' as rattachement, payload->>'_claim' as claim, payload->>'empreinte_stable' as stable,
                     payload->'_evidence' as ev, payload->>'_evidence_invalide' as evinv
              from state_proposals where analysis_action is not null
               -- les lignes « +reactions » portent les réponses publiques d'un article, pas son analyse judiciaire : jamais une mémoire d'analyse
               and primitive_version not like '%+reactions'`)
-    .map((a) => [`${a.case_id}|${a.article_id}|${a.content_fingerprint}|${a.engine}`, entreeDepuisBase(a)]));
+    // Une analyse est aussi retrouvée par son EMPREINTE STABLE (encarts tournants exclus, cf. empreinteStable) : même lecture, aucun nouvel appel au modèle.
+    .flatMap((a) => [[`${a.case_id}|${a.article_id}|${a.content_fingerprint}|${a.engine}`, entreeDepuisBase(a)],
+      ...(a.stable ? [[`${a.case_id}|${a.article_id}|s:${a.stable}|${a.engine}`, entreeDepuisBase(a)]] : [])]));
 
 // Réponses publiques DÉJÀ consignées (libellé public d'un événement institutionnel) : une information déjà connue n'est pas reproposée.
 const libellesConnus = new Map();
@@ -324,6 +326,7 @@ async function viaModele({ fiche, article, modele, F }) {
     case_id: fiche.case_id,
     article_id: article.article_id,
     content_fingerprint: article.content_fingerprint,
+    empreinte_stable: article.empreinte_stable || null,
     version: CONTRAT_V2 ? CONTRAT.CONTRAT_VERSION : contratVersion(),
     _gardes: gardes,
     _evidence_invalide: evidenceInvalide,
@@ -564,13 +567,15 @@ async function qualifierSourceBrut({ r, fiche, c, url, mediaLu, page = null, act
     url,
     body: corps,
     content_fingerprint: fingerprint(corps),
+    empreinte_stable: empreinteStable(corps, fiche),
   };
 
   // MÉMOIRE D'ANALYSE. Une analyse est identifiée par
   // (affaire, article, empreinte de contenu, moteur). Si elle existe
   // déjà, on ne la repaie pas — c'est tout l'objet du second cycle.
   // Si l'empreinte change, l'article a été modifié : réanalyse.
-  const cleAnalyse = `${r.case_id}|${article.article_id}|${article.content_fingerprint}|${MOTEUR}`;
+  const cleExacte = `${r.case_id}|${article.article_id}|${article.content_fingerprint}|${MOTEUR}`;
+  const cleAnalyse = analysesFaites.has(cleExacte) ? cleExacte : `${r.case_id}|${article.article_id}|s:${article.empreinte_stable}|${MOTEUR}`;
   if (analysesFaites.has(cleAnalyse)) {
     F.analyses_reutilisees++;
     const prev = analysesFaites.get(cleAnalyse);
@@ -711,7 +716,7 @@ async function qualifierSourceBrut({ r, fiche, c, url, mediaLu, page = null, act
   // MÉMOIRE DANS LE RUN. Deux claims d'une même affaire qui aboutissent au même document ne
   // paient qu'une lecture. Mesuré au premier run réel : 105 appels modèle, dont 40 relisaient un
   // document déjà analysé quelques minutes plus tôt (l'insertion tombait sur « déjà présente »).
-  analysesFaites.set(cleAnalyse, entreeCache(out, ACTION));
+  analysesFaites.set(cleExacte, entreeCache(out, ACTION)).set(`${r.case_id}|${article.article_id}|s:${article.empreinte_stable}|${MOTEUR}`, entreeCache(out, ACTION));
   if (!DRY) {
     await assurerArticle(sql, article);
     const p = await enregistrerProposition(sql, {
@@ -1101,7 +1106,8 @@ for (const r of rapport.results) {
     const aProuver = [];
     for (const cl of claims) {
       const dejaVerifie = memo.find((m) => m.acte === cl.acte && m.debut !== 'nd' && cl.debut
-        && Date.parse(cl.debut) <= Date.parse(m.fin) + trois && Date.parse(cl.fin) >= Date.parse(m.debut) - trois);
+        && Date.parse(cl.debut) <= Date.parse(m.fin) + trois && Date.parse(cl.fin) >= Date.parse(m.debut) - trois
+        && memoireFaitEcran(m, cl));
       if (dejaVerifie) { F.claims_deja_verifies++; cl.statut = `DEJA_VERIFIE_${dejaVerifie.verdict}`; continue; }
       const connu = IGNORER_CONNUS ? null : claimDejaEtabli({ case_id: r.case_id, claim: cl, evenements: ctx.evenements });
       if (connu) { F.claims_deja_etablis++; cl.statut = 'DEJA_ETABLI'; cl.evenement_connu = `${connu.event_type} ${connu.event_date || 'sans date'}`; continue; }
