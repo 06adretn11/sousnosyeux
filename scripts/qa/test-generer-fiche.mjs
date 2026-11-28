@@ -192,6 +192,14 @@ t('mesure sans confirmation de réalisation : annoncée comme telle ; échéance
 t('ÉTAT CONTRADICTOIRE entre sources (condamné / relaxé, non ordonnables) → BLOQUE', () => {
   const r = composer({ c: carte(), extractions: [ext(doc(), { issue: ISSUE({ date: null, date_nature: 'article' }) }), ext(doc('Autre', 'https://x.test/9'), { issue: ISSUE({ nature: 'relaxe', date: null, date_nature: 'article' }) })] });
   assert.equal(r.qualification, 'BLOQUE'); assert.ok(r.blocages.some((b) => b.code === 'STATUT_CONTRADICTOIRE'));
+  // FR-2026-0032 (audit du 28/11/2026) : le classement d'une plainte ANTÉRIEURE (2022, rouverte) n'est pas l'issue de la procédure jugée en 2025 — deux procédures, aucune contradiction.
+  const gap = composer({ c: carte('condamnation non définitive'), extractions: [ext(doc(), { issue: ISSUE({ date: '2025-11-26', citation: 'condamné à quatre ans' }) }),
+    ext(doc('BFM DICI', 'https://x.test/10'), { issue: ISSUE({ nature: 'classement', date: null, date_nature: 'article', citation: 'une plainte antérieure visant le même enseignant a été classée par le parquet en décembre 2022, avant d’être rouverte' }) })] });
+  assert.ok(!gap.blocages.some((b) => b.code === 'STATUT_CONTRADICTOIRE'), JSON.stringify(gap.blocages));
+  // …mais le classement de LA procédure (sans marque d'antériorité) reste une contradiction.
+  const vrai = composer({ c: carte('condamnation non définitive'), extractions: [ext(doc(), { issue: ISSUE({ date: null, date_nature: 'article' }) }),
+    ext(doc('BFM DICI', 'https://x.test/11'), { issue: ISSUE({ nature: 'classement', date: null, date_nature: 'article', citation: 'l’enquête a été classée sans suite' }) })] });
+  assert.ok(vrai.blocages.some((b) => b.code === 'STATUT_CONTRADICTOIRE'));
 });
 t('carte « relaxe/non-lieu/classement » sans décision de relaxe lue → BLOQUE (R5) ; avec la décision → pas de blocage', () => {
   const sans = composer({ c: carte('relaxe / non-lieu / classement'), extractions: riche });

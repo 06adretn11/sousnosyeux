@@ -219,7 +219,12 @@ export function composer({ c, extractions, aujourdhui = new Date().toISOString()
   deroule.sort((a, b) => a._tri.localeCompare(b._tri) || ORDRE_TYPE.indexOf(a.type) - ORDRE_TYPE.indexOf(b.type));
 
   // ---- issue judiciaire et état -----------------------------------------------------------------------------
-  const issues = pertinentes.filter((x) => x.v.issue).map((x) => ({ ...x.v.issue, doc: x.doc }));
+  // Un CLASSEMENT que la citation rattache à une procédure ANTÉRIEURE (« une plainte antérieure… classée en décembre 2022, avant d'être rouverte », « un premier signalement
+  // classé sans suite ») n'est pas l'issue de la procédure en cours : il reste au déroulé (décision datée), il ne la contredit pas. Audit du 28/11/2026 : FR-2026-0032 (Gap)
+  // bloqué STATUT_CONTRADICTOIRE à chaque relecture (condamnation du 26/11/2025 contre le classement de 2022) — deux procédures confondues.
+  const PROCEDURE_ANTERIEURE = /\b(?:ant[ée]rieure?s?|pr[ée]c[ée]dente?s?|rouverte?s?|r[ée]ouverte?s?|premi[eè]re plainte|premier signalement)\b/i;
+  const issues = pertinentes.filter((x) => x.v.issue).map((x) => ({ ...x.v.issue, doc: x.doc }))
+    .filter((i) => !(['classement', 'non_lieu'].includes(i.nature) && PROCEDURE_ANTERIEURE.test(String(i.citation || ''))));
   const natures = new Set(issues.map((i) => (i.nature === 'condamnation' ? 'condamnation' : ['relaxe', 'non_lieu', 'classement', 'acquittement'].includes(i.nature) ? 'relaxe' : i.nature)));
   let issue = null;
   if (issues.length) {
