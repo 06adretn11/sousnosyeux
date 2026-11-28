@@ -104,7 +104,7 @@ t('refus · empreinte déclarée par la proposition ≠ empreinte du contenu por
   assert.equal(r.plan.length, 0); assert.ok(r.lignes.some((l) => /EMPREINTE_NON_CONFORME/.test(l)));
 });
 t('refus · dossier de Hub présent : jamais d’écrasement ; dossier non approuvé présent : jamais d’écrasement', () => {
-  assert.ok(ev([rev(B, T2)], [prop(B, 'bbbbbbbb', T2)], { hubs: [{ dossiers: { [ID]: A } }] }).lignes.some((l) => /DOSSIER_DEJA_PRESENT/.test(l)));
+  assert.ok(ev([rev(B, T2)], [prop(B, 'bbbbbbbb', T2)], { hubs: [{ dossiers: { [ID]: A } }] }).lignes.some((l) => /HUB_EMPREINTE_AVANT_ABSENTE/.test(l)));
   assert.ok(ev([rev(B, T2)], [prop(B, 'bbbbbbbb', T2)], { isoles: { dossiers: { [ID]: C } } }).lignes.some((l) => /DOSSIER_DEJA_PRESENT/.test(l)));
 });
 t('rejouable : mêmes entrées ⇒ mêmes sorties ; promouvoir puis rejouer ⇒ rien de plus', () => {

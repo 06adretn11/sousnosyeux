@@ -119,8 +119,14 @@ export const etapeAnnonceeDans = (deroule, aujourdhui) => (deroule || []).find((
   if (!/^(audience|renvoi)$/.test(d.type)) return false;
   if (d.date) return String(d.date).slice(0, 10) >= aujourdhui;
   const publie = d.source?.publie_le ? Date.parse(String(d.source.publie_le).slice(0, 10)) : null;
-  return FUTUR_ETAPE.test(d.texte || '') && (publie == null || Date.parse(aujourdhui) - publie <= 30 * 864e5);
+  if (!FUTUR_ETAPE.test(d.texte || '')) return false;
+  // Échéance RELATIVE (« demain », « lundi prochain », « cette semaine ») : elle n'a de sens qu'à la date de l'article. Passé son horizon (2 j pour demain, 14 j sinon),
+  // ou sans date d'article, l'annonce reste au déroulé, attribuée à sa source, mais n'est plus une étape « à venir » (et rien ne dit qu'elle s'est tenue).
+  const rel = RELATIF.exec(d.texte || '');
+  if (rel) return publie != null && Date.parse(aujourdhui) - publie <= (/demain/i.test(rel[0]) ? 2 : 14) * 864e5;
+  return publie == null || Date.parse(aujourdhui) - publie <= 30 * 864e5;
 });
+const RELATIF = /\b(?:apr[eè]s-)?demain\b|\b(?:ce|cet)\s+(?:lundi|mardi|mercredi|jeudi|vendredi|samedi|dimanche)\b(?!\s+\d)|\b(?:lundi|mardi|mercredi|jeudi|vendredi|samedi|dimanche)\s+prochain\b|\bla semaine prochaine\b|\bcette semaine\b|\bdans les (?:tout )?prochains jours\b|\bprochainement\b/i;
 
 export function composer({ c, extractions, aujourdhui = new Date().toISOString().slice(0, 10), holds = new Set(), fusionsModele = [] }) {
   const blocages = [], attention = [], ecartesComposition = [];
@@ -223,8 +229,13 @@ export function composer({ c, extractions, aujourdhui = new Date().toISOString()
   // classé sans suite ») n'est pas l'issue de la procédure en cours : il reste au déroulé (décision datée), il ne la contredit pas. Audit du 28/11/2026 : FR-2026-0032 (Gap)
   // bloqué STATUT_CONTRADICTOIRE à chaque relecture (condamnation du 26/11/2025 contre le classement de 2022) — deux procédures confondues.
   const PROCEDURE_ANTERIEURE = /\b(?:ant[ée]rieure?s?|pr[ée]c[ée]dente?s?|rouverte?s?|r[ée]ouverte?s?|premi[eè]re plainte|premier signalement)\b/i;
-  const issues = pertinentes.filter((x) => x.v.issue).map((x) => ({ ...x.v.issue, doc: x.doc }))
-    .filter((i) => !(['classement', 'non_lieu'].includes(i.nature) && PROCEDURE_ANTERIEURE.test(String(i.citation || ''))));
+  // Le mot ne décide pas seul : il faut AUSSI une date (ou une année écrite dans la citation) STRICTEMENT antérieure à une autre issue DATÉE de l'affaire.
+  // Sans issue datée pour comparer, ou sans date au classement, la contradiction reste à trancher par un humain.
+  const tousIssues = pertinentes.filter((x) => x.v.issue).map((x) => ({ ...x.v.issue, doc: x.doc }));
+  const anneeDe = (i) => (i.date ? Number(String(i.date).slice(0, 4)) : Number((/\b(19|20)\d{2}\b/.exec(String(i.citation || '')) || [])[0]) || null);
+  const anterieure = (i) => ['classement', 'non_lieu'].includes(i.nature) && PROCEDURE_ANTERIEURE.test(String(i.citation || '')) && anneeDe(i)
+    && tousIssues.some((o) => o !== i && !['classement', 'non_lieu'].includes(o.nature) && o.date && Number(String(o.date).slice(0, 4)) > anneeDe(i));
+  const issues = tousIssues.filter((i) => !anterieure(i));
   const natures = new Set(issues.map((i) => (i.nature === 'condamnation' ? 'condamnation' : ['relaxe', 'non_lieu', 'classement', 'acquittement'].includes(i.nature) ? 'relaxe' : i.nature)));
   let issue = null;
   if (issues.length) {

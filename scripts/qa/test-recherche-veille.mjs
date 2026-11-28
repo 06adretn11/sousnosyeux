@@ -14,7 +14,7 @@ import { writeFileSync, readFileSync, mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { requetesVeille, titreDeRepli, rechercheMaigre, memoireFaitEcran, racineCommune } from '../lib/routage-veille.mjs';
+import { requetesVeille, titreDeRepli, rechercheMaigre, memoireFaitEcran, racineCommune, lireCleClaim, versionAuMoins, ROUTAGE_VERSION } from '../lib/routage-veille.mjs';
 import { rattacher, empreinteStable } from '../lib/etat-affaire.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
@@ -195,6 +195,20 @@ test('17. empreinte stable : les encarts tournants ne relancent pas l’analyse 
   const b = [prose, 'Il a pris la fuite face à un policier à Paris', '2 700 salariés vont rejoindre La Défense'].join('\n\n');
   vrai(empreinteStable(a, fiche) === empreinteStable(b, fiche), 'encarts tournants comptés');
   vrai(empreinteStable(a + '\n\nMise à jour : l’animateur a été mis en examen.', fiche) !== empreinteStable(a, fiche), 'mise à jour réelle ignorée');
+});
+test('18. réexamen CIBLÉ après correction : une mémoire SANS_PREUVE d’avant la correction ne masque plus un article ANCIEN de l’affaire listée ; la mémoire du code corrigé masque de nouveau (passage suivant sans doublon) ; ETABLI / REVIEW jamais', () => {
+  const ancien = { items: [{ published: '2026-11-19' }] };
+  const avant = lireCleClaim('claim|FR-2026-0148|SUSPENSION|2026-11-19|2026-11-19|SANS_PREUVE');
+  const apres = lireCleClaim(`claim|FR-2026-0148|SUSPENSION|2026-11-19|2026-11-19|SANS_PREUVE|${ROUTAGE_VERSION}`);
+  vrai(avant.version === null && apres.version === ROUTAGE_VERSION && apres.verdict === 'SANS_PREUVE', JSON.stringify(apres));
+  const opt = { exigeVersion: ROUTAGE_VERSION };
+  vrai(!memoireFaitEcran({ ...avant, vu_le: '2026-11-27T16:59:00Z' }, ancien, opt), 'article ancien non réexaminé après correction');
+  vrai(memoireFaitEcran({ ...apres, vu_le: '2026-11-30T08:00:00Z' }, ancien, opt), 'réexamen refait au passage suivant (doublon)');
+  vrai(memoireFaitEcran({ ...avant, vu_le: '2026-11-27T16:59:00Z' }, ancien), 'affaire NON listée réexaminée (remise à zéro globale)');
+  vrai(memoireFaitEcran({ ...avant, verdict: 'ETABLI', vu_le: '2026-11-27T16:59:00Z' }, ancien, opt) && memoireFaitEcran({ ...avant, verdict: 'REVIEW_REQUIRED', vu_le: '2026-11-27T16:59:00Z' }, ancien, opt), 'décision ou arbitrage refaits');
+  vrai(versionAuMoins('routage-veille-0.10.0', 'routage-veille-0.3.0') && !versionAuMoins(null, 'routage-veille-0.3.0'), 'comparaison de versions');
+  const f = JSON.parse(readFileSync(join(ROOT, 'data/reexamens-cibles.json'), 'utf8'));
+  vrai(f.reexamens.every((x) => x.motif && x.reference && x.depuis_version && x.cases.length), 'réexamen sans motif ou sans référence');
 });
 rmSync(dir, { recursive: true, force: true });
 

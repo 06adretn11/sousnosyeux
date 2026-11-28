@@ -3,7 +3,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { changementsFiche, payloadFiche, hashDossier } from '../lib/fiche-page.mjs';
-import { selectionnerMisesAJour, selectionnerEcartsEtat, versionsApprouveesPerdues, apportsNonRepris } from '../lib/fiche-miseajour.mjs';
+import { selectionnerMisesAJour, selectionnerEcartsEtat, versionsApprouveesPerdues, apportsNonRepris, reconciliationsATraiter } from '../lib/fiche-miseajour.mjs';
 import { messageFiche } from '../lib/discovery-messages.mjs';
 import { decider } from '../lib/promouvoir-fiche.mjs';
 
@@ -274,12 +274,11 @@ t('raccord : le passage planifié revérifie les fiches approuvées courantes (l
   assert.ok(src('web/src/components/FicheUnique.astro').includes('data-dossier={empreinte}'), 'la page expose l’empreinte du dossier servi');
 });
 
-t('matière ACCEPTÉE par l’éditeur (parole, réaction) sans événement judiciaire → version candidate retenue, même si la source est déjà listée ; acceptée par la MACHINE ou non décidée → toujours écartée', () => {
+t('matière ACCEPTÉE par l’éditeur (parole, réaction) sans événement judiciaire : PAS de nouvelle version de fiche — la projection (matiere-validee → evenements.json) la sert déjà ; diagnostic du 28/11 retiré', () => {
   const parole = { facts: [{ event_type: 'déclaration', evidence: ['…'] }] };
   assert.equal(motif(ligne({ ...parole })), 'AUCUN_EVENEMENT_JUDICIAIRE');
-  assert.equal(selectionnerMisesAJour({ lignes: [ligne({ ...parole, decision: 'ACCEPT', decideur: 'Adrien (Telegram)' })], ...ctx() }).groupes.length, 1);
-  assert.equal(selectionnerMisesAJour({ lignes: [ligne({ ...parole, decision: 'ACCEPT', decideur: 'Adrien (Telegram)', url: U1 })], ...ctx() }).groupes.length, 1, 'source déjà listée : la parole, elle, peut manquer');
-  assert.equal(motif(ligne({ ...parole, decision: 'ACCEPT', decideur: 'système (proposition remplacée)' })), 'AUCUN_EVENEMENT_JUDICIAIRE');
+  assert.equal(motif(ligne({ ...parole, decision: 'ACCEPT', decideur: 'Adrien (Telegram)' })), 'AUCUN_EVENEMENT_JUDICIAIRE');
+  assert.ok(/lireMatiereValidee/.test(src('scripts/project-evenements.mjs')) && /matiereFiche/.test(src('web/src/lib/fiche.ts')), 'la voie de la matière acceptée vers la fiche est la projection');
 });
 
 // ÉCART D'ÉTAT (FR-2026-0146, 28/11/2026) : GO appliqué (carte « mise en examen »), fiche approuvée restée « enquête », source déjà listée.
@@ -324,6 +323,26 @@ t('raccord : la sélection des mises à jour réconcilie les versions perdues, u
   const s = src('scripts/proposer-mises-a-jour-fiches.mjs');
   assert.ok(/versionsApprouveesPerdues\(/.test(s) && /maj-fiche:concurrente:/.test(s) && /version-perdue:/.test(s));
   assert.ok(/parAffaire/.test(s), 'apports d’une même affaire réunis');
+});
+
+t('NOUVEAU CONFLIT après une première réconciliation : détecté et traité (clé de la version, pas de l’affaire) ; passage suivant sans changement : rien ; refus humain conservé', () => {
+  // 1er conflit : ad1a perdue, réconciliation R (base 411b) proposée puis approuvée et servie.
+  const A = [{ hash: 'e47d', id8: 'v1', precedent: null }, { hash: 'ad1a', id8: 'v2a', precedent: 'e47d' }, { hash: '411b', id8: 'v2b', precedent: 'e47d' }, { hash: 'r001', id8: 'reconc', precedent: '411b' }];
+  const journal = new Map([['concurrente:ad1a', { resultat: 'proposee', at: '2026-11-29T08:00:00Z' }]]);
+  const now = Date.parse('2026-12-02T08:00:00Z');
+  let perdues = versionsApprouveesPerdues({ servi: 'r001', approuvees: A });
+  assert.deepEqual(reconciliationsATraiter({ perdues, essais: journal, now }).length, 0, 'passage sans changement : réconciliation refaite (doublon)');
+  // 2e conflit : deux nouvelles candidates de base r001 approuvées, x002 servie → x001 perdue.
+  const B = [...A, { hash: 'x001', id8: 'v3a', precedent: 'r001' }, { hash: 'x002', id8: 'v3b', precedent: 'r001' }];
+  perdues = versionsApprouveesPerdues({ servi: 'x002', approuvees: B });
+  assert.deepEqual(reconciliationsATraiter({ perdues, essais: journal, now }).map((p) => p.id8), ['v3a'], 'le nouveau conflit doit être traité, l’ancien jamais refait');
+  // La 2e réconciliation proposée puis REFUSÉE par l'éditeur : journal « proposee » → jamais relancée techniquement.
+  journal.set('concurrente:x001', { resultat: 'proposee', at: '2026-12-02T09:00:00Z' });
+  assert.equal(reconciliationsATraiter({ perdues, essais: journal, now: now + 864e5 }).length, 0);
+  // Essai bloqué : retenté après 24 h seulement.
+  const bloque = new Map([['concurrente:ad1a', { resultat: 'proposee', at: '2026-11-29T08:00:00Z' }], ['concurrente:x001', { resultat: 'bloquee', at: '2026-12-02T07:00:00Z' }]]);
+  assert.equal(reconciliationsATraiter({ perdues, essais: bloque, now: Date.parse('2026-12-02T10:00:00Z') }).length, 0);
+  assert.equal(reconciliationsATraiter({ perdues, essais: bloque, now: Date.parse('2026-12-03T08:00:00Z') }).length, 1);
 });
 
 console.log(`\n${n} contrôles : OK`);

@@ -1,0 +1,11 @@
+{
+  "_doc": "Réexamens CIBLÉS après correction d'un filtre ou d'une extraction (lib/routage-veille : memoireFaitEcran). Pour chaque affaire listée, un verdict SANS_PREUVE écrit par un routage de version inférieure à `depuis_version` (ou sans version) ne masque plus ses claims : ils sont reprouvés une fois par le code corrigé, dont la mémoire (versionnée) redevient la référence. Ne jamais lister une affaire sans motif ni référence ; ne jamais vider la mémoire globale.",
+  "reexamens": [
+    {
+      "depuis_version": "routage-veille-0.3.0",
+      "motif": "Commune à article non reconnue au rattachement (« au Perreux-sur-Marne » ≠ « Le Perreux-sur-Marne ») — pages rejetées NE_NOMME_PAS_ETABLISSEMENT_ET_COMMUNE",
+      "reference": "docs/industrialisation/REMISE_A_NIVEAU_MAINTENANCE_28_11.md §7-1, classe 1",
+      "cases": ["FR-2026-0148", "FR-2026-0021", "FR-2026-0099", "FR-2026-0106"]
+    }
+  ]
+}

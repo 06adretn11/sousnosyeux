@@ -52,7 +52,7 @@ import { comprendre, evidenceLitterale, contratVersion } from './lib/comprendre-
 import { assurerArticle, enregistrerProposition } from './lib/persist-etat-affaire.mjs';
 import {
   ROUTAGE_VERSION, construireContexte, router, clusteriser, cleClaim, lireCleClaim,
-  claimDejaEtabli, memoireFaitEcran, requetePreuve, actes, estRegression, STAGE_ACTE, jetonsEtab, racineCommune,
+  claimDejaEtabli, memoireFaitEcran, versionAuMoins, requetePreuve, actes, estRegression, STAGE_ACTE, jetonsEtab, racineCommune,
   suffisance, entreeCache, entreeDepuisBase, evenementDejaValide,
 } from './lib/routage-veille.mjs';
 import { trouverSources, canonique, lirePage } from './lib/preuve-claim.mjs';
@@ -166,6 +166,14 @@ const checks = await sql`
     and engine is not distinct from ${MOTEUR}`;
 const dejaVus = new Map();
 const claimsMemorises = new Map();
+// RÉEXAMENS CIBLÉS après correction (data/reexamens-cibles.json) : affaire → version de routage exigée d'une mémoire SANS_PREUVE pour qu'elle fasse encore écran.
+const REEXAMENS = new Map();
+{
+  const f = resolve(ROOT, 'data/reexamens-cibles.json');
+  if (existsSync(f)) for (const x of JSON.parse(readFileSync(f, 'utf8')).reexamens || []) for (const id of x.cases || []) {
+    if (!REEXAMENS.has(id) || versionAuMoins(x.depuis_version, REEXAMENS.get(id))) REEXAMENS.set(id, x.depuis_version);
+  }
+}
 for (const c of SANS_MEMOIRE ? [] : checks) {
   if (!dejaVus.has(c.case_id)) dejaVus.set(c.case_id, new Set());
   for (const v of (c.vus || [])) {
@@ -1107,8 +1115,10 @@ for (const r of rapport.results) {
     for (const cl of claims) {
       const dejaVerifie = memo.find((m) => m.acte === cl.acte && m.debut !== 'nd' && cl.debut
         && Date.parse(cl.debut) <= Date.parse(m.fin) + trois && Date.parse(cl.fin) >= Date.parse(m.debut) - trois
-        && memoireFaitEcran(m, cl));
+        && memoireFaitEcran(m, cl, { exigeVersion: REEXAMENS.get(r.case_id) || null }));
       if (dejaVerifie) { F.claims_deja_verifies++; cl.statut = `DEJA_VERIFIE_${dejaVerifie.verdict}`; continue; }
+      // Traçabilité du réexamen ciblé : un claim qu'une mémoire ANTÉRIEURE à la correction aurait masqué est compté et marqué.
+      if (REEXAMENS.has(r.case_id) && memo.some((m) => m.acte === cl.acte && m.verdict === 'SANS_PREUVE' && !versionAuMoins(m.version, REEXAMENS.get(r.case_id)))) { F.claims_reexamen_cible = (F.claims_reexamen_cible || 0) + 1; cl.statut = 'REEXAMEN_CIBLE_APRES_CORRECTION'; }
       const connu = IGNORER_CONNUS ? null : claimDejaEtabli({ case_id: r.case_id, claim: cl, evenements: ctx.evenements });
       if (connu) { F.claims_deja_etablis++; cl.statut = 'DEJA_ETABLI'; cl.evenement_connu = `${connu.event_type} ${connu.event_date || 'sans date'}`; continue; }
       aProuver.push(cl);
@@ -1235,7 +1245,7 @@ for (const r of rapport.results) {
 
     // Mémoire de claim : établi (fait écran), sans preuve (expire au bout de 7 jours).
     for (const x of sorties) {
-      if (x.claim?.verdict) vusCeRun.push(`${cleClaim(r.case_id, { acte: x.claim.acte, debut: x.claim.debut, fin: x.claim.fin })}|${x.claim.verdict}`);
+      if (x.claim?.verdict) vusCeRun.push(`${cleClaim(r.case_id, { acte: x.claim.acte, debut: x.claim.debut, fin: x.claim.fin })}|${x.claim.verdict}|${ROUTAGE_VERSION}`);
     }
     if (ecartes.length) sorties.push({ ecartes: ecartes.map((e) => ({ route: e.route, regle: e.regle, published: e.published, titre: e.title, raisons: e.raisons })) });
   }
@@ -1299,6 +1309,7 @@ if (LEGACY) {
   ligne('= CONTINUENT (POTENTIAL + UNCERTAIN)', F.continuent);
   ligne('→ CLAIMS DISTINCTS', F.claims);
   ligne('  − déjà vérifiés (mémoire)', F.claims_deja_verifies);
+  ligne('  réexamens ciblés après correction (à prouver)', F.claims_reexamen_cible || 0);
   ligne('  − déjà établis (case_events validés)', F.claims_deja_etablis);
   ligne('= CLAIMS À PROUVER', F.claims_a_prouver);
   ligne('    recherches de preuve (requêtes)', F.recherches_preuve);

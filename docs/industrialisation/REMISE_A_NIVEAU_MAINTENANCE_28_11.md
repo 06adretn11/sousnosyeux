@@ -41,7 +41,9 @@ Point de départ : mandat du 28/11 (dossier de preuves préparé hors environnem
 
 Sans décision : 165 ENRICHMENT envoyées, 29 jamais envoyées, 77 NO_CHANGE (non envoyées, normal), 45 AMBIGUOUS, 18 STATE_CHANGE (§5), 34 écartées avec motif. ACCEPT : 102 ENRICHMENT (dont 73 désormais repris, cf. §2-C), 10 STATE_CHANGE. REJECT : 16 (conservés). 7 doublons FR-0144 « mise en examen → procès » (même audience du 7/12) sont parqués, `info` sans message : jamais affichés à Adrien ; inapplicables par contrat.
 
-## 5. Arbitrages restants (préparés, non décidés)
+## 5. Arbitrages restants — HISTORIQUE (matin du 28/11, caducs : voir §8-6)
+
+> Conservé pour traçabilité. 1 et 2 sont remplacés par des candidates complètes (§8-6) ; 3 et 4 n'ont plus d'objet (§7-1, §8-2). Les chiffres du §4 sont aussi remplacés par l'extraction horodatée du §8-3.
 
 1. **FR-2026-0004** (HOLD) : 2 STATE_CHANGE « enquête → condamnation non définitive » (décision du 15/09/2026) envoyées, jamais décidées ; la carte dit « enquête ».
 2. **PARIS-006 `5aa7ec2d`** : GO donné sur un objet typé « suspension » pour l'état « enquête » ; le GO ne vaut pas pour la transition.
@@ -87,9 +89,9 @@ Après correctif, rejeu réel sans écriture (`watch-updates --case` puis `maint
 | 3 | Repli de veille jamais relancé dès 3 résultats, même périmés | `rechercheMaigre` : affaire active → seuls les résultats de la fenêtre comptent ; affaire dormante inchangée (budget) | — | test-recherche-veille 16 | pas la cause pour 0148 | P | — |
 | 4 | Réanalyses identiques (encarts tournants) | `empreinteStable` : réutilisation si la prose et les phrases sur l'affaire sont inchangées ; une vraie mise à jour relance | — | test-recherche-veille 17 | 8 empreintes Actu.fr expliquées | P | mesurer « analyses réutilisées » après déploiement |
 | 5 | État appliqué, fiche jamais régénérée (PR 173) | `selectionnerEcartsEtat` | FR-0146 seule retenue | test-fiche-maj | sélection réelle | P | D, proposition, GO |
-| 6 | Matière acceptée sans voie vers la fiche (PR 173) | analyse acceptée par l'éditeur → version candidate ; **une candidate par affaire** (écart, réconciliation, enrichissements réunis) | 23 affaires, 2 par passage | test-fiche-maj | sélection réelle : 23 retenues | P | §7-4 |
+| 6 | ~~Matière acceptée sans voie vers la fiche (PR 173)~~ **DIAGNOSTIC RETIRÉ le 29/11 (§8-3 bis)** | analyse acceptée par l'éditeur → version candidate ; **une candidate par affaire** (écart, réconciliation, enrichissements réunis) | 23 affaires, 2 par passage | test-fiche-maj | sélection réelle : 23 retenues | P | §7-4 |
 | 7 | **Versions concurrentes** : deux GO sur deux candidates de même base, une seule servie, l'autre « supplantée » en simple ligne de journal | `versionsApprouveesPerdues` → alerte unique + candidate réconciliée (nouveau GO), apports non repris nommés ; jamais refaite | **FR-0144** (1e785e7f) et **FR-0046** (40d68f41 : 6 étapes perdues le 19/11, jamais signalées) | test-fiche-maj (symétrie, chaîne linéaire, consolidation = échec fermé) | sélection réelle : ces 2 affaires sur 26 | P | D, 2 propositions, GO |
-| 8 | **Inconnues contredites** : la fusion gardait « suite inconnue » de la version approuvée et jetait la phrase recalculée ; « aucun acte au-delà de l'enquête » malgré une garde à vue | `conserverAcquis` recalcule les inconnues déduites sur le déroulé fusionné (remplacement / retrait motivé, visibles dans la mise à jour) ; étape « annoncée » = datée à venir, ou au futur dans un article de moins de 30 j | FR-0144, FR-0133 (seules touchées sur 50 fiches servies ; 0137 / 0142 = faux positifs évités) | test-acquis, test-generer-fiche | rejeu sur les 50 dossiers servis | P | D, GO |
+| 8 | **Inconnues contredites** : la fusion gardait « suite inconnue » de la version approuvée et jetait la phrase recalculée ; « aucun acte au-delà de l'enquête » malgré une garde à vue | `conserverAcquis` recalcule les inconnues déduites sur le déroulé fusionné (remplacement / retrait motivé, visibles dans la mise à jour) ; étape « annoncée » = datée à venir, ou au futur dans un article de moins de 30 j | FR-0144, FR-0133 (seules touchées — contrôle refait sur les 64 dossiers, Hubs compris, §8-3 ; 0137 / 0142 = faux positifs évités) | test-acquis, test-generer-fiche | rejeu sur les 50 dossiers servis | P | D, GO |
 | 9 | Audience renvoyée lue comme procès tenu (Montauban, PR 173) | `RENVOYEE` dans le compositeur | FR-0150 | test-generer-fiche | — | P | **confirmer par la génération réelle** (`designee`) |
 | 10 | Procès en appel annoncé non reconnu (« sera rejugé ») | `ANNONCE_AUDIENCE` | — (formule de Rezé) | **test-prochain-acte** : chaîne complète sur une affaire synthétique sans l'acte | essai contrôlé, aucun effet public | P | — |
 | 11 | Deux procédures confondues : classement d'une plainte antérieure (2022) contre condamnation (2025) → `STATUT_CONTRADICTOIRE` à chaque relecture (FR-0032) | issue de classement marquée « antérieure / rouverte / premier signalement » exclue des issues (reste au déroulé) | FR-0032 débloquée | test-generer-fiche (Gap ; un vrai classement reste bloquant) | fiche servie relue : déjà juste | P | génération réelle au prochain enrichissement |
@@ -109,7 +111,7 @@ Après correctif, rejeu réel sans écriture (`watch-updates --case` puis `maint
 
 | Catégorie | n | âge médian (j) | âge max (j) | Lecture |
 |---|---|---|---|---|
-| ENRICHMENT sans décision | 155 | 38,5 | 58,3 | envoyées ou retenues par le plafond (10/j) ; la voie fiche (classe 6) les reprend par affaire |
+| ENRICHMENT sans décision | 155 | 38,5 | 58,3 | envoyées ou retenues par le plafond (10/j) ; **rectifié §8-3 : la voie fiche NE les reprend PAS** (elle ne prend que les analyses acceptées) |
 | ENRICHMENT écartées (motif écrit) | 15 | 4,1 | 5,1 | jamais montrées |
 | ENRICHMENT ACCEPT / REVIEW | 7 / 5 | 14,3 / 8,5 | 49 / 11 | ACCEPT → classe 6 ; REVIEW = attente humaine |
 | AMBIGUOUS sans décision | 46 | 32,6 | 58,2 | attente humaine (rattachement) |
@@ -117,13 +119,97 @@ Après correctif, rejeu réel sans écriture (`watch-updates --case` puis `maint
 | STATE_CHANGE ACCEPT / REJECT / REVIEW | 10 / 1 / 3 | 36 / 51 / 45 | — | décidées |
 | STATE_CHANGE sans décision | 18 | 17,9 | 46,4 | qualifiées ci-dessous |
 
-STATE_CHANGE sans décision : 7 × FR-0144 « mise en examen → procès » (même audience du 7/12, inapplicables) ; 2 × FR-0004 (doublons de décisions déjà ACCEPT, HOLD) ; 2 × FR-0136 (candidate, envoyées le 12/10 : **attente humaine de 47 j**) ; 1 × FR-0013 (cible vide, envoyée) ; 3 × PARIS-001 et 4 × POC-10 (cible vide, **jamais envoyées** : pas un changement d'état). Rien n'est renvoyé en masse.
+STATE_CHANGE sans décision : 7 × FR-0144 « mise en examen → procès » (même audience du 7/12, inapplicables) ; 1 × FR-0004 dans la fenêtre (a3c164be ; le doublon 19d0f3f5 date du 24/09, hors fenêtre — rectifié §8-3) ; 2 × FR-0136 (candidate, envoyées le 12/10 : **attente humaine de 47 j**) ; 1 × FR-0013 (cible vide, envoyée) ; 3 × PARIS-001 et 4 × POC-10 (cible vide, **jamais envoyées** : pas un changement d'état). Rien n'est renvoyé en masse.
 
-**Parole suivie** : `e074d4f8` (FR-0148, acceptée) est retenue dans le groupe FR-0148 de la sélection réelle ; la candidate la portera sous « Paroles et réactions ». Aucun Hub servi ne contient FR-0148 (Hubs servis : Paris 11e, Landes) : rien à propager. Candidate observable après le passage réel.
+**Parole suivie** : `e074d4f8` (FR-0148, acceptée) est retenue dans le groupe FR-0148 de la sélection réelle ; la candidate la portera sous « Paroles et réactions ». **Rectifié §8-4** : 5 Hubs sont servis, pas 2 ; le parcours Hub est suivi sur POC-05 (Paris 11e). Candidate observable après le passage réel.
 
-### 7-5. Arbitrages préparés
+### 7-5. Arbitrages préparés — HISTORIQUE (soir du 28/11, remplacés par §8-6)
 
 1. **FR-0004 (HOLD granularité)** — la condamnation du 15/09/2026 est déjà ACCEPTÉE deux fois (87a90d03, a2e36cea), mais le HOLD empêche toute écriture ; 2 doublons non décidés (19d0f3f5, a3c164be). **A (recommandée)** scinder : nouvelle affaire « animateur condamné le 15/09/2026, faits 2022-2024 » portant la condamnation, FR-0004 reste « enquête » pour les interpellations de mars 2026 ; **B** lever le HOLD et appliquer à FR-0004 (risque d'attribuer une condamnation à trois personnes) ; **C** statu quo.
 2. **PARIS-006 `5aa7ec2d`** — le GO porte sur un fait typé suspension ; la même source (20 Minutes, 31/07/2025) écrit « L'enquête de police et l'enquête administrative devront… ». **A** préparer une proposition « plainte → enquête » sur cette citation (nouveau GO) ; **B** garder « plainte ».
 3. **Le Perreux** — la question de doctrine « article sans l'établissement » **tombe** : les reprises nomment l'école ; le défaut était technique (classe 1).
 4. **FR-0032** — plus d'arbitrage : la « contradiction » était deux procédures (classe 11).
+
+---
+
+## 8. Passe de finition — 28/11, 20 h 30 UTC (état courant de référence)
+
+`main` = 22d4073 (inchangé depuis le §7). PR 173 : fusionnable, non fusionnée (refus du contrôle de permissions, §8-7). Extraction Neon de référence : **2026-11-28T20:33:25Z**.
+
+### 8-1. Réexamens (finition A)
+
+| Situation | Mécanisme (existant, complété) | Preuve |
+|---|---|---|
+| Article ANCIEN rejeté, devenu exploitable après correction du filtre | `data/reexamens-cibles.json` (versionné, motivé, 4 affaires à commune à article) + mémoire de claim désormais **versionnée** (`…|SANS_PREUVE|routage-veille-0.3.0`) : pour une affaire listée, un `SANS_PREUVE` écrit par un routage antérieur ne fait plus écran, quelle que soit la date de l'article ; l'essai du code corrigé redevient la référence. Les 554 autres claims ne sont pas touchés. Compteur « réexamens ciblés » dans l'entonnoir. | test-recherche-veille 18 ; dry-run réel FR-0148 : **3** claims réexaminés, dont `SUSPENSION` 19/11 (Citoyens.com, article ancien) |
+| Passage suivant sans changement | la mémoire versionnée masque de nouveau ; ETABLI / REVIEW jamais touchés ; affaire non listée inchangée | test-recherche-veille 18 |
+| NOUVEAU conflit sur une affaire déjà réconciliée | « jamais refaite » = clé de la VERSION perdue (`concurrente:<hash>`), pas de l'affaire : `reconciliationsATraiter` (fonction pure extraite du script) | test-fiche-maj : 1er conflit réconcilié → passage inchangé = rien ; 2e conflit → seule la nouvelle version ; refus éditorial → jamais relancé ; bloqué → 24 h |
+
+### 8-2. Dates et procédures (finition B)
+
+- **Échéance relative dépassée** : « sera jugé lundi prochain » (article du 10/11, vu le 28/11) ou « demain » (article du 20/11) n'est plus une étape « à venir » ; l'annonce reste au déroulé, attribuée, sans devenir une audience tenue ni une décision. Horizon : 2 j (demain), 14 j (autres formules relatives). test-generer-fiche. `acte-procedural` exigeait déjà une date en jour complet : inchangé.
+- **FR-0032** : le mot ne décide plus seul — un classement n'est écarté que s'il porte une marque d'antériorité **et** une date (ou année écrite) strictement antérieure à une autre issue datée. Tests négatifs : mot sans date → contradiction ; classement postérieur → contradiction. **Source relue** (BFM DICI, 21/06/2025) : « ancienne plainte, déposée en avril 2022 … classée par le parquet en décembre 2022 avant d'être [rouverte] » — plainte antérieure, versée ensuite à la nouvelle procédure ; la condamnation du 26/11/2025 est l'issue de celle-ci.
+
+### 8-3. Chiffres et périmètre réconciliés (finition C)
+
+**STATE_CHANGE sans décision** : 27 au total ; 19 dans la fenêtre de 60 j hors `+reactions`, dont 1 écartée ⇒ **18** = FR-0144 ×7 + PARIS-001 ×3 + POC-10 ×4 + FR-0136 ×2 + FR-0004 ×1 (a3c164be) + FR-0013 ×1. Le « 2 × FR-0004 » du §7-4 était faux : 19d0f3f5 date du 24/09 (hors fenêtre), comme 7 autres lignes du 24/09 (814d9f6f, 72a4a977, 98f8e517, a72fed94, e187ec12, 8e54d33a, 012fa34e).
+
+**Enrichissements** (unité = ligne `state_proposals`, une analyse d'un article pour une affaire ; les lignes `+reactions` portent les paroles / réactions) :
+
+| Mesure | Fenêtre | Filtre | Valeur |
+|---|---|---|---|
+| voie fiche (règle de la PR 173, RETIRÉE §8-3 bis) : analyses retenues | 21 j (fenêtre de `proposer-mises-a-jour-fiches`) | ACCEPT humain, rattachement OK, fiche publique approuvée, hors HOLD, non déjà traitée | **73** analyses (70 `+reactions`) → **44** sources distinctes → **23** affaires |
+| ACCEPT humain non retenues | 21 j | — | 19 : 17 sans fiche publique (voie « premières fiches »), 1 HOLD, 1 déjà traitée |
+| ACCEPT humain | 60 j | **hors** `+reactions` | **7** (ce sont les 7 du §7-4 : filtre différent, pas une contradiction) |
+| sans décision | 60 j | hors `+reactions`, non écartées | **155** — **non reprises** par la voie fiche (aucune n'est un événement judiciaire étayé) ; elles restent des attentes humaines ou des informations sans bouton |
+
+**Corpus** : l'inventaire initial (**63 fiches, 5 Hubs**) est **juste**. Mon contrôle du §7 portait sur `isoles.json` seul (50 dossiers) et sur une liste de Hubs périmée. Réalité du 28/11 : 64 dossiers dans `data/hub-matiere` = 50 isolés + Paris 11e 8 + Landes 2 + Hautes-Alpes 2 + Bordeaux-Gironde 2 (Haute-Garonne, Hérault, Seine-Maritime, Somme : 0 dossier) ; `sitemap.xml` sert **63** `/affaires/` et **5** `/territoires/` (Bordeaux-Gironde, Hautes-Alpes, Landes, Paris 11e, Seine-Maritime). Seul dossier non servi en fiche : **FR-0016** (Hub Paris 11e) — aucune approbation de fiche (`fichesApprouvees`), page 404, cité dans le Hub : conforme. Publiées sans fiche : FR-0004, 0013, 0026, 0143, 0145, 0150. Contrôle des inconnues refait sur les **64** dossiers : seules FR-0133 et FR-0144 concernées (inchangé).
+
+### 8-4. Destination Hub (finition D) — défaut trouvé et corrigé
+
+Une mise à jour de fiche dont le dossier vit dans un Hub était générée, proposée, approuvée, puis **refusée par construction** à la promotion (`DOSSIER_DEJA_PRESENT_PAS_D_ECRASEMENT`) ; le contrat `lib/hub-application` (empreinte exacte, base = dossier actuel du Hub, refus si modification concurrente) n'était appelé par **aucun** script. Pertes réelles : **FR-0113** (`1291ae36`, Bordeaux-Gironde) et **POC-07** (`a7eafd94`, Paris 11e), approuvées le 03/11 sur la version servie, jamais appliquées. (FR-0114 `a78fdc19`, FR-0115 `af7a64e7`, POC-09 `c96821e7`, sans base, ont été remplacées par les versions de Hub approuvées ensuite : pas des pertes.)
+
+Correction : `decider` applique le contrat de Hub ; `promouvoir-fiche` écrit le fichier du Hub ; `--controle-final` relit et restaure aussi les Hubs ; `publier-projection.sh` embarque les fichiers de Hub. Tests : test-acquis (Hub : base exacte, concurrence → BASE_PERIMEE, sans base → refus, déjà appliquée → rien) + test-appliquer-hubs. **Simulation réelle en lecture seule** : le prochain passage `sny-clics` après fusion **promeut FR-0113 et POC-07** (contenu exact des GO du 03/11, contrôle de chronologie passé) et refuse FR-0046 / FR-0144 (versions perdues : réconciliation).
+
+Parcours de la matière acceptée vers le Hub, suivi sur **POC-05** (Hub Paris 11e) et **vérifié sur le site servi** : 13 matières acceptées (paroles de Me Royer, Me Kopp, #MeTooÉcole, parents sous pseudonyme ; BFMTV, franceinfo, Paris Match, L'Humanité). Le dossier `b0d36ead` n'en porte aucune, mais la projection `matiere` (14 entrées POC-05, destinations fiche + Hub `paris-11e`) les sert : `https://sousnosyeux.org/affaires/poc-05/` et `/territoires/paris-11e/` contiennent « Royer », « Kopp », « #MeToo », « lâcheté » (relu le 28/11 ~20 h 45 UTC). Attribution et source : celles de la proposition acceptée (`carteReponse` : locuteur, qualité, extrait entre guillemets, média). Aucune nouvelle version de fiche n'est nécessaire.
+
+### 8-3 bis. Diagnostic de la PR 173 RETIRÉ (« matière acceptée sans voie vers la fiche »)
+
+Le 28/11, j'ai conclu qu'un GO sur une parole « n'écrivait rien » et j'ai fait déclencher une version de fiche pour chaque matière acceptée. C'est faux : `project-evenements` (via `lib/matiere-validee`) projette toute décision ACCEPT portant un libellé public dans `data/evenements.json` (`matiere`, destinations calculées), et la fiche comme le Hub l'affichent (`matiereFiche`, `matiereHub`). Mesure : **65 des 73** analyses retenues sont déjà servies ; 1 sans libellé public ; 7 non projetées (4 rassemblements / mobilisations, 3 appels — voies propres : règles de destination et événements de recours). Conséquence corrigée : la voie fiche ne régénère plus pour une matière acceptée (retour au comportement d'origine), ce qui évite 23 candidates redondantes, autant de GO inutiles et un risque de double affichage. Les 18 « enrichissements acceptés sans effet » de l'audit initial avaient bien un effet public.
+
+### 8-5. Tableau de clôture
+
+| Classe | Correction générale | Protection | Preuve obtenue | État | Reste précis |
+|---|---|---|---|---|---|
+| Commune à article | rattachement + repli sans article | test-recherche-veille 13-14 | rejeu Figaro / Dauphiné `OK` | préparé | passage sny-cycle réel |
+| Mémoire SANS_PREUVE | matière nouvelle + réexamen ciblé versionné | tests 15, 18 | dry-run réel : 3 claims réexaminés | préparé | passage réel, puis rejeu sans doublon |
+| Repli sur résultats périmés | `rechercheMaigre` | test 16 | — | préparé | — |
+| Réanalyses identiques | `empreinteStable` | test 17 | 8 empreintes expliquées | préparé | compteur « analyses réutilisées » |
+| État appliqué ≠ fiche | `selectionnerEcartsEtat` | test-fiche-maj | sélection réelle FR-0146 | préparé | proposition + GO |
+| ~~Matière acceptée sans voie~~ | **retiré** : la projection `matiere` sert déjà la matière acceptée (65/73) ; la voie fiche ne régénère plus pour elle | test-fiche-maj | site servi : POC-05 (12 paroles, fiche + Hub) | vérifié (servi) | 7 non projetées = rassemblements / appels, voies propres |
+| Versions concurrentes | détection, alerte unique, réconciliation par version | test-fiche-maj (2 conflits) | sélection réelle FR-0144, FR-0046 | préparé | 2 propositions + GO |
+| **Hub non appliqué** | contrat de Hub branché à la promotion et à la publication | test-acquis, test-appliquer-hubs | simulation réelle : FR-0113, POC-07 promouvables | préparé | passage sny-clics réel + site servi |
+| Inconnues contredites | recalcul sur déroulé fusionné | test-acquis, test-generer-fiche | 64 dossiers : 0133, 0144 | préparé | propositions + GO |
+| Dates relatives / audience au futur | horizon des échéances relatives ; « sera rejugé » | test-generer-fiche, test-prochain-acte | essai enchaîné | préparé | — |
+| Audience renvoyée (Montauban) | `RENVOYEE` | test-generer-fiche | — | préparé | génération réelle `designee` |
+| Procédures confondues (FR-0032) | antériorité = marque + date antérieure | tests négatifs | source relue | préparé | — |
+| Cadence / reprise | workflow_run sur sny-clics | test-acteurs-terrain | sny-clics tourne toutes les 30 min sur `main` (observé) ; sny-maj-fiches n'a pas encore ce déclencheur | préparé | **1er déclenchement automatique** après fusion |
+
+### 8-6. Décisions éditoriales préparées (remplacent §5 et §7-5)
+
+**FR-2026-0004 — École Vigée-Lebrun (Paris 15e)**
+- Constat sourcé : la dépêche de mars (CNEWS, 20/03/2026 ; Le Parisien, même jour, inaccessible) répartit les **trois hommes interpellés entre trois écoles** : « Dans une école du XVe arrondissement, neuf enfants âgés de 6 à 9 ans auraient été victimes d'agressions commises par un animateur » ; les deux autres concernent une maternelle du XXe et un établissement du Xe. La condamnation du 15/09/2026 (franceinfo, RFI) vise « un ancien animateur de l'école Vigée-Lebrun », pour des faits de septembre 2022 à janvier 2024 sur neuf élèves. Personne, école, rôle et nombre de victimes concordent ; CNEWS ne nomme pas l'école (déduction : « école du XVe » = Vigée-Lebrun de la fiche).
+- **Option 1 (recommandée) — ne pas scinder, recentrer** : FR-0004 = l'animateur de l'école du XVe (une personne, une procédure) ; les deux autres hommes ne relèvent pas de Vigée-Lebrun (aucune affaire nouvelle créée par défaut). Delta : statut « enquête » → « condamnation non définitive » par l'événement **déjà validé** du 15/09/2026 (GO 87a90d03 et a2e36cea, portée inchangée) ; résumé neutre : « Selon franceinfo et RFI, un ancien animateur de l'école a été condamné le 15 septembre 2026 par le tribunal correctionnel de Paris pour agressions sexuelles sur plusieurs enfants ; la décision n'est pas définitive (son avocat n'envisageait pas d'appel à ce stade). » ; sources ajoutées : franceinfo 15/09, RFI 15/09 (Le Dauphiné exclu : proposition a14de52e REFUSÉE) ; enfants : « plusieurs enfants » (jamais le nombre) ; HOLD levé **pour cette seule affaire** avec ce motif. Les doublons a3c164be et 19d0f3f5 sont couverts par la décision existante (aucune nouvelle sollicitation).
+- Option 2 — scinder (proposition initiale) : nouvelle affaire « condamnation du 15/09 » et FR-0004 maintenue « enquête » pour les interpellations de mars — **déconseillée** : les interpellations de mars à Vigée-Lebrun concernent la même personne.
+- Option 3 — statu quo (HOLD maintenu ; la carte reste « enquête »).
+
+**PARIS-006 — École maternelle Parmentier (Paris 11e)**
+- Contexte relu (20 Minutes, 31/07/2025) : suspension conservatoire d'un animateur (Roquette et Parmentier) après une main courante du 18/07 ; « les parents ont porté plainte » ; la Mairie de Paris « promet » une enquête administrative et déclare : « L'enquête de police et l'enquête administrative devront permettre d'apporter les éléments de réponse sur la matérialité des faits ». C'est une déclaration prospective de la Ville, sans parquet ni date d'ouverture ; la fiche servie porte en outre, au **17/11/2025**, une plainte avec constitution de partie civile (étape plus récente).
+- **Conclusion : pas de changement d'état** (l'ouverture d'une enquête n'est pas établie ; « plainte » reste exact). Le GO `5aa7ec2d` (suspension) ne se transpose pas.
+- **Candidate prête (enrichissement attribué, aucun changement d'état)** : étape `fait_rapporte`, date de l'**article** 31/07/2025 (`date_nature: article`, jamais date d'un acte) : « Selon 20 Minutes, la Mairie de Paris a indiqué que "l'enquête de police et l'enquête administrative devront permettre d'apporter les éléments de réponse sur la matérialité des faits". » Source : 20 Minutes (URL ci-dessus). Delta : +1 étape au déroulé, aucune inconnue modifiée, statut « plainte » inchangé. Décision attendue : GO sur cet ajout, ou refus.
+
+### 8-7. Fusion, déploiement, observation
+
+- Fusion : `gh pr merge 173 --squash` refusée deux fois par le contrôle de permissions (motif « Destructive or Unwanted Actions ») ; **non retentée**, non contournée ; aucun workflow lancé depuis la branche.
+- Observé sur `main` le 28/11 : `sny-clics` relancé par le Worker toutes les 30 min sans clic humain (événements `workflow_dispatch` 18:00, 18:30 … 20:30 UTC, tous réussis) et `sny-cycle` déclenché derrière lui (sauté par la garde quotidienne après le passage de 15:37) ; `sny-maj-fiches` n’a tourné que 2 fois (planifié 00:42 et 15:50) — la cadence corrigée par la PR 173 n’est pas encore en service. Le déclencheur `workflow_run` de `sny-maj-fiches` et tout le code de la PR 173 : **non observables avant fusion**.
+- Après fusion (dans l'ordre) : vérifier le commit et le build ; laisser passer un `sny-clics` (promotion FR-0113 / POC-07 → site servi) ; observer le premier `sny-maj-fiches` déclenché automatiquement (FR-0146, réconciliations FR-0144 / FR-0046) ; dispatcher `FR-2026-0150 designee=true`, `FR-2026-0148 regenerer=true`, `FR-2026-0133 regenerer=true` (FR-0144 est déjà couverte par la réconciliation automatique : pas de doublon) ; observer le `sny-cycle` suivant pour FR-0148 (claims réexaminés → preuve → proposition) ; relancer une fois sans changement pour vérifier l'absence de doublon (journal `maj-fiche:*`, `version-perdue:*`).
+- Diffusion sociale : inchangée (relais REVIEW, aucune voie manuelle) ; elle ne conditionne pas l'actualisation du site.

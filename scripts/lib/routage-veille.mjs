@@ -29,7 +29,7 @@
 //   COUR D'APPEL (juridiction) ≠ APPEL FORMÉ
 // =====================================================================
 
-export const ROUTAGE_VERSION = 'routage-veille-0.2.0';
+export const ROUTAGE_VERSION = 'routage-veille-0.3.0';
 
 export const ROUTES = Object.freeze([
   'POTENTIAL_UPDATE', 'CONTEXT_ONLY', 'WRONG_SCOPE_CERTAIN',
@@ -496,9 +496,11 @@ export const cleClaim = (case_id, c) => `claim|${case_id}|${c.acte}|${c.debut ||
 
 /** Lit une clé de claim mémorisée. */
 export function lireCleClaim(s) {
-  const m = /^claim\|([^|]+)\|([^|]+)\|([^|]+)\|([^|]+)(?:\|([A-Z_]+))?$/.exec(s || '');
-  return m ? { case_id: m[1], acte: m[2], debut: m[3], fin: m[4], verdict: m[5] || null } : null;
+  const m = /^claim\|([^|]+)\|([^|]+)\|([^|]+)\|([^|]+)(?:\|([A-Z_]+))?(?:\|(routage-veille-[\d.]+))?$/.exec(s || '');
+  return m ? { case_id: m[1], acte: m[2], debut: m[3], fin: m[4], verdict: m[5] || null, version: m[6] || null } : null;
 }
+/** Version de routage a ≥ b (« routage-veille-0.3.0 ») ; une mémoire sans version est antérieure à toutes. */
+export const versionAuMoins = (a, b) => !!a && String(a).localeCompare(String(b), 'en', { numeric: true }) >= 0;
 
 /**
  * Un claim MÉMORISÉ (même acte, fenêtre recouvrante) fait-il écran au claim courant ?
@@ -506,10 +508,15 @@ export function lireCleClaim(s) {
  *   · SANS_PREUVE : oui, SAUF si le claim courant porte un article publié le jour du dernier essai ou après — une matière NOUVELLE.
  * Audit du 28/11/2026 (FR-2026-0148) : l'essai du 27/11 16:59 n'avait aucune page lisible ; la reprise d'Actu.fr du même jour, arrivée ensuite, restait masquée
  * 7 jours par ce verdict. Borné : le lendemain, le nouvel essai devient la référence et le même article ne relance plus rien. Sans article nouveau, l'expiration
- * de 7 jours (filtre ou source corrigés entre-temps) reste la seule voie de réexamen.
+ * de 7 jours reste la voie ordinaire de réexamen.
+ * RÉEXAMEN CIBLÉ APRÈS CORRECTION (`exigeVersion`) : quand un filtre ou une extraction a été corrigé pour CETTE affaire (data/reexamens-cibles.json, versionné, motivé),
+ * un verdict SANS_PREUVE écrit par un routage ANTÉRIEUR à la correction (mémoire sans version, ou de version inférieure) ne fait plus écran, quelle que soit la date de
+ * l'article. Une seule fois : l'essai suivant, écrit par le routage corrigé (il porte sa version), redevient la référence. La frontière est le CODE déployé, pas une date.
+ * Les autres affaires et les 554 claims mémorisés ne sont pas touchés ; ETABLI / REVIEW_REQUIRED jamais.
  */
-export function memoireFaitEcran(memo, claim) {
+export function memoireFaitEcran(memo, claim, { exigeVersion = null } = {}) {
   if (memo.verdict !== 'SANS_PREUVE' || !memo.vu_le) return true;
+  if (exigeVersion && !versionAuMoins(memo.version, exigeVersion)) return false;
   const jour = String(memo.vu_le instanceof Date ? memo.vu_le.toISOString() : memo.vu_le).slice(0, 10);
   return !(claim.items || []).some((i) => i.published && String(i.published).slice(0, 10) >= jour);
 }

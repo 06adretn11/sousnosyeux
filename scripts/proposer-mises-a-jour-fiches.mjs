@@ -20,7 +20,7 @@ import { fileURLToPath } from 'node:url';
 import { join } from 'node:path';
 import { connecter } from './lib/neon.mjs';
 import { dossierFiche, dossierGeneree, changementsFiche, empreinteApprouvee, empreintesApprouvees, hashDossier } from './lib/fiche-page.mjs';
-import { selectionnerMisesAJour, selectionnerEcartsEtat, versionsApprouveesPerdues, apportsNonRepris } from './lib/fiche-miseajour.mjs';
+import { selectionnerMisesAJour, selectionnerEcartsEtat, versionsApprouveesPerdues, apportsNonRepris, reconciliationsATraiter } from './lib/fiche-miseajour.mjs';
 import { jaccard } from './lib/fiche-composer.mjs';
 import { journaliser } from './lib/telegram-clics.mjs';
 import { prevenirUneFois } from './lib/prevenir.mjs';
@@ -79,7 +79,7 @@ const concurrentes = [];
 for (const id of idsPerte) {
   const ok = empreintesApprouvees(revuesPerte.filter((r) => r.case_id === id), id);
   const perdues = versionsApprouveesPerdues({ servi: hashDossier(tousPublies.get(id).d), approuvees: accepts.filter((a) => a.case_id === id && ok.includes(a.hash)) });
-  const aTraiter = perdues.filter((p) => { const e = essaisPerte.get(`concurrente:${p.hash}`); return !e || (['bloquee', 'erreur', 'delai'].includes(e.resultat) && Date.now() - new Date(e.at) >= 24 * 3600e3); });
+  const aTraiter = reconciliationsATraiter({ perdues, essais: essaisPerte });
   for (const p of perdues) console.log(`  · ${id} : version approuvée ${p.id8} (${p.hash}) NON SERVIE — même base que la version servie${aTraiter.includes(p) ? ' → candidate réconciliée' : ' (réconciliation déjà proposée ou décidée)'}`);
   if (aTraiter.length && !ecarts.groupes.some((g) => g.case_id === id)) { concurrentes.push({ case_id: id, sources: [], ks: aTraiter.map((p) => `concurrente:${p.hash}`), reconcilie: aTraiter }); if (!publie.has(id)) publie.set(id, tousPublies.get(id)); }
 }

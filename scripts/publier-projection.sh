@@ -36,6 +36,9 @@ pousser() {
 git config user.name "sny-bot"
 git config user.email "sny-bot@users.noreply.github.com"
 git add data/cases.json data/evenements.json data/hub-matiere/isoles.json
+# Versions de fiche approuvées dont le dossier vit dans un Hub (promouvoir-fiche, contrat lib/hub-application) : écrites dans le fichier du Hub AVANT la QA et la relecture
+# finale de ce passage ; aucune autre étape antérieure à la publication ne modifie ces fichiers (les aperçus de Hub sont préparés après).
+git add data/hub-matiere/*.json
 if [ -d data/hub-approuve ]; then git add data/hub-approuve; fi
 if ! git diff --cached --quiet; then
   git commit -m "publication: mise à jour validée par l'éditeur (${RECON_IDS:-} ${FICHES:-})"

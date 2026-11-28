@@ -33,14 +33,13 @@ export function selectionnerMisesAJour({ lignes, publie, approuvee, holds, deja,
     if (!approuvee(l.case_id)) { ecarte('VERSION_PUBLIQUE_NON_APPROUVEE'); continue; }
     // tousTypes : REPRISE après un « À revoir » de l'éditeur — toute analyse rattachée du lot (réaction, mobilisation, déclaration…) est TRANSMISE à la génération, dont les gardes (pertinence,
     // citation littérale, acteurs publiables) décident ce qui entre ; hors de ce cas, seul un événement de procédure déclenche une mise à jour.
-    // Une matière ACCEPTÉE par l'éditeur (parole, réaction, mesure) n'a aucune autre voie vers la fiche : le GO ne l'écrit pas (elle reste dans state_proposals.facts).
-    // Audit du 28/11/2026 : 18 enrichissements acceptés sans effet, écartés AUCUN_EVENEMENT_JUDICIAIRE. Elle déclenche une VERSION CANDIDATE (le GO sur la parole n'approuve
-    // pas la fiche : la nouvelle version repasse par sa propre proposition) ; sa source peut déjà être listée (la parole, elle, n'y est pas forcément).
-    const accepteeParEditeur = l.decision === 'ACCEPT' && !estDecisionMachine(l.decideur);
-    if (!tousTypes && !accepteeParEditeur && !(l.facts || []).some(faitJudiciaire)) { ecarte('AUCUN_EVENEMENT_JUDICIAIRE'); continue; }
+    // Une matière ACCEPTÉE par l'éditeur (parole, réaction, mesure) n'a PAS besoin d'une nouvelle version de fiche : la projection (lib/matiere-validee → data/evenements.json,
+    // `matiere`, destinations fiche et Hub) la sert telle quelle, sans nouvelle approbation. Vérifié le 29/11/2026 : 65 des 73 analyses acceptées retenues un temps par cette
+    // sélection étaient DÉJÀ servies (POC-05 : 12 paroles sur la fiche et le Hub Paris 11e). Les régénérer aurait demandé des GO redondants (diagnostic du 28/11 retiré).
+    if (!tousTypes && !(l.facts || []).some(faitJudiciaire)) { ecarte('AUCUN_EVENEMENT_JUDICIAIRE'); continue; }
     if (!l.url) { ecarte('SOURCE_SANS_ADRESSE'); continue; }
     if (MEDIAS_PAYANTS.includes(l.media)) { ecarte('SOURCE_PAYANTE'); continue; }
-    if (!accepteeParEditeur && urlsDe(pub.d).some((s) => s.url === l.url)) { ecarte('SOURCE_DEJA_DANS_LA_FICHE'); continue; }
+    if (urlsDe(pub.d).some((s) => s.url === l.url)) { ecarte('SOURCE_DEJA_DANS_LA_FICHE'); continue; }
     const g = par.get(l.case_id) || par.set(l.case_id, { case_id: l.case_id, sources: [], ks: [] }).get(l.case_id);
     g.ks.push(l.k);
     if (!g.sources.some((s) => s.url === l.url)) g.sources.push({ url: l.url, media: l.media, publication_date: l.pd });
@@ -102,4 +101,17 @@ export function apportsNonRepris(perdue, candidate, proche) {
   const textes = (d) => [...(d?.deroule || []).map((e) => e.texte), ...(d?.inconnues || []), ...(d?.reactions || []).map((r) => r.texte || r.libelle || '')].filter(Boolean);
   const dans = textes(candidate);
   return textes(perdue).filter((t) => !dans.some((x) => x === t || proche(x, t) >= 0.6));
+}
+
+/**
+ * Réconciliations À FAIRE parmi les versions perdues : « jamais refaite » vaut pour la VERSION perdue (journal `concurrente:<hash>`), pas pour l'affaire.
+ * Une réconciliation proposée, refusée ou sans apport n'est jamais refaite pour ce hash ; un essai bloqué / en erreur / en délai est retenté après `retenteH` heures ;
+ * une NOUVELLE version perdue (nouveau conflit, même sur une affaire déjà réconciliée) a une clé neuve, donc elle est traitée.
+ * @param {{perdues:{hash:string}[], essais:Map<string,{resultat:string, at:string|Date}>, now?:number, retenteH?:number}} o
+ */
+export function reconciliationsATraiter({ perdues, essais, now = Date.now(), retenteH = 24 }) {
+  return perdues.filter((p) => {
+    const e = essais.get(`concurrente:${p.hash}`);
+    return !e || (['bloquee', 'erreur', 'delai'].includes(e.resultat) && now - new Date(e.at) >= retenteH * 3600e3);
+  });
 }

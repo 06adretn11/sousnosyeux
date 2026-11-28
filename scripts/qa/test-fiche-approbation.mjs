@@ -117,7 +117,7 @@ t('génériques : les trois fiches V1 produisent le même gabarit de proposition
   t('remplacement · intégrité : un dossier modifié SANS approbation n’est pas servi (échec fermé) ; jamais d’écrasement d’une rédaction non approuvée', () => {
     assert.equal(sert([R(V1), R(V2)], V1bis), null);
     assert.equal(decider(ctx({ isoles: { dossiers: { 'FR-T-9': V1bis } } })).motif, 'DOSSIER_DEJA_PRESENT_PAS_D_ECRASEMENT');
-    assert.equal(decider(ctx({ hubs: [{ dossiers: { 'FR-T-9': V1 } }] })).motif, 'DOSSIER_DEJA_PRESENT_PAS_D_ECRASEMENT', 'un dossier de Hub n’est jamais remplacé');
+    assert.equal(decider(ctx({ hubs: [{ dossiers: { 'FR-T-9': V1 } }] })).motif, 'HUB_EMPREINTE_AVANT_ABSENTE_DU_MANIFESTE', 'un dossier de Hub n’est jamais remplacé sans sa base exacte');
   });
   t('remplacement · HOLD et affaire retirée gardent la priorité : promotion refusée', () => {
     assert.equal(decider(ctx({ holds: new Set(['FR-T-9']) })).motif, 'HOLD');

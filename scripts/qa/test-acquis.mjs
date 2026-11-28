@@ -326,4 +326,25 @@ t('inconnues DÉDUITES recalculées sur le déroulé fusionné (audit du 28/11/2
   assert.ok(conserverAcquis({ precedent: enqueteSeule, candidat: enqueteSeule, aujourdhui: '2026-11-28' }).journal.inchange, 'inconnue exacte retirée');
 });
 
+t('DOSSIER DE HUB (audit du 29/11/2026 : FR-2026-0113, POC-07 approuvées le 03/11, jamais appliquées) : la version approuvée s’écrit dans le Hub selon le contrat hub-application — base exacte exigée, concurrence refusée, sans base refusée, déjà appliquée = rien', () => {
+  const V1 = { deroule: [etape('plainte', null, 'Selon Média A, des familles ont porté plainte.', 'a')], inconnues: [] };
+  const V2 = { ...V1, deroule: [...V1.deroule, etape('audience', '2026-02-01', 'Selon Média B, l’audience s’est tenue le 1er février 2026.', 'b')] };
+  const V1x = { ...V1, inconnues: ['Modification concurrente du Hub.'] };
+  const approb = (d, id8) => ({ reviewed_by: 'Adrien (Telegram, fiche)', decision: 'validé', comment: `[Fiche approuvée ${id8}] FR-X-0001 hash=${hashDossier(d)}` });
+  const revues = [approb(V1, 'aaaaaaaa'), approb(V2, 'bbbbbbbb')];
+  const hubAvec = (d) => [{ dossiers: {} }, { dossiers: { 'FR-X-0001': d, 'FR-X-0002': V1 }, reponses: ['r'] }];
+  const base = { id: 'FR-X-0001', cases: [{ case_id: 'FR-X-0001' }], holds: new Set(), isoles: { dossiers: {} } };
+  const ok = decider({ ...base, hubs: hubAvec(V1), generee: { d: V2, proposable: true, precedent_hash: hashDossier(V1) }, revues });
+  assert.equal(ok.ok, true, JSON.stringify(ok)); assert.equal(ok.hub, 1); assert.equal(ok.remplace, hashDossier(V1));
+  assert.equal(decider({ ...base, hubs: hubAvec(V1x), generee: { d: V2, proposable: true, precedent_hash: hashDossier(V1) }, revues }).motif, 'BASE_PERIMEE');
+  assert.match(decider({ ...base, hubs: hubAvec(V1), generee: { d: V2, proposable: true, precedent_hash: null }, revues }).motif, /^HUB_EMPREINTE_AVANT_ABSENTE/);
+  assert.equal(decider({ ...base, hubs: hubAvec(V2), generee: { d: V2, proposable: true, precedent_hash: hashDossier(V1) }, revues }).motif, 'DEJA_PROMUE');
+  // Approbation manquante : refus avant tout contrat de Hub.
+  assert.equal(decider({ ...base, hubs: hubAvec(V1), generee: { d: V2, proposable: true, precedent_hash: hashDossier(V1) }, revues: [approb(V1, 'aaaaaaaa')] }).motif, 'EMPREINTE_APPROUVEE_DIFFERENTE');
+  // Raccords : la promotion écrit le fichier du Hub ; la publication l'embarque ; la relecture finale le couvre.
+  assert.match(src('scripts/promouvoir-fiche.mjs'), /hubsModifies\.add\(p\.hub\)/);
+  assert.match(src('scripts/publier-projection.sh'), /git add data\/hub-matiere\/\*\.json/);
+  assert.match(src('scripts/promouvoir-fiche.mjs'), /git', \['checkout', 'HEAD', '--', 'data\/hub-matiere\/'/);
+});
+
 console.log(`\n${n} contrôles acquis (relecture ≠ effacement) : OK`);
