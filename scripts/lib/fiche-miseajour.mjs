@@ -5,7 +5,8 @@
 // publiée ne bougeait jamais. Ici on ne décide que de la SÉLECTION ; la génération (generer-fiche), l'aperçu, la proposition (proposer-fiche), le clic,
 // la promotion et la vérification du site sont ceux qui existent déjà.
 // =====================================================================
-import { urlsDe, MEDIAS_PAYANTS } from './fiche-page.mjs';
+import { urlsDe, MEDIAS_PAYANTS, hashDossier } from './fiche-page.mjs';
+import { INCONNUE_SUITE, INCONNUE_AUDIENCE_ANNONCEE, INCONNUE_ETAPE_NON_ETABLIE, inconnueIssueDe } from './fiche-composer.mjs';
 import { estDecisionMachine } from './decision-machine.mjs';
 
 /** Types d'événement de la PROCÉDURE judiciaire (une suspension, une mobilisation, une réaction publique ou une réponse d'institution n'en sont pas). */
@@ -114,4 +115,33 @@ export function reconciliationsATraiter({ perdues, essais, now = Date.now(), ret
     const e = essais.get(`concurrente:${p.hash}`);
     return !e || (['bloquee', 'erreur', 'delai'].includes(e.resultat) && now - new Date(e.at) >= retenteH * 3600e3);
   });
+}
+
+/**
+ * ÉCHÉANCES PASSÉES SANS MATIÈRE NOUVELLE. Les phrases « ce que l'on ne sait pas » DÉRIVÉES du déroulé (audience annoncée / étape non établie / suite inconnue) dépendent de
+ * la date du jour : une audience annoncée au 7/12, sans article nouveau, restait « annoncée » sur la fiche servie le 8/12 — aucun autre déclencheur (enrichissement, écart
+ * d'état, version perdue) ne s'allume (contrôle du 29/11/2026). La phrase servie est comparée à celle que donne AUJOURD'HUI le déroulé SERVI (même calcul que la relecture :
+ * lib/fiche-composer inconnueIssueDe). Écart => relecture de la fiche approuvée (generer-fiche, sans source nouvelle ; lib/fiche-acquis recalcule la phrase) => MISE À JOUR
+ * proposée, jamais publiée sans GO. Le passage du temps ne prouve ni la tenue de l'audience ni une décision : « étape non établie », état et carte inchangés.
+ * Une sollicitation par version servie : clé `echeance:<hash servi>` (proposée, refusée, sans apport => jamais refaite ; blocage/erreur/délai retenté après 24 h).
+ */
+export function selectionnerEcheancesPassees({ publie, approuvee, holds, essais, aujourdhui, now = new Date(), retenteH = 24 }) {
+  const DERIVEES = [INCONNUE_SUITE, INCONNUE_AUDIENCE_ANNONCEE, INCONNUE_ETAPE_NON_ETABLIE];
+  const groupes = [], ecartees = [];
+  for (const [id, pub] of publie) {
+    const d = pub?.d;
+    const servie = (d?.inconnues || []).find((l) => DERIVEES.includes(l)) ?? null;
+    // Une étape encore présentée « À venir : » alors que sa date est passée (même relecture : lib/fiche-acquis retire la présentation, jamais l'annonce).
+    const aVenirPasse = (d?.deroule || []).some((e) => e.date && String(e.date).slice(0, 10) <= aujourdhui && /^À venir : /.test(e.texte || ''));
+    const juste = servie ? inconnueIssueDe(d.deroule || [], aujourdhui) : null;
+    if (juste === servie && !aVenirPasse) continue;
+    const k = `echeance:${hashDossier(d)}`;
+    const ecarte = (motif) => ecartees.push({ k, case_id: id, motif });
+    if (holds.has(id)) { ecarte('HOLD'); continue; }
+    if (!approuvee(id)) { ecarte('VERSION_PUBLIQUE_NON_APPROUVEE'); continue; }
+    const essai = essais.get(k);
+    if (essai && (!['bloquee', 'erreur', 'delai'].includes(essai.resultat) || now - new Date(essai.at) < retenteH * 3600e3)) { ecarte('DEJA_TRAITEE'); continue; }
+    groupes.push({ case_id: id, sources: [], ks: [k], echeance: { servie, juste, a_venir_passe: aVenirPasse } });
+  }
+  return { groupes, ecartees };
 }

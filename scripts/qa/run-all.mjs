@@ -84,6 +84,11 @@ const ETAPES = [
     bloquant: true,
   },
   {
+    nom: 'Passage d’une échéance sans matière nouvelle — horloge contrôlée : ni « à venir » périmé, ni tenue déduite, une seule sollicitation par version servie',
+    script: 'scripts/qa/test-echeance-passee.mjs',
+    bloquant: true,
+  },
+  {
     nom: 'Sources suivies — publications d’organismes (attribution, rattachement par le texte, mémoire, échecs visibles)',
     script: 'scripts/qa/test-sources-suivies.mjs',
     bloquant: true,

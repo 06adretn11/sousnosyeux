@@ -2,9 +2,11 @@
 
 Point de départ : mandat du 28/11 (dossier de preuves préparé hors environnement). Tout ce qui suit a été **relu dans Neon, les journaux GitHub et le site servi** le 28/11 vers 14 h 30–16 h UTC, sur `main` = 3b9c838 (PR 172).
 
-## 0. Synthèse courante — 29/11/2026 (FAIT AUTORITÉ)
+## 0. Synthèse courante — 29/11/2026, mise à jour de l'après-midi (FAIT AUTORITÉ)
 
-> Les sections 1 à 7 sont **historiques** (28/11) : elles contiennent des diagnostics depuis corrigés (§2-C retiré, §3 infirmé, §5 et §7-5 remplacés). Le §8 détaille la passe de finition ; cette synthèse résume l'état de référence. Extraction Neon de référence : 2026-11-28T20:33Z ; site relu le 28/11 vers 20 h 45 UTC. Branche `fix/maintenance-ecart-etat-fiche`, PR 173 — le commit exact de cette synthèse est celui de la tête de la PR.
+> Les sections 1 à 7 sont **historiques** (28/11) : elles contiennent des diagnostics depuis corrigés (§2-C retiré, §3 infirmé, §5 et §7-5 remplacés). Le §8 détaille la passe de finition, le §9 le contrôle du passage du temps (29/11) ; cette synthèse résume l'état de référence. Extraction Neon de référence : 2026-11-28T20:33Z (compléments du 29/11 : propositions des 5 matières non publiées). Site relu le 28/11 vers 20 h 45 UTC.
+>
+> **Références exactes** : `main` = `22d4073` (inchangé au 29/11). Code vérifié précédent = `6a47de7` (QA_PASSED, CI « Workers Builds » verte). Passe du 29/11 = commit suivant sur la même branche (son hash, sa QA et sa CI sont consignés au §9-5). **Fusion et déploiement : non effectués** (refus du contrôle de permissions, non retenté) — aucun effet de cette PR n'est observé en production.
 
 ### 0-1. Problème de départ et périmètre traité
 
@@ -28,7 +30,8 @@ Point de départ : mandat du 28/11 (dossier de preuves préparé hors environnem
 | Versions concurrentes | « supplantée » = simple ligne de journal | détection, alerte unique, réconciliation par VERSION (nouveau conflit traité, refus conservé) | test-fiche-maj (2 conflits, 24 h) | sélection réelle : FR-0144, FR-0046 | poussé | 2 propositions + GO |
 | GO de fiche non appliqué dans un Hub | promotion refusant tout dossier de Hub ; contrat `hub-application` jamais appelé | promotion via le contrat (contenu exact, base exacte, concurrence refusée, contrôle final, déjà appliqué = rien) ; publication embarque les Hubs | test-acquis, test-appliquer-hubs, test-fiche-priorite | simulation réelle : FR-0113, POC-07 promouvables | poussé | 1er `sny-clics` après fusion + site |
 | Inconnues déduites contredites | la fusion avec la version approuvée gardait l'ancienne phrase dérivée | recalcul sur le déroulé fusionné, dans les deux sens | test-acquis | 64 dossiers : FR-0133, FR-0144, FR-0149 | poussé | propositions + GO |
-| Dates d'audience | horizon fixe (14 j) : « lundi prochain » du 21/11 encore « à venir » le 28/11 | échéance calculée depuis la date de l'article (lecture la plus proche) ; échéance non établie ou passée → inconnue explicite, annonce conservée et attribuée, jamais « tenue » | test-generer-fiche (cas 21/11 → 23/11) | — | poussé | — |
+| Dates d'audience | horizon fixe (14 j) : « lundi prochain » du 21/11 encore « à venir » le 28/11 | échéance calculée depuis la date de l'article (lecture la plus proche) ; échéance non établie ou passée → inconnue explicite, annonce conservée et attribuée, jamais « tenue » | test-generer-fiche (cas 21/11 → 23/11) | — | poussé (`6a47de7`) | — |
+| **Échéance passée sans matière nouvelle** (29/11, §9) | aucun déclencheur ne relisait une fiche servie dont l'audience annoncée devient passée ; et la relecture faisait d'une **annonce** passée une « **Audience tenue** » ; « À venir : », « Prochaine étape · à venir » et la synthèse restaient de la version approuvée ; une rectification de la seule phrase dérivée était jugée « sans changement substantiel », donc jamais proposée | sélection `selectionnerEcheancesPassees` dans la maintenance des fiches existante (calcul pur à chaque passage ; relecture seulement en cas d'écart ; clé `echeance:<empreinte servie>`) ; annonce antérieure ≠ procès tenu ; présentation « à venir » retirée à la fusion ; rectification motivée admise comme `--correction` | test-echeance-passee (7, horloge contrôlée 6/12 → 8/12 → rejeu) | sélection réelle au 29/11 : FR-0144, FR-0149 (au 8/12 : FR-0144 aussi pour « À venir ») | poussé (§9-5) | 1er passage réel après fusion → candidates → GO |
 | Audience renvoyée (Montauban) | audience renvoyée comptée comme procès tenu | `RENVOYEE` | test-generer-fiche | — | poussé | génération réelle `designee` |
 | Procès en appel annoncé | « sera rejugé » non reconnu | motif étendu | test-prochain-acte (chaîne complète) | essai contrôlé | poussé | — |
 | Procédures confondues (FR-0032) | classement 2022 (plainte antérieure, rouverte) contre condamnation 2025 | antériorité = marque **et** date antérieure à une autre issue datée | tests négatifs | source relue (BFM DICI 21/06/2025) | poussé | — |
@@ -50,11 +53,13 @@ Point de départ : mandat du 28/11 (dossier de preuves préparé hors environnem
 | d2e2484d | FR-0012 | appel | événement `voie_de_recours` | **intégrée** : événement appliqué, « appel » présent sur la fiche servie |
 | b7a50039 | FR-0133 | appel | événement `voie_de_recours` | **intégrée** (idem) |
 | f64ef713 | FR-0046 | appel | événement `voie_de_recours` | **intégrée** (idem) |
-| 83d53331 | FR-0133 | mobilisation, portée territoire | aucune (aucun Hub publié pour ce territoire) | **exclue de l'affichage, conservée** (`construireMatiere` : sans destination) |
-| 56564685 | FR-0029 | mobilisation, territoire | aucune | **exclue, conservée** (idem) |
-| b9d70794 | FR-0146 | mobilisation, territoire | aucune | **exclue, conservée** (idem) |
-| b4c410a5 | FR-0146 | mobilisation, territoire | aucune | **exclue, conservée** (idem) |
-| dfcc5c1c | FR-0005 | enquête administrative de la Ville (Le Figaro), fait sans libellé public | aucune | **non publiée** : le contrat de projection exige un libellé public ; une intégration demanderait une mise à jour de fiche rédigée et son GO |
+| 83d53331 | FR-0133 | mobilisation annoncée, portée territoire « Caen » (ici, 07/10/2026) | aucune : Rots n'est pas dans « Caen » (pas de fiche) ; aucun Hub publié ne couvre le Calvados | **exclusion voulue, conservée en mémoire** — reprise automatique si un Hub contenant Caen est publié (voir règle ci-dessous) |
+| 56564685 | FR-0029 | rassemblement d'enseignants annoncé, territoire « Matignon » (ici) | aucune : « Matignon » n'est ni Chauny ni un territoire de Hub résoluble (échec fermé) | **exclusion voulue, conservée** ; ne sera projetée par aucun Hub départemental. Réserve : l'URL rattachée (`ici.fr/hauts-de-france/aisne-02/chauny`) est une page de rubrique, pas un article — à ne pas réutiliser comme preuve |
+| b9d70794 | FR-0146 | rassemblement de parents tenu le 06/11 (ToutMontpellier.fr), portée territoire **sans territoire nommé** | aucune : territoire absent → échec fermé partout (fiche et Hub) | **conservée, jamais projetée en l'état**, même si un Hub Hérault est publié ; reprise seulement par un fait corrigé (territoire ou portée nommés par la source) passé par une nouvelle proposition et un GO |
+| b4c410a5 | FR-0146 | rassemblement annoncé (Actu.fr, 20/11), portée territoire sans territoire nommé | aucune (idem) | **conservée, jamais projetée en l'état** (idem) |
+| dfcc5c1c | FR-0005 | inspection générale de la Ville de Paris (saisie le 30/01) : conclusions présentées aux familles ; type `mesure_institutionnelle`, **aucun libellé public** (Le Figaro, 06/11/2026) | aucune | **maintenue en attente, motif écrit** : l'accès libre et intégral à l'article n'a pas pu être vérifié (récupération refusée le 29/11 ; l'analyse n'en a lu que trois phrases d'ouverture) — principe « contenu non vérifié = non publiable ». Prochaine action, si la lecture libre est confirmée : matière rédigée dans `data/fiches-enrichissements/FR-2026-0005.json` puis `sny-maj-fiches enrichir=true` → mise à jour proposée pour GO. Aucun libellé inventé |
+
+**Règle de périmètre appliquée aux mobilisations** (`scripts/lib/destinations.mjs`, en-tête et `destinationsDe`) : une information de portée « territoire » ne va sur une fiche que si la commune de l'affaire est contenue dans le territoire nommé par la source, et sur un Hub que si ce Hub est **publié** et que son périmètre contient ce territoire (échec fermé si le territoire est inconnu) ; sinon « l'information reste en mémoire (affaire sans fiche, territoire sans Hub), aucune page créée ». La projection (`project-evenements`, à chaque `sny-clics`) recalcule ces destinations : si un Hub couvrant le territoire est publié plus tard (avec son propre GO de Hub), la mobilisation y apparaît **sans nouveau GO sur le fait**. Aucun Hub n'est créé pour faire disparaître ces exceptions. Ces cinq éléments ne sont **ni publiés ni perdus**.
 
 ### 0-5. Résultats métier par affaire
 
@@ -62,8 +67,9 @@ Point de départ : mandat du 28/11 (dossier de preuves préparé hors environnem
 |---|---|---|
 | FR-0113 (Bordeaux-Gironde), POC-07 (Paris 11e) | GO du 03/11 jamais appliqué | **GO existant réappliqué** au 1er `sny-clics` après fusion (simulation réelle) — non observé |
 | FR-0146 Montpellier | fiche « enquête », carte « mise en examen » | candidate générée au 1er `sny-maj-fiches` → GO |
-| FR-0144 Saint-Aubin, FR-0046 Rezé | versions perdues | candidates réconciliées → GO (FR-0144 : inconnue recalculée) |
-| FR-0133 Rots, FR-0149 Beauvais | inconnue contredite (servie) | reprise `regenerer` après fusion (aucun déclencheur automatique sans matière nouvelle) → candidate → GO |
+| FR-0144 Saint-Aubin, FR-0046 Rezé | versions perdues | candidates réconciliées → GO (FR-0144 : inconnue recalculée ; après le 7/12 la même candidate unique porte aussi l'échéance passée) |
+| FR-0149 Beauvais | « audience annoncée » sans audience à venir | **déclencheur automatique désormais** (échéance, §9) : candidate au 1er `sny-maj-fiches` après fusion → GO ; plus de reprise manuelle nécessaire (vérifier avant tout dispatch) |
+| FR-0133 Rots | inconnue « aucun acte au-delà de l'enquête » contredite | reprise `regenerer` après fusion (inconnue non dérivée de l'échéance : pas de déclencheur automatique) ; la candidate est désormais admise même si cette rectification est le seul changement (§9-3) → GO |
 | FR-0148 Le Perreux | reprise AFP manquée | réexamen au prochain `sny-cycle` (simulation : 3 claims, Figaro candidat) ; `regenerer` disponible |
 | FR-0150 Montauban | 5 refus | `designee` après fusion : confirmation de la cause |
 | FR-0032 Gap | mises à jour bloquées | débloquées (fiche servie déjà juste) |
@@ -72,19 +78,21 @@ Point de départ : mandat du 28/11 (dossier de preuves préparé hors environnem
 
 ### 0-6. Tests et preuves
 
-Exécutés localement sur la branche : QA complète `scripts/qa/run-all.mjs` = **QA_PASSED** (avant chaque commit) ; tests ciblés : test-recherche-veille (25), test-fiche-maj (30), test-acquis (21), test-generer-fiche (99), test-prochain-acte (7), test-fiche-approbation (20), test-fiche-priorite (29), test-appliquer-hubs (10). Simulations réelles **en lecture seule** : sélection des mises à jour, promotion (`--depuis-propositions` sans `--ecrire`), dry-run du cycle sur FR-0148, rejeu des 64 dossiers servis. Observation publique : sitemap (63 / 5), fiches POC-05, FR-0012, FR-0133, FR-0046, Hub Paris 11e. CI de la PR : contrôle « Workers Builds » (seul contrôle configuré). **Non exécuté** : tout effet en production (fusion refusée).
+Exécutés localement sur la branche : QA complète `scripts/qa/run-all.mjs` = **QA_PASSED** (avant chaque commit) ; tests ciblés : test-recherche-veille (25), test-fiche-maj (30), test-acquis (21), test-generer-fiche (99), test-prochain-acte (7), test-fiche-approbation (20), test-fiche-priorite (29), test-appliquer-hubs (10), **test-echeance-passee (7, 29/11)**. Simulations réelles **en lecture seule** : sélection des mises à jour, promotion (`--depuis-propositions` sans `--ecrire`), dry-run du cycle sur FR-0148, rejeu des 64 dossiers servis. Observation publique : sitemap (63 / 5), fiches POC-05, FR-0012, FR-0133, FR-0046, Hub Paris 11e. CI de la PR : contrôle « Workers Builds » (seul contrôle configuré). **Non exécuté** : tout effet en production (fusion refusée).
 
 ### 0-7. Apports pour l'utilisateur
 
 - **Déjà observé** : aucune régénération redondante ni GO inutile ne sera demandé pour la matière acceptée (retrait) ; les chiffres et le périmètre sont réconciliés.
-- **Attendu après fusion (non observé)** : deux GO oubliés publiés sans nouvelle validation (FR-0113, POC-07) ; Montpellier, Saint-Aubin, Rezé, Rots, Beauvais remis en cohérence par des candidates soumises à GO ; Le Perreux retrouvé par la veille ; toute perte de version ou d'application signalée une fois ; des fiches qui ne présentent plus une audience passée comme à venir ; des mises à jour de fiches toutes les 30 min au lieu de ~2 par jour, sans clic.
+- **Attendu après fusion (non observé)** : deux GO oubliés publiés sans nouvelle validation (FR-0113, POC-07) ; Montpellier, Saint-Aubin, Rezé, Rots, Beauvais remis en cohérence par des candidates soumises à GO ; Le Perreux retrouvé par la veille ; toute perte de version ou d'application signalée une fois ; une fiche dont l'audience annoncée passe sans article nouveau proposée à la correction **une seule fois**, sans jamais affirmer que l'audience s'est tenue ; des mises à jour de fiches toutes les 30 min au lieu de ~2 par jour, sans clic. Tant qu'une candidate attend un GO, la fiche servie reste l'ancienne version : elle n'est pas « corrigée ».
+- **Couverture non délivrée (assumée)** : 4 mobilisations sans destination publique et 1 fait sans libellé (FR-0005), tableau 0-4.
 - **Sollicitations Telegram** : uniquement des candidates à décision (une par affaire) et des alertes uniques par objet ; aucune relance d'un refus.
 
 ### 0-8. Reste à faire
 
 1. **Fusion de la PR 173** (bloquée par le contrôle de permissions) — puis les vérifications du §8-7.
 2. **FR-0004** et **PARIS-006** : décisions préparées au §8-6.
-3. Contrôles récurrents actifs après fusion : `sny-clics` (promotion, contrôle du site servi), `sny-cycle` (veille, preuve, réexamens), `sny-maj-fiches` (écarts, réconciliations) ; signaux : `version-perdue:*`, `maj-fiche-bloquee:*`, `fiche-bloquee:*` (une fois par objet).
+3. Contrôles récurrents actifs après fusion : `sny-clics` (promotion, contrôle du site servi), `sny-cycle` (veille, preuve, réexamens), `sny-maj-fiches` (écarts, réconciliations, **échéances passées**) ; signaux : `version-perdue:*`, `maj-fiche-bloquee:*`, `fiche-bloquee:*` (une fois par objet) ; journal `maj-fiche:echeance:*` (une sollicitation par version servie).
+4. **FR-0005** : vérifier l'accès libre à l'article du Figaro avant toute matière rédigée (tableau 0-4).
 
 ## 1. Cibles internes — état réel (HISTORIQUE, 28/11)
 
@@ -248,7 +256,7 @@ STATE_CHANGE sans décision : 7 × FR-0144 « mise en examen → procès » (mê
 | ACCEPT humain | 60 j | **hors** `+reactions` | **7** (ce sont les 7 du §7-4 : filtre différent, pas une contradiction) |
 | sans décision | 60 j | hors `+reactions`, non écartées | **155** — **non reprises** par la voie fiche (aucune n'est un événement judiciaire étayé) ; elles restent des attentes humaines ou des informations sans bouton |
 
-**Corpus** : l'inventaire initial (**63 fiches, 5 Hubs**) est **juste**. Mon contrôle du §7 portait sur `isoles.json` seul (50 dossiers) et sur une liste de Hubs périmée. Réalité du 28/11 : 64 dossiers dans `data/hub-matiere` = 50 isolés + Paris 11e 8 + Landes 2 + Hautes-Alpes 2 + Bordeaux-Gironde 2 (Haute-Garonne, Hérault, Seine-Maritime, Somme : 0 dossier) ; `sitemap.xml` sert **63** `/affaires/` et **5** `/territoires/` (Bordeaux-Gironde, Hautes-Alpes, Landes, Paris 11e, Seine-Maritime). Seul dossier non servi en fiche : **FR-0016** (Hub Paris 11e) — aucune approbation de fiche (`fichesApprouvees`), page 404, cité dans le Hub : conforme. Publiées sans fiche : FR-0004, 0013, 0026, 0143, 0145, 0150. Contrôle des inconnues refait sur les **64** dossiers : seules FR-0133 et FR-0144 concernées (inchangé).
+**Corpus** : l'inventaire initial (**63 fiches, 5 Hubs**) est **juste**. Mon contrôle du §7 portait sur `isoles.json` seul (50 dossiers) et sur une liste de Hubs périmée. Réalité du 28/11 : 64 dossiers dans `data/hub-matiere` = 50 isolés + Paris 11e 8 + Landes 2 + Hautes-Alpes 2 + Bordeaux-Gironde 2 (Haute-Garonne, Hérault, Seine-Maritime, Somme : 0 dossier) ; `sitemap.xml` sert **63** `/affaires/` et **5** `/territoires/` (Bordeaux-Gironde, Hautes-Alpes, Landes, Paris 11e, Seine-Maritime). Seul dossier non servi en fiche : **FR-0016** (Hub Paris 11e) — aucune approbation de fiche (`fichesApprouvees`), page 404, cité dans le Hub : conforme. Publiées sans fiche : FR-0004, 0013, 0026, 0143, 0145, 0150. Contrôle des inconnues refait sur les **64** dossiers : **trois** fiches concernées — FR-0133, FR-0144 et FR-0149 (FR-0149 trouvée au rejeu du 29/11 avec le calcul d'échéance, cf. §8-2).
 
 ### 8-4. Destination Hub (finition D) — défaut trouvé et corrigé
 
@@ -274,8 +282,9 @@ Le 28/11, j'ai conclu qu'un GO sur une parole « n'écrivait rien » et j'ai fai
 | ~~Matière acceptée sans voie~~ | **retiré** : la projection `matiere` sert déjà la matière acceptée (65/73) ; la voie fiche ne régénère plus pour elle | test-fiche-maj | site servi : POC-05 (12 paroles, fiche + Hub) | vérifié (servi) | 7 non projetées = rassemblements / appels, voies propres |
 | Versions concurrentes | détection, alerte unique, réconciliation par version | test-fiche-maj (2 conflits) | sélection réelle FR-0144, FR-0046 | préparé | 2 propositions + GO |
 | **Hub non appliqué** | contrat de Hub branché à la promotion et à la publication | test-acquis, test-appliquer-hubs | simulation réelle : FR-0113, POC-07 promouvables | préparé | passage sny-clics réel + site servi |
-| Inconnues contredites | recalcul sur déroulé fusionné | test-acquis, test-generer-fiche | 64 dossiers : 0133, 0144 | préparé | propositions + GO |
-| Dates relatives / audience au futur | horizon des échéances relatives ; « sera rejugé » | test-generer-fiche, test-prochain-acte | essai enchaîné | préparé | — |
+| Inconnues contredites | recalcul sur déroulé fusionné | test-acquis, test-generer-fiche | 64 dossiers : 0133, 0144, 0149 | préparé | propositions + GO |
+| Dates relatives / audience au futur | échéance calculée depuis la date de l'article (plus d'horizon fixe) ; « sera rejugé » | test-generer-fiche, test-prochain-acte | cas du 21/11 → 23/11 ; essai enchaîné | préparé (`6a47de7`) | — |
+| Échéance passée sans matière nouvelle | sélection par échéance dans la maintenance des fiches ; annonce passée ≠ audience tenue (§9) | test-echeance-passee | sélection réelle : 0144, 0149 | préparé (§9-5) | 1er passage réel + GO |
 | Audience renvoyée (Montauban) | `RENVOYEE` | test-generer-fiche | — | préparé | génération réelle `designee` |
 | Procédures confondues (FR-0032) | antériorité = marque + date antérieure | tests négatifs | source relue | préparé | — |
 | Cadence / reprise | workflow_run sur sny-clics | test-acteurs-terrain | sny-clics tourne toutes les 30 min sur `main` (observé) ; sny-maj-fiches n'a pas encore ce déclencheur | préparé | **1er déclenchement automatique** après fusion |
@@ -287,7 +296,7 @@ Le 28/11, j'ai conclu qu'un GO sur une parole « n'écrivait rien » et j'ai fai
 - **Sources exactes** : Le Parisien, 20/03/2026 — https://www.leparisien.fr/paris-75/paris-trois-hommes-dont-deux-animateurs-periscolaires-interpelles-pour-agressions-sexuelles-sur-douze-enfants-a-lecole-20-03-2026-JPKBOBEW5BBTZEMR6FDSHUOOVY.php (inaccessible : 403) ; CNEWS, 20/03/2026 — https://www.cnews.fr/faits-divers/2026-03-20/violences-sexuelles-dans-le-periscolaire-paris-trois-hommes-dont-deux ; franceinfo, 15/09/2026 — https://www.franceinfo.fr/societe/education/violences-dans-le-periscolaire/scandale-des-violences-sexuelles-dans-le-periscolaire-un-animateur-d-une-ecole-du-15e-arrondissement-de-paris-condamne-a-un-an-de-prison-ferme_8193590.html ; RFI, 15/09/2026 — https://www.rfi.fr/fr/france/20260915-france-premi%C3%A8re-peine-de-prison-ferme-dans-le-scandale-du-p%C3%A9riscolaire-parisien (Le Dauphiné exclu : proposition a14de52e REFUSÉE).
 - **Éléments de continuité** : CNEWS répartit les trois hommes interpellés entre trois écoles — « Dans une école du XVe arrondissement, neuf enfants âgés de 6 à 9 ans auraient été victimes d'agressions commises par un animateur » ; les deux autres concernent une maternelle du XXe et un établissement du Xe. franceinfo et RFI : « un ancien animateur de l'école Vigée-Lebrun » (XVe), faits de septembre 2022 à janvier 2024, neuf élèves de 5 à 10 ans ; franceinfo : « Suspendu dans un premier temps, il avait ensuite été licencié ». Concordent : arrondissement, rôle, nombre de victimes.
 - **Incertitudes** : CNEWS ne nomme pas l'école — « école du XVe » = Vigée-Lebrun est une **déduction**, non une information sourcée ; Le Parisien (qui la nommait peut-être) est inaccessible ; les âges diffèrent (6-9 ans / 5-10 ans) ; aucune source ne dit que l'homme condamné est l'un des interpellés du 20/03. La carte FR-0004 a été créée à partir de la dépêche de mars (« trois hommes, douze enfants ») : elle agrège donc des faits d'autres écoles.
-- **Candidate recommandée (A — recentrer, sous réserve)** : FR-0004 ne porte que l'animateur de l'école du XVe ; résumé neutre proposé : « Selon franceinfo et RFI (15 septembre 2026), un ancien animateur de l'école Vigée-Lebrun a été condamné ce jour-là en première instance par le tribunal correctionnel de Paris pour agressions sexuelles sur plusieurs enfants. Selon franceinfo, son avocat n'envisageait pas, à ce stade, de faire appel ; le caractère définitif actuel de la décision n'est pas documenté. » Statut : « condamnation non définitive » (= définitif non établi). Mention de prudence : le lien avec les interpellations du 20/03 n'est pas établi par les sources. Enfants : « plusieurs enfants ». Levée du HOLD pour cette seule affaire, motif écrit. **Préalable demandé** : confirmer la continuité (ou accepter la carte limitée à la condamnation de Vigée-Lebrun, sans rattacher la dépêche de mars).
+- **Candidate recommandée (A — recentrer, sous réserve)** : FR-0004 ne porte que l'animateur de l'école du XVe ; résumé neutre proposé : « Selon franceinfo et RFI (15 septembre 2026), un ancien animateur de l'école Vigée-Lebrun a été condamné ce jour-là en première instance par le tribunal correctionnel de Paris pour agressions sexuelles sur plusieurs enfants. Selon franceinfo, son avocat n'envisageait pas, à ce stade, de faire appel ; le caractère définitif actuel de la décision n'est pas documenté. » **Portée de la preuve** : condamnation en première instance ; caractère définitif actuel non documenté (la déclaration de l'avocat ne l'établit pas, et l'absence d'information n'établit pas non plus le caractère non définitif). **Expression dans le contrat** (corrigé le 29/11 ; l'équivalence « = définitif non établi » est retirée) : l'énumération `statut_judiciaire` n'a pas de valeur « finalité non documentée » ; la valeur stockée serait la catégorie technique « condamnation non définitive », **sans** finalité `non_definitive` validée. Avec ces données, l'affichage public calculé dit déjà la nuance : badge de carte « Condamné » (sans « non-déf. », `web/src/pages/index.astro:68`), phrase d'état « une condamnation a été prononcée » (`web/src/lib/etat-wording.ts:114`), ligne de fiche « Appel et caractère définitif non documentés » (compositeur). Limite précise : le libellé des Hubs (`web/src/lib/territoires.ts:48`) afficherait « Condamnation non définitive » sans condition — sans effet ici, aucun Hub publié ne couvre Paris 15e ; à corriger avant tout Hub qui inclurait FR-0004. Aucun nouveau statut n'est créé. Mention de prudence : le lien avec les interpellations du 20/03 n'est pas établi par les sources. Enfants : « plusieurs enfants ». Levée du HOLD pour cette seule affaire, motif écrit. **Préalable demandé** : choisir le périmètre de la fiche. Ce choix ne prouve pas la continuité : même recentrée, la fiche ne présente pas les interpellations de mars et la condamnation de septembre comme une procédure unique, et la mention de prudence reste. Les sources, faits déjà approuvés et GO existants gardent leur portée.
 - Option B — scinder : affaire « condamnation de Vigée-Lebrun du 15/09 » d'un côté ; FR-0004 « enquête » pour les interpellations de mars de l'autre — à retenir si la continuité n'est pas jugée suffisante.
 - Option C — statu quo (HOLD maintenu ; la carte reste « enquête »).
 
@@ -305,5 +314,46 @@ Le 28/11, j'ai conclu qu'un GO sur une parole « n'écrivait rien » et j'ai fai
 
 - Fusion : `gh pr merge 173 --squash` refusée deux fois par le contrôle de permissions (motif « Destructive or Unwanted Actions ») ; **non retentée**, non contournée ; aucun workflow lancé depuis la branche.
 - Observé sur `main` le 28/11 : `sny-clics` relancé par le Worker toutes les 30 min sans clic humain (événements `workflow_dispatch` 18:00, 18:30 … 20:30 UTC, tous réussis) et `sny-cycle` déclenché derrière lui (sauté par la garde quotidienne après le passage de 15:37) ; `sny-maj-fiches` n’a tourné que 2 fois (planifié 00:42 et 15:50) — la cadence corrigée par la PR 173 n’est pas encore en service. Le déclencheur `workflow_run` de `sny-maj-fiches` et tout le code de la PR 173 : **non observables avant fusion**.
-- Après fusion (dans l'ordre) : vérifier le commit et le build ; laisser passer un `sny-clics` (promotion FR-0113 / POC-07 → site servi) ; observer le premier `sny-maj-fiches` déclenché automatiquement (FR-0146, réconciliations FR-0144 / FR-0046) ; dispatcher `FR-2026-0150 designee=true`, `FR-2026-0148 regenerer=true`, `FR-2026-0133 regenerer=true`, `FR-2026-0149 regenerer=true` (FR-0144 est déjà couverte par la réconciliation automatique : pas de doublon) ; observer le `sny-cycle` suivant pour FR-0148 (claims réexaminés → preuve → proposition) ; relancer une fois sans changement pour vérifier l'absence de doublon (journal `maj-fiche:*`, `version-perdue:*`).
+- Après fusion (dans l'ordre) : vérifier le commit et le build ; laisser passer un `sny-clics` (promotion FR-0113 / POC-07 → site servi) ; observer le premier `sny-maj-fiches` déclenché automatiquement (FR-0146, réconciliations FR-0144 / FR-0046) ; dispatcher `FR-2026-0150 designee=true`, `FR-2026-0148 regenerer=true`, `FR-2026-0133 regenerer=true` (FR-0144 est couverte par la réconciliation automatique et FR-0149 par la sélection d'échéance du §9 : pas de dispatch, sauf si le journal `maj-fiche:*` montre qu'aucun passage automatique ne les a traitées) ; observer le `sny-cycle` suivant pour FR-0148 (claims réexaminés → preuve → proposition) ; relancer une fois sans changement pour vérifier l'absence de doublon (journal `maj-fiche:*`, `version-perdue:*`).
 - Diffusion sociale : inchangée (relais REVIEW, aucune voie manuelle) ; elle ne conditionne pas l'actualisation du site.
+
+## 9. Passage du temps sans matière nouvelle — 29/11 (consigne de clôture)
+
+### 9-1. Question et méthode
+
+Même fiche, mêmes sources, même version : audience annoncée au **7 décembre** (article du 12/11), vue le **6** puis le **8 décembre**, sans article ni état nouveau. Horloge contrôlée (paramètre `aujourdhui`), circuit normal rejoué en local : sélection de la maintenance des fiches → relecture (compositeur + fusion des acquis) → admission de la proposition → rejeu. Aucune donnée réelle modifiée, aucun modèle appelé.
+
+### 9-2. Constat avant correction (lecture du code, puis rejeu)
+
+- **Aucun déclencheur** : la fiche publiée affiche les inconnues et la situation telles qu'approuvées (`FicheUnique.astro`, sans calcul à la date du jour ; le seul ajustement d'affichage existant vient d'une information validée, `hub-matiere.ts`). `proposer-mises-a-jour-fiches` ne connaissait que trois entrées (enrichissement récent, écart d'état, version perdue). Une fiche « audience à venir » le restait indéfiniment.
+- **Le temps devenait une preuve** : relue le 8/12, la même fiche était composée « Situation judiciaire : **Audience tenue** · 7 décembre 2026 » (`procesTenu` acceptait toute audience datée passée au texte de jugement, y compris « sera jugé »).
+- **Présentation périmée conservée** à la fusion des acquis : « À venir : … », « Prochaine étape · à venir · le procès n'a pas eu lieu », synthèse « ouvert ».
+- **Correction jamais proposée** : une candidate dont la seule différence est la phrase dérivée était « sans changement substantiel » (`proposer-mises-a-jour-fiches`, `proposer-fiche`). Le même verrou aurait bloqué la reprise `regenerer` prévue pour FR-0133 et FR-0149.
+
+### 9-3. Raccord minimal (aucun job, file, ni statut nouveaux)
+
+| Élément | Changement |
+|---|---|
+| `lib/fiche-miseajour.mjs` | `selectionnerEcheancesPassees` : calcul pur sur les fiches servies — phrase dérivée servie ≠ celle du déroulé servi à la date du jour, ou étape « À venir : » datée passée ; HOLD et version non approuvée écartés ; clé `echeance:<empreinte servie>` (proposée / refusée / sans apport = jamais refaite ; blocage retenté après 24 h) |
+| `proposer-mises-a-jour-fiches.mjs` | 4e entrée de sélection (après écarts d'état, réconciliations, enrichissements), fusionnée « une candidate par affaire », limite de 2 relectures par passage inchangée |
+| `lib/fiche-composer.mjs` | `annonceAnterieure` : une audience datée connue seulement par une annonce au futur publiée avant sa date n'est jamais « tenue » ; suite « Audience annoncée le … · date passée · tenue et issue non documentées » |
+| `lib/fiche-acquis.mjs` | « À venir : » retiré d'une étape approuvée dont la date est passée (texte attribué inchangé) ; suite « à venir » approuvée remplacée quand plus aucune audience n'est future ; `rectificationDerivee` |
+| `proposer-fiche.mjs`, `proposer-mises-a-jour-fiches.mjs` | une rectification motivée de phrase dérivée est admise comme l'est déjà `--correction` |
+
+### 9-4. Résultat (test-echeance-passee, 7 contrôles)
+
+| Exigence de la consigne | Résultat |
+|---|---|
+| Ce qui provoque la réévaluation | la maintenance des fiches existante (`sny-maj-fiches`, à chaque fin de `sny-clics`, ~30 min) : calcul pur, relecture seulement en cas d'écart |
+| L'échéance passée ne reste pas « future » | 6/12 : rien ; 8/12 : une relecture, candidate « étape non établie », sans « À venir » ni « Prochaine étape » |
+| Ni tenue ni décision déduites | situation « Mise en examen » conservée, aucune décision ajoutée, état et carte inchangés, annonce conservée et attribuée ; non-régression : une audience **rapportée** après sa date (« a été jugé ») reste tenue |
+| Pas de sollicitation identique | rejeu le 9/12 : `DEJA_TRAITEE` (proposée, sans changement, sans apport) ; après le GO : plus rien |
+| Contrat éditorial | la correction est une **candidate** à GO ; la fiche servie reste l'ancienne version jusqu'au GO |
+
+Sélection réelle en lecture seule sur les 64 fiches servies : au 29/11 → **FR-0144, FR-0149** ; au 8/12 → FR-0144 (phrase + « À venir » du 7/12), FR-0149. Aucune autre fiche.
+
+**Statut : résolu dans le code et la QA, non observé en production** (dépend de la fusion).
+
+### 9-5. Commit, contrôles
+
+Voir la description de la PR 173 et le retour final : commit de la passe du 29/11, QA complète, CI.

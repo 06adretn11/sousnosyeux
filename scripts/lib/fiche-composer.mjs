@@ -151,6 +151,9 @@ export const etapeAnnonceeDans = (deroule, aujourdhui) => (deroule || []).find((
   const e = echeanceEtape(d.texte, d.source?.publie_le);
   return !!e && e >= aujourdhui;
 });
+/** Étape DATÉE connue seulement par une annonce au futur publiée avant sa date : le passage de la date ne prouve ni sa tenue ni son issue. */
+export const annonceAnterieure = (d) => !!d?.date && FUTUR_ETAPE.test(String(d.texte || '').replace(/^À venir : /, ''))
+  && !!d.source?.publie_le && String(d.source.publie_le).slice(0, 10) < String(d.date).slice(0, 10);
 /** Étape annoncée au futur mais NON « à venir » aujourd'hui (échéance passée ou non établie) : ni à venir, ni tenue. */
 // Une annonce SUIVIE d'une étape de procédure datée du jour de l'article ou après (FR-2026-0137 : « sera déféré ce mercredi » puis mise en examen datée du 14/10)
 // est dépassée par cette étape : elle ne rend plus la suite « non établie ».
@@ -301,7 +304,9 @@ export function composer({ c, extractions, aujourdhui = new Date().toISOString()
     // « procès » et refuser la première fiche (ETAT_CARTE_PERIME_OU_CONTREDIT) cinq fois, alors que la carte « mise en examen » est étayée.
     // (« renvoyé DEVANT le tribunal » est une ordonnance de renvoi, pas un report : non visé.)
     const RENVOYEE = /renvoy[ée]+s? (?:au|à|à une date)|renvoi (?:au|à|de l['’]audience)|report[ée]+s? (?:au|à)|ajourn[ée]/i;
-    const procesTenu = deroule.some((d) => d.type === 'audience' && d.date && d.date <= aujourdhui && JUGEMENT.test(d.texte) && !DETENTION.test(d.texte) && !RENVOYEE.test(d.texte));
+    // Une audience datée PASSÉE n'est « tenue » que si une source le rapporte : une annonce au futur publiée AVANT la date (annonceAnterieure) ne le prouve pas. Contrôle du
+    // 29/11/2026 : « sera jugé le 7 décembre » (article du 12/11), relu le 8/12 sans article nouveau, devenait « Situation judiciaire : Audience tenue ».
+    const procesTenu = deroule.some((d) => d.type === 'audience' && d.date && d.date <= aujourdhui && JUGEMENT.test(d.texte) && !DETENTION.test(d.texte) && !RENVOYEE.test(d.texte) && !annonceAnterieure(d));
     etatSources = procesTenu ? 'procès' : types.has('mise_en_examen') ? 'mise en examen' : enqueteJudiciaire || types.has('garde_a_vue') ? 'enquête' : types.has('plainte') ? 'plainte' : null;
   }
   const carte = c.statut_judiciaire;
@@ -386,6 +391,8 @@ export function composer({ c, extractions, aujourdhui = new Date().toISOString()
     const mesures = deroule.filter((d) => /^mesure_/.test(d.type)).slice(0, 2)
       .map((d) => (/^Mesure annoncée/.test(d.texte) ? d.texte : `Mesure institutionnelle (distincte de la décision judiciaire) : ${MIN(d.texte)}`));
     const futureAudience = !issue && deroule.find((d) => d.type === 'audience' && d.date && d.date > aujourdhui);
+    // Audience annoncée dont la date est passée, sans compte rendu : ni « à venir », ni « tenue » (même règle que INCONNUE_ETAPE_NON_ETABLIE).
+    const audiencePassee = !issue && !futureAudience && etatSources !== 'procès' && [...deroule].reverse().find((d) => d.type === 'audience' && d.date && d.date <= aujourdhui && annonceAnterieure(d));
     const suite = issue
       ? (issue.appel === 'OUI' ? { label: 'Suite · recours', titre: 'Appel rapporté', meta: `selon ${issue.doc.media}`, cat: 'orange', lignes: ['Décision non définitive.', ...(ligneAppel ? [ligneAppel] : [])] }
         : appelAnnonce ? { label: 'Suite · recours', titre: 'Appel annoncé', meta: `selon ${appelAnnonce.source.media}`, cat: 'orange', lignes: [etat_actuel[1]] }
@@ -393,6 +400,7 @@ export function composer({ c, extractions, aujourdhui = new Date().toISOString()
           : { label: 'Suite · recours', titre: 'Aucun appel rapporté', meta: 'dans les sources consultées', cat: 'blue', lignes: [etat_actuel[1]].filter(Boolean) })
       : developpements.some((d) => d.type === 'appel') ? { label: 'Suite · recours', titre: 'Appel rapporté', meta: `selon ${developpements.find((d) => d.type === 'appel').source.media}`, cat: 'orange', lignes: [] }
       : futureAudience ? { label: 'Prochaine étape', titre: `Audience le ${dateFr(futureAudience.date)}`, meta: 'à venir · le procès n’a pas eu lieu', cat: 'blue', lignes: ['La personne mise en cause est présumée innocente.'] }
+      : audiencePassee ? { label: 'Étape annoncée', titre: `Audience annoncée le ${dateFr(audiencePassee.date)}`, meta: 'date passée · tenue et issue non documentées dans les sources lues', cat: 'blue', lignes: ['La personne mise en cause est présumée innocente.'] }
         : { label: 'Suite', titre: 'Issue de la procédure à documenter', meta: 'dans les sources consultées', cat: 'blue', lignes: ['La personne mise en cause est présumée innocente.'] };
     suite.lignes = [...(liberation ? [`Évolution rapportée : ${liberation.texte}`] : []), ...developpements.map((d) => `Évolution rapportée : ${d.texte}`), ...suite.lignes, ...mesures];
     if (!suite.lignes.length) delete suite.lignes;

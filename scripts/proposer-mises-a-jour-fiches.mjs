@@ -20,8 +20,9 @@ import { fileURLToPath } from 'node:url';
 import { join } from 'node:path';
 import { connecter } from './lib/neon.mjs';
 import { dossierFiche, dossierGeneree, changementsFiche, empreinteApprouvee, empreintesApprouvees, hashDossier } from './lib/fiche-page.mjs';
-import { selectionnerMisesAJour, selectionnerEcartsEtat, versionsApprouveesPerdues, apportsNonRepris, reconciliationsATraiter } from './lib/fiche-miseajour.mjs';
+import { selectionnerMisesAJour, selectionnerEcartsEtat, versionsApprouveesPerdues, apportsNonRepris, reconciliationsATraiter, selectionnerEcheancesPassees } from './lib/fiche-miseajour.mjs';
 import { jaccard } from './lib/fiche-composer.mjs';
+import { rectificationDerivee } from './lib/fiche-acquis.mjs';
 import { journaliser } from './lib/telegram-clics.mjs';
 import { prevenirUneFois } from './lib/prevenir.mjs';
 
@@ -84,10 +85,19 @@ for (const id of idsPerte) {
   if (aTraiter.length && !ecarts.groupes.some((g) => g.case_id === id)) { concurrentes.push({ case_id: id, sources: [], ks: aTraiter.map((p) => `concurrente:${p.hash}`), reconcilie: aTraiter }); if (!publie.has(id)) publie.set(id, tousPublies.get(id)); }
 }
 console.log(`versions approuvées perdues : ${concurrentes.length} affaire(s) à réconcilier`);
-// UNE candidate par affaire : priorité écart d'état > réconciliation > enrichissement, mais sources et clés RÉUNIES — les apports compatibles d'une même affaire passent dans une seule
+// ÉCHÉANCES PASSÉES (lib/fiche-miseajour : selectionnerEcheancesPassees) — la phrase dérivée servie ne correspond plus au déroulé servi à la date du jour (audience annoncée
+// devenue passée, sans article nouveau). Calcul pur sur les fiches servies ; une relecture n'est lancée que pour un écart, une fois par version servie.
+const idsServis = [...tousPublies.keys()].filter((id) => !holds.has(id));
+const revuesServies = idsServis.length ? await sql`select case_id, reviewed_by, decision::text decision, comment from reviews where case_id = any(${idsServis}) and comment like '[Fiche approuvée %'` : [];
+const essaisEcheance = new Map((await sql`select cle, resultat, at from telegram_journal where kind = 'application' and cle like 'maj-fiche:echeance:%' order by at`).map((r) => [r.cle.slice('maj-fiche:'.length), r]));
+const echeances = selectionnerEcheancesPassees({ publie: tousPublies, holds, essais: essaisEcheance, aujourdhui: new Date().toISOString().slice(0, 10),
+  approuvee: (id) => !!empreinteApprouvee(revuesServies.filter((r) => r.case_id === id), id, tousPublies.get(id)) });
+for (const g of echeances.groupes) { console.log(`  · ${g.case_id} : ${g.echeance.servie !== g.echeance.juste ? 'phrase dérivée' : ''}${g.echeance.servie !== g.echeance.juste && g.echeance.a_venir_passe ? ' et ' : ''}${g.echeance.a_venir_passe ? 'étape « À venir » datée' : ''} périmée(s) à la date du jour — relecture sans source nouvelle`); if (!publie.has(g.case_id)) publie.set(g.case_id, tousPublies.get(g.case_id)); }
+console.log(`échéances passées sans matière nouvelle : ${echeances.groupes.length} affaire(s)${echeances.ecartees.length ? ` · écartées : ${echeances.ecartees.map((e) => `${e.case_id} ${e.motif}`).join(', ')}` : ''}`);
+// UNE candidate par affaire : priorité écart d'état > réconciliation > enrichissement > échéance, mais sources et clés RÉUNIES — les apports compatibles d'une même affaire passent dans une seule
 // version (un seul GO), au lieu de candidates concurrentes qui recréeraient la perte qu'on répare.
 const parAffaire = new Map();
-for (const g of [...ecarts.groupes, ...concurrentes, ...groupesEnrichissement]) {
+for (const g of [...ecarts.groupes, ...concurrentes, ...groupesEnrichissement, ...echeances.groupes]) {
   const x = parAffaire.get(g.case_id);
   if (!x) { parAffaire.set(g.case_id, { ...g, sources: [...g.sources], ks: [...g.ks] }); continue; }
   for (const s of g.sources) if (!x.sources.some((y) => y.url === s.url)) x.sources.push(s);
@@ -131,7 +141,7 @@ for (const g of groupes.slice(0, LIMITE)) {
     continue;
   }
   const ch = changementsFiche(publie.get(g.case_id).d, cand.d);
-  if (!ch.substantiel) { console.log(`  · ${g.case_id} : aucun changement substantiel — rien à proposer`); await note(g, 'sans_changement', {}); continue; }
+  if (!ch.substantiel && !(ch.inconnues_changees && rectificationDerivee(cand.generation?.acquis))) { console.log(`  · ${g.case_id} : aucun changement substantiel — rien à proposer`); await note(g, 'sans_changement', {}); continue; }
   const prop = exec('proposer-fiche.mjs', [g.case_id, '--generee', '--ecrire']);
   console.log(`  ${prop.ok && /proposition créée|DÉJÀ PROPOSÉE/.test(prop.out) ? '✅' : '⚠'} ${g.case_id} : +${ch.ajoutees.length} étape(s), −${ch.retirees.length}, ${ch.sources_nouvelles.length} source(s) nouvelle(s) · ${/DÉJÀ PROPOSÉE/.test(prop.out) ? 'déjà proposée' : /proposition créée/.test(prop.out) ? 'proposition créée (envoi par notifier-nouvelles)' : 'proposition NON créée'}`);
   if (prop.ok && /proposition créée/.test(prop.out)) ecrites++;
