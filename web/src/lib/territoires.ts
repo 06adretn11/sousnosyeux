@@ -12,6 +12,7 @@
 
 import casesDoc from '../../../data/cases.json';
 import holdsDoc from '../../../data/publication-holds.json';
+import { finaliteNonEtablie } from './etat-wording';
 
 export const memoireCompileeLe: string = (casesDoc as any)._meta.generated_at;
 
@@ -50,6 +51,15 @@ export const STATUT_LABELS: Record<string, string> = {
   'relaxe / non-lieu / classement': 'Relaxe / non-lieu / classement',
   'à qualifier': 'À qualifier',
 };
+
+/**
+ * Libellé public d'un statut — même règle de finalité que la carte (pages/index.astro, statutLabel) et la phrase d'état (lib/etat-wording.ts, phrasesEtat) :
+ * « non définitive » n'est écrit que si un appel est en cours ou si la finalité « non_definitive » est validée. Sinon (finalité non documentée) : « Condamnation »,
+ * sans rien affirmer sur le caractère définitif. Sans `etat` (pastilles et filtres agrégés par statut) : libellé neutre, vrai pour toutes les affaires du groupe.
+ * Écart corrigé le 29/11/2026 : les Hubs et la fiche sans bloc de situation affichaient « Condamnation non définitive » sur la seule valeur stockée.
+ */
+export const libelleStatut = (s: string, etat: { finalite?: string | null; suites?: string[] } | null = null): string =>
+  finaliteNonEtablie(s, etat) ? 'Condamnation' : (STATUT_LABELS[s] ?? s);
 
 export const statutCat = (s: string): 'red' | 'blue' | 'orange' | 'green' =>
   ['condamnation définitive', 'condamnation non définitive'].includes(s) ? 'red'

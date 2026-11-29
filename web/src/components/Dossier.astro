@@ -7,7 +7,7 @@
 // Une phrase écrite et sourcée vaut mieux qu'une phrase fausse.
 import Chronologie from './Chronologie.astro';
 import { phrasesEtat, sourceAffichee, dateLongue } from '../lib/etat-wording';
-import { STATUT_LABELS, statutCat, statutCourant, derniereSource, libre, dossierDepasse } from '../lib/territoires';
+import { libelleStatut, statutCat, statutCourant, derniereSource, libre, dossierDepasse } from '../lib/territoires';
 import { derouleCommun, fichePubliee } from '../lib/fiche';
 import { urlFicheRevue } from '../lib/revue';
 import { trierSources, publicationCorrigee } from '../../../scripts/lib/chronologie.mjs';
@@ -54,9 +54,10 @@ const liens = trierSources(liensBruts, (s: any) => s.date);
     <h3>{titre ?? c.etablissement}</h3>
     <p class="meta">{c.type_structure} · {c.commune}</p>
     <div class="chips">
-      <span class={`chip ${cat}`}>{d.statut_libelle ?? STATUT_LABELS[statut] ?? statut}</span>
+      <span class={`chip ${cat}`}>{d.statut_libelle ?? libelleStatut(statut, c.etat)}</span>
       {appel && <span class="chip appel">Appel — décision non définitive</span>}
-      <span class="chip muted">{d.faits_libelle ?? (c.statut_des_faits === 'allégué' ? 'faits allégués' : c.statut_des_faits)}</span>
+      {/* Même règle que la fiche (FicheUnique) : « non définitif » n'est écrit que si un appel est en cours ou la finalité « non_definitive » validée. */}
+      <span class="chip muted">{d.faits_libelle ?? (c.statut_des_faits === 'allégué' ? 'faits allégués' : c.statut_des_faits === 'retenu par jugement non définitif' && !(appel || c.etat?.finalite === 'non_definitive') ? 'retenu par jugement' : c.statut_des_faits)}</span>
     </div>
   </header>
 

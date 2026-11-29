@@ -101,6 +101,14 @@ export function sourceAffichee(etat: EtatBloc, principale: SourceAffichee | null
 }
 
 /**
+ * RÈGLE DE FINALITÉ (unique) : « non définitive » n'est affirmé que si un appel est en cours ou si la finalité « non_definitive » est validée.
+ * Une condamnation stockée « condamnation non définitive » dont la finalité n'est pas documentée est dite « condamnation », sans qualificatif.
+ * Utilisée par la phrase d'état (ci-dessous), le badge de la carte (pages/index.astro) et le libellé des fiches et Hubs (lib/territoires.ts, libelleStatut).
+ */
+export const finaliteNonEtablie = (statut: string, etat: { finalite?: string | null; suites?: string[] } | null | undefined): boolean =>
+  statut === 'condamnation non définitive' && etat?.finalite !== 'non_definitive' && !etat?.suites?.includes('APPEL_EN_COURS');
+
+/**
  * Les phrases de la synthèse d'état, dans l'ordre d'affichage.
  *
  * @param statut  statut judiciaire de la fiche
@@ -111,8 +119,8 @@ export function sourceAffichee(etat: EtatBloc, principale: SourceAffichee | null
 export function phrasesEtat(statut: string, etat: EtatBloc, source: SourceAffichee | null): string[] {
   const cible0 = etat?.statut ?? statut;
   // Sans appel en cours ni finalité « non_definitive » validée, la condamnation est dite sans le qualificatif « non définitive », que rien ne démontre.
-  const clause = cible0 === 'condamnation non définitive' && etat?.finalite !== 'non_definitive' && !etat?.suites?.includes('APPEL_EN_COURS')
-    ? (q: string) => `une condamnation a été prononcée${q}`
+  const clause = finaliteNonEtablie(cible0, etat)
+    ?(q: string) => `une condamnation a été prononcée${q}`
     : CLAUSE[cible0];
   if (!clause) {
     // Repli prudent : statut non couvert (ex. « à qualifier »).

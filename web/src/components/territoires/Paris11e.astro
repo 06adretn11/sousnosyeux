@@ -6,7 +6,7 @@ import Dossier from '../Dossier.astro';
 import Reperes from '../Reperes.astro';
 import Reponses from '../Reponses.astro';
 import Limites from '../Limites.astro';
-import { casesParIds, STATUT_LABELS, statutCat, statutCourant, dossierDepasse } from '../../lib/territoires';
+import { casesParIds, libelleStatut, statutCat, statutCourant, dossierDepasse } from '../../lib/territoires';
 import { chargerHub, libelleDate, TYPE_LABELS } from '../../lib/hub-matiere';
 import { dateLongue } from '../../lib/etat-wording';
 import { jsonPourScript } from '../../../../scripts/lib/json-script.mjs';
@@ -56,7 +56,7 @@ const pins = groupes.map((g) => ({
   <h2>Où en sont les procédures</h2>
   <div class="resume" role="list" aria-label="États des fiches">
     {[...etats.entries()].map(([s, n]) => (
-      <span role="listitem" class={`pill ${statutCat(s)}`}><strong>{n}</strong> {STATUT_LABELS[s] ?? s}</span>
+      <span role="listitem" class={`pill ${statutCat(s)}`}><strong>{n}</strong> {libelleStatut(s)}</span>
     ))}
   </div>
   <div class="tablewrap">
@@ -69,7 +69,7 @@ const pins = groupes.map((g) => ({
             <tr>
               <td><a href={`#${c.case_id.toLowerCase()}`}>{c.etablissement}</a></td>
               <td>
-                <span class={`chip ${statutCat(statutDe(c))}`}>{STATUT_LABELS[statutDe(c)] ?? statutDe(c)}</span>
+                <span class={`chip ${statutCat(statutDe(c))}`}>{libelleStatut(statutDe(c), c.etat)}</span>
                 {(c.etat?.suites ?? []).includes('APPEL_EN_COURS') && <span class="chip appel">appel</span>}
               </td>
               <td>{d ? `${TYPE_LABELS[d.type] ?? d.type}, ${dateLongue(d.date)}` : 'aucune étape datée connue'}</td>
@@ -95,7 +95,7 @@ const pins = groupes.map((g) => ({
   <div class="filtres" role="group" aria-label="Filtrer par état">
     <button type="button" data-f="" aria-pressed="true">Tous ({cases.length})</button>
     {[...etats.entries()].map(([s, n]) => (
-      <button type="button" data-f={s} aria-pressed="false">{STATUT_LABELS[s] ?? s} ({n})</button>
+      <button type="button" data-f={s} aria-pressed="false">{libelleStatut(s)} ({n})</button>
     ))}
   </div>
 
