@@ -108,6 +108,62 @@ export function ligneProcesEnAppel({ deroule, apres = null, aujourdhui }) {
   return 'Procès en appel : ' + sans(audience.texte) + reste;
 }
 
+/** Inconnues dérivées du déroulé (jamais une information de presse) : partagées avec la fusion des acquis (lib/fiche-acquis), qui doit les recalculer sur le déroulé FUSIONNÉ. */
+export const INCONNUE_AUDIENCE_ANNONCEE = 'Aucun jugement sur le fond n’est rapporté par les sources lues : une audience est annoncée (voir le déroulé) ; son issue est inconnue.';
+export const INCONNUE_SUITE = 'Aucun jugement sur le fond n’est rapporté par les sources lues : la suite de la procédure est inconnue.';
+/** Étape annoncée par la presse dont l'échéance est PASSÉE ou n'est PAS établie : l'annonce reste au déroulé (attribuée), sa tenue n'est pas déduite. */
+export const INCONNUE_ETAPE_NON_ETABLIE = 'Aucun jugement sur le fond n’est rapporté par les sources lues : une étape avait été annoncée (voir le déroulé), mais sa date n’est pas établie ou est passée ; sa tenue et son issue ne sont pas documentées.';
+/** Étape annoncée AU FUTUR (« sera jugé », « aura lieu »…), datée ou non. */
+const FUTUR_ETAPE = /\bsera (?:finalement |de nouveau )?(?:jug|entendu|pr[ée]sent|d[ée]f[ée]r|rejug)|se prononcera|doit (?:[êe]tre jug|compara[îi]tre)|aura lieu|est (?:pr[ée]vue?|programm[ée]e?|fix[ée]e?) (?:au|le|pour)/i;
+const JOURS = ['dimanche', 'lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi'];
+const MOIS = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'];
+const iso = (ms) => new Date(ms).toISOString().slice(0, 10);
+/**
+ * Échéance d'une étape SANS date normalisée, calculée depuis la date de l'ARTICLE (jamais depuis aujourd'hui) — la plus PROCHE des lectures possibles :
+ *  · « le 7 décembre » (sans année) → ce jour, dans l'année de l'article (ou la suivante si déjà passé à la parution) ;
+ *  · « demain » / « après-demain » → parution + 1 / + 2 ; « lundi prochain », « ce lundi » → le premier lundi après la parution (« ce lundi » : le jour même compris) ;
+ *    « la semaine prochaine » → le lundi suivant ;
+ *  · sinon (« prochainement », « cette semaine », aucune date) ou sans date d'article → null : échéance NON établie.
+ * Audit du 29/11/2026 : article du samedi 21/11 « sera jugé lundi prochain », lu le 28/11 — l'horizon de 14 jours le gardait « à venir » alors que le 23/11 est passé.
+ */
+export function echeanceEtape(texte, publieLe) {
+  if (!publieLe) return null;
+  const p = Date.parse(String(publieLe).slice(0, 10) + 'T12:00:00Z'), t = String(texte || '').toLowerCase();
+  const m = new RegExp(`\\b(1er|\\d{1,2})\\s+(${MOIS.join('|')})(?:\\s+(\\d{4}))?`).exec(t);
+  if (m) {
+    const j = m[1] === '1er' ? 1 : Number(m[1]), mo = MOIS.indexOf(m[2]);
+    if (m[3]) return iso(Date.UTC(Number(m[3]), mo, j, 12));   // année écrite : elle fait foi
+    const an = new Date(p).getUTCFullYear(); let d = Date.UTC(an, mo, j, 12); if (d < p - 864e5) d = Date.UTC(an + 1, mo, j, 12); return iso(d);
+  }
+  if (/\bapr[eè]s-demain\b/.test(t)) return iso(p + 2 * 864e5);
+  if (/\bdemain\b/.test(t)) return iso(p + 864e5);
+  const js = new RegExp(`\\b(?:(ce|cet)\\s+(${JOURS.join('|')})\\b(?!\\s+\\d)|(${JOURS.join('|')})\\s+prochain\\b)`).exec(t);
+  if (js) { const cible = JOURS.indexOf(js[2] || js[3]), dow = new Date(p).getUTCDay(); let k = (cible - dow + 7) % 7; if (k === 0 && !js[1]) k = 7; return iso(p + k * 864e5); }
+  if (/\bla semaine prochaine\b/.test(t)) { const dow = new Date(p).getUTCDay(); return iso(p + (((8 - dow) % 7) || 7) * 864e5); }
+  return null;
+}
+/** Prochaine étape ANNONCÉE du déroulé : audience ou renvoi daté d'aujourd'hui ou après ; sans date normalisée, annoncée au futur ET dont l'échéance calculée depuis
+ *  l'article (`echeanceEtape`, lecture la plus proche) n'est pas passée. Une échéance non établie n'est JAMAIS « à venir » (FR-2026-0137 / 0142 : audiences sans date passées). */
+export const etapeAnnonceeDans = (deroule, aujourdhui) => (deroule || []).find((d) => {
+  if (!/^(audience|renvoi)$/.test(d.type)) return false;
+  if (d.date) return String(d.date).slice(0, 10) >= aujourdhui;
+  if (!FUTUR_ETAPE.test(d.texte || '')) return false;
+  const e = echeanceEtape(d.texte, d.source?.publie_le);
+  return !!e && e >= aujourdhui;
+});
+/** Étape DATÉE connue seulement par une annonce au futur publiée avant sa date : le passage de la date ne prouve ni sa tenue ni son issue. */
+export const annonceAnterieure = (d) => !!d?.date && FUTUR_ETAPE.test(String(d.texte || '').replace(/^À venir : /, ''))
+  && !!d.source?.publie_le && String(d.source.publie_le).slice(0, 10) < String(d.date).slice(0, 10);
+/** Étape annoncée au futur mais NON « à venir » aujourd'hui (échéance passée ou non établie) : ni à venir, ni tenue. */
+// Une annonce SUIVIE d'une étape de procédure datée du jour de l'article ou après (FR-2026-0137 : « sera déféré ce mercredi » puis mise en examen datée du 14/10)
+// est dépassée par cette étape : elle ne rend plus la suite « non établie ».
+export const etapeNonEtablieDans = (deroule, aujourdhui) => !etapeAnnonceeDans(deroule, aujourdhui)
+  && (deroule || []).some((d) => /^(audience|renvoi)$/.test(d.type) && FUTUR_ETAPE.test(d.texte || '')
+    && !(deroule || []).some((x) => x !== d && x.date && (d.type === 'audience' ? /^(audience|decision)$/ : /^(mise_en_examen|audience|renvoi|decision)$/).test(x.type)
+      && String(x.date).slice(0, 10) >= String(d.date || d.source?.publie_le || '9999').slice(0, 10)));
+/** L'inconnue « issue » DÉDUITE du déroulé (sans décision rapportée). */
+export const inconnueIssueDe = (deroule, aujourdhui) => (etapeAnnonceeDans(deroule, aujourdhui) ? INCONNUE_AUDIENCE_ANNONCEE : etapeNonEtablieDans(deroule, aujourdhui) ? INCONNUE_ETAPE_NON_ETABLIE : INCONNUE_SUITE);
+
 export function composer({ c, extractions, aujourdhui = new Date().toISOString().slice(0, 10), holds = new Set(), fusionsModele = [] }) {
   const blocages = [], attention = [], ecartesComposition = [];
   const bloque = (code, texte) => blocages.push({ code, texte });
@@ -205,7 +261,17 @@ export function composer({ c, extractions, aujourdhui = new Date().toISOString()
   deroule.sort((a, b) => a._tri.localeCompare(b._tri) || ORDRE_TYPE.indexOf(a.type) - ORDRE_TYPE.indexOf(b.type));
 
   // ---- issue judiciaire et état -----------------------------------------------------------------------------
-  const issues = pertinentes.filter((x) => x.v.issue).map((x) => ({ ...x.v.issue, doc: x.doc }));
+  // Un CLASSEMENT que la citation rattache à une procédure ANTÉRIEURE (« une plainte antérieure… classée en décembre 2022, avant d'être rouverte », « un premier signalement
+  // classé sans suite ») n'est pas l'issue de la procédure en cours : il reste au déroulé (décision datée), il ne la contredit pas. Audit du 28/11/2026 : FR-2026-0032 (Gap)
+  // bloqué STATUT_CONTRADICTOIRE à chaque relecture (condamnation du 26/11/2025 contre le classement de 2022) — deux procédures confondues.
+  const PROCEDURE_ANTERIEURE = /\b(?:ant[ée]rieure?s?|pr[ée]c[ée]dente?s?|rouverte?s?|r[ée]ouverte?s?|premi[eè]re plainte|premier signalement)\b/i;
+  // Le mot ne décide pas seul : il faut AUSSI une date (ou une année écrite dans la citation) STRICTEMENT antérieure à une autre issue DATÉE de l'affaire.
+  // Sans issue datée pour comparer, ou sans date au classement, la contradiction reste à trancher par un humain.
+  const tousIssues = pertinentes.filter((x) => x.v.issue).map((x) => ({ ...x.v.issue, doc: x.doc }));
+  const anneeDe = (i) => (i.date ? Number(String(i.date).slice(0, 4)) : Number((/\b(19|20)\d{2}\b/.exec(String(i.citation || '')) || [])[0]) || null);
+  const anterieure = (i) => ['classement', 'non_lieu'].includes(i.nature) && PROCEDURE_ANTERIEURE.test(String(i.citation || '')) && anneeDe(i)
+    && tousIssues.some((o) => o !== i && !['classement', 'non_lieu'].includes(o.nature) && o.date && Number(String(o.date).slice(0, 4)) > anneeDe(i));
+  const issues = tousIssues.filter((i) => !anterieure(i));
   const natures = new Set(issues.map((i) => (i.nature === 'condamnation' ? 'condamnation' : ['relaxe', 'non_lieu', 'classement', 'acquittement'].includes(i.nature) ? 'relaxe' : i.nature)));
   let issue = null;
   if (issues.length) {
@@ -234,7 +300,13 @@ export function composer({ c, extractions, aujourdhui = new Date().toISOString()
     // « Procès » = une audience de JUGEMENT tenue (tribunal correctionnel, assises…), pas une audience de remise en liberté ou de chambre de l'instruction.
     const JUGEMENT = /tribunal correctionnel|tribunal pour enfants|cour d['’]assises|cour criminelle|jugé|jugée|comparu|procès|à la barre|audience de jugement/i;
     const DETENTION = /remise en liberté|détention|chambre de l['’]instruction|contrôle judiciaire|libertés et de la détention|demande de mise en liberté/i;
-    const procesTenu = deroule.some((d) => d.type === 'audience' && d.date && d.date <= aujourdhui && JUGEMENT.test(d.texte) && !DETENTION.test(d.texte));
+    // Une audience RENVOYÉE (reportée) n'a pas jugé : FR-2026-0150 (Montauban) — l'audience correctionnelle d'une procédure distincte, renvoyée au 1er décembre, faisait lire
+    // « procès » et refuser la première fiche (ETAT_CARTE_PERIME_OU_CONTREDIT) cinq fois, alors que la carte « mise en examen » est étayée.
+    // (« renvoyé DEVANT le tribunal » est une ordonnance de renvoi, pas un report : non visé.)
+    const RENVOYEE = /renvoy[ée]+s? (?:au|à|à une date)|renvoi (?:au|à|de l['’]audience)|report[ée]+s? (?:au|à)|ajourn[ée]/i;
+    // Une audience datée PASSÉE n'est « tenue » que si une source le rapporte : une annonce au futur publiée AVANT la date (annonceAnterieure) ne le prouve pas. Contrôle du
+    // 29/11/2026 : « sera jugé le 7 décembre » (article du 12/11), relu le 8/12 sans article nouveau, devenait « Situation judiciaire : Audience tenue ».
+    const procesTenu = deroule.some((d) => d.type === 'audience' && d.date && d.date <= aujourdhui && JUGEMENT.test(d.texte) && !DETENTION.test(d.texte) && !RENVOYEE.test(d.texte) && !annonceAnterieure(d));
     etatSources = procesTenu ? 'procès' : types.has('mise_en_examen') ? 'mise en examen' : enqueteJudiciaire || types.has('garde_a_vue') ? 'enquête' : types.has('plainte') ? 'plainte' : null;
   }
   const carte = c.statut_judiciaire;
@@ -319,6 +391,8 @@ export function composer({ c, extractions, aujourdhui = new Date().toISOString()
     const mesures = deroule.filter((d) => /^mesure_/.test(d.type)).slice(0, 2)
       .map((d) => (/^Mesure annoncée/.test(d.texte) ? d.texte : `Mesure institutionnelle (distincte de la décision judiciaire) : ${MIN(d.texte)}`));
     const futureAudience = !issue && deroule.find((d) => d.type === 'audience' && d.date && d.date > aujourdhui);
+    // Audience annoncée dont la date est passée, sans compte rendu : ni « à venir », ni « tenue » (même règle que INCONNUE_ETAPE_NON_ETABLIE).
+    const audiencePassee = !issue && !futureAudience && etatSources !== 'procès' && [...deroule].reverse().find((d) => d.type === 'audience' && d.date && d.date <= aujourdhui && annonceAnterieure(d));
     const suite = issue
       ? (issue.appel === 'OUI' ? { label: 'Suite · recours', titre: 'Appel rapporté', meta: `selon ${issue.doc.media}`, cat: 'orange', lignes: ['Décision non définitive.', ...(ligneAppel ? [ligneAppel] : [])] }
         : appelAnnonce ? { label: 'Suite · recours', titre: 'Appel annoncé', meta: `selon ${appelAnnonce.source.media}`, cat: 'orange', lignes: [etat_actuel[1]] }
@@ -326,6 +400,7 @@ export function composer({ c, extractions, aujourdhui = new Date().toISOString()
           : { label: 'Suite · recours', titre: 'Aucun appel rapporté', meta: 'dans les sources consultées', cat: 'blue', lignes: [etat_actuel[1]].filter(Boolean) })
       : developpements.some((d) => d.type === 'appel') ? { label: 'Suite · recours', titre: 'Appel rapporté', meta: `selon ${developpements.find((d) => d.type === 'appel').source.media}`, cat: 'orange', lignes: [] }
       : futureAudience ? { label: 'Prochaine étape', titre: `Audience le ${dateFr(futureAudience.date)}`, meta: 'à venir · le procès n’a pas eu lieu', cat: 'blue', lignes: ['La personne mise en cause est présumée innocente.'] }
+      : audiencePassee ? { label: 'Étape annoncée', titre: `Audience annoncée le ${dateFr(audiencePassee.date)}`, meta: 'date passée · tenue et issue non documentées dans les sources lues', cat: 'blue', lignes: ['La personne mise en cause est présumée innocente.'] }
         : { label: 'Suite', titre: 'Issue de la procédure à documenter', meta: 'dans les sources consultées', cat: 'blue', lignes: ['La personne mise en cause est présumée innocente.'] };
     suite.lignes = [...(liberation ? [`Évolution rapportée : ${liberation.texte}`] : []), ...developpements.map((d) => `Évolution rapportée : ${d.texte}`), ...suite.lignes, ...mesures];
     if (!suite.lignes.length) delete suite.lignes;
@@ -351,8 +426,7 @@ export function composer({ c, extractions, aujourdhui = new Date().toISOString()
   // Une condamnation / un classement déjà sourcé dans la chronologie ne s'écrit pas « aucune décision rapportée » : on dit que l'issue est à documenter.
   const decisionSourcee = deroule.find((d) => d.type === 'decision' && /class[ée]e? sans suite|non-lieu|relax[ée]|acquitt[ée]|condamn[ée]/i.test(d.texte));
   // Prochaine étape ANNONCÉE (audience, renvoi) ≠ issue inconnue : l'étape à venir est connue, c'est son résultat qui ne l'est pas (FR-2026-0144 : jugement annoncé au 7 décembre).
-  const etapeAnnoncee = deroule.find((d) => /^(audience|renvoi)$/.test(d.type) && (!d.date || d.date >= aujourdhui));
-  if (!issue && pertinentes.length && RANG[carte] >= 3) inconnues.push(decisionSourcee ? 'Issue de la procédure à documenter : la chronologie rapporte une décision que les sources lues ne permettent pas d’établir plus précisément (nature, appel, caractère définitif).' : etapeAnnoncee ? 'Aucun jugement sur le fond n’est rapporté par les sources lues : une audience est annoncée (voir le déroulé) ; son issue est inconnue.' : 'Aucun jugement sur le fond n’est rapporté par les sources lues : la suite de la procédure est inconnue.');
+  if (!issue && pertinentes.length && RANG[carte] >= 3) inconnues.push(decisionSourcee ? 'Issue de la procédure à documenter : la chronologie rapporte une décision que les sources lues ne permettent pas d’établir plus précisément (nature, appel, caractère définitif).' : inconnueIssueDe(deroule, aujourdhui));
   if (pertinentes.length && !deroule.some((d) => /^mesure_/.test(d.type))) inconnues.push('Mesures prises par l’établissement ou les autorités (suspension, procédure disciplinaire, accompagnement des familles) : non documentées dans les sources lues.');
   // Les lacunes que déclarent les articles (« une 7e plainte pourrait être déposée… ») sont datées par nature : conservées dans la trace, pas publiées comme inconnues durables.
   for (const cc of contradictions) inconnues.push(`Divergence entre sources — ${cc}.`);

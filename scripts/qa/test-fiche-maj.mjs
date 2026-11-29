@@ -3,7 +3,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { changementsFiche, payloadFiche, hashDossier } from '../lib/fiche-page.mjs';
-import { selectionnerMisesAJour } from '../lib/fiche-miseajour.mjs';
+import { selectionnerMisesAJour, selectionnerEcartsEtat, versionsApprouveesPerdues, apportsNonRepris, reconciliationsATraiter } from '../lib/fiche-miseajour.mjs';
 import { messageFiche } from '../lib/discovery-messages.mjs';
 import { decider } from '../lib/promouvoir-fiche.mjs';
 
@@ -272,6 +272,77 @@ t('raccord : le passage planifié revérifie les fiches approuvées courantes (l
   assert.ok(src('scripts/project-evenements.mjs').includes('fichesConcernees({'), 'la projection transmet les fiches dont l’empreinte change');
   for (const w of ['sny-clics', 'sny-telegram']) assert.ok(/reconcilier-publication\.mjs --site/.test(src(`.github/workflows/${w}.yml`)), `${w} : contrôle du site servi à chaque passage`);
   assert.ok(src('web/src/components/FicheUnique.astro').includes('data-dossier={empreinte}'), 'la page expose l’empreinte du dossier servi');
+});
+
+t('matière ACCEPTÉE par l’éditeur (parole, réaction) sans événement judiciaire : PAS de nouvelle version de fiche — la projection (matiere-validee → evenements.json) la sert déjà ; diagnostic du 28/11 retiré', () => {
+  const parole = { facts: [{ event_type: 'déclaration', evidence: ['…'] }] };
+  assert.equal(motif(ligne({ ...parole })), 'AUCUN_EVENEMENT_JUDICIAIRE');
+  assert.equal(motif(ligne({ ...parole, decision: 'ACCEPT', decideur: 'Adrien (Telegram)' })), 'AUCUN_EVENEMENT_JUDICIAIRE');
+  assert.ok(/lireMatiereValidee/.test(src('scripts/project-evenements.mjs')) && /matiereFiche/.test(src('web/src/lib/fiche.ts')), 'la voie de la matière acceptée vers la fiche est la projection');
+});
+
+// ÉCART D'ÉTAT (FR-2026-0146, 28/11/2026) : GO appliqué (carte « mise en examen »), fiche approuvée restée « enquête », source déjà listée.
+const EV = { event_id: 'e1', case_id: 'FR-X-0001', statut_apres: 'mise en examen', url: U2, media: 'Média B', pd: '2026-11-20' };
+const ectx = (o = {}) => ({ cartes: new Map([['FR-X-0001', 'mise en examen']]), publie: new Map([['FR-X-0001', { d: { ...V1, statut_affiche: 'enquête' } }]]), evenements: [EV], approuvee: () => true, holds: new Set(), essais: new Map(), now: new Date('2026-11-28T12:00:00Z'), ...o });
+t('écart d’état : changement appliqué non porté par la fiche approuvée → régénération retenue avec l’article de l’événement (même si la source est déjà listée)', () => {
+  const s = selectionnerEcartsEtat(ectx({ publie: new Map([['FR-X-0001', { d: { ...V2, statut_affiche: 'enquête' } }]]) }));
+  assert.equal(s.groupes.length, 1); assert.deepEqual(s.groupes[0].sources.map((x) => x.url), [U2]); assert.deepEqual(s.groupes[0].ks, ['etat:e1']);
+});
+t('écart d’état : rien si fiche = carte, HOLD, version non approuvée, aucun événement appliqué ; une proposition faite n’est jamais refaite, un blocage est retenté après 24 h seulement', () => {
+  assert.equal(selectionnerEcartsEtat(ectx({ cartes: new Map([['FR-X-0001', 'enquête']]) })).groupes.length + selectionnerEcartsEtat(ectx({ cartes: new Map([['FR-X-0001', 'enquête']]) })).ecartees.length, 0);
+  const m = (o) => selectionnerEcartsEtat(ectx(o)).ecartees[0]?.motif;
+  assert.equal(m({ holds: new Set(['FR-X-0001']) }), 'HOLD');
+  assert.equal(m({ approuvee: () => false }), 'VERSION_PUBLIQUE_NON_APPROUVEE');
+  assert.equal(m({ evenements: [] }), 'ECART_ETAT_SANS_EVENEMENT_APPLIQUE');
+  assert.equal(m({ evenements: [{ ...EV, url: null }] }), 'ECART_ETAT_SANS_SOURCE_LISIBLE');
+  assert.equal(m({ essais: new Map([['etat:e1', { resultat: 'proposee', at: '2026-11-01T00:00:00Z' }]]) }), 'DEJA_TRAITEE');
+  assert.equal(m({ essais: new Map([['etat:e1', { resultat: 'bloquee', at: '2026-11-28T06:00:00Z' }]]) }), 'DEJA_TRAITEE');
+  assert.equal(selectionnerEcartsEtat(ectx({ essais: new Map([['etat:e1', { resultat: 'bloquee', at: '2026-11-27T06:00:00Z' }]]) })).groupes.length, 1, 'bloqué il y a plus de 24 h : réévalué');
+});
+t('écart d’état raccordé : proposer-mises-a-jour-fiches le traite avant les enrichissements ; sny-maj-fiches suit le cœur de rythme (sny-clics)', () => {
+  assert.ok(/selectionnerEcartsEtat\(/.test(src('scripts/proposer-mises-a-jour-fiches.mjs')));
+  assert.ok(/workflow_run:\s*\n\s*workflows: \[sny-clics\]/.test(src('.github/workflows/sny-maj-fiches.yml')));
+});
+
+t('VERSIONS CONCURRENTES (audit du 28/11/2026, FR-2026-0144 / FR-2026-0046) : deux GO sur deux candidates de même base → la version non servie est DÉTECTÉE ; un ancêtre, une version sans base ou une lignée étrangère ne le sont pas ; ses apports non repris sont nommés', () => {
+  // Saint-Aubin réel : e47d (servie le 16/11) → 1e78 (ad1a, inconnues) et cd40 (411b, réactions), approuvées à 1 s d'écart ; 411b est servie.
+  const A = [{ hash: 'e47d', id8: 'fe3f3ae8', precedent: null }, { hash: 'ad1a', id8: '1e785e7f', precedent: 'e47d' }, { hash: '411b', id8: 'cd40fe3a', precedent: 'e47d' }];
+  assert.deepEqual(versionsApprouveesPerdues({ servi: '411b', approuvees: A }).map((p) => p.id8), ['1e785e7f']);
+  assert.deepEqual(versionsApprouveesPerdues({ servi: 'ad1a', approuvees: A }).map((p) => p.id8), ['cd40fe3a'], 'symétrique : l’ordre des GO ne cache aucune perte');
+  // Chaîne linéaire (V1 → V2 → V3 servie) : rien de perdu.
+  assert.equal(versionsApprouveesPerdues({ servi: 'c', approuvees: [{ hash: 'a', id8: '1', precedent: null }, { hash: 'b', id8: '2', precedent: 'a' }, { hash: 'c', id8: '3', precedent: 'b' }] }).length, 0);
+  // Réconciliation approuvée et servie (base = 411b) : l'ancienne perdue reste nommée tant qu'elle n'est pas un ancêtre → c'est le journal (concurrente:<hash>) qui empêche toute relance.
+  assert.equal(versionsApprouveesPerdues({ servi: 'r', approuvees: [...A, { hash: 'r', id8: 'reconc', precedent: '411b' }] }).length, 1);
+  // Consolidation « sans acquis » (base inconnue) : échec fermé, aucune alerte.
+  assert.equal(versionsApprouveesPerdues({ servi: 'z', approuvees: [...A, { hash: 'z', id8: 'conso', precedent: null }] }).length, 0);
+  const perdue = { deroule: [{ texte: 'Selon sweetfm, le mis en cause sera jugé le 7 décembre.' }], inconnues: ['Qualification de la procédure : sweetfm emploie à la fois « mis en examen » et « comparution immédiate ».'] };
+  const cand = { deroule: [{ texte: 'Selon sweetfm, le mis en cause sera jugé le 7 décembre.' }], inconnues: [] };
+  assert.deepEqual(apportsNonRepris(perdue, cand, (a, b) => (a === b ? 1 : 0)).length, 1, 'l’inconnue non reprise doit être nommée');
+});
+t('raccord : la sélection des mises à jour réconcilie les versions perdues, une candidate par affaire, et prévient une fois', () => {
+  const s = src('scripts/proposer-mises-a-jour-fiches.mjs');
+  assert.ok(/versionsApprouveesPerdues\(/.test(s) && /maj-fiche:concurrente:/.test(s) && /version-perdue:/.test(s));
+  assert.ok(/parAffaire/.test(s), 'apports d’une même affaire réunis');
+});
+
+t('NOUVEAU CONFLIT après une première réconciliation : détecté et traité (clé de la version, pas de l’affaire) ; passage suivant sans changement : rien ; refus humain conservé', () => {
+  // 1er conflit : ad1a perdue, réconciliation R (base 411b) proposée puis approuvée et servie.
+  const A = [{ hash: 'e47d', id8: 'v1', precedent: null }, { hash: 'ad1a', id8: 'v2a', precedent: 'e47d' }, { hash: '411b', id8: 'v2b', precedent: 'e47d' }, { hash: 'r001', id8: 'reconc', precedent: '411b' }];
+  const journal = new Map([['concurrente:ad1a', { resultat: 'proposee', at: '2026-11-29T08:00:00Z' }]]);
+  const now = Date.parse('2026-12-02T08:00:00Z');
+  let perdues = versionsApprouveesPerdues({ servi: 'r001', approuvees: A });
+  assert.deepEqual(reconciliationsATraiter({ perdues, essais: journal, now }).length, 0, 'passage sans changement : réconciliation refaite (doublon)');
+  // 2e conflit : deux nouvelles candidates de base r001 approuvées, x002 servie → x001 perdue.
+  const B = [...A, { hash: 'x001', id8: 'v3a', precedent: 'r001' }, { hash: 'x002', id8: 'v3b', precedent: 'r001' }];
+  perdues = versionsApprouveesPerdues({ servi: 'x002', approuvees: B });
+  assert.deepEqual(reconciliationsATraiter({ perdues, essais: journal, now }).map((p) => p.id8), ['v3a'], 'le nouveau conflit doit être traité, l’ancien jamais refait');
+  // La 2e réconciliation proposée puis REFUSÉE par l'éditeur : journal « proposee » → jamais relancée techniquement.
+  journal.set('concurrente:x001', { resultat: 'proposee', at: '2026-12-02T09:00:00Z' });
+  assert.equal(reconciliationsATraiter({ perdues, essais: journal, now: now + 864e5 }).length, 0);
+  // Essai bloqué : retenté après 24 h seulement.
+  const bloque = new Map([['concurrente:ad1a', { resultat: 'proposee', at: '2026-11-29T08:00:00Z' }], ['concurrente:x001', { resultat: 'bloquee', at: '2026-12-02T07:00:00Z' }]]);
+  assert.equal(reconciliationsATraiter({ perdues, essais: bloque, now: Date.parse('2026-12-02T10:00:00Z') }).length, 0);
+  assert.equal(reconciliationsATraiter({ perdues, essais: bloque, now: Date.parse('2026-12-03T08:00:00Z') }).length, 1);
 });
 
 console.log(`\n${n} contrôles : OK`);

@@ -15,7 +15,7 @@
 //   · un appariement ambigu conserve les deux versions et le dit ; « même source, même date » ne suffit jamais à fusionner.
 // Une relecture qui n'apporte rien d'éditorial rend EXACTEMENT la version approuvée : pas de nouvelle empreinte, pas de nouvelle demande de GO.
 // =====================================================================
-import { jaccard, jetons } from './fiche-composer.mjs';
+import { jaccard, jetons, INCONNUE_AUDIENCE_ANNONCEE, INCONNUE_SUITE, INCONNUE_ETAPE_NON_ETABLIE, inconnueIssueDe } from './fiche-composer.mjs';
 import { nomsPresents, RE_NOMBRE_ENFANTS, RE_AGE_MIS_EN_CAUSE, RE_AGE_ENFANT } from './fiche-extraction.mjs';
 import { canonique } from './preuve-claim.mjs';
 
@@ -155,7 +155,7 @@ const TYPES_DU_RANG = { 5: ['decision'], 4: ['audience'], 3: ['mise_en_examen'],
 const dateEtat = (etapes, rang) => (etapes || []).filter((e) => (TYPES_DU_RANG[rang] || []).includes(e.type) && e.date_nature === 'evenement' && e.date).map((e) => e.date).sort().pop() ?? null;
 
 /** Quel état judiciaire fait foi dans la version fusionnée ? L'état approuvé, sauf si la relecture établit PLUS (rang supérieur, ou décision plus récente). */
-function choisirEtat(A, C, deroule, bilan, attention) {
+function choisirEtat(A, C, deroule, bilan, attention, aujourdhui = new Date().toISOString().slice(0, 10)) {
   const champs = (d) => ({ etat_actuel: d.etat_actuel, synthese: d.synthese, situation: d.situation });
   // Dossier approuvé sans blocs de situation (rédaction ancienne) : ses phrases d'état restent ; la relecture ne les remplace que si elles n'existent pas.
   if (!A.situation) { const aEtat = !!(A.etat_actuel?.length || A.synthese); return { ...(aEtat ? champs(A) : champs(C)), appel: !!(A.appel || (!aEtat && C.appel)) }; }
@@ -172,12 +172,18 @@ function choisirEtat(A, C, deroule, bilan, attention) {
   let suiteDe = null;
   if (conflit) { attention.push({ niveau: 'majeur', code: 'SUITE_CONTRADICTOIRE', texte: `Une version rapporte « ${sA.titre} », la relecture « ${sC.titre} » : contradiction non tranchée automatiquement (la version approuvée est conservée).` }); suiteDe = 'A'; }
   else if (kC > kA) suiteDe = 'C'; else if (kA > kC) suiteDe = 'A'; else suiteDe = candidateGagne ? 'C' : 'A';
+  // « Prochaine étape · à venir » dépend de la date du jour : quand plus aucune audience du déroulé FUSIONNÉ n'est postérieure à aujourd'hui, la suite approuvée est
+  // périmée et celle de la relecture (composée à la même date) la remplace — sans quoi la fiche relue le 8/12 disait encore « à venir » (contrôle du 29/11/2026).
+  const suitePerimee = suiteDe === 'A' && /^à venir/.test(sA?.meta || '') && !/^à venir/.test(sC?.meta || '') && !deroule.some((e) => e.type === 'audience' && e.date && String(e.date).slice(0, 10) > aujourdhui);
+  if (suitePerimee) { suiteDe = 'C'; bilan.suite_echeance_passee = { avant: sA.titre, apres: sC?.titre ?? null }; }
   const depuisSuite = suiteDe === 'C' ? C : A;
   const source = candidateGagne ? 'C' : 'A';
   if (suiteDe !== source && depuisSuite.situation?.suite) {
     P.situation = { ...P.situation, suite: depuisSuite.situation.suite };
     if (depuisSuite.etat_actuel?.[1]) P.etat_actuel = [P.etat_actuel?.[0], depuisSuite.etat_actuel[1]].filter(Boolean);
+    else if (suitePerimee) P.etat_actuel = [P.etat_actuel?.[0]].filter(Boolean);
     if (depuisSuite.synthese?.ouvert) P.synthese = { ...(P.synthese || {}), ouvert: depuisSuite.synthese.ouvert };
+    else if (suitePerimee && P.synthese?.ouvert) { const { ouvert, ...reste } = P.synthese; P.synthese = reste; }
     bilan.suite = suiteDe === 'A' ? 'suite_approuvee_conservee' : 'suite_candidate';
   }
   // La ligne « Procès en appel : … » est RECALCULÉE à chaque relecture (ce que les sources rapportent après l'annonce change) : quand l'état et la suite restent ceux de la version approuvée,
@@ -223,7 +229,7 @@ const rangType = (t) => { const k = ORDRE_TYPE.indexOf(t); return k < 0 ? 99 : k
  *   precedent : dossier approuvé en ligne · candidat : dossier composé par le passage courant · sources : generation.sources (état de lecture de chaque source)
  * @returns {{dossier:object, journal:object, attention:{niveau:string, code:string, texte:string}[]}}
  */
-export function conserverAcquis({ precedent, candidat, sources = [], noms = [] }) {
+export function conserverAcquis({ precedent, candidat, sources = [], noms = [], aujourdhui = new Date().toISOString().slice(0, 10) }) {
   const A = precedent || {}, C = candidat || {};
   const attention = [];
   const J = { conservees: [], enrichies: [], retirees: [], references_ajoutees: [], devenues_secondaires: [], non_relues: [], dates_corrigees: [], divergences: [], ambigues: [], reactions_conservees: 0, reactions_ajoutees: 0 };
@@ -307,6 +313,15 @@ export function conserverAcquis({ precedent, candidat, sources = [], noms = [] }
   const dr = base.slice();
   for (const e of neuves) { const k = dr.findIndex((x) => clef(x) > clef(e) || (clef(x) === clef(e) && rangType(x.type) > rangType(e.type))); if (k < 0) dr.push(e); else dr.splice(k, 0, e); }
   deroule = dr;
+  // « À venir : » est une PRÉSENTATION posée par le compositeur quand la date est postérieure au jour de composition, pas un fait : une étape approuvée dont la date est
+  // passée le perd (texte attribué inchangé par ailleurs). Sans cela la fiche relue le 8/12 gardait « À venir : … jugé le 7 décembre » (contrôle du 29/11/2026).
+  // L'étape reste une ANNONCE : ni tenue ni issue n'en sont déduites (fiche-composer : annonce antérieure ≠ procès tenu).
+  deroule = deroule.map((e) => {
+    if (!(e.date && String(e.date).slice(0, 10) <= aujourdhui && /^À venir : /.test(e.texte || ''))) return e;
+    const t = e.texte.replace(/^À venir : /, ''), r = { ...e, texte: t.charAt(0).toUpperCase() + t.slice(1) };
+    orig.set(r, orig.get(e)); (J.a_venir_passees ||= []).push({ date: String(e.date).slice(0, 10), texte: r.texte.slice(0, 120) });
+    return r;
+  });
   const origines = deroule.map((e) => orig.get(e));
   const sourcesNonRelues = new Map();
   for (const e of deroule) for (const r of refsEtape(e)) { const l = lecture(r.url); if (!l.lue && !sourcesNonRelues.has(url(r))) sourcesNonRelues.set(url(r), { media: r.media, url: r.url, motif: l.motif }); }
@@ -325,7 +340,7 @@ export function conserverAcquis({ precedent, candidat, sources = [], noms = [] }
   for (const j of cr.ajoutees) if (reactions.length < Math.max(8, RA.length + 2)) { reactions.push(RC[j]); originesReactions.push({ i: null, j }); J.reactions_ajoutees++; }
 
   // 7. état judiciaire, faits, inconnues
-  const etat = choisirEtat({ ...A, deroule: EA }, { ...C, deroule: EC }, deroule, J, attention);
+  const etat = choisirEtat({ ...A, deroule: EA }, { ...C, deroule: EC }, deroule, J, attention, aujourdhui);
   const COMPTE = /(?:ne repose que sur|repose sur) \d+ articles?/i;
   const EXPLICATION_ISSUE = /^(?:Appel|Recours|Aucun jugement|Issue de la procédure)/;
   const mesure = deroule.some((e) => /^mesure_/.test(e.type));
@@ -338,7 +353,27 @@ export function conserverAcquis({ precedent, candidat, sources = [], noms = [] }
   poserSi('etat_actuel', etat.etat_actuel, !etat.etat_actuel?.length);
   poserSi('appel', etat.appel, !etat.appel);
   poserSi('reactions', reactions, !reactions.length);
-  poserSi('inconnues', [...lignesA, ...lignesC], !lignesA.length && !lignesC.length);
+  // « La suite de la procédure est inconnue » est DÉDUITE du déroulé, pas rapportée : sur le déroulé FUSIONNÉ qui annonce une audience, elle se contredit.
+  // Audit du 28/11/2026 : FR-2026-0144 servie avec « suite inconnue » alors que son déroulé annonce le jugement du 7/12 (la rectification 1e785e7f, approuvée, a été perdue,
+  // et chaque relecture gardait la phrase de la version approuvée en écartant celle du générateur). On la remplace par la phrase de l'étape annoncée — rien d'autre ne change.
+  let inconnues = [...lignesA, ...lignesC];
+  // Dans les DEUX sens : une audience datée passée sans issue (« annoncée » devenue fausse) redevient une étape non établie ; aucune tenue n'est déduite.
+  const DERIVEES = [INCONNUE_SUITE, INCONNUE_AUDIENCE_ANNONCEE, INCONNUE_ETAPE_NON_ETABLIE];
+  const avant = inconnues.find((l) => DERIVEES.includes(l)), juste = inconnueIssueDe(deroule, aujourdhui);
+  if (avant && avant !== juste) {
+    inconnues = [juste, ...inconnues.filter((l) => !DERIVEES.includes(l))];
+    J.inconnues_recalculees = [{ avant, apres: juste, motif: juste === INCONNUE_AUDIENCE_ANNONCEE ? 'ETAPE_ANNONCEE_DANS_LE_DEROULE' : juste === INCONNUE_ETAPE_NON_ETABLIE ? 'ETAPE_PASSEE_OU_NON_ETABLIE' : 'AUCUNE_ETAPE_A_VENIR' }];
+  }
+  // Même règle pour une inconnue qui nie tout acte au-delà de l'enquête (FR-2026-0133, PUB-003 : servie alors que le déroulé porte la garde à vue du 17/11, la présentation
+  // au juge du 19/11, l'appel du parquet) : retrait MOTIVÉ, visible dans la mise à jour proposée — l'éditeur la voit et décide par son GO.
+  const ACTES_AU_DELA = /^(?:garde_a_vue|mise_en_examen|audience|decision|appel|renvoi)$/;
+  if (deroule.some((e) => ACTES_AU_DELA.test(e.type))) {
+    for (const l of inconnues.filter((x) => /^Aucun acte judiciaire autre que l['’]ouverture de l['’]enqu[êe]te/i.test(x))) {
+      inconnues = inconnues.filter((x) => x !== l);
+      J.retirees.push({ texte: l.slice(0, 120), motif: 'INCONNUE_CONTREDITE_PAR_LE_DEROULE' });
+    }
+  }
+  poserSi('inconnues', inconnues, !inconnues.length);
   poserSi('statut_affiche', C.statut_affiche ?? A.statut_affiche, false);
   if (A.faits || C.faits) dossier.faits = A.faits ?? C.faits;
   for (const k of ['synthese', 'situation']) { if (etat[k]) dossier[k] = etat[k]; else if (!(k in A)) delete dossier[k]; }
@@ -348,3 +383,11 @@ export function conserverAcquis({ precedent, candidat, sources = [], noms = [] }
   J.inchange = canon(dossier) === canon(A);
   return { dossier, journal: J, attention, origines, originesReactions };
 }
+
+/**
+ * La relecture a RECTIFIÉ une phrase dérivée de « Ce que l'on ne sait pas » par une règle déterministe et motivée (recalcul sur le déroulé à la date du jour, ou retrait
+ * d'une inconnue contredite par le déroulé). Une telle rectification est la seule différence admise hors « substantiel » (comme proposer-fiche --correction) : sans elle,
+ * une fiche dont la seule incohérence est cette phrase n'était jamais reproposée (« aucun changement substantiel » — contrôle du 29/11/2026).
+ * @param {object|null|undefined} acquis journal de conserverAcquis (generation.acquis)
+ */
+export const rectificationDerivee = (acquis) => !!(acquis?.inconnues_recalculees?.length || acquis?.a_venir_passees?.length || acquis?.suite_echeance_passee || acquis?.retirees?.some((r) => r.motif === 'INCONNUE_CONTREDITE_PAR_LE_DEROULE'));

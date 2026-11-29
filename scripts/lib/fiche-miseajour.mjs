@@ -5,7 +5,8 @@
 // publiée ne bougeait jamais. Ici on ne décide que de la SÉLECTION ; la génération (generer-fiche), l'aperçu, la proposition (proposer-fiche), le clic,
 // la promotion et la vérification du site sont ceux qui existent déjà.
 // =====================================================================
-import { urlsDe, MEDIAS_PAYANTS } from './fiche-page.mjs';
+import { urlsDe, MEDIAS_PAYANTS, hashDossier } from './fiche-page.mjs';
+import { INCONNUE_SUITE, INCONNUE_AUDIENCE_ANNONCEE, INCONNUE_ETAPE_NON_ETABLIE, inconnueIssueDe } from './fiche-composer.mjs';
 import { estDecisionMachine } from './decision-machine.mjs';
 
 /** Types d'événement de la PROCÉDURE judiciaire (une suspension, une mobilisation, une réaction publique ou une réponse d'institution n'en sont pas). */
@@ -33,6 +34,9 @@ export function selectionnerMisesAJour({ lignes, publie, approuvee, holds, deja,
     if (!approuvee(l.case_id)) { ecarte('VERSION_PUBLIQUE_NON_APPROUVEE'); continue; }
     // tousTypes : REPRISE après un « À revoir » de l'éditeur — toute analyse rattachée du lot (réaction, mobilisation, déclaration…) est TRANSMISE à la génération, dont les gardes (pertinence,
     // citation littérale, acteurs publiables) décident ce qui entre ; hors de ce cas, seul un événement de procédure déclenche une mise à jour.
+    // Une matière ACCEPTÉE par l'éditeur (parole, réaction, mesure) n'a PAS besoin d'une nouvelle version de fiche : la projection (lib/matiere-validee → data/evenements.json,
+    // `matiere`, destinations fiche et Hub) la sert telle quelle, sans nouvelle approbation. Vérifié le 29/11/2026 : 65 des 73 analyses acceptées retenues un temps par cette
+    // sélection étaient DÉJÀ servies (POC-05 : 12 paroles sur la fiche et le Hub Paris 11e). Les régénérer aurait demandé des GO redondants (diagnostic du 28/11 retiré).
     if (!tousTypes && !(l.facts || []).some(faitJudiciaire)) { ecarte('AUCUN_EVENEMENT_JUDICIAIRE'); continue; }
     if (!l.url) { ecarte('SOURCE_SANS_ADRESSE'); continue; }
     if (MEDIAS_PAYANTS.includes(l.media)) { ecarte('SOURCE_PAYANTE'); continue; }
@@ -42,4 +46,102 @@ export function selectionnerMisesAJour({ lignes, publie, approuvee, holds, deja,
     if (!g.sources.some((s) => s.url === l.url)) g.sources.push({ url: l.url, media: l.media, publication_date: l.pd });
   }
   return { groupes: [...par.values()], ecartees };
+}
+
+/**
+ * ÉCART D'ÉTAT : un changement d'état ACCEPTÉ par l'éditeur et APPLIQUÉ (case_events.statut_apres, donc la carte) sur une affaire dont la fiche APPROUVÉE
+ * affiche encore l'état antérieur. Ni `selectionnerMisesAJour` (analyses ENRICHMENT seulement) ni proposer-premieres-fiches (affaires SANS fiche) ne le voyaient :
+ * FR-2026-0146 (Montpellier) — GO du 27/11 appliqué, carte « mise en examen », fiche « enquête » depuis le 13/11, source déjà listée (SOURCE_DEJA_DANS_LA_FICHE).
+ * La source apportée à la génération est l'article de l'événement appliqué (même mécanisme que les premières fiches) ; aucun état n'est déduit ici.
+ * Un essai bloqué n'est retenté qu'après `retenteH` heures (nouvelles sources, générateur corrigé) ; une proposition faite n'est jamais refaite pour le même événement.
+ * @param {{cartes:Map<string,string>, publie:Map<string,{d:object}>, evenements:{event_id:string, case_id:string, statut_apres:string, url:string|null, media:string|null, pd:string|null}[],
+ *          approuvee:(id:string)=>boolean, holds:Set<string>, essais:Map<string,{resultat:string, at:Date}>, now?:Date, retenteH?:number}} o
+ */
+export function selectionnerEcartsEtat({ cartes, publie, evenements, approuvee, holds, essais, now = new Date(), retenteH = 24 }) {
+  const groupes = [], ecartees = [];
+  for (const [id, pub] of publie) {
+    const carte = cartes.get(id), fiche = pub.d?.statut_affiche;
+    if (!carte || !fiche || carte === fiche) continue;
+    const ecarte = (motif) => ecartees.push({ k: `etat:${id}`, case_id: id, motif });
+    if (holds.has(id)) { ecarte('HOLD'); continue; }
+    if (!approuvee(id)) { ecarte('VERSION_PUBLIQUE_NON_APPROUVEE'); continue; }
+    const evs = evenements.filter((e) => e.case_id === id && e.statut_apres === carte);
+    if (!evs.length) { ecarte('ECART_ETAT_SANS_EVENEMENT_APPLIQUE'); continue; }
+    const k = `etat:${evs.map((e) => e.event_id).sort().join('+')}`;
+    const essai = essais.get(k);
+    if (essai && (!['bloquee', 'erreur', 'delai'].includes(essai.resultat) || now - new Date(essai.at) < retenteH * 3600e3)) { ecarte('DEJA_TRAITEE'); continue; }
+    const sources = [];
+    for (const e of evs) if (e.url && !MEDIAS_PAYANTS.includes(e.media) && !sources.some((s) => s.url === e.url)) sources.push({ url: e.url, media: e.media, publication_date: e.pd });
+    if (!sources.length) { ecarte('ECART_ETAT_SANS_SOURCE_LISIBLE'); continue; }
+    groupes.push({ case_id: id, sources, ks: [k], ecart: { fiche, carte } });
+  }
+  return { groupes, ecartees };
+}
+
+/**
+ * VERSIONS APPROUVÉES PERDUES. Deux candidates partent de la MÊME base, l'éditeur approuve les deux ; la promotion ne sert que « la dernière approbation » et l'autre
+ * n'est plus qu'une ligne de journal (« supplantée »). Audit du 28/11/2026 : FR-2026-0144 (1e785e7f, inconnues rectifiées) et FR-2026-0046 (40d68f41, 6 étapes) perdues
+ * sans aucun signal. Une version est PERDUE si elle est approuvée, n'est pas servie, n'est pas un ancêtre de la version servie, et part de la même lignée (sa base est
+ * la base de la version servie ou un de ses ancêtres). Une version sans base connue (première fiche, consolidation « sans acquis ») n'est jamais déclarée perdue : échec fermé.
+ * @param {{servi:string|null, approuvees:{hash:string, id8:string, precedent:string|null}[]}} o
+ */
+export function versionsApprouveesPerdues({ servi, approuvees }) {
+  if (!servi) return [];
+  const par = new Map(approuvees.map((a) => [a.hash, a]));
+  const ancetres = new Set();
+  for (let h = par.get(servi)?.precedent; h && !ancetres.has(h); h = par.get(h)?.precedent) ancetres.add(h);
+  const baseServie = par.get(servi)?.precedent;
+  return approuvees.filter((a) => a.hash !== servi && !ancetres.has(a.hash) && a.precedent && (a.precedent === baseServie || ancetres.has(a.precedent)));
+}
+
+/**
+ * Apports d'une version approuvée perdue qu'une candidate ne reprend pas (texte identique ou très proche : jaccard ≥ 0,6) — étapes, inconnues, positions.
+ * La réconciliation les affiche : rien d'approuvé ne disparaît sans être nommé.
+ */
+export function apportsNonRepris(perdue, candidate, proche) {
+  const textes = (d) => [...(d?.deroule || []).map((e) => e.texte), ...(d?.inconnues || []), ...(d?.reactions || []).map((r) => r.texte || r.libelle || '')].filter(Boolean);
+  const dans = textes(candidate);
+  return textes(perdue).filter((t) => !dans.some((x) => x === t || proche(x, t) >= 0.6));
+}
+
+/**
+ * Réconciliations À FAIRE parmi les versions perdues : « jamais refaite » vaut pour la VERSION perdue (journal `concurrente:<hash>`), pas pour l'affaire.
+ * Une réconciliation proposée, refusée ou sans apport n'est jamais refaite pour ce hash ; un essai bloqué / en erreur / en délai est retenté après `retenteH` heures ;
+ * une NOUVELLE version perdue (nouveau conflit, même sur une affaire déjà réconciliée) a une clé neuve, donc elle est traitée.
+ * @param {{perdues:{hash:string}[], essais:Map<string,{resultat:string, at:string|Date}>, now?:number, retenteH?:number}} o
+ */
+export function reconciliationsATraiter({ perdues, essais, now = Date.now(), retenteH = 24 }) {
+  return perdues.filter((p) => {
+    const e = essais.get(`concurrente:${p.hash}`);
+    return !e || (['bloquee', 'erreur', 'delai'].includes(e.resultat) && now - new Date(e.at) >= retenteH * 3600e3);
+  });
+}
+
+/**
+ * ÉCHÉANCES PASSÉES SANS MATIÈRE NOUVELLE. Les phrases « ce que l'on ne sait pas » DÉRIVÉES du déroulé (audience annoncée / étape non établie / suite inconnue) dépendent de
+ * la date du jour : une audience annoncée au 7/12, sans article nouveau, restait « annoncée » sur la fiche servie le 8/12 — aucun autre déclencheur (enrichissement, écart
+ * d'état, version perdue) ne s'allume (contrôle du 29/11/2026). La phrase servie est comparée à celle que donne AUJOURD'HUI le déroulé SERVI (même calcul que la relecture :
+ * lib/fiche-composer inconnueIssueDe). Écart => relecture de la fiche approuvée (generer-fiche, sans source nouvelle ; lib/fiche-acquis recalcule la phrase) => MISE À JOUR
+ * proposée, jamais publiée sans GO. Le passage du temps ne prouve ni la tenue de l'audience ni une décision : « étape non établie », état et carte inchangés.
+ * Une sollicitation par version servie : clé `echeance:<hash servi>` (proposée, refusée, sans apport => jamais refaite ; blocage/erreur/délai retenté après 24 h).
+ */
+export function selectionnerEcheancesPassees({ publie, approuvee, holds, essais, aujourdhui, now = new Date(), retenteH = 24 }) {
+  const DERIVEES = [INCONNUE_SUITE, INCONNUE_AUDIENCE_ANNONCEE, INCONNUE_ETAPE_NON_ETABLIE];
+  const groupes = [], ecartees = [];
+  for (const [id, pub] of publie) {
+    const d = pub?.d;
+    const servie = (d?.inconnues || []).find((l) => DERIVEES.includes(l)) ?? null;
+    // Une étape encore présentée « À venir : » alors que sa date est passée (même relecture : lib/fiche-acquis retire la présentation, jamais l'annonce).
+    const aVenirPasse = (d?.deroule || []).some((e) => e.date && String(e.date).slice(0, 10) <= aujourdhui && /^À venir : /.test(e.texte || ''));
+    const juste = servie ? inconnueIssueDe(d.deroule || [], aujourdhui) : null;
+    if (juste === servie && !aVenirPasse) continue;
+    const k = `echeance:${hashDossier(d)}`;
+    const ecarte = (motif) => ecartees.push({ k, case_id: id, motif });
+    if (holds.has(id)) { ecarte('HOLD'); continue; }
+    if (!approuvee(id)) { ecarte('VERSION_PUBLIQUE_NON_APPROUVEE'); continue; }
+    const essai = essais.get(k);
+    if (essai && (!['bloquee', 'erreur', 'delai'].includes(essai.resultat) || now - new Date(essai.at) < retenteH * 3600e3)) { ecarte('DEJA_TRAITEE'); continue; }
+    groupes.push({ case_id: id, sources: [], ks: [k], echeance: { servie, juste, a_venir_passe: aVenirPasse } });
+  }
+  return { groupes, ecartees };
 }

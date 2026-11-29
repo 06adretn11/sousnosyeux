@@ -31,5 +31,25 @@ verifie('finalité inconnue : « une condamnation a été prononcée », sans «
 const nonDef = phrasesEtat('condamnation non définitive', { statut: 'condamnation non définitive', date: null, type_evenement: 'décision', finalite: 'non_definitive', suites: [], sources: [src] }, src).join(' ');
 verifie('finalité non_definitive : « non définitive » conservé', /condamnation non définitive a été prononcée/.test(nonDef) && /n'est pas définitive/.test(nonDef), nonDef);
 
+// Libellé des Hubs et des fiches (29/11/2026) : la MÊME règle de finalité que la carte et la phrase d'état. Le Hub affichait « Condamnation non définitive »
+// sur la seule valeur stockée ; il dit désormais « Condamnation » tant que la finalité n'est pas établie, et garde « non définitive » quand elle l'est.
+const { finaliteNonEtablie } = await import('../../web/src/lib/etat-wording.ts');
+const { readFileSync } = await import('node:fs');
+const lireWeb = (f) => readFileSync(new URL(`../../web/src/${f}`, import.meta.url), 'utf8');
+verifie('règle : finalité non documentée (sans bloc, inconnue) → non établie', finaliteNonEtablie('condamnation non définitive', null) && finaliteNonEtablie('condamnation non définitive', { finalite: 'inconnue', suites: [] }));
+verifie('règle : finalité non_definitive validée ou appel en cours → établie', !finaliteNonEtablie('condamnation non définitive', { finalite: 'non_definitive', suites: [] }) && !finaliteNonEtablie('condamnation non définitive', { finalite: null, suites: ['APPEL_EN_COURS'] }));
+verifie('règle : autres statuts (dont condamnation définitive) jamais touchés', !finaliteNonEtablie('condamnation définitive', null) && !finaliteNonEtablie('mise en examen', null));
+const terr = lireWeb('lib/territoires.ts');
+verifie('territoires.ts : libelleStatut applique la règle unique', /export const libelleStatut[\s\S]{0,200}finaliteNonEtablie\(s, etat\) \? 'Condamnation'/.test(terr));
+verifie('carte (index.astro) : même règle', /if \(finaliteNonEtablie\(s, etat\)\) return 'Condamné'/.test(lireWeb('pages/index.astro')));
+for (const f of ['components/Dossier.astro', 'components/FicheUnique.astro', 'components/territoires/Paris11e.astro']) {
+  const t = lireWeb(f);
+  verifie(`${f} : libellé par libelleStatut, jamais STATUT_LABELS brut`, t.includes('libelleStatut(') && !/STATUT_LABELS\[/.test(t));
+}
+// Chip des faits : « retenu par jugement non définitif » neutralisé sans appel ni finalité validée, sur la fiche ET sur le dossier de Hub.
+for (const f of ['components/Dossier.astro', 'components/FicheUnique.astro']) {
+  verifie(`${f} : « non définitif » des faits soumis à la même règle`, lireWeb(f).includes("c.statut_des_faits === 'retenu par jugement non définitif' && !(appel || c.etat?.finalite === 'non_definitive') ? 'retenu par jugement'"));
+}
+
 console.log(ko ? `\nWORDING_PROCES_FAILED — ${ko} échec(s)` : '\nWORDING_PROCES_OK');
 process.exit(ko ? 1 : 0);

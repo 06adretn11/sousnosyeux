@@ -14,7 +14,8 @@ import { writeFileSync, readFileSync, mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { requetesVeille, titreDeRepli } from '../lib/routage-veille.mjs';
+import { requetesVeille, titreDeRepli, rechercheMaigre, memoireFaitEcran, racineCommune, lireCleClaim, versionAuMoins, ROUTAGE_VERSION } from '../lib/routage-veille.mjs';
+import { rattacher, empreinteStable } from '../lib/etat-affaire.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
 let ok = 0, ko = 0;
@@ -152,6 +153,62 @@ test('12. lot BORNÉ (--cases) : seules les affaires nommées sont cherchées, u
   const b = lancer('mixte', ['--cases', 'T-ALPHA,T-ZETA,T-INCONNUE']);
   const ids = b.rapport.results.map((x) => x.case_id).sort().join(',');
   vrai(ids === 'T-ALPHA,T-ZETA', `affaires cherchées : ${ids}`);
+});
+// --- Audit du 28/11/2026 (FR-2026-0148, Le Perreux) : commune à article, mémoire SANS_PREUVE, repli sur résultats anciens ---
+test('13. commune À ARTICLE : « au Perreux-sur-Marne » rattache « Le Perreux-sur-Marne » ; l’établissement reste exigé', () => {
+  const fiche = { etablissement: 'Germaine-Sablon', commune: 'Le Perreux-sur-Marne', role_mis_en_cause: 'animateur périscolaire', statut_judiciaire: 'enquête' };
+  const corps = 'Vives tensions au Perreux-sur-Marne. À Germaine-Sablon, un animateur périscolaire a été suspendu.';
+  const a = rattacher(fiche, corps);
+  vrai(a.signaux.some((s) => s.startsWith('commune')), `commune non vue : ${JSON.stringify(a.signaux)}`);
+  vrai(a.rattachement === 'OK', `rattachement ${a.rattachement}`);
+  const sansEtab = rattacher(fiche, 'Vives tensions au Perreux-sur-Marne : un animateur périscolaire suspendu.');
+  vrai(sansEtab.rattachement !== 'OK', 'rattaché sans nommer l’établissement');
+  vrai(rattacher({ ...fiche, commune: 'Les Mureaux', etablissement: 'Jules-Ferry' }, 'École Jules-Ferry, aux Mureaux.').signaux.some((s) => s.startsWith('commune')), '« aux Mureaux » non vu');
+  vrai(!rattacher({ ...fiche, commune: 'Le Mans', etablissement: 'Jules-Ferry' }, 'École Jules-Ferry, à Romans-sur-Isère.').signaux.some((s) => s.startsWith('commune')), '« Romans » pris pour « Le Mans »');
+});
+test('14. filtre de repli : un titre « Au Perreux-sur-Marne, … » passe ; racine de commune sans article', () => {
+  vrai(racineCommune('Le Perreux-sur-Marne') === 'perreux sur marne', racineCommune('Le Perreux-sur-Marne'));
+  vrai(racineCommune('Paris 11e') === 'paris' && racineCommune('Courbevoie') === 'courbevoie', 'communes sans article modifiées');
+  const q = requetesVeille({ etablissement: 'Germaine-Sablon', commune: 'Le Perreux-sur-Marne', statut_judiciaire: 'enquête', role_mis_en_cause: 'animateur périscolaire' });
+  vrai(titreDeRepli('Au Perreux-sur-Marne, un animateur périscolaire suspendu après des plaintes', 'commune', q.repliCtx), 'titre réel écarté');
+});
+test('15. mémoire SANS_PREUVE : un article publié le jour du dernier essai ou après relance la preuve ; sinon écran ; ETABLI fait toujours écran', () => {
+  const memo = { acte: 'NON_QUALIFIE', verdict: 'SANS_PREUVE', vu_le: '2026-11-27T16:59:42.370Z' };
+  vrai(!memoireFaitEcran(memo, { items: [{ published: '2026-11-27' }] }), 'article du jour masqué');
+  vrai(memoireFaitEcran({ ...memo, vu_le: '2026-11-28T15:50:00Z' }, { items: [{ published: '2026-11-27' }] }), 'même article relancé le lendemain (non borné)');
+  vrai(memoireFaitEcran(memo, { items: [{ published: '2026-11-19' }] }), 'matière ancienne relancée');
+  vrai(memoireFaitEcran({ ...memo, verdict: 'ETABLI' }, { items: [{ published: '2026-11-30' }] }), 'claim établi refait');
+  vrai(memoireFaitEcran({ ...memo, verdict: 'REVIEW_REQUIRED' }, { items: [{ published: '2026-11-30' }] }), 'arbitrage en attente refait');
+});
+test('16. repli : des résultats tous ANCIENS ne suffisent plus pour une affaire active ; affaire dormante inchangée ; nouveauté = pas de repli', () => {
+  const now = Date.parse('2026-11-28T12:00:00Z');
+  const vieux = [1, 2, 3, 4].map((i) => ({ published: `2025-0${i}-10` }));
+  vrai(rechercheMaigre({ articles: vieux, nouveaux: 0, sources: [{ publication_date: '2026-11-20' }], now }), 'affaire active : repli non lancé');
+  vrai(!rechercheMaigre({ articles: vieux, nouveaux: 0, sources: [{ publication_date: '2025-01-10' }], now }), 'affaire dormante : repli lancé (budget)');
+  vrai(!rechercheMaigre({ articles: vieux, nouveaux: 1, sources: [{ publication_date: '2026-11-20' }], now }), 'nouveauté : repli lancé');
+  vrai(rechercheMaigre({ articles: [{ published: '2026-11-27' }], nouveaux: 0, sources: [], now }), 'règle d’origine (< 3) perdue');
+});
+test('17. empreinte stable : les encarts tournants ne relancent pas l’analyse ; une phrase nouvelle sur l’affaire, si', () => {
+  const fiche = { etablissement: 'Germaine-Sablon', commune: 'Le Perreux-sur-Marne', role_mis_en_cause: 'animateur périscolaire' };
+  const prose = 'Une nouvelle affaire touche le milieu périscolaire du Perreux-sur-Marne. Un animateur de l’école Germaine-Sablon fait l’objet de plusieurs plaintes déposées depuis le mois d’octobre, selon la mairie et le parquet de Créteil.';
+  const a = [prose, 'Un jeune homme de 19 ans hospitalisé après une collision à Chaville', 'Venus pour de la drogue, les policiers réalisent une saisie'].join('\n\n');
+  const b = [prose, 'Il a pris la fuite face à un policier à Paris', '2 700 salariés vont rejoindre La Défense'].join('\n\n');
+  vrai(empreinteStable(a, fiche) === empreinteStable(b, fiche), 'encarts tournants comptés');
+  vrai(empreinteStable(a + '\n\nMise à jour : l’animateur a été mis en examen.', fiche) !== empreinteStable(a, fiche), 'mise à jour réelle ignorée');
+});
+test('18. réexamen CIBLÉ après correction : une mémoire SANS_PREUVE d’avant la correction ne masque plus un article ANCIEN de l’affaire listée ; la mémoire du code corrigé masque de nouveau (passage suivant sans doublon) ; ETABLI / REVIEW jamais', () => {
+  const ancien = { items: [{ published: '2026-11-19' }] };
+  const avant = lireCleClaim('claim|FR-2026-0148|SUSPENSION|2026-11-19|2026-11-19|SANS_PREUVE');
+  const apres = lireCleClaim(`claim|FR-2026-0148|SUSPENSION|2026-11-19|2026-11-19|SANS_PREUVE|${ROUTAGE_VERSION}`);
+  vrai(avant.version === null && apres.version === ROUTAGE_VERSION && apres.verdict === 'SANS_PREUVE', JSON.stringify(apres));
+  const opt = { exigeVersion: ROUTAGE_VERSION };
+  vrai(!memoireFaitEcran({ ...avant, vu_le: '2026-11-27T16:59:00Z' }, ancien, opt), 'article ancien non réexaminé après correction');
+  vrai(memoireFaitEcran({ ...apres, vu_le: '2026-11-30T08:00:00Z' }, ancien, opt), 'réexamen refait au passage suivant (doublon)');
+  vrai(memoireFaitEcran({ ...avant, vu_le: '2026-11-27T16:59:00Z' }, ancien), 'affaire NON listée réexaminée (remise à zéro globale)');
+  vrai(memoireFaitEcran({ ...avant, verdict: 'ETABLI', vu_le: '2026-11-27T16:59:00Z' }, ancien, opt) && memoireFaitEcran({ ...avant, verdict: 'REVIEW_REQUIRED', vu_le: '2026-11-27T16:59:00Z' }, ancien, opt), 'décision ou arbitrage refaits');
+  vrai(versionAuMoins('routage-veille-0.10.0', 'routage-veille-0.3.0') && !versionAuMoins(null, 'routage-veille-0.3.0'), 'comparaison de versions');
+  const f = JSON.parse(readFileSync(join(ROOT, 'data/reexamens-cibles.json'), 'utf8'));
+  vrai(f.reexamens.every((x) => x.motif && x.reference && x.depuis_version && x.cases.length), 'réexamen sans motif ou sans référence');
 });
 rmSync(dir, { recursive: true, force: true });
 

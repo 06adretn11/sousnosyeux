@@ -19,8 +19,10 @@ import { tmpdir } from 'node:os';
 import { fileURLToPath } from 'node:url';
 import { join } from 'node:path';
 import { connecter } from './lib/neon.mjs';
-import { dossierFiche, dossierGeneree, changementsFiche, empreinteApprouvee } from './lib/fiche-page.mjs';
-import { selectionnerMisesAJour } from './lib/fiche-miseajour.mjs';
+import { dossierFiche, dossierGeneree, changementsFiche, empreinteApprouvee, empreintesApprouvees, hashDossier } from './lib/fiche-page.mjs';
+import { selectionnerMisesAJour, selectionnerEcartsEtat, versionsApprouveesPerdues, apportsNonRepris, reconciliationsATraiter, selectionnerEcheancesPassees } from './lib/fiche-miseajour.mjs';
+import { jaccard } from './lib/fiche-composer.mjs';
+import { rectificationDerivee } from './lib/fiche-acquis.mjs';
 import { journaliser } from './lib/telegram-clics.mjs';
 import { prevenirUneFois } from './lib/prevenir.mjs';
 
@@ -45,10 +47,64 @@ const revues = ids.length ? await sql`select case_id, reviewed_by, decision::tex
 const publie = new Map(ids.map((id) => [id, dossierFiche(id)]).filter(([, d]) => d));
 const approuvee = (id) => !!empreinteApprouvee(revues.filter((r) => r.case_id === id), id, publie.get(id));
 
-const { groupes, ecartees } = selectionnerMisesAJour({ lignes: lignes.filter((l) => ids.includes(l.case_id)), publie, approuvee, holds, deja: dejaTraitees });
+const { groupes: groupesEnrichissement, ecartees } = selectionnerMisesAJour({ lignes: lignes.filter((l) => ids.includes(l.case_id)), publie, approuvee, holds, deja: dejaTraitees });
 const motifs = ecartees.reduce((m, e) => m.set(e.motif, (m.get(e.motif) || 0) + 1), new Map());
-console.log(`mises à jour de fiches : ${lignes.length} analyse(s) d'enrichissement récentes · ${groupes.length} affaire(s) retenue(s) · écartées : ${[...motifs].map(([m, n]) => `${m} ×${n}`).join(', ') || 'aucune'}`);
-for (const g of groupes) console.log(`  · ${g.case_id} : ${g.sources.length} source(s) nouvelle(s) à intégrer`);
+console.log(`mises à jour de fiches : ${lignes.length} analyse(s) d'enrichissement récentes · ${groupesEnrichissement.length} affaire(s) retenue(s) · écartées : ${[...motifs].map(([m, n]) => `${m} ×${n}`).join(', ') || 'aucune'}`);
+
+// ÉCARTS D'ÉTAT (lib/fiche-miseajour : selectionnerEcartsEtat) — un changement d'état appliqué que la fiche approuvée ne porte pas encore. Passe AVANT les enrichissements :
+// une fiche qui contredit la carte est un écart public, un enrichissement peut attendre le passage suivant.
+const cartes = new Map(lire('data/cases.json').cases.map((c) => [c.case_id, c.statut_judiciaire]));
+const tousPublies = new Map(cartes.keys().filter((id) => !SEUL || id === SEUL).map((id) => [id, dossierFiche(id)]).filter(([, d]) => d));
+const idsEcart = [...tousPublies].filter(([id, p]) => p.d?.statut_affiche && cartes.get(id) !== p.d.statut_affiche).map(([id]) => id);
+const revuesEcart = idsEcart.length ? await sql`select case_id, reviewed_by, decision::text decision, comment from reviews where case_id = any(${idsEcart}) and comment like '[Fiche approuvée %' order by reviewed_at` : [];
+const evenementsEcart = idsEcart.length ? await sql`
+  select e.event_id::text event_id, e.case_id, e.statut_apres::text statut_apres, a.url, a.media, a.publication_date::text pd
+  from case_events e left join articles a using (article_id) where e.case_id = any(${idsEcart}) and e.statut_apres is not null order by e.recorded_at` : [];
+const essais = new Map((await sql`select cle, resultat, at from telegram_journal where kind = 'application' and cle like 'maj-fiche:etat:%' order by at`).map((r) => [r.cle.slice('maj-fiche:'.length), r]));
+const ecarts = selectionnerEcartsEtat({ cartes, publie: new Map(idsEcart.map((id) => [id, tousPublies.get(id)])), evenements: evenementsEcart,
+  approuvee: (id) => !!empreinteApprouvee(revuesEcart.filter((r) => r.case_id === id), id, tousPublies.get(id)), holds, essais });
+for (const [id, p] of tousPublies) if (!publie.has(id) && ecarts.groupes.some((g) => g.case_id === id)) publie.set(id, p);
+console.log(`écarts d'état fiche/carte : ${idsEcart.length} affaire(s) · ${ecarts.groupes.length} retenue(s)${ecarts.ecartees.length ? ` · écartées : ${ecarts.ecartees.map((e) => `${e.case_id} ${e.motif}`).join(', ')}` : ''}`);
+for (const g of ecarts.groupes) console.log(`  · ${g.case_id} : fiche « ${g.ecart.fiche} » ≠ carte « ${g.ecart.carte} » — régénération avec la source de l'événement appliqué`);
+for (const g of groupesEnrichissement) console.log(`  · ${g.case_id} : ${g.sources.length} source(s) nouvelle(s) à intégrer`);
+// VERSIONS APPROUVÉES PERDUES (lib/fiche-miseajour : versionsApprouveesPerdues) — deux candidates de même base approuvées, une seule servie. Passe après les écarts d'état :
+// la candidate RÉCONCILIÉE (relecture complète sur la version servie, sans source nouvelle) repasse par sa propre proposition, donc un nouveau GO ; le GO de la version perdue
+// ne se transpose pas. Une réconciliation proposée (ou refusée) n'est jamais refaite ; un essai bloqué est retenté après 24 h.
+const accepts = await sql`select left(proposal_id::text, 8) id8, split_part(dedup_key, '|', 2) case_id, split_part(dedup_key, '|', 3) hash,
+  payload->'page'->'mise_a_jour'->>'precedent_hash' precedent, payload->'page'->'dossier' dossier
+  from new_case_proposals where dedup_key like 'fiche|%' and decision = 'ACCEPT' and decided_at > now() - interval '60 days'`;
+const idsPerte = [...new Set(accepts.map((r) => r.case_id))].filter((id) => tousPublies.has(id) && !holds.has(id));
+const revuesPerte = idsPerte.length ? await sql`select case_id, reviewed_by, decision::text decision, comment from reviews where case_id = any(${idsPerte}) and comment like '[Fiche approuvée %'` : [];
+const essaisPerte = new Map((await sql`select cle, resultat, at from telegram_journal where kind = 'application' and cle like 'maj-fiche:concurrente:%' order by at`).map((r) => [r.cle.slice('maj-fiche:'.length), r]));
+const concurrentes = [];
+for (const id of idsPerte) {
+  const ok = empreintesApprouvees(revuesPerte.filter((r) => r.case_id === id), id);
+  const perdues = versionsApprouveesPerdues({ servi: hashDossier(tousPublies.get(id).d), approuvees: accepts.filter((a) => a.case_id === id && ok.includes(a.hash)) });
+  const aTraiter = reconciliationsATraiter({ perdues, essais: essaisPerte });
+  for (const p of perdues) console.log(`  · ${id} : version approuvée ${p.id8} (${p.hash}) NON SERVIE — même base que la version servie${aTraiter.includes(p) ? ' → candidate réconciliée' : ' (réconciliation déjà proposée ou décidée)'}`);
+  if (aTraiter.length && !ecarts.groupes.some((g) => g.case_id === id)) { concurrentes.push({ case_id: id, sources: [], ks: aTraiter.map((p) => `concurrente:${p.hash}`), reconcilie: aTraiter }); if (!publie.has(id)) publie.set(id, tousPublies.get(id)); }
+}
+console.log(`versions approuvées perdues : ${concurrentes.length} affaire(s) à réconcilier`);
+// ÉCHÉANCES PASSÉES (lib/fiche-miseajour : selectionnerEcheancesPassees) — la phrase dérivée servie ne correspond plus au déroulé servi à la date du jour (audience annoncée
+// devenue passée, sans article nouveau). Calcul pur sur les fiches servies ; une relecture n'est lancée que pour un écart, une fois par version servie.
+const idsServis = [...tousPublies.keys()].filter((id) => !holds.has(id));
+const revuesServies = idsServis.length ? await sql`select case_id, reviewed_by, decision::text decision, comment from reviews where case_id = any(${idsServis}) and comment like '[Fiche approuvée %'` : [];
+const essaisEcheance = new Map((await sql`select cle, resultat, at from telegram_journal where kind = 'application' and cle like 'maj-fiche:echeance:%' order by at`).map((r) => [r.cle.slice('maj-fiche:'.length), r]));
+const echeances = selectionnerEcheancesPassees({ publie: tousPublies, holds, essais: essaisEcheance, aujourdhui: new Date().toISOString().slice(0, 10),
+  approuvee: (id) => !!empreinteApprouvee(revuesServies.filter((r) => r.case_id === id), id, tousPublies.get(id)) });
+for (const g of echeances.groupes) { console.log(`  · ${g.case_id} : ${g.echeance.servie !== g.echeance.juste ? 'phrase dérivée' : ''}${g.echeance.servie !== g.echeance.juste && g.echeance.a_venir_passe ? ' et ' : ''}${g.echeance.a_venir_passe ? 'étape « À venir » datée' : ''} périmée(s) à la date du jour — relecture sans source nouvelle`); if (!publie.has(g.case_id)) publie.set(g.case_id, tousPublies.get(g.case_id)); }
+console.log(`échéances passées sans matière nouvelle : ${echeances.groupes.length} affaire(s)${echeances.ecartees.length ? ` · écartées : ${echeances.ecartees.map((e) => `${e.case_id} ${e.motif}`).join(', ')}` : ''}`);
+// UNE candidate par affaire : priorité écart d'état > réconciliation > enrichissement > échéance, mais sources et clés RÉUNIES — les apports compatibles d'une même affaire passent dans une seule
+// version (un seul GO), au lieu de candidates concurrentes qui recréeraient la perte qu'on répare.
+const parAffaire = new Map();
+for (const g of [...ecarts.groupes, ...concurrentes, ...groupesEnrichissement, ...echeances.groupes]) {
+  const x = parAffaire.get(g.case_id);
+  if (!x) { parAffaire.set(g.case_id, { ...g, sources: [...g.sources], ks: [...g.ks] }); continue; }
+  for (const s of g.sources) if (!x.sources.some((y) => y.url === s.url)) x.sources.push(s);
+  x.ks.push(...g.ks.filter((k) => !x.ks.includes(k)));
+  if (g.reconcilie && !x.reconcilie) x.reconcilie = g.reconcilie;
+}
+const groupes = [...parAffaire.values()];
 const sortie = (k, v) => { if (process.env.GITHUB_OUTPUT) appendFileSync(process.env.GITHUB_OUTPUT, `${k}=${v}\n`); };
 sortie('change', 'false');
 if (!ECRIRE || !groupes.length) process.exit(0);
@@ -69,6 +125,11 @@ for (const g of groupes.slice(0, LIMITE)) {
   const gen = exec('generer-fiche.mjs', [g.case_id, '--sources-extra', extra, '--docs']);
   rmSync(dir, { recursive: true, force: true });
   const cand = gen.ok ? dossierGeneree(g.case_id) : null;
+  if (g.reconcilie) for (const p of g.reconcilie) {
+    const manque = cand?.d ? apportsNonRepris(p.dossier, cand.d, jaccard) : null;
+    console.log(`  · ${g.case_id} : réconciliation de ${p.id8} — ${manque ? `${manque.length} apport(s) non repris par la candidate` : 'aucune candidate lisible'}`);
+    await prevenirUneFois(sql, { cle: `version-perdue:${p.hash}`, resultat: 'info', texte: `⚠️ <b>Version de fiche approuvée non servie</b> — ${g.case_id}\nLa version ${p.id8}, approuvée, partait de la même base que la version en ligne et n’a pas été publiée (deux GO concurrents). ${cand?.proposable ? 'Une candidate réconciliée suit, pour un NOUVEAU GO' : 'Aucune candidate réconciliée n’a pu être produite'}${manque?.length ? ` ; ${manque.length} apport(s) de ${p.id8} n’y figurent pas et restent consultables dans la proposition d’origine` : ''}. Rien n’est publié sans votre GO.` });
+  }
   // La relecture n'apporte RIEN d'éditorial (la version approuvée fusionnée est identique) : ni proposition, ni message — un changement de disponibilité technique (source payante,
   // illisible, absente de la sélection) n'est pas une décision à demander à l'éditeur.
   if (cand?.generation?.acquis?.inchange) { console.log(`  · ${g.case_id} : la relecture n’apporte rien d’éditorial (version approuvée inchangée) — rien à proposer`); await note(g, 'sans_apport', {}); continue; }
@@ -80,7 +141,7 @@ for (const g of groupes.slice(0, LIMITE)) {
     continue;
   }
   const ch = changementsFiche(publie.get(g.case_id).d, cand.d);
-  if (!ch.substantiel) { console.log(`  · ${g.case_id} : aucun changement substantiel — rien à proposer`); await note(g, 'sans_changement', {}); continue; }
+  if (!ch.substantiel && !(ch.inconnues_changees && rectificationDerivee(cand.generation?.acquis))) { console.log(`  · ${g.case_id} : aucun changement substantiel — rien à proposer`); await note(g, 'sans_changement', {}); continue; }
   const prop = exec('proposer-fiche.mjs', [g.case_id, '--generee', '--ecrire']);
   console.log(`  ${prop.ok && /proposition créée|DÉJÀ PROPOSÉE/.test(prop.out) ? '✅' : '⚠'} ${g.case_id} : +${ch.ajoutees.length} étape(s), −${ch.retirees.length}, ${ch.sources_nouvelles.length} source(s) nouvelle(s) · ${/DÉJÀ PROPOSÉE/.test(prop.out) ? 'déjà proposée' : /proposition créée/.test(prop.out) ? 'proposition créée (envoi par notifier-nouvelles)' : 'proposition NON créée'}`);
   if (prop.ok && /proposition créée/.test(prop.out)) ecrites++;

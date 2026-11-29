@@ -20,7 +20,7 @@
 import { readFile, writeFile } from 'node:fs/promises';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { requetesVeille, titreDeRepli } from './lib/routage-veille.mjs';
+import { requetesVeille, titreDeRepli, rechercheMaigre } from './lib/routage-veille.mjs';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const ROOT = resolve(__dirname, '..');
@@ -239,7 +239,7 @@ async function chercherAffaire(q, sources = [], { repli: repliAutorise = true } 
   const vus = new Set(articles.map((a) => `${a.title}|${a.media}`));
   for (const a of ouverts) if (!vus.has(`${a.title}|${a.media}`)) articles.push(a);
   let repli = false;
-  const maigre = () => articles.length < SEUIL_MAIGRE && !filterNewArticles(articles, sources).length;
+  const maigre = () => rechercheMaigre({ articles, nouveaux: filterNewArticles(articles, sources).length, sources, fenetreJours: FENETRE, seuil: SEUIL_MAIGRE });
   // Repli 1 : mots distinctifs du nom, sans guillemets. Repli 2 (communes sans arrondissement) : commune + rôle, borné dans le temps. Chacun seulement si la recherche reste maigre et sans nouveauté.
   for (const [forme, requete] of [['distinctif', q.repli], ['commune', q.repliCommune]]) {
     // Jamais de repli pendant une rafale de flux vides (≥ VIDES_AVANT_SANS_REPLI consécutifs) : ce serait doubler la charge au moment même où une limitation est suspectée (12/10/2026).

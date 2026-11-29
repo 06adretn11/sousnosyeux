@@ -32,7 +32,8 @@ const PRESENTATION_JUGE = /\b(?:presente\w*|defere\w*)\s+(?:a|au|devant)\s+(?:un
 const FUTUR_PRESENTATION = /\b(?:doit|doivent|devra|devront|sera|seront|va|vont|attend\w*|prevu\w*|programme\w*|envisag\w*|pourrait|pourrai\w*)\b/;
 const FUTUR_ACTE = /\b(?:sera|seront|serait|va|vont|fera|feront|fixe\w*|prevu\w*|programme\w*|attendu\w*|comparaitra|comparaitront|renvoy\w+)\b/;
 // « sera jugé », « le procès est fixé au… », « comparaîtra » : un jugement À VENIR (jamais un procès tenu — wording « audience annoncée ≠ procès tenu »).
-const ANNONCE_AUDIENCE = /\b(?:sera|seront)\s+juge\w*|\b(?:proces|audience)\b[^.]{0,60}\b(?:fixe\w*|prevu\w*|programme\w*|aura lieu|s'ouvrira)\b|\bcomparaitr\w+\b/;
+// « sera REJUGÉ », « sera de nouveau jugé » : le procès en APPEL annoncé (FR-2026-0046, Rezé : « sera rejugé devant la cour d'appel de Rennes ») — essai contrôlé du 28/11/2026 : non reconnu.
+const ANNONCE_AUDIENCE = /\b(?:sera|seront)\s+(?:de nouveau\s+)?(?:re)?juge\w*|\b(?:proces|audience)\b[^.]{0,60}\b(?:fixe\w*|prevu\w*|programme\w*|aura lieu|s'ouvrira)\b|\bcomparaitr\w+\b/;
 const GAV_TERMINEE = /\b(?:levee|lever|leve|fin|terminee|sortie?|prolong\w*|ecourt\w*|renouvel\w*)\b[^.]{0,14}\bgarde a vue\b|\bgarde a vue\b[^.]{0,25}\b(?:levee|terminee|prolong\w*|ecourt\w*|renouvel\w*)\b/;
 // Interpellation d'une PERSONNE : forme passive (« a été interpellé », « interpellé mardi »), nom (« l'interpellation de ») ou verbe actif suivi d'une personne.
 // « Les parents ont interpellé la mairie » n'est pas une interpellation judiciaire.

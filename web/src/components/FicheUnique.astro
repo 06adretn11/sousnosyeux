@@ -14,7 +14,7 @@ import Chronologie from './Chronologie.astro';
 import Paroles from './Paroles.astro';
 import ActeurTerrain from './ActeurTerrain.astro';
 import { ficheDe, evenementsDe, fichePubliee, matiereFiche } from '../lib/fiche';
-import { STATUT_LABELS, statutCat, statutCourant, libre } from '../lib/territoires';
+import { libelleStatut, statutCat, statutCourant, libre } from '../lib/territoires';
 import { dateLongue } from '../lib/etat-wording';
 import { trierSources, cleDate, publicationCorrigee } from '../../../scripts/lib/chronologie.mjs';
 import reperesDoc from '../../../data/chronologie-reperes.json';
@@ -81,7 +81,7 @@ const blocs = ['situation', reperes.length ? 'reperes' : null, paroles.length ? 
   <h1>{c.etablissement}</h1>
   <p class="meta">{c.type_structure} · {c.commune}</p>
   <div class="chips">
-    {!blocs2 && <span class={`chip ${cat}`}>{d.statut_libelle ?? STATUT_LABELS[statut] ?? statut}</span>}
+    {!blocs2 && <span class={`chip ${cat}`}>{d.statut_libelle ?? libelleStatut(statut, c.etat)}</span>}
     {!blocs2 && appel && <span class="chip appel">Appel — décision non définitive</span>}
     <span class="chip muted">{c.statut_des_faits === 'allégué' ? 'faits allégués' : c.statut_des_faits === 'retenu par jugement non définitif' && !(appel || c.etat?.finalite === 'non_definitive') ? 'retenu par jugement' : c.statut_des_faits}</span>
   </div>

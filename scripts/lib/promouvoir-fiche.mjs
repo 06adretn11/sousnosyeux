@@ -18,6 +18,7 @@
 // être sélectionné comme candidat — d'où « le dossier attendu est déjà présent » (conservation) ou « absent » (refus, restauration depuis le dépôt).
 // =====================================================================
 import { hashDossier, empreintesApprouvees, REVUE_FICHE } from './fiche-page.mjs';
+import { verifierLigneHub } from './hub-application.mjs';
 import { derniereDecision } from './publication-gates.mjs';
 
 const approbationValide = (x, id) => /^Adrien/.test(x.reviewed_by || '') && x.decision === 'validé' && REVUE_FICHE.test(x.comment || '') && REVUE_FICHE.exec(x.comment)[1] === id;
@@ -52,7 +53,7 @@ export function decider({ id, generee, revues, toutesRevues = null, isoles, hubs
   if (holds.has(id)) return { ok: false, motif: 'HOLD' };
   // Un retrait non levé par le circuit existant (dernière décision humaine « retirer ») bloque la promotion, même après une nouvelle approbation de fiche.
   if (toutesRevues && derniereDecision(toutesRevues) === 'retirer') return { ok: false, motif: 'RETRAIT_NON_LEVE' };
-  if (hubs.some((m) => m?.dossiers?.[id])) return { ok: false, motif: 'DOSSIER_DEJA_PRESENT_PAS_D_ECRASEMENT' };
+  const iHub = hubs.findIndex((m) => m?.dossiers?.[id]);
   const hash = hashDossier(generee.d);
   // Le contenu de la proposition doit être celui que l'approbation a désigné (hash déclaré à la proposition, recopié dans la revue).
   if (generee.declare && generee.declare !== hash) return { ok: false, motif: 'EMPREINTE_NON_CONFORME', hash };
@@ -66,6 +67,15 @@ export function decider({ id, generee, revues, toutesRevues = null, isoles, hubs
   // la version déjà en ligne reste servie, le motif est dit une fois.
   const defauts = controle ? controle(id, generee.d) : [];
   if (defauts.length) return { ok: false, motif: 'QA_CHRONOLOGIE', hash, detail: defauts.join(' ; ') };
+  // DOSSIER DE HUB : la version approuvée s'écrit DANS le Hub selon le contrat lib/hub-application (empreinte exacte ; base = dossier actuel du Hub, sinon refus pour
+  // modification concurrente ; sans base déclarée, refus). Audit du 29/11/2026 : FR-2026-0113 (1291ae36) et POC-07 (a7eafd94), approuvées le 03/11 sur la version servie,
+  // n'ont jamais été appliquées — la promotion refusait tout dossier de Hub et aucun script n'appelait le contrat.
+  if (iHub >= 0) {
+    const v = verifierLigneHub({ finale: generee.d, hubDossier: hubs[iHub].dossiers[id], hashAutorise: hash, hashAvant: generee.precedent_hash || null });
+    if (v.etat === 'deja_appliquee') return { ok: false, motif: 'DEJA_PROMUE', hash };
+    if (v.etat === 'refus') return { ok: false, motif: v.motif === 'MODIFICATION_CONCURRENTE_DU_DOSSIER_DU_HUB' ? 'BASE_PERIMEE' : `HUB_${v.motif}`, hash };
+    return { ok: true, hash, dossier: generee.d, remplace: v.hashHub, hub: iHub };
+  }
   const present = isoles?.dossiers?.[id];
   if (present) {
     const h0 = hashDossier(present);
@@ -114,12 +124,12 @@ export function evaluerPromotions({ propositions, revuesParAffaire, statuts = nu
       const r = decider({ id, generee: { d: choisi.dossier, proposable: true, precedent_hash: choisi.precedent ?? null, declare: choisi.declare ?? null }, revues: toutes, toutesRevues: toutes, isoles, hubs, cases, holds, controle });
       if (!r.ok && r.motif === 'DEJA_PROMUE') { if (ecartes.length) lignes.push(`· ${id} : dossier présent conforme à la dernière approbation ${court(r.hash)} — conservé, aucun ancien candidat promu (retrait ${derniereDecision(toutes) === 'retirer' ? 'NON LEVÉ' : 'aucun'} · HOLD ${holds.has(id) ? 'OUI' : 'non'})`); continue; }
       lignes.push(`· ${id} : ${r.ok ? `promotion PERMISE (empreinte ${r.hash}${r.remplace ? `, remplace la version approuvée ${r.remplace}` : ''})` : `refusée — ${r.motif}${r.hash ? ` (empreinte ${r.hash})` : ''}`}`);
-      if (r.ok) plan.push({ id, hash: r.hash, dossier: r.dossier, ...(r.remplace ? { remplace: r.remplace } : {}) });
+      if (r.ok) plan.push({ id, hash: r.hash, dossier: r.dossier, ...(r.remplace ? { remplace: r.remplace } : {}), ...(r.hub != null ? { hub: r.hub } : {}) });
       if (!r.ok && r.motif === 'QA_CHRONOLOGIE') bloques.push({ id, hash: r.hash, detail: r.detail });
       continue;
     }
     // Aucune proposition ne porte l'empreinte attendue (ou plus aucune approbation).
-    if (hubs.some((m) => m?.dossiers?.[id]) || !der) continue;                 // dossier de Hub : jamais promu ici ; sans approbation : déjà dit par le chemin ordinaire
+    if (hubs.some((m) => m?.dossiers?.[id]) || !der) continue;                 // dossier de Hub sans proposition portant l’empreinte : rien à restaurer ici ; sans approbation : déjà dit
     const present = isoles?.dossiers?.[id];
     // État qui conditionne toute restauration (relu dans Neon à chaque passage) : retrait non levé, HOLD, statut en base. Journalisé pour que la CI SOIT la lecture de référence.
     const etat = `retrait ${derniereDecision(toutes) === 'retirer' ? 'NON LEVÉ' : 'aucun'} · HOLD ${holds.has(id) ? 'OUI' : 'non'} · statut en base « ${statuts?.get(id) ?? 'non lu'} »`;

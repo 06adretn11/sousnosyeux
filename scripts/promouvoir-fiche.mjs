@@ -37,7 +37,9 @@ const racine = (f) => new URL(`../${f}`, import.meta.url);
 const lire = (f) => JSON.parse(readFileSync(racine(f), 'utf8'));
 const cases = lire('data/cases.json').cases;
 const holds = new Set(lire('data/publication-holds.json').holds.map((h) => h.case_id));
-const hubs = readdirSync(racine('data/hub-matiere/')).filter((f) => f.endsWith('.json') && f !== 'isoles.json').map((f) => lire(`data/hub-matiere/${f}`));
+const fichiersHubs = readdirSync(racine('data/hub-matiere/')).filter((f) => f.endsWith('.json') && f !== 'isoles.json').sort();
+const hubs = fichiersHubs.map((f) => lire(`data/hub-matiere/${f}`));
+const hubsModifies = new Set();
 let isoles = lire('data/hub-matiere/isoles.json');
 const TABLE_REPERES = lire('data/chronologie-reperes.json');
 // Garde propre à chaque dossier : un défaut de chronologie refuse SA promotion (la version en ligne reste servie), il ne fait plus échouer la QA de toutes les affaires.
@@ -63,18 +65,22 @@ async function lireEtat() {
 let ecrit = 0;
 if (CONTROLE_FINAL) {
   // Dossiers modifiés dans l'arbre de travail par la promotion de CE passage (comparés au dernier commit) : toujours autorisés à la relecture ?
-  const avant = JSON.parse(execFileSync('git', ['show', 'HEAD:data/hub-matiere/isoles.json'], { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 }));
-  const modifies = Object.keys(isoles.dossiers).filter((id) => !avant.dossiers[id] || hashDossier(avant.dossiers[id]) !== hashDossier(isoles.dossiers[id]));
+  const auCommit = (f) => { try { return JSON.parse(execFileSync('git', ['show', `HEAD:${f}`], { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 })); } catch { return { dossiers: {} }; } };
+  const avant = auCommit('data/hub-matiere/isoles.json');
+  const hubsAvant = fichiersHubs.map((f) => auCommit(`data/hub-matiere/${f}`));
+  const change = (a, b) => Object.keys(b.dossiers || {}).filter((id) => !a.dossiers?.[id] || hashDossier(a.dossiers[id]) !== hashDossier(b.dossiers[id]));
+  const modifies = change(avant, isoles).map((id) => ({ id, hash: hashDossier(isoles.dossiers[id]) }));
+  hubs.forEach((h, i) => { for (const id of change(hubsAvant[i], h)) modifies.push({ id, hash: hashDossier(h.dossiers[id]) }); });
   if (!modifies.length) { console.log('contrôle final : aucun dossier de fiche modifié dans ce passage'); process.exit(0); }
-  const { plan } = evaluerPromotions({ ...(await lireEtat()), isoles: avant, hubs, cases, holds, controle });
-  const { abandonnes } = confirmerPlan(modifies.map((id) => ({ id, hash: hashDossier(isoles.dossiers[id]) })), plan);
+  const { plan } = evaluerPromotions({ ...(await lireEtat()), isoles: avant, hubs: hubsAvant, cases, holds, controle });
+  const { abandonnes } = confirmerPlan(modifies, plan);
   if (abandonnes.length) {
-    // Retour à l'état déjà validé (dernier commit) pour les deux fichiers que la promotion a fait évoluer ; le reste du passage (événements, autres fiches) est recalculé
+    // Retour à l'état déjà validé (dernier commit) pour les fichiers que la promotion a fait évoluer (isoles, Hubs, événements) ; le reste du passage est recalculé
     // au prochain passage. Les étapes de publication/vérification lisent `abandonnes` pour ne pas annoncer ce qui n'est plus publié.
-    execFileSync('git', ['checkout', 'HEAD', '--', 'data/hub-matiere/isoles.json', 'data/evenements.json']);
+    execFileSync('git', ['checkout', 'HEAD', '--', 'data/hub-matiere/', 'data/evenements.json']);
     sortie('abandonnes', abandonnes.join(','));
     console.log(`· ${abandonnes.join(', ')} : ETAT_MODIFIE_PENDANT_TRAITEMENT — écriture abandonnée à la relecture finale (isoles.json et evenements.json restaurés) ; recalcul au prochain passage`);
-  } else console.log(`contrôle final : ${modifies.length} dossier(s) modifié(s) toujours autorisé(s) (${modifies.join(', ')})`);
+  } else console.log(`contrôle final : ${modifies.length} dossier(s) modifié(s) toujours autorisé(s) (${modifies.map((m) => m.id).join(', ')})`);
   process.exit(0);
 }
 
@@ -88,7 +94,12 @@ if (DEPUIS_PROPOSITIONS) {
     const relu = evaluerPromotions({ ...(await lireEtat()), isoles, hubs, cases, holds, controle }).plan;
     const { gardes, abandonnes } = confirmerPlan(plan, relu);
     for (const id of abandonnes) console.log(`· ${id} : écriture abandonnée — ETAT_MODIFIE_PENDANT_TRAITEMENT (autorisation différente à la relecture ; recalcul au prochain passage)`);
-    for (const p of gardes) { isoles = inscrire(isoles, p.id, p.dossier, p.hash); ecrit++; }
+    for (const p of gardes) {
+      // Dossier de Hub (contrat lib/hub-application vérifié par `decider`) : seul `dossiers[<id>]` du Hub change ; réponses, repères, ordre et autres dossiers restent intacts.
+      if (p.hub != null) { hubs[p.hub] = inscrire(hubs[p.hub], p.id, p.dossier, p.hash); hubsModifies.add(p.hub); console.log(`· ${p.id} : version approuvée écrite dans le Hub ${fichiersHubs[p.hub]}`); }
+      else isoles = inscrire(isoles, p.id, p.dossier, p.hash);
+      ecrit++;
+    }
   }
 } else {
   for (const id of ids) {
@@ -101,4 +112,8 @@ if (DEPUIS_PROPOSITIONS) {
     ecrit++;
   }
 }
-if (ECRIRE && ecrit) { writeFileSync(racine('data/hub-matiere/isoles.json'), JSON.stringify(isoles, null, 2) + '\n'); console.log(`✅ ${ecrit} dossier(s) écrit(s) dans data/hub-matiere/isoles.json — la page se publie par le circuit habituel.`); }
+if (ECRIRE && ecrit) {
+  writeFileSync(racine('data/hub-matiere/isoles.json'), JSON.stringify(isoles, null, 2) + '\n');
+  for (const i of hubsModifies) writeFileSync(racine(`data/hub-matiere/${fichiersHubs[i]}`), JSON.stringify(hubs[i], null, 2) + '\n');
+  console.log(`✅ ${ecrit} dossier(s) écrit(s) (isoles.json${hubsModifies.size ? ` + Hub(s) ${[...hubsModifies].map((i) => fichiersHubs[i]).join(', ')}` : ''}) — la page se publie par le circuit habituel.`);
+}
