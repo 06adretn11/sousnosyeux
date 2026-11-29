@@ -6,7 +6,7 @@ Point de départ : mandat du 28/11 (dossier de preuves préparé hors environnem
 
 > Les sections 1 à 7 sont **historiques** (28/11) : elles contiennent des diagnostics depuis corrigés (§2-C retiré, §3 infirmé, §5 et §7-5 remplacés). Le §8 détaille la passe de finition, le §9 le contrôle du passage du temps (29/11) ; cette synthèse résume l'état de référence. Extraction Neon de référence : 2026-11-28T20:33Z (compléments du 29/11 : propositions des 5 matières non publiées). Site relu le 28/11 vers 20 h 45 UTC.
 >
-> **Références exactes** : `main` = `22d4073` (inchangé au 29/11). Code vérifié précédent = `6a47de7` (QA_PASSED, CI « Workers Builds » verte). Passe du 29/11 = commit suivant sur la même branche (son hash, sa QA et sa CI sont consignés au §9-5). **Fusion et déploiement : non effectués** (refus du contrôle de permissions, non retenté) — aucun effet de cette PR n'est observé en production.
+> **Références exactes** : `main` = `22d4073` (inchangé au 29/11). Code vérifié précédent = `6a47de7` (QA_PASSED, CI « Workers Builds » verte). Passe du 29/11 = `fd55613` (QA_PASSED, §9-5). **Fusion et déploiement : non effectués** (refus du contrôle de permissions, non retenté) — aucun effet de cette PR n'est observé en production.
 
 ### 0-1. Problème de départ et périmètre traité
 
@@ -356,4 +356,4 @@ Sélection réelle en lecture seule sur les 64 fiches servies : au 29/11 → **F
 
 ### 9-5. Commit, contrôles
 
-Voir la description de la PR 173 et le retour final : commit de la passe du 29/11, QA complète, CI.
+Code de la passe du 29/11 : **`fd55613`** (parent `6a47de7`). QA complète `scripts/qa/run-all.mjs` = **QA_PASSED** sur l'état commité (sans contournement TLS) ; poussé sans forçage. Les commits suivants ne modifient que ce dossier. La CI « Workers Builds » de la tête de PR est relevée dans la description de la PR 173. Une fusion par squash produira un autre hash : la correspondance se vérifie par l'arbre (`git diff fd55613 <commit fusionné> -- scripts/` vide, hors commits ultérieurs de `main`).
