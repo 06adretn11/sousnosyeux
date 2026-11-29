@@ -76,13 +76,17 @@ if (existsSync(MAN)) {
       assert.equal(hashDossier(f), man[id], `${id} : empreinte du dossier final`);
     }
   });
-  t('lot réel : toute ligne dont le dossier vit dans un Hub a une empreinte « avant » ; le Hub est encore la version publique attendue (ou déjà la version finale appliquée) — aucun Hub modifié avant le GO', () => {
+  // Après le lot, une mise à jour de fiche APPROUVÉE plus tard s'écrit dans le Hub par la promotion (contrat hub-application, PR 173) : le Hub peut alors porter
+  // la version autorisée courante (data/evenements.json → fiches_approuvees, projetée depuis Neon avant la QA). Toute autre empreinte reste un échec.
+  const EVP = new URL('../../data/evenements.json', import.meta.url);
+  const autorisee = existsSync(EVP) ? (JSON.parse(readFileSync(EVP, 'utf8')).fiches_approuvees ?? {}) : {};
+  t('lot réel : toute ligne dont le dossier vit dans un Hub a une empreinte « avant » ; le Hub porte la version publique attendue, la version finale du lot, ou une version approuvée ensuite — jamais une version non autorisée', () => {
     for (const id of ids) {
       const hub = Object.entries(hubsReels).find(([k, h]) => k !== 'isoles.json' && h.dossiers?.[id]);
       if (!hub) continue;
       assert.ok(avant[id], `${id} : empreinte « avant » absente`);
       const h = hashDossier(hub[1].dossiers[id]);
-      assert.ok(h === avant[id] || h === man[id], `${id} : le dossier du Hub (${h}) n’est ni la version attendue (${avant[id]}) ni la version finale (${man[id]})`);
+      assert.ok(h === avant[id] || h === man[id] || h === autorisee[id]?.hash, `${id} : le dossier du Hub (${h}) n’est ni la version attendue (${avant[id]}), ni la version finale (${man[id]}), ni la version autorisée courante (${autorisee[id]?.hash ?? 'aucune'})`);
     }
   });
 }
