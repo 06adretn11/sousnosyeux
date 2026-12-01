@@ -659,5 +659,23 @@ console.log('\nF. Aucun contournement : seuls les chemins protégés atteignent 
   verifie('le message du GO de publication ne promet plus de relais social', !/relais social strictement factuel/.test(dm) && /pas son relais social/.test(dm));
 }
 
+// Matière d'une version approuvée CONSERVÉE par une version ultérieure servie (01/12 : 22 matières éteintes par la publication des versions du 29-30/11).
+{
+  const { matiereToujoursServie } = await import('../lib/relais-social.mjs');
+  const etape = { type: 'audience', texte: 'Selon X, le délibéré est fixé au 5 janvier 2027.' };
+  const parole = { acteur: 'mère d’enfant concerné', citations: [{ texte: 'Nous voulons des réponses.' }], paraphrase: null };
+  const servi = { deroule: [{ type: 'mise_en_examen', texte: 'a' }, { ...etape, date: '2027-01-05' }], reactions: [{ ...parole, source: {} }] };
+  const ce = { sous_type: 'fiche_evolution', etape }, cp = { sous_type: 'fiche_temoignage', reaction: 0, parole };
+  verifie('étape conservée à l’identique par la version servie ⇒ relayable', matiereToujoursServie(ce, servi));
+  verifie('étape reformulée ou absente ⇒ refus (échec fermé)', !matiereToujoursServie({ ...ce, etape: { ...etape, texte: etape.texte + ' (modifié)' } }, servi) && !matiereToujoursServie(ce, { deroule: [] }) && !matiereToujoursServie(ce, null));
+  verifie('parole à la même position, même locuteur, même texte ⇒ relayable', matiereToujoursServie(cp, servi));
+  verifie('parole déplacée ou remplacée à cette position ⇒ refus (jamais la parole d’un autre)', !matiereToujoursServie(cp, { reactions: [{ acteur: 'avocat', citations: [{ texte: 'Autre.' }] }, { ...parole }] }) && !matiereToujoursServie({ ...cp, parole: undefined }, servi));
+  const ctxBase = { t0: new Date('2026-11-13T12:38:56Z'), now: new Date('2026-12-01T12:00:00Z'), holds: new Set(), ficheHash: 'NOUVELLE', ficheServie: { status: 200, hash: 'NOUVELLE' }, servi: true, proposition: false, ledger: false, exclusions: new Set() };
+  const cand = { type: 'case_update', case_id: 'T', ps: 'publiée', decide_at: '2026-11-29T10:00:00Z', evenement_enregistre_at: '2026-11-29T10:00:00Z', fiche_approuvee_at: '2026-11-29T10:00:00Z', fiche_hash: 'ANCIENNE', event_id: 'fiche:x:etape0', ...ce };
+  const raisons = (d) => evaluerCandidat(cand, { ...ctxBase, dossierCourant: d }).raisons.filter((x) => /n’est plus la version courante/.test(x));
+  verifie('evaluerCandidat : version ancienne mais matière conservée ⇒ pas de motif « plus la version courante »', raisons(servi).length === 0);
+  verifie('evaluerCandidat : version ancienne et matière absente ⇒ motif conservé', raisons({ deroule: [] }).length === 1);
+}
+
 console.log(ko ? `\n❌ ${ko} vérification(s) en échec` : '\n✅ relais social REVIEW : anti-backfill, GO, retraits, coupe-circuit et absence de contournement démontrés');
 process.exit(ko ? 1 : 0);

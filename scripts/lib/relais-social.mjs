@@ -99,6 +99,21 @@ export function verifierActivation({ env, t0Row, now, plancher = T0_PLANCHER }) 
 const apresT0 = (nom, d, t0, r) => { const x = dateOuNull(d); if (!x) r.push(`${nom} : horodatage absent — échec fermé`); else if (x < t0) r.push(`${nom} antérieur(e) à T0 : historique, jamais diffusé`); };
 
 /**
+ * Une matière tirée d'une version de fiche approuvée reste relayable quand une version ULTÉRIEURE approuvée et servie la CONSERVE à l'identique (acquis, E4) :
+ * le 01/12, la publication des versions du 29-30/11 avait éteint 22 matières déjà approuvées. Échec fermé sinon (texte modifié, absent, ou dossier inconnu).
+ * Étape : même type et même texte dans le déroulé servi. Parole : la composition la retrouve PAR SA POSITION → même position, même locuteur, même texte (jamais une autre parole).
+ */
+export function matiereToujoursServie(c, d) {
+  if (!d) return false;
+  if (c.sous_type === 'fiche_evolution' && c.etape) return (d.deroule || []).some((e) => e.type === c.etape.type && e.texte === c.etape.texte);
+  if (c.sous_type === 'fiche_temoignage' && c.parole && Number.isInteger(c.reaction)) {
+    const r = [...(d.reactions || []), ...(d.paroles || [])][c.reaction];
+    return !!r && JSON.stringify({ acteur: r.acteur ?? null, citations: r.citations ?? null, paraphrase: r.paraphrase ?? null }) === JSON.stringify(c.parole);
+  }
+  return false;
+}
+
+/**
  * @param {object} c candidat (voir lireCandidats) · @param {object} ctx { t0, now, holds:Set, entree, ficheHash, servi, ficheServie:{status,hash}|null, proposition:boolean, ledger:boolean, exclusions:Set<canal> }
  * @returns {{ok:boolean, raisons:string[]}} (les raisons ne contiennent ni nom ni lieu : logs publics)
  */
@@ -120,7 +135,7 @@ export function evaluerCandidat(c, ctx) {
       // et la version approuvée est celle que le site sert. Aucun changement de statut n'est exigé, mais la matière doit être dans la version approuvée.
       apresT0('approbation de la version de fiche', c.fiche_approuvee_at, ctx.t0, r);
       if (!c.fiche_hash) r.push('version de fiche approuvée non identifiée');
-      else if (ctx.ficheHash && c.fiche_hash !== ctx.ficheHash) r.push('la version approuvée contenant cette matière n’est plus la version courante de la fiche');
+      else if (ctx.ficheHash && c.fiche_hash !== ctx.ficheHash && !matiereToujoursServie(c, ctx.dossierCourant)) r.push('la version approuvée contenant cette matière n’est plus la version courante de la fiche');
     } else if (!evolutionSignificative(c.statut_avant, c.statut_apres)) r.push('évolution non significative (statut inchangé, en recul ou ambigu)');
     if (!c.event_id) r.push('événement non identifié');
   }
@@ -404,7 +419,7 @@ export async function proposerNouveautes(deps) {
     }
     const cc = { ...c, event_key: cleProp };
     const exclus = await port.exclusionsDe(c.event_key);
-    const ctx = { t0: activation.t0, now, holds, entree: compo.cases.get(c.case_id) ?? null, ficheHash: compo.ev.fiches_approuvees?.[c.case_id]?.hash ?? null,
+    const ctx = { t0: activation.t0, now, holds, entree: compo.cases.get(c.case_id) ?? null, ficheHash: compo.ev.fiches_approuvees?.[c.case_id]?.hash ?? null, dossierCourant: compo.dossierFiche?.(c.case_id)?.d ?? null,
       servi: deps.servi(c.case_id), ficheServie: await deps.ficheServie(c.case_id), proposition: false, ledger: await port.ledgerDe(c.event_key), exclusions: exclus };
     const v = evaluerCandidat(c, ctx);
     if (!v.ok) { bilan.bloquees++; log(`· ${c.type} ${c.case_id} : SILENCE — ${v.raisons.join(' ; ')}`); continue; }
@@ -459,7 +474,7 @@ async function proposerXSeul({ c, rows, deps }) {
   if (rows.some((p) => (p.canaux_proposes || []).includes('x')) || await ledger.lire(c.event_key, 'x') || !canauxConfigures.includes('x')) return 0;
   const exclus = await port.exclusionsDe(c.event_key);
   if (exclus.has('x')) return 0;
-  const v = evaluerCandidat(c, { t0: activation.t0, now, holds, entree: compo.cases.get(c.case_id) ?? null, ficheHash: compo.ev.fiches_approuvees?.[c.case_id]?.hash ?? null,
+  const v = evaluerCandidat(c, { t0: activation.t0, now, holds, entree: compo.cases.get(c.case_id) ?? null, ficheHash: compo.ev.fiches_approuvees?.[c.case_id]?.hash ?? null, dossierCourant: compo.dossierFiche?.(c.case_id)?.d ?? null,
     servi: deps.servi(c.case_id), ficheServie: await deps.ficheServie(c.case_id), proposition: false, ledger: false, exclusions: exclus });
   if (!v.ok) { log(`· X seul ${c.case_id} : SILENCE — ${motifsPublics(v.raisons.join(' ; '))}`); return 0; }
   const comp = composerEvenement(c, compo);
@@ -541,7 +556,7 @@ export async function publierDecisions(deps) {
       if (!c) bloque = 'obsolete: événement introuvable ou modifié depuis la proposition';
       else {
         c.event_key = p.event_key; // clé de la PROPOSITION (celle d'un complément porte son suffixe : elle entre dans l'empreinte)
-        const v = evaluerCandidat(c, { t0: activation.t0, now, holds, entree: compo.cases.get(c.case_id) ?? null, ficheHash: compo.ev.fiches_approuvees?.[c.case_id]?.hash ?? null,
+        const v = evaluerCandidat(c, { t0: activation.t0, now, holds, entree: compo.cases.get(c.case_id) ?? null, ficheHash: compo.ev.fiches_approuvees?.[c.case_id]?.hash ?? null, dossierCourant: compo.dossierFiche?.(c.case_id)?.d ?? null,
           servi: deps.servi(c.case_id), ficheServie: await deps.ficheServie(c.case_id), proposition: false, ledger: false, exclusions: await port.exclusionsDe(cleBase(p.event_key)) });
         if (!v.ok) bloque = `bloque: ${v.raisons.join(' ; ')}`;
         else {
