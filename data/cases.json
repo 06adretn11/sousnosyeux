@@ -253,6 +253,13 @@
           "is_primary": true
         },
         {
+          "url": "https://www.20minutes.fr/justice/4265801-20261125-periscolaire-paris-animateur-poursuivi-agressions-sexuelles-remis-liberte-sous-bracelet-electronique",
+          "media": "20 Minutes",
+          "publication_date": "2026-11-25",
+          "source_type": "presse",
+          "is_primary": false
+        },
+        {
           "url": "https://commons-media.fr/local/violences-dans-le-periscolaire-a-paris-neuf-animateurs-suspendus-apres-une-enquete-en-camera-cachee-cash-investigation-enquetes-administratives-et-judiciaires-en-cours-audits-demandes-a-la-caspe/",
           "media": "Commons Média",
           "publication_date": "2026-02-01",
@@ -260,9 +267,9 @@
           "is_primary": false
         },
         {
-          "url": "https://www.lejdd.fr/Societe/violences-dans-le-periscolaire-parisien-16-personnes-en-garde-a-vue-pour-des-faits-commis-a-lecole-saint-dominique-174447",
+          "url": "https://www.lejdd.fr/Societe/scandale-du-periscolaire-nouvelle-plainte-contre-des-responsables-parisiens-185787",
           "media": "Le Journal du Dimanche",
-          "publication_date": "2026-05-20",
+          "publication_date": "2026-10-11",
           "source_type": "presse",
           "is_primary": false
         },
@@ -274,9 +281,9 @@
           "is_primary": false
         },
         {
-          "url": "https://www.lejdd.fr/Societe/scandale-du-periscolaire-nouvelle-plainte-contre-des-responsables-parisiens-185787",
+          "url": "https://www.lejdd.fr/Societe/violences-dans-le-periscolaire-parisien-16-personnes-en-garde-a-vue-pour-des-faits-commis-a-lecole-saint-dominique-174447",
           "media": "Le Journal du Dimanche",
-          "publication_date": "2026-10-11",
+          "publication_date": "2026-05-20",
           "source_type": "presse",
           "is_primary": false
         },
@@ -291,6 +298,13 @@
           "url": "https://www.msn.com/fr-fr/actualite/france/violences-dans-le-p%C3%A9riscolaire-16-personnes-de-l-%C3%A9cole-saint-dominique-interpell%C3%A9es-et-plac%C3%A9es-en-garde/ar-AA23DX3R",
           "media": "MSN / reprise presse",
           "publication_date": "2026-05-20",
+          "source_type": "presse",
+          "is_primary": false
+        },
+        {
+          "url": "https://www.magicmaman.com/violences-sexuelles-et-physiques-dans-le-periscolaire-16-personnes-interpellees-a-l-ecole-maternelle-saint-dominique-a-paris,3783071.asp",
+          "media": "Magic Maman",
+          "publication_date": "2026-05-21",
           "source_type": "presse",
           "is_primary": false
         },
