@@ -11,107 +11,293 @@
   ],
   "dossiers": {
     "FR-2026-0113": {
-      "etat_actuel": [
-        "Selon France 3 et Le Figaro, le parquet de Bordeaux a ouvert une enquête préliminaire du chef d'agressions sexuelles sur mineurs de 15 ans par personne ayant autorité, après des plaintes de parents d'élèves.",
-        "Les deux personnes visées — un agent territorial spécialisé des écoles maternelles (Atsem) et un animateur périscolaire — ont été suspendues. Aucune mise en examen n'est rapportée.",
-        "L'ouverture d'une enquête ne vaut pas culpabilité."
-      ],
-      "statut_affiche": "enquête",
+      "faits": "Selon France 3 et Le Figaro, le parquet de Bordeaux a ouvert une enquête préliminaire du chef d’agressions sexuelles sur mineurs de 15 ans par personne ayant autorité, après des plaintes de parents d’élèves de l’école maternelle Frida-Kahlo ; elle vise un agent territorial spécialisé des écoles maternelles et un animateur périscolaire, suspendus.",
       "deroule": [
         {
           "date": "2026-03",
-          "date_nature": "approximative",
           "type": "signalement",
-          "acteur": null,
           "texte": "Selon Le Figaro, un premier signalement a eu lieu fin mars ; l’article ne précise pas lequel des deux agents il concerne.",
+          "acteur": null,
           "source": {
-            "media": "Le Figaro",
             "url": "https://www.lefigaro.fr/bordeaux/bordeaux-des-parents-d-eleve-deposent-plainte-pour-des-soupcons-de-viols-et-agressions-sexuels-dans-une-ecole-maternelle-20260701",
-            "publie_le": "2026-07-01",
-            "acces": "partiel"
-          }
+            "acces": "partiel",
+            "media": "Le Figaro",
+            "publie_le": "2026-07-01"
+          },
+          "date_nature": "approximative"
         },
         {
           "date": "2026-06-19",
-          "date_nature": "evenement",
           "type": "signalement",
-          "acteur": null,
           "texte": "Selon Le Figaro, un second signalement a eu lieu le 19 juin. Selon franceinfo (d’après ICI Gironde), l’agent territorial spécialisé des écoles maternelles a été écarté par son employeur, la mairie, après un second signalement.",
-          "source": {
-            "media": "Le Figaro",
-            "url": "https://www.lefigaro.fr/bordeaux/bordeaux-des-parents-d-eleve-deposent-plainte-pour-des-soupcons-de-viols-et-agressions-sexuels-dans-une-ecole-maternelle-20260701",
-            "publie_le": "2026-07-01",
-            "acces": "partiel"
-          },
-          "sources_complementaires": [
-            {
-              "media": "franceinfo",
-              "url": "https://www.franceinfo.fr/societe/pedocriminalite/cinq-plaintes-deposees-apres-des-soupcons-de-viols-et-d-agressions-sexuelles-dans-une-ecole-maternelle-de-bordeaux_8087945.html",
-              "publie_le": "2026-07-01",
-              "acces": "libre"
-            }
-          ]
-        },
-        {
-          "date": null,
-          "date_nature": "inconnue",
-          "type": "mesure_etablissement",
           "acteur": null,
-          "texte": "Selon Le Figaro, les deux agents, employés à l’école maternelle Frida-Kahlo dans le quartier Belcier, ont été suspendus le jour de leur signalement ; selon franceinfo, ils ont été écartés et ne sont plus en contact avec les enfants.",
           "source": {
-            "media": "Le Figaro",
             "url": "https://www.lefigaro.fr/bordeaux/bordeaux-des-parents-d-eleve-deposent-plainte-pour-des-soupcons-de-viols-et-agressions-sexuels-dans-une-ecole-maternelle-20260701",
-            "publie_le": "2026-07-01",
-            "acces": "partiel"
+            "acces": "partiel",
+            "media": "Le Figaro",
+            "publie_le": "2026-07-01"
           },
+          "date_nature": "evenement",
           "sources_complementaires": [
             {
-              "media": "franceinfo",
               "url": "https://www.franceinfo.fr/societe/pedocriminalite/cinq-plaintes-deposees-apres-des-soupcons-de-viols-et-d-agressions-sexuelles-dans-une-ecole-maternelle-de-bordeaux_8087945.html",
-              "publie_le": "2026-07-01",
-              "acces": "libre"
-            }
-          ]
-        },
-        {
-          "date": null,
-          "date_nature": "inconnue",
-          "type": "garde_a_vue",
-          "acteur": "Police, parquet de Bordeaux",
-          "texte": "Placés en garde à vue, les deux agents sont entendus pour la première fois après des perquisitions à leur domicile. La date n’est pas établie : « mardi 30 juin » selon France 3, « mercredi » selon Le Figaro (article publié le mercredi 1er juillet). Les gardes à vue sont levées « afin de permettre l'exploitation du matériel informatique saisi », précise le parquet, qui indique que l'office anti-cybercriminalité de Bordeaux l'exploite « en toute première priorité ».",
-          "source": {
-            "media": "France 3 Nouvelle-Aquitaine",
-            "url": "https://france3-regions.franceinfo.fr/nouvelle-aquitaine/gironde/bordeaux/violences-sexuelles-a-l-ecole-sept-parents-d-eleves-portent-plainte-un-animateur-et-un-atsem-suspendus-a-bordeaux-3379603.html",
-            "publie_le": "2026-07-02",
-            "acces": "libre"
-          },
-          "sources_complementaires": [
+              "acces": "libre",
+              "media": "franceinfo",
+              "publie_le": "2026-07-01"
+            },
             {
-              "media": "Le Figaro",
-              "url": "https://www.lefigaro.fr/bordeaux/bordeaux-des-parents-d-eleve-deposent-plainte-pour-des-soupcons-de-viols-et-agressions-sexuels-dans-une-ecole-maternelle-20260701",
-              "publie_le": "2026-07-01",
-              "acces": "partiel"
+              "url": "https://www.midilibre.fr/2026/07/01/horreur-a-lecole-maternelle-un-atsem-et-un-animateur-periscolaire-vises-par-sept-plaintes-pour-violences-sexuelles-sur-mineurs-13448091.php",
+              "acces": "libre",
+              "media": "Midi Libre (AFP)",
+              "publie_le": "2026-07-01"
             }
           ]
         },
         {
           "date": null,
-          "date_nature": "article",
+          "type": "fait_rapporte",
+          "texte": "Selon Le Figaro, les deux suspects ont fait l'objet de perquisitions, au cours desquelles leur matériel informatique a été saisi afin d'y rechercher d'éventuelles preuves de pédopornographie.",
+          "acteur": null,
+          "source": {
+            "url": "https://www.lefigaro.fr/bordeaux/bordeaux-des-parents-d-eleve-deposent-plainte-pour-des-soupcons-de-viols-et-agressions-sexuels-dans-une-ecole-maternelle-20260701",
+            "acces": "libre",
+            "media": "Le Figaro",
+            "publie_le": "2026-07-01"
+          },
+          "date_nature": "article"
+        },
+        {
+          "date": null,
+          "type": "signalement",
+          "texte": "Selon Ouest-France, des signalements pour viols et agressions sexuelles sur des enfants de l'école Frida Kahlo de Bordeaux ont précédé le dépôt des plaintes.",
+          "acteur": null,
+          "source": {
+            "url": "https://www.ouest-france.fr/faits-divers/violence-sexuelle/viol/plaintes-pour-violences-sexuelles-dans-une-ecole-de-bordeaux-un-atsem-et-un-animateur-ont-ete-ecartes-5b02cb10-7554-11f1-9172-187ee382b87f",
+            "acces": "libre",
+            "media": "Ouest-France",
+            "publie_le": "2026-07-01"
+          },
+          "date_nature": "article"
+        },
+        {
+          "date": null,
           "type": "plainte",
-          "acteur": "Parents d’élèves",
-          "texte": "Selon le parquet de Bordeaux, cité par France 3 et Le Figaro, plusieurs plaintes de parents d’élèves ont été recueillies par les enquêteurs.",
+          "texte": "Selon l'AFP, sept plaintes pour violences sexuelles sur mineurs visant un agent d'une école maternelle de Bordeaux et un animateur périscolaire ont été déposées auprès du parquet.",
+          "acteur": "parents d'élèves",
           "source": {
-            "media": "France 3 Nouvelle-Aquitaine",
-            "url": "https://france3-regions.franceinfo.fr/nouvelle-aquitaine/gironde/bordeaux/violences-sexuelles-a-l-ecole-sept-parents-d-eleves-portent-plainte-un-animateur-et-un-atsem-suspendus-a-bordeaux-3379603.html",
-            "publie_le": "2026-07-02",
-            "acces": "libre"
+            "url": "https://www.midilibre.fr/2026/07/01/horreur-a-lecole-maternelle-un-atsem-et-un-animateur-periscolaire-vises-par-sept-plaintes-pour-violences-sexuelles-sur-mineurs-13448091.php",
+            "acces": "libre",
+            "media": "Midi Libre (AFP)",
+            "publie_le": "2026-07-01"
           },
+          "date_nature": "article",
           "sources_complementaires": [
             {
-              "media": "Le Figaro",
               "url": "https://www.lefigaro.fr/bordeaux/bordeaux-des-parents-d-eleve-deposent-plainte-pour-des-soupcons-de-viols-et-agressions-sexuels-dans-une-ecole-maternelle-20260701",
-              "publie_le": "2026-07-01",
-              "acces": "partiel"
+              "acces": "libre",
+              "media": "Le Figaro",
+              "publie_le": "2026-07-01"
+            }
+          ]
+        },
+        {
+          "date": "2026-07-01",
+          "type": "enquete",
+          "texte": "Le parquet de Bordeaux a annoncé l'ouverture d'une enquête pénale après le dépôt de sept plaintes pour violences sexuelles sur mineurs.",
+          "acteur": "parquet de Bordeaux",
+          "source": {
+            "url": "https://www.midilibre.fr/2026/07/01/horreur-a-lecole-maternelle-un-atsem-et-un-animateur-periscolaire-vises-par-sept-plaintes-pour-violences-sexuelles-sur-mineurs-13448091.php",
+            "acces": "libre",
+            "media": "Midi Libre (AFP)",
+            "publie_le": "2026-07-01"
+          },
+          "date_nature": "evenement",
+          "sources_complementaires": [
+            {
+              "url": "https://www.lefigaro.fr/bordeaux/bordeaux-des-parents-d-eleve-deposent-plainte-pour-des-soupcons-de-viols-et-agressions-sexuels-dans-une-ecole-maternelle-20260701",
+              "acces": "libre",
+              "media": "Le Figaro",
+              "publie_le": "2026-07-01"
+            }
+          ]
+        },
+        {
+          "date": null,
+          "type": "mesure_etablissement",
+          "texte": "Selon Le Figaro, les deux agents, employés à l’école maternelle Frida-Kahlo dans le quartier Belcier, ont été suspendus le jour de leur signalement ; selon franceinfo, ils ont été écartés et ne sont plus en contact avec les enfants.",
+          "acteur": null,
+          "source": {
+            "url": "https://www.lefigaro.fr/bordeaux/bordeaux-des-parents-d-eleve-deposent-plainte-pour-des-soupcons-de-viols-et-agressions-sexuels-dans-une-ecole-maternelle-20260701",
+            "acces": "partiel",
+            "media": "Le Figaro",
+            "publie_le": "2026-07-01"
+          },
+          "date_nature": "inconnue",
+          "sources_complementaires": [
+            {
+              "url": "https://www.franceinfo.fr/societe/pedocriminalite/cinq-plaintes-deposees-apres-des-soupcons-de-viols-et-d-agressions-sexuelles-dans-une-ecole-maternelle-de-bordeaux_8087945.html",
+              "acces": "libre",
+              "media": "franceinfo",
+              "publie_le": "2026-07-01"
+            },
+            {
+              "url": "https://france3-regions.franceinfo.fr/nouvelle-aquitaine/gironde/bordeaux/violences-sexuelles-a-l-ecole-sept-parents-d-eleves-portent-plainte-un-animateur-et-un-atsem-suspendus-a-bordeaux-3379603.html",
+              "acces": "libre",
+              "media": "France 3 Nouvelle-Aquitaine",
+              "publie_le": "2026-07-02"
+            },
+            {
+              "url": "https://www.ouest-france.fr/faits-divers/violence-sexuelle/viol/plaintes-pour-violences-sexuelles-dans-une-ecole-de-bordeaux-un-atsem-et-un-animateur-ont-ete-ecartes-5b02cb10-7554-11f1-9172-187ee382b87f",
+              "acces": "libre",
+              "media": "Ouest-France",
+              "publie_le": "2026-07-01"
+            },
+            {
+              "url": "https://www.midilibre.fr/2026/07/01/horreur-a-lecole-maternelle-un-atsem-et-un-animateur-periscolaire-vises-par-sept-plaintes-pour-violences-sexuelles-sur-mineurs-13448091.php",
+              "acces": "libre",
+              "media": "Midi Libre (AFP)",
+              "publie_le": "2026-07-01"
+            }
+          ]
+        },
+        {
+          "date": "2026-06-30",
+          "type": "garde_a_vue",
+          "texte": "Placés en garde à vue, les deux agents sont entendus pour la première fois après des perquisitions à leur domicile. La date n’est pas établie : « mardi 30 juin » selon France 3, « mercredi » selon Le Figaro (article publié le mercredi 1er juillet). Les gardes à vue sont levées « afin de permettre l'exploitation du matériel informatique saisi », précise le parquet, qui indique que l'office anti-cybercriminalité de Bordeaux l'exploite « en toute première priorité ».",
+          "acteur": "Police, parquet de Bordeaux",
+          "source": {
+            "url": "https://france3-regions.franceinfo.fr/nouvelle-aquitaine/gironde/bordeaux/violences-sexuelles-a-l-ecole-sept-parents-d-eleves-portent-plainte-un-animateur-et-un-atsem-suspendus-a-bordeaux-3379603.html",
+            "acces": "libre",
+            "media": "France 3 Nouvelle-Aquitaine",
+            "publie_le": "2026-07-02"
+          },
+          "date_nature": "evenement",
+          "sources_complementaires": [
+            {
+              "url": "https://www.lefigaro.fr/bordeaux/bordeaux-des-parents-d-eleve-deposent-plainte-pour-des-soupcons-de-viols-et-agressions-sexuels-dans-une-ecole-maternelle-20260701",
+              "acces": "partiel",
+              "media": "Le Figaro",
+              "publie_le": "2026-07-01"
+            },
+            {
+              "url": "https://www.midilibre.fr/2026/07/01/horreur-a-lecole-maternelle-un-atsem-et-un-animateur-periscolaire-vises-par-sept-plaintes-pour-violences-sexuelles-sur-mineurs-13448091.php",
+              "acces": "libre",
+              "media": "Midi Libre (AFP)",
+              "publie_le": "2026-07-01"
+            },
+            {
+              "url": "https://www.ouest-france.fr/faits-divers/violence-sexuelle/viol/plaintes-pour-violences-sexuelles-dans-une-ecole-de-bordeaux-un-atsem-et-un-animateur-ont-ete-ecartes-5b02cb10-7554-11f1-9172-187ee382b87f",
+              "acces": "libre",
+              "media": "Ouest-France",
+              "publie_le": "2026-07-01"
+            }
+          ]
+        },
+        {
+          "date": null,
+          "type": "mesure_etablissement",
+          "texte": "Selon Le Figaro, une cellule d'écoute a été mise en place pour répondre aux doutes et aux inquiétudes des parents, portée par une collaboration entre les services de l'Éducation nationale, de la mairie et des services de jeunesse et sport.",
+          "acteur": "Éducation nationale, mairie de Bordeaux et services de jeunesse et sport",
+          "source": {
+            "url": "https://www.lefigaro.fr/bordeaux/bordeaux-des-parents-d-eleve-deposent-plainte-pour-des-soupcons-de-viols-et-agressions-sexuels-dans-une-ecole-maternelle-20260701",
+            "acces": "libre",
+            "media": "Le Figaro",
+            "publie_le": "2026-07-01"
+          },
+          "date_nature": "article",
+          "sources_complementaires": [
+            {
+              "url": "https://www.midilibre.fr/2026/07/01/horreur-a-lecole-maternelle-un-atsem-et-un-animateur-periscolaire-vises-par-sept-plaintes-pour-violences-sexuelles-sur-mineurs-13448091.php",
+              "acces": "libre",
+              "media": "Midi Libre (AFP)",
+              "publie_le": "2026-07-01"
+            },
+            {
+              "url": "https://www.ouest-france.fr/faits-divers/violence-sexuelle/viol/plaintes-pour-violences-sexuelles-dans-une-ecole-de-bordeaux-un-atsem-et-un-animateur-ont-ete-ecartes-5b02cb10-7554-11f1-9172-187ee382b87f",
+              "acces": "libre",
+              "media": "Ouest-France",
+              "publie_le": "2026-07-01"
+            }
+          ]
+        },
+        {
+          "date": null,
+          "type": "signalement",
+          "texte": "Selon France 3 Nouvelle-Aquitaine, un signalement mettant en évidence de possibles faits d'agressions sexuelles au sein de l'établissement est à l'origine de l'affaire.",
+          "acteur": null,
+          "source": {
+            "url": "https://france3-regions.franceinfo.fr/nouvelle-aquitaine/gironde/bordeaux/violences-sexuelles-a-l-ecole-sept-parents-d-eleves-portent-plainte-un-animateur-et-un-atsem-suspendus-a-bordeaux-3379603.html",
+            "acces": "libre",
+            "media": "France 3 Nouvelle-Aquitaine",
+            "publie_le": "2026-07-02"
+          },
+          "date_nature": "article",
+          "sources_complementaires": [
+            {
+              "url": "https://www.midilibre.fr/2026/07/01/horreur-a-lecole-maternelle-un-atsem-et-un-animateur-periscolaire-vises-par-sept-plaintes-pour-violences-sexuelles-sur-mineurs-13448091.php",
+              "acces": "libre",
+              "media": "Midi Libre (AFP)",
+              "publie_le": "2026-07-01"
+            },
+            {
+              "url": "https://www.lefigaro.fr/bordeaux/bordeaux-des-parents-d-eleve-deposent-plainte-pour-des-soupcons-de-viols-et-agressions-sexuels-dans-une-ecole-maternelle-20260701",
+              "acces": "libre",
+              "media": "Le Figaro",
+              "publie_le": "2026-07-01"
+            }
+          ]
+        },
+        {
+          "date": null,
+          "type": "plainte",
+          "texte": "Selon le parquet de Bordeaux, cité par France 3 et Le Figaro, plusieurs plaintes de parents d’élèves ont été recueillies par les enquêteurs.",
+          "acteur": "Parents d’élèves",
+          "source": {
+            "url": "https://france3-regions.franceinfo.fr/nouvelle-aquitaine/gironde/bordeaux/violences-sexuelles-a-l-ecole-sept-parents-d-eleves-portent-plainte-un-animateur-et-un-atsem-suspendus-a-bordeaux-3379603.html",
+            "acces": "libre",
+            "media": "France 3 Nouvelle-Aquitaine",
+            "publie_le": "2026-07-02"
+          },
+          "date_nature": "article",
+          "sources_complementaires": [
+            {
+              "url": "https://www.lefigaro.fr/bordeaux/bordeaux-des-parents-d-eleve-deposent-plainte-pour-des-soupcons-de-viols-et-agressions-sexuels-dans-une-ecole-maternelle-20260701",
+              "acces": "partiel",
+              "media": "Le Figaro",
+              "publie_le": "2026-07-01"
+            }
+          ]
+        },
+        {
+          "date": null,
+          "type": "mesure_etablissement",
+          "texte": "Selon France 3 Nouvelle-Aquitaine, un animateur périscolaire et un Atsem de l'école maternelle Frida Kahlo de Bordeaux ont été suspendus de leur fonction, soupçonnés de violences sexuelles.",
+          "acteur": null,
+          "source": {
+            "url": "https://france3-regions.franceinfo.fr/nouvelle-aquitaine/gironde/bordeaux/violences-sexuelles-a-l-ecole-sept-parents-d-eleves-portent-plainte-un-animateur-et-un-atsem-suspendus-a-bordeaux-3379603.html",
+            "acces": "libre",
+            "media": "France 3 Nouvelle-Aquitaine",
+            "publie_le": "2026-07-02"
+          },
+          "date_nature": "article",
+          "sources_complementaires": [
+            {
+              "url": "https://www.lefigaro.fr/bordeaux/bordeaux-des-parents-d-eleve-deposent-plainte-pour-des-soupcons-de-viols-et-agressions-sexuels-dans-une-ecole-maternelle-20260701",
+              "acces": "libre",
+              "media": "Le Figaro",
+              "publie_le": "2026-07-01"
+            },
+            {
+              "url": "https://www.ouest-france.fr/faits-divers/violence-sexuelle/viol/plaintes-pour-violences-sexuelles-dans-une-ecole-de-bordeaux-un-atsem-et-un-animateur-ont-ete-ecartes-5b02cb10-7554-11f1-9172-187ee382b87f",
+              "acces": "libre",
+              "media": "Ouest-France",
+              "publie_le": "2026-07-01"
+            },
+            {
+              "url": "https://www.midilibre.fr/2026/07/01/horreur-a-lecole-maternelle-un-atsem-et-un-animateur-periscolaire-vises-par-sept-plaintes-pour-violences-sexuelles-sur-mineurs-13448091.php",
+              "acces": "libre",
+              "media": "Midi Libre (AFP)",
+              "publie_le": "2026-07-01"
             }
           ]
         }
@@ -121,7 +307,156 @@
         "Les dates des signalements reposent sur Le Figaro (fin mars ; 19 juin), seul article lu à les donner ; l’ordre dans lequel les deux agents ont été visés n’est pas précisé par cet article.",
         "Le contenu de l'analyse du matériel informatique n'est pas connu."
       ],
-      "faits": "Selon France 3 et Le Figaro, le parquet de Bordeaux a ouvert une enquête préliminaire du chef d’agressions sexuelles sur mineurs de 15 ans par personne ayant autorité, après des plaintes de parents d’élèves de l’école maternelle Frida-Kahlo ; elle vise un agent territorial spécialisé des écoles maternelles et un animateur périscolaire, suspendus."
+      "reactions": [
+        {
+          "date": "2026-07-02",
+          "acteur": "le parquet de Bordeaux",
+          "etabli": "Établi : propos rapportés par France 3 Nouvelle-Aquitaine. Une prise de parole n’établit pas son contenu.",
+          "portee": "affaire",
+          "source": {
+            "url": "https://france3-regions.franceinfo.fr/nouvelle-aquitaine/gironde/bordeaux/violences-sexuelles-a-l-ecole-sept-parents-d-eleves-portent-plainte-un-animateur-et-un-atsem-suspendus-a-bordeaux-3379603.html",
+            "acces": "libre",
+            "media": "France 3 Nouvelle-Aquitaine",
+            "publie_le": "2026-07-02"
+          },
+          "qualite": "propos rapportés par France 3 Nouvelle-Aquitaine",
+          "a_propos": "levée des gardes à vue et exploitation du matériel informatique saisi",
+          "citations": [
+            {
+              "pour": "levée des gardes à vue et exploitation du matériel informatique saisi",
+              "texte": "afin de permettre l'exploitation du matériel informatique saisi"
+            }
+          ],
+          "paraphrase": "Contexte dans l’article (France 3 Nouvelle-Aquitaine) : Les gardes à vue ont été levées \"afin de permettre l'exploitation du matériel informatique saisi\" , précise le parquet.",
+          "validation": "POSITION_ATTRIBUEE",
+          "attribution": "POSITION_ATTRIBUEE",
+          "date_nature": "article"
+        },
+        {
+          "date": "2026-07-02",
+          "acteur": "le parquet de Bordeaux",
+          "etabli": "Établi : propos rapportés par France 3 Nouvelle-Aquitaine. Une prise de parole n’établit pas son contenu.",
+          "portee": "affaire",
+          "source": {
+            "url": "https://france3-regions.franceinfo.fr/nouvelle-aquitaine/gironde/bordeaux/violences-sexuelles-a-l-ecole-sept-parents-d-eleves-portent-plainte-un-animateur-et-un-atsem-suspendus-a-bordeaux-3379603.html",
+            "acces": "libre",
+            "media": "France 3 Nouvelle-Aquitaine",
+            "publie_le": "2026-07-02"
+          },
+          "qualite": "propos rapportés par France 3 Nouvelle-Aquitaine",
+          "a_propos": "exploitation des saisies par l'office anti-cybercriminalité",
+          "citations": [
+            {
+              "pour": "exploitation des saisies par l'office anti-cybercriminalité",
+              "texte": "en toute première priorité"
+            }
+          ],
+          "paraphrase": "Contexte dans l’article (France 3 Nouvelle-Aquitaine) : L'office anti-cybercriminalité de Bordeaux est en charge d'exploiter ces saisies \"en toute première priorité\" , souligne le parquet.",
+          "validation": "POSITION_ATTRIBUEE",
+          "attribution": "POSITION_ATTRIBUEE",
+          "date_nature": "article"
+        },
+        {
+          "date": "2026-07-01",
+          "acteur": "la mairie de Bordeaux",
+          "etabli": "Établi : propos rapportés par Le Figaro. Une prise de parole n’établit pas son contenu.",
+          "portee": "affaire",
+          "source": {
+            "url": "https://www.lefigaro.fr/bordeaux/bordeaux-des-parents-d-eleve-deposent-plainte-pour-des-soupcons-de-viols-et-agressions-sexuels-dans-une-ecole-maternelle-20260701",
+            "acces": "libre",
+            "media": "Le Figaro",
+            "publie_le": "2026-07-01"
+          },
+          "qualite": "propos rapportés par Le Figaro",
+          "a_propos": "procédures de protection des enfants et traitement des signalements",
+          "citations": [
+            {
+              "pour": "procédures de protection des enfants et traitement des signalements",
+              "texte": "D’une manière générale, dès le moindre doute, des procédures strictes sont en place à la Ville de Bordeaux et appliquées pour protéger les enfants et signaler les faits. Chacune des alertes de faits inappropriés est immédiatement traitée"
+            }
+          ],
+          "validation": "POSITION_ATTRIBUEE",
+          "attribution": "POSITION_ATTRIBUEE",
+          "date_nature": "article"
+        },
+        {
+          "date": "2026-07-01",
+          "acteur": "le rectorat",
+          "etabli": "Établi : propos rapportés par Le Figaro. Une prise de parole n’établit pas son contenu.",
+          "portee": "affaire",
+          "source": {
+            "url": "https://www.lefigaro.fr/bordeaux/bordeaux-des-parents-d-eleve-deposent-plainte-pour-des-soupcons-de-viols-et-agressions-sexuels-dans-une-ecole-maternelle-20260701",
+            "acces": "libre",
+            "media": "Le Figaro",
+            "publie_le": "2026-07-01"
+          },
+          "qualite": "propos rapportés par Le Figaro",
+          "a_propos": "suivi de l'affaire",
+          "citations": [
+            {
+              "pour": "suivi de l'affaire",
+              "texte": "suivre cette affaire avec attention"
+            }
+          ],
+          "paraphrase": "Contexte dans l’article (Le Figaro) : Même écho du côté du rectorat qui assure « suivre cette affaire avec attention » après avoir vérifié que le procureur de la République de Bordeaux en avait connaissance.",
+          "validation": "POSITION_ATTRIBUEE",
+          "attribution": "POSITION_ATTRIBUEE",
+          "date_nature": "article"
+        },
+        {
+          "date": "2026-07-01",
+          "acteur": "Un parent d’enfant concerné",
+          "etabli": "Établi : propos rapportés par Midi Libre (AFP). Une prise de parole n’établit pas son contenu.",
+          "portee": "affaire",
+          "source": {
+            "url": "https://www.midilibre.fr/2026/07/01/horreur-a-lecole-maternelle-un-atsem-et-un-animateur-periscolaire-vises-par-sept-plaintes-pour-violences-sexuelles-sur-mineurs-13448091.php",
+            "acces": "libre",
+            "media": "Midi Libre (AFP)",
+            "publie_le": "2026-07-01"
+          },
+          "qualite": "propos rapportés par Midi Libre (AFP)",
+          "a_propos": "les difficultés des enfants à s'exprimer",
+          "citations": [
+            {
+              "pour": "les difficultés des enfants à s'exprimer",
+              "texte": "des enfants qui ne parlaient pas encore très bien, avaient du mal à s'exprimer"
+            }
+          ],
+          "paraphrase": "Contexte dans l’article (Midi Libre (AFP)) : Auraient été visés \"des enfants qui ne parlaient pas encore très bien, avaient du mal à s'exprimer\" , a-t-elle déclaré à l'AFP.",
+          "validation": "POSITION_ATTRIBUEE",
+          "attribution": "POSITION_ATTRIBUEE",
+          "date_nature": "article"
+        },
+        {
+          "date": "2026-07-01",
+          "acteur": "la mairie de Bordeaux",
+          "etabli": "Établi : propos rapportés par Midi Libre (AFP). Une prise de parole n’établit pas son contenu.",
+          "portee": "affaire",
+          "source": {
+            "url": "https://www.midilibre.fr/2026/07/01/horreur-a-lecole-maternelle-un-atsem-et-un-animateur-periscolaire-vises-par-sept-plaintes-pour-violences-sexuelles-sur-mineurs-13448091.php",
+            "acces": "libre",
+            "media": "Midi Libre (AFP)",
+            "publie_le": "2026-07-01"
+          },
+          "qualite": "propos rapportés par Midi Libre (AFP)",
+          "a_propos": "les mesures de précaution prises à l'égard des personnes impliquées",
+          "citations": [
+            {
+              "pour": "les mesures de précaution prises à l'égard des personnes impliquées",
+              "texte": "Des mesures de précautions immédiates ont été prises pour retirer dans la journée les personnes impliquées"
+            }
+          ],
+          "validation": "POSITION_ATTRIBUEE",
+          "attribution": "POSITION_ATTRIBUEE",
+          "date_nature": "article"
+        }
+      ],
+      "etat_actuel": [
+        "Selon France 3 et Le Figaro, le parquet de Bordeaux a ouvert une enquête préliminaire du chef d'agressions sexuelles sur mineurs de 15 ans par personne ayant autorité, après des plaintes de parents d'élèves.",
+        "Les deux personnes visées — un agent territorial spécialisé des écoles maternelles (Atsem) et un animateur périscolaire — ont été suspendues. Aucune mise en examen n'est rapportée.",
+        "L'ouverture d'une enquête ne vaut pas culpabilité."
+      ],
+      "statut_affiche": "enquête"
     },
     "FR-2026-0114": {
       "etat_actuel": [

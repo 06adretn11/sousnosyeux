@@ -553,7 +553,7 @@
       "hash": "7fd0299fdb7824b4"
     },
     "FR-2026-0046": {
-      "hash": "128a5a05ce188d7c"
+      "hash": "8210943a9df6003a"
     },
     "FR-2026-0123": {
       "hash": "236939af3ee9852f"
@@ -595,7 +595,7 @@
       "hash": "1976c0794b7740b0"
     },
     "FR-2026-0133": {
-      "hash": "2fc47004d697a96c"
+      "hash": "8f6d899e9d47e0d5"
     },
     "FR-2026-0041": {
       "hash": "47a158705b78aa24"
@@ -649,7 +649,7 @@
       "hash": "0ace6409ea155c94"
     },
     "FR-2026-0113": {
-      "hash": "fa7a412f94bd5b04"
+      "hash": "757be9e6f901bb5e"
     },
     "FR-2026-0116": {
       "hash": "16e455c2e61ec619"
@@ -679,28 +679,62 @@
       "hash": "2016aa47896c0adb"
     },
     "POC-07": {
-      "hash": "a6be119b416bc279"
+      "hash": "c146ecb551cd4b80"
     },
     "POC-08": {
       "hash": "a9a3088b7ed0dfbf"
     },
     "FR-2026-0146": {
-      "hash": "3596b3e0616498c0"
+      "hash": "cf6047ad7657e3d7"
     },
     "FR-2026-0148": {
       "hash": "30f7d4f0f4369ae3"
     },
     "FR-2026-0144": {
-      "hash": "411b737c7b39913d"
+      "hash": "55e3f9e426592b9a"
     },
     "FR-2026-0149": {
-      "hash": "6a87daf2ada71558"
+      "hash": "e01f1cc21374792a"
     },
     "FR-2026-0048": {
       "hash": "3f9487cddf754e3f"
     }
   },
   "matiere": [
+    {
+      "id": "05df2d0db5f7",
+      "nature": "parole",
+      "libelle": "Parole attribuée — l'édile à l'AFP : « L'erreur est de ne pas avoir communiqué plus globalement sur ce que la Ville faisait en termes de recrutement et d'encadrement, notamment après l'affaire de la Mairie de Paris »",
+      "realisation": "inconnue",
+      "portee": "établissement",
+      "acteur": "l'édile à l'AFP",
+      "territoire": null,
+      "date": null,
+      "periode": null,
+      "source": {
+        "media": "Le Figaro",
+        "url": "https://www.lefigaro.fr/actualite-france/je-n-ai-jamais-vu-ca-vives-tensions-au-perreux-sur-marne-apres-des-soupcons-d-agressions-sexuelles-dans-le-periscolaire-20261127",
+        "publie_le": "2026-11-27"
+      },
+      "parole": {
+        "acteur": "l'édile à l'AFP",
+        "qualite": null,
+        "citations": [
+          {
+            "texte": "L'erreur est de ne pas avoir communiqué plus globalement sur ce que la Ville faisait en termes de recrutement et d'encadrement, notamment après l'affaire de la Mairie de Paris"
+          }
+        ],
+        "extrait_partiel": false,
+        "contexte": "propos rapportés par le média, locuteur et qualité tels qu’écrits."
+      },
+      "etablissement": "Germaine-Sablon",
+      "case_id": "FR-2026-0148",
+      "event_id": null,
+      "destinations": {
+        "fiche": "FR-2026-0148",
+        "hubs": []
+      }
+    },
     {
       "id": "0ad349d2135c",
       "nature": "mesure",
@@ -1127,7 +1161,7 @@
       "source": {
         "media": "BFMTV",
         "url": "https://www.bfmtv.com/police-justice/on-se-sent-trahis-ridiculises-la-colere-des-parents-des-ecoles-titon-et-baudin-apres-la-relaxe-de-deux-animateurs-du-periscolaire_AN-202607100672.html",
-        "publie_le": "2026-07-10"
+        "publie_le": "2026-07-09"
       },
       "parole": {
         "acteur": "BFMTV",
@@ -1187,6 +1221,40 @@
       }
     },
     {
+      "id": "2ecafd1ebf9f",
+      "nature": "parole",
+      "libelle": "Parole attribuée — la Rezéenne : « La mairie avait simplement déplacé l’animateur »",
+      "realisation": "inconnue",
+      "portee": "établissement",
+      "acteur": "la Rezéenne",
+      "territoire": null,
+      "date": null,
+      "periode": null,
+      "source": {
+        "media": "20 Minutes",
+        "url": "https://www.20minutes.fr/justice/4191190-20251214-nantes-animateur-personne-voyait-jamais-juge-agressions-sexuelles-13-enfants",
+        "publie_le": "2025-12-14"
+      },
+      "parole": {
+        "acteur": "la Rezéenne",
+        "qualite": null,
+        "citations": [
+          {
+            "texte": "La mairie avait simplement déplacé l’animateur"
+          }
+        ],
+        "extrait_partiel": false,
+        "contexte": "propos rapportés par le média, locuteur et qualité tels qu’écrits."
+      },
+      "etablissement": "École maternelle du Chêne-Creux",
+      "case_id": "FR-2026-0046",
+      "event_id": null,
+      "destinations": {
+        "fiche": "FR-2026-0046",
+        "hubs": []
+      }
+    },
+    {
       "id": "31e7f4da8b74",
       "nature": "parole",
       "libelle": "Parole attribuée — l'UNAAPE : « &thinsp;Cette situation suscite légitimement une vive inquiétude parmi les familles. Confier son enfant à une structure périscolaire doit être un acte de confiance, jamais une source d'angoisse&thinsp; »",
@@ -1233,7 +1301,7 @@
       "source": {
         "media": "BFMTV",
         "url": "https://www.bfmtv.com/police-justice/on-se-sent-trahis-ridiculises-la-colere-des-parents-des-ecoles-titon-et-baudin-apres-la-relaxe-de-deux-animateurs-du-periscolaire_AN-202607100672.html",
-        "publie_le": "2026-07-10"
+        "publie_le": "2026-07-09"
       },
       "parole": {
         "acteur": "Barka Zerouali",
@@ -1294,6 +1362,40 @@
       }
     },
     {
+      "id": "3d686131d0fd",
+      "nature": "parole",
+      "libelle": "Parole attribuée — sa mère : « ses souvenirs sont parfois brouillés mais très présents »",
+      "realisation": "inconnue",
+      "portee": "établissement",
+      "acteur": "sa mère",
+      "territoire": null,
+      "date": null,
+      "periode": null,
+      "source": {
+        "media": "20 Minutes",
+        "url": "https://www.20minutes.fr/justice/4191190-20251214-nantes-animateur-personne-voyait-jamais-juge-agressions-sexuelles-13-enfants",
+        "publie_le": "2025-12-14"
+      },
+      "parole": {
+        "acteur": "sa mère",
+        "qualite": null,
+        "citations": [
+          {
+            "texte": "ses souvenirs sont parfois brouillés mais très présents"
+          }
+        ],
+        "extrait_partiel": false,
+        "contexte": "propos rapportés par le média, locuteur et qualité tels qu’écrits."
+      },
+      "etablissement": "École maternelle du Chêne-Creux",
+      "case_id": "FR-2026-0046",
+      "event_id": null,
+      "destinations": {
+        "fiche": "FR-2026-0046",
+        "hubs": []
+      }
+    },
+    {
       "id": "47242a094799",
       "nature": "mesure",
       "libelle": "Selon la presse, la collectivité a annoncé un plan de formation de ses agents au contact des enfants.",
@@ -1318,6 +1420,74 @@
             "groupe": "Ville de Paris et mairie du 11e"
           }
         ]
+      }
+    },
+    {
+      "id": "481d355a6a0c",
+      "nature": "parole",
+      "libelle": "Parole attribuée — la quarantenaire : « Le personnel de la mairie a pris nos coordonnées et nous avons été rappelés par la brigade des mineurs de Nantes afin de convenir d’un rendez-vous à l’unité d’accueil des enfants en danger (UAED) »",
+      "realisation": "inconnue",
+      "portee": "établissement",
+      "acteur": "la quarantenaire",
+      "territoire": null,
+      "date": null,
+      "periode": null,
+      "source": {
+        "media": "20 Minutes",
+        "url": "https://www.20minutes.fr/justice/4191190-20251214-nantes-animateur-personne-voyait-jamais-juge-agressions-sexuelles-13-enfants",
+        "publie_le": "2025-12-14"
+      },
+      "parole": {
+        "acteur": "la quarantenaire",
+        "qualite": null,
+        "citations": [
+          {
+            "texte": "Le personnel de la mairie a pris nos coordonnées et nous avons été rappelés par la brigade des mineurs de Nantes afin de convenir d’un rendez-vous à l’unité d’accueil des enfants en danger (UAED)"
+          }
+        ],
+        "extrait_partiel": false,
+        "contexte": "propos rapportés par le média, locuteur et qualité tels qu’écrits."
+      },
+      "etablissement": "École maternelle du Chêne-Creux",
+      "case_id": "FR-2026-0046",
+      "event_id": null,
+      "destinations": {
+        "fiche": "FR-2026-0046",
+        "hubs": []
+      }
+    },
+    {
+      "id": "496d6605b009",
+      "nature": "parole",
+      "libelle": "Parole attribuée — la procureur : « avec des réquisitions de placement sous contrôle judiciaire très strict jusqu’à comparution devant le tribunal »",
+      "realisation": "inconnue",
+      "portee": "établissement",
+      "acteur": "la procureur",
+      "territoire": null,
+      "date": null,
+      "periode": null,
+      "source": {
+        "media": "Le Figaro",
+        "url": "https://www.lefigaro.fr/faits-divers/gap-un-enseignant-place-en-garde-a-vue-pour-des-faits-de-violences-sexuelles-sur-mineurs-20250909",
+        "publie_le": "2025-09-09"
+      },
+      "parole": {
+        "acteur": "la procureur",
+        "qualite": null,
+        "citations": [
+          {
+            "texte": "avec des réquisitions de placement sous contrôle judiciaire très strict jusqu’à comparution devant le tribunal"
+          }
+        ],
+        "extrait_partiel": false,
+        "contexte": "propos rapportés par le média, locuteur et qualité tels qu’écrits."
+      },
+      "etablissement": "Collège-lycée Saint-Joseph",
+      "case_id": "FR-2026-0032",
+      "event_id": null,
+      "destinations": {
+        "fiche": "FR-2026-0032",
+        "hubs": []
       }
     },
     {
@@ -1523,6 +1693,40 @@
       }
     },
     {
+      "id": "5ff1f3287399",
+      "nature": "parole",
+      "libelle": "Parole attribuée — le rectorat : « La rentrée scolaire dans cette école sera par ailleurs préparée avec toute l'attention qu'elle requiert dans de pareilles circonstances. Un accompagnement spécifique sera mis en place pour toute la communauté éducative, afin de surmonter cette épreuve »",
+      "realisation": "inconnue",
+      "portee": "établissement",
+      "acteur": "le rectorat",
+      "territoire": null,
+      "date": null,
+      "periode": null,
+      "source": {
+        "media": "France 24",
+        "url": "https://www.france24.com/fr/info-en-continu/20250731-h%C3%A9rault-une-assistante-d-%C3%A9cole-maternelle-%C3%A9crou%C3%A9e-pour-viols-et-agressions-sexuelles",
+        "publie_le": "2025-07-31"
+      },
+      "parole": {
+        "acteur": "le rectorat",
+        "qualite": null,
+        "citations": [
+          {
+            "texte": "La rentrée scolaire dans cette école sera par ailleurs préparée avec toute l'attention qu'elle requiert dans de pareilles circonstances. Un accompagnement spécifique sera mis en place pour toute la communauté éducative, afin de surmonter cette épreuve"
+          }
+        ],
+        "extrait_partiel": false,
+        "contexte": "propos rapportés par le média, locuteur et qualité tels qu’écrits."
+      },
+      "etablissement": "École maternelle Les Aresquiers",
+      "case_id": "FR-2026-0027",
+      "event_id": null,
+      "destinations": {
+        "fiche": "FR-2026-0027",
+        "hubs": []
+      }
+    },
+    {
       "id": "61e8eec3a291",
       "nature": "parole",
       "libelle": "Parole attribuée — Aurélie Gagnier, porte-parole de la FSU-SNUipp, le syndicat des enseignants du primaire : « Le travail se fait en silo. L'Education nationale reste dans l'Education nationale et ce qui se passe dans le périscolaire reste dans le périscolaire »",
@@ -1592,7 +1796,7 @@
       "source": {
         "media": "BFMTV",
         "url": "https://www.bfmtv.com/police-justice/on-se-sent-trahis-ridiculises-la-colere-des-parents-des-ecoles-titon-et-baudin-apres-la-relaxe-de-deux-animateurs-du-periscolaire_AN-202607100672.html",
-        "publie_le": "2026-07-10"
+        "publie_le": "2026-07-09"
       },
       "parole": {
         "acteur": "les avocates Me Hannah Kopp et Rebecca Royer",
@@ -1655,6 +1859,40 @@
             "groupe": "Familles, avocats, syndicats, associations"
           }
         ]
+      }
+    },
+    {
+      "id": "698b8d702691",
+      "nature": "parole",
+      "libelle": "Parole attribuée — la mère d’une victime de l’Atsem de Vic-la-Gardiole Justice : « Ma fille m’a montré où elle a été touchée, sexe et fesses »",
+      "realisation": "inconnue",
+      "portee": "établissement",
+      "acteur": "la mère d’une victime de l’Atsem de Vic-la-Gardiole Justice",
+      "territoire": null,
+      "date": null,
+      "periode": "2025-07",
+      "source": {
+        "media": "Midi Libre",
+        "url": "https://www.midilibre.fr/faits-divers/viols-a-lecole-de-vic-la-gardiole/",
+        "publie_le": "2025-07-31"
+      },
+      "parole": {
+        "acteur": "la mère d’une victime de l’Atsem de Vic-la-Gardiole Justice",
+        "qualite": null,
+        "citations": [
+          {
+            "texte": "Ma fille m’a montré où elle a été touchée, sexe et fesses"
+          }
+        ],
+        "extrait_partiel": false,
+        "contexte": "propos rapportés par le média, locuteur et qualité tels qu’écrits."
+      },
+      "etablissement": "École maternelle Les Aresquiers",
+      "case_id": "FR-2026-0027",
+      "event_id": null,
+      "destinations": {
+        "fiche": "FR-2026-0027",
+        "hubs": []
       }
     },
     {
@@ -1736,7 +1974,7 @@
       "source": {
         "media": "BFMTV",
         "url": "https://www.bfmtv.com/police-justice/on-se-sent-trahis-ridiculises-la-colere-des-parents-des-ecoles-titon-et-baudin-apres-la-relaxe-de-deux-animateurs-du-periscolaire_AN-202607100672.html",
-        "publie_le": "2026-07-10"
+        "publie_le": "2026-07-09"
       },
       "parole": {
         "acteur": "Pénélope",
@@ -1775,7 +2013,7 @@
       "source": {
         "media": "BFMTV",
         "url": "https://www.bfmtv.com/police-justice/on-se-sent-trahis-ridiculises-la-colere-des-parents-des-ecoles-titon-et-baudin-apres-la-relaxe-de-deux-animateurs-du-periscolaire_AN-202607100672.html",
-        "publie_le": "2026-07-10"
+        "publie_le": "2026-07-09"
       },
       "parole": {
         "acteur": "les avocates Me Hannah Kopp et Rebecca Royer",
@@ -1947,7 +2185,7 @@
       "source": {
         "media": "BFMTV",
         "url": "https://www.bfmtv.com/police-justice/on-se-sent-trahis-ridiculises-la-colere-des-parents-des-ecoles-titon-et-baudin-apres-la-relaxe-de-deux-animateurs-du-periscolaire_AN-202607100672.html",
-        "publie_le": "2026-07-10"
+        "publie_le": "2026-07-09"
       },
       "parole": {
         "acteur": "Mélanie*",
@@ -2734,7 +2972,7 @@
       "source": {
         "media": "BFMTV",
         "url": "https://www.bfmtv.com/police-justice/on-se-sent-trahis-ridiculises-la-colere-des-parents-des-ecoles-titon-et-baudin-apres-la-relaxe-de-deux-animateurs-du-periscolaire_AN-202607100672.html",
-        "publie_le": "2026-07-10"
+        "publie_le": "2026-07-09"
       },
       "parole": {
         "acteur": "Philippe*",
@@ -2944,6 +3182,39 @@
       "event_id": "ac1fa42f-f810-4b77-aaec-5650861cbde1",
       "destinations": {
         "fiche": "FR-2026-0133",
+        "hubs": []
+      }
+    },
+    {
+      "id": "cf1e081f708e",
+      "nature": "parole",
+      "libelle": "Parole attribuée — la magistrate : « maximum de témoignages de potentielles victimes et de témoins, certains ayant quitté le département depuis de nombreuses années »",
+      "realisation": "inconnue",
+      "portee": "territoire",
+      "acteur": "la magistrate",
+      "territoire": "Gap",
+      "date": null,
+      "periode": null,
+      "source": {
+        "media": "Le Figaro",
+        "url": "https://www.lefigaro.fr/faits-divers/gap-un-enseignant-place-en-garde-a-vue-pour-des-faits-de-violences-sexuelles-sur-mineurs-20250909",
+        "publie_le": "2025-09-09"
+      },
+      "parole": {
+        "acteur": "la magistrate",
+        "qualite": null,
+        "citations": [
+          {
+            "texte": "maximum de témoignages de potentielles victimes et de témoins, certains ayant quitté le département depuis de nombreuses années"
+          }
+        ],
+        "extrait_partiel": false,
+        "contexte": "propos rapportés par le média, locuteur et qualité tels qu’écrits."
+      },
+      "case_id": "FR-2026-0032",
+      "event_id": null,
+      "destinations": {
+        "fiche": "FR-2026-0032",
         "hubs": []
       }
     },

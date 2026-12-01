@@ -2746,12 +2746,33 @@
             "media": "France 3 Régions",
             "publie_le": "2026-04-23"
           },
-          "date_nature": "evenement"
+          "date_nature": "evenement",
+          "sources_complementaires": [
+            {
+              "url": "https://www.20minutes.fr/justice/4191190-20251214-nantes-animateur-personne-voyait-jamais-juge-agressions-sexuelles-13-enfants",
+              "acces": "libre",
+              "media": "20 Minutes",
+              "publie_le": "2025-12-14"
+            }
+          ]
         },
         {
           "date": "2019-06-04",
           "type": "plainte",
           "texte": "Selon ici, une mère d'enfant du périscolaire de Chêne-Creux a porté plainte le 4 juin 2019.",
+          "acteur": null,
+          "source": {
+            "url": "https://www.ici.fr/pays-de-la-loire/loire-atlantique-44/reze/l-ex-animateur-periscolaire-de-reze-soupconne-d-agressions-sexuelles-sur-des-enfants-rejuge-a-rennes-9201309",
+            "acces": "libre",
+            "media": "ici",
+            "publie_le": "2026-11-15"
+          },
+          "date_nature": "evenement"
+        },
+        {
+          "date": "2019-06-04",
+          "type": "plainte",
+          "texte": "Selon ici, une mère d'élève porte plainte le 4 juin 2019, le jour des 4 ans de sa fille.",
           "acteur": null,
           "source": {
             "url": "https://www.ici.fr/pays-de-la-loire/loire-atlantique-44/reze/l-ex-animateur-periscolaire-de-reze-soupconne-d-agressions-sexuelles-sur-des-enfants-rejuge-a-rennes-9201309",
@@ -2772,7 +2793,107 @@
             "media": "ICI",
             "publie_le": "2026-06-09"
           },
-          "date_nature": "approximative"
+          "date_nature": "approximative",
+          "sources_complementaires": [
+            {
+              "url": "https://www.ouest-france.fr/societe/justice/proces-des-agressions-sexuelles-denfants-dans-deux-ecoles-a-reze-ce-sont-des-gestes-subreptices-dont-on-parle-3cb7ea2e-e35d-11f1-a3b1-0c6de532ce7d",
+              "acces": "libre",
+              "media": "Ouest-France",
+              "publie_le": "2026-11-18"
+            }
+          ]
+        },
+        {
+          "date": null,
+          "type": "fait_rapporte",
+          "texte": "Selon 20 Minutes, un ex-animateur d'un périscolaire de Rezé (Loire-Atlantique) est poursuivi pour des faits d'agressions sexuelles sur des enfants de maternelle.",
+          "acteur": null,
+          "source": {
+            "url": "https://www.20minutes.fr/justice/4191190-20251214-nantes-animateur-personne-voyait-jamais-juge-agressions-sexuelles-13-enfants",
+            "acces": "libre",
+            "media": "20 Minutes",
+            "publie_le": "2025-12-14"
+          },
+          "date_nature": "article"
+        },
+        {
+          "date": null,
+          "type": "enquete",
+          "texte": "Selon 20 Minutes, au cours de l'enquête, des examens médicaux et psychologiques ont mis en cohérence la parole des enfants avec différents symptômes relevés par les parents.",
+          "acteur": null,
+          "source": {
+            "url": "https://www.20minutes.fr/justice/4191190-20251214-nantes-animateur-personne-voyait-jamais-juge-agressions-sexuelles-13-enfants",
+            "acces": "libre",
+            "media": "20 Minutes",
+            "publie_le": "2025-12-14"
+          },
+          "date_nature": "article",
+          "sources_complementaires": [
+            {
+              "url": "https://france3-regions.franceinfo.fr/pays-de-la-loire/loire-atlantique/nantes/l-ex-animateur-periscolaire-accuse-d-agressions-sexuelles-a-reze-pres-de-nantes-remis-en-liberte-sous-controle-judiciaire-3339746.html",
+              "acces": "libre",
+              "media": "France 3 Régions",
+              "publie_le": "2026-04-23"
+            },
+            {
+              "url": "https://infos-media-nantes.fr/reze-proces-appel-animateur-periscolaire-rennes-novembre-2026/",
+              "acces": "libre",
+              "media": "infos-media-nantes.fr",
+              "publie_le": "2026-11-18"
+            }
+          ]
+        },
+        {
+          "date": null,
+          "type": "mise_en_examen",
+          "texte": "Selon 20 Minutes, l'ex-animateur a été mis en examen dans cette affaire.",
+          "acteur": null,
+          "source": {
+            "url": "https://www.20minutes.fr/justice/4191190-20251214-nantes-animateur-personne-voyait-jamais-juge-agressions-sexuelles-13-enfants",
+            "acces": "libre",
+            "media": "20 Minutes",
+            "publie_le": "2025-12-14"
+          },
+          "date_nature": "article"
+        },
+        {
+          "date": null,
+          "type": "mesure_etablissement",
+          "texte": "Mesure annoncée, sans confirmation de sa réalisation dans les sources lues : selon 20 Minutes, à son arrivée, les animateurs du périscolaire auraient eu pour consigne de ne pas le laisser seul avec des mineurs.",
+          "acteur": null,
+          "source": {
+            "url": "https://www.20minutes.fr/justice/4191190-20251214-nantes-animateur-personne-voyait-jamais-juge-agressions-sexuelles-13-enfants",
+            "acces": "libre",
+            "media": "20 Minutes",
+            "publie_le": "2025-12-14"
+          },
+          "date_nature": "article"
+        },
+        {
+          "date": null,
+          "type": "mesure_collectivite",
+          "texte": "Selon 20 Minutes, l'animateur du périscolaire a été suspendu de ses fonctions en raison de soupçons d'agressions sexuelles sur une enfant.",
+          "acteur": null,
+          "source": {
+            "url": "https://www.20minutes.fr/justice/4191190-20251214-nantes-animateur-personne-voyait-jamais-juge-agressions-sexuelles-13-enfants",
+            "acces": "libre",
+            "media": "20 Minutes",
+            "publie_le": "2025-12-14"
+          },
+          "date_nature": "article"
+        },
+        {
+          "date": null,
+          "type": "mesure_collectivite",
+          "texte": "La mairie avait simplement déplacé l'animateur vers ce second établissement.",
+          "acteur": "mairie",
+          "source": {
+            "url": "https://www.20minutes.fr/justice/4191190-20251214-nantes-animateur-personne-voyait-jamais-juge-agressions-sexuelles-13-enfants",
+            "acces": "libre",
+            "media": "20 Minutes",
+            "publie_le": "2025-12-14"
+          },
+          "date_nature": "article"
         },
         {
           "date": null,
@@ -2792,6 +2913,12 @@
               "acces": "libre",
               "media": "ici",
               "publie_le": "2026-11-15"
+            },
+            {
+              "url": "https://infos-media-nantes.fr/reze-proces-appel-animateur-periscolaire-rennes-novembre-2026/",
+              "acces": "libre",
+              "media": "infos-media-nantes.fr",
+              "publie_le": "2026-11-18"
             }
           ]
         },
@@ -2813,6 +2940,18 @@
               "acces": "libre",
               "media": "ici",
               "publie_le": "2026-11-15"
+            },
+            {
+              "url": "https://www.20minutes.fr/justice/4191190-20251214-nantes-animateur-personne-voyait-jamais-juge-agressions-sexuelles-13-enfants",
+              "acces": "libre",
+              "media": "20 Minutes",
+              "publie_le": "2025-12-14"
+            },
+            {
+              "url": "https://infos-media-nantes.fr/reze-proces-appel-animateur-periscolaire-rennes-novembre-2026/",
+              "acces": "libre",
+              "media": "infos-media-nantes.fr",
+              "publie_le": "2026-11-18"
             }
           ]
         },
@@ -2846,8 +2985,27 @@
               "acces": "libre",
               "media": "ICI",
               "publie_le": "2026-06-09"
+            },
+            {
+              "url": "https://infos-media-nantes.fr/reze-proces-appel-animateur-periscolaire-rennes-novembre-2026/",
+              "acces": "libre",
+              "media": "infos-media-nantes.fr",
+              "publie_le": "2026-11-18"
             }
           ]
+        },
+        {
+          "date": "2026-01-22",
+          "type": "decision",
+          "texte": "Le tribunal correctionnel de Nantes a condamné l'ancien animateur à six ans de prison le 22 janvier 2026 ; la juridiction a également décidé un suivi sociojudiciaire et une interdiction d'exercer auprès de mineurs.",
+          "acteur": "tribunal correctionnel de Nantes",
+          "source": {
+            "url": "https://infos-media-nantes.fr/reze-proces-appel-animateur-periscolaire-rennes-novembre-2026/",
+            "acces": "libre",
+            "media": "infos-media-nantes.fr",
+            "publie_le": "2026-11-18"
+          },
+          "date_nature": "evenement"
         },
         {
           "date": "2026-02-11",
@@ -2880,6 +3038,18 @@
               "acces": "libre",
               "media": "La Nouvelle Republique",
               "publie_le": "2026-04-24"
+            },
+            {
+              "url": "https://www.ici.fr/pays-de-la-loire/loire-atlantique-44/reze/reze-l-ex-animateur-periscolaire-soupconne-d-agressions-sexuelles-sera-rejuge-en-novembre-a-rennes-8058661",
+              "acces": "libre",
+              "media": "ICI",
+              "publie_le": "2026-06-09"
+            },
+            {
+              "url": "https://www.ouest-france.fr/societe/justice/proces-des-agressions-sexuelles-denfants-dans-deux-ecoles-a-reze-ce-sont-des-gestes-subreptices-dont-on-parle-3cb7ea2e-e35d-11f1-a3b1-0c6de532ce7d",
+              "acces": "libre",
+              "media": "Ouest-France",
+              "publie_le": "2026-11-18"
             }
           ]
         },
@@ -2907,7 +3077,21 @@
             "media": "France 3 Régions",
             "publie_le": "2026-04-23"
           },
-          "date_nature": "article"
+          "date_nature": "article",
+          "sources_complementaires": [
+            {
+              "url": "https://www.20minutes.fr/justice/4191190-20251214-nantes-animateur-personne-voyait-jamais-juge-agressions-sexuelles-13-enfants",
+              "acces": "libre",
+              "media": "20 Minutes",
+              "publie_le": "2025-12-14"
+            },
+            {
+              "url": "https://infos-media-nantes.fr/reze-proces-appel-animateur-periscolaire-rennes-novembre-2026/",
+              "acces": "libre",
+              "media": "infos-media-nantes.fr",
+              "publie_le": "2026-11-18"
+            }
+          ]
         },
         {
           "date": null,
@@ -2962,7 +3146,15 @@
             "media": "France 3 Régions",
             "publie_le": "2026-04-23"
           },
-          "date_nature": "article"
+          "date_nature": "article",
+          "sources_complementaires": [
+            {
+              "url": "https://infos-media-nantes.fr/reze-proces-appel-animateur-periscolaire-rennes-novembre-2026/",
+              "acces": "libre",
+              "media": "infos-media-nantes.fr",
+              "publie_le": "2026-11-18"
+            }
+          ]
         },
         {
           "date": null,
@@ -3075,13 +3267,32 @@
               "acces": "libre",
               "media": "ICI",
               "publie_le": "2026-06-09"
+            },
+            {
+              "url": "https://infos-media-nantes.fr/reze-proces-appel-animateur-periscolaire-rennes-novembre-2026/",
+              "acces": "libre",
+              "media": "infos-media-nantes.fr",
+              "publie_le": "2026-11-18"
             }
           ]
         },
         {
+          "date": null,
+          "type": "contexte",
+          "texte": "Selon ici, l'homme encourt 10 ans de prison.",
+          "acteur": null,
+          "source": {
+            "url": "https://www.ici.fr/pays-de-la-loire/loire-atlantique-44/reze/l-ex-animateur-periscolaire-de-reze-soupconne-d-agressions-sexuelles-sur-des-enfants-rejuge-a-rennes-9201309",
+            "acces": "libre",
+            "media": "ici",
+            "publie_le": "2026-11-15"
+          },
+          "date_nature": "article"
+        },
+        {
           "date": "2026-11-16",
           "type": "audience",
-          "texte": "Selon ICI, l'ancien animateur périscolaire de Rezé sera rejugé les 16, 17 et 18 novembre 2026 devant la cour d'appel de Rennes, selon l'avocat de la défense (information publiée le 9 juin 2026).",
+          "texte": "Selon ICI, le deuxième procès est programmé du 16 au 18 novembre 2026 devant la cour d'appel de Rennes, selon l'avocat de la défense (information publiée le 9 juin 2026).",
           "acteur": "cour d'appel de Rennes",
           "source": {
             "url": "https://www.ici.fr/pays-de-la-loire/loire-atlantique-44/reze/reze-l-ex-animateur-periscolaire-soupconne-d-agressions-sexuelles-sera-rejuge-en-novembre-a-rennes-8058661",
@@ -3102,8 +3313,74 @@
               "acces": "libre",
               "media": "ici",
               "publie_le": "2026-11-15"
+            },
+            {
+              "url": "https://infos-media-nantes.fr/reze-proces-appel-animateur-periscolaire-rennes-novembre-2026/",
+              "acces": "libre",
+              "media": "infos-media-nantes.fr",
+              "publie_le": "2026-11-18"
             }
           ]
+        },
+        {
+          "date": null,
+          "type": "decision",
+          "texte": "Selon infos-media-nantes.fr, après une période d'incarcération, l'ancien animateur a été remis en liberté sous contrôle judiciaire dans l'attente du nouvel examen de l'affaire.",
+          "acteur": null,
+          "source": {
+            "url": "https://infos-media-nantes.fr/reze-proces-appel-animateur-periscolaire-rennes-novembre-2026/",
+            "acces": "libre",
+            "media": "infos-media-nantes.fr",
+            "publie_le": "2026-11-18"
+          },
+          "date_nature": "article",
+          "sources_complementaires": [
+            {
+              "url": "https://france3-regions.franceinfo.fr/pays-de-la-loire/loire-atlantique/nantes/l-ex-animateur-periscolaire-accuse-d-agressions-sexuelles-a-reze-pres-de-nantes-remis-en-liberte-sous-controle-judiciaire-3339746.html",
+              "acces": "libre",
+              "media": "France 3 Régions",
+              "publie_le": "2026-04-23"
+            }
+          ]
+        },
+        {
+          "date": null,
+          "type": "contexte",
+          "texte": "Selon infos-media-nantes.fr, le rôle de la municipalité et la façon dont les premiers signalements ont été traités suscitent des interrogations.",
+          "acteur": "la municipalité",
+          "source": {
+            "url": "https://infos-media-nantes.fr/reze-proces-appel-animateur-periscolaire-rennes-novembre-2026/",
+            "acces": "libre",
+            "media": "infos-media-nantes.fr",
+            "publie_le": "2026-11-18"
+          },
+          "date_nature": "article"
+        },
+        {
+          "date": null,
+          "type": "contexte",
+          "texte": "Selon infos-media-nantes.fr, le procès en appel compte 46 parties civiles physiques annoncées avant l'audience, auxquelles s'ajoutent la Ville de Rezé et l'association Innocence en Danger.",
+          "acteur": null,
+          "source": {
+            "url": "https://infos-media-nantes.fr/reze-proces-appel-animateur-periscolaire-rennes-novembre-2026/",
+            "acces": "libre",
+            "media": "infos-media-nantes.fr",
+            "publie_le": "2026-11-18"
+          },
+          "date_nature": "article"
+        },
+        {
+          "date": "2027-01-05",
+          "type": "audience",
+          "texte": "À venir : selon Ouest-France, l'affaire a été mise en délibéré au mardi 5 janvier 2027.",
+          "acteur": "cour d'appel de Rennes",
+          "source": {
+            "url": "https://www.ouest-france.fr/societe/justice/proces-des-agressions-sexuelles-denfants-dans-deux-ecoles-a-reze-ce-sont-des-gestes-subreptices-dont-on-parle-3cb7ea2e-e35d-11f1-a3b1-0c6de532ce7d",
+            "acces": "libre",
+            "media": "Ouest-France",
+            "publie_le": "2026-11-18"
+          },
+          "date_nature": "evenement"
         }
       ],
       "synthese": {
@@ -3250,6 +3527,52 @@
           "validation": "POSITION_ATTRIBUEE",
           "attribution": "POSITION_ATTRIBUEE",
           "date_nature": "article"
+        },
+        {
+          "date": "2025-12-14",
+          "acteur": "Une mère d’enfant concerné",
+          "etabli": "Établi : propos rapportés par 20 Minutes. Une prise de parole n’établit pas son contenu.",
+          "portee": "affaire",
+          "source": {
+            "url": "https://www.20minutes.fr/justice/4191190-20251214-nantes-animateur-personne-voyait-jamais-juge-agressions-sexuelles-13-enfants",
+            "acces": "libre",
+            "media": "20 Minutes",
+            "publie_le": "2025-12-14"
+          },
+          "qualite": "propos rapportés par 20 Minutes",
+          "a_propos": "la réaction des institutions après le signalement",
+          "citations": [
+            {
+              "pour": "la réaction des institutions après le signalement",
+              "texte": "Le personnel de la mairie a pris nos coordonnées et nous avons été rappelés par la brigade des mineurs de Nantes afin de convenir d’un rendez-vous à l’unité d’accueil des enfants en danger (UAED)"
+            }
+          ],
+          "validation": "POSITION_ATTRIBUEE",
+          "attribution": "POSITION_ATTRIBUEE",
+          "date_nature": "article"
+        },
+        {
+          "date": "2026-11-15",
+          "acteur": "Une mère d’enfant concerné",
+          "etabli": "Établi : propos rapportés par ici. Une prise de parole n’établit pas son contenu.",
+          "portee": "affaire",
+          "source": {
+            "url": "https://www.ici.fr/pays-de-la-loire/loire-atlantique-44/reze/l-ex-animateur-periscolaire-de-reze-soupconne-d-agressions-sexuelles-sur-des-enfants-rejuge-a-rennes-9201309",
+            "acces": "libre",
+            "media": "ici",
+            "publie_le": "2026-11-15"
+          },
+          "qualite": "propos rapportés par ici",
+          "a_propos": "sa démarche de témoignage public",
+          "citations": [
+            {
+              "pour": "sa démarche de témoignage public",
+              "texte": "Pour moi, c'est important de le faire. J'aurais pu faire le choix de le faire de façon anonyme ou à visage couvert. Mais non, parce que j'estime que je n'ai pas à avoir honte de notre histoire."
+            }
+          ],
+          "validation": "POSITION_ATTRIBUEE",
+          "attribution": "POSITION_ATTRIBUEE",
+          "date_nature": "article"
         }
       ],
       "situation": {
@@ -3260,7 +3583,7 @@
           "titre": "Appel rapporté",
           "lignes": [
             "Décision non définitive.",
-            "Procès en appel : Selon ICI, l'ancien animateur périscolaire de Rezé sera rejugé les 16, 17 et 18 novembre 2026 devant la cour d'appel de Rennes, selon l'avocat de la défense (information publiée le 9 juin 2026). Selon Ouest-France, Huit ans de prison ferme ont été requis à l'encontre de l'ancien animateur périscolaire, le mercredi 18 novembre, devant la cour d'appel de Rennes.",
+            "Procès en appel : Selon ICI, le deuxième procès est programmé du 16 au 18 novembre 2026 devant la cour d'appel de Rennes, selon l'avocat de la défense (information publiée le 9 juin 2026). Selon Ouest-France, Huit ans de prison ferme ont été requis à l'encontre de l'ancien animateur périscolaire, le mercredi 18 novembre, devant la cour d'appel de Rennes. selon Ouest-France, l'affaire a été mise en délibéré au mardi 5 janvier 2027.",
             "Mesure institutionnelle (distincte de la décision judiciaire) : selon France 3 Régions, la supérieure hiérarchique de l'animateur à l'école du Chêne-Creux avait demandé en début d'année scolaire de ne jamais le laisser seul avec les enfants."
           ]
         },
@@ -3275,7 +3598,7 @@
       "etat_actuel": [
         "Selon France 3 Régions, le tribunal correctionnel de Nantes a condamné l’animateur le 22 janvier 2026 à six ans de prison ferme, à un suivi socio-judiciaire de trois ans, à l’interdiction définitive d’exercer une activité en contact avec des mineurs et à une inéligibilité de cinq ans pour douze agressions sexuelles.",
         "Un appel est rapporté (France 3 Régions) : la décision n’est pas définitive.",
-        "Procès en appel : Selon ICI, l'ancien animateur périscolaire de Rezé sera rejugé les 16, 17 et 18 novembre 2026 devant la cour d'appel de Rennes, selon l'avocat de la défense (information publiée le 9 juin 2026). Selon Ouest-France, Huit ans de prison ferme ont été requis à l'encontre de l'ancien animateur périscolaire, le mercredi 18 novembre, devant la cour d'appel de Rennes."
+        "Procès en appel : Selon ICI, le deuxième procès est programmé du 16 au 18 novembre 2026 devant la cour d'appel de Rennes, selon l'avocat de la défense (information publiée le 9 juin 2026). Selon Ouest-France, Huit ans de prison ferme ont été requis à l'encontre de l'ancien animateur périscolaire, le mercredi 18 novembre, devant la cour d'appel de Rennes. selon Ouest-France, l'affaire a été mise en délibéré au mardi 5 janvier 2027."
       ],
       "statut_affiche": "condamnation non définitive"
     },
@@ -8258,6 +8581,32 @@
         },
         {
           "date": null,
+          "type": "contexte",
+          "texte": "Selon ici, Sept agents municipaux sont en arrêt fin novembre et les élus aident à assurer le service à la cantine.",
+          "acteur": "mairie de Rots",
+          "source": {
+            "url": "https://www.ici.fr/emissions/l-info-d-ici-ici-normandie-calvados-orne/un-animateur-du-centre-de-loisirs-de-rots-dans-le-calvados-suspendu-pour-agression-sexuelle-4108671",
+            "acces": "libre",
+            "media": "ici",
+            "publie_le": "2026-10-07"
+          },
+          "date_nature": "article"
+        },
+        {
+          "date": null,
+          "type": "contexte",
+          "texte": "Selon ici, des parents d'élèves se mobilisent devant la mairie de Rots.",
+          "acteur": null,
+          "source": {
+            "url": "https://www.ici.fr/emissions/l-info-d-ici-ici-normandie-calvados-orne/un-animateur-du-centre-de-loisirs-de-rots-dans-le-calvados-suspendu-pour-agression-sexuelle-4108671",
+            "acces": "libre",
+            "media": "ici",
+            "publie_le": "2026-10-07"
+          },
+          "date_nature": "article"
+        },
+        {
+          "date": null,
           "type": "signalement",
           "texte": "Selon ICI, une maman avait signalé dès le printemps de premiers faits similaires, ce que les familles reprochent à la municipalité de Rots de n'avoir pas pris en compte avant la première plainte fin septembre.",
           "acteur": null,
@@ -8602,21 +8951,27 @@
         {
           "date": null,
           "type": "appel",
-          "texte": "Le procureur de Caen annonce qu'il fait appel.",
-          "acteur": "parquet de Caen",
+          "texte": "Selon ici, le procureur de Caen a annoncé qu'il fait appel de la décision de ne pas mettre l'animateur en examen.",
+          "acteur": "procureur de Caen",
           "source": {
-            "url": "https://www.ici.fr/normandie/calvados-14/rots/info-ici-normandie-un-animateur-du-centre-de-loisirs-de-rots-dans-le-calvados-suspendu-pour-agression-sexuelle-8073918",
+            "url": "https://www.ici.fr/normandie/calvados-14/rots/soupcons-de-violences-sexuelles-a-rots-pres-de-caen-l-animateur-n-a-pas-ete-mis-en-examen-le-procureur-fait-appel-1773345",
             "acces": "libre",
             "media": "ici",
-            "publie_le": "2026-10-07"
+            "publie_le": "2026-11-20"
           },
           "date_nature": "article",
           "sources_complementaires": [
             {
-              "url": "https://www.ici.fr/normandie/calvados-14/rots/soupcons-de-violences-sexuelles-a-rots-pres-de-caen-l-animateur-n-a-pas-ete-mis-en-examen-le-procureur-fait-appel-1773345",
+              "url": "https://www.ici.fr/normandie/calvados-14/rots/info-ici-normandie-un-animateur-du-centre-de-loisirs-de-rots-dans-le-calvados-suspendu-pour-agression-sexuelle-8073918",
               "acces": "libre",
               "media": "ici",
-              "publie_le": "2026-11-20"
+              "publie_le": "2026-10-07"
+            },
+            {
+              "url": "https://actu.fr/normandie/rots_14543/soupcons-dagressions-sexuelles-sur-des-enfants-pres-de-caen-ou-en-est-lenquete_65094458.html",
+              "acces": "libre",
+              "media": "Actu.fr",
+              "publie_le": "2026-11-24"
             }
           ]
         },
@@ -8752,6 +9107,12 @@
               "acces": "libre",
               "media": "ici",
               "publie_le": "2026-10-07"
+            },
+            {
+              "url": "https://actu.fr/normandie/rots_14543/soupcons-dagressions-sexuelles-sur-des-enfants-pres-de-caen-ou-en-est-lenquete_65094458.html",
+              "acces": "libre",
+              "media": "Actu.fr",
+              "publie_le": "2026-11-24"
             }
           ]
         },
@@ -9118,7 +9479,7 @@
         {
           "date": null,
           "type": "signalement",
-          "texte": "Selon Actu.fr, des parents ont signalé de potentielles agressions sexuelles sur leurs enfants au centre de loisirs.",
+          "texte": "Selon Actu.fr, des signalements de parents dénonçant de potentielles agressions sexuelles sur leurs enfants au centre de loisirs sont à l'origine de l'enquête.",
           "acteur": null,
           "source": {
             "url": "https://actu.fr/normandie/rots_14543/soupcons-dagressions-sexuelles-sur-des-enfants-pres-de-caen-ou-en-est-lenquete_65094458.html",
@@ -9132,6 +9493,30 @@
               "url": "https://actu.fr/normandie/rots_14543/apres-des-signalements-dagressions-sexuelles-un-animateur-de-centre-de-loisirs-suspendu-pres-de-caen_64893972.html",
               "acces": "libre",
               "media": "Actu.fr",
+              "publie_le": "2026-10-07"
+            },
+            {
+              "url": "https://www.ici.fr/normandie/calvados-14/rots/info-ici-normandie-un-animateur-du-centre-de-loisirs-de-rots-dans-le-calvados-suspendu-pour-agression-sexuelle-8073918",
+              "acces": "libre",
+              "media": "ici",
+              "publie_le": "2026-10-07"
+            },
+            {
+              "url": "https://actu.fr/normandie/rots_14543/enfants-agresses-au-centre-de-loisirs-de-rots-les-parents-manifestent-et-demandent-des-comptes-a-la-maire_65064968.html",
+              "acces": "libre",
+              "media": "Actu.fr",
+              "publie_le": "2026-11-17"
+            },
+            {
+              "url": "https://www.ici.fr/emissions/l-info-d-ici-ici-normandie-calvados-orne/un-animateur-du-centre-de-loisirs-de-rots-dans-le-calvados-suspendu-pour-agression-sexuelle-4108671",
+              "acces": "libre",
+              "media": "ici",
+              "publie_le": "2026-10-07"
+            },
+            {
+              "url": "https://www.franceinfo.fr/societe/harcelement-sexuel/un-animateur-de-centre-de-loisirs-dans-le-calvados-vise-par-une-enquete-pour-agression-sexuelle-deux-plaintes-deposees_8226919.html",
+              "acces": "libre",
+              "media": "France Info",
               "publie_le": "2026-10-07"
             }
           ]
@@ -9155,7 +9540,6 @@
         "decision": "Selon Ouest-France, l'animateur a été présenté à un juge d'instruction du tribunal judiciaire de Caen le 19 novembre 2026, à l'issue de sa garde à vue."
       },
       "inconnues": [
-        "Aucun acte judiciaire autre que l'ouverture de l'enquête n'est rapporté par les sources lues : la suite de la procédure est inconnue.",
         "Les décomptes de plaintes rapportés le 7 octobre 2026 diffèrent selon les articles (deux plaintes, selon France Info et Actu.fr ; une demi-douzaine, dont toutes n'ont pas eu le temps d'être vérifiées, selon ICI) : tous deux sont attribués au procureur de Caen « pour l'instant » et les sources lues n'expliquent pas l'écart.",
         "Le dossier ne repose que sur 5 articles lus (France Info, Actu.fr, Ouest-France, ici).",
         "Divergence entre sources — enquête : dates divergentes selon les sources (septembre 2026 / 19 novembre 2026)."
@@ -9435,6 +9819,52 @@
             {
               "pour": "position de l'animateur mis en cause",
               "texte": "Il continue de nier les faits qui lui sont reprochés"
+            }
+          ],
+          "validation": "POSITION_ATTRIBUEE",
+          "attribution": "POSITION_ATTRIBUEE",
+          "date_nature": "article"
+        },
+        {
+          "date": "2026-10-07",
+          "acteur": "Dorothée Pitois-Blesteau, maire de Rots",
+          "etabli": "Établi : propos rapportés par Actu.fr. Une prise de parole n’établit pas son contenu.",
+          "portee": "affaire",
+          "source": {
+            "url": "https://actu.fr/normandie/rots_14543/apres-des-signalements-dagressions-sexuelles-un-animateur-de-centre-de-loisirs-suspendu-pres-de-caen_64893972.html",
+            "acces": "libre",
+            "media": "Actu.fr",
+            "publie_le": "2026-10-07"
+          },
+          "qualite": "propos rapportés par Actu.fr",
+          "a_propos": "suspension et non-renouvellement du contrat de l'animateur mis en cause",
+          "citations": [
+            {
+              "pour": "suspension et non-renouvellement du contrat de l'animateur mis en cause",
+              "texte": "J'ai aussitôt pris les dispositions qui s'imposaient en suspendant la personne mise en cause. Son contrat qui s'arrêtait au 30 septembre n'a évidemment pas été renouvelé."
+            }
+          ],
+          "validation": "POSITION_ATTRIBUEE",
+          "attribution": "POSITION_ATTRIBUEE",
+          "date_nature": "article"
+        },
+        {
+          "date": "2026-11-24",
+          "acteur": "Joël Garrigue, procureur de la République",
+          "etabli": "Établi : propos rapportés par Actu.fr. Une prise de parole n’établit pas son contenu.",
+          "portee": "affaire",
+          "source": {
+            "url": "https://actu.fr/normandie/rots_14543/soupcons-dagressions-sexuelles-sur-des-enfants-pres-de-caen-ou-en-est-lenquete_65094458.html",
+            "acces": "libre",
+            "media": "Actu.fr",
+            "publie_le": "2026-11-24"
+          },
+          "qualite": "propos rapportés par Actu.fr",
+          "a_propos": "la mise en examen du suspect",
+          "citations": [
+            {
+              "pour": "la mise en examen du suspect",
+              "texte": "Selon moi, il y a au moins deux faits qui pourraient donner lieu à une mise en examen"
             }
           ],
           "validation": "POSITION_ATTRIBUEE",
@@ -14825,8 +15255,47 @@
       "deroule": [
         {
           "date": "2026-11",
+          "type": "garde_a_vue",
+          "texte": "Selon ToutMontpellier, le directeur de l'école maternelle Johann-Wolfgang-Von-Goethe, également enseignant, a été interpellé le lundi 9 novembre puis placé en garde à vue au commissariat central de Montpellier dans le cadre d'une enquête pour soupçons d'agressions sexuelles sur plusieurs de ses élèves.",
+          "acteur": "commissariat central de Montpellier",
+          "source": {
+            "url": "https://toutmontpellier.fr/news/montpellier-le-directeur-d-une-ecole-maternelle-interpelle-pour-soupco",
+            "acces": "libre",
+            "media": "ToutMontpellier.fr",
+            "publie_le": "2026-11-11"
+          },
+          "date_nature": "approximative",
+          "sources_complementaires": [
+            {
+              "url": "https://actu.fr/occitanie/montpellier_34172/soupcons-d-agressions-sexuelles-dans-une-ecole-maternelle-de-montpellier-le-directeur-mis-en-examen_65082252.html",
+              "acces": "libre",
+              "media": "Actu.fr",
+              "publie_le": "2026-11-20"
+            },
+            {
+              "url": "https://www.ouest-france.fr/faits-divers/violence-sexuelle/viol/le-directeur-dune-ecole-maternelle-de-montpellier-mis-en-examen-pour-viol-et-agression-sexuelle-b25e6d52-e506-11f1-bd4e-6f30b8f49e21",
+              "acces": "libre",
+              "media": "Ouest-France",
+              "publie_le": "2026-11-20"
+            },
+            {
+              "url": "https://www.ici.fr/occitanie/herault-34/montpellier/un-directeur-d-ecole-maternelle-de-montpellier-mis-en-examen-pour-viols-et-agressions-sexuelles-5071885",
+              "acces": "libre",
+              "media": "ici",
+              "publie_le": "2026-11-20"
+            },
+            {
+              "url": "https://www.cnews.fr/france/2026-11-21/montpellier-un-directeur-decole-maternelle-mis-en-examen-pour-viol-et-agression",
+              "acces": "libre",
+              "media": "CNEWS",
+              "publie_le": "2026-11-21"
+            }
+          ]
+        },
+        {
+          "date": "2026-11-05",
           "type": "mesure_etat",
-          "texte": "Selon Midi Libre, le directeur de l'école maternelle Johann-Wolfgang-Von-Goethe, également enseignant, a été suspendu de ses fonctions à titre conservatoire, le Directeur académique des services de l'Éducation nationale ayant pris la décision de le suspendre de façon préventive.",
+          "texte": "Selon Midi Libre, le directeur de l'école maternelle Johann-Wolfgang-Von-Goethe, également enseignant au sein de son établissement, a été suspendu de ses fonctions à titre conservatoire ce jeudi 5 novembre, décision prise de façon préventive par le Directeur académique des services de l'Éducation nationale.",
           "acteur": "Directeur académique des services de l'Éducation nationale",
           "source": {
             "url": "https://www.midilibre.fr/2026/11/10/suspicions-dagressions-sexuelles-le-directeur-dune-ecole-maternelle-de-montpellier-interpelle-et-place-en-garde-a-vue-13646276.php",
@@ -14834,7 +15303,7 @@
             "media": "Midi Libre",
             "publie_le": "2026-11-10"
           },
-          "date_nature": "approximative",
+          "date_nature": "evenement",
           "sources_complementaires": [
             {
               "url": "https://actu.fr/occitanie/montpellier_34172/soupcons-d-agressions-sexuelles-dans-une-ecole-maternelle-a-montpellier-le-rectorat-prend-des-mesures_65043937.html",
@@ -14846,6 +15315,18 @@
               "url": "https://toutmontpellier.fr/news/montpellier-le-directeur-d-une-ecole-maternelle-interpelle-pour-soupco",
               "acces": "libre",
               "media": "ToutMontpellier.fr",
+              "publie_le": "2026-11-11"
+            },
+            {
+              "url": "https://actu.fr/occitanie/montpellier_34172/soupcons-d-agressions-sexuelles-dans-une-ecole-maternelle-de-montpellier-le-directeur-mis-en-examen_65082252.html",
+              "acces": "libre",
+              "media": "Actu.fr",
+              "publie_le": "2026-11-20"
+            },
+            {
+              "url": "https://actu.fr/occitanie/montpellier_34172/agressions-sexuelles-depuis-dix-ans-par-le-directeur-d-une-maternelle-a-montpellier-une-douzaine-de-victimes_65043179.html",
+              "acces": "libre",
+              "media": "Actu.fr",
               "publie_le": "2026-11-11"
             }
           ]
@@ -14942,6 +15423,39 @@
               "acces": "libre",
               "media": "Midi Libre",
               "publie_le": "2026-11-10"
+            },
+            {
+              "url": "https://www.ici.fr/occitanie/herault-34/montpellier/un-directeur-d-ecole-maternelle-de-montpellier-mis-en-examen-pour-viols-et-agressions-sexuelles-5071885",
+              "acces": "libre",
+              "media": "ici",
+              "publie_le": "2026-11-20"
+            },
+            {
+              "url": "https://www.cnews.fr/france/2026-11-21/montpellier-un-directeur-decole-maternelle-mis-en-examen-pour-viol-et-agression",
+              "acces": "libre",
+              "media": "CNEWS",
+              "publie_le": "2026-11-21"
+            }
+          ]
+        },
+        {
+          "date": "2026-11-06",
+          "type": "mesure_etat",
+          "texte": "Selon ici, les services de l'Éducation nationale de l'Hérault indiquent qu'un remplacement a été mis en place sans délai à partir du 6 novembre et que les services académiques se sont rendus sur place pour échanger avec les familles et l'équipe enseignante.",
+          "acteur": "Éducation nationale de l'Hérault",
+          "source": {
+            "url": "https://www.ici.fr/occitanie/herault-34/montpellier/un-directeur-d-ecole-maternelle-de-montpellier-mis-en-examen-pour-viols-et-agressions-sexuelles-5071885",
+            "acces": "libre",
+            "media": "ici",
+            "publie_le": "2026-11-20"
+          },
+          "date_nature": "evenement",
+          "sources_complementaires": [
+            {
+              "url": "https://actu.fr/occitanie/montpellier_34172/soupcons-d-agressions-sexuelles-dans-une-ecole-maternelle-a-montpellier-le-rectorat-prend-des-mesures_65043937.html",
+              "acces": "libre",
+              "media": "Actu.fr",
+              "publie_le": "2026-11-11"
             }
           ]
         },
@@ -14988,6 +15502,24 @@
               "acces": "libre",
               "media": "Midi Libre",
               "publie_le": "2026-11-10"
+            },
+            {
+              "url": "https://actu.fr/occitanie/montpellier_34172/soupcons-d-agressions-sexuelles-dans-une-ecole-maternelle-de-montpellier-le-directeur-mis-en-examen_65082252.html",
+              "acces": "libre",
+              "media": "Actu.fr",
+              "publie_le": "2026-11-20"
+            },
+            {
+              "url": "https://www.ici.fr/occitanie/herault-34/montpellier/un-directeur-d-ecole-maternelle-de-montpellier-mis-en-examen-pour-viols-et-agressions-sexuelles-5071885",
+              "acces": "libre",
+              "media": "ici",
+              "publie_le": "2026-11-20"
+            },
+            {
+              "url": "https://www.cnews.fr/france/2026-11-21/montpellier-un-directeur-decole-maternelle-mis-en-examen-pour-viol-et-agression",
+              "acces": "libre",
+              "media": "CNEWS",
+              "publie_le": "2026-11-21"
             }
           ]
         },
@@ -15005,9 +15537,56 @@
           "date_nature": "evenement"
         },
         {
+          "date": "2026-11-09",
+          "type": "mesure_etat",
+          "texte": "Selon ici, un point hebdomadaire entre les services académiques et les parents d'élèves a été mis en place depuis le 9 novembre, ainsi qu'une ligne d'écoute dédiée d'information et d'accompagnement téléphonique à l'attention des familles.",
+          "acteur": "Éducation nationale de l'Hérault",
+          "source": {
+            "url": "https://www.ici.fr/occitanie/herault-34/montpellier/un-directeur-d-ecole-maternelle-de-montpellier-mis-en-examen-pour-viols-et-agressions-sexuelles-5071885",
+            "acces": "libre",
+            "media": "ici",
+            "publie_le": "2026-11-20"
+          },
+          "date_nature": "evenement",
+          "sources_complementaires": [
+            {
+              "url": "https://actu.fr/occitanie/montpellier_34172/soupcons-d-agressions-sexuelles-dans-une-ecole-maternelle-a-montpellier-le-rectorat-prend-des-mesures_65043937.html",
+              "acces": "libre",
+              "media": "Actu.fr",
+              "publie_le": "2026-11-11"
+            }
+          ]
+        },
+        {
           "date": null,
           "type": "fait_rapporte",
           "texte": "Selon ToutMontpellier.fr, des parents d'élèves se seraient rassemblés devant l'école dès le vendredi matin pour obtenir des explications sur la situation, devant le manque d'informations officielles.",
+          "acteur": null,
+          "source": {
+            "url": "https://toutmontpellier.fr/news/montpellier-le-directeur-d-une-ecole-maternelle-interpelle-pour-soupco",
+            "acces": "libre",
+            "media": "ToutMontpellier.fr",
+            "publie_le": "2026-11-11"
+          },
+          "date_nature": "article"
+        },
+        {
+          "date": null,
+          "type": "fait_rapporte",
+          "texte": "Selon ToutMontpellier, d'autres enfants scolarisés dans l'établissement pourraient avoir été victimes de faits similaires, ce que l'enquête doit désormais établir.",
+          "acteur": null,
+          "source": {
+            "url": "https://toutmontpellier.fr/news/montpellier-le-directeur-d-une-ecole-maternelle-interpelle-pour-soupco",
+            "acces": "libre",
+            "media": "ToutMontpellier.fr",
+            "publie_le": "2026-11-11"
+          },
+          "date_nature": "article"
+        },
+        {
+          "date": null,
+          "type": "fait_rapporte",
+          "texte": "D'après une source policière citée par ToutMontpellier, ce type de dossier nécessite généralement des investigations approfondies, ce qui pourrait justifier une prolongation de la garde à vue.",
           "acteur": null,
           "source": {
             "url": "https://toutmontpellier.fr/news/montpellier-le-directeur-d-une-ecole-maternelle-interpelle-pour-soupco",
@@ -15028,7 +15607,21 @@
             "media": "Actu.fr",
             "publie_le": "2026-11-11"
           },
-          "date_nature": "article"
+          "date_nature": "article",
+          "sources_complementaires": [
+            {
+              "url": "https://actu.fr/occitanie/montpellier_34172/soupcons-d-agressions-sexuelles-dans-une-ecole-maternelle-de-montpellier-le-directeur-mis-en-examen_65082252.html",
+              "acces": "libre",
+              "media": "Actu.fr",
+              "publie_le": "2026-11-20"
+            },
+            {
+              "url": "https://www.ici.fr/occitanie/herault-34/montpellier/un-directeur-d-ecole-maternelle-de-montpellier-mis-en-examen-pour-viols-et-agressions-sexuelles-5071885",
+              "acces": "libre",
+              "media": "ici",
+              "publie_le": "2026-11-20"
+            }
+          ]
         },
         {
           "date": null,
@@ -15041,7 +15634,15 @@
             "media": "Actu.fr",
             "publie_le": "2026-11-11"
           },
-          "date_nature": "article"
+          "date_nature": "article",
+          "sources_complementaires": [
+            {
+              "url": "https://www.cnews.fr/france/2026-11-21/montpellier-un-directeur-decole-maternelle-mis-en-examen-pour-viol-et-agression",
+              "acces": "libre",
+              "media": "CNEWS",
+              "publie_le": "2026-11-21"
+            }
+          ]
         },
         {
           "date": "2026-11-09",
@@ -15103,7 +15704,7 @@
           "date_nature": "article"
         },
         {
-          "date": null,
+          "date": "2026-11",
           "type": "garde_a_vue",
           "texte": "Selon ToutMontpellier.fr, l'homme mis en cause a été placé en garde à vue au commissariat central de la ville.",
           "acteur": "commissariat central de Montpellier",
@@ -15113,7 +15714,33 @@
             "media": "ToutMontpellier.fr",
             "publie_le": "2026-11-11"
           },
-          "date_nature": "article"
+          "date_nature": "approximative",
+          "sources_complementaires": [
+            {
+              "url": "https://actu.fr/occitanie/montpellier_34172/soupcons-d-agressions-sexuelles-dans-une-ecole-maternelle-de-montpellier-le-directeur-mis-en-examen_65082252.html",
+              "acces": "libre",
+              "media": "Actu.fr",
+              "publie_le": "2026-11-20"
+            },
+            {
+              "url": "https://www.ouest-france.fr/faits-divers/violence-sexuelle/viol/le-directeur-dune-ecole-maternelle-de-montpellier-mis-en-examen-pour-viol-et-agression-sexuelle-b25e6d52-e506-11f1-bd4e-6f30b8f49e21",
+              "acces": "libre",
+              "media": "Ouest-France",
+              "publie_le": "2026-11-20"
+            },
+            {
+              "url": "https://www.ici.fr/occitanie/herault-34/montpellier/un-directeur-d-ecole-maternelle-de-montpellier-mis-en-examen-pour-viols-et-agressions-sexuelles-5071885",
+              "acces": "libre",
+              "media": "ici",
+              "publie_le": "2026-11-20"
+            },
+            {
+              "url": "https://www.cnews.fr/france/2026-11-21/montpellier-un-directeur-decole-maternelle-mis-en-examen-pour-viol-et-agression",
+              "acces": "libre",
+              "media": "CNEWS",
+              "publie_le": "2026-11-21"
+            }
+          ]
         },
         {
           "date": "2026-11-11",
@@ -15126,10 +15753,18 @@
             "media": "Actu.fr",
             "publie_le": "2026-11-11"
           },
-          "date_nature": "evenement"
+          "date_nature": "evenement",
+          "sources_complementaires": [
+            {
+              "url": "https://www.cnews.fr/france/2026-11-21/montpellier-un-directeur-decole-maternelle-mis-en-examen-pour-viol-et-agression",
+              "acces": "libre",
+              "media": "CNEWS",
+              "publie_le": "2026-11-21"
+            }
+          ]
         },
         {
-          "date": null,
+          "date": "2026-11-09",
           "type": "mesure_etat",
           "texte": "Selon le Rectorat, un point hebdomadaire entre les services académiques et les parents d'élèves ainsi qu'une ligne d'écoute téléphonique dédiée aux familles ont été mis en place dès cette semaine, ces dispositifs devant rester actifs autant que nécessaire.",
           "acteur": "Rectorat de Montpellier",
@@ -15139,15 +15774,218 @@
             "media": "Actu.fr",
             "publie_le": "2026-11-11"
           },
+          "date_nature": "evenement",
+          "sources_complementaires": [
+            {
+              "url": "https://www.ici.fr/occitanie/herault-34/montpellier/un-directeur-d-ecole-maternelle-de-montpellier-mis-en-examen-pour-viols-et-agressions-sexuelles-5071885",
+              "acces": "libre",
+              "media": "ici",
+              "publie_le": "2026-11-20"
+            }
+          ]
+        },
+        {
+          "date": "2026-11-19",
+          "type": "mise_en_examen",
+          "texte": "Selon le procureur de Montpellier, le directeur de l'école maternelle Goethe a été mis en examen jeudi 19 novembre pour viol et agression sexuelles aggravés sur plusieurs mineurs, et placé sous contrôle judiciaire avec interdiction d'exercer une activité avec des mineurs.",
+          "acteur": "parquet de Montpellier",
+          "source": {
+            "url": "https://www.ici.fr/occitanie/herault-34/montpellier/un-directeur-d-ecole-maternelle-de-montpellier-mis-en-examen-pour-viols-et-agressions-sexuelles-5071885",
+            "acces": "libre",
+            "media": "ici",
+            "publie_le": "2026-11-20"
+          },
+          "date_nature": "evenement",
+          "sources_complementaires": [
+            {
+              "url": "https://www.cnews.fr/france/2026-11-21/montpellier-un-directeur-decole-maternelle-mis-en-examen-pour-viol-et-agression",
+              "acces": "libre",
+              "media": "CNEWS",
+              "publie_le": "2026-11-21"
+            },
+            {
+              "url": "https://www.ouest-france.fr/faits-divers/violence-sexuelle/viol/le-directeur-dune-ecole-maternelle-de-montpellier-mis-en-examen-pour-viol-et-agression-sexuelle-b25e6d52-e506-11f1-bd4e-6f30b8f49e21",
+              "acces": "libre",
+              "media": "Ouest-France",
+              "publie_le": "2026-11-20"
+            },
+            {
+              "url": "https://actu.fr/occitanie/montpellier_34172/soupcons-d-agressions-sexuelles-dans-une-ecole-maternelle-de-montpellier-le-directeur-mis-en-examen_65082252.html",
+              "acces": "libre",
+              "media": "Actu.fr",
+              "publie_le": "2026-11-20"
+            }
+          ]
+        },
+        {
+          "date": null,
+          "type": "fait_rapporte",
+          "texte": "Selon Actu.fr, des parents d'élèves ont manifesté leur colère devant l'établissement scolaire, avec le soutien de la Ligue Féminine 34 et du syndicat Force ouvrière de la Ville et de la Métropole de Montpellier.",
+          "acteur": "parents d'élèves",
+          "source": {
+            "url": "https://actu.fr/occitanie/montpellier_34172/soupcons-d-agressions-sexuelles-dans-une-ecole-maternelle-de-montpellier-le-directeur-mis-en-examen_65082252.html",
+            "acces": "libre",
+            "media": "Actu.fr",
+            "publie_le": "2026-11-20"
+          },
+          "date_nature": "article",
+          "sources_complementaires": [
+            {
+              "url": "https://toutmontpellier.fr/news/montpellier-le-directeur-d-une-ecole-maternelle-interpelle-pour-soupco",
+              "acces": "libre",
+              "media": "ToutMontpellier.fr",
+              "publie_le": "2026-11-11"
+            },
+            {
+              "url": "https://www.midilibre.fr/2026/11/10/suspicions-dagressions-sexuelles-le-directeur-dune-ecole-maternelle-de-montpellier-interpelle-et-place-en-garde-a-vue-13646276.php",
+              "acces": "libre",
+              "media": "Midi Libre",
+              "publie_le": "2026-11-10"
+            }
+          ]
+        },
+        {
+          "date": null,
+          "type": "fait_rapporte",
+          "texte": "Selon Actu.fr, Astreint à un contrôle judiciaire strict, le mis en cause conteste les faits présumés.",
+          "acteur": null,
+          "source": {
+            "url": "https://actu.fr/occitanie/montpellier_34172/soupcons-d-agressions-sexuelles-dans-une-ecole-maternelle-de-montpellier-le-directeur-mis-en-examen_65082252.html",
+            "acces": "libre",
+            "media": "Actu.fr",
+            "publie_le": "2026-11-20"
+          },
+          "date_nature": "article"
+        },
+        {
+          "date": null,
+          "type": "signalement",
+          "texte": "Selon Actu.fr, l'affaire a éclaté à la suite de signalements effectués par plusieurs parents d'élèves, qui se sont regroupés au sein d'un collectif.",
+          "acteur": null,
+          "source": {
+            "url": "https://actu.fr/occitanie/montpellier_34172/soupcons-d-agressions-sexuelles-dans-une-ecole-maternelle-de-montpellier-le-directeur-mis-en-examen_65082252.html",
+            "acces": "libre",
+            "media": "Actu.fr",
+            "publie_le": "2026-11-20"
+          },
+          "date_nature": "article",
+          "sources_complementaires": [
+            {
+              "url": "https://actu.fr/occitanie/montpellier_34172/soupcons-d-agressions-sexuelles-dans-une-ecole-maternelle-a-montpellier-le-rectorat-prend-des-mesures_65043937.html",
+              "acces": "libre",
+              "media": "Actu.fr",
+              "publie_le": "2026-11-11"
+            },
+            {
+              "url": "https://www.ici.fr/occitanie/herault-34/montpellier/un-directeur-d-ecole-maternelle-de-montpellier-mis-en-examen-pour-viols-et-agressions-sexuelles-5071885",
+              "acces": "libre",
+              "media": "ici",
+              "publie_le": "2026-11-20"
+            }
+          ]
+        },
+        {
+          "date": null,
+          "type": "mesure_etat",
+          "texte": "Selon Actu.fr, une enquête administrative est diligentée parallèlement à la procédure judiciaire.",
+          "acteur": null,
+          "source": {
+            "url": "https://actu.fr/occitanie/montpellier_34172/soupcons-d-agressions-sexuelles-dans-une-ecole-maternelle-de-montpellier-le-directeur-mis-en-examen_65082252.html",
+            "acces": "libre",
+            "media": "Actu.fr",
+            "publie_le": "2026-11-20"
+          },
+          "date_nature": "article"
+        },
+        {
+          "date": null,
+          "type": "communication_parquet",
+          "texte": "Le procureur de la République, Thierry Lescouarc'h, confirme les informations du média.",
+          "acteur": "procureur de la République de Montpellier",
+          "source": {
+            "url": "https://actu.fr/occitanie/montpellier_34172/soupcons-d-agressions-sexuelles-dans-une-ecole-maternelle-de-montpellier-le-directeur-mis-en-examen_65082252.html",
+            "acces": "libre",
+            "media": "Actu.fr",
+            "publie_le": "2026-11-20"
+          },
+          "date_nature": "article"
+        },
+        {
+          "date": null,
+          "type": "contexte",
+          "texte": "Selon Actu.fr, à l'issue de sa garde à vue, le mis en cause a été déféré au parquet de Montpellier.",
+          "acteur": "parquet de Montpellier",
+          "source": {
+            "url": "https://actu.fr/occitanie/montpellier_34172/soupcons-d-agressions-sexuelles-dans-une-ecole-maternelle-de-montpellier-le-directeur-mis-en-examen_65082252.html",
+            "acces": "libre",
+            "media": "Actu.fr",
+            "publie_le": "2026-11-20"
+          },
+          "date_nature": "article"
+        },
+        {
+          "date": null,
+          "type": "signalement",
+          "texte": "Selon l'Éducation nationale de l'Hérault, un premier signalement au procureur a été effectué sur de possibles faits de violence survenus au sein de cette école.",
+          "acteur": "Éducation nationale de l'Hérault",
+          "source": {
+            "url": "https://www.cnews.fr/france/2026-11-21/montpellier-un-directeur-decole-maternelle-mis-en-examen-pour-viol-et-agression",
+            "acces": "libre",
+            "media": "CNEWS",
+            "publie_le": "2026-11-21"
+          },
+          "date_nature": "article",
+          "sources_complementaires": [
+            {
+              "url": "https://actu.fr/occitanie/montpellier_34172/soupcons-d-agressions-sexuelles-dans-une-ecole-maternelle-a-montpellier-le-rectorat-prend-des-mesures_65043937.html",
+              "acces": "libre",
+              "media": "Actu.fr",
+              "publie_le": "2026-11-11"
+            }
+          ]
+        },
+        {
+          "date": null,
+          "type": "mesure_etablissement",
+          "texte": "Mesure annoncée, sans confirmation de sa réalisation dans les sources lues : selon CNEWS, une cellule d'écoute composée de psychologues de l'Éducation nationale sera présente au sein de l'école dès lundi à destination des élèves et de leurs familles, et restera active autant que nécessaire.",
+          "acteur": "Éducation nationale",
+          "source": {
+            "url": "https://www.cnews.fr/france/2026-11-21/montpellier-un-directeur-decole-maternelle-mis-en-examen-pour-viol-et-agression",
+            "acces": "libre",
+            "media": "CNEWS",
+            "publie_le": "2026-11-21"
+          },
+          "date_nature": "article",
+          "sources_complementaires": [
+            {
+              "url": "https://www.ici.fr/occitanie/herault-34/montpellier/un-directeur-d-ecole-maternelle-de-montpellier-mis-en-examen-pour-viols-et-agressions-sexuelles-5071885",
+              "acces": "libre",
+              "media": "ici",
+              "publie_le": "2026-11-20"
+            }
+          ]
+        },
+        {
+          "date": null,
+          "type": "mesure_etat",
+          "texte": "Selon CNEWS, le suspect a été placé sous contrôle judiciaire, avec interdiction d'exercer une activité en contact avec des mineurs, a précisé le procureur.",
+          "acteur": "parquet de Montpellier",
+          "source": {
+            "url": "https://www.cnews.fr/france/2026-11-21/montpellier-un-directeur-decole-maternelle-mis-en-examen-pour-viol-et-agression",
+            "acces": "libre",
+            "media": "CNEWS",
+            "publie_le": "2026-11-21"
+          },
           "date_nature": "article"
         }
       ],
       "synthese": {
-        "decision": "Selon Actu.fr, une procédure visant le directeur est ouverte au Service Local de Police Judiciaire depuis le lundi 9 novembre 2026, sans mesure de garde à vue pour l'heure."
+        "decision": "Selon le procureur de Montpellier, le directeur de l'école maternelle Goethe a été mis en examen jeudi 19 novembre pour viol et agression sexuelles aggravés sur plusieurs mineurs, et placé sous contrôle judiciaire avec interdiction d'exercer une activité avec des mineurs."
       },
       "inconnues": [
         "Le dossier ne repose que sur 3 articles lus (Actu.fr, Midi Libre, ToutMontpellier.fr).",
-        "Une éventuelle garde à vue n’est pas établie : les sources consultées divergent sur ce point."
+        "Une éventuelle garde à vue n’est pas établie : les sources consultées divergent sur ce point.",
+        "Aucun jugement sur le fond n’est rapporté par les sources lues : la suite de la procédure est inconnue."
       ],
       "reactions": [
         {
@@ -15195,6 +16033,147 @@
           "validation": "POSITION_ATTRIBUEE",
           "attribution": "POSITION_ATTRIBUEE",
           "date_nature": "article"
+        },
+        {
+          "date": "2026-11-11",
+          "acteur": "Une mère d’enfant concerné",
+          "etabli": "Établi : propos rapportés par Actu.fr. Une prise de parole n’établit pas son contenu.",
+          "portee": "affaire",
+          "source": {
+            "url": "https://actu.fr/occitanie/montpellier_34172/agressions-sexuelles-depuis-dix-ans-par-le-directeur-d-une-maternelle-a-montpellier-une-douzaine-de-victimes_65043179.html",
+            "acces": "libre",
+            "media": "Actu.fr",
+            "publie_le": "2026-11-11"
+          },
+          "qualite": "propos rapportés par Actu.fr",
+          "a_propos": "la réaction du personnel éducatif face aux faits",
+          "citations": [
+            {
+              "pour": "la réaction du personnel éducatif face aux faits",
+              "texte": "mais pour nous, il est impossible et impensable que l'ensemble du personnel éducatif ait été aveugle face à ce qui se passait pendant toutes ses années"
+            }
+          ],
+          "validation": "POSITION_ATTRIBUEE",
+          "attribution": "POSITION_ATTRIBUEE",
+          "date_nature": "article"
+        },
+        {
+          "date": "2026-11-11",
+          "acteur": "L'Académie (Rectorat de Montpellier)",
+          "etabli": "Établi : propos rapportés par Actu.fr. Une prise de parole n’établit pas son contenu.",
+          "portee": "affaire",
+          "source": {
+            "url": "https://actu.fr/occitanie/montpellier_34172/soupcons-d-agressions-sexuelles-dans-une-ecole-maternelle-a-montpellier-le-rectorat-prend-des-mesures_65043937.html",
+            "acces": "libre",
+            "media": "Actu.fr",
+            "publie_le": "2026-11-11"
+          },
+          "qualite": "propos rapportés par Actu.fr",
+          "a_propos": "mesures prises dès le signalement : remplacement et visite des services académiques sur place",
+          "citations": [
+            {
+              "pour": "mesures prises dès le signalement : remplacement et visite des services académiques sur place",
+              "texte": "afin d'assurer la continuité des apprentissages, un remplacement a été mis en place dès vendredi 6 novembre. Ce même jour, les services académiques se sont rendus sur place pour échanger avec les familles et l'équipe enseignante"
+            }
+          ],
+          "validation": "POSITION_ATTRIBUEE",
+          "attribution": "POSITION_ATTRIBUEE",
+          "date_nature": "article"
+        },
+        {
+          "date": "2026-11-21",
+          "acteur": "Thierry Lescouarc'h, procureur de Montpellier",
+          "etabli": "Établi : propos rapportés par CNEWS. Une prise de parole n’établit pas son contenu.",
+          "portee": "affaire",
+          "source": {
+            "url": "https://www.cnews.fr/france/2026-11-21/montpellier-un-directeur-decole-maternelle-mis-en-examen-pour-viol-et-agression",
+            "acces": "libre",
+            "media": "CNEWS",
+            "publie_le": "2026-11-21"
+          },
+          "qualite": "propos rapportés par CNEWS",
+          "a_propos": "contrôle judiciaire et interdiction d'exercer",
+          "citations": [
+            {
+              "pour": "contrôle judiciaire et interdiction d'exercer",
+              "texte": "l'interdiction d'exercer une activité en contact avec des mineurs"
+            }
+          ],
+          "paraphrase": "Contexte dans l’article (CNEWS) : Le suspect a été placé sous contrôle judiciaire, il a aussi «l'interdiction d'exercer une activité en contact avec des mineurs», a précisé le procureur.",
+          "validation": "POSITION_ATTRIBUEE",
+          "attribution": "POSITION_ATTRIBUEE",
+          "date_nature": "article"
+        },
+        {
+          "date": "2026-11-21",
+          "acteur": "Les services de l'Éducation nationale de l'Hérault",
+          "etabli": "Établi : propos rapportés par CNEWS. Une prise de parole n’établit pas son contenu.",
+          "portee": "affaire",
+          "source": {
+            "url": "https://www.cnews.fr/france/2026-11-21/montpellier-un-directeur-decole-maternelle-mis-en-examen-pour-viol-et-agression",
+            "acces": "libre",
+            "media": "CNEWS",
+            "publie_le": "2026-11-21"
+          },
+          "qualite": "propos rapportés par CNEWS",
+          "a_propos": "mesures prises après signalement",
+          "citations": [
+            {
+              "pour": "mesures prises après signalement",
+              "texte": "aussitôt pris toutes les mesures qui s'imposent, dès lors qu'un signalement de cet ordre est porté à leur connaissance, conformément à la procédure en vigueur, le tout dans un esprit de responsabilité et de protection"
+            }
+          ],
+          "validation": "POSITION_ATTRIBUEE",
+          "attribution": "POSITION_ATTRIBUEE",
+          "date_nature": "article"
+        },
+        {
+          "date": "2026-11-21",
+          "acteur": "Aymeric Meiss, directeur académique des services de l'Éducation nationale de l'Hérault",
+          "etabli": "Établi : propos rapportés par CNEWS. Une prise de parole n’établit pas son contenu.",
+          "portee": "affaire",
+          "source": {
+            "url": "https://www.cnews.fr/france/2026-11-21/montpellier-un-directeur-decole-maternelle-mis-en-examen-pour-viol-et-agression",
+            "acces": "libre",
+            "media": "CNEWS",
+            "publie_le": "2026-11-21"
+          },
+          "qualite": "propos rapportés par CNEWS",
+          "a_propos": "mesure conservatoire",
+          "citations": [
+            {
+              "pour": "mesure conservatoire",
+              "texte": "immédiatement pris une mesure conservatoire à l'égard du directeur de l'école, dès le 6 novembre."
+            }
+          ],
+          "paraphrase": "Contexte dans l’article (CNEWS) : «Dès le premier signalement au procureur sur de possibles faits de violence survenus» au sein de cette école, et dans l'attente des conclusions de l'enquête, Aymeric Meiss, directeur académique des services de l'Éducation nationale de l'Hérault, a «immédiatement pris une mesure conservatoire à l'égard du directeur de l'école, dès le 6 novembre.»",
+          "validation": "POSITION_ATTRIBUEE",
+          "attribution": "POSITION_ATTRIBUEE",
+          "date_nature": "article"
+        },
+        {
+          "date": "2026-11-20",
+          "acteur": "Thierry Lescouarc'h, procureur de la République de Montpellier",
+          "etabli": "Établi : propos rapportés par ici. Une prise de parole n’établit pas son contenu.",
+          "portee": "affaire",
+          "source": {
+            "url": "https://www.ici.fr/occitanie/herault-34/montpellier/un-directeur-d-ecole-maternelle-de-montpellier-mis-en-examen-pour-viols-et-agressions-sexuelles-5071885",
+            "acces": "libre",
+            "media": "ici",
+            "publie_le": "2026-11-20"
+          },
+          "qualite": "propos rapportés par ici",
+          "a_propos": "la qualification des faits reprochés au directeur d'école",
+          "citations": [
+            {
+              "pour": "la qualification des faits reprochés au directeur d'école",
+              "texte": "pour viol et agression sexuelles aggravés sur plusieurs mineurs"
+            }
+          ],
+          "paraphrase": "Contexte dans l’article (ici) : Après avoir été entendu en garde à vue, le directeur d'une école maternelle de Montpellier a été mis en examen ce jeudi 19 novembre, indique à ICI Hérault le procureur de Montpellier, Thierry Lescouarc'h, \" pour viol et agression sexuelles aggravés sur plusieurs mineurs \".",
+          "validation": "POSITION_ATTRIBUEE",
+          "attribution": "POSITION_ATTRIBUEE",
+          "date_nature": "article"
         }
       ],
       "situation": {
@@ -15205,22 +16184,22 @@
           "titre": "Issue de la procédure à documenter",
           "lignes": [
             "La personne mise en cause est présumée innocente.",
-            "Mesure institutionnelle (distincte de la décision judiciaire) : selon Midi Libre, le directeur de l'école maternelle Johann-Wolfgang-Von-Goethe, également enseignant, a été suspendu de ses fonctions à titre conservatoire, le Directeur académique des services de l'Éducation nationale ayant pris la décision de le suspendre de façon préventive.",
-            "Mesure institutionnelle (distincte de la décision judiciaire) : l'Académie de Montpellier a suspendu le directeur de cette école le jeudi 5 novembre 2026, à titre conservatoire et jusqu'à nouvel ordre."
+            "Mesure institutionnelle (distincte de la décision judiciaire) : selon Actu.fr, le directeur académique des services de l'Education nationale de l'Hérault a pris une mesure conservatoire à l'égard du directeur de l'école, dans l'attente des conclusions de l'enquête.",
+            "Mesure institutionnelle (distincte de la décision judiciaire) : selon Midi Libre, le directeur de l'école maternelle Johann-Wolfgang-Von-Goethe, également enseignant au sein de son établissement, a été suspendu de ses fonctions à titre conservatoire ce jeudi 5 novembre, décision prise de façon préventive par le Directeur académique des services de l'Éducation nationale."
           ]
         },
         "decision": {
           "cat": "blue",
-          "meta": "9 novembre 2026 · Service Local de Police Judiciaire -SLPJ-",
+          "meta": "19 novembre 2026 · Parquet de Montpellier",
           "label": "Situation judiciaire",
-          "texte": "Selon Actu.fr, une procédure visant le directeur est ouverte au Service Local de Police Judiciaire depuis le lundi 9 novembre 2026, sans mesure de garde à vue pour l'heure.",
-          "titre": "Enquête"
+          "texte": "Selon le procureur de Montpellier, le directeur de l'école maternelle Goethe a été mis en examen jeudi 19 novembre pour viol et agression sexuelles aggravés sur plusieurs mineurs, et placé sous contrôle judiciaire avec interdiction d'exercer une activité avec des mineurs.",
+          "titre": "Mise en examen"
         }
       },
       "etat_actuel": [
-        "Selon Actu.fr, une procédure visant le directeur est ouverte au Service Local de Police Judiciaire depuis le lundi 9 novembre 2026, sans mesure de garde à vue pour l'heure."
+        "Selon le procureur de Montpellier, le directeur de l'école maternelle Goethe a été mis en examen jeudi 19 novembre pour viol et agression sexuelles aggravés sur plusieurs mineurs, et placé sous contrôle judiciaire avec interdiction d'exercer une activité avec des mineurs."
       ],
-      "statut_affiche": "enquête"
+      "statut_affiche": "mise en examen"
     },
     "FR-2026-0148": {
       "appel": false,
@@ -15640,7 +16619,21 @@
             "media": "ici",
             "publie_le": "2026-11-12"
           },
-          "date_nature": "evenement"
+          "date_nature": "evenement",
+          "sources_complementaires": [
+            {
+              "url": "https://www.tendanceouest.com/actualite-444090-pres-de-rouen-un-agent-du-periscolaire-suspendu-pour-des-faits-visiblement-graves-une-enquete-est-en-cours",
+              "acces": "libre",
+              "media": "Tendance Ouest",
+              "publie_le": "2026-11-10"
+            },
+            {
+              "url": "https://actu.fr/normandie/saint-aubin-les-elbeuf_76561/tout-le-monde-est-sur-les-nerfs-des-parents-sexpriment-sur-lenquete-visant-un-animateur-dune-ecole-pres-de-rouen_65026144.html",
+              "acces": "libre",
+              "media": "Actu.fr",
+              "publie_le": "2026-11-06"
+            }
+          ]
         },
         {
           "date": null,
@@ -15666,6 +16659,33 @@
               "acces": "libre",
               "media": "ici",
               "publie_le": "2026-11-12"
+            }
+          ]
+        },
+        {
+          "date": null,
+          "type": "enquete",
+          "texte": "Selon Le Journal d'Elbeuf, une enquête a été ouverte à l'encontre d'un animateur périscolaire de la commune de Saint-Aubin-lès-Elbeuf, pilotée depuis le commissariat de Rouen, et plusieurs familles ont déjà été entendues.",
+          "acteur": "commissariat de Rouen",
+          "source": {
+            "url": "https://actu.fr/normandie/saint-aubin-les-elbeuf_76561/comportements-inappropries-envers-des-eleves-un-animateur-vise-par-une-enquete-dans-une-ecole-pres-de-rouen_65023991.html",
+            "acces": "libre",
+            "media": "Actu.fr",
+            "publie_le": "2026-11-06"
+          },
+          "date_nature": "article",
+          "sources_complementaires": [
+            {
+              "url": "https://actu.fr/normandie/saint-aubin-les-elbeuf_76561/tout-le-monde-est-sur-les-nerfs-des-parents-sexpriment-sur-lenquete-visant-un-animateur-dune-ecole-pres-de-rouen_65026144.html",
+              "acces": "libre",
+              "media": "Actu.fr",
+              "publie_le": "2026-11-06"
+            },
+            {
+              "url": "https://www.tendanceouest.com/actualite-444090-pres-de-rouen-un-agent-du-periscolaire-suspendu-pour-des-faits-visiblement-graves-une-enquete-est-en-cours",
+              "acces": "libre",
+              "media": "Tendance Ouest",
+              "publie_le": "2026-11-10"
             }
           ]
         },
@@ -15744,7 +16764,7 @@
         {
           "date": null,
           "type": "fait_rapporte",
-          "texte": "Selon Tendance Ouest, l'agent municipal du périscolaire aurait filmé des jeunes filles à leur insu dans les toilettes.",
+          "texte": "Selon Tendance Ouest, un agent municipal du périscolaire de l'école primaire Marcel Touchard est visé par des faits « visiblement graves » survenus sur le temps périscolaire au cours du mois de septembre ; il aurait filmé des jeunes filles à leur insu dans les toilettes.",
           "acteur": null,
           "source": {
             "url": "https://www.tendanceouest.com/actualite-444090-pres-de-rouen-un-agent-du-periscolaire-suspendu-pour-des-faits-visiblement-graves-une-enquete-est-en-cours",
@@ -15752,7 +16772,15 @@
             "media": "Tendance Ouest",
             "publie_le": "2026-11-10"
           },
-          "date_nature": "article"
+          "date_nature": "article",
+          "sources_complementaires": [
+            {
+              "url": "https://actu.fr/normandie/saint-aubin-les-elbeuf_76561/tout-le-monde-est-sur-les-nerfs-des-parents-sexpriment-sur-lenquete-visant-un-animateur-dune-ecole-pres-de-rouen_65026144.html",
+              "acces": "libre",
+              "media": "Actu.fr",
+              "publie_le": "2026-11-06"
+            }
+          ]
         },
         {
           "date": null,
@@ -15853,6 +16881,12 @@
               "acces": "libre",
               "media": "Actu.fr",
               "publie_le": "2026-11-06"
+            },
+            {
+              "url": "https://www.ici.fr/normandie/seine-maritime-76/saint-aubin-les-elbeuf/un-animateur-du-periscolaire-a-saint-aubin-les-elbeuf-sera-juge-pour-detention-d-images-pedopornographiques-3490947",
+              "acces": "libre",
+              "media": "ici",
+              "publie_le": "2026-11-12"
             }
           ]
         },
@@ -15960,6 +16994,33 @@
         },
         {
           "date": null,
+          "type": "mesure_collectivite",
+          "texte": "La ville de Saint-Aubin-lès-Elbeuf a suspendu l'animateur dès la première alerte donnée par la police nationale.",
+          "acteur": "la ville de Saint-Aubin-lès-Elbeuf",
+          "source": {
+            "url": "https://www.ici.fr/normandie/seine-maritime-76/saint-aubin-les-elbeuf/un-animateur-du-periscolaire-a-saint-aubin-les-elbeuf-sera-juge-pour-detention-d-images-pedopornographiques-3490947",
+            "acces": "libre",
+            "media": "ici",
+            "publie_le": "2026-11-12"
+          },
+          "date_nature": "article",
+          "sources_complementaires": [
+            {
+              "url": "https://www.tendanceouest.com/actualite-444090-pres-de-rouen-un-agent-du-periscolaire-suspendu-pour-des-faits-visiblement-graves-une-enquete-est-en-cours",
+              "acces": "libre",
+              "media": "Tendance Ouest",
+              "publie_le": "2026-11-10"
+            },
+            {
+              "url": "https://actu.fr/normandie/saint-aubin-les-elbeuf_76561/tout-le-monde-est-sur-les-nerfs-des-parents-sexpriment-sur-lenquete-visant-un-animateur-dune-ecole-pres-de-rouen_65026144.html",
+              "acces": "libre",
+              "media": "Actu.fr",
+              "publie_le": "2026-11-06"
+            }
+          ]
+        },
+        {
+          "date": null,
           "type": "mesure_etat",
           "texte": "Selon ici, l'animateur a été placé en détention provisoire en attendant son procès.",
           "acteur": null,
@@ -15973,6 +17034,19 @@
         },
         {
           "date": null,
+          "type": "communication_parquet",
+          "texte": "Le procureur de la République de Rouen s'est exprimé sur l'affaire dans un communiqué.",
+          "acteur": "procureur de la République de Rouen",
+          "source": {
+            "url": "https://www.sweetfm.fr/saint-aubin-les-elbeuf-l-animateur-soupconne-d-avoir-filme-des-fillettes-va-etre-juge",
+            "acces": "libre",
+            "media": "sweetfm",
+            "publie_le": "2026-11-12"
+          },
+          "date_nature": "article"
+        },
+        {
+          "date": "2026-12-07",
           "type": "renvoi",
           "texte": "Selon sweetfm, un délai ayant été demandé par les avocats du mis en cause pour préparer sa défense, celui-ci a été placé en détention provisoire et sera finalement jugé le lundi 7 décembre.",
           "acteur": "tribunal",
@@ -15982,7 +17056,15 @@
             "media": "sweetfm",
             "publie_le": "2026-11-12"
           },
-          "date_nature": "article"
+          "date_nature": "evenement",
+          "sources_complementaires": [
+            {
+              "url": "https://www.ici.fr/normandie/seine-maritime-76/saint-aubin-les-elbeuf/un-animateur-du-periscolaire-a-saint-aubin-les-elbeuf-sera-juge-pour-detention-d-images-pedopornographiques-3490947",
+              "acces": "libre",
+              "media": "ici",
+              "publie_le": "2026-11-12"
+            }
+          ]
         },
         {
           "date": null,
@@ -16033,6 +17115,27 @@
         },
         {
           "date": "2026-12-07",
+          "type": "renvoi",
+          "texte": "À venir : selon ici, un animateur du périscolaire de l'école Marcel-Touchard de Saint-Aubin-lès-Elbeuf sera jugé le 7 décembre 2026.",
+          "acteur": null,
+          "source": {
+            "url": "https://www.ici.fr/normandie/seine-maritime-76/saint-aubin-les-elbeuf/un-animateur-du-periscolaire-a-saint-aubin-les-elbeuf-sera-juge-pour-detention-d-images-pedopornographiques-3490947",
+            "acces": "libre",
+            "media": "ici",
+            "publie_le": "2026-11-12"
+          },
+          "date_nature": "evenement",
+          "sources_complementaires": [
+            {
+              "url": "https://www.sweetfm.fr/saint-aubin-les-elbeuf-l-animateur-soupconne-d-avoir-filme-des-fillettes-va-etre-juge",
+              "acces": "libre",
+              "media": "sweetfm",
+              "publie_le": "2026-11-12"
+            }
+          ]
+        },
+        {
+          "date": "2026-12-07",
           "type": "audience",
           "texte": "À venir : selon ici, l'animateur du périscolaire de l'école Marcel-Touchard de Saint-Aubin-lès-Elbeuf sera jugé le 7 décembre 2026 pour \"détention d'images pédopornographiques\".",
           "acteur": "tribunal",
@@ -16049,7 +17152,7 @@
         "decision": "Selon sweetfm, le mis en cause a été mis en examen le 12 novembre à l'issue de sa garde à vue."
       },
       "inconnues": [
-        "Aucun jugement sur le fond n’est rapporté par les sources lues : la suite de la procédure est inconnue.",
+        "Aucun jugement sur le fond n’est rapporté par les sources lues : une audience est annoncée (voir le déroulé) ; son issue est inconnue.",
         "Le dossier ne repose que sur 4 articles lus (Actu.fr, Tendance Ouest, sweetfm)."
       ],
       "reactions": [
@@ -16238,6 +17341,52 @@
           "validation": "POSITION_ATTRIBUEE",
           "attribution": "POSITION_ATTRIBUEE",
           "date_nature": "article"
+        },
+        {
+          "date": "2026-11-06",
+          "acteur": "Une mère d’enfant concerné",
+          "etabli": "Établi : propos rapportés par Actu.fr. Une prise de parole n’établit pas son contenu.",
+          "portee": "affaire",
+          "source": {
+            "url": "https://actu.fr/normandie/saint-aubin-les-elbeuf_76561/tout-le-monde-est-sur-les-nerfs-des-parents-sexpriment-sur-lenquete-visant-un-animateur-dune-ecole-pres-de-rouen_65026144.html",
+            "acces": "libre",
+            "media": "Actu.fr",
+            "publie_le": "2026-11-06"
+          },
+          "qualite": "propos rapportés par Actu.fr",
+          "a_propos": "le manque d'informations de la commune",
+          "citations": [
+            {
+              "pour": "le manque d'informations de la commune",
+              "texte": "On est laissé dans le flou , on ne sait pas ce qu'il s'est passé"
+            }
+          ],
+          "validation": "POSITION_ATTRIBUEE",
+          "attribution": "POSITION_ATTRIBUEE",
+          "date_nature": "article"
+        },
+        {
+          "date": "2026-11-06",
+          "acteur": "Une mère d’enfant concerné",
+          "etabli": "Établi : propos rapportés par Actu.fr. Une prise de parole n’établit pas son contenu.",
+          "portee": "affaire",
+          "source": {
+            "url": "https://actu.fr/normandie/saint-aubin-les-elbeuf_76561/tout-le-monde-est-sur-les-nerfs-des-parents-sexpriment-sur-lenquete-visant-un-animateur-dune-ecole-pres-de-rouen_65026144.html",
+            "acces": "libre",
+            "media": "Actu.fr",
+            "publie_le": "2026-11-06"
+          },
+          "qualite": "propos rapportés par Actu.fr",
+          "a_propos": "la crainte des parents pour leurs enfants",
+          "citations": [
+            {
+              "pour": "la crainte des parents pour leurs enfants",
+              "texte": "Maintenant, on a peur de les laisser…"
+            }
+          ],
+          "validation": "POSITION_ATTRIBUEE",
+          "attribution": "POSITION_ATTRIBUEE",
+          "date_nature": "article"
         }
       ],
       "situation": {
@@ -16280,7 +17429,21 @@
             "media": "Le Figaro",
             "publie_le": "2026-11-19"
           },
-          "date_nature": "article"
+          "date_nature": "article",
+          "sources_complementaires": [
+            {
+              "url": "https://www.sudouest.fr/faits-divers/un-animateur-periscolaire-mis-en-examen-pour-agression-sexuelle-et-corruption-de-mineur-dans-l-oise-31589057.php",
+              "acces": "libre",
+              "media": "Sud Ouest",
+              "publie_le": "2026-11-19"
+            },
+            {
+              "url": "https://www.bienpublic.com/faits-divers-justice/2026/11/19/beauvais-un-animateur-periscolaire-mis-en-examen-pour-agression-sexuelle-et-corruption-de-mineur",
+              "acces": "libre",
+              "media": "Le Bien Public",
+              "publie_le": "2026-11-19"
+            }
+          ]
         },
         {
           "date": null,
@@ -16387,7 +17550,7 @@
         {
           "date": null,
           "type": "mesure_collectivite",
-          "texte": "Selon le parquet, l'animateur périscolaire a été suspendu de ses fonctions par la mairie de Beauvais immédiatement après le signalement.",
+          "texte": "Selon Le Bien Public, l'animateur périscolaire a été suspendu de ses fonctions par la mairie de Beauvais immédiatement après le signalement, toujours selon le parquet.",
           "acteur": "mairie de Beauvais",
           "source": {
             "url": "https://www.bienpublic.com/faits-divers-justice/2026/11/19/beauvais-un-animateur-periscolaire-mis-en-examen-pour-agression-sexuelle-et-corruption-de-mineur",
@@ -16443,7 +17606,7 @@
         "decision": "Selon le parquet, un animateur périscolaire de Beauvais a été mis en examen jeudi pour agression sexuelle sur mineur de moins de 15 ans, corruption de mineur de moins de 15 ans et détention d'images à caractère pédopornographique."
       },
       "inconnues": [
-        "Aucun jugement sur le fond n’est rapporté par les sources lues : une audience est annoncée (voir le déroulé) ; son issue est inconnue.",
+        "Aucun jugement sur le fond n’est rapporté par les sources lues : la suite de la procédure est inconnue.",
         "Le dossier ne repose que sur 3 articles lus (Le Figaro, Le Bien Public, Sud Ouest)."
       ],
       "reactions": [
