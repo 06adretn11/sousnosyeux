@@ -757,7 +757,15 @@ async function recevoir() {
     return;
   }
 
-  const ups = await tg('getUpdates', { timeout: 0, allowed_updates: ['callback_query'] });
+  // 01/12 15:30 : getWebhookInfo sans réponse (exception avalée ⇒ webhook supposé absent) puis getUpdates refusé (409 « webhook is active ») :
+  // tout le passage échouait (promotion, publication, maintenance sautées). Un 409 PROUVE qu'un webhook est actif : même issue que ci-dessus.
+  let ups;
+  try { ups = await tg('getUpdates', { timeout: 0, allowed_updates: ['callback_query'] }); } catch (e) {
+    if (!/webhook is active|Conflict/i.test(String(e?.message ?? e))) throw e;
+    console.log('webhook actif (constaté par le refus de getUpdates) : les clics arrivent par le webhook · aucune lecture');
+    await journaliser(sql, { kind: 'passage', resultat: 'webhook_actif', details: { pending_avant: pending, bot, webhook: true, constate: 'getUpdates_409' } });
+    return;
+  }
   const traites = [];
   let n = 0;
   for (const u of ups) {

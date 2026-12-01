@@ -185,7 +185,15 @@ Autorisation de la PAGE enregistrée en base ; l’affaire n’est pas modifiée
       notees++;
       continue;
     }
-    if (!ECRIRE) { console.log('  publierait via publier-affaire.mjs (GO Telegram)'); continue; }
+    if (!ECRIRE) { console.log(`  ${p.publication.validation_creation ? 'validerait la création puis ' : ''}publierait via publier-affaire.mjs (GO Telegram)`); continue; }
+    // Proposition « VALIDER ET PUBLIER » (création naturelle d'une candidate jamais validée) : le MÊME GO porte la validation de création.
+    // Trace technique produite par le traitement du GO (jamais une seconde décision), idempotente : rejouée sans doublon.
+    if (p.publication.validation_creation) {
+      const trace = `VALIDATED — GO Telegram VALIDER ET PUBLIER ${id8} (création naturelle : candidate jamais validée, critères de publication satisfaits)`;
+      await sql`insert into reviews (case_id, reviewed_by, decision, comment)
+                select ${cid}, 'Adrien (Telegram, création)', 'validé', ${trace}
+                where not exists (select 1 from reviews where case_id = ${cid} and comment = ${trace})`;
+    }
     const o = await publierGo({ cid, id8, loc: p.publication.localisation });
     if (o.etat !== 'ok') {
       console.log(`  REFUS : ${o.motif}`);

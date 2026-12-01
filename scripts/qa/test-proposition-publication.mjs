@@ -6,7 +6,7 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { localisationDe, payloadPublication, argsPublierAffaire, cleDedup, motifRefus } from '../lib/proposition-publication.mjs';
 import { messagePublication, boutons } from '../lib/discovery-messages.mjs';
 import { boutonValable, decoderCallback } from '../lib/telegram-clics.mjs';
-import { REVUE_GO_PUBLICATION } from '../lib/publication-gates.mjs';
+import { REVUE_GO_PUBLICATION, etatPublication } from '../lib/publication-gates.mjs';
 import { DATA_RE } from '../../workers/telegram-webhook/worker.mjs';
 
 let n = 0; const t = (nom, f) => { f(); n++; console.log(`  ✓ ${nom}`); };
@@ -137,3 +137,47 @@ t('l’accusé et le message d’application ne disent pas « publié » : autor
 });
 
 console.log(`\n  ${n} contrôles : OK\n`);
+
+// ---------------- CRÉATION NATURELLE (01/12, cas Saint-Genès FR-2026-0061) ----------------
+// Une candidate jamais validée (import du crawler, puis RAPPROCHER seulement) sortait de tous les états. Mêmes critères de publication, aucun seuil nouveau.
+{
+  const cand = { case_id: 'FR-2026-9100', publication_status: 'candidate', etablissement: 'École Y', commune: 'Bordeaux', type_structure: 'école', role_mis_en_cause: 'enseignant',
+    statut_judiciaire: 'procès', crit_statut_clair: true, fiabilite_info_10: 10, enfants_concernes_public: 'plusieurs enfants', lat: 44.8, lng: -0.58 };
+  const srcs = [{ media: 'Le Monde', url: 'https://www.lemonde.fr/x' }, { media: 'Sud Ouest', url: 'https://www.sudouest.fr/y' }];
+  const rattachement = { reviewed_by: 'Adrien (Telegram, Discovery)', decision: 'validé', comment: '[Discovery-auto:8ac4eb16] RAPPROCHER — 2 article(s) rattaché(s)' };
+  const ex = (o = {}, revues = [rattachement]) => etatPublication({ ...cand, ...o }, { revues, sources: srcs, holds: new Set(), autres: [], artefact: new Map() });
+  t('création naturelle : candidate jamais validée, critères de publication satisfaits ⇒ AWAITING_CREATION (un rattachement n’est PAS une validation)', () => {
+    assert.equal(ex()?.etat, 'AWAITING_CREATION');
+  });
+  t('création naturelle : critère non satisfait (fiabilité 6 < 8, ou plainte seule) ⇒ rien proposé (aucune création sur le seul nombre de sources)', () => {
+    assert.equal(ex({ fiabilite_info_10: 6 }), null);
+    assert.equal(ex({ statut_judiciaire: 'plainte' }), null);
+  });
+  t('création naturelle : une décision « à corriger » d’Adrien reste décisive (BLOCKED, jamais une proposition de création)', () => {
+    assert.equal(ex({}, [rattachement, { reviewed_by: 'Adrien (Decision Pack)', decision: 'à corriger', comment: 'REVIEW — chercher la structure' }])?.etat, 'BLOCKED');
+  });
+  t('création naturelle : HOLD ou doublon (même commune, type, rôle) ⇒ jamais proposée', () => {
+    assert.equal(etatPublication(cand, { revues: [rattachement], sources: srcs, holds: new Set([cand.case_id]), autres: [], artefact: new Map() }), null);
+    assert.equal(etatPublication(cand, { revues: [rattachement], sources: srcs, holds: new Set(), autres: [{ case_id: 'FR-2026-0049', commune: 'Bordeaux', type_structure: 'école', role_mis_en_cause: 'enseignant' }], artefact: new Map() }), null);
+  });
+  t('création naturelle : proposition « CRÉATION ET PUBLICATION », bouton « VALIDER ET PUBLIER », nombre réel de sources, voisines montrées', () => {
+    const p = payloadPublication({ c: { ...cand, crit_source_fiable: true, crit_article_recent: true, crit_etablissement_nomme: true, crit_recoupement: true }, examen: { etat: 'AWAITING_CREATION', raisons: ['x'] }, sources: [...srcs, ...srcs, ...srcs], loc: { type: 'documentee', lat: 44.8, lng: -0.58 } });
+    p.publication.validation_creation = true; p.publication.voisines = [{ case_id: 'FR-2026-0113', etablissement: 'École Z', statut: 'publiée' }];
+    assert.ok(p.publication.publiable && !p.publication.bloque);
+    const m = messagePublication(p);
+    assert.match(m, /CRÉATION ET PUBLICATION/); assert.match(m, /GO = valider la création ET publier/); assert.match(m, /6 source\(s\) \(4 affichées/); assert.match(m, /vérifier qu’il ne s’agit pas d’un doublon : FR-2026-0113/);
+    assert.equal(boutons('REVIEW', 'abcdef12', p).inline_keyboard.flat()[0].text, '📢 VALIDER ET PUBLIER');
+  });
+  t('création naturelle : une proposition par état documentaire (clé avec le nombre de sources) ; le GO écrit la validation, idempotente, avant publier-affaire', () => {
+    const pp = src('scripts/proposer-publication.mjs'), ap = src('scripts/appliquer-nouvelles-affaires.mjs');
+    assert.match(pp, /\|creation\|\$\{\(sourcesDe\.get\(c\.case_id\) \|\| \[\]\)\.length\}/);
+    assert.match(pp, /deja\.has\(cle\) \|\| \(creation && deja\.has\(cleDedup\(c\.case_id\)\)\)/);
+    assert.ok(ap.indexOf('if (p.publication.validation_creation)') < ap.indexOf('const o = await publierGo({ cid, id8, loc: p.publication.localisation });'));
+    assert.match(ap, /where not exists \(select 1 from reviews where case_id = \$\{cid\} and comment = \$\{trace\}\)/);
+  });
+}
+console.log(`\n  ${n} contrôles (création naturelle comprise) : OK\n`);
+t('réception des clics : un refus 409 de getUpdates (webhook actif) est consigné comme « webhook_actif », jamais un échec du passage (01/12 15:30)', () => {
+  const tv = src('scripts/telegram-v0.mjs');
+  assert.match(tv, /try \{ ups = await tg\('getUpdates'/); assert.match(tv, /webhook is active\|Conflict/); assert.match(tv, /constate: 'getUpdates_409'/);
+});
