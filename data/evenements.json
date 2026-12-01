@@ -71,6 +71,19 @@
           "url": "https://www.lefigaro.fr/actualite-france/cela-a-t-il-pu-perturber-l-enquete-judiciaire-a-paris-le-grand-fiasco-des-plannings-d-animateurs-du-periscolaire-20261106",
           "publie_le": "2026-11-06"
         }
+      },
+      {
+        "event_id": "a1ad7484-4574-4223-a9d8-7538ed5996e6",
+        "date": null,
+        "type": "mesure_procédurale",
+        "statut": null,
+        "libelle": "Selon la presse, la personne mise en cause a été remise en liberté.",
+        "realisation": "réalisée",
+        "source": {
+          "media": "Actu.fr",
+          "url": "https://actu.fr/ile-de-france/paris_75056/violences-dans-le-periscolaire-a-paris-un-animateur-poursuivi-pour-agressions-sexuelles-remis-en-liberte_65102081.html",
+          "publie_le": "2026-11-25"
+        }
       }
     ],
     "FR-2026-0012": [
@@ -3495,6 +3508,40 @@
       "event_id": null,
       "destinations": {
         "fiche": "FR-2026-0133",
+        "hubs": []
+      }
+    },
+    {
+      "id": "fe3dfafb7272",
+      "nature": "parole",
+      "libelle": "Parole attribuée — le communiqué : « Les faits abominables qu’ont subis nombre d’enfants de l’école Saint-Dominique n’ont été rendus possibles que par le cumul des responsabilités, directes ou indirectes, de personnes qui, par leurs fonctions et les informations qu’elles détenaient, avaient l’obligation de donner l’alerte et ont choisi de ne pas le faire. La responsabilité, notamment pénale, de chacune de ces personnes sera recherchée »",
+      "realisation": "inconnue",
+      "portee": "établissement",
+      "acteur": "le communiqué",
+      "territoire": null,
+      "date": null,
+      "periode": null,
+      "source": {
+        "media": "BFMTV",
+        "url": "https://www.bfmtv.com/police-justice/periscolaire-parisien-des-parents-portent-plainte-contre-cash-investigation-pour-non-denonciation-de-mauvais-traitements_AN-202604150598.html",
+        "publie_le": "2026-04-15"
+      },
+      "parole": {
+        "acteur": "le communiqué",
+        "qualite": null,
+        "citations": [
+          {
+            "texte": "Les faits abominables qu’ont subis nombre d’enfants de l’école Saint-Dominique n’ont été rendus possibles que par le cumul des responsabilités, directes ou indirectes, de personnes qui, par leurs fonctions et les informations qu’elles détenaient, avaient l’obligation de donner l’alerte et ont choisi de ne pas le faire. La responsabilité, notamment pénale, de chacune de ces personnes sera recherchée"
+          }
+        ],
+        "extrait_partiel": false,
+        "contexte": "propos rapportés par le média, locuteur et qualité tels qu’écrits."
+      },
+      "etablissement": "École maternelle Saint-Dominique",
+      "case_id": "FR-2026-0005",
+      "event_id": null,
+      "destinations": {
+        "fiche": "FR-2026-0005",
         "hubs": []
       }
     }
