@@ -11048,6 +11048,27 @@
       "faits": "Selon franceinfo, l’enquête judiciaire concerne un service périscolaire qui accueille des enfants des écoles Saint-Dominique, Rapp et La Rochefoucauld (Paris 7e). Selon CNEWS, neuf agents du périscolaire de l’école Saint-Dominique ont été suspendus à titre conservatoire.",
       "deroule": [
         {
+          "date": "2024-03",
+          "type": "plainte",
+          "texte": "Selon 20 Minutes, le fils de l'animateur, aujourd'hui majeur, avait porté plainte contre lui en mars 2024 pour des violences, des agressions sexuelles et une tentative de viol qu'il dit avoir subies dans son enfance.",
+          "acteur": "le fils de l'animateur",
+          "source": {
+            "url": "https://www.20minutes.fr/justice/4265801-20261125-periscolaire-paris-animateur-poursuivi-agressions-sexuelles-remis-liberte-sous-bracelet-electronique",
+            "acces": "libre",
+            "media": "20 Minutes",
+            "publie_le": "2026-11-25"
+          },
+          "date_nature": "approximative",
+          "sources_complementaires": [
+            {
+              "url": "https://actu.fr/ile-de-france/paris_75056/violences-dans-le-periscolaire-a-paris-un-animateur-poursuivi-pour-agressions-sexuelles-remis-en-liberte_65102081.html",
+              "acces": "libre",
+              "media": "Actu.fr",
+              "publie_le": "2026-11-25"
+            }
+          ]
+        },
+        {
           "date": "2025-04",
           "type": "fait_rapporte",
           "texte": "Selon Sud Ouest, des animateurs périscolaires de l'école maternelle Saint-Dominique (Paris 7e) ont fait subir à des enfants des violences physiques et psychologiques, des privations et une agression sexuelle, filmées en caméra cachée au sein de l'école à compter d'avril 2025.",
@@ -11057,6 +11078,19 @@
             "acces": "libre",
             "media": "Sud Ouest",
             "publie_le": "2026-04-15"
+          },
+          "date_nature": "approximative"
+        },
+        {
+          "date": "2025-05",
+          "type": "plainte",
+          "texte": "Selon des parents, les signalements publics évoquent au moins une plainte anonyme ou plainte contre X déposée en mai 2025.",
+          "acteur": null,
+          "source": {
+            "url": "https://commons-media.fr/local/violences-dans-le-periscolaire-a-paris-neuf-animateurs-suspendus-apres-une-enquete-en-camera-cachee-cash-investigation-enquetes-administratives-et-judiciaires-en-cours-audits-demandes-a-la-caspe/",
+            "acces": "libre",
+            "media": "Commons Média",
+            "publie_le": "2026-02-01"
           },
           "date_nature": "approximative"
         },
@@ -11076,7 +11110,7 @@
         {
           "date": "2025-12-15",
           "type": "mesure_collectivite",
-          "texte": "Selon Le Journal du Dimanche, après un simple « recadrage », la Ville a décidé de déplacer l'animateur, le 15 décembre, vers l'école Volontaires, dans le 15e arrondissement.",
+          "texte": "Selon Le Journal du Dimanche, l'animateur n'a été ni suspendu, ni signalé au parquet, ni visé par une enquête administrative ; après un simple recadrage, la Ville de Paris a décidé de le déplacer, le 15 décembre, vers l'école Volontaires, dans le 15e arrondissement.",
           "acteur": "Ville de Paris",
           "source": {
             "url": "https://www.lejdd.fr/Societe/scandale-du-periscolaire-nouvelle-plainte-contre-des-responsables-parisiens-185787",
@@ -11084,7 +11118,39 @@
             "media": "Le Journal du Dimanche",
             "publie_le": "2026-10-11"
           },
-          "date_nature": "evenement"
+          "date_nature": "evenement",
+          "sources_complementaires": [
+            {
+              "url": "https://www.bfmtv.com/police-justice/periscolaire-parisien-des-parents-portent-plainte-contre-cash-investigation-pour-non-denonciation-de-mauvais-traitements_AN-202604150598.html",
+              "acces": "libre",
+              "media": "BFMTV",
+              "publie_le": "2026-04-15"
+            },
+            {
+              "url": "https://commons-media.fr/local/violences-dans-le-periscolaire-a-paris-neuf-animateurs-suspendus-apres-une-enquete-en-camera-cachee-cash-investigation-enquetes-administratives-et-judiciaires-en-cours-audits-demandes-a-la-caspe/",
+              "acces": "libre",
+              "media": "Commons Média",
+              "publie_le": "2026-02-01"
+            },
+            {
+              "url": "https://www.sudouest.fr/ile-de-france/paris/periscolaire-a-paris-plainte-contre-cash-investigation-pour-non-denonciation-d-agressions-28698788.php",
+              "acces": "libre",
+              "media": "Sud Ouest",
+              "publie_le": "2026-04-15"
+            },
+            {
+              "url": "https://www.cnews.fr/france/2026-02-16/paris-neuf-animateurs-dune-ecole-maternelle-suspendus-pour-violences-physiques-et",
+              "acces": "libre",
+              "media": "CNEWS",
+              "publie_le": "2026-02-16"
+            },
+            {
+              "url": "https://www.ici.fr/ile-de-france/paris-75/paris/periscolaire-a-paris-de-nouvelles-familles-portent-plainte-dans-le-cadre-de-l-enquete-sur-les-violences-sexuelles-9444315",
+              "acces": "libre",
+              "media": "ici",
+              "publie_le": "2026-10-11"
+            }
+          ]
         },
         {
           "date": "2026-01",
@@ -11172,6 +11238,19 @@
           ]
         },
         {
+          "date": "2026-01-29",
+          "type": "contexte",
+          "texte": "Selon CNEWS, une enquête de Cash investigation diffusée le 29 janvier sur France 2 a filmé en caméra cachée le comportement de certains agents.",
+          "acteur": "France 2 (Cash investigation)",
+          "source": {
+            "url": "https://www.cnews.fr/france/2026-02-16/paris-neuf-animateurs-dune-ecole-maternelle-suspendus-pour-violences-physiques-et",
+            "acces": "libre",
+            "media": "CNEWS",
+            "publie_le": "2026-02-16"
+          },
+          "date_nature": "evenement"
+        },
+        {
           "date": null,
           "type": "fait_rapporte",
           "texte": "Selon Commons Média, des parents ont fait état de pressions visant à les dissuader de communiquer sur une plainte déposée en mai 2025 pour des faits de nature sexuelle.",
@@ -11206,7 +11285,7 @@
           ]
         },
         {
-          "date": null,
+          "date": "2025-05",
           "type": "plainte",
           "texte": "Selon des parents cités par Commons Média, au moins une plainte anonyme ou plainte contre X a été déposée en mai 2025 pour des faits remontant à 2025.",
           "acteur": null,
@@ -11216,7 +11295,7 @@
             "media": "Commons Média",
             "publie_le": "2026-02-01"
           },
-          "date_nature": "article"
+          "date_nature": "approximative"
         },
         {
           "date": null,
@@ -11266,6 +11345,27 @@
           "date_nature": "article"
         },
         {
+          "date": "2026-04-14",
+          "type": "plainte",
+          "texte": "Selon BFMTV, les parents d'un élève de l'école maternelle Saint-Dominique à Paris ont porté plainte mardi 14 avril contre l'émission Cash Investigation pour non-dénonciation de mauvais traitements.",
+          "acteur": "les parents d'un élève de l'école Saint-Dominique",
+          "source": {
+            "url": "https://www.bfmtv.com/police-justice/periscolaire-parisien-des-parents-portent-plainte-contre-cash-investigation-pour-non-denonciation-de-mauvais-traitements_AN-202604150598.html",
+            "acces": "libre",
+            "media": "BFMTV",
+            "publie_le": "2026-04-15"
+          },
+          "date_nature": "evenement",
+          "sources_complementaires": [
+            {
+              "url": "https://www.sudouest.fr/ile-de-france/paris/periscolaire-a-paris-plainte-contre-cash-investigation-pour-non-denonciation-d-agressions-28698788.php",
+              "acces": "libre",
+              "media": "Sud Ouest",
+              "publie_le": "2026-04-15"
+            }
+          ]
+        },
+        {
           "date": null,
           "type": "fait_rapporte",
           "texte": "Selon Sud Ouest, ces images ont été tenues secrètes pendant neuf mois, sans qu'aucun signalement aux autorités judiciaires ou administratives ne soit effectué.",
@@ -11279,7 +11379,7 @@
           "date_nature": "article"
         },
         {
-          "date": null,
+          "date": "2026-04-14",
           "type": "plainte",
           "texte": "Selon Sud Ouest, des avocats du cabinet Joshua, mandatés par les parents d'un enfant victime de viols par des animateurs périscolaires de l'école maternelle Saint-Dominique (Paris 7e), ont déposé mardi au parquet de Paris une plainte à l'encontre de la société Premières Lignes Télévision, productrice de l'émission « Cash Investigation ».",
           "acteur": "avocats du cabinet Joshua",
@@ -11289,7 +11389,15 @@
             "media": "Sud Ouest",
             "publie_le": "2026-04-15"
           },
-          "date_nature": "article"
+          "date_nature": "evenement",
+          "sources_complementaires": [
+            {
+              "url": "https://www.bfmtv.com/police-justice/periscolaire-parisien-des-parents-portent-plainte-contre-cash-investigation-pour-non-denonciation-de-mauvais-traitements_AN-202604150598.html",
+              "acces": "libre",
+              "media": "BFMTV",
+              "publie_le": "2026-04-15"
+            }
+          ]
         },
         {
           "date": null,
@@ -11361,6 +11469,18 @@
               "acces": "libre",
               "media": "Le Journal du Dimanche",
               "publie_le": "2026-05-23"
+            },
+            {
+              "url": "https://www.lanouvellerepublique.fr/a-la-une/periscolaire-a-paris-seize-personnes-en-garde-a-vue-dans-le-cadre-de-l-affaire-de-l-ecole-saint-dominique-1779279883",
+              "acces": "libre",
+              "media": "la Nouvelle République",
+              "publie_le": "2026-05-20"
+            },
+            {
+              "url": "https://www.magicmaman.com/violences-sexuelles-et-physiques-dans-le-periscolaire-16-personnes-interpellees-a-l-ecole-maternelle-saint-dominique-a-paris,3783071.asp",
+              "acces": "libre",
+              "media": "Magic Maman",
+              "publie_le": "2026-05-21"
             }
           ]
         },
@@ -11415,6 +11535,39 @@
               "acces": "libre",
               "media": "Le Journal du Dimanche",
               "publie_le": "2026-05-23"
+            }
+          ]
+        },
+        {
+          "date": "2026-05-20",
+          "type": "garde_a_vue",
+          "texte": "Selon la Nouvelle République, seize personnes ayant un lien avec l'école maternelle Saint-Dominique à Paris ont été interpellées et placées en garde à vue le 20 mai 2026 par la brigade des mineurs, dans le cadre de différentes enquêtes préliminaires.",
+          "acteur": "brigade des mineurs",
+          "source": {
+            "url": "https://www.lanouvellerepublique.fr/a-la-une/periscolaire-a-paris-seize-personnes-en-garde-a-vue-dans-le-cadre-de-l-affaire-de-l-ecole-saint-dominique-1779279883",
+            "acces": "libre",
+            "media": "la Nouvelle République",
+            "publie_le": "2026-05-20"
+          },
+          "date_nature": "evenement",
+          "sources_complementaires": [
+            {
+              "url": "https://www.magicmaman.com/violences-sexuelles-et-physiques-dans-le-periscolaire-16-personnes-interpellees-a-l-ecole-maternelle-saint-dominique-a-paris,3783071.asp",
+              "acces": "libre",
+              "media": "Magic Maman",
+              "publie_le": "2026-05-21"
+            },
+            {
+              "url": "https://www.lejdd.fr/Societe/periscolaire-a-paris-la-mairie-accusee-davoir-maintenu-un-animateur-malgre-une-plainte-pour-agressions-sexuelles-174609",
+              "acces": "libre",
+              "media": "Le Journal du Dimanche",
+              "publie_le": "2026-05-23"
+            },
+            {
+              "url": "https://www.lejdd.fr/Societe/violences-dans-le-periscolaire-parisien-16-personnes-en-garde-a-vue-pour-des-faits-commis-a-lecole-saint-dominique-174447",
+              "acces": "libre",
+              "media": "Le Journal du Dimanche",
+              "publie_le": "2026-05-20"
             }
           ]
         },
@@ -11553,6 +11706,45 @@
           ]
         },
         {
+          "date": "2026-11-24",
+          "type": "mise_en_examen",
+          "texte": "Selon Actu.fr, sept mois après sa mise en examen pour agressions sexuelles et exhibition sexuelle sur des enfants, un animateur du périscolaire parisien a été remis en liberté sous bracelet électronique le mardi 24 novembre par la justice.",
+          "acteur": "justice",
+          "source": {
+            "url": "https://actu.fr/ile-de-france/paris_75056/violences-dans-le-periscolaire-a-paris-un-animateur-poursuivi-pour-agressions-sexuelles-remis-en-liberte_65102081.html",
+            "acces": "libre",
+            "media": "Actu.fr",
+            "publie_le": "2026-11-25"
+          },
+          "date_nature": "evenement",
+          "sources_complementaires": [
+            {
+              "url": "https://www.franceinfo.fr/societe/education/violences-dans-le-periscolaire/violences-dans-le-periscolaire-a-paris-deux-animateurs-mis-en-examen-pour-des-faits-a-caractere-sexuel-et-places-en-detention-provisoire_8022545.html",
+              "acces": "libre",
+              "media": "franceinfo",
+              "publie_le": "2026-05-22"
+            },
+            {
+              "url": "https://www.20minutes.fr/justice/4265801-20261125-periscolaire-paris-animateur-poursuivi-agressions-sexuelles-remis-liberte-sous-bracelet-electronique",
+              "acces": "libre",
+              "media": "20 Minutes",
+              "publie_le": "2026-11-25"
+            },
+            {
+              "url": "https://www.lejdd.fr/Societe/scandale-du-periscolaire-nouvelle-plainte-contre-des-responsables-parisiens-185787",
+              "acces": "libre",
+              "media": "Le Journal du Dimanche",
+              "publie_le": "2026-10-11"
+            },
+            {
+              "url": "https://www.ici.fr/ile-de-france/paris-75/paris/periscolaire-a-paris-de-nouvelles-familles-portent-plainte-dans-le-cadre-de-l-enquete-sur-les-violences-sexuelles-9444315",
+              "acces": "libre",
+              "media": "ici",
+              "publie_le": "2026-10-11"
+            }
+          ]
+        },
+        {
           "date": null,
           "type": "fait_rapporte",
           "texte": "Selon 20 Minutes, l'animateur mis en cause, qui a travaillé à l'école Saint-Dominique, a quitté la détention provisoire et est désormais sous bracelet électronique.",
@@ -11566,7 +11758,7 @@
           "date_nature": "article"
         },
         {
-          "date": null,
+          "date": "2026-11",
           "type": "decision",
           "texte": "Selon 20 Minutes, la chambre de l'instruction de la cour d'appel de Paris a confirmé la décision de la juge d'instruction plaçant l'animateur sous contrôle judiciaire, alors que le parquet avait fait appel.",
           "acteur": "chambre de l'instruction de la cour d'appel de Paris",
@@ -11576,15 +11768,26 @@
             "media": "20 Minutes",
             "publie_le": "2026-11-25"
           },
-          "date_nature": "article"
+          "date_nature": "approximative",
+          "sources_complementaires": [
+            {
+              "url": "https://actu.fr/ile-de-france/paris_75056/violences-dans-le-periscolaire-a-paris-un-animateur-poursuivi-pour-agressions-sexuelles-remis-en-liberte_65102081.html",
+              "acces": "libre",
+              "media": "Actu.fr",
+              "publie_le": "2026-11-25"
+            }
+          ]
         }
       ],
       "synthese": {
-        "decision": "Selon le parquet de Paris, cité par franceinfo, deux animateurs d’un service périscolaire accueillant des enfants des écoles Saint-Dominique, Rapp et La Rochefoucauld (Paris 7e) ont été mis en examen « pour des faits à caractère sexuel » et placés en détention provisoire le vendredi 22 mai 2026."
+        "ouvert": "Évolution rapportée : Selon 20 Minutes, la chambre de l'instruction de la cour d'appel de Paris a confirmé la décision de la juge d'instruction ordonnant le placement sous contrôle judiciaire de l'animateur, après l'appel du parquet.",
+        "decision": "Selon Actu.fr, sept mois après sa mise en examen pour agressions sexuelles et exhibition sexuelle sur des enfants, un animateur du périscolaire parisien a été remis en liberté sous bracelet électronique le mardi 24 novembre par la justice."
       },
       "inconnues": [
+        "Le dossier ne repose que sur 4 articles lus (CNEWS, franceinfo, Le Parisien, Le Journal du Dimanche).",
         "Aucun jugement sur le fond n’est rapporté par les sources lues : la suite de la procédure est inconnue.",
-        "Le dossier ne repose que sur 4 articles lus (CNEWS, franceinfo, Le Parisien, Le Journal du Dimanche)."
+        "Divergence entre sources — mesure_collectivite : dates divergentes selon les sources (29 janvier 2026 / 15 décembre 2025 / 7 mai 2025).",
+        "Divergence entre sources — mise en examen : dates divergentes selon les sources (22 mai 2026 / 24 novembre 2026)."
       ],
       "reactions": [
         {
@@ -11814,6 +12017,52 @@
           "validation": "POSITION_ATTRIBUEE",
           "attribution": "POSITION_ATTRIBUEE",
           "date_nature": "article"
+        },
+        {
+          "date": "2026-05-22",
+          "acteur": "le parquet de Paris",
+          "etabli": "Établi : propos rapportés par franceinfo. Une prise de parole n’établit pas son contenu.",
+          "portee": "affaire",
+          "source": {
+            "url": "https://www.franceinfo.fr/societe/education/violences-dans-le-periscolaire/violences-dans-le-periscolaire-a-paris-deux-animateurs-mis-en-examen-pour-des-faits-a-caractere-sexuel-et-places-en-detention-provisoire_8022545.html",
+            "acces": "libre",
+            "media": "franceinfo",
+            "publie_le": "2026-05-22"
+          },
+          "qualite": "propos rapportés par franceinfo",
+          "a_propos": "poursuite des investigations",
+          "citations": [
+            {
+              "pour": "poursuite des investigations",
+              "texte": "Les investigations se poursuivent dorénavant sous la direction de deux juges d'instruction"
+            }
+          ],
+          "validation": "POSITION_ATTRIBUEE",
+          "attribution": "POSITION_ATTRIBUEE",
+          "date_nature": "article"
+        },
+        {
+          "date": "2026-10-11",
+          "acteur": "Me Louis Cailliez, avocat des familles",
+          "etabli": "Établi : propos rapportés par ici. Une prise de parole n’établit pas son contenu.",
+          "portee": "affaire",
+          "source": {
+            "url": "https://www.ici.fr/ile-de-france/paris-75/paris/periscolaire-a-paris-de-nouvelles-familles-portent-plainte-dans-le-cadre-de-l-enquete-sur-les-violences-sexuelles-9444315",
+            "acces": "libre",
+            "media": "ici",
+            "publie_le": "2026-10-11"
+          },
+          "qualite": "propos rapportés par ici",
+          "a_propos": "responsabilité pénale des responsables et reconnaissance de la faillite de l'institution",
+          "citations": [
+            {
+              "pour": "responsabilité pénale des responsables et reconnaissance de la faillite de l'institution",
+              "texte": "La reconnaissance par l'ancienne maire de Paris de la faillite de l'institution ne doit pas pour autant permettre l'impunité d'un certain nombre de personnes physiques bien précises qui ont fauté, et qui doivent en répondre pénalement."
+            }
+          ],
+          "validation": "POSITION_ATTRIBUEE",
+          "attribution": "POSITION_ATTRIBUEE",
+          "date_nature": "article"
         }
       ],
       "situation": {
@@ -11821,22 +12070,25 @@
           "cat": "blue",
           "meta": "dans les sources consultées",
           "label": "Suite",
-          "titre": "Jugement sur le fond non documenté",
+          "titre": "Issue de la procédure à documenter",
           "lignes": [
+            "Évolution rapportée : Selon 20 Minutes, la chambre de l'instruction de la cour d'appel de Paris a confirmé la décision de la juge d'instruction ordonnant le placement sous contrôle judiciaire de l'animateur, après l'appel du parquet.",
             "La personne mise en cause est présumée innocente.",
-            "Mesure institutionnelle (distincte de la décision judiciaire) : selon CNEWS, la Ville de Paris a suspendu à titre conservatoire, depuis fin janvier, neuf animateurs employés à l'école maternelle Saint-Dominique (7e arrondissement), pour suspicions de violences physiques et sexuelles."
+            "Mesure institutionnelle (distincte de la décision judiciaire) : selon Le Journal du Dimanche, l'animateur n'a été ni suspendu, ni signalé au parquet, ni visé par une enquête administrative ; après un simple recadrage, la Ville de Paris a décidé de le déplacer, le 15 décembre, vers l'école Volontaires, dans le 15e arrondissement.",
+            "Mesure annoncée, sans confirmation de sa réalisation dans les sources lues : selon la communication municipale, la Ville de Paris a suspendu à titre conservatoire neuf animateurs du périscolaire affectés à l'école maternelle publique Saint-Dominique (7e arrondissement)."
           ]
         },
         "decision": {
           "cat": "blue",
-          "meta": "22 mai 2026 · Parquet de Paris",
+          "meta": "Justice",
           "label": "Situation judiciaire",
-          "texte": "Selon le parquet de Paris, cité par franceinfo, deux animateurs d’un service périscolaire accueillant des enfants des écoles Saint-Dominique, Rapp et La Rochefoucauld (Paris 7e) ont été mis en examen « pour des faits à caractère sexuel » et placés en détention provisoire le vendredi 22 mai 2026.",
+          "texte": "Selon Actu.fr, sept mois après sa mise en examen pour agressions sexuelles et exhibition sexuelle sur des enfants, un animateur du périscolaire parisien a été remis en liberté sous bracelet électronique le mardi 24 novembre par la justice.",
           "titre": "Mise en examen"
         }
       },
       "etat_actuel": [
-        "Selon le parquet de Paris, cité par franceinfo, deux animateurs d’un service périscolaire accueillant des enfants des écoles Saint-Dominique, Rapp et La Rochefoucauld (Paris 7e) ont été mis en examen « pour des faits à caractère sexuel » et placés en détention provisoire le vendredi 22 mai 2026."
+        "Selon Actu.fr, sept mois après sa mise en examen pour agressions sexuelles et exhibition sexuelle sur des enfants, un animateur du périscolaire parisien a été remis en liberté sous bracelet électronique le mardi 24 novembre par la justice.",
+        "Évolution rapportée : Selon 20 Minutes, la chambre de l'instruction de la cour d'appel de Paris a confirmé la décision de la juge d'instruction ordonnant le placement sous contrôle judiciaire de l'animateur, après l'appel du parquet."
       ],
       "statut_affiche": "mise en examen"
     },
