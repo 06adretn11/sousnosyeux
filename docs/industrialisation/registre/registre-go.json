@@ -1,0 +1,1826 @@
+[
+ {
+  "surface": "fiche",
+  "id": "POC-09",
+  "go": "c96821e7",
+  "date": "2026-10-13T19:48:58.043Z",
+  "cat": "SUPERSEDED",
+  "detail": "remplacée par la version autorisée 3142989bfb102f51"
+ },
+ {
+  "surface": "fiche",
+  "id": "FR-2026-0042",
+  "go": "de29bff9",
+  "date": "2026-10-13T20:06:55.996Z",
+  "cat": "SUPERSEDED",
+  "detail": "remplacée par la version autorisée 1afd5e9a22e903fc"
+ },
+ {
+  "surface": "fiche",
+  "id": "FR-2026-0114",
+  "go": "a78fdc19",
+  "date": "2026-10-13T20:12:31.217Z",
+  "cat": "SUPERSEDED",
+  "detail": "remplacée par la version autorisée c9af161bdd06f0d9"
+ },
+ {
+  "surface": "fiche",
+  "id": "FR-2026-0117",
+  "go": "e248e344",
+  "date": "2026-10-19T06:40:50.377Z",
+  "cat": "SUPERSEDED",
+  "detail": "remplacée par la version autorisée 9353bf677116def7"
+ },
+ {
+  "surface": "fiche",
+  "id": "FR-2026-0117",
+  "go": "e818b716",
+  "date": "2026-10-19T14:50:37.999Z",
+  "cat": "SUPERSEDED",
+  "detail": "remplacée par la version autorisée 9353bf677116def7"
+ },
+ {
+  "surface": "fiche",
+  "id": "FR-2026-0115",
+  "go": "af7a64e7",
+  "date": "2026-10-24T06:56:37.489Z",
+  "cat": "SUPERSEDED",
+  "detail": "remplacée par la version autorisée 05f44d689b750122"
+ },
+ {
+  "surface": "fiche",
+  "id": "FR-2026-0011",
+  "go": "d9468b0f",
+  "date": "2026-10-26T18:50:39.165Z",
+  "cat": "SUPERSEDED",
+  "detail": "remplacée par la version autorisée 1c56bcb0cff3c19c"
+ },
+ {
+  "surface": "fiche",
+  "id": "FR-2026-0020",
+  "go": "0dd80604",
+  "date": "2026-10-26T18:51:30.343Z",
+  "cat": "PUBLISHED_VERIFIED",
+  "detail": "version b3b8afcf8402bdcf ; servie b3b8afcf8402bdcf"
+ },
+ {
+  "surface": "fiche",
+  "id": "FR-2026-0037",
+  "go": "2b2843b6",
+  "date": "2026-10-26T18:52:06.205Z",
+  "cat": "SUPERSEDED",
+  "detail": "remplacée par la version autorisée e0738e103890970b"
+ },
+ {
+  "surface": "fiche",
+  "id": "FR-2026-0120",
+  "go": "4403272d",
+  "date": "2026-10-26T19:01:25.185Z",
+  "cat": "SUPERSEDED",
+  "detail": "remplacée par la version autorisée 1976c0794b7740b0"
+ },
+ {
+  "surface": "fiche",
+  "id": "FR-2026-0011",
+  "go": "49252e5a",
+  "date": "2026-10-27T09:30:03.221Z",
+  "cat": "SUPERSEDED",
+  "detail": "remplacée par la version autorisée 1c56bcb0cff3c19c"
+ },
+ {
+  "surface": "fiche",
+  "id": "FR-2026-0117",
+  "go": "b70a33df",
+  "date": "2026-10-27T11:14:45.766Z",
+  "cat": "SUPERSEDED",
+  "detail": "remplacée par la version autorisée 9353bf677116def7"
+ },
+ {
+  "surface": "fiche",
+  "id": "FR-2026-0133",
+  "go": "5d729cbe",
+  "date": "2026-10-27T11:42:40.913Z",
+  "cat": "SUPERSEDED",
+  "detail": "remplacée par la version autorisée 8f6d899e9d47e0d5"
+ },
+ {
+  "surface": "fiche",
+  "id": "FR-2026-0137",
+  "go": "2e1353ae",
+  "date": "2026-11-03T15:49:45.294Z",
+  "cat": "PUBLISHED_VERIFIED",
+  "detail": "version 46d2c807dccf1983 ; servie 46d2c807dccf1983"
+ },
+ {
+  "surface": "fiche",
+  "id": "POC-07",
+  "go": "a7eafd94",
+  "date": "2026-11-03T15:57:00.948Z",
+  "cat": "SUPERSEDED",
+  "detail": "remplacée par la version autorisée aac436cbb974d615"
+ },
+ {
+  "surface": "fiche",
+  "id": "FR-2026-0113",
+  "go": "1291ae36",
+  "date": "2026-11-03T15:59:06.196Z",
+  "cat": "SUPERSEDED",
+  "detail": "remplacée par la version autorisée 80553c97b931faa5"
+ },
+ {
+  "surface": "fiche",
+  "id": "FR-2026-0005",
+  "go": "d3422ac3",
+  "date": "2026-11-09T14:52:29.895Z",
+  "cat": "SUPERSEDED",
+  "detail": "remplacée par la version autorisée afdf95b9a5b5ff7e"
+ },
+ {
+  "surface": "fiche",
+  "id": "FR-2026-0146",
+  "go": "1628c4dd",
+  "date": "2026-11-12T20:53:38.426Z",
+  "cat": "SUPERSEDED",
+  "detail": "remplacée par la version autorisée cf6047ad7657e3d7"
+ },
+ {
+  "surface": "fiche",
+  "id": "FR-2026-0146",
+  "go": "b42de046",
+  "date": "2026-11-13T15:07:31.521Z",
+  "cat": "SUPERSEDED",
+  "detail": "remplacée par la version autorisée cf6047ad7657e3d7"
+ },
+ {
+  "surface": "fiche",
+  "id": "FR-2026-0148",
+  "go": "c52c8c7b",
+  "date": "2026-11-16T09:13:26.288Z",
+  "cat": "SUPERSEDED",
+  "detail": "remplacée par la version autorisée 30f7d4f0f4369ae3"
+ },
+ {
+  "surface": "fiche",
+  "id": "FR-2026-0144",
+  "go": "fe3f3ae8",
+  "date": "2026-11-16T09:16:03.722Z",
+  "cat": "SUPERSEDED",
+  "detail": "remplacée par la version autorisée 55e3f9e426592b9a"
+ },
+ {
+  "surface": "fiche",
+  "id": "FR-2026-0046",
+  "go": "1766ea1f",
+  "date": "2026-11-18T11:51:14.546Z",
+  "cat": "SUPERSEDED",
+  "detail": "remplacée par la version autorisée 8210943a9df6003a"
+ },
+ {
+  "surface": "fiche",
+  "id": "FR-2026-0133",
+  "go": "e35d8a35",
+  "date": "2026-11-19T10:30:25.647Z",
+  "cat": "SUPERSEDED",
+  "detail": "remplacée par la version autorisée 8f6d899e9d47e0d5"
+ },
+ {
+  "surface": "fiche",
+  "id": "FR-2026-0046",
+  "go": "bd75ab01",
+  "date": "2026-11-19T16:28:34.659Z",
+  "cat": "SUPERSEDED",
+  "detail": "remplacée par la version autorisée 8210943a9df6003a"
+ },
+ {
+  "surface": "fiche",
+  "id": "FR-2026-0046",
+  "go": "40d68f41",
+  "date": "2026-11-19T16:36:18.004Z",
+  "cat": "SUPERSEDED",
+  "detail": "remplacée par la version autorisée 8210943a9df6003a"
+ },
+ {
+  "surface": "fiche",
+  "id": "FR-2026-0149",
+  "go": "3865d887",
+  "date": "2026-11-20T16:13:11.335Z",
+  "cat": "SUPERSEDED",
+  "detail": "remplacée par la version autorisée e01f1cc21374792a"
+ },
+ {
+  "surface": "fiche",
+  "id": "FR-2026-0148",
+  "go": "1384c8b3",
+  "date": "2026-11-20T16:14:19.628Z",
+  "cat": "PUBLISHED_VERIFIED",
+  "detail": "version 30f7d4f0f4369ae3 ; servie 30f7d4f0f4369ae3"
+ },
+ {
+  "surface": "fiche",
+  "id": "FR-2026-0133",
+  "go": "3292a73f",
+  "date": "2026-11-21T15:16:11.349Z",
+  "cat": "SUPERSEDED",
+  "detail": "remplacée par la version autorisée 8f6d899e9d47e0d5"
+ },
+ {
+  "surface": "fiche",
+  "id": "FR-2026-0133",
+  "go": "15332966",
+  "date": "2026-11-24T07:00:41.391Z",
+  "cat": "SUPERSEDED",
+  "detail": "remplacée par la version autorisée 8f6d899e9d47e0d5"
+ },
+ {
+  "surface": "fiche",
+  "id": "FR-2026-0030",
+  "go": "32a6f885",
+  "date": "2026-11-24T07:04:52.518Z",
+  "cat": "PUBLISHED_VERIFIED",
+  "detail": "version 18a476608db76e6a ; servie 18a476608db76e6a"
+ },
+ {
+  "surface": "fiche",
+  "id": "FR-2026-0012",
+  "go": "d3cd1f09",
+  "date": "2026-11-24T08:08:02.157Z",
+  "cat": "PUBLISHED_VERIFIED",
+  "detail": "version 7fd0299fdb7824b4 ; servie 7fd0299fdb7824b4"
+ },
+ {
+  "surface": "fiche",
+  "id": "FR-2026-0133",
+  "go": "30da87ea",
+  "date": "2026-11-24T20:38:13.204Z",
+  "cat": "SUPERSEDED",
+  "detail": "remplacée par la version autorisée 8f6d899e9d47e0d5"
+ },
+ {
+  "surface": "fiche",
+  "id": "POC-04",
+  "go": "f75ca09c",
+  "date": "2026-11-24T20:41:09.709Z",
+  "cat": "PUBLISHED_VERIFIED",
+  "detail": "version aa9a1e41cef309b3 ; servie aa9a1e41cef309b3"
+ },
+ {
+  "surface": "fiche",
+  "id": "FR-2026-0005",
+  "go": "dad9bf04",
+  "date": "2026-11-26T20:16:52.448Z",
+  "cat": "PUBLISHED_VERIFIED",
+  "detail": "version afdf95b9a5b5ff7e ; servie afdf95b9a5b5ff7e"
+ },
+ {
+  "surface": "fiche",
+  "id": "FR-2026-0048",
+  "go": "6ea41336",
+  "date": "2026-11-27T08:32:38.300Z",
+  "cat": "SUPERSEDED",
+  "detail": "remplacée par la version autorisée 3f9487cddf754e3f"
+ },
+ {
+  "surface": "fiche",
+  "id": "FR-2026-0048",
+  "go": "d6984cc6",
+  "date": "2026-11-27T09:42:27.437Z",
+  "cat": "SUPERSEDED",
+  "detail": "remplacée par la version autorisée 3f9487cddf754e3f"
+ },
+ {
+  "surface": "fiche",
+  "id": "FR-2026-0001",
+  "go": "574f93bb",
+  "date": "2026-11-27T20:56:07.060Z",
+  "cat": "PUBLISHED_VERIFIED",
+  "detail": "version e03fe08b55561ad1 ; servie e03fe08b55561ad1"
+ },
+ {
+  "surface": "fiche",
+  "id": "FR-2026-0047",
+  "go": "aca4236d",
+  "date": "2026-11-27T20:56:34.681Z",
+  "cat": "PUBLISHED_VERIFIED",
+  "detail": "version 0ace6409ea155c94 ; servie 0ace6409ea155c94"
+ },
+ {
+  "surface": "fiche",
+  "id": "FR-2026-0045",
+  "go": "87bfc50f",
+  "date": "2026-11-27T20:57:14.214Z",
+  "cat": "PUBLISHED_VERIFIED",
+  "detail": "version 9f819ba3ec47978a ; servie 9f819ba3ec47978a"
+ },
+ {
+  "surface": "fiche",
+  "id": "FR-2026-0144",
+  "go": "cd40fe3a",
+  "date": "2026-11-27T20:59:08.728Z",
+  "cat": "SUPERSEDED",
+  "detail": "remplacée par la version autorisée 55e3f9e426592b9a"
+ },
+ {
+  "surface": "fiche",
+  "id": "FR-2026-0144",
+  "go": "1e785e7f",
+  "date": "2026-11-27T20:59:39.907Z",
+  "cat": "SUPERSEDED",
+  "detail": "remplacée par la version autorisée 55e3f9e426592b9a"
+ },
+ {
+  "surface": "fiche",
+  "id": "FR-2026-0048",
+  "go": "5eb863f1",
+  "date": "2026-11-27T21:06:22.770Z",
+  "cat": "PUBLISHED_VERIFIED",
+  "detail": "version 3f9487cddf754e3f ; servie 3f9487cddf754e3f"
+ },
+ {
+  "surface": "fiche",
+  "id": "FR-2026-0144",
+  "go": "5328cfde",
+  "date": "2026-11-29T14:02:50.252Z",
+  "cat": "PUBLISHED_VERIFIED",
+  "detail": "version 55e3f9e426592b9a ; servie 55e3f9e426592b9a"
+ },
+ {
+  "surface": "fiche",
+  "id": "FR-2026-0146",
+  "go": "f839bde9",
+  "date": "2026-11-29T14:02:52.391Z",
+  "cat": "PUBLISHED_VERIFIED",
+  "detail": "version cf6047ad7657e3d7 ; servie cf6047ad7657e3d7"
+ },
+ {
+  "surface": "fiche",
+  "id": "FR-2026-0113",
+  "go": "b6fd1fed",
+  "date": "2026-11-29T14:18:12.811Z",
+  "cat": "SUPERSEDED",
+  "detail": "remplacée par la version autorisée 80553c97b931faa5"
+ },
+ {
+  "surface": "fiche",
+  "id": "POC-07",
+  "go": "da27b1f7",
+  "date": "2026-11-29T14:20:25.426Z",
+  "cat": "SUPERSEDED",
+  "detail": "remplacée par la version autorisée aac436cbb974d615"
+ },
+ {
+  "surface": "fiche",
+  "id": "FR-2026-0133",
+  "go": "1504f62c",
+  "date": "2026-11-29T16:34:11.757Z",
+  "cat": "PUBLISHED_VERIFIED",
+  "detail": "version 8f6d899e9d47e0d5 ; servie 8f6d899e9d47e0d5"
+ },
+ {
+  "surface": "fiche",
+  "id": "FR-2026-0046",
+  "go": "42c0b870",
+  "date": "2026-11-30T05:56:53.545Z",
+  "cat": "PUBLISHED_VERIFIED",
+  "detail": "version 8210943a9df6003a ; servie 8210943a9df6003a"
+ },
+ {
+  "surface": "fiche",
+  "id": "FR-2026-0149",
+  "go": "152bb67b",
+  "date": "2026-11-30T05:57:17.396Z",
+  "cat": "PUBLISHED_VERIFIED",
+  "detail": "version e01f1cc21374792a ; servie e01f1cc21374792a"
+ },
+ {
+  "surface": "fiche",
+  "id": "FR-2026-0113",
+  "go": "6bce0228",
+  "date": "2026-12-01T12:05:46.292Z",
+  "cat": "PUBLISHED_VERIFIED",
+  "detail": "version 80553c97b931faa5 ; servie 80553c97b931faa5"
+ },
+ {
+  "surface": "fiche",
+  "id": "POC-07",
+  "go": "7a94fe46",
+  "date": "2026-12-01T12:06:16.240Z",
+  "cat": "PUBLISHED_VERIFIED",
+  "detail": "version aac436cbb974d615 ; servie aac436cbb974d615"
+ },
+ {
+  "surface": "carte",
+  "id": "FR-2026-0129",
+  "go": "67d9ff50",
+  "date": "2026-10-12T06:11:48.849Z",
+  "cat": "REJECTED_OR_REVIEW",
+  "detail": "base candidate ; artefact public non ; dernière décision humaine « à corriger »"
+ },
+ {
+  "surface": "carte",
+  "id": "FR-2026-0119",
+  "go": "a0a0fca0",
+  "date": "2026-10-15T13:45:11.386Z",
+  "cat": "PUBLISHED_VERIFIED",
+  "detail": "base publiée ; artefact public oui"
+ },
+ {
+  "surface": "carte",
+  "id": "FR-2026-0120",
+  "go": "0722751b",
+  "date": "2026-10-15T13:45:56.444Z",
+  "cat": "PUBLISHED_VERIFIED",
+  "detail": "base publiée ; artefact public oui"
+ },
+ {
+  "surface": "carte",
+  "id": "FR-2026-0117",
+  "go": "b8aac185",
+  "date": "2026-10-12T06:18:08.414Z",
+  "cat": "PUBLISHED_VERIFIED",
+  "detail": "base publiée ; artefact public oui"
+ },
+ {
+  "surface": "carte",
+  "id": "FR-2026-0116",
+  "go": "1b35ffe8",
+  "date": "2026-10-15T13:44:26.377Z",
+  "cat": "PUBLISHED_VERIFIED",
+  "detail": "base publiée ; artefact public oui"
+ },
+ {
+  "surface": "carte",
+  "id": "FR-2026-0122",
+  "go": "7bfdd9d7",
+  "date": "2026-10-15T13:49:55.684Z",
+  "cat": "PUBLISHED_VERIFIED",
+  "detail": "base publiée ; artefact public oui"
+ },
+ {
+  "surface": "carte",
+  "id": "FR-2026-0124",
+  "go": "3ee40172",
+  "date": "2026-10-15T13:51:56.809Z",
+  "cat": "PUBLISHED_VERIFIED",
+  "detail": "base publiée ; artefact public oui"
+ },
+ {
+  "surface": "carte",
+  "id": "FR-2026-0123",
+  "go": "f1795161",
+  "date": "2026-10-15T14:51:55.411Z",
+  "cat": "PUBLISHED_VERIFIED",
+  "detail": "base publiée ; artefact public oui"
+ },
+ {
+  "surface": "carte",
+  "id": "FR-2026-0137",
+  "go": "acc05e4a",
+  "date": "2026-10-15T13:54:27.625Z",
+  "cat": "PUBLISHED_VERIFIED",
+  "detail": "base publiée ; artefact public oui"
+ },
+ {
+  "surface": "carte",
+  "id": "FR-2026-0149",
+  "go": "026a5937",
+  "date": "2026-11-20T15:05:55.552Z",
+  "cat": "PUBLISHED_VERIFIED",
+  "detail": "base publiée ; artefact public oui"
+ },
+ {
+  "surface": "création",
+  "id": "FR-2026-0133",
+  "go": "70372fc9",
+  "date": "2026-10-09T13:06:18.143Z",
+  "cat": "PUBLISHED_VERIFIED",
+  "detail": "affaire FR-2026-0133 : publiée"
+ },
+ {
+  "surface": "création",
+  "id": "FR-2026-0135",
+  "go": "da13f67d",
+  "date": "2026-10-10T13:45:41.568Z",
+  "cat": "APPLIED_NOT_PUBLISHED",
+  "detail": "affaire FR-2026-0135 : candidate"
+ },
+ {
+  "surface": "création",
+  "id": "FR-2026-0136",
+  "go": "ec78bcf7",
+  "date": "2026-10-11T11:36:01.719Z",
+  "cat": "APPLIED_NOT_PUBLISHED",
+  "detail": "affaire FR-2026-0136 : candidate"
+ },
+ {
+  "surface": "création",
+  "id": "FR-2026-0137",
+  "go": "8c4ef296",
+  "date": "2026-10-15T07:48:52.894Z",
+  "cat": "PUBLISHED_VERIFIED",
+  "detail": "affaire FR-2026-0137 : publiée"
+ },
+ {
+  "surface": "création",
+  "id": "FR-2026-0138",
+  "go": "395f7e59",
+  "date": "2026-10-15T07:49:37.098Z",
+  "cat": "SUPERSEDED",
+  "detail": "affaire FR-2026-0138 : retirée"
+ },
+ {
+  "surface": "création",
+  "id": "FR-2026-0139",
+  "go": "b23fdb82",
+  "date": "2026-10-18T10:54:59.110Z",
+  "cat": "PUBLISHED_VERIFIED",
+  "detail": "affaire FR-2026-0139 : publiée"
+ },
+ {
+  "surface": "création",
+  "id": "FR-2026-0141",
+  "go": "7654e16b",
+  "date": "2026-10-26T11:53:01.690Z",
+  "cat": "APPLIED_NOT_PUBLISHED",
+  "detail": "affaire FR-2026-0141 : candidate"
+ },
+ {
+  "surface": "création",
+  "id": "FR-2026-0140",
+  "go": "c4eec5d0",
+  "date": "2026-10-25T08:10:20.616Z",
+  "cat": "SUPERSEDED",
+  "detail": "affaire FR-2026-0140 : retirée"
+ },
+ {
+  "surface": "création",
+  "id": "FR-2026-0142",
+  "go": "edefc366",
+  "date": "2026-10-31T13:29:56.007Z",
+  "cat": "PUBLISHED_VERIFIED",
+  "detail": "affaire FR-2026-0142 : publiée"
+ },
+ {
+  "surface": "création",
+  "id": "FR-2026-0143",
+  "go": "7721bbe4",
+  "date": "2026-11-06T14:31:37.445Z",
+  "cat": "PUBLISHED_VERIFIED",
+  "detail": "affaire FR-2026-0143 : publiée"
+ },
+ {
+  "surface": "création",
+  "id": "FR-2026-0144",
+  "go": "f96743c4",
+  "date": "2026-11-10T12:08:00.069Z",
+  "cat": "PUBLISHED_VERIFIED",
+  "detail": "affaire FR-2026-0144 : publiée"
+ },
+ {
+  "surface": "création",
+  "id": "FR-2026-0146",
+  "go": "cff78d6a",
+  "date": "2026-11-12T13:59:23.912Z",
+  "cat": "PUBLISHED_VERIFIED",
+  "detail": "affaire FR-2026-0146 : publiée"
+ },
+ {
+  "surface": "création",
+  "id": "FR-2026-0145",
+  "go": "8cfa4509",
+  "date": "2026-11-11T07:19:33.959Z",
+  "cat": "PUBLISHED_VERIFIED",
+  "detail": "affaire FR-2026-0145 : publiée"
+ },
+ {
+  "surface": "création",
+  "id": "FR-2026-0147",
+  "go": "ebb1c706",
+  "date": "2026-11-12T14:01:39.958Z",
+  "cat": "SUPERSEDED",
+  "detail": "affaire FR-2026-0147 : retirée"
+ },
+ {
+  "surface": "création",
+  "id": "FR-2026-0148",
+  "go": "7a0f4315",
+  "date": "2026-11-14T12:48:07.417Z",
+  "cat": "PUBLISHED_VERIFIED",
+  "detail": "affaire FR-2026-0148 : publiée"
+ },
+ {
+  "surface": "création",
+  "id": "FR-2026-0115",
+  "go": "c2ad52ed",
+  "date": "2026-11-27T20:58:27.702Z",
+  "cat": "PUBLISHED_VERIFIED",
+  "detail": "affaire FR-2026-0115 : publiée"
+ },
+ {
+  "surface": "création",
+  "id": "FR-2026-0133",
+  "go": "9f25f580",
+  "date": "2026-11-17T15:30:20.749Z",
+  "cat": "PUBLISHED_VERIFIED",
+  "detail": "affaire FR-2026-0133 : publiée"
+ },
+ {
+  "surface": "création",
+  "id": "FR-2026-0046",
+  "go": "ec2337d8",
+  "date": "2026-11-19T08:49:59.495Z",
+  "cat": "PUBLISHED_VERIFIED",
+  "detail": "affaire FR-2026-0046 : publiée"
+ },
+ {
+  "surface": "création",
+  "id": "FR-2026-0149",
+  "go": "6c6ccd53",
+  "date": "2026-11-20T08:27:03.211Z",
+  "cat": "PUBLISHED_VERIFIED",
+  "detail": "affaire FR-2026-0149 : publiée"
+ },
+ {
+  "surface": "création",
+  "id": "FR-2026-0150",
+  "go": "22b3aa18",
+  "date": "2026-11-21T12:12:34.721Z",
+  "cat": "PUBLISHED_VERIFIED",
+  "detail": "affaire FR-2026-0150 : publiée"
+ },
+ {
+  "surface": "création",
+  "id": "FR-2026-0146",
+  "go": "04776a4e",
+  "date": "2026-11-21T12:15:52.250Z",
+  "cat": "PUBLISHED_VERIFIED",
+  "detail": "affaire FR-2026-0146 : publiée"
+ },
+ {
+  "surface": "création",
+  "id": "FR-2026-0145",
+  "go": "f117e2e6",
+  "date": "2026-11-22T13:33:05.613Z",
+  "cat": "PUBLISHED_VERIFIED",
+  "detail": "affaire FR-2026-0145 : publiée"
+ },
+ {
+  "surface": "rattachement",
+  "id": "FR-2026-0115",
+  "go": "b18ab61f",
+  "date": "2026-10-09T13:06:14.103Z",
+  "cat": "PUBLISHED_VERIFIED",
+  "detail": "articles rattachés en base ; affaire publiée"
+ },
+ {
+  "surface": "rattachement",
+  "id": "FR-2026-0123",
+  "go": "2e159d7b",
+  "date": "2026-10-11T13:45:03.857Z",
+  "cat": "PUBLISHED_VERIFIED",
+  "detail": "articles rattachés en base ; affaire publiée"
+ },
+ {
+  "surface": "rattachement",
+  "id": "FR-2026-0052",
+  "go": "01906f2d",
+  "date": "2026-10-14T07:26:05.754Z",
+  "cat": "NO_DESTINATION",
+  "detail": "articles rattachés en base ; affaire candidate"
+ },
+ {
+  "surface": "rattachement",
+  "id": "FR-2026-0061",
+  "go": "8ac4eb16",
+  "date": "2026-11-29T12:23:38.773Z",
+  "cat": "NO_DESTINATION",
+  "detail": "articles rattachés en base ; affaire candidate"
+ },
+ {
+  "surface": "rattachement",
+  "id": "FR-2026-0061",
+  "go": "7847fca2",
+  "date": "2026-11-30T19:56:33.458Z",
+  "cat": "NO_DESTINATION",
+  "detail": "articles rattachés en base ; affaire candidate"
+ },
+ {
+  "surface": "hub",
+  "id": "herault",
+  "go": "95757410",
+  "date": "2026-11-27T20:59:48.807Z",
+  "cat": "REJECTED_OR_REVIEW",
+  "detail": "hub|herault|dc47290ef7e9979d ; préparation appliquée, publication en REVIEW"
+ },
+ {
+  "surface": "hub",
+  "id": "landes",
+  "go": "1912e234",
+  "date": "2026-10-26T06:34:36.667Z",
+  "cat": "PUBLISHED_VERIFIED",
+  "detail": "hub|landes|a6f2dfa3d0b310c6"
+ },
+ {
+  "surface": "hub",
+  "id": "seine-maritime",
+  "go": "0cac046f",
+  "date": "2026-11-10T12:14:16.677Z",
+  "cat": "PUBLISHED_VERIFIED",
+  "detail": "hub|seine-maritime|192e2ca984ec8605"
+ },
+ {
+  "surface": "hub",
+  "id": "seine-maritime",
+  "go": "1d33eda2",
+  "date": "2026-11-10T16:50:35.211Z",
+  "cat": "PUBLISHED_VERIFIED",
+  "detail": "hubpub|seine-maritime|6b31841b3f2fe1ee"
+ },
+ {
+  "surface": "hub",
+  "id": "seine-maritime",
+  "go": "58bd1622",
+  "date": "2026-11-16T12:27:49.636Z",
+  "cat": "PUBLISHED_VERIFIED",
+  "detail": "hubpub|seine-maritime|2c6cba3f592b3a87"
+ },
+ {
+  "surface": "hub",
+  "id": "haute-garonne",
+  "go": "8f217b1d",
+  "date": "2026-11-27T12:44:44.178Z",
+  "cat": "REJECTED_OR_REVIEW",
+  "detail": "hub|haute-garonne|f19ac47730351681 ; préparation appliquée, publication en REVIEW"
+ },
+ {
+  "surface": "état",
+  "id": "FR-2026-0004",
+  "go": "87a90d03",
+  "date": "2026-09-25T20:19:26.050Z",
+  "cat": "SUPERSEDED",
+  "detail": "proposé « condamnation non définitive » ; carte « enquête » ; base publiée"
+ },
+ {
+  "surface": "état",
+  "id": "FR-2026-0029",
+  "go": "799854cc",
+  "date": "2026-09-25T20:19:24.995Z",
+  "cat": "PUBLISHED_VERIFIED",
+  "detail": "proposé « condamnation non définitive » ; carte « condamnation non définitive » ; base publiée"
+ },
+ {
+  "surface": "état",
+  "id": "FR-2026-0001",
+  "go": "c15fa11e",
+  "date": "2026-09-25T20:19:25.171Z",
+  "cat": "PUBLISHED_VERIFIED",
+  "detail": "proposé « condamnation non définitive » ; carte « condamnation non définitive » ; base publiée"
+ },
+ {
+  "surface": "état",
+  "id": "FR-2026-0005",
+  "go": "275d28c3",
+  "date": "2026-09-25T20:19:26.340Z",
+  "cat": "PUBLISHED_VERIFIED",
+  "detail": "proposé « mise en examen » ; carte « mise en examen » ; base publiée"
+ },
+ {
+  "surface": "état",
+  "id": "FR-2026-0045",
+  "go": "055c8381",
+  "date": "2026-09-25T20:19:25.437Z",
+  "cat": "PUBLISHED_VERIFIED",
+  "detail": "proposé « condamnation non définitive » ; carte « condamnation non définitive » ; base publiée"
+ },
+ {
+  "surface": "état",
+  "id": "POC-05",
+  "go": "f11880fd",
+  "date": "2026-09-25T20:19:25.672Z",
+  "cat": "PUBLISHED_VERIFIED",
+  "detail": "proposé « relaxe / non-lieu / classement » ; carte « relaxe / non-lieu / classement » ; base publiée"
+ },
+ {
+  "surface": "état",
+  "id": "POC-09",
+  "go": "7cda64d3",
+  "date": "2026-09-25T20:19:25.929Z",
+  "cat": "PUBLISHED_VERIFIED",
+  "detail": "proposé « relaxe / non-lieu / classement » ; carte « relaxe / non-lieu / classement » ; base publiée"
+ },
+ {
+  "surface": "état",
+  "id": "PARIS-006",
+  "go": "5aa7ec2d",
+  "date": "2026-11-27T14:22:50.393Z",
+  "cat": "BLOCKED_QA",
+  "detail": "proposé « enquête » ; carte « plainte » ; base publiée"
+ },
+ {
+  "surface": "état",
+  "id": "POC-08",
+  "go": "250f1f6b",
+  "date": "2026-10-02T12:22:49.186Z",
+  "cat": "PUBLISHED_VERIFIED",
+  "detail": "proposé « enquête » ; carte « enquête » ; base publiée"
+ },
+ {
+  "surface": "état",
+  "id": "FR-2026-0127",
+  "go": "e890d5fa",
+  "date": "2026-10-09T13:06:17.176Z",
+  "cat": "NO_DESTINATION",
+  "detail": "proposé « enquête » ; carte « — » ; base candidate"
+ },
+ {
+  "surface": "état",
+  "id": "FR-2026-0004",
+  "go": "a2e36cea",
+  "date": "2026-10-09T13:06:12.914Z",
+  "cat": "SUPERSEDED",
+  "detail": "proposé « condamnation non définitive » ; carte « enquête » ; base publiée"
+ },
+ {
+  "surface": "état",
+  "id": "FR-2026-0136",
+  "go": "7a02ed30",
+  "date": "2026-10-13T09:41:38.133Z",
+  "cat": "NO_DESTINATION",
+  "detail": "proposé « mise en examen » ; carte « — » ; base candidate"
+ },
+ {
+  "surface": "état",
+  "id": "FR-2026-0047",
+  "go": "57a6d73d",
+  "date": "2026-10-30T21:02:27.418Z",
+  "cat": "PUBLISHED_VERIFIED",
+  "detail": "proposé « condamnation non définitive » ; carte « condamnation non définitive » ; base publiée"
+ },
+ {
+  "surface": "état",
+  "id": "FR-2026-0003",
+  "go": "ab79db79",
+  "date": "2026-10-30T21:01:36.000Z",
+  "cat": "PUBLISHED_VERIFIED",
+  "detail": "proposé « condamnation non définitive » ; carte « condamnation non définitive » ; base publiée"
+ },
+ {
+  "surface": "état",
+  "id": "FR-2026-0144",
+  "go": "29c813dc",
+  "date": "2026-11-13T15:05:03.027Z",
+  "cat": "PUBLISHED_VERIFIED",
+  "detail": "proposé « mise en examen » ; carte « mise en examen » ; base publiée"
+ },
+ {
+  "surface": "état",
+  "id": "FR-2026-0146",
+  "go": "0c289b64",
+  "date": "2026-11-27T14:31:55.784Z",
+  "cat": "PUBLISHED_VERIFIED",
+  "detail": "proposé « mise en examen » ; carte « mise en examen » ; base publiée"
+ },
+ {
+  "surface": "état",
+  "id": "POC-05",
+  "go": "f260ef64",
+  "date": "2026-11-27T14:32:11.993Z",
+  "cat": "PUBLISHED_VERIFIED",
+  "detail": "proposé « relaxe / non-lieu / classement » ; carte « relaxe / non-lieu / classement » ; base publiée"
+ },
+ {
+  "surface": "matière",
+  "id": "FR-2026-0002",
+  "go": "38e580a9",
+  "date": "2026-11-04T13:30:28.379Z",
+  "cat": "PUBLISHED_VERIFIED",
+  "detail": "projetée (matiere) ; contrôle du site 63/63"
+ },
+ {
+  "surface": "matière",
+  "id": "FR-2026-0032",
+  "go": "d384bea6",
+  "date": "2026-11-29T16:38:40.476Z",
+  "cat": "PUBLISHED_VERIFIED",
+  "detail": "projetée (matiere) ; contrôle du site 63/63"
+ },
+ {
+  "surface": "matière",
+  "id": "FR-2026-0032",
+  "go": "1419e918",
+  "date": "2026-09-25T20:19:26.619Z",
+  "cat": "NO_DESTINATION",
+  "detail": "fait sans libellé public (acte → événement si VALIDATE d’état)"
+ },
+ {
+  "surface": "matière",
+  "id": "FR-2026-0027",
+  "go": "5863bf46",
+  "date": "2026-11-29T16:39:39.122Z",
+  "cat": "PUBLISHED_VERIFIED",
+  "detail": "projetée (matiere) ; contrôle du site 63/63"
+ },
+ {
+  "surface": "matière",
+  "id": "FR-2026-0027",
+  "go": "b5e8cbbb",
+  "date": "2026-09-25T20:19:26.491Z",
+  "cat": "NO_DESTINATION",
+  "detail": "fait sans libellé public (acte → événement si VALIDATE d’état)"
+ },
+ {
+  "surface": "matière",
+  "id": "FR-2026-0144",
+  "go": "809a656b",
+  "date": "2026-11-27T21:01:47.421Z",
+  "cat": "PUBLISHED_VERIFIED",
+  "detail": "projetée (matiere) ; contrôle du site 63/63"
+ },
+ {
+  "surface": "matière",
+  "id": "FR-2026-0141",
+  "go": "84690ec5",
+  "date": "2026-11-27T21:04:53.499Z",
+  "cat": "NO_DESTINATION",
+  "detail": "affaire candidate"
+ },
+ {
+  "surface": "matière",
+  "id": "FR-2026-0146",
+  "go": "b4c410a5",
+  "date": "2026-11-21T12:10:03.896Z",
+  "cat": "NO_DESTINATION",
+  "detail": "libellé public mais aucune destination (territoire sans Hub publié / portée)"
+ },
+ {
+  "surface": "matière",
+  "id": "FR-2026-0013",
+  "go": "10d7a25b",
+  "date": "2026-11-27T14:29:13.389Z",
+  "cat": "NO_DESTINATION",
+  "detail": "libellé public mais aucune destination (territoire sans Hub publié / portée)"
+ },
+ {
+  "surface": "matière",
+  "id": "FR-2026-0042",
+  "go": "da6d85f1",
+  "date": "2026-11-27T14:27:54.586Z",
+  "cat": "PUBLISHED_VERIFIED",
+  "detail": "projetée (matiere) ; contrôle du site 63/63"
+ },
+ {
+  "surface": "matière",
+  "id": "FR-2026-0030",
+  "go": "9e516b3b",
+  "date": "2026-11-27T11:44:27.904Z",
+  "cat": "PUBLISHED_VERIFIED",
+  "detail": "projetée (matiere) ; contrôle du site 63/63"
+ },
+ {
+  "surface": "matière",
+  "id": "FR-2026-0143",
+  "go": "107ce96e",
+  "date": "2026-11-27T09:42:15.612Z",
+  "cat": "NO_DESTINATION",
+  "detail": "libellé public mais aucune destination (territoire sans Hub publié / portée)"
+ },
+ {
+  "surface": "matière",
+  "id": "FR-2026-0143",
+  "go": "7e837dd9",
+  "date": "2026-11-27T09:42:21.063Z",
+  "cat": "NO_DESTINATION",
+  "detail": "libellé public mais aucune destination (territoire sans Hub publié / portée)"
+ },
+ {
+  "surface": "matière",
+  "id": "FR-2026-0032",
+  "go": "3d2635ca",
+  "date": "2026-11-27T11:43:59.904Z",
+  "cat": "PUBLISHED_VERIFIED",
+  "detail": "projetée (matiere) ; contrôle du site 63/63"
+ },
+ {
+  "surface": "matière",
+  "id": "FR-2026-0029",
+  "go": "0607a641",
+  "date": "2026-11-26T16:53:51.044Z",
+  "cat": "PUBLISHED_VERIFIED",
+  "detail": "projetée (matiere) ; contrôle du site 63/63"
+ },
+ {
+  "surface": "matière",
+  "id": "FR-2026-0145",
+  "go": "8d6c327b",
+  "date": "2026-11-26T16:54:30.955Z",
+  "cat": "NO_DESTINATION",
+  "detail": "libellé public mais aucune destination (territoire sans Hub publié / portée)"
+ },
+ {
+  "surface": "matière",
+  "id": "POC-05",
+  "go": "0d12af7f",
+  "date": "2026-11-27T09:41:20.604Z",
+  "cat": "PUBLISHED_VERIFIED",
+  "detail": "projetée (matiere) ; contrôle du site 63/63"
+ },
+ {
+  "surface": "matière",
+  "id": "FR-2026-0042",
+  "go": "81b41f90",
+  "date": "2026-11-27T14:27:46.418Z",
+  "cat": "PUBLISHED_VERIFIED",
+  "detail": "projetée (matiere) ; contrôle du site 63/63"
+ },
+ {
+  "surface": "matière",
+  "id": "PARIS-006",
+  "go": "756c4706",
+  "date": "2026-11-27T14:24:12.396Z",
+  "cat": "PUBLISHED_VERIFIED",
+  "detail": "projetée (matiere) ; contrôle du site 63/63"
+ },
+ {
+  "surface": "matière",
+  "id": "PARIS-006",
+  "go": "46bcac74",
+  "date": "2026-11-27T14:24:16.745Z",
+  "cat": "PUBLISHED_VERIFIED",
+  "detail": "projetée (matiere) ; contrôle du site 63/63"
+ },
+ {
+  "surface": "matière",
+  "id": "POC-06",
+  "go": "4ea5151d",
+  "date": "2026-11-27T14:23:17.847Z",
+  "cat": "PUBLISHED_VERIFIED",
+  "detail": "projetée (matiere) ; contrôle du site 63/63"
+ },
+ {
+  "surface": "matière",
+  "id": "POC-06",
+  "go": "16de26e7",
+  "date": "2026-11-27T14:23:28.358Z",
+  "cat": "PUBLISHED_VERIFIED",
+  "detail": "projetée (matiere) ; contrôle du site 63/63"
+ },
+ {
+  "surface": "matière",
+  "id": "POC-05",
+  "go": "6b1d2635",
+  "date": "2026-11-27T09:41:19.844Z",
+  "cat": "PUBLISHED_VERIFIED",
+  "detail": "projetée (matiere) ; contrôle du site 63/63"
+ },
+ {
+  "surface": "matière",
+  "id": "POC-05",
+  "go": "e2223b02",
+  "date": "2026-11-27T09:41:21.347Z",
+  "cat": "PUBLISHED_VERIFIED",
+  "detail": "projetée (matiere) ; contrôle du site 63/63"
+ },
+ {
+  "surface": "matière",
+  "id": "POC-05",
+  "go": "76bdb409",
+  "date": "2026-11-27T09:42:08.794Z",
+  "cat": "PUBLISHED_VERIFIED",
+  "detail": "projetée (matiere) ; contrôle du site 63/63"
+ },
+ {
+  "surface": "matière",
+  "id": "POC-05",
+  "go": "bf5b110e",
+  "date": "2026-11-27T09:41:16.933Z",
+  "cat": "PUBLISHED_VERIFIED",
+  "detail": "projetée (matiere) ; contrôle du site 63/63"
+ },
+ {
+  "surface": "matière",
+  "id": "POC-05",
+  "go": "0f021471",
+  "date": "2026-11-27T09:41:24.015Z",
+  "cat": "PUBLISHED_VERIFIED",
+  "detail": "projetée (matiere) ; contrôle du site 63/63"
+ },
+ {
+  "surface": "matière",
+  "id": "FR-2026-0029",
+  "go": "e8200d19",
+  "date": "2026-10-10T13:45:16.616Z",
+  "cat": "NO_DESTINATION",
+  "detail": "fait sans libellé public (acte → événement si VALIDATE d’état)"
+ },
+ {
+  "surface": "matière",
+  "id": "POC-09",
+  "go": "c1966a11",
+  "date": "2026-11-27T09:40:33.864Z",
+  "cat": "PUBLISHED_VERIFIED",
+  "detail": "projetée (matiere) ; contrôle du site 63/63"
+ },
+ {
+  "surface": "matière",
+  "id": "POC-05",
+  "go": "df64c9d7",
+  "date": "2026-11-23T21:22:52.187Z",
+  "cat": "PUBLISHED_VERIFIED",
+  "detail": "projetée (matiere) ; contrôle du site 63/63"
+ },
+ {
+  "surface": "matière",
+  "id": "FR-2026-0001",
+  "go": "495cdd57",
+  "date": "2026-10-18T06:41:04.799Z",
+  "cat": "PUBLISHED_VERIFIED",
+  "detail": "projetée (matiere) ; contrôle du site 63/63"
+ },
+ {
+  "surface": "matière",
+  "id": "FR-2026-0137",
+  "go": "48deb9a2",
+  "date": "2026-10-16T11:55:15.289Z",
+  "cat": "PUBLISHED_VERIFIED",
+  "detail": "projetée (matiere) ; contrôle du site 63/63"
+ },
+ {
+  "surface": "matière",
+  "id": "FR-2026-0005",
+  "go": "002f6b1e",
+  "date": "2026-10-18T06:40:20.701Z",
+  "cat": "PUBLISHED_VERIFIED",
+  "detail": "projetée (matiere) ; contrôle du site 63/63"
+ },
+ {
+  "surface": "matière",
+  "id": "POC-07",
+  "go": "a788d3ce",
+  "date": "2026-10-21T08:14:55.979Z",
+  "cat": "PUBLISHED_VERIFIED",
+  "detail": "projetée (matiere) ; contrôle du site 63/63"
+ },
+ {
+  "surface": "matière",
+  "id": "FR-2026-0121",
+  "go": "a36dd65c",
+  "date": "2026-11-26T20:17:30.384Z",
+  "cat": "NO_DESTINATION",
+  "detail": "affaire candidate"
+ },
+ {
+  "surface": "matière",
+  "id": "FR-2026-0133",
+  "go": "e75935cc",
+  "date": "2026-11-26T20:17:18.697Z",
+  "cat": "NO_DESTINATION",
+  "detail": "libellé public mais aucune destination (territoire sans Hub publié / portée)"
+ },
+ {
+  "surface": "matière",
+  "id": "POC-05",
+  "go": "d828fe48",
+  "date": "2026-11-23T22:02:13.520Z",
+  "cat": "PUBLISHED_VERIFIED",
+  "detail": "projetée (matiere) ; contrôle du site 63/63"
+ },
+ {
+  "surface": "matière",
+  "id": "FR-2026-0133",
+  "go": "b7a50039",
+  "date": "2026-11-26T20:17:06.173Z",
+  "cat": "NO_DESTINATION",
+  "detail": "libellé public mais aucune destination (territoire sans Hub publié / portée)"
+ },
+ {
+  "surface": "matière",
+  "id": "PARIS-001",
+  "go": "ed160212",
+  "date": "2026-10-21T08:16:29.920Z",
+  "cat": "PUBLISHED_VERIFIED",
+  "detail": "projetée (matiere) ; contrôle du site 63/63"
+ },
+ {
+  "surface": "matière",
+  "id": "FR-2026-0013",
+  "go": "31864660",
+  "date": "2026-10-21T08:17:15.688Z",
+  "cat": "NO_DESTINATION",
+  "detail": "libellé public mais aucune destination (territoire sans Hub publié / portée)"
+ },
+ {
+  "surface": "matière",
+  "id": "FR-2026-0004",
+  "go": "8a7830d4",
+  "date": "2026-10-26T07:01:15.967Z",
+  "cat": "REJECTED_OR_REVIEW",
+  "detail": "affaire sous HOLD"
+ },
+ {
+  "surface": "matière",
+  "id": "FR-2026-0139",
+  "go": "5fd1d98c",
+  "date": "2026-10-26T13:16:28.027Z",
+  "cat": "PUBLISHED_VERIFIED",
+  "detail": "projetée (matiere) ; contrôle du site 63/63"
+ },
+ {
+  "surface": "matière",
+  "id": "POC-05",
+  "go": "23b1d808",
+  "date": "2026-11-23T22:02:13.293Z",
+  "cat": "PUBLISHED_VERIFIED",
+  "detail": "projetée (matiere) ; contrôle du site 63/63"
+ },
+ {
+  "surface": "matière",
+  "id": "POC-05",
+  "go": "32c5d4a3",
+  "date": "2026-11-23T22:02:13.444Z",
+  "cat": "PUBLISHED_VERIFIED",
+  "detail": "projetée (matiere) ; contrôle du site 63/63"
+ },
+ {
+  "surface": "matière",
+  "id": "FR-2026-0141",
+  "go": "fef8d4ee",
+  "date": "2026-10-27T08:17:00.732Z",
+  "cat": "PUBLISHED_VERIFIED",
+  "detail": "projetée (matiere) ; contrôle du site 63/63"
+ },
+ {
+  "surface": "matière",
+  "id": "FR-2026-0141",
+  "go": "1c38fbf7",
+  "date": "2026-10-27T08:19:13.720Z",
+  "cat": "NO_DESTINATION",
+  "detail": "fait sans libellé public (acte → événement si VALIDATE d’état)"
+ },
+ {
+  "surface": "matière",
+  "id": "POC-05",
+  "go": "80f77bf1",
+  "date": "2026-11-23T22:02:13.203Z",
+  "cat": "PUBLISHED_VERIFIED",
+  "detail": "projetée (matiere) ; contrôle du site 63/63"
+ },
+ {
+  "surface": "matière",
+  "id": "POC-05",
+  "go": "a098defb",
+  "date": "2026-11-23T22:02:13.391Z",
+  "cat": "PUBLISHED_VERIFIED",
+  "detail": "projetée (matiere) ; contrôle du site 63/63"
+ },
+ {
+  "surface": "matière",
+  "id": "POC-09",
+  "go": "f5a8673e",
+  "date": "2026-11-23T19:56:44.084Z",
+  "cat": "PUBLISHED_VERIFIED",
+  "detail": "projetée (matiere) ; contrôle du site 63/63"
+ },
+ {
+  "surface": "matière",
+  "id": "POC-05",
+  "go": "b80f8384",
+  "date": "2026-11-23T21:33:10.808Z",
+  "cat": "PUBLISHED_VERIFIED",
+  "detail": "projetée (matiere) ; contrôle du site 63/63"
+ },
+ {
+  "surface": "matière",
+  "id": "FR-2026-0012",
+  "go": "d2e2484d",
+  "date": "2026-11-23T20:07:28.230Z",
+  "cat": "NO_DESTINATION",
+  "detail": "libellé public mais aucune destination (territoire sans Hub publié / portée)"
+ },
+ {
+  "surface": "matière",
+  "id": "FR-2026-0030",
+  "go": "c6fa79d5",
+  "date": "2026-11-27T11:44:25.679Z",
+  "cat": "PUBLISHED_VERIFIED",
+  "detail": "projetée (matiere) ; contrôle du site 63/63"
+ },
+ {
+  "surface": "matière",
+  "id": "POC-03",
+  "go": "b85c29a2",
+  "date": "2026-11-27T11:43:25.414Z",
+  "cat": "PUBLISHED_VERIFIED",
+  "detail": "projetée (matiere) ; contrôle du site 63/63"
+ },
+ {
+  "surface": "matière",
+  "id": "POC-05",
+  "go": "f1daa077",
+  "date": "2026-11-07T09:41:43.450Z",
+  "cat": "PUBLISHED_VERIFIED",
+  "detail": "projetée (matiere) ; contrôle du site 63/63"
+ },
+ {
+  "surface": "matière",
+  "id": "FR-2026-0148",
+  "go": "c3e66a7d",
+  "date": "2026-11-14T14:05:04.332Z",
+  "cat": "PUBLISHED_VERIFIED",
+  "detail": "projetée (matiere) ; contrôle du site 63/63"
+ },
+ {
+  "surface": "matière",
+  "id": "FR-2026-0133",
+  "go": "83d53331",
+  "date": "2026-11-09T14:54:42.373Z",
+  "cat": "NO_DESTINATION",
+  "detail": "libellé public mais aucune destination (territoire sans Hub publié / portée)"
+ },
+ {
+  "surface": "matière",
+  "id": "FR-2026-0004",
+  "go": "828a3a91",
+  "date": "2026-11-09T14:55:28.990Z",
+  "cat": "REJECTED_OR_REVIEW",
+  "detail": "affaire sous HOLD"
+ },
+ {
+  "surface": "matière",
+  "id": "FR-2026-0029",
+  "go": "56564685",
+  "date": "2026-11-10T12:09:46.961Z",
+  "cat": "NO_DESTINATION",
+  "detail": "libellé public mais aucune destination (territoire sans Hub publié / portée)"
+ },
+ {
+  "surface": "matière",
+  "id": "FR-2026-0145",
+  "go": "1f208fff",
+  "date": "2026-11-12T11:14:48.402Z",
+  "cat": "NO_DESTINATION",
+  "detail": "libellé public mais aucune destination (territoire sans Hub publié / portée)"
+ },
+ {
+  "surface": "matière",
+  "id": "FR-2026-0027",
+  "go": "4bc50b1c",
+  "date": "2026-11-29T16:39:32.801Z",
+  "cat": "PUBLISHED_VERIFIED",
+  "detail": "projetée (matiere) ; contrôle du site 63/63"
+ },
+ {
+  "surface": "matière",
+  "id": "FR-2026-0032",
+  "go": "e0904701",
+  "date": "2026-11-29T16:39:13.486Z",
+  "cat": "PUBLISHED_VERIFIED",
+  "detail": "projetée (matiere) ; contrôle du site 63/63"
+ },
+ {
+  "surface": "matière",
+  "id": "POC-10",
+  "go": "635d0801",
+  "date": "2026-11-24T19:43:35.526Z",
+  "cat": "PUBLISHED_VERIFIED",
+  "detail": "projetée (matiere) ; contrôle du site 63/63"
+ },
+ {
+  "surface": "matière",
+  "id": "FR-2026-0121",
+  "go": "1f748e9a",
+  "date": "2026-11-26T20:17:28.904Z",
+  "cat": "NO_DESTINATION",
+  "detail": "affaire candidate"
+ },
+ {
+  "surface": "matière",
+  "id": "FR-2026-0118",
+  "go": "7a1107c6",
+  "date": "2026-11-29T16:37:00.639Z",
+  "cat": "NO_DESTINATION",
+  "detail": "affaire candidate"
+ },
+ {
+  "surface": "matière",
+  "id": "FR-2026-0046",
+  "go": "683d88bd",
+  "date": "2026-11-29T16:37:47.784Z",
+  "cat": "PUBLISHED_VERIFIED",
+  "detail": "projetée (matiere) ; contrôle du site 63/63"
+ },
+ {
+  "surface": "matière",
+  "id": "FR-2026-0148",
+  "go": "e074d4f8",
+  "date": "2026-11-24T20:28:09.497Z",
+  "cat": "PUBLISHED_VERIFIED",
+  "detail": "projetée (matiere) ; contrôle du site 63/63"
+ },
+ {
+  "surface": "matière",
+  "id": "FR-2026-0146",
+  "go": "b9d70794",
+  "date": "2026-11-13T15:04:03.374Z",
+  "cat": "PUBLISHED_VERIFIED",
+  "detail": "projetée (matiere) ; contrôle du site 63/63"
+ },
+ {
+  "surface": "matière",
+  "id": "FR-2026-0005",
+  "go": "dfcc5c1c",
+  "date": "2026-11-14T14:06:58.924Z",
+  "cat": "NO_DESTINATION",
+  "detail": "fait sans libellé public (acte → événement si VALIDATE d’état)"
+ },
+ {
+  "surface": "matière",
+  "id": "FR-2026-0114",
+  "go": "22957a60",
+  "date": "2026-11-14T14:06:01.087Z",
+  "cat": "PUBLISHED_VERIFIED",
+  "detail": "projetée (matiere) ; contrôle du site 63/63"
+ },
+ {
+  "surface": "matière",
+  "id": "FR-2026-0127",
+  "go": "ab72bbc9",
+  "date": "2026-11-28T16:19:42.367Z",
+  "cat": "NO_DESTINATION",
+  "detail": "affaire candidate"
+ },
+ {
+  "surface": "matière",
+  "id": "FR-2026-0128",
+  "go": "ccbd754f",
+  "date": "2026-11-28T16:18:52.412Z",
+  "cat": "NO_DESTINATION",
+  "detail": "affaire candidate"
+ },
+ {
+  "surface": "matière",
+  "id": "FR-2026-0133",
+  "go": "2ab37357",
+  "date": "2026-11-18T14:13:55.060Z",
+  "cat": "PUBLISHED_VERIFIED",
+  "detail": "projetée (matiere) ; contrôle du site 63/63"
+ },
+ {
+  "surface": "matière",
+  "id": "FR-2026-0144",
+  "go": "f379284e",
+  "date": "2026-11-26T08:43:19.256Z",
+  "cat": "PUBLISHED_VERIFIED",
+  "detail": "projetée (matiere) ; contrôle du site 63/63"
+ },
+ {
+  "surface": "matière",
+  "id": "FR-2026-0121",
+  "go": "880439ea",
+  "date": "2026-11-26T08:45:56.412Z",
+  "cat": "NO_DESTINATION",
+  "detail": "affaire candidate"
+ },
+ {
+  "surface": "matière",
+  "id": "FR-2026-0144",
+  "go": "955ab7a3",
+  "date": "2026-11-26T15:09:29.089Z",
+  "cat": "PUBLISHED_VERIFIED",
+  "detail": "projetée (matiere) ; contrôle du site 63/63"
+ },
+ {
+  "surface": "matière",
+  "id": "FR-2026-0046",
+  "go": "f64ef713",
+  "date": "2026-11-26T13:26:24.350Z",
+  "cat": "NO_DESTINATION",
+  "detail": "libellé public mais aucune destination (territoire sans Hub publié / portée)"
+ },
+ {
+  "surface": "matière",
+  "id": "FR-2026-0137",
+  "go": "dd51e957",
+  "date": "2026-11-26T13:23:15.048Z",
+  "cat": "PUBLISHED_VERIFIED",
+  "detail": "projetée (matiere) ; contrôle du site 63/63"
+ },
+ {
+  "surface": "matière",
+  "id": "FR-2026-0117",
+  "go": "6f411b97",
+  "date": "2026-11-26T13:23:45.555Z",
+  "cat": "PUBLISHED_VERIFIED",
+  "detail": "projetée (matiere) ; contrôle du site 63/63"
+ },
+ {
+  "surface": "matière",
+  "id": "POC-09",
+  "go": "ecb49a7c",
+  "date": "2026-11-26T11:55:05.128Z",
+  "cat": "PUBLISHED_VERIFIED",
+  "detail": "projetée (matiere) ; contrôle du site 63/63"
+ },
+ {
+  "surface": "matière",
+  "id": "FR-2026-0137",
+  "go": "53e6c697",
+  "date": "2026-11-26T13:23:10.372Z",
+  "cat": "PUBLISHED_VERIFIED",
+  "detail": "projetée (matiere) ; contrôle du site 63/63"
+ },
+ {
+  "surface": "matière",
+  "id": "FR-2026-0117",
+  "go": "f0434e48",
+  "date": "2026-11-26T13:23:43.602Z",
+  "cat": "PUBLISHED_VERIFIED",
+  "detail": "projetée (matiere) ; contrôle du site 63/63"
+ },
+ {
+  "surface": "matière",
+  "id": "POC-10",
+  "go": "8ef3a9d4",
+  "date": "2026-11-26T15:09:28.439Z",
+  "cat": "PUBLISHED_VERIFIED",
+  "detail": "projetée (matiere) ; contrôle du site 63/63"
+ },
+ {
+  "surface": "matière",
+  "id": "PARIS-006",
+  "go": "87387d3c",
+  "date": "2026-11-26T15:09:28.551Z",
+  "cat": "PUBLISHED_VERIFIED",
+  "detail": "projetée (matiere) ; contrôle du site 63/63"
+ },
+ {
+  "surface": "matière",
+  "id": "PARIS-006",
+  "go": "eac7ef91",
+  "date": "2026-11-26T15:09:28.639Z",
+  "cat": "PUBLISHED_VERIFIED",
+  "detail": "projetée (matiere) ; contrôle du site 63/63"
+ },
+ {
+  "surface": "matière",
+  "id": "FR-2026-0146",
+  "go": "7fc586dc",
+  "date": "2026-11-26T15:09:28.734Z",
+  "cat": "PUBLISHED_VERIFIED",
+  "detail": "projetée (matiere) ; contrôle du site 63/63"
+ },
+ {
+  "surface": "matière",
+  "id": "FR-2026-0144",
+  "go": "81b223b2",
+  "date": "2026-11-26T15:09:28.996Z",
+  "cat": "PUBLISHED_VERIFIED",
+  "detail": "projetée (matiere) ; contrôle du site 63/63"
+ },
+ {
+  "surface": "matière",
+  "id": "FR-2026-0144",
+  "go": "eb8e2fb0",
+  "date": "2026-11-26T15:09:29.176Z",
+  "cat": "PUBLISHED_VERIFIED",
+  "detail": "projetée (matiere) ; contrôle du site 63/63"
+ },
+ {
+  "surface": "matière",
+  "id": "FR-2026-0005",
+  "go": "4cdf41b1",
+  "date": "2026-11-26T17:02:11.957Z",
+  "cat": "PUBLISHED_VERIFIED",
+  "detail": "projetée (matiere) ; contrôle du site 63/63"
+ },
+ {
+  "surface": "matière",
+  "id": "FR-2026-0005",
+  "go": "3619a301",
+  "date": "2026-11-26T17:02:14.755Z",
+  "cat": "PUBLISHED_VERIFIED",
+  "detail": "projetée (matiere) ; contrôle du site 63/63"
+ },
+ {
+  "surface": "matière",
+  "id": "FR-2026-0005",
+  "go": "f1de1af9",
+  "date": "2026-11-26T17:02:17.960Z",
+  "cat": "PUBLISHED_VERIFIED",
+  "detail": "projetée (matiere) ; contrôle du site 63/63"
+ },
+ {
+  "surface": "matière",
+  "id": "FR-2026-0118",
+  "go": "b14632f0",
+  "date": "2026-11-26T16:49:11.394Z",
+  "cat": "NO_DESTINATION",
+  "detail": "affaire candidate"
+ },
+ {
+  "surface": "matière",
+  "id": "FR-2026-0133",
+  "go": "20cc8b35",
+  "date": "2026-11-26T16:55:41.078Z",
+  "cat": "PUBLISHED_VERIFIED",
+  "detail": "projetée (matiere) ; contrôle du site 63/63"
+ },
+ {
+  "surface": "matière",
+  "id": "FR-2026-0005",
+  "go": "c56311ff",
+  "date": "2026-11-26T17:02:11.233Z",
+  "cat": "PUBLISHED_VERIFIED",
+  "detail": "projetée (matiere) ; contrôle du site 63/63"
+ },
+ {
+  "surface": "matière",
+  "id": "FR-2026-0005",
+  "go": "4ac05242",
+  "date": "2026-11-26T17:02:14.766Z",
+  "cat": "PUBLISHED_VERIFIED",
+  "detail": "projetée (matiere) ; contrôle du site 63/63"
+ },
+ {
+  "surface": "matière",
+  "id": "FR-2026-0115",
+  "go": "2e0821e3",
+  "date": "2026-11-26T16:52:05.769Z",
+  "cat": "PUBLISHED_VERIFIED",
+  "detail": "projetée (matiere) ; contrôle du site 63/63"
+ },
+ {
+  "surface": "matière",
+  "id": "FR-2026-0114",
+  "go": "181525ea",
+  "date": "2026-11-26T16:52:17.365Z",
+  "cat": "PUBLISHED_VERIFIED",
+  "detail": "projetée (matiere) ; contrôle du site 63/63"
+ },
+ {
+  "surface": "matière",
+  "id": "FR-2026-0144",
+  "go": "48102645",
+  "date": "2026-11-26T16:54:27.663Z",
+  "cat": "PUBLISHED_VERIFIED",
+  "detail": "projetée (matiere) ; contrôle du site 63/63"
+ },
+ {
+  "surface": "matière",
+  "id": "FR-2026-0137",
+  "go": "6ba96df2",
+  "date": "2026-11-26T16:55:10.477Z",
+  "cat": "PUBLISHED_VERIFIED",
+  "detail": "projetée (matiere) ; contrôle du site 63/63"
+ },
+ {
+  "surface": "matière",
+  "id": "FR-2026-0005",
+  "go": "bd6d1e69",
+  "date": "2026-11-26T17:02:09.723Z",
+  "cat": "PUBLISHED_VERIFIED",
+  "detail": "projetée (matiere) ; contrôle du site 63/63"
+ },
+ {
+  "surface": "matière",
+  "id": "FR-2026-0121",
+  "go": "4e116cd2",
+  "date": "2026-11-26T20:17:35.045Z",
+  "cat": "NO_DESTINATION",
+  "detail": "affaire candidate"
+ },
+ {
+  "surface": "matière",
+  "id": "FR-2026-0121",
+  "go": "bbb91114",
+  "date": "2026-11-26T20:17:43.149Z",
+  "cat": "NO_DESTINATION",
+  "detail": "affaire candidate"
+ },
+ {
+  "surface": "matière",
+  "id": "FR-2026-0030",
+  "go": "08e90ce3",
+  "date": "2026-11-27T11:44:57.687Z",
+  "cat": "PUBLISHED_VERIFIED",
+  "detail": "projetée (matiere) ; contrôle du site 63/63"
+ },
+ {
+  "surface": "matière",
+  "id": "POC-06",
+  "go": "9180b701",
+  "date": "2026-11-27T14:23:24.237Z",
+  "cat": "PUBLISHED_VERIFIED",
+  "detail": "projetée (matiere) ; contrôle du site 63/63"
+ },
+ {
+  "surface": "matière",
+  "id": "POC-06",
+  "go": "c63e64f5",
+  "date": "2026-11-27T14:23:33.963Z",
+  "cat": "PUBLISHED_VERIFIED",
+  "detail": "projetée (matiere) ; contrôle du site 63/63"
+ },
+ {
+  "surface": "matière",
+  "id": "FR-2026-0042",
+  "go": "9a1d8622",
+  "date": "2026-11-27T14:27:59.465Z",
+  "cat": "PUBLISHED_VERIFIED",
+  "detail": "projetée (matiere) ; contrôle du site 63/63"
+ },
+ {
+  "surface": "matière",
+  "id": "FR-2026-0023",
+  "go": "feb4aa00",
+  "date": "2026-11-27T14:28:41.253Z",
+  "cat": "PUBLISHED_VERIFIED",
+  "detail": "projetée (matiere) ; contrôle du site 63/63"
+ },
+ {
+  "surface": "matière",
+  "id": "FR-2026-0011",
+  "go": "ea252d65",
+  "date": "2026-11-27T14:32:41.973Z",
+  "cat": "PUBLISHED_VERIFIED",
+  "detail": "projetée (matiere) ; contrôle du site 63/63"
+ },
+ {
+  "surface": "matière",
+  "id": "FR-2026-0048",
+  "go": "7bea7555",
+  "date": "2026-11-27T14:32:20.240Z",
+  "cat": "PUBLISHED_VERIFIED",
+  "detail": "projetée (matiere) ; contrôle du site 63/63"
+ },
+ {
+  "surface": "matière",
+  "id": "FR-2026-0133",
+  "go": "fa90c6c8",
+  "date": "2026-11-27T21:00:31.875Z",
+  "cat": "PUBLISHED_VERIFIED",
+  "detail": "projetée (matiere) ; contrôle du site 63/63"
+ },
+ {
+  "surface": "matière",
+  "id": "FR-2026-0133",
+  "go": "1c89da5f",
+  "date": "2026-11-27T21:00:35.278Z",
+  "cat": "PUBLISHED_VERIFIED",
+  "detail": "projetée (matiere) ; contrôle du site 63/63"
+ },
+ {
+  "surface": "matière",
+  "id": "FR-2026-0048",
+  "go": "5da0c8f1",
+  "date": "2026-11-27T21:01:32.078Z",
+  "cat": "PUBLISHED_VERIFIED",
+  "detail": "projetée (matiere) ; contrôle du site 63/63"
+ },
+ {
+  "surface": "matière",
+  "id": "FR-2026-0128",
+  "go": "054c46ea",
+  "date": "2026-11-27T21:05:49.323Z",
+  "cat": "NO_DESTINATION",
+  "detail": "affaire candidate"
+ },
+ {
+  "surface": "matière",
+  "id": "FR-2026-0128",
+  "go": "0ada22fa",
+  "date": "2026-11-28T16:19:03.207Z",
+  "cat": "NO_DESTINATION",
+  "detail": "affaire candidate"
+ },
+ {
+  "surface": "matière",
+  "id": "FR-2026-0121",
+  "go": "a0d15c67",
+  "date": "2026-11-28T16:20:00.420Z",
+  "cat": "NO_DESTINATION",
+  "detail": "affaire candidate"
+ },
+ {
+  "surface": "matière",
+  "id": "FR-2026-0148",
+  "go": "17c6487b",
+  "date": "2026-11-29T16:35:41.887Z",
+  "cat": "PUBLISHED_VERIFIED",
+  "detail": "projetée (matiere) ; contrôle du site 63/63"
+ },
+ {
+  "surface": "matière",
+  "id": "FR-2026-0046",
+  "go": "59846cc9",
+  "date": "2026-11-29T16:37:52.584Z",
+  "cat": "PUBLISHED_VERIFIED",
+  "detail": "projetée (matiere) ; contrôle du site 63/63"
+ },
+ {
+  "surface": "matière",
+  "id": "FR-2026-0046",
+  "go": "c1530109",
+  "date": "2026-11-29T16:38:14.283Z",
+  "cat": "PUBLISHED_VERIFIED",
+  "detail": "projetée (matiere) ; contrôle du site 63/63"
+ }
+]

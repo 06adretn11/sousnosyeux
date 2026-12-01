@@ -675,6 +675,13 @@ console.log('\nF. Aucun contournement : seuls les chemins protégés atteignent 
   const raisons = (d) => evaluerCandidat(cand, { ...ctxBase, dossierCourant: d }).raisons.filter((x) => /n’est plus la version courante/.test(x));
   verifie('evaluerCandidat : version ancienne mais matière conservée ⇒ pas de motif « plus la version courante »', raisons(servi).length === 0);
   verifie('evaluerCandidat : version ancienne et matière absente ⇒ motif conservé', raisons({ deroule: [] }).length === 1);
+  // Non-récidive (01/12, 13 h) : la PR 176 n'avait raccordé que relais-social.mjs ; relais-instagram.mjs évaluait sans la version servie ⇒ 29 faux refus Instagram.
+  // Chaque contexte d'éligibilité construit en production fournit `dossierCourant` (ou réutilise un contexte qui le fournit).
+  for (const f of ['scripts/lib/relais-social.mjs', 'scripts/lib/relais-instagram.mjs', 'scripts/diffuser-social.mjs']) {
+    const src = readFileSync(join(racine, f), 'utf8');
+    const contextes = src.match(/ficheHash: compo\.ev\.fiches_approuvees\?\.\[c\.case_id\]\?\.hash \?\? null,[^\n]*/g) || [];
+    verifie(`${f} : chaque contexte d’éligibilité fournit la version servie (${contextes.length} contexte(s))`, contextes.length > 0 && contextes.every((l) => l.includes('dossierCourant:')));
+  }
 }
 
 console.log(ko ? `\n❌ ${ko} vérification(s) en échec` : '\n✅ relais social REVIEW : anti-backfill, GO, retraits, coupe-circuit et absence de contournement démontrés');

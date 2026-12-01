@@ -235,7 +235,7 @@ export async function examinerInstagram({ c, base, deps, act, rejouer = false, i
   if (props.some((p) => p.decision === 'GO_I' || p.decision === 'REFUS')) return { etat: 'ignore' };       // décidé : jamais reproposé
   if (await ledger.lire(base, CANAL_INSTAGRAM)) return { etat: 'ignore' };                                  // déjà diffusé (ou en cours) sur Instagram : une seule fois par événement
   if (ouverte) return { etat: 'ouverte', ouverte };                                                         // en attente de clic
-  const ctx = { t0: activation.t0, now, holds, entree: compo.cases.get(c.case_id) ?? null, ficheHash: compo.ev.fiches_approuvees?.[c.case_id]?.hash ?? null,
+  const ctx = { t0: activation.t0, now, holds, entree: compo.cases.get(c.case_id) ?? null, ficheHash: compo.ev.fiches_approuvees?.[c.case_id]?.hash ?? null, dossierCourant: compo.dossierFiche?.(c.case_id)?.d ?? null,
     servi: deps.servi(c.case_id), ficheServie: await deps.ficheServie(c.case_id), proposition: false, ledger: false };
   const v = evaluerCandidat({ ...c, event_key: base }, ctx);
   if (!v.ok) return { etat: 'silence', motif: v.raisons.join(' ; ') };
@@ -341,7 +341,7 @@ export async function publierInstagram(deps) {
         if (!c) bloque = 'obsolete: événement introuvable ou modifié depuis la proposition';
         else {
           const cc = { ...c, event_key: base };
-          const v = evaluerCandidat(cc, { t0: activation.t0, now, holds, entree: compo.cases.get(c.case_id) ?? null, ficheHash: compo.ev.fiches_approuvees?.[c.case_id]?.hash ?? null,
+          const v = evaluerCandidat(cc, { t0: activation.t0, now, holds, entree: compo.cases.get(c.case_id) ?? null, ficheHash: compo.ev.fiches_approuvees?.[c.case_id]?.hash ?? null, dossierCourant: compo.dossierFiche?.(c.case_id)?.d ?? null,
             servi: deps.servi(c.case_id), ficheServie: await deps.ficheServie(c.case_id), proposition: false, ledger: false });
           const pf = v.ok ? controlerPareFeu({ event_key: base, canal: CANAL_INSTAGRAM, diffusions: await port.diffusionsDeAffaire(c.case_id, new Date(now.getTime() - 36 * HEURE)), now }) : [];
           if (!v.ok) bloque = `bloque: ${v.raisons.join(' ; ')}`;
