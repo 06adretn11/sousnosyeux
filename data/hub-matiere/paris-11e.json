@@ -357,6 +357,87 @@
           ]
         },
         {
+          "date": "2025-11",
+          "type": "plainte",
+          "texte": "Selon ICI, l'animateur a fait l'objet d'une plainte en novembre 2025, la première alerte ayant été lancée par la mère d'une des enfants après le témoignage de sa fille.",
+          "acteur": null,
+          "source": {
+            "url": "https://www.ici.fr/ile-de-france/paris-75/paris/violences-sexuelles-dans-le-periscolaire-a-paris-un-animateur-d-une-ecole-maternelle-mis-en-examen-et-ecroue-3298366",
+            "acces": "libre",
+            "media": "ICI (France Bleu)",
+            "publie_le": "2026-05-12"
+          },
+          "date_nature": "approximative",
+          "sources_complementaires": [
+            {
+              "url": "https://www.bfmtv.com/police-justice/periscolaire-a-paris-un-animateur-de-21-ans-ecroue-apres-des-soupcons-d-abus-sexuels-sur-trois-enfants-dans-une-ecole-maternelle_AN-202605120597.html",
+              "acces": "libre",
+              "media": "BFMTV",
+              "publie_le": "2026-05-12"
+            },
+            {
+              "url": "https://www.ledauphine.com/faits-divers-justice/2026/05/12/un-animateur-d-une-ecole-maternelle-mis-en-examen-pour-violences-sexuelles-sur-trois-enfants",
+              "acces": "libre",
+              "media": "Le Dauphiné Libéré",
+              "publie_le": "2026-05-12"
+            }
+          ]
+        },
+        {
+          "date": "2026-01",
+          "type": "signalement",
+          "texte": "Selon ICI (France Bleu), en janvier 2026, le parquet de Paris a reçu un signalement évoquant d'autres victimes présumées de faits susceptibles d'avoir été commis à l'automne 2025.",
+          "acteur": "parquet de Paris",
+          "source": {
+            "url": "https://www.ici.fr/ile-de-france/paris-75/paris/violences-sexuelles-dans-le-periscolaire-a-paris-un-animateur-d-une-ecole-maternelle-mis-en-examen-et-ecroue-3298366",
+            "acces": "libre",
+            "media": "ICI (France Bleu)",
+            "publie_le": "2026-05-12"
+          },
+          "date_nature": "approximative",
+          "sources_complementaires": [
+            {
+              "url": "https://www.ledauphine.com/faits-divers-justice/2026/05/12/un-animateur-d-une-ecole-maternelle-mis-en-examen-pour-violences-sexuelles-sur-trois-enfants",
+              "acces": "libre",
+              "media": "Le Dauphiné Libéré",
+              "publie_le": "2026-05-12"
+            },
+            {
+              "url": "https://www.bfmtv.com/police-justice/periscolaire-a-paris-un-animateur-de-21-ans-ecroue-apres-des-soupcons-d-abus-sexuels-sur-trois-enfants-dans-une-ecole-maternelle_AN-202605120597.html",
+              "acces": "libre",
+              "media": "BFMTV",
+              "publie_le": "2026-05-12"
+            }
+          ]
+        },
+        {
+          "date": "2026-04-28",
+          "type": "garde_a_vue",
+          "texte": "Selon BFMTV, l'animateur a été interpellé le 28 avril 2026.",
+          "acteur": null,
+          "source": {
+            "url": "https://www.bfmtv.com/police-justice/periscolaire-a-paris-un-animateur-de-21-ans-ecroue-apres-des-soupcons-d-abus-sexuels-sur-trois-enfants-dans-une-ecole-maternelle_AN-202605120597.html",
+            "acces": "libre",
+            "media": "BFMTV",
+            "publie_le": "2026-05-12"
+          },
+          "date_nature": "evenement",
+          "sources_complementaires": [
+            {
+              "url": "https://www.ici.fr/ile-de-france/paris-75/paris/violences-sexuelles-dans-le-periscolaire-a-paris-un-animateur-d-une-ecole-maternelle-mis-en-examen-et-ecroue-3298366",
+              "acces": "libre",
+              "media": "ICI (France Bleu)",
+              "publie_le": "2026-05-12"
+            },
+            {
+              "url": "https://www.ledauphine.com/faits-divers-justice/2026/05/12/un-animateur-d-une-ecole-maternelle-mis-en-examen-pour-violences-sexuelles-sur-trois-enfants",
+              "acces": "libre",
+              "media": "Le Dauphiné Libéré",
+              "publie_le": "2026-05-12"
+            }
+          ]
+        },
+        {
           "date": "2026-04-30",
           "type": "mise_en_examen",
           "texte": "Selon le parquet de Paris, un animateur de l'école maternelle Servan a été mis en examen et placé en détention provisoire pour des \"gestes de nature sexuelle\".",
@@ -373,6 +454,12 @@
               "url": "https://www.bfmtv.com/police-justice/periscolaire-a-paris-un-animateur-de-21-ans-ecroue-apres-des-soupcons-d-abus-sexuels-sur-trois-enfants-dans-une-ecole-maternelle_AN-202605120597.html",
               "acces": "libre",
               "media": "BFMTV",
+              "publie_le": "2026-05-12"
+            },
+            {
+              "url": "https://www.ledauphine.com/faits-divers-justice/2026/05/12/un-animateur-d-une-ecole-maternelle-mis-en-examen-pour-violences-sexuelles-sur-trois-enfants",
+              "acces": "libre",
+              "media": "Le Dauphiné Libéré",
               "publie_le": "2026-05-12"
             }
           ]
@@ -442,6 +529,39 @@
               "acces": "libre",
               "media": "ICI (France Bleu)",
               "publie_le": "2026-05-12"
+            },
+            {
+              "url": "https://www.ledauphine.com/faits-divers-justice/2026/05/12/un-animateur-d-une-ecole-maternelle-mis-en-examen-pour-violences-sexuelles-sur-trois-enfants",
+              "acces": "libre",
+              "media": "Le Dauphiné Libéré",
+              "publie_le": "2026-05-12"
+            }
+          ]
+        },
+        {
+          "date": null,
+          "type": "enquete",
+          "texte": "Selon Le Dauphiné Libéré, Saisi par cette plainte, le parquet a confié l'enquête à la Brigade de protection des mineurs (BPM) de la direction de la police judiciaire de la préfecture de police de Paris.",
+          "acteur": "parquet de Paris",
+          "source": {
+            "url": "https://www.ledauphine.com/faits-divers-justice/2026/05/12/un-animateur-d-une-ecole-maternelle-mis-en-examen-pour-violences-sexuelles-sur-trois-enfants",
+            "acces": "libre",
+            "media": "Le Dauphiné Libéré",
+            "publie_le": "2026-05-12"
+          },
+          "date_nature": "article",
+          "sources_complementaires": [
+            {
+              "url": "https://www.ici.fr/ile-de-france/paris-75/paris/violences-sexuelles-dans-le-periscolaire-a-paris-un-animateur-d-une-ecole-maternelle-mis-en-examen-et-ecroue-3298366",
+              "acces": "libre",
+              "media": "ICI (France Bleu)",
+              "publie_le": "2026-05-12"
+            },
+            {
+              "url": "https://www.bfmtv.com/police-justice/periscolaire-a-paris-un-animateur-de-21-ans-ecroue-apres-des-soupcons-d-abus-sexuels-sur-trois-enfants-dans-une-ecole-maternelle_AN-202605120597.html",
+              "acces": "libre",
+              "media": "BFMTV",
+              "publie_le": "2026-05-12"
             }
           ]
         },
@@ -463,6 +583,12 @@
               "acces": "libre",
               "media": "ICI (France Bleu)",
               "publie_le": "2026-05-12"
+            },
+            {
+              "url": "https://www.ledauphine.com/faits-divers-justice/2026/05/12/un-animateur-d-une-ecole-maternelle-mis-en-examen-pour-violences-sexuelles-sur-trois-enfants",
+              "acces": "libre",
+              "media": "Le Dauphiné Libéré",
+              "publie_le": "2026-05-12"
             }
           ]
         },
@@ -477,7 +603,15 @@
             "media": "ICI (France Bleu)",
             "publie_le": "2026-05-12"
           },
-          "date_nature": "approximative"
+          "date_nature": "approximative",
+          "sources_complementaires": [
+            {
+              "url": "https://www.ledauphine.com/faits-divers-justice/2026/05/12/un-animateur-d-une-ecole-maternelle-mis-en-examen-pour-violences-sexuelles-sur-trois-enfants",
+              "acces": "libre",
+              "media": "Le Dauphiné Libéré",
+              "publie_le": "2026-05-12"
+            }
+          ]
         },
         {
           "date": "2026-04-28",
@@ -496,6 +630,12 @@
               "url": "https://www.ici.fr/ile-de-france/paris-75/paris/violences-sexuelles-dans-le-periscolaire-a-paris-un-animateur-d-une-ecole-maternelle-mis-en-examen-et-ecroue-3298366",
               "acces": "libre",
               "media": "ICI (France Bleu)",
+              "publie_le": "2026-05-12"
+            },
+            {
+              "url": "https://www.ledauphine.com/faits-divers-justice/2026/05/12/un-animateur-d-une-ecole-maternelle-mis-en-examen-pour-violences-sexuelles-sur-trois-enfants",
+              "acces": "libre",
+              "media": "Le Dauphiné Libéré",
               "publie_le": "2026-05-12"
             }
           ]
@@ -520,6 +660,46 @@
               "publie_le": "2026-05-12"
             }
           ]
+        },
+        {
+          "date": null,
+          "type": "mesure_etablissement",
+          "texte": "Selon Le Dauphiné Libéré, l'animateur identifié par le récit de l'enfant avait alors été suspendu par son employeur.",
+          "acteur": "l'employeur",
+          "source": {
+            "url": "https://www.ledauphine.com/faits-divers-justice/2026/05/12/un-animateur-d-une-ecole-maternelle-mis-en-examen-pour-violences-sexuelles-sur-trois-enfants",
+            "acces": "libre",
+            "media": "Le Dauphiné Libéré",
+            "publie_le": "2026-05-12"
+          },
+          "date_nature": "article",
+          "sources_complementaires": [
+            {
+              "url": "https://www.ici.fr/ile-de-france/paris-75/paris/violences-sexuelles-dans-le-periscolaire-a-paris-un-animateur-d-une-ecole-maternelle-mis-en-examen-et-ecroue-3298366",
+              "acces": "libre",
+              "media": "ICI (France Bleu)",
+              "publie_le": "2026-05-12"
+            },
+            {
+              "url": "https://www.bfmtv.com/police-justice/periscolaire-a-paris-un-animateur-de-21-ans-ecroue-apres-des-soupcons-d-abus-sexuels-sur-trois-enfants-dans-une-ecole-maternelle_AN-202605120597.html",
+              "acces": "libre",
+              "media": "BFMTV",
+              "publie_le": "2026-05-12"
+            }
+          ]
+        },
+        {
+          "date": null,
+          "type": "renvoi",
+          "texte": "Selon Le Dauphiné Libéré, le suspect a été déféré le 30 avril devant le juge d'instruction.",
+          "acteur": null,
+          "source": {
+            "url": "https://www.ledauphine.com/faits-divers-justice/2026/05/12/un-animateur-d-une-ecole-maternelle-mis-en-examen-pour-violences-sexuelles-sur-trois-enfants",
+            "acces": "libre",
+            "media": "Le Dauphiné Libéré",
+            "publie_le": "2026-05-12"
+          },
+          "date_nature": "article"
         },
         {
           "date": null,
@@ -558,6 +738,29 @@
             {
               "pour": "identification de l'animateur à partir des déclarations des employés",
               "texte": "Les déclarations des employés ont permis d'identifier le même animateur"
+            }
+          ],
+          "validation": "POSITION_ATTRIBUEE",
+          "attribution": "POSITION_ATTRIBUEE",
+          "date_nature": "article"
+        },
+        {
+          "date": "2026-05-12",
+          "acteur": "parquet de Paris",
+          "etabli": "Établi : propos rapportés par Le Dauphiné Libéré. Une prise de parole n’établit pas son contenu.",
+          "portee": "affaire",
+          "source": {
+            "url": "https://www.ledauphine.com/faits-divers-justice/2026/05/12/un-animateur-d-une-ecole-maternelle-mis-en-examen-pour-violences-sexuelles-sur-trois-enfants",
+            "acces": "libre",
+            "media": "Le Dauphiné Libéré",
+            "publie_le": "2026-05-12"
+          },
+          "qualite": "propos rapportés par Le Dauphiné Libéré",
+          "a_propos": "poursuite des investigations",
+          "citations": [
+            {
+              "pour": "poursuite des investigations",
+              "texte": "Les investigations se poursuivent sous la direction du juge d’instruction"
             }
           ],
           "validation": "POSITION_ATTRIBUEE",
