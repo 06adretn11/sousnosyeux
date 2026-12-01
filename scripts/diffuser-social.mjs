@@ -357,7 +357,7 @@ async function controleStock() {
   let eligibles = 0, bloques = 0;
   const motifs = new Map();
   for (const c of histo) {
-    const v = evaluerCandidat(c, { t0, now: compo.now, holds, entree: artefact.get(c.case_id) ?? null, ficheHash: compo.ev.fiches_approuvees?.[c.case_id]?.hash ?? null, servi: true, ficheServie: { status: 200, hash: compo.ev.fiches_approuvees?.[c.case_id]?.hash ?? null }, proposition: false, ledger: false, exclusions: new Set() });
+    const v = evaluerCandidat(c, { t0, now: compo.now, holds, entree: artefact.get(c.case_id) ?? null, ficheHash: compo.ev.fiches_approuvees?.[c.case_id]?.hash ?? null, dossierCourant: compo.dossierFiche?.(c.case_id)?.d ?? null, servi: true, ficheServie: { status: 200, hash: compo.ev.fiches_approuvees?.[c.case_id]?.hash ?? null }, proposition: false, ledger: false, exclusions: new Set() });
     if (v.ok) eligibles++; else { bloques++; for (const r of v.raisons) motifs.set(r.replace(/\(.*/, '').trim(), (motifs.get(r.replace(/\(.*/, '').trim()) || 0) + 1); }
   }
   log(`stock : ${histo.length} événement(s) candidat(s) depuis l’origine · ${bloques} refusé(s) avec T0 = ${t0.toISOString()} · ${eligibles} éligible(s) au niveau de l’évaluateur`);

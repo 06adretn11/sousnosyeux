@@ -57,3 +57,36 @@ Autres objets du mandat :
 2. **GO éditorial** : Le Perreux `24035d5a`.
 3. **Social** : pause effective, aucune diffusion depuis 3 jours. Reprise à faire après la preuve web, selon l'addendum ; non commencée.
 4. **Phases 2 à 4** (non commencées) : convergence E1-E5 (paywall non bloquant, reprises qualitatives, dates approximatives) ; digest de 18 h ; message de suivi unique ; recette des 20 scénarios. Elles ne conditionnent pas le lot web.
+
+---
+
+## 5. Mise à jour du 01/12, 12 h 15 UTC : rétablissement web OBSERVÉ
+
+| Étape | Preuve |
+|---|---|
+| Fusion de la PR 175 par Adrien | `6100e96` (11:26 UTC) ; code identique à `682a1a8` (diff vide sur `scripts`, `web`, `.github`) |
+| Lot réel | `sny-clics` du 11:30 : **succès** (le premier depuis le 29/11) ; 7 dossiers écrits (isoles + Hubs Bordeaux-Gironde et Paris 11e) ; publication `3d0c5e6` |
+| Contenu servi | 7 fiches servies **à l'empreinte exacte autorisée**, relevée sur `data-dossier` des pages en ligne : FR-0146 `cf6047ad`, FR-0144 `55e3f9e4`, FR-0113 `757be9e6`, POC-07 `c146ecb5`, FR-0133 `8f6d899e`, FR-0046 `8210943a`, FR-0149 `e01f1cc2`. Aucune page n'affiche « Audience tenue ». Les « À venir » restants sont futurs : Saint-Aubin 07/12, Rezé délibéré du 05/01/2027 |
+| Hubs | Bordeaux-Gironde : apport de `b6fd1fed` (« cellule d'écoute ») **et** acquis conservé (« enquête préliminaire du chef d'agressions sexuelles ») servis. Paris 11e : apport de `da27b1f7` **et** acquis (« signalement supplémentaire ») servis |
+| Projections FR-0027, FR-0032, FR-0148 et ensemble du site | contrôle du site servi, `sny-clics` du 12:00 : **63/63 fiches conformes** à la version autorisée (53/63 le matin) ; `PUBLISHED_VERIFIED` = 68 |
+| Sitemap | 63 fiches, 5 Hubs (+ la page d'index des territoires) |
+| Rejeu sans nouvelle matière | `sny-clics` du 12:00 : aucun commit de publication ; chaque dossier « conforme à la dernière approbation — conservé, aucun ancien candidat promu ». Ni double application, ni ancienne version restaurée |
+| Cadence automatique | `sny-maj-fiches` déclenché par `workflow_run` à 11:36, **premier déclenchement automatique observé**, succès |
+
+Point d'attention, décision humaine : ce passage de `sny-maj-fiches` a **reproposé** FR-0113 (+6 étapes) et POC-07 (+5 étapes, 1 source).
+- La règle des versions perdues traite les approbations du 03/11 (`1291ae36`, `a7eafd94`), remplacées le 29/11, comme approuvées et non servies.
+- Une proposition est faite par version, journalisée, jamais refaite.
+- Adrien a déjà tranché sur ces deux fiches le 29/11 ; ces propositions sont à refuser sauf s'il souhaite les apports supplémentaires.
+
+## 6. Reprise sociale : état et correctif
+
+Le relais est actif (mode REVIEW, T0 13/11 12:38:56Z) et tourne à chaque passage. Au `sny-clics` de 12:00 : **55 candidats, 0 proposition**, aucune diffusion depuis 3 jours. Motifs :
+
+| Motif | Nombre | Nature | Suite |
+|---|---:|---|---|
+| « version approuvée contenant cette matière n'est plus la version courante » | 22 | **défaut** (T1/E4) : une version ultérieure qui conserve la matière l'éteignait | **corrigé** (PR `fix/relais-matiere-conservee`) : relayable si la version servie porte la matière à l'identique (étape : même type et texte ; parole : même position, locuteur et texte) ; refus sinon |
+| source de plus de 7 jours | majorité des 22 « aucun canal publiable » | règle conservée (seuil social de 7 jours) | les sujets concernés avaient déjà plus de 7 jours avant l'incident (2 jours de retard seulement) : pas d'exception motivée par l'incident |
+| X : aucune version fidèle en 280 caractères | plusieurs | profil S | canal X seul retenu |
+| étape validée non datée ; parole tronquée | quelques-uns | E3 / E4 | matière concernée seule |
+
+La reprise sociale effective (au moins un post) nécessite une nouveauté récente qui passe les contrôles, puis le GO social d'Adrien sur ce texte. Aucune publication manuelle parallèle.
