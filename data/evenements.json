@@ -1942,6 +1942,40 @@
       }
     },
     {
+      "id": "6a47f659631b",
+      "nature": "parole",
+      "libelle": "Parole attribuée — Marion (prénom d'emprunt), convaincue qu'au moins un des animateurs suspendus a encadré son enfant de moyenne section : « Les réponses qu'ils donnent ne sont pas concrètes »",
+      "realisation": "inconnue",
+      "portee": "établissement",
+      "acteur": "Marion (prénom d'emprunt)",
+      "territoire": null,
+      "date": null,
+      "periode": "2025-11",
+      "source": {
+        "media": "France Culture",
+        "url": "https://www.radiofrance.fr/franceculture/podcasts/l-info-de-france-culture/violences-sexuelles-dans-le-periscolaire-a-paris-le-desarroi-des-parents-apres-de-nouvelles-suspensions-d-animateurs-9194534",
+        "publie_le": "2026-03-11"
+      },
+      "parole": {
+        "acteur": "Marion (prénom d'emprunt)",
+        "qualite": "convaincue qu'au moins un des animateurs suspendus a encadré son enfant de moyenne section",
+        "citations": [
+          {
+            "texte": "Les réponses qu'ils donnent ne sont pas concrètes"
+          }
+        ],
+        "extrait_partiel": false,
+        "contexte": "propos rapportés par le média, locuteur et qualité tels qu’écrits."
+      },
+      "etablissement": "École Boulard",
+      "case_id": "FR-2026-0008",
+      "event_id": null,
+      "destinations": {
+        "fiche": "FR-2026-0008",
+        "hubs": []
+      }
+    },
+    {
       "id": "6b27267b46c9",
       "nature": "parole",
       "libelle": "Parole attribuée — une collégienne au micro de nos journalistes Sarah Francesconi et Rémy Poirot : « C'était mon prof principal l'an dernier, un de mes profs préférés. Je suis surprise, un peu déçue. C'était un prof aussi à qui on pouvait parler de notre vie, parler de nos problèmes. C'était pas qu'un prof pour nous »",
@@ -2502,6 +2536,40 @@
       "event_id": null,
       "destinations": {
         "fiche": "FR-2026-0117",
+        "hubs": []
+      }
+    },
+    {
+      "id": "929b51bccb39",
+      "nature": "parole",
+      "libelle": "Parole attribuée — la mère de famille : « Beaucoup de parents sont en panique en se demandant 'Est-ce que mon enfant a été touché ou pas touché ?' »",
+      "realisation": "inconnue",
+      "portee": "établissement",
+      "acteur": "la mère de famille",
+      "territoire": null,
+      "date": null,
+      "periode": null,
+      "source": {
+        "media": "France Culture",
+        "url": "https://www.radiofrance.fr/franceculture/podcasts/l-info-de-france-culture/violences-sexuelles-dans-le-periscolaire-a-paris-le-desarroi-des-parents-apres-de-nouvelles-suspensions-d-animateurs-9194534",
+        "publie_le": "2026-03-11"
+      },
+      "parole": {
+        "acteur": "la mère de famille",
+        "qualite": null,
+        "citations": [
+          {
+            "texte": "Beaucoup de parents sont en panique en se demandant 'Est-ce que mon enfant a été touché ou pas touché ?'"
+          }
+        ],
+        "extrait_partiel": false,
+        "contexte": "propos rapportés par le média, locuteur et qualité tels qu’écrits."
+      },
+      "etablissement": "École Boulard",
+      "case_id": "FR-2026-0008",
+      "event_id": null,
+      "destinations": {
+        "fiche": "FR-2026-0008",
         "hubs": []
       }
     },
@@ -3447,6 +3515,40 @@
             "groupe": "Familles, avocats, syndicats, associations"
           }
         ]
+      }
+    },
+    {
+      "id": "f6833d311c67",
+      "nature": "parole",
+      "libelle": "Parole attribuée — Marion (prénom d'emprunt), convaincue qu'au moins un des animateurs suspendus a encadré son enfant de moyenne section : « Pour moi, rien n'a été été résolu »",
+      "realisation": "inconnue",
+      "portee": "établissement",
+      "acteur": "Marion (prénom d'emprunt)",
+      "territoire": null,
+      "date": null,
+      "periode": "2025-11",
+      "source": {
+        "media": "France Culture",
+        "url": "https://www.radiofrance.fr/franceculture/podcasts/l-info-de-france-culture/violences-sexuelles-dans-le-periscolaire-a-paris-le-desarroi-des-parents-apres-de-nouvelles-suspensions-d-animateurs-9194534",
+        "publie_le": "2026-03-11"
+      },
+      "parole": {
+        "acteur": "Marion (prénom d'emprunt)",
+        "qualite": "convaincue qu'au moins un des animateurs suspendus a encadré son enfant de moyenne section",
+        "citations": [
+          {
+            "texte": "Pour moi, rien n'a été été résolu"
+          }
+        ],
+        "extrait_partiel": false,
+        "contexte": "propos rapportés par le média, locuteur et qualité tels qu’écrits."
+      },
+      "etablissement": "École Boulard",
+      "case_id": "FR-2026-0008",
+      "event_id": null,
+      "destinations": {
+        "fiche": "FR-2026-0008",
+        "hubs": []
       }
     },
     {
