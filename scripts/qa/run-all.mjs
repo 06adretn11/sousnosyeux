@@ -356,7 +356,10 @@ const ETAPES = [
   {
     nom: 'Pilote éditorial social (V4.1) — banc d’essai : fait avant procédure, déclarations, concordance des sources, affaire réconciliée (Montpellier), pare-feux documentaires, traçabilité, sécurité des personnes, corpus réel, aucun chemin Buffer',
     script: 'scripts/qa/test-banc-social.mjs',
-    bloquant: true,
+    // T3 (mandat du 01/12) : un contrôle social en échec ne bloque pas le web. Ce banc évalue le composeur PILOTE (non utilisé en production :
+    // assertion 0 du banc) sur le corpus réel ; le 29/11 il a bloqué toute publication du site pendant 2 jours. Échec = constat signalé, jamais un veto web.
+    bloquant: STRICT,
+    note: 'Non bloquant pour la publication du site (T3) : banc du composeur social pilote, sur données réelles ; un échec est un constat à traiter côté social.',
   },
   {
     nom: 'Incidents du 12/11 — une affaire = une fiche (garde à la création, rejeu, concurrence, séparation, revue) · recommandations ≠ article · une décision = une portée, des destinations dites fait par fait',
