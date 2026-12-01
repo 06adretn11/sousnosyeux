@@ -90,3 +90,48 @@ Le relais est actif (mode REVIEW, T0 13/11 12:38:56Z) et tourne à chaque passag
 | étape validée non datée ; parole tronquée | quelques-uns | E3 / E4 | matière concernée seule |
 
 La reprise sociale effective (au moins un post) nécessite une nouveauté récente qui passe les contrôles, puis le GO social d'Adrien sur ce texte. Aucune publication manuelle parallèle.
+
+---
+
+## 7. Réconciliation exhaustive des GO (addendum du 01/12) — extraction du 01/12, 13 h UTC
+
+Sources rapprochées : Neon (`new_case_proposals`, `state_proposals`, `reviews`, `case_events`, `telegram_journal`), état servi du dépôt `main` (`data/cases.json`, `data/evenements.json`, `data/hub-matiere`), contrôle du site servi (`sny-clics`), pages en ligne. Périmètre : **toutes** les décisions ACCEPT depuis l'origine (pas de fenêtre). Méthode rejouable : `node docs/industrialisation/registre/registre-go.mjs` → `registre-go.json` (une ligne par décision × effet).
+
+### 7.1 FR-2026-0061 — Saint-Genès La Salle (P0)
+
+| GO retrouvé | Nature | Effet autorisé | État |
+|---|---|---|---|
+| `8ac4eb16` — Telegram, 29/11 12:23 | RAPPROCHER (Discovery) | 2 articles rattachés à FR-0061 | **appliqué en base** ; aucune surface publique (affaire non publiée) |
+| `7847fca2` — Telegram, 30/11 19:56 | RAPPROCHER (Discovery) | 3 articles rattachés à FR-0061 | idem |
+| `b0b34f21` — Telegram, 28/11 13:43 | création Discovery | — | **REVIEW** (pas un GO) |
+
+**Cause démontrée de l'absence en ligne.**
+- Saint-Genès existait en double. FR-2026-0049 était publiée, mais **sous HOLD** : statut « condamnation définitive » non étayé, aucune fiche affichable. FR-2026-0061, issue de l'import du crawler de juin, est restée **`candidate`** (« procès »).
+- La consolidation du 28/11 (agent, sur mandat d'Adrien) a **retiré FR-0049** et conservé FR-0061, avec la mention explicite « aucun changement … de publication ».
+- FR-0061 n'a **aucune validation de création** : la seule proposition de création (`b0b34f21`) a reçu REVIEW. Le circuit `proposer-publication` ne la retient donc pas, avec le motif « candidate non validée », y compris en proposition explicite (`--ids`).
+- **Aucun GO de publication, ni de fiche, ni d'état n'a jamais existé pour FR-0061.**
+
+**Conclusion : WAITING_HUMAN.** Les 2 GO donnés sont livrés dans leur portée, celle d'un rattachement. La publication demande une décision nouvelle : valider la création de FR-0061 (« procès », procès devant la cour criminelle de la Gironde du 30/11 au 11/12/2026, 7 sources), puis publier. Action minimale après ce GO : le circuit existant `proposer-publication` → PUBLIER → `publier-affaire`, puis la première fiche via `proposer-premieres-fiches --designee`.
+
+### 7.2 Tableau de bord
+
+| Issue | Effets | Détail |
+|---|---:|---|
+| PUBLISHED_VERIFIED | 145 | 18 fiches, 9 points de carte, 16 créations publiées, 2 rattachements, 4 Hubs, 12 états, 84 matières projetées |
+| SUPERSEDED | 38 | 33 versions de fiche remplacées par une version approuvée ultérieure, 3 créations fusionnées dans une autre affaire, 2 états remplacés par un état ultérieur |
+| NO_DESTINATION | 36 | 31 matières (13 sur des affaires non publiques, 13 sur des mobilisations territoriales ou des affaires publiques sans fiche approuvée : FR-0013, FR-0143, FR-0145, 5 faits sans libellé public), 3 rattachements sur des affaires `candidate` (FR-0052, FR-0061 ×2), 2 états sur des affaires `candidate` (FR-0127, FR-0136) |
+| REJECTED_OR_REVIEW | 5 | FR-0129 (décision ultérieure « à corriger ») ; Hubs Hérault et Haute-Garonne (préparation acceptée, publication en REVIEW) ; 2 matières sous HOLD (FR-0004) |
+| APPLIED_NOT_PUBLISHED | 3 | créations FR-0135, FR-0136, FR-0141 : la validation conserve l'affaire en mémoire, conformément au message ; aucune publication décidée ; publication bloquée par la localisation (0135), le statut (0136) ou une décision « à corriger » (0141) |
+| BLOCKED_QA | 1 | PARIS-006 `5aa7ec2d` (« enquête ») : application refusée le 27/11 et journalisée. Une suspension par la Ville n'est pas une ouverture d'enquête (E3) ; refus fondé |
+| APPROVED_NOT_APPLIED / BLOCKED_VERSION / UNRESOLVED | **0** | — |
+
+**Taux de livraison** (dénominateur : effets autorisés et publiables, hors remplacés, sans destination, REVIEW et refus fondés) : **145/145**. Les attentes humaines (FR-0061, PARIS-006, Hubs Hérault et Haute-Garonne, FR-0129, FR-0141) sont présentées à part.
+
+**Ce que mesure « 63/63 ».** Il s'agit des fiches individuelles servies dont la version correspond à la dernière version autorisée (`fiches_approuvees`), auxquelles s'ajoutent les informations validées projetées sur ces fiches. Cela ne couvre ni les points de carte, ni les Hubs, ni les états, ni le social : ces surfaces sont rapprochées séparément ci-dessus.
+
+## 8. Relais social après la PR 176 (01/12, `sny-clics` de 13:00, code `1e6cb57`)
+
+- **57 candidats, 0 proposition.** Il reste 33 refus « version non courante » : **29 sur Instagram**, dont l'éligibilité (`relais-instagram.mjs`, 2 appels) n'avait pas été raccordée par la PR 176, et **4 sur X/Facebook**, qui sont des refus fondés (2 étapes de Rots et 1 étape de Rezé dont le texte a changé dans la version servie, 1 parole de Rezé absente).
+- **Correctif** (cette PR) : les 2 appels Instagram reçoivent la version servie. Un contrôle structurel de `test-relais-social` exige désormais que **chaque** contexte d'éligibilité de production la fournisse.
+- **Vérification locale** sur les 41 candidats « mise à jour de fiche » : 37 matières présentes à l'identique dans la version servie, donc éligibles à l'évaluation ; 4 modifiées ou absentes, donc refusées.
+- L'éligibilité n'est pas une publication. Les autres règles restent appliquées sans assouplissement : fraîcheur de 7 jours, 280 caractères sur X, attribution, date, citation non tronquée.
