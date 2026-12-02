@@ -7,7 +7,7 @@
     "source": "neon",
     "note": "Artefact COMPILÉ depuis Neon par scripts/project-public.mjs. Ne pas éditer à la main.",
     "projection": "public-whitelist-v0",
-    "generated_at": "2026-12-01"
+    "generated_at": "2026-12-02"
   },
   "cases": [
     {
@@ -1057,16 +1057,16 @@
           "is_primary": false
         },
         {
-          "url": "https://www.ladepeche.fr/2026/01/21/ex-proviseur-adjoint-a-saint-gaudens-mis-en-examen-avant-personne-nen-parlait-aujourdhui-cest-dans-toutes-les-conversations-13175697.php",
+          "url": "https://www.ladepeche.fr/2026/01/19/exclusif-lex-proviseur-adjoint-du-lycee-bagatelle-de-saint-gaudens-mis-en-examen-pour-viols-sur-des-lyceennes-13165935.php",
           "media": "Ladepeche.fr",
-          "publication_date": "2026-01-21",
+          "publication_date": "2026-01-19",
           "source_type": "presse",
           "is_primary": false
         },
         {
-          "url": "https://www.ladepeche.fr/2026/01/19/exclusif-lex-proviseur-adjoint-du-lycee-bagatelle-de-saint-gaudens-mis-en-examen-pour-viols-sur-des-lyceennes-13165935.php",
+          "url": "https://www.ladepeche.fr/2026/01/21/ex-proviseur-adjoint-a-saint-gaudens-mis-en-examen-avant-personne-nen-parlait-aujourdhui-cest-dans-toutes-les-conversations-13175697.php",
           "media": "Ladepeche.fr",
-          "publication_date": "2026-01-19",
+          "publication_date": "2026-01-21",
           "source_type": "presse",
           "is_primary": false
         },
@@ -1601,16 +1601,16 @@
           "is_primary": false
         },
         {
-          "url": "https://www.ouest-france.fr/societe/justice/ex-animateur-periscolaire-juge-a-nantes-pour-agressions-sexuelles-sur-des-enfants-ces-faits-ne-se-sont-pas-produits-6734d21c-d99a-11f0-9f4a-0c1392737a7e",
+          "url": "https://www.ouest-france.fr/societe/justice/proces-des-agressions-sexuelles-denfants-dans-deux-ecoles-a-reze-ce-sont-des-gestes-subreptices-dont-on-parle-3cb7ea2e-e35d-11f1-a3b1-0c6de532ce7d",
           "media": "Ouest-France",
-          "publication_date": "2025-12-15",
+          "publication_date": "2026-11-18",
           "source_type": "presse",
           "is_primary": false
         },
         {
-          "url": "https://www.ouest-france.fr/societe/justice/proces-des-agressions-sexuelles-denfants-dans-deux-ecoles-a-reze-ce-sont-des-gestes-subreptices-dont-on-parle-3cb7ea2e-e35d-11f1-a3b1-0c6de532ce7d",
+          "url": "https://www.ouest-france.fr/societe/justice/ex-animateur-periscolaire-juge-a-nantes-pour-agressions-sexuelles-sur-des-enfants-ces-faits-ne-se-sont-pas-produits-6734d21c-d99a-11f0-9f4a-0c1392737a7e",
           "media": "Ouest-France",
-          "publication_date": "2026-11-18",
+          "publication_date": "2025-12-15",
           "source_type": "presse",
           "is_primary": false
         },
@@ -1899,20 +1899,6 @@
           "is_primary": false
         },
         {
-          "url": "https://www.sudouest.fr/faits-divers/faits-divers-dans-les-landes/violences-sexuelles-au-centre-de-loisirs-de-tarnos-les-auditions-de-101-responsables-legaux-et-36-mineurs-ont-ete-realisees-31459677.php",
-          "media": "Sud Ouest",
-          "publication_date": "2026-11-09",
-          "source_type": "presse",
-          "is_primary": false
-        },
-        {
-          "url": "https://www.sudouest.fr/landes/tarnos/violences-sexuelles-dans-le-centre-de-loisirs-de-tarnos-la-mairie-se-tient-au-cote-des-victimes-des-parents-et-des-agents-du-centre-de-loisirs-29872665.php",
-          "media": "Sud Ouest",
-          "publication_date": "2026-07-09",
-          "source_type": "presse",
-          "is_primary": false
-        },
-        {
           "url": "https://www.sudouest.fr/pyrenees-atlantiques/pays-basque/violences-sexuelles-dans-un-centre-de-loisirs-de-tarnos-le-deuxieme-animateur-ecarte-avait-ete-exclu-du-periscolaire-de-bayonne-30608547.php",
           "media": "Sud Ouest",
           "publication_date": "2026-09-13",
@@ -1927,14 +1913,28 @@
           "is_primary": false
         },
         {
-          "url": "https://www.ici.fr/emissions/l-invite-d-ici-matin-pays-basque/violences-sexuelles-au-centre-de-loisirs-de-tarnos-il-y-aura-un-avant-et-un-apres-assure-le-maire-marc-mabillet-8534796",
+          "url": "https://www.sudouest.fr/faits-divers/faits-divers-dans-les-landes/violences-sexuelles-au-centre-de-loisirs-de-tarnos-les-auditions-de-101-responsables-legaux-et-36-mineurs-ont-ete-realisees-31459677.php",
+          "media": "Sud Ouest",
+          "publication_date": "2026-11-09",
+          "source_type": "presse",
+          "is_primary": false
+        },
+        {
+          "url": "https://www.sudouest.fr/landes/tarnos/violences-sexuelles-dans-le-centre-de-loisirs-de-tarnos-la-mairie-se-tient-au-cote-des-victimes-des-parents-et-des-agents-du-centre-de-loisirs-29872665.php",
+          "media": "Sud Ouest",
+          "publication_date": "2026-07-09",
+          "source_type": "presse",
+          "is_primary": false
+        },
+        {
+          "url": "https://www.ici.fr/emissions/l-info-d-ici-au-pays-basque/il-faut-que-les-choses-avancent-a-tarnos-la-mairie-lance-un-plan-d-action-pour-mieux-proteger-les-enfants-2629404",
           "media": "ici",
           "publication_date": "2026-10-07",
           "source_type": "presse",
           "is_primary": false
         },
         {
-          "url": "https://www.ici.fr/emissions/l-info-d-ici-au-pays-basque/il-faut-que-les-choses-avancent-a-tarnos-la-mairie-lance-un-plan-d-action-pour-mieux-proteger-les-enfants-2629404",
+          "url": "https://www.ici.fr/emissions/l-invite-d-ici-matin-pays-basque/violences-sexuelles-au-centre-de-loisirs-de-tarnos-il-y-aura-un-avant-et-un-apres-assure-le-maire-marc-mabillet-8534796",
           "media": "ici",
           "publication_date": "2026-10-07",
           "source_type": "presse",
@@ -2357,13 +2357,6 @@
           "is_primary": false
         },
         {
-          "url": "https://www.ouest-france.fr/faits-divers/violence-sexuelle/soupcons-de-violences-sexuelles-dans-un-centre-de-loisirs-pres-de-caen-lanimateur-interroge-na-pas-ete-mis-en-examen-ae448dac-e42d-11f1-9a72-32f9104dab1b",
-          "media": "Ouest-France",
-          "publication_date": "2026-11-20",
-          "source_type": "presse",
-          "is_primary": false
-        },
-        {
           "url": "https://www.ouest-france.fr/faits-divers/violence-sexuelle/suspicions-datteinte-sexuelle-dans-un-centre-de-loisirs-pres-de-caen-un-animateur-suspendu-une-enquete-ouverte-7b2184f4-c234-11f1-a107-88e926908e5f",
           "media": "Ouest-France",
           "publication_date": "2026-10-07",
@@ -2371,9 +2364,30 @@
           "is_primary": false
         },
         {
+          "url": "https://www.ouest-france.fr/faits-divers/violence-sexuelle/soupcons-de-violences-sexuelles-dans-un-centre-de-loisirs-pres-de-caen-lanimateur-interroge-na-pas-ete-mis-en-examen-ae448dac-e42d-11f1-9a72-32f9104dab1b",
+          "media": "Ouest-France",
+          "publication_date": "2026-11-20",
+          "source_type": "presse",
+          "is_primary": false
+        },
+        {
           "url": "https://france3-regions.franceinfo.fr/normandie/calvados/caen/suspicion-de-viol-ou-de-violence-comment-un-parent-peut-il-en-parler-avec-son-enfant-3450876.html",
           "media": "france3-regions.franceinfo",
           "publication_date": "2026-11-16",
+          "source_type": "presse",
+          "is_primary": false
+        },
+        {
+          "url": "https://www.ici.fr/normandie/calvados-14/rots/info-ici-normandie-un-animateur-du-centre-de-loisirs-de-rots-dans-le-calvados-suspendu-pour-agression-sexuelle-8073918",
+          "media": "ici",
+          "publication_date": "2026-10-07",
+          "source_type": "presse",
+          "is_primary": false
+        },
+        {
+          "url": "https://www.ici.fr/normandie/calvados-14/rots/soupcons-de-violences-sexuelles-a-rots-pres-de-caen-l-animateur-n-a-pas-ete-mis-en-examen-le-procureur-fait-appel-1773345",
+          "media": "ici",
+          "publication_date": "2026-11-20",
           "source_type": "presse",
           "is_primary": false
         },
@@ -2388,20 +2402,6 @@
           "url": "https://www.ici.fr/emissions/l-info-d-ici-ici-normandie-calvados-orne/qu-est-ce-qu-ils-attendent-ses-filles-de-3-et-5-ans-accusent-un-animateur-de-rots-de-viols-la-revolte-d-un-pere-9757940",
           "media": "ici",
           "publication_date": "2026-11-15",
-          "source_type": "presse",
-          "is_primary": false
-        },
-        {
-          "url": "https://www.ici.fr/normandie/calvados-14/rots/soupcons-de-violences-sexuelles-a-rots-pres-de-caen-l-animateur-n-a-pas-ete-mis-en-examen-le-procureur-fait-appel-1773345",
-          "media": "ici",
-          "publication_date": "2026-11-20",
-          "source_type": "presse",
-          "is_primary": false
-        },
-        {
-          "url": "https://www.ici.fr/normandie/calvados-14/rots/info-ici-normandie-un-animateur-du-centre-de-loisirs-de-rots-dans-le-calvados-suspendu-pour-agression-sexuelle-8073918",
-          "media": "ici",
-          "publication_date": "2026-10-07",
           "source_type": "presse",
           "is_primary": false
         }
@@ -3180,6 +3180,13 @@
           "is_primary": true
         },
         {
+          "url": "https://www.franceinfo.fr/faits-divers/justice-proces/je-ne-suis-pas-du-tout-concerne-par-ces-faits-a-paris-l-animateur-periscolaire-juge-pour-agressions-sexuelles-sur-mineurs-nie-en-bloc_8028620.html",
+          "media": "franceinfo",
+          "publication_date": "2026-05-27",
+          "source_type": "presse",
+          "is_primary": false
+        },
+        {
           "url": "https://www.franceinfo.fr/societe/education/violences-dans-le-periscolaire/violences-dans-le-periscolaire-a-paris-l-animateur-de-l-ecole-maternelle-alphonse-baudin-accuse-d-agressions-sexuelles-sur-mineurs-relaxe-par-le-tribunal_8095931.html",
           "media": "franceinfo",
           "publication_date": "2026-07-07",
@@ -3194,21 +3201,14 @@
           "is_primary": false
         },
         {
-          "url": "https://www.franceinfo.fr/faits-divers/justice-proces/je-ne-suis-pas-du-tout-concerne-par-ces-faits-a-paris-l-animateur-periscolaire-juge-pour-agressions-sexuelles-sur-mineurs-nie-en-bloc_8028620.html",
-          "media": "franceinfo",
-          "publication_date": "2026-05-27",
-          "source_type": "presse",
-          "is_primary": false
-        },
-        {
-          "url": "https://www.franceinfo.fr/societe/education/violences-dans-le-periscolaire/reportage-violences-sexuelles-dans-le-periscolaire-a-paris-apres-la-relaxe-d-un-animateur-des-familles-denoncent-la-lachete-de-la-justice_8100767.html",
+          "url": "https://www.franceinfo.fr/societe/education/violences-dans-le-periscolaire/violences-dans-le-periscolaire-a-paris-le-parquet-de-paris-fait-appel-de-la-relaxe-d-un-animateur-de-l-ecole-maternelle-alphonse-baudin-pour-agressions-sexuelles_8101406.html",
           "media": "franceinfo",
           "publication_date": "2026-07-09",
           "source_type": "presse",
           "is_primary": false
         },
         {
-          "url": "https://www.franceinfo.fr/societe/education/violences-dans-le-periscolaire/violences-dans-le-periscolaire-a-paris-le-parquet-de-paris-fait-appel-de-la-relaxe-d-un-animateur-de-l-ecole-maternelle-alphonse-baudin-pour-agressions-sexuelles_8101406.html",
+          "url": "https://www.franceinfo.fr/societe/education/violences-dans-le-periscolaire/reportage-violences-sexuelles-dans-le-periscolaire-a-paris-apres-la-relaxe-d-un-animateur-des-familles-denoncent-la-lachete-de-la-justice_8100767.html",
           "media": "franceinfo",
           "publication_date": "2026-07-09",
           "source_type": "presse",
