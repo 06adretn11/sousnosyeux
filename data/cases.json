@@ -3,7 +3,7 @@
     "project": "sousnosyeux",
     "version": "projection",
     "seuil_publication": 8,
-    "total_cases": 73,
+    "total_cases": 75,
     "source": "neon",
     "note": "Artefact COMPILÉ depuis Neon par scripts/project-public.mjs. Ne pas éditer à la main.",
     "projection": "public-whitelist-v0",
@@ -1754,6 +1754,36 @@
       ]
     },
     {
+      "case_id": "FR-2026-0058",
+      "etablissement": "École non nommée",
+      "commune": "Marseille",
+      "departement": "Bouches-du-Rhône",
+      "type_structure": "autre",
+      "role_mis_en_cause": "intervenant extérieur",
+      "type_affaire": "agression sexuelle",
+      "statut_judiciaire": "condamnation non définitive",
+      "statut_des_faits": "retenu par jugement non définitif",
+      "enfants_concernes_public": "1 enfant",
+      "lat": 43.282,
+      "lng": 5.405,
+      "sources": [
+        {
+          "url": "https://www.innocenceendanger.org/actualit%C3%A9s",
+          "media": "Innocence en Danger",
+          "publication_date": "2025-11-01",
+          "source_type": "presse",
+          "is_primary": true
+        },
+        {
+          "url": "https://www.innocenceendanger.org/proces",
+          "media": "Innocence en Danger",
+          "publication_date": "2026-05-22",
+          "source_type": "presse",
+          "is_primary": false
+        }
+      ]
+    },
+    {
       "case_id": "FR-2026-0059",
       "etablissement": "École maternelle Jules Verne",
       "commune": "Dinard",
@@ -1887,6 +1917,29 @@
           "publication_date": "2026-11-30",
           "source_type": "presse",
           "is_primary": false
+        }
+      ]
+    },
+    {
+      "case_id": "FR-2026-0064",
+      "etablissement": "Conservatoire Massenet",
+      "commune": "Saint-Étienne",
+      "departement": "Loire",
+      "type_structure": "autre",
+      "role_mis_en_cause": "enseignant",
+      "type_affaire": "agression sexuelle",
+      "statut_judiciaire": "mise en examen",
+      "statut_des_faits": "allégué",
+      "enfants_concernes_public": "plusieurs enfants",
+      "lat": 45.466576,
+      "lng": 4.378437,
+      "sources": [
+        {
+          "url": "https://www.ici.fr/auvergne-rhone-alpes/loire-42/saint-etienne/saint-etienne-la-mairie-suspend-un-agent-du-conservatoire-massenet-vise-par-une-procedure-penale-en-haute-loire-9427510",
+          "media": "ICI",
+          "publication_date": "2026-05-13",
+          "source_type": "presse",
+          "is_primary": true
         }
       ]
     },
