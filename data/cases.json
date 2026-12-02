@@ -3,7 +3,7 @@
     "project": "sousnosyeux",
     "version": "projection",
     "seuil_publication": 8,
-    "total_cases": 71,
+    "total_cases": 72,
     "source": "neon",
     "note": "Artefact COMPILÉ depuis Neon par scripts/project-public.mjs. Ne pas éditer à la main.",
     "projection": "public-whitelist-v0",
@@ -1855,6 +1855,64 @@
           "url": "https://www.ici.fr/nouvelle-aquitaine/gironde-33/bordeaux/le-proces-pour-abus-sexuels-d-un-enseignant-de-saint-genes-s-est-ouvert-a-bordeaux-9209550",
           "media": "ici",
           "publication_date": "2026-11-30",
+          "source_type": "presse",
+          "is_primary": false
+        }
+      ]
+    },
+    {
+      "case_id": "FR-2026-0083",
+      "etablissement": "Crèche non nommée",
+      "commune": "Rouen",
+      "departement": "Seine-Maritime",
+      "type_structure": "crèche",
+      "role_mis_en_cause": "personnel de crèche",
+      "type_affaire": "violences sexuelles",
+      "statut_judiciaire": "enquête",
+      "statut_des_faits": "allégué",
+      "enfants_concernes_public": "plusieurs enfants",
+      "lat": 49.440051,
+      "lng": 1.093912,
+      "sources": [
+        {
+          "url": "https://www.leparisien.fr/faits-divers/rouen-des-agents-de-la-ville-suspendus-apres-des-soupcons-dagressions-sexuelles-dans-une-creche-une-enquete-ouverte-22-05-2026-2RVNT2J7BJFKJCCGXPHBSYKYVI.php",
+          "media": "Le Parisien",
+          "publication_date": "2026-05-22",
+          "source_type": "presse",
+          "is_primary": true
+        },
+        {
+          "url": "https://www.bfmtv.com/normandie/une-enquete-ouverte-apres-un-signalement-pour-agression-sexuelle-sur-mineurs-dans-une-creche-de-rouen_AN-202605230256.html",
+          "media": "BFMTV",
+          "publication_date": "2026-05-23",
+          "source_type": "presse",
+          "is_primary": false
+        },
+        {
+          "url": "https://www.daily8.com/fr/article/c45036d6e1af611608ad42b4618dbae2",
+          "media": "Daily8",
+          "publication_date": "2026-05-23",
+          "source_type": "presse",
+          "is_primary": false
+        },
+        {
+          "url": "https://www.lemonde.fr/societe/article/2026/05/23/rouen-une-enquete-ouverte-pour-soupcons-de-violences-sexuelles-dans-une-creche_6692355_3224.html",
+          "media": "Le Monde",
+          "publication_date": "2026-05-23",
+          "source_type": "presse",
+          "is_primary": false
+        },
+        {
+          "url": "https://www.paris-normandie.fr/id724129/article/2026-06-09/violences-sexuelles-dans-le-periscolaire-rouen-de-nouvelles-plaintes-deposees",
+          "media": "Paris Normandie",
+          "publication_date": "2026-06-09",
+          "source_type": "presse",
+          "is_primary": false
+        },
+        {
+          "url": "https://www.sudouest.fr/politique/education/violences-sexuelles-dans-le-periscolaire-deux-hommes-et-une-femme-suspendus-dans-une-creche-et-une-ecole-maternelle-a-rouen-une-enquete-ouverte-29192669.php",
+          "media": "Sud Ouest (AFP)",
+          "publication_date": "2026-05-23",
           "source_type": "presse",
           "is_primary": false
         }
