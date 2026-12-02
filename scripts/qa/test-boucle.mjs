@@ -304,6 +304,9 @@ section('CONSERVATION DES DÉCISIONS (02/12) — getUpdates et webhook séparém
     /where dedup_key like 'publication\|%' and \(decision = 'ACCEPT' or decision is null\)/.test(pp));
   test('création « VALIDER ET PUBLIER » interrompue ⇒ trace de validation idempotente (jamais deux lignes), publier-affaire rejouable sans effet',
     /where not exists \(select 1 from reviews where case_id = \$\{cid\} and comment = \$\{trace\}\)/.test(ana));
+  test('limite de rétention dépassée (getUpdates ~23 h, webhook 4 reprises) ⇒ JAMAIS en silence : trace « clic_abandonne » + message explicite (clé du clic)',
+    /essais \+ 1 >= ESSAIS_MAX\) \{\s*await journaliser\(sql, \{ kind: 'clic_abandonne'/.test(recevoir) && /resultat: 'retention_depassee'/.test(recevoir)
+    && /if \(tentative >= 4\) \{\s*await journaliser\(sql, \{ kind: 'clic_abandonne'/.test(tv) && /resultat: 'reprises_epuisees'/.test(tv) && /redonne cette décision sur le message d’origine/.test(tv));
   test('passage suivant sans changement ⇒ même confirmation, aucune nouvelle demande (clé de proposition stable)', dernierAConfirmer([ok(10), ok(11)]) === dernierAConfirmer([ok(10), ok(11)]) && /deja\.has\(cle\)/.test(pp));
 }
 

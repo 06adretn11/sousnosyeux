@@ -196,3 +196,20 @@ Le REVIEW `b0b34f21` du 28/11 n'est ni effacé ni converti. Les rattachements ne
 | FR-2026-0091 | proposable | Collège Charles-de-Gaulle (Cabourg) |
 
 Doublons possibles signalés dans les propositions : Bétharram FR-0056 / FR-0062 (même commune) ; Bitche FR-0088 / FR-0089 (collège et lycée Saint-Augustin) ; Nantes FR-0057 / FR-0066.
+
+### 9.4 Conservation des décisions Telegram (02/12)
+
+| Mode | Où vit le clic avant enregistrement | Échec de la base | Doublon | Limite et dépassement |
+|---|---|---|---|---|
+| **Webhook** (mode actif) | Le Worker ne répond 200 qu'après acceptation du déclenchement par GitHub. Le contenu exact du clic (`update_id`, action, clé, message) est dans les entrées du run `sny-telegram`, lisibles 90 jours (vérifié sur le run 46642731243, clic 598075827) | 3 essais dans le run, puis **rejeu automatique** par `sny-clics` (`gh run rerun --failed`, mêmes entrées, 4 tentatives sur 24 h). Le message ne demande pas de recliquer | `traiter` ignore un `update_id` déjà journalisé (vérifié : 1 seule entrée `clic` pour 598075827) | Après 4 tentatives : trace `clic_abandonne / reprises_epuisees` et message explicite demandant de redonner la décision. **Jamais silencieux** |
+| **getUpdates** (secours) | Chez Telegram : rien n'est confirmé avant traitement réussi | Erreur réseau ou 409 : rien lu, rien confirmé, passage poursuivi. Échec d'enregistrement : rejoué à chaque passage, alerte unique au 3e échec, aucun nouveau clic demandé | La confirmation suit l'ordre et le lot rejoué donne le même offset ; `clic()` est idempotent (`decision is null`) | Rétention Telegram d'environ 24 h, donc 46 passages (~23 h). Au-delà : trace `clic_abandonne / retention_depassee` et message explicite. **Jamais silencieux** |
+
+Historique vérifié : les 10 runs `sny-telegram` en échec depuis le 29/11 avaient tous **enregistré** le clic (échec de l'application seule, reprise par `sny-clics`). Aucune décision n'a été perdue.
+
+**GO « CRÉATION ET PUBLICATION » suivi d'un échec technique** (testé en exécution réelle des fonctions de décision) :
+- un échec technique laisse la décision à appliquer, et elle est reprise au passage suivant **sans nouveau GO** ;
+- la trace de validation est idempotente, et l'état passe d'« à créer » à « validée » ; une proposition acceptée ou en attente suspend toute nouvelle demande, donc **aucune seconde sollicitation** ;
+- le GO porte sur l'affaire existante, donc **aucune double création** ;
+- un refus définitif est consigné une fois, sans tentative répétée.
+
+**Saint-Genès, proposition à blanc du 02/12** : « CRÉATION ET PUBLICATION », statut « procès », fiabilité 10/10, 5 critères ✓, **13 sources portées par la proposition** (les 3 plus récentes affichées : articles du procès du 30/11). Contrôle de doublon passé ; FR-0113 signalée à titre informatif (même commune, rien d'autre en commun) ; FR-0049 retirée absente. Les rattachements `8ac4eb16` et `7847fca2` et le REVIEW `b0b34f21` sont inchangés, et rien n'est publié sans le GO sur cette nouvelle proposition.

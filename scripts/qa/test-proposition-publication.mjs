@@ -165,7 +165,7 @@ console.log(`\n  ${n} contrôles : OK\n`);
     p.publication.validation_creation = true; p.publication.voisines = [{ case_id: 'FR-2026-0113', etablissement: 'École Z', statut: 'publiée' }];
     assert.ok(p.publication.publiable && !p.publication.bloque);
     const m = messagePublication(p);
-    assert.match(m, /CRÉATION ET PUBLICATION/); assert.match(m, /GO = valider la création ET publier/); assert.match(m, /6 source\(s\) \(4 affichées/); assert.match(m, /vérifier qu’il ne s’agit pas d’un doublon : FR-2026-0113/);
+    assert.match(m, /CRÉATION ET PUBLICATION/); assert.match(m, /GO = valider la création ET publier/); assert.match(m, /6 source\(s\) \(3 affichées ci-dessous, les plus récentes/); assert.match(m, /vérifier qu’il ne s’agit pas d’un doublon : FR-2026-0113/);
     assert.equal(boutons('REVIEW', 'abcdef12', p).inline_keyboard.flat()[0].text, '📢 VALIDER ET PUBLIER');
   });
   t('création naturelle : une proposition par état documentaire (clé avec le nombre de sources) ; le GO écrit la validation, idempotente, avant publier-affaire', () => {
@@ -181,3 +181,35 @@ t('réception des clics : un refus 409 de getUpdates (webhook actif) est consign
   const tv = src('scripts/telegram-v0.mjs');
   assert.match(tv, /try \{ ups = await tg\('getUpdates'/); assert.match(tv, /webhook is active\|Conflict/); assert.match(tv, /constate: 'getUpdates_409'/);
 });
+
+// ---------------- GO « CRÉATION ET PUBLICATION » puis échec technique (02/12) ----------------
+{
+  const cand = { case_id: 'FR-2026-9200', publication_status: 'candidate', etablissement: 'École Y', commune: 'Bordeaux', type_structure: 'école', role_mis_en_cause: 'enseignant',
+    statut_judiciaire: 'procès', crit_statut_clair: true, fiabilite_info_10: 10, enfants_concernes_public: 'plusieurs enfants', lat: 44.8, lng: -0.58 };
+  const srcs = [{ media: 'Le Monde', url: 'https://www.lemonde.fr/x' }];
+  const rattachement = { reviewed_by: 'Adrien (Telegram, Discovery)', decision: 'validé', comment: '[Discovery-auto:8ac4eb16] RAPPROCHER — 2 article(s)' };
+  const trace = { reviewed_by: 'Adrien (Telegram, création)', decision: 'validé', comment: 'VALIDATED — GO Telegram VALIDER ET PUBLIER abcdef12 (création naturelle : candidate jamais validée, critères de publication satisfaits)' };
+  const etat = (revues) => etatPublication(cand, { revues, sources: srcs, holds: new Set(), autres: [], artefact: new Map() })?.etat;
+  t('échec TECHNIQUE de publier-affaire (réseau, base) ⇒ non définitif ⇒ applied_at non posé ⇒ reprise au passage suivant, sans nouveau GO', () => {
+    assert.equal(motifRefus('Error: connect ECONNRESET 1.2.3.4:5432').definitif, false);
+    assert.equal(motifRefus('').definitif, false);
+  });
+  t('refus DÉFINITIF des contrôles (REFUS, ou aucune localisation) ⇒ consigné une fois, aucune tentative répétée', () => {
+    assert.equal(motifRefus('REFUS — publication impossible\n · fiabilité 6 < 8').definitif, true);
+    assert.equal(motifRefus('aucune localisation fiable').definitif, true);
+  });
+  t('enchaînement réel des états : avant GO = proposition de création ; après la trace du GO (publication interrompue) = validée, jamais une 2e proposition de création', () => {
+    assert.equal(etat([rattachement]), 'AWAITING_CREATION');
+    assert.equal(etat([rattachement, trace]), 'AWAITING_GO');
+    // rejeu de la trace (appliquer rejoué) : même état — la base, elle, ne garde qu'une ligne (where not exists, contrôlé plus haut)
+    assert.equal(etat([rattachement, trace, trace]), 'AWAITING_GO');
+    // AWAITING_GO + proposition ACCEPTÉE non appliquée ⇒ « GO déjà donné ou proposition active » : aucune demande (proposer-publication), la reprise agit
+    assert.match(src('scripts/proposer-publication.mjs'), /GO déjà donné ou proposition active \(reprise de la publication, aucune nouvelle demande\)/);
+  });
+  t('aucune double création : le GO porte sur l’affaire EXISTANTE (case_id de la proposition), jamais une nouvelle ligne cases', () => {
+    const ap = src('scripts/appliquer-nouvelles-affaires.mjs');
+    const bloc = ap.slice(ap.indexOf('if (p.publication) {'), ap.indexOf('// --- rapprochement'));
+    assert.ok(bloc.includes('const cid = p.publication.case_id;') && !/insert into cases/.test(bloc));
+  });
+}
+console.log(`\n  ${n} contrôles (GO création interrompu compris) : OK\n`);

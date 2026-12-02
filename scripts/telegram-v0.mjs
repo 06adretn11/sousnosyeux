@@ -786,6 +786,12 @@ async function recevoir() {
       await journaliser(sql, { kind: 'clic_echec', update_id: u.update_id, resultat: String(e.message).slice(0, 160) });
       // Une seule alerte, au 3e échec : la décision est CONSERVÉE (non confirmée chez Telegram) et rejouée à chaque passage — aucun nouveau clic demandé.
       if (essais + 1 === ESSAIS_ALERTE) await tg('sendMessage', { chat_id: ALLOWED, text: `⚠️ Un clic (${String(u.callback_query.data || '').replace(/^sny:/, '')}) n’a pas encore pu être enregistré (${ESSAIS_ALERTE} essais). Il est conservé et rejoué automatiquement à chaque passage pendant environ 23 h : aucun nouveau clic nécessaire.` }).catch(() => {});
+      // LIMITE DE RÉTENTION (~23 h, conservation de Telegram) atteinte : le clic sera confirmé (sinon Telegram le perdrait de toute façon). Jamais en silence :
+      // trace « clic_abandonne » au journal (action + clé, aucun contenu) et message explicite — seule situation où la décision doit être redonnée.
+      if (essais + 1 >= ESSAIS_MAX) {
+        await journaliser(sql, { kind: 'clic_abandonne', update_id: u.update_id, resultat: 'retention_depassee', details: { data: String(u.callback_query.data || '').slice(0, 64), essais: essais + 1 } });
+        await tg('sendMessage', { chat_id: ALLOWED, text: `⛔ Le clic (${String(u.callback_query.data || '').replace(/^sny:/, '')}) n’a pas pu être enregistré pendant ~23 h (limite de conservation de Telegram). Il n’est PAS appliqué : redonne cette décision sur le message d’origine.` }).catch(() => {});
+      }
       traites.push({ update_id: u.update_id, ok: false, essais: essais + 1, age_h: 0 });
     }
   }
@@ -824,7 +830,14 @@ async function traiter() {
       return;
     } catch (e) { derniere = e; console.error('traiter : tentative échouée : ' + String(e.message).slice(0, 120)); }
   }
-  await tg('sendMessage', { chat_id: ALLOWED, text: `⚠️ Ton clic (${cb.data.replace(/^sny:/, '')}) est reçu et conservé, mais pas encore enregistré (base indisponible). Aucun nouveau clic nécessaire : il sera rejoué automatiquement au prochain passage (toutes les 30 min).` }).catch(() => {});
+  // Reprise par sny-clics : 4 tentatives du run au plus (GITHUB_RUN_ATTEMPT). Au-delà, jamais en silence : trace « clic_abandonne » et message explicite.
+  const tentative = Number(process.env.GITHUB_RUN_ATTEMPT || 1);
+  if (tentative >= 4) {
+    await journaliser(sql, { kind: 'clic_abandonne', update_id: u.update_id, resultat: 'reprises_epuisees', details: { data: cb.data.slice(0, 64), tentative } }).catch(() => {});
+    await tg('sendMessage', { chat_id: ALLOWED, text: `⛔ Ton clic (${cb.data.replace(/^sny:/, '')}) n’a pas pu être enregistré après ${tentative} tentatives sur 24 h (base indisponible). Il n’est PAS appliqué : redonne cette décision sur le message d’origine.` }).catch(() => {});
+  } else {
+    await tg('sendMessage', { chat_id: ALLOWED, text: `⚠️ Ton clic (${cb.data.replace(/^sny:/, '')}) est reçu et conservé, mais pas encore enregistré (base indisponible). Aucun nouveau clic nécessaire : il sera rejoué automatiquement au prochain passage (toutes les 30 min, ${4 - tentative} reprise(s) restante(s)).` }).catch(() => {});
+  }
   throw derniere;
 }
 

@@ -79,7 +79,11 @@ for (const { c, examen, cle, creation } of lot) {
   const resume = (/^(?:\[Discovery-auto:[0-9a-f]{8}\]\s+\w+|VALIDATED)\s+—\s+([\s\S]+)$/.exec(String(c.commentaire_validation || '')) || [])[1]?.trim() || null;
   const payload = payloadPublication({ c, examen, sources: sourcesDe.get(c.case_id) || [], loc, resume });
   // Le GO couvre explicitement les DEUX effets (F2) : validation de la création ET publication. Le message et le bouton le disent.
-  if (creation) payload.publication.validation_creation = true;
+  if (creation) {
+    payload.publication.validation_creation = true;
+    // La proposition de création porte TOUTES les sources rattachées (Saint-Genès : 13), de la plus récente à la plus ancienne : l'actualité d'abord.
+    payload.publication.sources = [...(sourcesDe.get(c.case_id) || [])].sort((a, b) => String(b.d ?? '').localeCompare(String(a.d ?? ''))).map((s) => ({ media: s.media, url: s.url, d: s.d ?? null }));
+  }
   // E1 : une identité possible avec une autre affaire de la MÊME commune (même hors type/rôle identiques, ex. deux fiches Bétharram) est MONTRÉE avant le GO, jamais tranchée ici.
   const voisines = cases.filter((o) => o.case_id !== c.case_id && o.commune === c.commune && o.publication_status !== 'retirée');
   if (creation && voisines.length) payload.publication.voisines = voisines.slice(0, 4).map((o) => ({ case_id: o.case_id, etablissement: o.etablissement, statut: o.publication_status, type: o.type_structure, role: o.role_mis_en_cause, meme_type: o.type_structure === c.type_structure, meme_role: o.role_mis_en_cause === c.role_mis_en_cause }));
