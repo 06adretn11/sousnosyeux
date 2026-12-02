@@ -59,6 +59,15 @@ const holds = new Set(lire('data/publication-holds.json').holds.map((h) => h.cas
 const candidats = DESIGNEE
   ? (await sql`select c.case_id, c.publication_status::text ps, exists (select 1 from reviews r where r.case_id = c.case_id and r.decision = 'retirer') retire from cases c where c.case_id = ${SEUL}`).map((r) => ({ ...r, type: 'désignée' }))
   : (await port.candidats(activation.t0)).filter((c) => !SEUL || c.case_id === SEUL);
+// CRÉATION NATURELLE (02/12, Saint-Genès FR-2026-0061, crèche de Rouen FR-2026-0083) : une affaire publiée par un GO « CRÉATION ET PUBLICATION » est
+// DÉSIGNÉE par ce GO pour sa première fiche (le message de proposition l'annonce). Le relais ne la voit pas (créée en base avant T0) et elle n'a aucun
+// événement : sans ce raccord, sa fiche n'était jamais proposée. Périmètre borné : les seules créations naturelles appliquées — jamais le stock historique.
+if (!DESIGNEE) for (const r of await sql`select split_part(p.dedup_key, '|', 2) case_id, c.publication_status::text ps,
+      exists (select 1 from reviews x where x.case_id = c.case_id and x.decision = 'retirer') retire
+    from new_case_proposals p join cases c on c.case_id = split_part(p.dedup_key, '|', 2)
+    where p.dedup_key like 'publication|%|creation|%' and p.decision = 'ACCEPT' and p.applied_at is not null`) {
+  if (!SEUL || r.case_id === SEUL) candidats.push({ ...r, type: 'création', creation: true });
+}
 
 /** Plus récente date de source connue de l'affaire (carte publique + sources d'événements validés). */
 const fraicheur = (id) => [...(cases.get(id)?.sources || []).map((s) => s.publication_date), ...(ev.affaires?.[id] || []).map((e) => e.source?.publie_le)]
@@ -73,16 +82,18 @@ for (const c of candidats) {
   if (!cases.has(c.case_id)) { ecarte(c.case_id, 'absente de l’artefact public (projection en attente)'); continue; }
   if (ev.fiches_approuvees?.[c.case_id]) { ecarte(c.case_id, 'fiche déjà approuvée'); continue; }
   const age = ageJours(fraicheur(c.case_id), now);
-  if (!DESIGNEE && (age === null || age >= FENETRE_SOURCE_JOURS)) { ecarte(c.case_id, `source de plus de ${FENETRE_SOURCE_JOURS} jours ou non datée : le relais ne la relaierait plus`); continue; }
+  // La fenêtre de 7 jours est celle du RELAIS SOCIAL ; une première fiche désignée par un GO de création n'en dépend pas (le relais garde sa propre règle).
+  if (!DESIGNEE && !c.creation && (age === null || age >= FENETRE_SOURCE_JOURS)) { ecarte(c.case_id, `source de plus de ${FENETRE_SOURCE_JOURS} jours ou non datée : le relais ne la relaierait plus`); continue; }
   if ((await sql`select 1 x from reviews where case_id = ${c.case_id} and comment like '[Fiche approuvée %' limit 1`).length) { ecarte(c.case_id, 'fiche approuvée, promotion en cours'); continue; }
   if ((await sql`select 1 x from new_case_proposals where payload->'page'->>'case_id' = ${c.case_id} and decision is null limit 1`).length) { ecarte(c.case_id, 'proposition de fiche déjà en attente de clic'); continue; }
   if (!SANS_DELAI && (await sql`select 1 x from telegram_journal where kind = 'application' and cle = ${'premiere-fiche:' + c.case_id} and resultat in ('bloquee', 'erreur') and at > now() - ${RETENTE_H + ' hours'}::interval limit 1`).length) { ecarte(c.case_id, `déjà tentée il y a moins de ${RETENTE_H} h`); continue; }
-  retenues.push({ case_id: c.case_id, type: c.type, event_id: c.event_id ?? null, restant: age === null ? 0 : FENETRE_SOURCE_JOURS - age });
+  retenues.push({ case_id: c.case_id, type: c.type, event_id: c.event_id ?? null, creation: !!c.creation, restant: age === null ? 0 : FENETRE_SOURCE_JOURS - age });
 }
-retenues.sort((a, b) => a.restant - b.restant); // la fenêtre qui se referme le plus tôt d'abord
+// La fenêtre qui se referme le plus tôt d'abord (relais) ; les créations ensuite, la plus récente d'abord.
+retenues.sort((a, b) => Number(a.creation) - Number(b.creation) || (a.creation ? b.restant - a.restant : a.restant - b.restant));
 const motifs = [...ecartees.values()].reduce((m, x) => m.set(x, (m.get(x) || 0) + 1), new Map());
 console.log(`premières fiches : ${candidats.length} événement(s) candidat(s) du relais · ${retenues.length} affaire(s) sans fiche retenue(s) · écartées : ${[...motifs].map(([m, n]) => `${m} ×${n}`).join(', ') || 'aucune'}`);
-for (const r of retenues) console.log(DESIGNEE ? `  · ${r.case_id} : désignée par l’éditeur (hors périmètre du relais)` : `  · ${r.case_id} (${r.type}) : fenêtre de source restante ≈ ${r.restant.toFixed(1)} j`);
+for (const r of retenues) console.log(DESIGNEE ? `  · ${r.case_id} : désignée par l’éditeur (hors périmètre du relais)` : r.creation ? `  · ${r.case_id} : désignée par le GO « création et publication »` : `  · ${r.case_id} (${r.type}) : fenêtre de source restante ≈ ${r.restant.toFixed(1)} j`);
 if (!ECRIRE || !retenues.length) process.exit(0);
 
 const node = process.execPath;

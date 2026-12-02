@@ -14,7 +14,7 @@ t('--designee exige --case et un identifiant valide (refus avant toute connexion
 });
 t('le mode désigné ne lève QUE l’exigence du relais : HOLD, retrait, publication, artefact, fiche approuvée, proposition en attente restent contrôlés', () => {
   for (const garde of ["c.ps !== 'publiée' || c.retire", 'holds.has(c.case_id)', '!cases.has(c.case_id)', 'ev.fiches_approuvees?.[c.case_id]', "like '[Fiche approuvée %'", 'new_case_proposals', 'decision is null']) assert.ok(s.includes(garde), garde);
-  assert.ok(s.includes('!DESIGNEE && (age === null || age >= FENETRE_SOURCE_JOURS)'), 'seule la fenêtre de 7 jours est levée');
+  assert.ok(s.includes('!DESIGNEE && !c.creation && (age === null || age >= FENETRE_SOURCE_JOURS)'), 'seule la fenêtre de 7 jours est levée (désignation ou GO de création)');
 });
 t('aucune publication : le script ne fait qu’écrire une proposition ; l’envoi reste notifier-nouvelles', () => {
   assert.ok(!/publication_status\s*=\s*'publiée'/.test(s) && !/update cases/i.test(s));
@@ -27,3 +27,11 @@ t('workflow : la saisie « designee » passe par une variable d’environnement,
   assert.ok(y.includes("- cron: '47 6-18 * * *'"), 'le déclenchement planifié reste sans « désignée »');
 });
 console.log(`\n  ${n} contrôles : OK`);
+t('création naturelle (02/12) : une affaire publiée par un GO « création et publication » reçoit sa première fiche, sans la fenêtre de 7 jours du relais ; jamais le stock historique', () => {
+  const s = lire('scripts/proposer-premieres-fiches.mjs');
+  assert.match(s, /where p\.dedup_key like 'publication\|%\|creation\|%' and p\.decision = 'ACCEPT' and p\.applied_at is not null/);
+  assert.match(s, /if \(!DESIGNEE && !c\.creation && \(age === null \|\| age >= FENETRE_SOURCE_JOURS\)\)/);
+  // les autres gardes restent communes : publiée, ni HOLD ni retrait, présente dans l'artefact, sans fiche approuvée ni proposition en attente, retentative 24 h
+  for (const g of ["ecarte(c.case_id, 'HOLD')", "ecarte(c.case_id, 'fiche déjà approuvée')", "proposition de fiche déjà en attente de clic", 'déjà tentée il y a moins de']) assert.ok(s.includes(g), g);
+});
+console.log(`\n  ${n} contrôles (création naturelle comprise) : OK`);
