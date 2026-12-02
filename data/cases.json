@@ -3,7 +3,7 @@
     "project": "sousnosyeux",
     "version": "projection",
     "seuil_publication": 8,
-    "total_cases": 82,
+    "total_cases": 83,
     "source": "neon",
     "note": "Artefact COMPILÉ depuis Neon par scripts/project-public.mjs. Ne pas éditer à la main.",
     "projection": "public-whitelist-v0",
@@ -2148,6 +2148,36 @@
           "url": "https://www.alouette.fr/limoges-directeur-ecole-detention-images-pedopornographiques",
           "media": "Alouette",
           "publication_date": "2025-12-01",
+          "source_type": "presse",
+          "is_primary": false
+        }
+      ]
+    },
+    {
+      "case_id": "FR-2026-0080",
+      "etablissement": "Lycée Stephen-Liégeard",
+      "commune": "Brochon",
+      "departement": "Côte-d'Or",
+      "type_structure": "lycée",
+      "role_mis_en_cause": "enseignant",
+      "type_affaire": "images pédocriminelles",
+      "statut_judiciaire": "procès",
+      "statut_des_faits": "allégué",
+      "enfants_concernes_public": "non précisé",
+      "lat": 47.238025654093235,
+      "lng": 4.972769658939874,
+      "sources": [
+        {
+          "url": "https://www.lejdd.fr/societe/un-predateur-na-pas-sa-place-devant-un-tableau-100-000-images-pedopornographiques-decouvertes-au-domicile-dun-professeur-en-bourgogne-152399",
+          "media": "Le JDD",
+          "publication_date": "2024-12-01",
+          "source_type": "presse",
+          "is_primary": true
+        },
+        {
+          "url": "https://www.k6fm.com/le-proces-du-professeur-du-lycee-stephen-liegeard-a-ete-renvoye-a-mai",
+          "media": "K6FM",
+          "publication_date": "2025-01-01",
           "source_type": "presse",
           "is_primary": false
         }
