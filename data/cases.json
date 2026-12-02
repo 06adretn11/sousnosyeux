@@ -3,7 +3,7 @@
     "project": "sousnosyeux",
     "version": "projection",
     "seuil_publication": 8,
-    "total_cases": 72,
+    "total_cases": 73,
     "source": "neon",
     "note": "Artefact COMPILÉ depuis Neon par scripts/project-public.mjs. Ne pas éditer à la main.",
     "projection": "public-whitelist-v0",
@@ -1748,6 +1748,36 @@
           "url": "https://www.mediacites.fr/enquete/toulouse/2026/07/06/agressions-sexuelles-sur-mineurs-une-dizaine-de-plaintes-contre-un-animateur-dans-une-ecole-de-toulouse/",
           "media": "Mediacités",
           "publication_date": "2026-07-06",
+          "source_type": "presse",
+          "is_primary": false
+        }
+      ]
+    },
+    {
+      "case_id": "FR-2026-0059",
+      "etablissement": "École maternelle Jules Verne",
+      "commune": "Dinard",
+      "departement": "Ille-et-Vilaine",
+      "type_structure": "maternelle",
+      "role_mis_en_cause": "enseignant",
+      "type_affaire": "agression sexuelle",
+      "statut_judiciaire": "mise en examen",
+      "statut_des_faits": "allégué",
+      "enfants_concernes_public": "plusieurs enfants",
+      "lat": 48.62880527995902,
+      "lng": -2.0568593897236687,
+      "sources": [
+        {
+          "url": "https://www.20minutes.fr/faits_divers/4226026-20260529-bretagne-enseignant-maternelle-dinard-mis-examen-soupcons-agressions-sexuelles",
+          "media": "20 Minutes",
+          "publication_date": "2026-05-29",
+          "source_type": "presse",
+          "is_primary": true
+        },
+        {
+          "url": "https://www.franceinfo.fr/faits-divers/en-ille-et-vilaine-un-enseignant-de-dinard-mis-en-examen-pour-agression-sexuelle-sur-quatre-mineurs_8034626.html",
+          "media": "France Info",
+          "publication_date": "2026-05-29",
           "source_type": "presse",
           "is_primary": false
         }
