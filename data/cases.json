@@ -3,7 +3,7 @@
     "project": "sousnosyeux",
     "version": "projection",
     "seuil_publication": 8,
-    "total_cases": 77,
+    "total_cases": 78,
     "source": "neon",
     "note": "Artefact COMPILÉ depuis Neon par scripts/project-public.mjs. Ne pas éditer à la main.",
     "projection": "public-whitelist-v0",
@@ -1998,6 +1998,36 @@
           "url": "https://www.cnews.fr/france/2025-08-29/violences-sexuelles-dans-un-etablissement-catholique-nantes-10-victimes-5-pretres",
           "media": "CNEWS",
           "publication_date": "2025-08-29",
+          "source_type": "presse",
+          "is_primary": false
+        }
+      ]
+    },
+    {
+      "case_id": "FR-2026-0075",
+      "etablissement": "École maternelle non nommée",
+      "commune": "Saint-Pierre-d'Oléron",
+      "departement": "Charente-Maritime",
+      "type_structure": "maternelle",
+      "role_mis_en_cause": "enseignant",
+      "type_affaire": "mixte",
+      "statut_judiciaire": "enquête",
+      "statut_des_faits": "allégué",
+      "enfants_concernes_public": "plusieurs enfants",
+      "lat": 45.93318,
+      "lng": -1.304856,
+      "sources": [
+        {
+          "url": "https://www.leparisien.fr/faits-divers/ile-doleron-un-enseignant-de-maternelle-vise-par-une-enquete-pour-viols-et-agressions-sexuelles-sur-mineurs-11-12-2025-F6SJDLZVPJEJZEGRUTZKJISXCU.php",
+          "media": "Le Parisien",
+          "publication_date": "2025-12-11",
+          "source_type": "presse",
+          "is_primary": true
+        },
+        {
+          "url": "https://www.cnews.fr/faits-divers/2025-12-12/ile-doleron-un-enseignant-de-maternelle-vise-par-une-enquete-pour-viols-et",
+          "media": "CNEWS",
+          "publication_date": "2025-12-12",
           "source_type": "presse",
           "is_primary": false
         }
