@@ -18686,6 +18686,256 @@
           "presentation": "Collectif actif à Toulouse sur la protection des enfants dans le périscolaire. Il a rencontré la mairie de Toulouse le 3 juillet 2026 et lui a adressé le 17 juillet un courrier de compléments."
         }
       ]
+    },
+    "FR-2026-0083": {
+      "appel": false,
+      "faits": "Selon Daily8, une enquête a été ouverte sur des soupçons de violences sexuelles dans une crèche de Rouen. Selon Daily8, l'enquête vise un homme et une femme et a été ouverte à la suite d'un signalement effectué par la ville de Rouen pour agression sexuelle sur mineurs.",
+      "deroule": [
+        {
+          "date": "2026-05-22",
+          "type": "enquete",
+          "texte": "Selon le parquet de Rouen, une enquête a été ouverte après un signalement pour agression sexuelle sur mineurs dans une crèche de Rouen, visant un homme et une femme.",
+          "acteur": "parquet de Rouen",
+          "source": {
+            "url": "https://www.bfmtv.com/normandie/une-enquete-ouverte-apres-un-signalement-pour-agression-sexuelle-sur-mineurs-dans-une-creche-de-rouen_AN-202605230256.html",
+            "acces": "libre",
+            "media": "BFMTV",
+            "publie_le": "2026-05-23"
+          },
+          "date_nature": "evenement",
+          "sources_complementaires": [
+            {
+              "url": "https://www.sudouest.fr/politique/education/violences-sexuelles-dans-le-periscolaire-deux-hommes-et-une-femme-suspendus-dans-une-creche-et-une-ecole-maternelle-a-rouen-une-enquete-ouverte-29192669.php",
+              "acces": "libre",
+              "media": "Sud Ouest (AFP)",
+              "publie_le": "2026-05-23"
+            },
+            {
+              "url": "https://www.daily8.com/fr/article/c45036d6e1af611608ad42b4618dbae2",
+              "acces": "libre",
+              "media": "Daily8",
+              "publie_le": "2026-05-23"
+            },
+            {
+              "url": "https://www.paris-normandie.fr/id724129/article/2026-06-09/violences-sexuelles-dans-le-periscolaire-rouen-de-nouvelles-plaintes-deposees",
+              "acces": "libre",
+              "media": "Paris Normandie",
+              "publie_le": "2026-06-09"
+            }
+          ]
+        },
+        {
+          "date": null,
+          "type": "signalement",
+          "texte": "Selon le procureur Sébastien Gallois, l'enquête a été ouverte à la suite d'un signalement effectué par la ville de Rouen pour agression sexuelle sur mineurs.",
+          "acteur": "ville de Rouen",
+          "source": {
+            "url": "https://www.daily8.com/fr/article/c45036d6e1af611608ad42b4618dbae2",
+            "acces": "libre",
+            "media": "Daily8",
+            "publie_le": "2026-05-23"
+          },
+          "date_nature": "article",
+          "sources_complementaires": [
+            {
+              "url": "https://www.sudouest.fr/politique/education/violences-sexuelles-dans-le-periscolaire-deux-hommes-et-une-femme-suspendus-dans-une-creche-et-une-ecole-maternelle-a-rouen-une-enquete-ouverte-29192669.php",
+              "acces": "libre",
+              "media": "Sud Ouest (AFP)",
+              "publie_le": "2026-05-23"
+            },
+            {
+              "url": "https://www.bfmtv.com/normandie/une-enquete-ouverte-apres-un-signalement-pour-agression-sexuelle-sur-mineurs-dans-une-creche-de-rouen_AN-202605230256.html",
+              "acces": "libre",
+              "media": "BFMTV",
+              "publie_le": "2026-05-23"
+            }
+          ]
+        },
+        {
+          "date": null,
+          "type": "plainte",
+          "texte": "Selon une source citée par Le Poulpe, la municipalité évoque deux plaintes déposées, tandis que le parquet n'en évoque qu'une seule.",
+          "acteur": "mairie de Rouen",
+          "source": {
+            "url": "https://www.bfmtv.com/normandie/une-enquete-ouverte-apres-un-signalement-pour-agression-sexuelle-sur-mineurs-dans-une-creche-de-rouen_AN-202605230256.html",
+            "acces": "libre",
+            "media": "BFMTV",
+            "publie_le": "2026-05-23"
+          },
+          "date_nature": "article",
+          "sources_complementaires": [
+            {
+              "url": "https://www.sudouest.fr/politique/education/violences-sexuelles-dans-le-periscolaire-deux-hommes-et-une-femme-suspendus-dans-une-creche-et-une-ecole-maternelle-a-rouen-une-enquete-ouverte-29192669.php",
+              "acces": "libre",
+              "media": "Sud Ouest (AFP)",
+              "publie_le": "2026-05-23"
+            },
+            {
+              "url": "https://www.daily8.com/fr/article/c45036d6e1af611608ad42b4618dbae2",
+              "acces": "libre",
+              "media": "Daily8",
+              "publie_le": "2026-05-23"
+            }
+          ]
+        },
+        {
+          "date": null,
+          "type": "mesure_collectivite",
+          "texte": "Selon une source citée par « Le Poulpe », les deux agents mis en cause dans l'affaire de la crèche ont été suspendus de leurs fonctions à titre conservatoire dans l'attente des résultats de l'enquête pénale.",
+          "acteur": "mairie de Rouen",
+          "source": {
+            "url": "https://www.sudouest.fr/politique/education/violences-sexuelles-dans-le-periscolaire-deux-hommes-et-une-femme-suspendus-dans-une-creche-et-une-ecole-maternelle-a-rouen-une-enquete-ouverte-29192669.php",
+            "acces": "libre",
+            "media": "Sud Ouest (AFP)",
+            "publie_le": "2026-05-23"
+          },
+          "date_nature": "article",
+          "sources_complementaires": [
+            {
+              "url": "https://www.bfmtv.com/normandie/une-enquete-ouverte-apres-un-signalement-pour-agression-sexuelle-sur-mineurs-dans-une-creche-de-rouen_AN-202605230256.html",
+              "acces": "libre",
+              "media": "BFMTV",
+              "publie_le": "2026-05-23"
+            },
+            {
+              "url": "https://www.daily8.com/fr/article/c45036d6e1af611608ad42b4618dbae2",
+              "acces": "libre",
+              "media": "Daily8",
+              "publie_le": "2026-05-23"
+            }
+          ]
+        },
+        {
+          "date": "2026-06-01",
+          "type": "mesure_collectivite",
+          "texte": "Selon Paris Normandie, une cellule psychologique mise en place par la Ville en partenariat avec le Centre hospitalier du Rouvray, ouverte le lundi 1er juin pour cinq jours, a été prolongée jusqu'à la fin de la semaine pour recueillir les inquiétudes des familles.",
+          "acteur": "Ville de Rouen",
+          "source": {
+            "url": "https://www.paris-normandie.fr/id724129/article/2026-06-09/violences-sexuelles-dans-le-periscolaire-rouen-de-nouvelles-plaintes-deposees",
+            "acces": "libre",
+            "media": "Paris Normandie",
+            "publie_le": "2026-06-09"
+          },
+          "date_nature": "evenement"
+        },
+        {
+          "date": null,
+          "type": "plainte",
+          "texte": "Selon Paris Normandie, de nouvelles plaintes ont été déposées par des familles d'enfants fréquentant la crèche Pierre de Lune.",
+          "acteur": "des familles",
+          "source": {
+            "url": "https://www.paris-normandie.fr/id724129/article/2026-06-09/violences-sexuelles-dans-le-periscolaire-rouen-de-nouvelles-plaintes-deposees",
+            "acces": "libre",
+            "media": "Paris Normandie",
+            "publie_le": "2026-06-09"
+          },
+          "date_nature": "article"
+        },
+        {
+          "date": "2026-06-09",
+          "type": "mesure_collectivite",
+          "texte": "Selon Paris Normandie, les audits annoncés par la Ville suivent leur cours ; deux inspectrices des services de la Ville et une inspectrice extérieure sont présentes à l'école du Hameau des Brouettes et à la crèche Pierre de Lune, où elles doivent recevoir des parents.",
+          "acteur": "Ville de Rouen",
+          "source": {
+            "url": "https://www.paris-normandie.fr/id724129/article/2026-06-09/violences-sexuelles-dans-le-periscolaire-rouen-de-nouvelles-plaintes-deposees",
+            "acces": "libre",
+            "media": "Paris Normandie",
+            "publie_le": "2026-06-09"
+          },
+          "date_nature": "evenement"
+        },
+        {
+          "date": "2026-06-09",
+          "type": "mesure_collectivite",
+          "texte": "Mesure annoncée, sans confirmation de sa réalisation dans les sources lues : selon Paris Normandie, les audits annoncés par la Ville suivent leur cours ; deux inspectrices des services de la Ville et une inspectrice extérieure sont présentes à l'école du Hameau des Brouettes et à la crèche Pierre de Lune.",
+          "acteur": "Ville de Rouen",
+          "source": {
+            "url": "https://www.paris-normandie.fr/id724129/article/2026-06-09/violences-sexuelles-dans-le-periscolaire-rouen-de-nouvelles-plaintes-deposees",
+            "acces": "libre",
+            "media": "Paris Normandie",
+            "publie_le": "2026-06-09"
+          },
+          "date_nature": "evenement"
+        }
+      ],
+      "synthese": {
+        "decision": "Selon le parquet de Rouen, une enquête a été ouverte après un signalement pour agression sexuelle sur mineurs dans une crèche de Rouen, visant un homme et une femme."
+      },
+      "inconnues": [
+        "Le dossier ne repose que sur 4 articles lus (BFMTV, Daily8, Paris Normandie, Sud Ouest (AFP))."
+      ],
+      "reactions": [
+        {
+          "date": "2026-06-09",
+          "acteur": "Elizabeth Labaye, adjointe en charge des Écoles et de la Petite Enfance",
+          "etabli": "Établi : propos rapportés par Paris Normandie. Une prise de parole n’établit pas son contenu.",
+          "portee": "affaire",
+          "source": {
+            "url": "https://www.paris-normandie.fr/id724129/article/2026-06-09/violences-sexuelles-dans-le-periscolaire-rouen-de-nouvelles-plaintes-deposees",
+            "acces": "libre",
+            "media": "Paris Normandie",
+            "publie_le": "2026-06-09"
+          },
+          "qualite": "propos rapportés par Paris Normandie",
+          "a_propos": "les plaintes déposées par les familles",
+          "citations": [
+            {
+              "pour": "les plaintes déposées par les familles",
+              "texte": "Désormais, nous sommes informés de neuf plaintes de la part d'enfants fréquentant la crèche Pierre de Lune"
+            }
+          ],
+          "validation": "POSITION_ATTRIBUEE",
+          "attribution": "POSITION_ATTRIBUEE",
+          "date_nature": "article"
+        },
+        {
+          "date": "2026-06-09",
+          "acteur": "Elizabeth Labaye, adjointe en charge des Écoles et de la Petite Enfance",
+          "etabli": "Établi : propos rapportés par Paris Normandie. Une prise de parole n’établit pas son contenu.",
+          "portee": "affaire",
+          "source": {
+            "url": "https://www.paris-normandie.fr/id724129/article/2026-06-09/violences-sexuelles-dans-le-periscolaire-rouen-de-nouvelles-plaintes-deposees",
+            "acces": "libre",
+            "media": "Paris Normandie",
+            "publie_le": "2026-06-09"
+          },
+          "qualite": "propos rapportés par Paris Normandie",
+          "a_propos": "l'encouragement des parents à porter plainte",
+          "citations": [
+            {
+              "pour": "l'encouragement des parents à porter plainte",
+              "texte": "Nous ne sommes pas étonnés, explique l'élue, puisque nous avons encouragé les parents qui auraient le moindre doute à porter plainte afin que la police et la justice puissent enquêter."
+            }
+          ],
+          "validation": "POSITION_ATTRIBUEE",
+          "attribution": "POSITION_ATTRIBUEE",
+          "date_nature": "article"
+        }
+      ],
+      "situation": {
+        "suite": {
+          "cat": "blue",
+          "meta": "dans les sources consultées",
+          "label": "Suite",
+          "titre": "Issue de la procédure à documenter",
+          "lignes": [
+            "La personne mise en cause est présumée innocente.",
+            "Mesure institutionnelle (distincte de la décision judiciaire) : selon une source citée par « Le Poulpe », les deux agents mis en cause dans l'affaire de la crèche ont été suspendus de leurs fonctions à titre conservatoire dans l'attente des résultats de l'enquête pénale.",
+            "Mesure institutionnelle (distincte de la décision judiciaire) : selon Paris Normandie, une cellule psychologique mise en place par la Ville en partenariat avec le Centre hospitalier du Rouvray, ouverte le lundi 1er juin pour cinq jours, a été prolongée jusqu'à la fin de la semaine pour recueillir les inquiétudes des familles."
+          ]
+        },
+        "decision": {
+          "cat": "blue",
+          "meta": "22 mai 2026 · Parquet de Rouen",
+          "label": "Situation judiciaire",
+          "texte": "Selon le parquet de Rouen, une enquête a été ouverte après un signalement pour agression sexuelle sur mineurs dans une crèche de Rouen, visant un homme et une femme.",
+          "titre": "Enquête"
+        }
+      },
+      "etat_actuel": [
+        "Selon le parquet de Rouen, une enquête a été ouverte après un signalement pour agression sexuelle sur mineurs dans une crèche de Rouen, visant un homme et une femme."
+      ],
+      "statut_affiche": "enquête"
     }
   }
 }
