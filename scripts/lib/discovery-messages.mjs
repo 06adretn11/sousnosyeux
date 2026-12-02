@@ -225,7 +225,7 @@ export function messagePublication(p) {
   return [
     x.validation_creation ? `📢 <b>CRÉATION ET PUBLICATION</b> · PROPOSITION · ${esc(x.case_id)}` : `📢 <b>PUBLICATION</b> · PROPOSITION · ${esc(x.case_id)}`,
     ...(x.validation_creation ? ['Affaire connue mais jamais validée à la création (import, puis rattachements de sources) : elle satisfait désormais les critères de publication. GO = valider la création ET publier le point sur la carte ; la fiche individuelle suivra par sa propre proposition.'] : []),
-    ...((x.voisines || []).length ? [`⚠️ Autre(s) affaire(s) dans la même commune — vérifier qu’il ne s’agit pas d’un doublon : ${x.voisines.map((v) => `${esc(v.case_id)} (${esc(v.etablissement || 'non nommé')}, ${esc(v.statut)})`).join(' · ')}`] : []),
+    ...((x.voisines || []).length ? [`⚠️ Autre(s) affaire(s) dans la même commune — vérifier qu’il ne s’agit pas d’un doublon : ${x.voisines.map((v) => `${esc(v.case_id)} (${esc(v.etablissement || 'non nommé')}, ${esc(v.statut)}${v.type ? ` ; ${esc(v.type)}${v.meme_type ? ' = même type' : ''}` : ''}${v.role ? ` ; ${esc(v.role)}${v.meme_role ? ' = même rôle' : ''}` : ''})`).join(' · ')} — information seulement, aucune création n’est bloquée sur la seule commune`] : []),
     '',
     `<b>${esc(p.etablissement || 'Structure non nommée')}</b> · ${esc(p.commune)}`,
     `État judiciaire : « ${esc(x.statut_judiciaire)} » · fiabilité ${esc(x.fiabilite)}/10 · ${x.nb_sources ?? (x.sources || []).length} source(s)${(x.nb_sources ?? 0) > (x.sources || []).length ? ` (${(x.sources || []).length} affichées ci-dessous)` : ''}`,

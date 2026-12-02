@@ -41,6 +41,9 @@ const sources = await sql`select case_id, url, media, publication_date::text d f
 const deja = new Set((await sql`select dedup_key from new_case_proposals where dedup_key like 'publication|%'`).map((r) => r.dedup_key));
 // GO déjà donné (clic « VALIDER ET PUBLIER », ou GO explicite consigné) : jamais redemandé — la publication est reprise, pas reproposée.
 const goDonne = new Set((await sql`select created_case_id from new_case_proposals where decision = 'ACCEPT' and created_case_id is not null and payload ? 'publication_directe'`).map((r) => r.created_case_id));
+// Une proposition de publication ACCEPTÉE (y compris « VALIDER ET PUBLIER ») est reprise par appliquer-nouvelles-affaires tant qu'elle n'est pas appliquée :
+// jamais une seconde demande. Une proposition EN ATTENTE de décision suspend aussi toute nouvelle demande (une seule active par affaire).
+for (const r of await sql`select split_part(dedup_key, '|', 2) id from new_case_proposals where dedup_key like 'publication|%' and (decision = 'ACCEPT' or decision is null)`) goDonne.add(r.id);
 const par = (rows) => rows.reduce((m, r) => ((m.get(r.case_id) || m.set(r.case_id, []).get(r.case_id)).push(r), m), new Map());
 const revuesDe = par(revues), sourcesDe = par(sources);
 
@@ -50,7 +53,7 @@ for (const c of cases.filter((x) => x.publication_status === 'candidate')) {
   const rv = revuesDe.get(c.case_id) || [];
   const examen = etatPublication(c, { revues: rv, sources: sourcesDe.get(c.case_id), holds, autres: cases.filter((o) => o.case_id !== c.case_id), artefact: new Map() });
   if (!['AWAITING_GO', 'AWAITING_CREATION'].includes(examen?.etat)) { if (IDS) console.log(`· ${c.case_id} non proposable : ${examen ? examen.raisons.join(' ; ') : 'candidate non validée et non qualifiée'}`); continue; }
-  if (goDonne.has(c.case_id) || goPublication(rv)) { if (IDS) console.log(`· ${c.case_id} : GO déjà donné (reprise de la publication, aucune nouvelle demande)`); continue; }
+  if (goDonne.has(c.case_id) || goPublication(rv)) { if (IDS) console.log(`· ${c.case_id} : GO déjà donné ou proposition active (reprise de la publication, aucune nouvelle demande)`); continue; }
   // Création naturelle : une proposition par ÉTAT DOCUMENTAIRE (nombre de sources) — un REVIEW ou un refus n'est jamais relancé à l'identique ;
   // de nouvelles sources rattachées constituent le delta qui justifie une nouvelle proposition (consolidée, avec toutes les sources).
   const creation = examen.etat === 'AWAITING_CREATION';
@@ -79,7 +82,7 @@ for (const { c, examen, cle, creation } of lot) {
   if (creation) payload.publication.validation_creation = true;
   // E1 : une identité possible avec une autre affaire de la MÊME commune (même hors type/rôle identiques, ex. deux fiches Bétharram) est MONTRÉE avant le GO, jamais tranchée ici.
   const voisines = cases.filter((o) => o.case_id !== c.case_id && o.commune === c.commune && o.publication_status !== 'retirée');
-  if (creation && voisines.length) payload.publication.voisines = voisines.slice(0, 4).map((o) => ({ case_id: o.case_id, etablissement: o.etablissement, statut: o.publication_status }));
+  if (creation && voisines.length) payload.publication.voisines = voisines.slice(0, 4).map((o) => ({ case_id: o.case_id, etablissement: o.etablissement, statut: o.publication_status, type: o.type_structure, role: o.role_mis_en_cause, meme_type: o.type_structure === c.type_structure, meme_role: o.role_mis_en_cause === c.role_mis_en_cause }));
   console.log(`· ${c.case_id}  ${payload.publication.publiable ? 'PROPOSABLE' : 'non publiable'}  localisation ${loc ? loc.type : 'AUCUNE'}${CI ? '' : ` — ${c.etablissement} (${c.commune})`}`);
   if (!CI && !ECRIRE) {
     console.log('  ' + messagePublication(payload).replace(/<\/?b>/g, '').split('\n').join('\n  '));

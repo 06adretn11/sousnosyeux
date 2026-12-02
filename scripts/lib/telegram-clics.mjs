@@ -96,8 +96,14 @@ export function boutonValable(action, payload) {
   return false;
 }
 
-/** Nombre d'essais au-delà duquel un clic qui échoue toujours est abandonné (journalisé) au lieu de bloquer la file. */
-export const ESSAIS_MAX = 3;
+/**
+ * Nombre de passages au-delà duquel un clic qui échoue toujours n'est plus retenu. 02/12 : 3 essais (1 h 30 à 30 min de cadence) suffisaient à PERDRE une
+ * décision pendant une indisponibilité de base. Aligné sur la conservation réelle de Telegram (~24 h ⇒ 46 passages de 30 min) : la décision est
+ * retenue tant que Telegram la garde ; les clics suivants restent traités à chaque passage (idempotence), seule la CONFIRMATION attend.
+ * Une alerte unique prévient Adrien dès le 3e échec (ESSAIS_ALERTE) ; aucun nouveau clic ne lui est demandé.
+ */
+export const ESSAIS_MAX = 46;
+export const ESSAIS_ALERTE = 3;
 /** Telegram ne conserve les mises à jour que 24 h : au-delà, inutile de les retenir. */
 export const AGE_MAX_H = 23;
 

@@ -269,5 +269,43 @@ test('synthèse d’état en retard : écart signalé', ecartsSite(pageSite([lig
 test('première source différente : écart signalé', ecartsSite(pageSite([ligne({ source_url: 'https://exemple.test/autre' })]), ['FR-2026-9910'], attenduSite).length === 1);
 test('page sans JSON public : écart (jamais « conforme » par défaut)', ecartsSite('<html></html>', ['FR-2026-9910'], attenduSite).length === 1);
 
+// ---------------------------------------------------------------------
+section('CONSERVATION DES DÉCISIONS (02/12) — getUpdates et webhook séparément ; aucune perte, aucun second GO, aucune double application');
+{
+  const lireSrc = (f) => readFileSync(new URL(`../../${f}`, import.meta.url), 'utf8').replace(/\r\n/g, '\n');
+  const tv = lireSrc('scripts/telegram-v0.mjs'), ana = lireSrc('scripts/appliquer-nouvelles-affaires.mjs'), pp = lireSrc('scripts/proposer-publication.mjs');
+  const wfClics = lireSrc('.github/workflows/sny-clics.yml'), wfT = lireSrc('.github/workflows/sny-telegram.yml');
+  const recevoir = tv.slice(tv.indexOf('async function recevoir()'), tv.indexOf('async function traiter()'));
+  // getUpdates
+  test('getUpdates : erreur réseau ou 409 ⇒ retour AVANT toute confirmation d’offset (rien lu, rien confirmé, Telegram conserve les clics)',
+    recevoir.indexOf("resultat: 'reception_indisponible'") > 0 && recevoir.indexOf("constate: 'getUpdates_409'") > 0
+    && recevoir.indexOf("resultat: 'reception_indisponible'") < recevoir.indexOf('dernierAConfirmer(traites)'));
+  test('getUpdates : l’indisponibilité ne fait PAS échouer le passage (aucun throw dans la branche d’erreur) ⇒ promotion, publication, maintenance continuent',
+    !/catch \(e\) \{[\s\S]{0,900}throw e;[\s\S]{0,40}console\.log\('réception des clics indisponible/.test(recevoir));
+  test(`getUpdates : une base indisponible n’abandonne plus une décision après 3 passages ; retenue tant que Telegram la garde (${ESSAIS_MAX} passages ≈ 23 h)`,
+    ESSAIS_MAX >= 46 && dernierAConfirmer([ok(10), ko1(11, 3), ok(12)]) === 10 && dernierAConfirmer([ok(10), ko1(11, 45), ok(12)]) === 10);
+  test('getUpdates : alerte UNIQUE au 3e échec, sans demander de nouveau clic', /essais \+ 1 === ESSAIS_ALERTE/.test(recevoir) && /aucun nouveau clic nécessaire/.test(recevoir));
+  test('clic reçu deux fois (getUpdates) : la confirmation ne dépend que de l’ordre, le lot rejoué donne le même offset', dernierAConfirmer([ok(10), ok(10), ok(11)]) === 11);
+  // webhook
+  test('webhook : « reçu » (200) seulement après acceptation durable du déclenchement ; sinon 500 ⇒ Telegram REJOUE', /ok \? 'transmis' : 'échec de transmission', \{ status: ok \? 200 : 500 \}/.test(srcWorker));
+  test('webhook : clic reçu deux fois ⇒ `traiter` ignore une mise à jour (update_id) déjà journalisée (aucune double application)',
+    /select 1 x from telegram_journal where kind in \('clic', 'clic_ignore', 'test_recu'\) and update_id = \$\{u\.update_id\}/.test(tv));
+  test('webhook : erreur de base après réception ⇒ 3 essais, job « enregistrer » rouge, message SANS demande de nouveau clic', /Aucun nouveau clic nécessaire/.test(tv) && !/Re-clique sur le bouton/.test(tv));
+  test('webhook : enregistrement échoué ⇒ REJOUÉ par sny-clics (mêmes entrées du run, 4 tentatives au plus en 24 h, job « enregistrer » seul)',
+    /gh run list --repo "\$GITHUB_REPOSITORY" --workflow sny-telegram\.yml --status failure/.test(wfClics) && /select\(\.attempt < 4/.test(wfClics)
+    && /select\(\.name == "enregistrer"\)/.test(wfClics) && /gh run rerun "\$id" --repo "\$GITHUB_REPOSITORY" --failed/.test(wfClics)
+    && wfClics.indexOf('Reprendre les clics webhook non enregistrés') < wfClics.indexOf('name: Recevoir les clics Telegram'));
+  test('webhook : un groupe de concurrence PAR CLIC pour l’enregistrement (aucun clic remplacé par un autre)', /group: sny-clic-\$\{\{ fromJSON\(inputs\.update\)\.update_id \}\}/.test(wfT));
+  // après enregistrement
+  test('interruption après enregistrement, avant application ⇒ reprise : décision non appliquée relue à chaque passage (applied_at is null)', /where decision is not null and applied_at is null/.test(ana));
+  test('publication acceptée puis interrompue (échec technique) ⇒ applied_at NON posé ⇒ reprise ; refus définitif ⇒ consigné, plus de tentative',
+    /if \(o\.etat === 'refus'\) \{[\s\S]{0,300}set applied_at = now\(\)/.test(ana) && /if \(o\.etat !== 'ok'\) \{[\s\S]{0,1600}continue;\s*\}\s*await sql`update new_case_proposals set applied_at = now\(\)/.test(ana));
+  test('publication acceptée et non appliquée ⇒ aucune seconde proposition (GO repris, jamais redemandé ; une proposition en attente suspend aussi)',
+    /where dedup_key like 'publication\|%' and \(decision = 'ACCEPT' or decision is null\)/.test(pp));
+  test('création « VALIDER ET PUBLIER » interrompue ⇒ trace de validation idempotente (jamais deux lignes), publier-affaire rejouable sans effet',
+    /where not exists \(select 1 from reviews where case_id = \$\{cid\} and comment = \$\{trace\}\)/.test(ana));
+  test('passage suivant sans changement ⇒ même confirmation, aucune nouvelle demande (clé de proposition stable)', dernierAConfirmer([ok(10), ok(11)]) === dernierAConfirmer([ok(10), ok(11)]) && /deja\.has\(cle\)/.test(pp));
+}
+
 console.log(ko ? `\n❌ ${ko} échec(s)` : '\n✅ tous les tests passent');
 process.exit(ko ? 1 : 0);
