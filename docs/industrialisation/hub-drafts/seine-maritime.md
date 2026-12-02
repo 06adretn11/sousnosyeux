@@ -5,17 +5,17 @@
 | | |
 |---|---|
 | Territoire | Seine-Maritime (département : Seine-Maritime) |
-| Généré le | 2026-11-16 |
-| Empreinte du dossier | `2fa9099d3c4e8a41` |
-| Page à publier | `/territoires/seine-maritime/` — matière `data/hub-matiere/seine-maritime.json`, empreinte `2c6cba3f592b3a87` (c’est elle que « PUBLIER LE HUB » autorise) |
+| Généré le | 2026-12-02 |
+| Empreinte du dossier | `21b308fe38cd5fae` |
+| Page à publier | `/territoires/seine-maritime/` — matière `data/hub-matiere/seine-maritime.json`, empreinte `eaa2e6e7bbd685fb` (c’est elle que « PUBLIER LE HUB » autorise) |
 | Publiable en l’état | ❌ non — aucune page de Hub n’existe pour ce territoire ; la publication est un acte distinct |
 
 ## Ce que le Hub apporte au-delà des fiches individuelles
 
-- **Périmètre** : 3 affaire(s) publique(s) dans 3 commune(s) — Rouen, Saint-Valéry-en-Caux, Saint-Aubin-lès-Elbeuf. Ce brouillon ne postule aucun lien entre les affaires : elles ne sont réunies que par le territoire.
-- **Structures et rôles** : lycée, collège, élémentaire · enseignant, autre, animateur périscolaire.
-- **Où en sont les affaires** : 2 × condamnation non définitive · 1 × mise en examen.
-- **Couverture** : 10 source(s) de presse, 8 média(s) distinct(s), publiées du 17/09/2025 au 12/11/2026.
+- **Périmètre** : 4 affaire(s) publique(s) dans 3 commune(s) — Rouen, Saint-Valéry-en-Caux, Saint-Aubin-lès-Elbeuf. Ce brouillon ne postule aucun lien entre les affaires : elles ne sont réunies que par le territoire.
+- **Structures et rôles** : lycée, collège, crèche, élémentaire · enseignant, autre, personnel de crèche, animateur périscolaire.
+- **Où en sont les affaires** : 2 × condamnation non définitive · 1 × enquête · 1 × mise en examen.
+- **Couverture** : 16 source(s) de presse, 13 média(s) distinct(s), publiées du 17/09/2025 au 12/11/2026.
 - **Réponses publiques et mobilisations documentées** : 1 (voir ci-dessous).
 
 ## Les affaires du territoire
@@ -24,6 +24,7 @@
 |---|---|---|---|---|---|---|
 | `FR-2026-0041` | Lycée non nommé | Rouen | lycée · enseignant | condamnation non définitive | 2 | 04/12/2025 |
 | `FR-2026-0045` | Collège Jehan le Povremoyne | Saint-Valéry-en-Caux | collège · autre | condamnation non définitive | 4 | 17/09/2025 |
+| `FR-2026-0083` | Crèche non nommée | Rouen | crèche · personnel de crèche | enquête | 6 | 09/06/2026 |
 | `FR-2026-0144` | école Marcel-Touchard | Saint-Aubin-lès-Elbeuf | élémentaire · animateur périscolaire | mise en examen | 4 | 12/11/2026 |
 
 ## Chronologie du territoire
@@ -47,6 +48,8 @@ _Dates de publication des articles, pas dates des faits._
 
 - **09/2025** : Saint-Valéry-en-Caux (4 articles)
 - **12/2025** : Rouen (2 articles)
+- **05/2026** : Rouen (5 articles)
+- **06/2026** : Rouen (1 article)
 - **11/2026** : Saint-Aubin-lès-Elbeuf (4 articles)
 
 ## Réponses publiques et mobilisations
@@ -66,6 +69,14 @@ _Dates de publication des articles, pas dates des faits._
 - Ouest-France (17/09/2025) — https://www.ouest-france.fr/societe/faits-divers/veritable-predateur-un-surveillant-de-college-condamne-a-6-ans-de-prison-pour-agressions-sexuelles-ed6b8b40-93e1-11f0-ba23-92c6f4a2bc09
 - lamontagne.fr (17/09/2025) — https://www.lamontagne.fr/paris-75000/actualites/il-avait-denude-caresse-et-masturbe-des-ados-a-l-internat-un-surveillant-de-college-condamne_14750246/
 
+**`FR-2026-0083` — Crèche non nommée**
+- Le Parisien (22/05/2026) — https://www.leparisien.fr/faits-divers/rouen-des-agents-de-la-ville-suspendus-apres-des-soupcons-dagressions-sexuelles-dans-une-creche-une-enquete-ouverte-22-05-2026-2RVNT2J7BJFKJCCGXPHBSYKYVI.php
+- BFMTV (23/05/2026) — https://www.bfmtv.com/normandie/une-enquete-ouverte-apres-un-signalement-pour-agression-sexuelle-sur-mineurs-dans-une-creche-de-rouen_AN-202605230256.html
+- Daily8 (23/05/2026) — https://www.daily8.com/fr/article/c45036d6e1af611608ad42b4618dbae2
+- Le Monde (23/05/2026) — https://www.lemonde.fr/societe/article/2026/05/23/rouen-une-enquete-ouverte-pour-soupcons-de-violences-sexuelles-dans-une-creche_6692355_3224.html
+- Sud Ouest (AFP) (23/05/2026) — https://www.sudouest.fr/politique/education/violences-sexuelles-dans-le-periscolaire-deux-hommes-et-une-femme-suspendus-dans-une-creche-et-une-ecole-maternelle-a-rouen-une-enquete-ouverte-29192669.php
+- Paris Normandie (09/06/2026) — https://www.paris-normandie.fr/id724129/article/2026-06-09/violences-sexuelles-dans-le-periscolaire-rouen-de-nouvelles-plaintes-deposees
+
 **`FR-2026-0144` — école Marcel-Touchard**
 - Actu.fr (06/11/2026) — https://actu.fr/normandie/saint-aubin-les-elbeuf_76561/tout-le-monde-est-sur-les-nerfs-des-parents-sexpriment-sur-lenquete-visant-un-animateur-dune-ecole-pres-de-rouen_65026144.html
 - Actu.fr (06/11/2026) — https://actu.fr/normandie/saint-aubin-les-elbeuf_76561/comportements-inappropries-envers-des-eleves-un-animateur-vise-par-une-enquete-dans-une-ecole-pres-de-rouen_65023991.html
@@ -78,6 +89,7 @@ _Dates de publication des articles, pas dates des faits._
 - au moins un événement sans source rattachée dans la mémoire
 - `FR-2026-0041` : état « condamnation non définitive » — l’issue et son caractère définitif ne sont pas établis
 - `FR-2026-0045` : état « condamnation non définitive » — l’issue et son caractère définitif ne sont pas établis
+- `FR-2026-0083` : état « enquête » — l’issue et son caractère définitif ne sont pas établis
 - `FR-2026-0144` : état « mise en examen » — l’issue et son caractère définitif ne sont pas établis
 - aucune date de vérification humaine portée par les fiches
 
@@ -87,6 +99,7 @@ _Dates de publication des articles, pas dates des faits._
 |---|---|---|---|
 | 🟠 alerte | `R5_verified_at_absent` | `FR-2026-0041` | fiche publiée sans date de vérification humaine |
 | 🟠 alerte | `R5_verified_at_absent` | `FR-2026-0045` | fiche publiée sans date de vérification humaine |
+| 🟠 alerte | `R5_verified_at_absent` | `FR-2026-0083` | fiche publiée sans date de vérification humaine |
 | 🟠 alerte | `R5_verified_at_absent` | `FR-2026-0144` | fiche publiée sans date de vérification humaine |
 
 ## Décision
@@ -94,6 +107,6 @@ _Dates de publication des articles, pas dates des faits._
 - [ ] Chaque affirmation relue sur la source citée
 - [ ] Aucune information interdite (nom, âge, nombre exact d’enfants, détail des faits)
 - [ ] L’apport territorial est réel (pas un simple cumul de fiches)
-- [ ] Approbation portant sur l’empreinte `2fa9099d3c4e8a41`
+- [ ] Approbation portant sur l’empreinte `21b308fe38cd5fae`
 
 _Ce dossier est un brouillon. Une page de Hub n’existera qu’après ta validation explicite, sur cette empreinte._
