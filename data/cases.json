@@ -3,7 +3,7 @@
     "project": "sousnosyeux",
     "version": "projection",
     "seuil_publication": 8,
-    "total_cases": 83,
+    "total_cases": 86,
     "source": "neon",
     "note": "Artefact COMPILÉ depuis Neon par scripts/project-public.mjs. Ne pas éditer à la main.",
     "projection": "public-whitelist-v0",
@@ -1974,6 +1974,29 @@
       ]
     },
     {
+      "case_id": "FR-2026-0065",
+      "etablissement": "École élémentaire Joliot-Curie",
+      "commune": "Vénissieux",
+      "departement": "Rhône",
+      "type_structure": "élémentaire",
+      "role_mis_en_cause": "enseignant",
+      "type_affaire": "agression sexuelle",
+      "statut_judiciaire": "mise en examen",
+      "statut_des_faits": "allégué",
+      "enfants_concernes_public": "plusieurs enfants",
+      "lat": 45.715382,
+      "lng": 4.879101,
+      "sources": [
+        {
+          "url": "https://www.lyonmag.com/article/136468/pres-de-lyon-soupconne-d-attouchements-sexuels-sur-des-eleves-un-ancien-instituteur-mis-en-examen",
+          "media": "LyonMag",
+          "publication_date": "2024-06-09",
+          "source_type": "presse",
+          "is_primary": true
+        }
+      ]
+    },
+    {
       "case_id": "FR-2026-0066",
       "etablissement": "Collège-lycée Saint-Stanislas",
       "commune": "Nantes",
@@ -2124,6 +2147,36 @@
       ]
     },
     {
+      "case_id": "FR-2026-0077",
+      "etablissement": "Établissement non nommé",
+      "commune": "Annecy",
+      "departement": "Haute-Savoie",
+      "type_structure": "lycée",
+      "role_mis_en_cause": "enseignant",
+      "type_affaire": "mixte",
+      "statut_judiciaire": "condamnation non définitive",
+      "statut_des_faits": "retenu par jugement non définitif",
+      "enfants_concernes_public": "1 enfant",
+      "lat": 45.901584,
+      "lng": 6.125296,
+      "sources": [
+        {
+          "url": "https://www.leparisien.fr/faits-divers/haute-savoie-lenseignant-agrege-condamne-a-cinq-ans-de-prison-pour-viols-et-agressions-sexuelles-sur-son-eleve-26-10-2024-3OV66YCR3FBBTPMDLIFZNB6F5A.php",
+          "media": "Le Parisien",
+          "publication_date": "2024-10-26",
+          "source_type": "presse",
+          "is_primary": true
+        },
+        {
+          "url": "https://onemedia.fr/actualite/condamnation-dun-enseignant-pour-agressions-sexuelles-en-haute-savoie/",
+          "media": "OneMedia",
+          "publication_date": "2024-10-01",
+          "source_type": "presse",
+          "is_primary": false
+        }
+      ]
+    },
+    {
       "case_id": "FR-2026-0079",
       "etablissement": "École maternelle Joliot-Curie",
       "commune": "Limoges",
@@ -2178,6 +2231,36 @@
           "url": "https://www.k6fm.com/le-proces-du-professeur-du-lycee-stephen-liegeard-a-ete-renvoye-a-mai",
           "media": "K6FM",
           "publication_date": "2025-01-01",
+          "source_type": "presse",
+          "is_primary": false
+        }
+      ]
+    },
+    {
+      "case_id": "FR-2026-0081",
+      "etablissement": "École Auguste-Delaune",
+      "commune": "Bobigny",
+      "departement": "Seine-Saint-Denis",
+      "type_structure": "élémentaire",
+      "role_mis_en_cause": "autre",
+      "type_affaire": "mixte",
+      "statut_judiciaire": "condamnation non définitive",
+      "statut_des_faits": "retenu par jugement non définitif",
+      "enfants_concernes_public": "plusieurs enfants",
+      "lat": 48.9080996768158,
+      "lng": 2.4625423058013696,
+      "sources": [
+        {
+          "url": "https://www.leparisien.fr/seine-saint-denis-93/18-ans-de-prison-pour-le-surveillant-qui-a-viole-et-agresse-des-eleves-en-seine-saint-denis-13-06-2023-C6E42N6WEVCQRNBZCASSH53G24.php",
+          "media": "Le Parisien",
+          "publication_date": "2023-06-13",
+          "source_type": "presse",
+          "is_primary": true
+        },
+        {
+          "url": "https://www.rtl.fr/actu/justice-faits-divers/drancy-le-surveillant-de-college-soupconne-de-viols-deja-inquiete-dans-une-ecole-7800638668",
+          "media": "RTL",
+          "publication_date": "2020-06-01",
           "source_type": "presse",
           "is_primary": false
         }
