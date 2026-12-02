@@ -3,7 +3,7 @@
     "project": "sousnosyeux",
     "version": "projection",
     "seuil_publication": 8,
-    "total_cases": 76,
+    "total_cases": 77,
     "source": "neon",
     "note": "Artefact COMPILÉ depuis Neon par scripts/project-public.mjs. Ne pas éditer à la main.",
     "projection": "public-whitelist-v0",
@@ -1970,6 +1970,36 @@
           "publication_date": "2026-05-13",
           "source_type": "presse",
           "is_primary": true
+        }
+      ]
+    },
+    {
+      "case_id": "FR-2026-0066",
+      "etablissement": "Collège-lycée Saint-Stanislas",
+      "commune": "Nantes",
+      "departement": "Loire-Atlantique",
+      "type_structure": "internat",
+      "role_mis_en_cause": "autre",
+      "type_affaire": "mixte",
+      "statut_judiciaire": "relaxe / non-lieu / classement",
+      "statut_des_faits": "allégué",
+      "enfants_concernes_public": "plusieurs enfants",
+      "lat": 47.222581,
+      "lng": -1.555869,
+      "sources": [
+        {
+          "url": "https://www.leparisien.fr/faits-divers/violences-sexuelles-a-saint-stanislas-a-nantes-81-signalements-recus-mais-tous-les-faits-sont-prescrits-annonce-le-procureur-19-02-2026-C3NBTS4MZZFHLO5X5MNDI4525Q.php",
+          "media": "Le Parisien",
+          "publication_date": "2026-02-01",
+          "source_type": "presse",
+          "is_primary": true
+        },
+        {
+          "url": "https://www.cnews.fr/france/2025-08-29/violences-sexuelles-dans-un-etablissement-catholique-nantes-10-victimes-5-pretres",
+          "media": "CNEWS",
+          "publication_date": "2025-08-29",
+          "source_type": "presse",
+          "is_primary": false
         }
       ]
     },
