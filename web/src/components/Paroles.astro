@@ -8,12 +8,33 @@ interface Props { items: any[]; points?: Record<string, string>; mis_en_avant?: 
 const { items: brut, points = {}, mis_en_avant = false, compact = false } = Astro.props;
 // Fiches (compact) : ordre chronologique ascendant — date de la prise de parole si établie, sinon date de l'article qui la rapporte (scripts/lib/chronologie.mjs).
 // Blocs de Hub (non compact) : ordre rédactionnel conservé.
-const items = compact ? trierChrono(brut, { parole: true }) : brut;
+// Fiches (retours d'Adrien du 02/12, E4 présentation / E5 désignation — rendu seulement, contenu approuvé inchangé) :
+//   · une même personne citée plusieurs fois dans le MÊME article = une seule carte (citations réunies, sans doublon) ;
+//   · désignation harmonisée : majuscule initiale, ponctuation finale parasite retirée (« l'un d'entre eux, » → « L'un d'entre eux ») ;
+//   · la précision « une prise de parole n'établit pas son contenu » est dite UNE fois en tête du bloc, plus sous chaque parole.
+const nomLisible = (a: any) => { const s = String(a ?? '').trim().replace(/[\s,;:·—-]+$/u, ''); return s ? s.charAt(0).toLocaleUpperCase('fr') + s.slice(1) : s; };
+// La qualité ne répète pas le média (déjà dit par la ligne « Source ») : « … — propos rapportés par CNEWS » → « … ».
+const qualiteLisible = (q: any) => String(q ?? '').replace(/\s*(?:[—–-]\s*)?propos rapportés par [^·,;]+$/iu, '').replace(/^propos rapportés par [^·,;]+$/iu, '').trim();
+const cleLocuteur = (r: any) => `${nomLisible(r.acteur).toLocaleLowerCase('fr')}|${r.source?.url ?? ''}`;
+const regrouper = (liste: any[]) => {
+  const out: any[] = [], par = new Map<string, any>();
+  for (const r of liste) {
+    const k = cleLocuteur(r), x = par.get(k);
+    if (!x || !r.source?.url) { const c = { ...r, acteur: nomLisible(r.acteur), qualite: qualiteLisible(r.qualite), citations: [...(r.citations ?? [])] }; out.push(c); if (r.source?.url) par.set(k, c); continue; }
+    for (const c of r.citations ?? []) if (!x.citations.some((y: any) => y.texte === c.texte)) x.citations.push(c);
+    if (!x.qualite && r.qualite) x.qualite = r.qualite;
+    if (r.a_propos && x.a_propos !== r.a_propos) x.a_propos = x.a_propos ? `${x.a_propos} ; ${r.a_propos}` : r.a_propos;
+    if (!x.citations.length && r.paraphrase && !x.paraphrase) x.paraphrase = r.paraphrase;
+  }
+  return out;
+};
+const items = compact ? regrouper(trierChrono(brut, { parole: true })) : brut;
+const precisionUnique = compact && items.some((r) => r.precision);
 const parution = (s: any) => (s?.publie_le ? `, ${dateLongue(s.publie_le)}` : '');
 
 // Rendu compact (fiches V1) : qui et quand → à propos de quoi → citation(s) courte(s) ou position paraphrasée → source.
 // Les citations marquées `vedette` sont les seules affichées ; à défaut, les deux premières. Les autres restent dans la matière.
-const citationsAffichees = (r: any): any[] => { const cs = r.citations ?? []; const v = cs.filter((c: any) => c.vedette); return v.length ? v : cs.slice(0, 2); };
+const citationsAffichees = (r: any): any[] => { const cs = r.citations ?? []; const v = cs.filter((c: any) => c.vedette); return v.length ? v : cs.slice(0, 3); };
 const quand = (r: any) => repere(r, { parole: true }).libelle;
 const paraphrase = (r: any) => r.paraphrase ?? ((r.citations ?? []).length ? null : r.contexte);
 const NIVEAU: Record<string, { label: string; aide: string }> = {
@@ -24,13 +45,13 @@ const pour = (c: any) => c.pour ?? (c.point ? points[c.point] : null);
 ---
 
 <div class={`paroles ${mis_en_avant ? 'avant' : ''} ${compact ? 'compact' : ''}`}>
+  {precisionUnique && <p class="precision tete">Chaque propos est attribué à son auteur et rapporté par le média cité : une prise de parole n’établit ni les faits ni le contenu d’une décision.</p>}
   {compact && items.map((r) => (
     <article class="parole c" data-repere={repere(r, { parole: true }).nature} data-cle={repere(r, { parole: true }).cle ?? ''}>
       <p class="qui"><strong>{r.acteur}</strong>{r.qualite ? <span class="qualite"> — {r.qualite}</span> : null} <span class="quand">· {quand(r)}</span></p>
       {r.a_propos && <p class="apropos"><span class="lbl">À propos de</span> {r.a_propos}</p>}
       {citationsAffichees(r).map((c: any) => <blockquote><p>« {c.texte} »</p></blockquote>)}
       {paraphrase(r) && <p class="paraphrase">{paraphrase(r)}</p>}
-      {r.precision && <p class="precision">{r.precision}</p>}
       {r.source?.url && <p class="src"><a href={r.source.url} target="_blank" rel="noopener noreferrer">Source : {r.source.media}{parution(r.source)} ↗</a></p>}
     </article>
   ))}
@@ -80,6 +101,6 @@ const pour = (c: any) => c.pour ?? (c.point ? points[c.point] : null);
   .statut { margin: 9px 0 0; padding-top: 7px; border-top: 1px dashed var(--border); } .statut p { margin: 2px 0; font-size: 0.78rem; line-height: 1.45; color: #55555b; }
   .src { margin: 8px 0 0; font-size: 0.76rem; } .src a { color: var(--blue); }
   .parole.c { padding: 10px 14px; } .parole.c blockquote { margin: 6px 0 0; } .paraphrase { margin: 6px 0 0; font-size: 0.9rem; line-height: 1.5; font-style: italic; color: #2a2a2d; }
-  .precision { margin: 6px 0 0; font-size: 0.78rem; color: var(--muted); } .parole.c .src { margin-top: 6px; }
+  .precision { margin: 6px 0 0; font-size: 0.78rem; color: var(--muted); } .precision.tete { margin: 0 0 10px; } .parole.c .src { margin-top: 6px; }
   .avant .parole { padding: 15px 18px; border-left-width: 6px; } .avant blockquote p:not(.pour) { font-size: 1.04rem; }
 </style>
