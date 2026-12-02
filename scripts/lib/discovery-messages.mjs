@@ -223,10 +223,12 @@ export function messagePublication(p) {
     : loc.type === 'approximative' ? '📍 Localisation APPROXIMATIVE : centre de la commune (API Adresse). La carte affichera « Localisation approximative » ; ce n’est pas l’adresse de l’établissement.'
       : '📍 Localisation documentée (coordonnées déjà enregistrées pour cette fiche).';
   return [
-    `📢 <b>PUBLICATION</b> · PROPOSITION · ${esc(x.case_id)}`,
+    x.validation_creation ? `📢 <b>CRÉATION ET PUBLICATION</b> · PROPOSITION · ${esc(x.case_id)}` : `📢 <b>PUBLICATION</b> · PROPOSITION · ${esc(x.case_id)}`,
+    ...(x.validation_creation ? ['Affaire connue mais jamais validée à la création (import, puis rattachements de sources) : elle satisfait désormais les critères de publication. GO = valider la création ET publier le point sur la carte ; la fiche individuelle suivra par sa propre proposition.'] : []),
+    ...((x.voisines || []).length ? [`⚠️ Autre(s) affaire(s) dans la même commune — vérifier qu’il ne s’agit pas d’un doublon : ${x.voisines.map((v) => `${esc(v.case_id)} (${esc(v.etablissement || 'non nommé')}, ${esc(v.statut)}${v.type ? ` ; ${esc(v.type)}${v.meme_type ? ' = même type' : ''}` : ''}${v.role ? ` ; ${esc(v.role)}${v.meme_role ? ' = même rôle' : ''}` : ''})`).join(' · ')} — information seulement, aucune création n’est bloquée sur la seule commune`] : []),
     '',
     `<b>${esc(p.etablissement || 'Structure non nommée')}</b> · ${esc(p.commune)}`,
-    `État judiciaire : « ${esc(x.statut_judiciaire)} » · fiabilité ${esc(x.fiabilite)}/10 · ${(x.sources || []).length} source(s)`,
+    `État judiciaire : « ${esc(x.statut_judiciaire)} » · fiabilité ${esc(x.fiabilite)}/10 · ${x.nb_sources ?? (x.sources || []).length} source(s)${(x.nb_sources ?? (x.sources || []).length) > Math.min(3, (x.sources || []).length) ? ` (${Math.min(3, (x.sources || []).length)} affichées ci-dessous${x.validation_creation ? ', les plus récentes ; liste complète dans la proposition' : ''})` : ''}`,
     p.resume ? '\n' + esc(cut(p.resume, 300)) : '',
     '',
     `Preuves : source fiable ${ok(c.source_fiable)} · article récent ${ok(c.article_recent)} · établissement nommé ${ok(c.etablissement_nomme)} · statut clair ${ok(c.statut_clair)} · recoupement ${ok(c.recoupement)}`,
@@ -525,7 +527,7 @@ export function boutons(recommendation, cle, payload = null) {
   ];
   // Proposition de PUBLICATION : PUBLIER (callback VALIDATE : le Worker n'est pas modifié) seulement si examinée ET localisée.
   if (payload?.publication) {
-    const publier = { text: '📢 PUBLIER', callback_data: `sny:NC:VALIDATE:${cle}` };
+    const publier = { text: payload.publication.validation_creation ? '📢 VALIDER ET PUBLIER' : '📢 PUBLIER', callback_data: `sny:NC:VALIDATE:${cle}` };
     return { inline_keyboard: [payload.publication.publiable ? [publier, ...r2] : r2] };
   }
   const creer = modeCreation(recommendation, payload || {}) === 'PENDING'

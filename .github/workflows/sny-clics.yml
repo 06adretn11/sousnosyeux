@@ -48,6 +48,22 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci --ignore-scripts
+      # CONSERVATION DES DÉCISIONS (02/12) : un clic reçu par webhook est durable dans l'entrée du run `sny-telegram` (le Worker n'a répondu 200 qu'après
+      # acceptation du déclenchement). Si son enregistrement a échoué (base indisponible après 3 tentatives), il est REJOUÉ ici (mêmes entrées),
+      # 4 tentatives au plus en 24 h, sans nouveau clic d'Adrien. Idempotent : `traiter` ignore une mise à jour (update_id) déjà journalisée.
+      - name: Reprendre les clics webhook non enregistrés (sans nouveau clic)
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          depuis=$(date -u -d '24 hours ago' +%Y-%m-%dT%H:%M:%SZ)
+          gh run list --repo "$GITHUB_REPOSITORY" --workflow sny-telegram.yml --status failure --limit 30 --json databaseId,attempt,createdAt \
+            --jq ".[] | select(.attempt < 4 and .createdAt > \"$depuis\") | .databaseId" | while read -r id; do
+            if gh run view "$id" --repo "$GITHUB_REPOSITORY" --json jobs --jq '.jobs[] | select(.name == "enregistrer") | .conclusion' | grep -q failure; then
+              gh run rerun "$id" --repo "$GITHUB_REPOSITORY" --failed && echo "clic non enregistré : run $id rejoué"
+            fi
+          done
+          echo "reprise des clics non enregistrés : contrôle terminé"
       - name: Recevoir les clics Telegram
         run: node scripts/telegram-v0.mjs recevoir
       - name: Appliquer les ACCEPT simples (AUTO_APPLICABLE uniquement)

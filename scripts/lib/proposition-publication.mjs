@@ -32,11 +32,11 @@ export function payloadPublication({ c, examen, sources = [], loc, resume = null
     version: 'proposition-publication-1',
     commune: c.commune, etablissement: c.etablissement, resume,
     publication: {
-      case_id: c.case_id, publiable: examen?.etat === 'AWAITING_GO' && !!loc,
+      case_id: c.case_id, publiable: ['AWAITING_GO', 'AWAITING_CREATION'].includes(examen?.etat) && !!loc,
       statut_judiciaire: c.statut_judiciaire, fiabilite: c.fiabilite_info_10, criteres: crit,
-      sources: sources.slice(0, 4).map((s) => ({ media: s.media, url: s.url, d: s.d ?? null })),
+      sources: sources.slice(0, 4).map((s) => ({ media: s.media, url: s.url, d: s.d ?? null })), nb_sources: sources.length,
       localisation: loc,
-      bloque: examen?.etat === 'AWAITING_GO' ? (loc ? null : 'aucune localisation fiable (commune ambiguë, composée ou inconnue)') : (examen?.raisons || []).join(' ; '),
+      bloque: ['AWAITING_GO', 'AWAITING_CREATION'].includes(examen?.etat) ? (loc ? null : 'aucune localisation fiable (commune ambiguë, composée ou inconnue)') : (examen?.raisons || []).join(' ; '),
     },
   };
 }

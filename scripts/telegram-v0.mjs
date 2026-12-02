@@ -20,7 +20,7 @@ import { connecter } from './lib/neon.mjs';
 import { hashMatiere, CHEMIN_MATIERE } from './lib/hub-publication.mjs';
 import { dossierFiche, hashDossier } from './lib/fiche-page.mjs';
 import { messageDecision, boutons, modeCreation, messageEnrichissement, avertissementSource } from './lib/discovery-messages.mjs';
-import { VERS_DB, NC_VERS_DB, ACTION_NC, ESSAIS_MAX, decoderCallback, boutonValable, schemaBoucle, journaliser, essaisDe, dernierAConfirmer, suiteClicNouvelle, accuseVersion } from './lib/telegram-clics.mjs';
+import { VERS_DB, NC_VERS_DB, ACTION_NC, ESSAIS_MAX, ESSAIS_ALERTE, decoderCallback, boutonValable, schemaBoucle, journaliser, essaisDe, dernierAConfirmer, suiteClicNouvelle, accuseVersion } from './lib/telegram-clics.mjs';
 import { evenementDejaValide } from './lib/routage-veille.mjs';
 import { detecterInstitutionnel, planReactions, moisFr, faitsStructures } from './lib/evenement-institutionnel.mjs';
 import { dejaPublie } from './lib/fait-deja-publie.mjs';
@@ -757,7 +757,21 @@ async function recevoir() {
     return;
   }
 
-  const ups = await tg('getUpdates', { timeout: 0, allowed_updates: ['callback_query'] });
+  // 01/12 15:30 : getWebhookInfo sans réponse (exception avalée ⇒ webhook supposé absent) puis getUpdates refusé (409 « webhook is active ») :
+  // tout le passage échouait (promotion, publication, maintenance sautées). Un 409 PROUVE qu'un webhook est actif : même issue que ci-dessus.
+  let ups;
+  try { ups = await tg('getUpdates', { timeout: 0, allowed_updates: ['callback_query'] }); } catch (e) {
+    if (/webhook is active|Conflict/i.test(String(e?.message ?? e))) {
+      console.log('webhook actif (constaté par le refus de getUpdates) : les clics arrivent par le webhook · aucune lecture');
+      await journaliser(sql, { kind: 'passage', resultat: 'webhook_actif', details: { pending_avant: pending, bot, webhook: true, constate: 'getUpdates_409' } });
+      return;
+    }
+    // Réception indisponible (réseau, API) : RIEN n'est lu ni confirmé (offset inchangé) ⇒ Telegram conserve les clics, relus au passage suivant.
+    // Aucune perte, et les traitements indépendants du passage (promotion, publication, maintenance) ne sont pas interrompus (T3).
+    console.log('réception des clics indisponible : aucun clic lu ni confirmé (conservés par Telegram, relus au passage suivant)');
+    await journaliser(sql, { kind: 'passage', resultat: 'reception_indisponible', details: { pending_avant: pending, bot, erreur: String(e?.message ?? e).slice(0, 120) } });
+    return;
+  }
   const traites = [];
   let n = 0;
   for (const u of ups) {
@@ -770,6 +784,14 @@ async function recevoir() {
     } catch (e) {
       console.error(`clic non traité (${essais + 1 < ESSAIS_MAX ? 'sera rejoué' : 'abandonné : essais épuisés ou journal absent'}) : ` + String(e.message).slice(0, 120));
       await journaliser(sql, { kind: 'clic_echec', update_id: u.update_id, resultat: String(e.message).slice(0, 160) });
+      // Une seule alerte, au 3e échec : la décision est CONSERVÉE (non confirmée chez Telegram) et rejouée à chaque passage — aucun nouveau clic demandé.
+      if (essais + 1 === ESSAIS_ALERTE) await tg('sendMessage', { chat_id: ALLOWED, text: `⚠️ Un clic (${String(u.callback_query.data || '').replace(/^sny:/, '')}) n’a pas encore pu être enregistré (${ESSAIS_ALERTE} essais). Il est conservé et rejoué automatiquement à chaque passage pendant environ 23 h : aucun nouveau clic nécessaire.` }).catch(() => {});
+      // LIMITE DE RÉTENTION (~23 h, conservation de Telegram) atteinte : le clic sera confirmé (sinon Telegram le perdrait de toute façon). Jamais en silence :
+      // trace « clic_abandonne » au journal (action + clé, aucun contenu) et message explicite — seule situation où la décision doit être redonnée.
+      if (essais + 1 >= ESSAIS_MAX) {
+        await journaliser(sql, { kind: 'clic_abandonne', update_id: u.update_id, resultat: 'retention_depassee', details: { data: String(u.callback_query.data || '').slice(0, 64), essais: essais + 1 } });
+        await tg('sendMessage', { chat_id: ALLOWED, text: `⛔ Le clic (${String(u.callback_query.data || '').replace(/^sny:/, '')}) n’a pas pu être enregistré pendant ~23 h (limite de conservation de Telegram). Il n’est PAS appliqué : redonne cette décision sur le message d’origine.` }).catch(() => {});
+      }
       traites.push({ update_id: u.update_id, ok: false, essais: essais + 1, age_h: 0 });
     }
   }
@@ -808,7 +830,14 @@ async function traiter() {
       return;
     } catch (e) { derniere = e; console.error('traiter : tentative échouée : ' + String(e.message).slice(0, 120)); }
   }
-  await tg('sendMessage', { chat_id: ALLOWED, text: `⚠️ Ton clic (${cb.data.replace(/^sny:/, '')}) a été reçu mais NON enregistré (base indisponible). Re-clique sur le bouton, ou dis-le-moi : le détail est dans le run GitHub.` }).catch(() => {});
+  // Reprise par sny-clics : 4 tentatives du run au plus (GITHUB_RUN_ATTEMPT). Au-delà, jamais en silence : trace « clic_abandonne » et message explicite.
+  const tentative = Number(process.env.GITHUB_RUN_ATTEMPT || 1);
+  if (tentative >= 4) {
+    await journaliser(sql, { kind: 'clic_abandonne', update_id: u.update_id, resultat: 'reprises_epuisees', details: { data: cb.data.slice(0, 64), tentative } }).catch(() => {});
+    await tg('sendMessage', { chat_id: ALLOWED, text: `⛔ Ton clic (${cb.data.replace(/^sny:/, '')}) n’a pas pu être enregistré après ${tentative} tentatives sur 24 h (base indisponible). Il n’est PAS appliqué : redonne cette décision sur le message d’origine.` }).catch(() => {});
+  } else {
+    await tg('sendMessage', { chat_id: ALLOWED, text: `⚠️ Ton clic (${cb.data.replace(/^sny:/, '')}) est reçu et conservé, mais pas encore enregistré (base indisponible). Aucun nouveau clic nécessaire : il sera rejoué automatiquement au prochain passage (toutes les 30 min, ${4 - tentative} reprise(s) restante(s)).` }).catch(() => {});
+  }
   throw derniere;
 }
 

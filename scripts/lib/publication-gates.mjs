@@ -89,7 +89,13 @@ export function etatPublication(c, ctx) {
     // Une validation de création qui n'est PAS d'Adrien (ex. « Claude — règle conditionnelle ») ne vaut pas validation, mais elle ne doit pas
     // non plus disparaître : sans cette branche l'affaire sortait de tous les états, silencieusement.
     const attribuee = (ctx.revues || []).some((r) => r.decision === 'validé' && REVUE_VALIDATION.test(r.comment || '') && !REVUE_HUMAINE.test(r.reviewed_by || ''));
-    return attribuee ? { etat: 'DECISION_CONFLICT', raisons: ['validation de création attribuée à un autre auteur qu’Adrien : à confirmer par Adrien'] } : null;
+    if (attribuee) return { etat: 'DECISION_CONFLICT', raisons: ['validation de création attribuée à un autre auteur qu’Adrien : à confirmer par Adrien'] };
+    // CRÉATION NATURELLE (01/12, cas Saint-Genès FR-2026-0061) : une candidate jamais validée (import du crawler, affaire retrouvée par Discovery
+    // et seulement RAPPROCHÉE) sortait ici de tous les états, quelle que soit la qualité de ses sources. Elle est examinée avec les MÊMES critères
+    // de publication (aucun critère ni seuil nouveau) ; qualifiée ⇒ proposition « VALIDER ET PUBLIER » (le GO humain reste obligatoire).
+    // Sûr : NON_VALIDEE implique qu'aucune décision humaine décisive (à corriger / retirer / validation) n'existe.
+    const q = evaluerPublication(c, { ...ctx, revues: [...(ctx.revues || []), { reviewed_by: 'Adrien (examen de qualification, aucune décision)', decision: 'validé', comment: 'VALIDATED — examen' }] });
+    return q.etat === 'READY' ? { etat: 'AWAITING_CREATION', raisons: ['jamais validée à la création ; critères de publication satisfaits : proposition « valider et publier » à soumettre'] } : null;
   }
   return g.etat === 'READY' ? { etat: 'AWAITING_GO', raisons: ['examinée, éligible : attend un GO publication explicite'] } : g;
 }
@@ -132,5 +138,6 @@ export function categorieDiagnostic(c, ctx) {
   if (p?.decision === 'REVIEW_REQUIRED') return rec('REVIEW', ['proposition de publication mise en réexamen'], 'réexamen (Maintenance)');
   if (p && p.decision === null) return rec('AWAITING_GO', e.raisons, 'Adrien : GO publication sur la proposition active');
   if (ctx.localisable === false) return rec('BLOCKED', ['aucune localisation fiable (commune ambiguë, composée ou inconnue)'], 'fournir un point de carte documenté');
+  if (e.etat === 'AWAITING_CREATION') return rec('MISSING_PROPOSAL', ['jamais validée, critères de publication satisfaits : proposition de création non encore émise'], 'automatique : proposer-publication émet « VALIDER ET PUBLIER » (plafond par passage) — GO d’Adrien');
   return rec('MISSING_PROPOSAL', ['validée et éligible, aucune proposition « PUBLIER ? » active'], 'proposer-publication.mjs --ids <id> --ecrire (envoie ensuite une proposition : GO d’Adrien)');
 }

@@ -135,3 +135,81 @@ Sources rapprochées : Neon (`new_case_proposals`, `state_proposals`, `reviews`,
 - **Correctif** (cette PR) : les 2 appels Instagram reçoivent la version servie. Un contrôle structurel de `test-relais-social` exige désormais que **chaque** contexte d'éligibilité de production la fournisse.
 - **Vérification locale** sur les 41 candidats « mise à jour de fiche » : 37 matières présentes à l'identique dans la version servie, donc éligibles à l'évaluation ; 4 modifiées ou absentes, donc refusées.
 - L'éligibilité n'est pas une publication. Les autres règles restent appliquées sans assouplissement : fraîcheur de 7 jours, 280 caractères sur X, attribution, date, citation non tronquée.
+
+---
+
+## 9. Passe du 01/12 après-midi : PR 177, création naturelle, webhook
+
+### 9.1 PR 177 observée en production
+`898ddbd` (15:17 UTC) a un code identique à `46f2729`. Au passage de `sny-clics` de 15:30 :
+- refus « version non courante » sur Instagram : **29 → 4**. Les 4 restants sont les matières réellement modifiées ou absentes ; sur X/Facebook, toujours 4, également fondés ;
+- 57 candidats, **0 proposition**, uniquement pour des motifs de fond : contrôle de concordance V4.1 (20 sur Instagram), étape validée non datée (8), source de plus de 7 jours, 280 caractères sur X, aucun fait principal sûr. Aucune règle n'a été assouplie.
+
+### 9.2 Incident du 01/12 15:30 : passage échoué « webhook actif »
+L'appel `getWebhookInfo` n'a pas répondu. Son exception, avalée, a fait supposer l'absence de webhook. `getUpdates` a alors été refusé (409), et **tout le passage** a échoué (promotion, publication, maintenance). Correctif : un 409 de `getUpdates` prouve qu'un webhook est actif. Il est consigné « webhook_actif » et le passage continue. Contrôle ajouté à `test-proposition-publication`.
+
+### 9.3 Création naturelle des fiches (cas révélateur : Saint-Genès FR-2026-0061)
+**Cause démontrée.** `etatPublication` renvoyait `null` (« rien à dire ») pour toute candidate sans validation de création. Une affaire importée par le crawler, puis seulement *rapprochée* par Discovery (Saint-Genès : 2 GO RAPPROCHER, 13 sources), sortait donc de **tous** les états, quelle que soit la qualité de ses sources. Aucune proposition, aucun diagnostic, aucune ligne de digest.
+
+**Correctif, sans critère ni seuil nouveau :**
+1. `publication-gates` : une candidate jamais validée est examinée avec les **mêmes** critères de publication (fiabilité ≥ 8, statut établi au-delà de la plainte, établissement, enfants, source exploitable, pas de doublon même commune/type/rôle, pas de HOLD ni de retrait). Si elle les satisfait, elle passe à `AWAITING_CREATION`. Une décision « à corriger » ou « retirer » d'Adrien reste décisive : BLOCKED, jamais proposée.
+2. `proposer-publication` : proposition « 📢 CRÉATION ET PUBLICATION », bouton « VALIDER ET PUBLIER », dans le circuit et avec les plafonds habituels (3 par passage, envoi par `notifier-nouvelles`). Ordre : GO déjà validés d'abord, puis créations par source la plus récente.
+   - Clé `publication|<id>|creation|<nb sources>` : un REVIEW ou un refus n'est **jamais relancé à l'identique**, et de nouvelles sources rattachées constituent le delta qui justifie une nouvelle proposition consolidée.
+   - Le message donne le nombre réel de sources et montre les autres affaires de la même commune (doublon possible, à trancher par Adrien, jamais tranché ici).
+3. `appliquer-nouvelles-affaires` : le GO « VALIDER ET PUBLIER » écrit la validation de création comme **trace technique du même GO** (idempotente), puis publie par `publier-affaire`. Ce n'est jamais une seconde décision.
+4. `reconcilier-publication` et `categorieDiagnostic` : la proposition de création est retrouvée ; une création qualifiée non encore proposée apparaît en `MISSING_PROPOSAL`, avec le motif « proposition de création non encore émise ».
+
+Le REVIEW `b0b34f21` du 28/11 n'est ni effacé ni converti. Les rattachements ne valent pas création : c'est le GO sur la nouvelle proposition qui valide et publie. La fiche individuelle suit par sa propre proposition (`proposer-premieres-fiches`).
+
+**Stock mesuré (01/12, lecture seule) : 29 candidates** jamais validées et qualifiées selon les critères existants. 28 sont proposables, 1 n'a pas de localisation fiable (FR-0074). Elles seront proposées au rythme des plafonds, Saint-Genès en tête (sources du 30/11) :
+
+| Affaire | Situation | Établissement (commune) |
+|---|---|---|
+| FR-2026-0061 | proposable | École élémentaire Saint-Genès La Salle (Bordeaux) |
+| FR-2026-0083 | proposable | Crèche non nommée (Rouen) |
+| FR-2026-0056 | proposable | Institution Notre-Dame de Bétharram (Lestelle-Bétharram) |
+| FR-2026-0059 | proposable | École maternelle Jules Verne (Dinard) |
+| FR-2026-0058 | proposable | École non nommée (Marseille) |
+| FR-2026-0064 | proposable | Conservatoire Massenet (Saint-Étienne) |
+| FR-2026-0055 | proposable | École Robert-Doisneau (Lucenay) |
+| FR-2026-0057 | proposable | École non nommée (Nantes) |
+| FR-2026-0066 | proposable | Collège-lycée Saint-Stanislas (Nantes) |
+| FR-2026-0075 | proposable | École maternelle non nommée (Saint-Pierre-d'Oléron) |
+| FR-2026-0079 | proposable | École maternelle Joliot-Curie (Limoges) |
+| FR-2026-0074 | sans localisation fiable | Collège non nommé (commune non précisée) |
+| FR-2026-0085 | proposable | Pensionnat Sainte-Marie (Chagny) |
+| FR-2026-0088 | proposable | Collège Saint-Augustin (Bitche) |
+| FR-2026-0089 | proposable | Lycée Saint-Augustin (Bitche) |
+| FR-2026-0069 | proposable | Collège Saint-François-Xavier (Ustaritz) |
+| FR-2026-0071 | proposable | Institution libre de Combrée (Ombrée d'Anjou) |
+| FR-2026-0072 | proposable | Ensemble scolaire Saint-Michel Bosserville (Art-sur-Meurthe) |
+| FR-2026-0084 | proposable | École privée non nommée (Étel) |
+| FR-2026-0067 | proposable | Notre-Dame de Garaison (Monléon-Magnoac) |
+| FR-2026-0062 | proposable | Collège-lycée Notre-Dame de Bétharram (Lestelle-Bétharram) |
+| FR-2026-0078 | proposable | Structure scolaire non nommée (Seclin) |
+| FR-2026-0080 | proposable | Lycée Stephen-Liégeard (Brochon) |
+| FR-2026-0077 | proposable | Établissement non nommé (Annecy) |
+| FR-2026-0065 | proposable | École élémentaire Joliot-Curie (Vénissieux) |
+| FR-2026-0087 | proposable | IME des Nivéoles (Agnetz) |
+| FR-2026-0081 | proposable | École Auguste-Delaune (Bobigny) |
+| FR-2026-0082 | proposable | Collège Anatole-France (Drancy) |
+| FR-2026-0091 | proposable | Collège Charles-de-Gaulle (Cabourg) |
+
+Doublons possibles signalés dans les propositions : Bétharram FR-0056 / FR-0062 (même commune) ; Bitche FR-0088 / FR-0089 (collège et lycée Saint-Augustin) ; Nantes FR-0057 / FR-0066.
+
+### 9.4 Conservation des décisions Telegram (02/12)
+
+| Mode | Où vit le clic avant enregistrement | Échec de la base | Doublon | Limite et dépassement |
+|---|---|---|---|---|
+| **Webhook** (mode actif) | Le Worker ne répond 200 qu'après acceptation du déclenchement par GitHub. Le contenu exact du clic (`update_id`, action, clé, message) est dans les entrées du run `sny-telegram`, lisibles 90 jours (vérifié sur le run 46642731243, clic 598075827) | 3 essais dans le run, puis **rejeu automatique** par `sny-clics` (`gh run rerun --failed`, mêmes entrées, 4 tentatives sur 24 h). Le message ne demande pas de recliquer | `traiter` ignore un `update_id` déjà journalisé (vérifié : 1 seule entrée `clic` pour 598075827) | Après 4 tentatives : trace `clic_abandonne / reprises_epuisees` et message explicite demandant de redonner la décision. **Jamais silencieux** |
+| **getUpdates** (secours) | Chez Telegram : rien n'est confirmé avant traitement réussi | Erreur réseau ou 409 : rien lu, rien confirmé, passage poursuivi. Échec d'enregistrement : rejoué à chaque passage, alerte unique au 3e échec, aucun nouveau clic demandé | La confirmation suit l'ordre et le lot rejoué donne le même offset ; `clic()` est idempotent (`decision is null`) | Rétention Telegram d'environ 24 h, donc 46 passages (~23 h). Au-delà : trace `clic_abandonne / retention_depassee` et message explicite. **Jamais silencieux** |
+
+Historique vérifié : les 10 runs `sny-telegram` en échec depuis le 29/11 avaient tous **enregistré** le clic (échec de l'application seule, reprise par `sny-clics`). Aucune décision n'a été perdue.
+
+**GO « CRÉATION ET PUBLICATION » suivi d'un échec technique** (testé en exécution réelle des fonctions de décision) :
+- un échec technique laisse la décision à appliquer, et elle est reprise au passage suivant **sans nouveau GO** ;
+- la trace de validation est idempotente, et l'état passe d'« à créer » à « validée » ; une proposition acceptée ou en attente suspend toute nouvelle demande, donc **aucune seconde sollicitation** ;
+- le GO porte sur l'affaire existante, donc **aucune double création** ;
+- un refus définitif est consigné une fois, sans tentative répétée.
+
+**Saint-Genès, proposition à blanc du 02/12** : « CRÉATION ET PUBLICATION », statut « procès », fiabilité 10/10, 5 critères ✓, **13 sources portées par la proposition** (les 3 plus récentes affichées : articles du procès du 30/11). Contrôle de doublon passé ; FR-0113 signalée à titre informatif (même commune, rien d'autre en commun) ; FR-0049 retirée absente. Les rattachements `8ac4eb16` et `7847fca2` et le REVIEW `b0b34f21` sont inchangés, et rien n'est publié sans le GO sur cette nouvelle proposition.

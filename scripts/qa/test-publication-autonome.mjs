@@ -33,8 +33,10 @@ t('CREATE/VALIDATE Discovery → candidate examinée : AWAITING_GO, JAMAIS une p
 t('… même une validation POSTÉRIEURE à l’activation n’autorise rien', () => assert.equal(cand({}, { revues: [CREATE(apres)] }).etat, 'AWAITING_GO'));
 t('… et une validation ANCIENNE (arriéré) non plus', () => assert.equal(cand({}, { revues: [CREATE(avant)] }).etat, 'AWAITING_GO'));
 t('CREATE_PENDING_EVIDENCE (« à corriger ») → BLOCKED : candidate non publiable', () => assert.equal(cand({}, { revues: [R('preuves manquantes', 'à corriger')] }).etat, 'BLOCKED'));
-t('ATTACH / RAPPROCHER seul → rien (pas même examinée)', () => assert.equal(cand({}, { revues: [R('[Discovery-auto:ab12cd34] RAPPROCHER — 1 article')] }), null));
-t('REVIEW / aucune décision → rien', () => assert.equal(cand({}, { revues: [] }), null));
+// Contrat du 01/12 (cas Saint-Genès) : un RAPPROCHER n'est PAS une validation de création, mais une candidate qualifiée n'est plus « hors de tous les états » :
+// elle devient une PROPOSITION de création (AWAITING_CREATION) — jamais une publication, ni une entrée dans l'artefact, sans GO humain.
+t('ATTACH / RAPPROCHER seul, critères satisfaits → proposition de création (jamais publiée sans GO)', () => assert.equal(cand({}, { revues: [R('[Discovery-auto:ab12cd34] RAPPROCHER — 1 article')] })?.etat, 'AWAITING_CREATION'));
+t('aucune décision, critères satisfaits → proposition de création ; critère manquant → rien', () => { assert.equal(cand({}, { revues: [] })?.etat, 'AWAITING_CREATION'); assert.equal(cand({ fiabilite_info_10: 4 }, { revues: [] }), null); });
 t('HOLD sur une candidate validée → BLOCKED', () => assert.equal(cand({}, { holds: new Set(['FR-2026-9001']) }).etat, 'BLOCKED'));
 t('le réconciliateur ne publie JAMAIS une candidate et n’écrit JAMAIS de GO (aucun appel à publier-affaire, aucune écriture de revue)', () => {
   const r = src('scripts/reconcilier-publication.mjs').split('\n').filter((l) => !l.trim().startsWith('//')).join('\n');
@@ -138,9 +140,12 @@ t('validation de création attribuée à un autre qu’Adrien → DECISION_CONFL
   assert.equal(cand({}, o).etat, 'DECISION_CONFLICT');
   assert.equal(diag({}, o).categorie, 'DECISION_CONFLICT');
 });
-t('candidate jamais validée → hors entonnoir (NON_VALIDEE), pas un conflit', () => assert.equal(diag({}, { revues: [] }).categorie, 'NON_VALIDEE'));
-t('un simple rattachement (RAPPROCHER) n’est ni une validation ni un conflit', () =>
-  assert.equal(diag({}, { revues: [R('[Discovery-auto:ab12cd34] RAPPROCHER — 2 article(s)', 'validé', 'Claude (script)')] }).categorie, 'NON_VALIDEE'));
+t('candidate jamais validée : non qualifiée → hors entonnoir (NON_VALIDEE) ; qualifiée → création naturelle à proposer (MISSING_PROPOSAL), jamais un conflit', () => {
+  assert.equal(diag({ fiabilite_info_10: 4 }, { revues: [] }).categorie, 'NON_VALIDEE');
+  const d = diag({}, { revues: [] }); assert.equal(d.categorie, 'MISSING_PROPOSAL'); assert.match(d.raisons[0], /proposition de création non encore émise/);
+});
+t('un simple rattachement (RAPPROCHER) n’est ni une validation ni un conflit (qualifiée : création à proposer, jamais publiée)', () =>
+  assert.equal(diag({}, { revues: [R('[Discovery-auto:ab12cd34] RAPPROCHER — 2 article(s)', 'validé', 'Claude (script)')] }).categorie, 'MISSING_PROPOSAL'));
 t('VALIDATE éligible sans proposition → MISSING_PROPOSAL, avec l’action attendue', () => {
   const d = diag({}, { proposition: null, localisable: true });
   assert.equal(d.categorie, 'MISSING_PROPOSAL'); assert.ok(/proposer-publication/.test(d.action));
