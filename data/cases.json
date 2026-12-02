@@ -3,7 +3,7 @@
     "project": "sousnosyeux",
     "version": "projection",
     "seuil_publication": 8,
-    "total_cases": 81,
+    "total_cases": 82,
     "source": "neon",
     "note": "Artefact COMPILÉ depuis Neon par scripts/project-public.mjs. Ne pas éditer à la main.",
     "projection": "public-whitelist-v0",
@@ -2058,6 +2058,36 @@
           "url": "https://www.amicalecombree.fr/images/15-presse/2025/2025-04-13-LePoint.pdf",
           "media": "Le Point",
           "publication_date": "2025-04-13",
+          "source_type": "presse",
+          "is_primary": false
+        }
+      ]
+    },
+    {
+      "case_id": "FR-2026-0072",
+      "etablissement": "Ensemble scolaire Saint-Michel Bosserville",
+      "commune": "Art-sur-Meurthe",
+      "departement": "Meurthe-et-Moselle",
+      "type_structure": "internat",
+      "role_mis_en_cause": "autre",
+      "type_affaire": "mixte",
+      "statut_judiciaire": "mise en examen",
+      "statut_des_faits": "allégué",
+      "enfants_concernes_public": "plusieurs enfants",
+      "lat": 48.663492879019024,
+      "lng": 6.241140662162637,
+      "sources": [
+        {
+          "url": "https://www.estrepublicain.fr/education/2025/04/05/exclusif-viol-et-agressions-sexuelles-a-l-internat-d-un-ensemble-scolaire-catholique-pres-de-nancy",
+          "media": "L'Est Républicain",
+          "publication_date": "2025-04-05",
+          "source_type": "presse",
+          "is_primary": true
+        },
+        {
+          "url": "https://www.ledauphine.com/faits-divers-justice/2025/04/05/un-eleve-surveillant-d-un-lycee-catholique-mis-en-examen-pour-viol-et-agressions-sexuelles",
+          "media": "Le Dauphiné Libéré",
+          "publication_date": "2025-04-05",
           "source_type": "presse",
           "is_primary": false
         }
