@@ -7,7 +7,7 @@
 | Territoire | Seine-Maritime (département : Seine-Maritime) |
 | Généré le | 2026-12-02 |
 | Empreinte du dossier | `21b308fe38cd5fae` |
-| Page à publier | `/territoires/seine-maritime/` — matière `data/hub-matiere/seine-maritime.json`, empreinte `eaa2e6e7bbd685fb` (c’est elle que « PUBLIER LE HUB » autorise) |
+| Page à publier | `/territoires/seine-maritime/` — matière `data/hub-matiere/seine-maritime.json`, empreinte `a810e2f885009f57` (c’est elle que « PUBLIER LE HUB » autorise) |
 | Publiable en l’état | ❌ non — aucune page de Hub n’existe pour ce territoire ; la publication est un acte distinct |
 
 ## Ce que le Hub apporte au-delà des fiches individuelles
