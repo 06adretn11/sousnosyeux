@@ -21091,6 +21091,144 @@
         "Évolution rapportée : Selon Le Dauphiné Libéré, il a été écroué, puis mis sous bracelet électronique, avant d'être placé sous contrôle judiciaire en janvier 2023."
       ],
       "statut_affiche": "mise en examen"
+    },
+    "FR-2026-0071": {
+      "appel": false,
+      "faits": "Selon Politis, des anciens élèves de l'Institution libre de Combrée affirment avoir été agressés sexuellement ou violés par le préfet de discipline de l'établissement, qui a dirigé l'internat de 1970 à 1994. Selon Politis, les plaignants décrivent une volonté d'emprise et des stratégies de manipulation psychologique répétées de la part du préfet de discipline.",
+      "deroule": [
+        {
+          "date": "2025-02-24",
+          "type": "fait_rapporte",
+          "texte": "Selon Politis, le 24 février, un ancien élève a publié un message sur le groupe Facebook « Combrée beach » pour parler du préfet de discipline de l'époque.",
+          "acteur": null,
+          "source": {
+            "url": "https://www.politis.fr/articles/2025/04/enquete-vss-institution-libre-de-combree-violence-et-silence/",
+            "acces": "libre",
+            "media": "Politis",
+            "publie_le": "2025-04-01"
+          },
+          "date_nature": "evenement"
+        },
+        {
+          "date": null,
+          "type": "fait_rapporte",
+          "texte": "Selon Politis, en 2005, le surveillant mis en cause a répondu par courrier à la mère d'une ancienne élève qui avait porté plainte pour agression sexuelle.",
+          "acteur": null,
+          "source": {
+            "url": "https://www.politis.fr/articles/2025/04/enquete-vss-institution-libre-de-combree-violence-et-silence/",
+            "acces": "libre",
+            "media": "Politis",
+            "publie_le": "2025-04-01"
+          },
+          "date_nature": "article"
+        },
+        {
+          "date": null,
+          "type": "fait_rapporte",
+          "texte": "Selon Politis, le surveillant mis en cause est hospitalisé et présumé innocent.",
+          "acteur": null,
+          "source": {
+            "url": "https://www.politis.fr/articles/2025/04/enquete-vss-institution-libre-de-combree-violence-et-silence/",
+            "acces": "libre",
+            "media": "Politis",
+            "publie_le": "2025-04-01"
+          },
+          "date_nature": "article"
+        },
+        {
+          "date": null,
+          "type": "plainte",
+          "texte": "Selon Politis, trois plaintes pour agressions sexuelles sur mineurs, déposées en 2016, 2018 et 2019, ont été classées sans suite.",
+          "acteur": null,
+          "source": {
+            "url": "https://www.politis.fr/articles/2025/04/enquete-vss-institution-libre-de-combree-violence-et-silence/",
+            "acces": "libre",
+            "media": "Politis",
+            "publie_le": "2025-04-01"
+          },
+          "date_nature": "article"
+        },
+        {
+          "date": null,
+          "type": "plainte",
+          "texte": "Selon Politis, une plainte collective a été déposée mi-avril par l'avocat angevin Romaric Raymond, rassemblant les plaintes dont une plainte pour viol.",
+          "acteur": "avocat des plaignants",
+          "source": {
+            "url": "https://www.politis.fr/articles/2025/04/enquete-vss-institution-libre-de-combree-violence-et-silence/",
+            "acces": "libre",
+            "media": "Politis",
+            "publie_le": "2025-04-01"
+          },
+          "date_nature": "article"
+        },
+        {
+          "date": null,
+          "type": "enquete",
+          "texte": "Selon Politis, le procureur de la République d'Angers a annoncé avoir ouvert une enquête préliminaire à la suite d'une plainte collective visant l'ancien directeur de l'internat de l'Institution libre de Combrée.",
+          "acteur": "procureur de la République d'Angers",
+          "source": {
+            "url": "https://www.politis.fr/articles/2025/04/enquete-vss-institution-libre-de-combree-violence-et-silence/",
+            "acces": "libre",
+            "media": "Politis",
+            "publie_le": "2025-04-01"
+          },
+          "date_nature": "article"
+        }
+      ],
+      "synthese": {
+        "decision": "Selon Politis, le procureur de la République d'Angers a annoncé avoir ouvert une enquête préliminaire à la suite d'une plainte collective visant l'ancien directeur de l'internat de l'Institution libre de Combrée."
+      },
+      "inconnues": [
+        "Mesures prises par l’établissement ou les autorités (suspension, procédure disciplinaire, accompagnement des familles) : non documentées dans les sources lues.",
+        "Le dossier ne repose que sur 1 article lu (Politis)."
+      ],
+      "reactions": [
+        {
+          "date": "2025-04-01",
+          "acteur": "Loïc Dusseau, président de l'amicale des anciens élèves",
+          "etabli": "Établi : propos rapportés par Politis. Une prise de parole n’établit pas son contenu.",
+          "portee": "affaire",
+          "source": {
+            "url": "https://www.politis.fr/articles/2025/04/enquete-vss-institution-libre-de-combree-violence-et-silence/",
+            "acces": "libre",
+            "media": "Politis",
+            "publie_le": "2025-04-01"
+          },
+          "qualite": "propos rapportés par Politis",
+          "a_propos": "l'histoire de l'institution",
+          "citations": [
+            {
+              "pour": "l'histoire de l'institution",
+              "texte": "Il y a eu de très beaux moments à Combrée"
+            }
+          ],
+          "validation": "POSITION_ATTRIBUEE",
+          "attribution": "POSITION_ATTRIBUEE",
+          "date_nature": "article"
+        }
+      ],
+      "situation": {
+        "suite": {
+          "cat": "blue",
+          "meta": "dans les sources consultées",
+          "label": "Suite",
+          "titre": "Issue de la procédure à documenter",
+          "lignes": [
+            "La personne mise en cause est présumée innocente."
+          ]
+        },
+        "decision": {
+          "cat": "blue",
+          "meta": "Procureur de la République d'Angers",
+          "label": "Situation judiciaire",
+          "texte": "Selon Politis, le procureur de la République d'Angers a annoncé avoir ouvert une enquête préliminaire à la suite d'une plainte collective visant l'ancien directeur de l'internat de l'Institution libre de Combrée.",
+          "titre": "Enquête"
+        }
+      },
+      "etat_actuel": [
+        "Selon Politis, le procureur de la République d'Angers a annoncé avoir ouvert une enquête préliminaire à la suite d'une plainte collective visant l'ancien directeur de l'internat de l'Institution libre de Combrée."
+      ],
+      "statut_affiche": "enquête"
     }
   }
 }
