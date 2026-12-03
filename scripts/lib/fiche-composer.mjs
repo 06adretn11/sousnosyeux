@@ -481,7 +481,12 @@ export function composer({ c, extractions, aujourdhui = new Date().toISOString()
   };
   for (const k of ['etat_actuel', 'faits', 'deroule', 'inconnues', 'synthese', 'reactions', 'situation']) if (dossier[k] !== undefined) dossier[k] = anonymiser(dossier[k], k);
   if (remplaces) signale('majeur', 'NOM_MIS_EN_CAUSE_ANONYMISE', `${remplaces} mention(s) du nom d’une personne mise en cause remplacée(s) par « ${designation} » (protection des personnes) : à relire.`);
-  const nomsFuite = nomsPresents(JSON.stringify(dossier), nomsMisEnCause);
+  // ADRESSE d'un article qui contient le nom (Saint-Genès 03/12 : 3 adresses sur 13 ; arbitrage Adrien « liens oui, posts non ») : la page n'affiche jamais l'adresse
+  // (lien « Média, date ↗ »), elle n'est donc pas une publication du nom et sort du contrôle final. Elle est MARQUÉE (url_nomme) : le relais social, qui écrit
+  // l'adresse en clair, ne l'utilise jamais (social-editorial.mjs, matiereApprouvee).
+  const marquer = (o) => { if (Array.isArray(o)) o.forEach(marquer); else if (o && typeof o === 'object') { if (typeof o.url === 'string' && nomsPresents(o.url, nomsMisEnCause).length) o.url_nomme = true; Object.values(o).forEach(marquer); } };
+  marquer(dossier);
+  const nomsFuite = nomsPresents(JSON.stringify(dossier, (k, v) => (k === 'url' ? undefined : v)), nomsMisEnCause);
   const publie = JSON.stringify(dossier);
   if (nomsFuite.length) bloque('NOM_MIS_EN_CAUSE_DANS_LA_FICHE', `Un nom de mis en cause figure dans la fiche produite (${nomsFuite.length}).`);
   if (RE_AGE_ENFANT.test(publie)) bloque('AGE_ENFANT_DANS_LA_FICHE', 'Un âge d’enfant figure dans la fiche produite.');

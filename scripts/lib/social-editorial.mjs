@@ -156,6 +156,8 @@ export function matiereApprouvee({ entree, dossier, empreinteApprouvee, evenemen
   if (approuve) { for (const e of d.deroule || []) { ajoute(e.source); for (const s of e.sources_complementaires || []) ajoute(s); } for (const r of [...(d.reactions || []), ...(d.paroles || [])]) ajoute(r.source); }
   for (const e of evenements) ajoute(e.source, 'événement validé');
   for (const x of matiere) ajoute(x.source, 'information validée');
+  // Adresse d'article qui contient le nom d'un mis en cause (marquée url_nomme par la fiche approuvée) : un post l'écrirait en clair — jamais utilisée (échec fermé).
+  if (approuve) for (const s of [...(d.deroule || []).flatMap((e) => [e.source, ...(e.sources_complementaires || [])]), ...[...(d.reactions || []), ...(d.paroles || [])].map((r) => r.source)]) if (s?.url_nomme) sources.delete(s.url);
   // Phrase d'état du site (même calcul que scripts/diffuser-social.mjs : mêmes mots que la fiche).
   let site = null;
   if (entree && wording) {
