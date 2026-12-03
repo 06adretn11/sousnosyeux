@@ -72,11 +72,13 @@ export function typeEtapeRelayee(e) {
   if (/\bproc[eè]s\b(?!-verbal)|cour criminelle|cour d['’]assises|tribunal correctionnel|à la barre|réquisitions?\b|réquisitoire|(?:ans|mois)[^.]{0,40}\brequis|délibéré|plaidoirie|verdict/i.test(t)) return 'audience';
   return null;
 }
+/** « procès » n'est écrit que si l'étape parle d'un jugement ; sinon « audience » (Soyaux 03/12 : audience sur l'appel d'une remise en liberté, pas un procès). */
+export const RE_JUGEMENT = /\bproc[eè]s\b(?!-verbal)|cour criminelle|cour d['’]assises|tribunal correctionnel|\bjug(?:é|ée|és|ées|ement)(?=$|[^a-zà-ÿ])|réquisitions?\b|délibéré|verdict|plaidoirie/i;
 /** Fait principal de l'accroche : une table FIXE indexée par le statut public / le type d'événement validé. Jamais un texte libre. */
 export const LIBELLES = Object.freeze({
   // « enquête ouverte » et non « enquête en cours » : que l'enquête se poursuive aujourd'hui n'est établi par aucune source (V4, S01 : aucun développement après juillet).
   nouvelle_affaire: { 'enquête': 'enquête ouverte', 'mise en examen': 'mise en examen', 'procès': 'affaire au stade du procès', 'condamnation non définitive': 'condamnation prononcée', 'condamnation définitive': 'condamnation définitive' },
-  evolution: { remise_en_liberte: 'remise en liberté le {date}', placement_en_detention: 'placement en détention provisoire le {date}', mise_en_examen: 'mise en examen le {date}','décision|condamnation non définitive': 'condamnation prononcée le {date}', 'décision|condamnation définitive': 'condamnation définitive le {date}', enquête: 'enquête ouverte le {date}', audience: 'procès le {date}', audience_appel: 'procès en appel annoncé le {date}', appel: 'appel interjeté', renvoi: 'renvoi devant la juridiction le {date}' },
+  evolution: { remise_en_liberte: 'remise en liberté le {date}', placement_en_detention: 'placement en détention provisoire le {date}', mise_en_examen: 'mise en examen le {date}','décision|condamnation non définitive': 'condamnation prononcée le {date}', 'décision|condamnation définitive': 'condamnation définitive le {date}', enquête: 'enquête ouverte le {date}', audience: 'procès le {date}', audience_simple: 'audience le {date}', audience_appel: 'audience d’appel le {date}', appel: 'appel interjeté', renvoi: 'renvoi devant la juridiction le {date}' },
   declaration_association: 'déclaration de {acteur}',
   declaration_victime: 'prise de parole de {acteur}',
 });
@@ -184,15 +186,29 @@ export function reserveA4(entree) {
   return cible === 'condamnation non définitive' && etat?.finalite !== 'non_definitive' && !(etat?.suites ?? []).length ? MENTION_A4 : null;
 }
 
-/** Sources NOMMÉES dans une phrase (« Selon France 3 et Le Figaro, … ») parmi les sources rattachées à l'affaire. */
+/**
+ * Sources NOMMÉES dans une phrase (« Selon France 3 et Le Figaro, … ») parmi les sources rattachées à l'affaire.
+ * Faux positifs corrigés (03/12, Saint-Dominique et Saint-Genès bloqués par le contrôle V4.1 « chaque média nommé a sa ligne Source ») :
+ * un média d'UN seul mot n'est nommé que s'il est écrit avec sa majuscule (« périscolaire parisien » ne nomme pas Le Parisien) ;
+ * « France » seul ne nomme aucun média précis (« France Info » ne nomme pas France Bleu).
+ */
+const PREMIERS_MOTS_GENERIQUES = new Set(['france']);
+const sansAccents = (s) => String(s ?? '').normalize('NFD').replace(/[̀-ͯ]/g, '');
 export function sourcesNommees(texte, sources) {
   const t = ` ${plat(texte)} `, colle = plat(texte).replace(/ /g, '');
+  const brut = sansAccents(texte);
   return [...sources.values()].filter((s) => {
     const mots = plat(s.media).split(' ').filter((w) => w && !['le', 'la', 'les', 'l'].includes(w));
     if (!mots.length) return false;
+    if (mots.length === 1 && /^[a-z]/.test(mots[0])) {
+      // graphie du média lui-même (« ici »), capitalisée (« Parisien ») ou en capitales (« ICI ») — jamais un mot courant en minuscules (« parisien »)
+      const m = mots[0], Maj = m.charAt(0).toUpperCase() + m.slice(1);
+      const propre = (sansAccents(s.media).match(/[A-Za-z0-9]+/g) || []).find((w) => w.toLowerCase() === m) ?? Maj;
+      return new RegExp(`(?:^|[^A-Za-z0-9])(?:${propre}|${Maj}|${m.toUpperCase()})(?![A-Za-z0-9])`).test(brut);
+    }
     const court = mots.slice(0, Math.min(2, mots.length)).join(' ');
     const un = mots[0];
-    return t.includes(` ${court} `) || (un.length >= 6 && t.includes(` ${un} `)) || (court.replace(/ /g, '').length >= 6 && colle.includes(court.replace(/ /g, '')));
+    return t.includes(` ${court} `) || (un.length >= 6 && !PREMIERS_MOTS_GENERIQUES.has(un) && t.includes(` ${un} `)) || (court.replace(/ /g, '').length >= 6 && colle.includes(court.replace(/ /g, '')));
   });
 }
 /**

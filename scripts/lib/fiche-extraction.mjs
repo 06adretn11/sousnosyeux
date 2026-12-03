@@ -58,7 +58,7 @@ PRINCIPES
 4. PERTINENCE. "CETTE_AFFAIRE" seulement si le document désigne la même structure ET la même commune (ou, quand l'affaire enregistrée n'a pas de structure nommée, le même type de structure, la même commune, le même rôle de mis en cause et des faits compatibles). Si le document décrit une autre structure ou une autre commune : "AUTRE_AFFAIRE". S'il peut s'agir d'une affaire sœur listée : "AFFAIRE_SOEUR". Si rien ne permet de trancher : "AMBIGU". Dans ces trois derniers cas, laisse les autres champs vides.
 5. PROTECTION. N'écris JAMAIS le nom d'une personne mise en cause (enseignant, animateur, directeur, parent…), ni son initiale, ni de détail qui l'identifie (âge exact, adresse). Dis « l'enseignant », « l'animateur ». N'écris JAMAIS le nombre exact d'enfants ou d'élèves concernés (dis « plusieurs enfants »). Aucun détail graphique ou sexuel des faits : qualification juridique seule. Le nom de la structure et de la commune sont autorisés. Liste dans "personnes_mises_en_cause_nommees" les noms de mis en cause que tu as VUS (ils servent à vérifier que tu ne les as pas écrits ailleurs).
 6. PRÉSOMPTION D'INNOCENCE. Une plainte, une mise en examen, des réquisitions ne sont pas une condamnation. Des réquisitions, une peine « encourue » ou « requise » ne sont jamais une décision : type "requisitions". Distingue ce que dit le parquet, la défense, le tribunal.
-7. DATES. "date" est la date de l'ÉVÉNEMENT, jamais celle de publication. Tu ne la donnes que si le document l'écrit (jour et mois, ou mois et année) et tu recopies l'expression dans "citation_date". « mardi », « hier », « il y a deux ans » ne sont pas des dates écrites : date = null.
+7. DATES. "date" est la date de l'ÉVÉNEMENT, jamais celle de publication. Tu ne la donnes que si le document l'écrit (jour et mois, ou mois et année) et tu recopies l'expression dans "citation_date". Un jour RELATIF à la date de parution du document (« ce mardi », « mardi dernier », « mardi prochain », « hier », « aujourd'hui ») se date à partir de cette date de parution : donne la date calculée et recopie l'expression (« ce mardi ») dans "citation_date". « il y a deux ans », « récemment », « la semaine dernière » ne sont pas des dates : date = null.
 8. NOMBRES. Peines, durées, montants : recopie exactement ce que dit le document ; si deux chiffres se contredisent dans le document, n'en choisis pas un, signale-le dans "lacunes_declarees".
 9. ACTEURS ET MESURES. L'autorité qui accomplit un acte est la source de cet acte ; une partie qui annonce une intention ne l'établit pas. "realisation" = "annoncee" pour une mesure promise, prévue, envisagée ; "realisee" seulement si le document dit qu'elle a été prise. Ne rapproche jamais deux faits par une causalité que le document n'énonce pas.
 10. DÉCISION. "issue_judiciaire" n'est renseignée que si le document rapporte une décision rendue (pas des réquisitions) CONTRE OU EN FAVEUR DE LA PERSONNE MISE EN CAUSE DE CETTE AFFAIRE — jamais celle d'une autre personne citée dans l'article. "definitive"="OUI" exige que le document l'écrive explicitement (« décision définitive », « devenue définitive », délai d'appel expiré) ; l'absence de mention d'appel ne rend rien définitif (alors "INCONNU"). "appel"="OUI" exige un appel interjeté ; le nom « cour d'appel » n'est pas un appel.
@@ -134,14 +134,33 @@ const jourDansPlage = (t, jo, mois) => {
 };
 /**
  * Une date n'est affichée comme celle de l'événement que si le texte cité l'ÉCRIT : jour + mois (+ année), ou mois + année, ou jj/mm/aaaa.
- * Si l'année manque, elle doit être l'année de publication ou la précédente et rendre une date antérieure à la publication.
+ * Si l'année manque : une date antérieure à la publication (moins de 400 jours), ou une date À VENIR dans les 60 jours (audience annoncée « le 8 décembre »
+ * dans un article du 2 décembre — Soyaux, 03/12 : jusqu'ici toujours refusée, l'étape restait « non datée »).
+ * Jour RELATIF à la parution (« ce mardi », « mardi dernier/prochain », « hier », « aujourd'hui ») : la date doit être celle que le calendrier donne depuis la date de parution.
  */
+const JOURS = ['dimanche', 'lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi'];
+function dateRelative(iso, t, publieLe) {
+  const pub = Date.parse(`${String(publieLe || '').slice(0, 10)}T00:00:00Z`), ev = Date.parse(`${iso}T00:00:00Z`);
+  if (!Number.isFinite(pub) || !Number.isFinite(ev)) return null;
+  const ecart = Math.round((ev - pub) / 864e5);
+  // Recherché DANS la citation (le modèle recopie souvent « remis en liberté ce mardi ») ; jamais quand un mois est écrit (la date écrite prime).
+  if (MOIS.some((x) => new RegExp(`\\b${x}\\b`).test(t))) return null;
+  if (/\bhier\b/.test(t)) return ecart === -1;
+  if (/\baujourd hui\b|\bce matin\b|\bce soir\b/.test(t)) return ecart === 0;
+  const j = /\b(dimanche|lundi|mardi|mercredi|jeudi|vendredi|samedi)(?: (dernier|prochain))?\b/.exec(t);
+  if (!j) return null;
+  if (new Date(ev).getUTCDay() !== JOURS.indexOf(j[1])) return false;
+  if (j[2] === 'dernier') return ecart < 0 && ecart >= -7;
+  if (j[2] === 'prochain') return ecart > 0 && ecart <= 7;
+  return ecart >= -6 && ecart <= 2; // « ce mardi » : le dernier mardi écoulé (≤ 6 j), ou un mardi tout proche (≤ 2 j) — jamais celui de la semaine suivante
+}
 export function dateAttestee(iso, expr, publieLe = null) {
   if (!iso || !expr) return false;
   const m = /^(\d{4})-(\d{2})(?:-(\d{2}))?$/.exec(iso);
   if (!m) return false;
   const [, an, mo, jo] = m;
   const t = plat(expr);
+  if (jo) { const r = dateRelative(iso, t, publieLe); if (r !== null) return r; }
   const anneesTexte = [...t.matchAll(/\b(20\d{2})\b/g)].map((x) => x[1]);
   let moisOk = t.includes(MOIS[Number(mo) - 1]);
   let jourOk = !jo;
@@ -154,7 +173,7 @@ export function dateAttestee(iso, expr, publieLe = null) {
   if (anneesTexte.length) return anneesTexte.includes(an);
   if (!publieLe) return false;
   const pub = Date.parse(publieLe), ev = Date.parse(jo ? iso : `${iso}-28`);
-  return Number.isFinite(pub) && Number.isFinite(ev) && ev <= pub + 864e5 && pub - ev < 400 * 864e5;
+  return Number.isFinite(pub) && Number.isFinite(ev) && ((ev <= pub + 864e5 && pub - ev < 400 * 864e5) || (ev > pub && ev - pub <= 60 * 864e5));
 }
 
 const UNITES = '(?:an|ans|annee|annees|mois|semaine|semaines|jour|jours|euros?|heures?)';
