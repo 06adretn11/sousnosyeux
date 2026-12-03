@@ -68,6 +68,15 @@ export function portNeon(sql) {
           from cases c join new_case_proposals p on p.created_case_id = c.case_id and p.decision = 'ACCEPT'
          where c.created_at >= ${T}::timestamptz and p.created_at >= ${T}::timestamptz
          group by c.case_id, c.created_at, c.publication_status`;
+      // Affaire déjà en base AVANT T0 mais PUBLIÉE après T0 par un GO « CRÉATION ET PUBLICATION » (création naturelle, PR 178 ; Saint-Genès FR-2026-0061, 03/12) :
+      // nouvelle pour le public. Sa « création » est la publication décidée (horodatage du GO), sa découverte la proposition de publication. Rien d'antérieur à T0.
+      const publiees = await sql`
+        select c.case_id, min(p.decided_at) cree_at, c.publication_status::text ps, min(p.created_at) decouverte_at,
+               exists (select 1 from reviews r where r.case_id = c.case_id and r.decision = 'retirer') retire
+          from cases c join new_case_proposals p on p.dedup_key like 'publication|' || c.case_id || '|creation|%' and p.decision = 'ACCEPT' and p.applied_at is not null
+         where c.created_at < ${T}::timestamptz and p.created_at >= ${T}::timestamptz and p.decided_at >= ${T}::timestamptz
+         group by c.case_id, c.publication_status`;
+      for (const n of publiees) if (!nouvelles.some((x) => x.case_id === n.case_id)) nouvelles.push(n);
       const ids = nouvelles.map((n) => n.case_id);
       const revues = ids.length ? await sql`select case_id, reviewed_by, decision::text decision, comment, reviewed_at from reviews where case_id = any(${ids}::text[]) and decision = 'validé' order by reviewed_at, review_id` : [];
       const sortie = nouvelles.map((n) => {

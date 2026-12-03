@@ -162,13 +162,14 @@ export function evaluerCandidat(c, ctx) {
 // ---------------------------------------------------------------------
 const ACCES_VALIDE = ['libre', 'événement validé', 'information validée'];
 /** @returns {string[]} raisons de blocage (vide = frais) */
-export function controlerFraicheur({ source, dateFait, now }) {
+export function controlerFraicheur({ source, dateFait, now, exception = null }) {
   const r = [];
   if (!source?.url) return ['source de l’affirmation introuvable'];
   const age = ageJours(source.publie_le, now);
   if (age === null) r.push('date de l’article absente ou ambiguë : silence');
   else if (age < -1) r.push('date de l’article dans le futur : silence');
-  else if (age >= FENETRE_SOURCE_JOURS) r.push(`article publié il y a ${Math.floor(age)} jours (≥ ${FENETRE_SOURCE_JOURS}) : information non récente`);
+  // Exception NOMINATIVE de l'éditeur (data/relais-exceptions-fraicheur.json) : lève CETTE seule règle ; tout le reste s'applique.
+  else if (age >= FENETRE_SOURCE_JOURS && !exception) r.push(`article publié il y a ${Math.floor(age)} jours (≥ ${FENETRE_SOURCE_JOURS}) : information non récente`);
   if (!ACCES_VALIDE.includes(source.acces)) r.push('article non lu en entier par SNY (accès partiel ou non constaté) : source insuffisante');
   if (dateFait) {
     const m = /^(\d{4}-\d{2}-\d{2})/.exec(String(dateFait));
@@ -205,6 +206,7 @@ export function composerEvenement(c, compo) {
   // Seule une phrase d'ANNONCE (« programmé », « prévu », « sera rejugé »…) dont la date est atteinte est périmée : une étape qui RAPPORTE un fait (« 8 ans requis le 18 novembre, délibéré au… ») ne l'est pas.
   const perime = sous === 'fiche_evolution' && evt?.date && String(evt.date) <= aujourdhui && ['audience_appel', 'audience', 'renvoi'].includes(evt.type) && /programm|prévu|prevu|annonc|sera |seront |rejug\w+ le|à venir/i.test(String(c.etape?.texte ?? ''));
   const dateFait = c.type === 'case_update' ? evt?.date : entree?.etat?.date ?? null;
+  const exceptionFraicheur = (compo.exceptionsFraicheur || []).find((x) => x.case_id === c.case_id && c.type === 'case_update' && x.evenement === c.statut_apres) ?? null;
   const canaux = {};
   for (const canal of CANAUX_RELAIS) {
     const p = r[canal];
@@ -219,7 +221,7 @@ export function composerEvenement(c, compo) {
       const bloquantes = attention.filter((a) => /source liée/.test(a));
       motifs.push(...bloquantes);
       const source = canal === 'x' ? p.source : r.sourcePrincipale;
-      motifs.push(...controlerFraicheur({ source: source ? M.sources.get(source.url) ?? source : null, dateFait, now: compo.now }));
+      motifs.push(...controlerFraicheur({ source: source ? M.sources.get(source.url) ?? source : null, dateFait, now: compo.now, exception: exceptionFraicheur }));
       if (!motifs.length) {
         const liens = (p.texte.match(/https?:\/\/\S+/g) || []);
         canaux[canal] = { ok: true, texte: p.texte, longueur: canal === 'x' ? poidsX(p.texte) : [...p.texte].length, urls: liens, source: { media: source.media, url: source.url, publie_le: source.publie_le ?? null },
@@ -232,7 +234,7 @@ export function composerEvenement(c, compo) {
     canaux[canal] = { ok: false, motifs: [...new Set(motifs)], ...(tentative ? { tentative } : {}) };
   }
   const lienSny = (canal) => lienDiffusion({ site: compo.site, case_id: c.case_id, type: c.type, statut: evt?.statut ?? c.statut_apres ?? null, canal, fiche: !!M.empreinte });
-  return { famille, M, canaux, evt, entree, fiche_hash: M.empreinte, lien: { x: lienSny('x'), facebook: lienSny('facebook') }, pilote: r, dateFait };
+  return { famille, M, canaux, evt, entree, fiche_hash: M.empreinte, lien: { x: lienSny('x'), facebook: lienSny('facebook') }, pilote: r, dateFait, exceptionFraicheur };
 }
 
 // ---------------------------------------------------------------------
@@ -313,7 +315,7 @@ export function messagesProposition({ id8, c, comp, ident, expire_at, site, now,
   const tete = `📣 <b>RELAIS SOCIAL — proposition</b> (${id8})\n<b>${esc(e.etablissement)} — ${esc(e.commune)}</b>\n${evenement}\n`
     + `Source : ${esc(src.media)}, ${jourFr(src.publie_le)}${age != null ? ` (il y a ${Math.max(0, Math.floor(age))} j)` : ''} — ${esc(src.url)}\n`
     + `Fiche SNY : ${site}/affaires/${esc(c.case_id.toLowerCase())}/\n`
-    + `Contrôles : T0 ✓ · fiche approuvée et servie (empreinte ${esc(comp.fiche_hash)}) ✓ · composeur ${esc('V4.1')} + vérificateur ✓ · source &lt; ${FENETRE_SOURCE_JOURS} j lue ✓${ident.image ? ` · visuel commun hébergé et relu (${ident.image.largeur}×${ident.image.hauteur}, ${Math.round(ident.image.octets / 1024)} Ko, empreinte ${esc(ident.image.sha256.slice(0, 12))}) ✓` : ''}`
+    + `Contrôles : T0 ✓ · fiche approuvée et servie (empreinte ${esc(comp.fiche_hash)}) ✓ · composeur ${esc('V4.1')} + vérificateur ✓ · ${comp.exceptionFraicheur ? `source lue ✓ · ⚠️ EXCEPTION à la règle des ${FENETRE_SOURCE_JOURS} jours décidée par ${esc(comp.exceptionFraicheur.decide_par)} le ${esc(comp.exceptionFraicheur.le)}` : `source &lt; ${FENETRE_SOURCE_JOURS} j lue ✓`}${ident.image ? ` · visuel commun hébergé et relu (${ident.image.largeur}×${ident.image.hauteur}, ${Math.round(ident.image.octets / 1024)} Ko, empreinte ${esc(ident.image.sha256.slice(0, 12))}) ✓` : ''}`
     + (reserves.length ? `\n⚠️ Réserves : ${esc(reserves.join(' ; ').slice(0, 500))}` : '') + (bloques.length ? `\n🚫 ${bloques.join('\n🚫 ')}` : '');
   const blocs = [tete];
   if (fb) blocs.push(`<b>Facebook</b> (${[...fb.texte].length} car.)\n<pre>${esc(fb.texte)}</pre>`);

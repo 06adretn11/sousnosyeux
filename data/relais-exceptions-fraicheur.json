@@ -1,0 +1,12 @@
+{
+  "_doc": "Exceptions NOMINATIVES à la seule règle « article de moins de 7 jours » du relais social. Une ligne = un événement (case_id + evenement = statut_apres de la clé), décidé par l'éditeur. Toutes les autres règles s'appliquent (date du fait, fiche approuvée et servie, vérificateur, pare-feu, GO par réseau). La proposition affiche l'exception.",
+  "exceptions": [
+    {
+      "case_id": "FR-2026-0005",
+      "evenement": "liberte-8c6c1329-0",
+      "decide_par": "Adrien",
+      "le": "2026-12-03",
+      "motif": "remise en liberté du 24/11 (Saint-Dominique) : « clairement c'est notre exécution le problème, je veux communiquer dessus »"
+    }
+  ]
+}

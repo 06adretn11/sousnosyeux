@@ -78,7 +78,7 @@ export function composerInstagram(c, compo) {
   const attention = [...r.attention, ...(r.facebook.attention || [])];
   motifs.push(...attention.filter((a) => /source liée/.test(a)));
   const source = r.sourcePrincipale ? M.sources.get(r.sourcePrincipale.url) ?? r.sourcePrincipale : null;
-  motifs.push(...controlerFraicheur({ source, dateFait: comp.dateFait, now: compo.now }));
+  motifs.push(...controlerFraicheur({ source, dateFait: comp.dateFait, now: compo.now, exception: comp.exceptionFraicheur ?? null }));
   if ([...post.texte].length > LIMITE_LEGENDE) motifs.push(`légende de ${[...post.texte].length} caractères (> ${LIMITE_LEGENDE}, plafond Instagram)`);
   if (/\.\.\.|…\s*$/.test(post.texte)) motifs.push('légende tronquée');
   const spec = specVisuel(c.type, post, entree?.statut_judiciaire ?? null);
@@ -190,7 +190,7 @@ const jourFr = (iso) => (iso ? new Date(`${String(iso).slice(0, 10)}T12:00:00Z`)
 export function affichageDe(c, ig, site) {
   const e = ig.comp.entree, evt = ig.comp.evt;
   return { etablissement: e.etablissement, commune: e.commune, evenement: c.type === 'new_case' ? 'Nouvelle affaire' : `Évolution judiciaire : ${c.statut_avant ?? '?'} → ${c.statut_apres}${evt?.date ? ` (${jourFr(evt.date)})` : ''}`,
-    fiche: `${site}/affaires/${c.case_id.toLowerCase()}/`, reserves: ig.reserves, controles: ig.controles.length };
+    fiche: `${site}/affaires/${c.case_id.toLowerCase()}/`, reserves: ig.reserves, controles: ig.controles.length, exception: ig.comp.exceptionFraicheur ?? null };
 }
 export function messagePropositionInstagram({ id8, ident, affichage, expire_at, now, amorcage }) {
   const ig = ident.canaux.instagram, a = affichage, src = ig.source;
@@ -200,7 +200,7 @@ export function messagePropositionInstagram({ id8, ident, affichage, expire_at, 
     + (amorcage ? '🧪 <b>Première publication contrôlée</b> : exception d’amorçage, limitée à CET événement et au canal Instagram — ce n’est pas une réouverture de l’historique.\n' : '')
     + `Source : ${esc(src.media)}, ${jourFr(src.publie_le)}${age != null ? ` (il y a ${Math.max(0, Math.floor(age))} j)` : ''} — ${esc(src.url)}\n`
     + `Fiche SNY : ${esc(a.fiche)}\n`
-    + `Contrôles : T0 global ✓ · ${amorcage ? 'amorçage nommé' : 'point de départ Instagram'} ✓ · fiche approuvée et servie (empreinte ${esc(ident.fiche_hash)}) ✓ · légende V4.1 + vérificateur ✓ · contrôleur du visuel ✓ · source &lt; ${FENETRE_SOURCE_JOURS} j lue ✓ · image hébergée et relue (${ig.image.largeur}×${ig.image.hauteur}, ${o(ig.image.octets)}, empreinte ${esc(ig.image.sha256.slice(0, 12))}) ✓`
+    + `Contrôles : T0 global ✓ · ${amorcage ? 'amorçage nommé' : 'point de départ Instagram'} ✓ · fiche approuvée et servie (empreinte ${esc(ident.fiche_hash)}) ✓ · légende V4.1 + vérificateur ✓ · contrôleur du visuel ✓ · ${a.exception ? `source lue ✓ · ⚠️ EXCEPTION à la règle des ${FENETRE_SOURCE_JOURS} jours décidée par ${esc(a.exception.decide_par)} le ${esc(a.exception.le)}` : `source &lt; ${FENETRE_SOURCE_JOURS} j lue ✓`} · image hébergée et relue (${ig.image.largeur}×${ig.image.hauteur}, ${o(ig.image.octets)}, empreinte ${esc(ig.image.sha256.slice(0, 12))}) ✓`
     + (a.reserves?.length ? `\n⚠️ Réserves : ${esc(a.reserves.join(' ; ').slice(0, 500))}` : '')
     + `\n\n<b>Visuel</b> (envoyé dans le message précédent) : ${esc(ig.image.url)}\n<b>Légende Instagram</b> (${[...ig.texte].length} car.)\n<pre>${esc(ig.texte)}</pre>\n`
     + `\nValable jusqu’au ${new Date(expire_at).toLocaleString('fr-FR', { timeZone: 'Europe/Paris', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' })}. Le GO porte sur CE visuel et CETTE légende, exactement : si l’un d’eux, la fiche, une source ou l’URL de l’image change, il ne vaut plus. Sans GO, rien n’est publié : la proposition expire. La publication est programmée avec un délai d’annulation.`;

@@ -697,6 +697,27 @@ console.log('\nF. Aucun contournement : seuls les chemins protégés atteignent 
   verifie('audience / appel / renvoi : inchangés', T('audience', 'x') === 'audience' && T('appel', 'x') === 'appel' && T('renvoi', 'x') === 'renvoi');
   verifie('libellés fixes de la table', /remise en liberté/.test(LIBELLES.evolution.remise_en_liberte) && /détention provisoire/.test(LIBELLES.evolution.placement_en_detention));
   const db = readFileSync(join(racine, 'scripts/lib/relais-social-db.mjs'), 'utf8');
+  verifie('PROCÈS (03/12) : toute étape rapportant une audience de jugement est relayée comme « audience », quel que soit son type ; « procès-verbal » n’en est pas une',
+    T('fait_rapporte', 'Selon ici, au deuxième jour du procès, d’anciens collègues sont venus témoigner à la barre de la cour criminelle de la Gironde.') === 'audience'
+    && T('decision', 'Selon ici, huit ans de prison ont été requis et la décision mise en délibéré au 5 janvier 2027.') === 'audience'
+    && T('garde_a_vue', 'déféré dans le cadre d’une procédure de comparution par procès-verbal') === null && T('enquete', 'L’enquête est confiée à la brigade des mineurs.') === null);
+  const src = { url: 'https://x.test/a', publie_le: '2026-11-25', acces: 'libre' }, now = new Date('2026-12-03T12:00:00Z');
+  const exc = { case_id: 'FR-2026-0005', evenement: 'liberte-8c6c1329-0', decide_par: 'Adrien', le: '2026-12-03' };
+  verifie('exception de fraîcheur NOMINATIVE : lève la seule règle des 7 jours ; date du fait, accès et cohérence restent contrôlés',
+    controlerFraicheur({ source: src, dateFait: '2026-11-24', now }).some((m) => /information non récente/.test(m)) && controlerFraicheur({ source: src, dateFait: '2026-11-24', now, exception: exc }).length === 0
+    && controlerFraicheur({ source: { ...src, acces: 'partiel' }, dateFait: '2026-11-24', now, exception: exc }).some((m) => /source insuffisante/.test(m))
+    && controlerFraicheur({ source: src, dateFait: '2026-11-30', now, exception: exc }).some((m) => /incohérence de dates/.test(m)));
+  const excs = JSON.parse(readFileSync(join(racine, 'data/relais-exceptions-fraicheur.json'), 'utf8')).exceptions;
+  const rs = readFileSync(join(racine, 'scripts/lib/relais-social.mjs'), 'utf8');
+  verifie('exceptions : liste versionnée, chacune nominative (affaire + événement + décideur + date) ; appliquée à un seul événement et AFFICHÉE dans la proposition',
+    excs.every((x) => /^(FR-\d{4}-\d{4}|POC-\d+)$/.test(x.case_id) && x.evenement && x.decide_par && /^\d{4}-\d{2}-\d{2}$/.test(x.le))
+    && rs.includes("x.case_id === c.case_id && c.type === 'case_update' && x.evenement === c.statut_apres") && rs.includes('EXCEPTION à la règle des')
+    && readFileSync(join(racine, 'scripts/diffuser-social.mjs'), 'utf8').includes("exceptionsFraicheur: lire('data/relais-exceptions-fraicheur.json').exceptions"));
+  const mf = readFileSync(join(racine, 'scripts/proposer-mises-a-jour-fiches.mjs'), 'utf8');
+  verifie('mises à jour de fiche (03/12, Soyaux) : délai minimum par affaire — pas de proposition pendant qu’une proposition de Maintenance attend une décision ni juste après une proposition de fiche ; écart d’état et affaire désignée exemptés',
+    /DELAI_ENTRE_PROPOSITIONS_H = 12/.test(mf) && /decision is null and created_at > now\(\) - make_interval/.test(mf) && /dedup_key like 'fiche\|%' and created_at > now\(\) - make_interval/.test(mf) && /!SEUL && recentes\.has\(id\) && !ecarts\.groupes\.some/.test(mf));
+  verifie('affaire en base avant T0 mais PUBLIÉE après T0 par un GO « création et publication » (Saint-Genès) : candidate « nouvelle affaire », création = GO de publication, rien d’antérieur à T0',
+    db.includes("p.dedup_key like 'publication|' || c.case_id || '|creation|%' and p.decision = 'ACCEPT' and p.applied_at is not null") && /c\.created_at < \$\{T\}::timestamptz and p\.created_at >= \$\{T\}::timestamptz and p\.decided_at >= \$\{T\}::timestamptz/.test(db) && db.includes('min(p.decided_at) cree_at'));
   verifie('clés propres « liberte- » ; les clés « etape- » déjà émises ne sont pas décalées', db.includes("event_id: `fiche:${h8}:etape${k}`") && db.includes("filter((e) => ['audience', 'appel', 'renvoi'].includes(e.type))") && db.includes("statut_apres: `liberte-${h8}-${k}`"));
 }
 
