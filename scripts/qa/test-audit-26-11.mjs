@@ -19,7 +19,12 @@ t('génération de fiche trop longue (FR-2026-0005 : 17 min pour 10 de limite, �
   assert.match(m, /resultat <> 'delai'/, 'un dépassement n’entre pas dans les propositions déjà traitées');
   assert.match(m, /gen\.delai \? 'delai' : 'bloquee'/);
   const w = src('.github/workflows/sny-maj-fiches.yml'); const minutes = Number(/timeout-minutes:\s*(\d+)/.exec(w)[1]);
-  assert.ok(minutes >= 2 * 25, 'le job couvre deux générations de 25 min : ' + minutes);
+  assert.ok(minutes >= 4 * 25, 'le job couvre premières fiches (2 × 25 min) + mises à jour (2 × 25 min) : ' + minutes);
+  // 02/12 : la première fiche de Saint-Genès (13 sources) coupée à 10 min ⇒ même délai que les mises à jour, et un dépassement est retenté (pas bloqué 24 h).
+  const pf = src('scripts/proposer-premieres-fiches.mjs');
+  assert.match(pf, /const DELAI_GENERATION_MS = 25 \* 60 \* 1000;/); assert.match(pf, /delai: e\.code === 'ETIMEDOUT'/);
+  assert.match(pf, /if \(gen\.delai\) \{[\s\S]{0,300}await note\(r\.case_id, 'delai', \{\}\);\s*continue;/);
+  assert.match(pf, /resultat in \('bloquee', 'erreur'\)/, 'seuls bloquee/erreur retardent de 24 h ; un délai dépassé est retenté au passage suivant');
 });
 t('Hub : une parole projetée est reconnue par sa citation affichée (run sny-clics du 26/11 : 13 « informations absentes » à tort, toutes servies), une absente réelle reste signalée', () => {
   const x = { id: 'aaaa11112222', nature: 'parole', libelle: 'Parole attribuée — la municipalité qui affirme : « coopérer pleinement »', parole: { citations: [{ texte: 'Nous allons coopérer pleinement avec la justice' }] } };
@@ -28,5 +33,10 @@ t('Hub : une parole projetée est reconnue par sa citation affichée (run sny-cl
   assert.deepEqual(ecartsHubPur(html, 'h', [x, y]), [], 'servi ⇒ conforme');
   assert.ok(ecartsHubPur(html.replace('coopérer pleinement', 'autre chose'), 'h', [x, y]).some((m) => /aaaa11112222 absente/.test(m)), 'parole réellement absente ⇒ signalée');
   assert.ok(ecartsHubPur(html.replace('data-matiere="2"', 'data-matiere="1"'), 'h', [x, y]).some((m) => /différentes de la projection/.test(m)), 'compte différent ⇒ signalé');
+});
+t('Paroles (02/12, FR-2026-0139) : le regroupement par locuteur ne fusionne que des paroles CITÉES ; une mesure ou une paraphrase garde sa carte (jamais une information projetée effacée du rendu)', () => {
+  const p = src('web/src/components/Paroles.astro');
+  assert.match(p, /const citee = \(y: any\) => \(y\.citations \?\? \[\]\)\.length > 0;/);
+  assert.match(p, /if \(!x \|\| !r\.source\?\.url \|\| !citee\(r\) \|\| !citee\(x\)\)/);
 });
 console.log(`\n${n} contrôles audit 26/11 : OK`);

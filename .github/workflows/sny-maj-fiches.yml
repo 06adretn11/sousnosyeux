@@ -46,9 +46,11 @@ concurrency:
 
 jobs:
   maj:
-    if: ${{ github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success' }}
+    # T3 (02/12) : ce job PROPOSE, il ne publie rien. Un échec local de sny-clics (ex. une fiche en attente de déploiement au contrôle du site servi, 15:00)
+    # ne doit pas priver toutes les affaires de leurs propositions de fiches : il part après un passage réussi OU en échec, jamais après un passage annulé.
+    if: ${{ github.event_name != 'workflow_run' || contains(fromJSON('["success","failure"]'), github.event.workflow_run.conclusion) }}
     runs-on: ubuntu-latest
-    timeout-minutes: 60   # 2 générations de 25 min au plus par passage (proposer-mises-a-jour-fiches : DELAI_GENERATION_MS)
+    timeout-minutes: 110  # premières fiches (2 × 25 min) + mises à jour (2 × 25 min) au pire, même délai de génération (DELAI_GENERATION_MS) dans les deux scripts
     env:
       NEON_DATABASE_URL: ${{ secrets.NEON_DATABASE_URL }}
       OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}

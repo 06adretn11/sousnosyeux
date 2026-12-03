@@ -20,7 +20,10 @@ const regrouper = (liste: any[]) => {
   const out: any[] = [], par = new Map<string, any>();
   for (const r of liste) {
     const k = cleLocuteur(r), x = par.get(k);
-    if (!x || !r.source?.url) { const c = { ...r, acteur: nomLisible(r.acteur), qualite: qualiteLisible(r.qualite), citations: [...(r.citations ?? [])] }; out.push(c); if (r.source?.url) par.set(k, c); continue; }
+    // Seules les PAROLES citées se regroupent (citations des deux côtés). Une mesure, une paraphrase ou une parole sans citation garde sa propre carte :
+    // le 02/12, deux mesures de la même municipalité (même article) fusionnées ont fait disparaître l'une d'elles (FR-2026-0139, contrôle du site en échec).
+    const citee = (y: any) => (y.citations ?? []).length > 0;
+    if (!x || !r.source?.url || !citee(r) || !citee(x)) { const c = { ...r, acteur: nomLisible(r.acteur), qualite: qualiteLisible(r.qualite), citations: [...(r.citations ?? [])] }; out.push(c); if (r.source?.url && citee(r) && !x) par.set(k, c); continue; }
     for (const c of r.citations ?? []) if (!x.citations.some((y: any) => y.texte === c.texte)) x.citations.push(c);
     if (!x.qualite && r.qualite) x.qualite = r.qualite;
     if (r.a_propos && x.a_propos !== r.a_propos) x.a_propos = x.a_propos ? `${x.a_propos} ; ${r.a_propos}` : r.a_propos;
