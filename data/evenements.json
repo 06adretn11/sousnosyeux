@@ -720,6 +720,12 @@
     },
     "FR-2026-0055": {
       "hash": "67a8f9cb41347578"
+    },
+    "FR-2026-0079": {
+      "hash": "7fa43eecdf0ae1bd"
+    },
+    "FR-2026-0069": {
+      "hash": "c75fec566754101e"
     }
   },
   "matiere": [
@@ -1168,6 +1174,40 @@
             "groupe": "Familles, avocats, syndicats, associations"
           }
         ]
+      }
+    },
+    {
+      "id": "25b8edd76d69",
+      "nature": "parole",
+      "libelle": "Parole attribuée — un homme l'ayant côtoyé depuis l'enfance au Parisien : « C'était sincèrement le mec le plus charmant de la terre, vraiment le gendre idéal. Un grand gars avec une barbe d'une semaine, costaud avec des yeux clairs. Il était particulièrement calme. À l'école, c'était le chouchou de toutes les mamans. »",
+      "realisation": "inconnue",
+      "portee": "établissement",
+      "acteur": "un homme l'ayant côtoyé depuis l'enfance au Parisien",
+      "territoire": null,
+      "date": null,
+      "periode": null,
+      "source": {
+        "media": "Ladepeche.fr",
+        "url": "https://www.ladepeche.fr/2025/12/03/cetait-le-chouchou-de-toutes-les-mamans-un-directeur-decole-elementaire-suspecte-de-viol-sur-mineurs-mis-en-examen-13087615.php",
+        "publie_le": "2025-12-03"
+      },
+      "parole": {
+        "acteur": "un homme l'ayant côtoyé depuis l'enfance au Parisien",
+        "qualite": null,
+        "citations": [
+          {
+            "texte": "C'était sincèrement le mec le plus charmant de la terre, vraiment le gendre idéal. Un grand gars avec une barbe d'une semaine, costaud avec des yeux clairs. Il était particulièrement calme. À l'école, c'était le chouchou de toutes les mamans."
+          }
+        ],
+        "extrait_partiel": false,
+        "contexte": "propos rapportés par le média, locuteur et qualité tels qu’écrits."
+      },
+      "etablissement": "École maternelle Joliot-Curie",
+      "case_id": "FR-2026-0079",
+      "event_id": null,
+      "destinations": {
+        "fiche": "FR-2026-0079",
+        "hubs": []
       }
     },
     {
@@ -1802,6 +1842,40 @@
       "event_id": "35e25593-99f7-48be-b7c1-ed6fa3ae0b35",
       "destinations": {
         "fiche": "FR-2026-0139",
+        "hubs": []
+      }
+    },
+    {
+      "id": "67aeed25fd4f",
+      "nature": "parole",
+      "libelle": "Parole attribuée — une mère de famille auprès de Franceinfo : « Je suis choquée. On se pose plein de questions. Pourquoi ? Comment ? Est-ce qu'il y a autre chose ? Est-ce qu'il a touché nos enfants ? On imagine beaucoup de choses »",
+      "realisation": "inconnue",
+      "portee": "établissement",
+      "acteur": "une mère de famille auprès de Franceinfo",
+      "territoire": null,
+      "date": null,
+      "periode": null,
+      "source": {
+        "media": "Ladepeche.fr",
+        "url": "https://www.ladepeche.fr/2025/12/03/cetait-le-chouchou-de-toutes-les-mamans-un-directeur-decole-elementaire-suspecte-de-viol-sur-mineurs-mis-en-examen-13087615.php",
+        "publie_le": "2025-12-03"
+      },
+      "parole": {
+        "acteur": "une mère de famille auprès de Franceinfo",
+        "qualite": null,
+        "citations": [
+          {
+            "texte": "Je suis choquée. On se pose plein de questions. Pourquoi ? Comment ? Est-ce qu'il y a autre chose ? Est-ce qu'il a touché nos enfants ? On imagine beaucoup de choses"
+          }
+        ],
+        "extrait_partiel": false,
+        "contexte": "propos rapportés par le média, locuteur et qualité tels qu’écrits."
+      },
+      "etablissement": "École maternelle Joliot-Curie",
+      "case_id": "FR-2026-0079",
+      "event_id": null,
+      "destinations": {
+        "fiche": "FR-2026-0079",
         "hubs": []
       }
     },
@@ -3447,6 +3521,40 @@
             "groupe": "Familles et associations"
           }
         ]
+      }
+    },
+    {
+      "id": "e2ddb6f33a3f",
+      "nature": "parole",
+      "libelle": "Parole attribuée — un homme l'ayant côtoyé depuis l'enfance au Parisien : « C'est impossible. Il est adorable, gentil. Personne n'aurait pu imaginer ça »",
+      "realisation": "inconnue",
+      "portee": "établissement",
+      "acteur": "un homme l'ayant côtoyé depuis l'enfance au Parisien",
+      "territoire": null,
+      "date": null,
+      "periode": null,
+      "source": {
+        "media": "Ladepeche.fr",
+        "url": "https://www.ladepeche.fr/2025/12/03/cetait-le-chouchou-de-toutes-les-mamans-un-directeur-decole-elementaire-suspecte-de-viol-sur-mineurs-mis-en-examen-13087615.php",
+        "publie_le": "2025-12-03"
+      },
+      "parole": {
+        "acteur": "un homme l'ayant côtoyé depuis l'enfance au Parisien",
+        "qualite": null,
+        "citations": [
+          {
+            "texte": "C'est impossible. Il est adorable, gentil. Personne n'aurait pu imaginer ça"
+          }
+        ],
+        "extrait_partiel": false,
+        "contexte": "propos rapportés par le média, locuteur et qualité tels qu’écrits."
+      },
+      "etablissement": "École maternelle Joliot-Curie",
+      "case_id": "FR-2026-0079",
+      "event_id": null,
+      "destinations": {
+        "fiche": "FR-2026-0079",
+        "hubs": []
       }
     },
     {

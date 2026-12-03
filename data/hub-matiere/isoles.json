@@ -19376,6 +19376,291 @@
         "Évolution rapportée : Selon RTL, un réquisitoire supplétif a été délivré en février 2026 pour viols, agressions sexuelles et enregistrement et détention d'images pornographiques de mineurs, qualifications précisées enfant par enfant."
       ],
       "statut_affiche": "mise en examen"
+    },
+    "FR-2026-0069": {
+      "appel": false,
+      "faits": "Selon ELLE, les faits reprochés auraient été commis entre élèves mais aussi par le personnel encadrant de l’établissement. Selon ELLE, trois des plaintes portent sur des violences à caractère sexuel.",
+      "deroule": [
+        {
+          "date": null,
+          "type": "fait_rapporte",
+          "texte": "Selon le porte-parole du collectif des victimes, les faits reprochés auraient été commis entre élèves mais aussi par le personnel encadrant de l’établissement.",
+          "acteur": null,
+          "source": {
+            "url": "https://www.elle.fr/Societe/News/Une-enquete-ouverte-apres-onze-plaintes-pour-violences-physiques-et-sexuelles-dans-un-college-basque-4344509",
+            "acces": "libre",
+            "media": "ELLE",
+            "publie_le": "2025-05-01"
+          },
+          "date_nature": "article"
+        },
+        {
+          "date": "2025-05-02",
+          "type": "enquete",
+          "texte": "Le procureur de la République de Bayonne a ouvert une enquête préliminaire et a confié les investigations à la section de recherche de la gendarmerie de Pau en cosaisine avec le groupement de gendarmerie départementale des Pyrénées-Atlantiques.",
+          "acteur": "parquet de Bayonne",
+          "source": {
+            "url": "https://www.elle.fr/Societe/News/Une-enquete-ouverte-apres-onze-plaintes-pour-violences-physiques-et-sexuelles-dans-un-college-basque-4344509",
+            "acces": "libre",
+            "media": "ELLE",
+            "publie_le": "2025-05-01"
+          },
+          "date_nature": "evenement"
+        }
+      ],
+      "synthese": {
+        "decision": "Le procureur de la République de Bayonne a ouvert une enquête préliminaire et a confié les investigations à la section de recherche de la gendarmerie de Pau en cosaisine avec le groupement de gendarmerie départementale des Pyrénées-Atlantiques."
+      },
+      "inconnues": [
+        "Mesures prises par l’établissement ou les autorités (suspension, procédure disciplinaire, accompagnement des familles) : non documentées dans les sources lues.",
+        "Le dossier ne repose que sur 1 article lu (ELLE)."
+      ],
+      "reactions": [
+        {
+          "date": "2025-05-01",
+          "acteur": "Gilles Parent, porte-parole du collectif des victimes du collège et internat Saint-François Xavier",
+          "etabli": "Établi : propos rapportés par ELLE. Une prise de parole n’établit pas son contenu.",
+          "portee": "affaire",
+          "source": {
+            "url": "https://www.elle.fr/Societe/News/Une-enquete-ouverte-apres-onze-plaintes-pour-violences-physiques-et-sexuelles-dans-un-college-basque-4344509",
+            "acces": "libre",
+            "media": "ELLE",
+            "publie_le": "2025-05-01"
+          },
+          "qualite": "propos rapportés par ELLE",
+          "a_propos": "la démarche du collectif des victimes",
+          "citations": [
+            {
+              "pour": "la démarche du collectif des victimes",
+              "texte": "Notre démarche est d’officialiser les témoignages, pour qu’ils restent dans la mémoire"
+            }
+          ],
+          "validation": "POSITION_ATTRIBUEE",
+          "attribution": "POSITION_ATTRIBUEE",
+          "date_nature": "article"
+        },
+        {
+          "date": "2025-05-01",
+          "acteur": "Gilles Parent, porte-parole du collectif des victimes du collège et internat Saint-François Xavier",
+          "etabli": "Établi : propos rapportés par ELLE. Une prise de parole n’établit pas son contenu.",
+          "portee": "affaire",
+          "source": {
+            "url": "https://www.elle.fr/Societe/News/Une-enquete-ouverte-apres-onze-plaintes-pour-violences-physiques-et-sexuelles-dans-un-college-basque-4344509",
+            "acces": "libre",
+            "media": "ELLE",
+            "publie_le": "2025-05-01"
+          },
+          "qualite": "propos rapportés par ELLE",
+          "a_propos": "sa réaction aux témoignages de l’affaire Bétharram",
+          "citations": [
+            {
+              "pour": "sa réaction aux témoignages de l’affaire Bétharram",
+              "texte": "Quand j’ai lu les témoignages de Bétharram , je me suis dit qu’on avait subi la même chose"
+            }
+          ],
+          "validation": "POSITION_ATTRIBUEE",
+          "attribution": "POSITION_ATTRIBUEE",
+          "date_nature": "article"
+        }
+      ],
+      "situation": {
+        "suite": {
+          "cat": "blue",
+          "meta": "dans les sources consultées",
+          "label": "Suite",
+          "titre": "Issue de la procédure à documenter",
+          "lignes": [
+            "La personne mise en cause est présumée innocente."
+          ]
+        },
+        "decision": {
+          "cat": "blue",
+          "meta": "2 mai 2025 · Parquet de Bayonne",
+          "label": "Situation judiciaire",
+          "texte": "Le procureur de la République de Bayonne a ouvert une enquête préliminaire et a confié les investigations à la section de recherche de la gendarmerie de Pau en cosaisine avec le groupement de gendarmerie départementale des Pyrénées-Atlantiques.",
+          "titre": "Enquête"
+        }
+      },
+      "etat_actuel": [
+        "Le procureur de la République de Bayonne a ouvert une enquête préliminaire et a confié les investigations à la section de recherche de la gendarmerie de Pau en cosaisine avec le groupement de gendarmerie départementale des Pyrénées-Atlantiques."
+      ],
+      "statut_affiche": "enquête"
+    },
+    "FR-2026-0079": {
+      "appel": false,
+      "faits": "Selon Alouette, un directeur d'école maternelle de Limoges a été écroué pour détention d'images à caractère pédopornographique et recours à la prostitution de mineur. Selon une source proche de l'enquête, le recours à la prostitution de mineur concerne un mineur.",
+      "deroule": [
+        {
+          "date": null,
+          "type": "enquete",
+          "texte": "Selon Alouette, une information judiciaire a été ouverte et l'intéressé a été placé en détention provisoire.",
+          "acteur": null,
+          "source": {
+            "url": "https://www.alouette.fr/limoges-directeur-ecole-detention-images-pedopornographiques",
+            "acces": "libre",
+            "media": "Alouette",
+            "publie_le": "2025-12-01"
+          },
+          "date_nature": "article"
+        },
+        {
+          "date": null,
+          "type": "garde_a_vue",
+          "texte": "Selon le parquet de Limoges, le directeur d'école a été placé en garde à vue la semaine dernière pour des « faits graves ».",
+          "acteur": "parquet de Limoges",
+          "source": {
+            "url": "https://www.alouette.fr/limoges-directeur-ecole-detention-images-pedopornographiques",
+            "acces": "libre",
+            "media": "Alouette",
+            "publie_le": "2025-12-01"
+          },
+          "date_nature": "article"
+        },
+        {
+          "date": null,
+          "type": "mise_en_examen",
+          "texte": "Selon Alouette, une information judiciaire a été ouverte et le directeur d'école a été placé en détention provisoire.",
+          "acteur": null,
+          "source": {
+            "url": "https://www.alouette.fr/limoges-directeur-ecole-detention-images-pedopornographiques",
+            "acces": "libre",
+            "media": "Alouette",
+            "publie_le": "2025-12-01"
+          },
+          "date_nature": "article"
+        },
+        {
+          "date": null,
+          "type": "mesure_etablissement",
+          "texte": "Le rectorat de Limoges a suspendu le directeur d'école dès que les services académiques ont été informés de la procédure pénale.",
+          "acteur": "rectorat de Limoges",
+          "source": {
+            "url": "https://www.alouette.fr/limoges-directeur-ecole-detention-images-pedopornographiques",
+            "acces": "libre",
+            "media": "Alouette",
+            "publie_le": "2025-12-01"
+          },
+          "date_nature": "article"
+        },
+        {
+          "date": null,
+          "type": "mesure_etablissement",
+          "texte": "Le rectorat a mis en place dans l'établissement un accompagnement au plus près des équipes.",
+          "acteur": "rectorat de Limoges",
+          "source": {
+            "url": "https://www.alouette.fr/limoges-directeur-ecole-detention-images-pedopornographiques",
+            "acces": "libre",
+            "media": "Alouette",
+            "publie_le": "2025-12-01"
+          },
+          "date_nature": "article"
+        },
+        {
+          "date": null,
+          "type": "communication_parquet",
+          "texte": "Selon Alouette, le parquet a indiqué que les faits ne sembleraient pas être en lien avec l'exercice des fonctions du mis en cause et que du matériel informatique avait été saisi pour analyse.",
+          "acteur": "parquet de Limoges",
+          "source": {
+            "url": "https://www.alouette.fr/limoges-directeur-ecole-detention-images-pedopornographiques",
+            "acces": "libre",
+            "media": "Alouette",
+            "publie_le": "2025-12-01"
+          },
+          "date_nature": "article"
+        },
+        {
+          "date": "2025-12-02",
+          "type": "communication_parquet",
+          "texte": "Le parquet de Limoges a confirmé le 2 décembre 2025 l'information dévoilée par le journal Le populaire du Centre.",
+          "acteur": "parquet de Limoges",
+          "source": {
+            "url": "https://www.alouette.fr/limoges-directeur-ecole-detention-images-pedopornographiques",
+            "acces": "libre",
+            "media": "Alouette",
+            "publie_le": "2025-12-01"
+          },
+          "date_nature": "evenement"
+        }
+      ],
+      "synthese": {
+        "decision": "Selon Alouette, une information judiciaire a été ouverte et le directeur d'école a été placé en détention provisoire."
+      },
+      "inconnues": [
+        "Aucun jugement sur le fond n’est rapporté par les sources lues : la suite de la procédure est inconnue.",
+        "Le dossier ne repose que sur 1 article lu (Alouette)."
+      ],
+      "reactions": [
+        {
+          "date": "2025-12-01",
+          "acteur": "le parquet de Limoges",
+          "etabli": "Établi : propos rapportés par Alouette. Une prise de parole n’établit pas son contenu.",
+          "portee": "affaire",
+          "source": {
+            "url": "https://www.alouette.fr/limoges-directeur-ecole-detention-images-pedopornographiques",
+            "acces": "libre",
+            "media": "Alouette",
+            "publie_le": "2025-12-01"
+          },
+          "qualite": "propos rapportés par Alouette",
+          "a_propos": "lien entre les faits et l'exercice des fonctions du mis en cause",
+          "citations": [
+            {
+              "pour": "lien entre les faits et l'exercice des fonctions du mis en cause",
+              "texte": "Il semblerait que les faits ne soient pas en lien avec l'exercice de ses fonctions"
+            }
+          ],
+          "validation": "POSITION_ATTRIBUEE",
+          "attribution": "POSITION_ATTRIBUEE",
+          "date_nature": "article"
+        },
+        {
+          "date": "2025-12-01",
+          "acteur": "le rectorat de Limoges",
+          "etabli": "Établi : propos rapportés par Alouette. Une prise de parole n’établit pas son contenu.",
+          "portee": "affaire",
+          "source": {
+            "url": "https://www.alouette.fr/limoges-directeur-ecole-detention-images-pedopornographiques",
+            "acces": "libre",
+            "media": "Alouette",
+            "publie_le": "2025-12-01"
+          },
+          "qualite": "propos rapportés par Alouette",
+          "a_propos": "attention portée à la situation",
+          "citations": [
+            {
+              "pour": "attention portée à la situation",
+              "texte": "particulièrement attentif à la situation"
+            }
+          ],
+          "paraphrase": "Contexte dans l’article (Alouette) : Le rectorat de Limoges a déclaré être \" particulièrement attentif à la situation \".",
+          "validation": "POSITION_ATTRIBUEE",
+          "attribution": "POSITION_ATTRIBUEE",
+          "date_nature": "article"
+        }
+      ],
+      "situation": {
+        "suite": {
+          "cat": "blue",
+          "meta": "dans les sources consultées",
+          "label": "Suite",
+          "titre": "Issue de la procédure à documenter",
+          "lignes": [
+            "La personne mise en cause est présumée innocente.",
+            "Mesure institutionnelle (distincte de la décision judiciaire) : le rectorat de Limoges a suspendu le directeur d'école dès que les services académiques ont été informés de la procédure pénale.",
+            "Mesure institutionnelle (distincte de la décision judiciaire) : le rectorat a mis en place dans l'établissement un accompagnement au plus près des équipes."
+          ]
+        },
+        "decision": {
+          "cat": "blue",
+          "label": "Situation judiciaire",
+          "texte": "Selon Alouette, une information judiciaire a été ouverte et le directeur d'école a été placé en détention provisoire.",
+          "titre": "Mise en examen"
+        }
+      },
+      "etat_actuel": [
+        "Selon Alouette, une information judiciaire a été ouverte et le directeur d'école a été placé en détention provisoire."
+      ],
+      "statut_affiche": "mise en examen"
     }
   }
 }
