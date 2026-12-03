@@ -34,4 +34,9 @@ t('Hub : une parole projetée est reconnue par sa citation affichée (run sny-cl
   assert.ok(ecartsHubPur(html.replace('coopérer pleinement', 'autre chose'), 'h', [x, y]).some((m) => /aaaa11112222 absente/.test(m)), 'parole réellement absente ⇒ signalée');
   assert.ok(ecartsHubPur(html.replace('data-matiere="2"', 'data-matiere="1"'), 'h', [x, y]).some((m) => /différentes de la projection/.test(m)), 'compte différent ⇒ signalé');
 });
+t('Paroles (02/12, FR-2026-0139) : le regroupement par locuteur ne fusionne que des paroles CITÉES ; une mesure ou une paraphrase garde sa carte (jamais une information projetée effacée du rendu)', () => {
+  const p = src('web/src/components/Paroles.astro');
+  assert.match(p, /const citee = \(y: any\) => \(y\.citations \?\? \[\]\)\.length > 0;/);
+  assert.match(p, /if \(!x \|\| !r\.source\?\.url \|\| !citee\(r\) \|\| !citee\(x\)\)/);
+});
 console.log(`\n${n} contrôles audit 26/11 : OK`);
