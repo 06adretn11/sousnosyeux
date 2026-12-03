@@ -69,6 +69,14 @@ export async function suivreLigne({ row, ledger, buffer, now, alerter = async ()
   let post;
   try { post = await buffer.lirePost(row.buffer_post_id); } catch { return { action: 'attente' }; }
   const e = etatDepuisBuffer(post);
+  if (!e.etat && row.etat === 'echec') return { action: 'inchange', etat: row.etat }; // échec déjà signalé, post supprimé depuis : rien à redire
+  if (row.etat === 'echec' && e.etat === 'echec') {
+    // Échec suivi : n'alerter qu'une fois, quand Buffer donne un motif plus précis que celui déjà signalé.
+    if (!e.erreur || e.erreur === row.erreur) return { action: 'inchange', etat: row.etat };
+    await ledger.maj(row.event_key, row.canal, { erreur: e.erreur });
+    await alerter(`⚠️ <b>Diffusion sociale en échec — motif Buffer</b> (${row.canal}, ${row.case_id}) : ${e.erreur}`);
+    return { action: 'maj', etat: 'echec' };
+  }
   if (!e.etat) {
     await ledger.maj(row.event_key, row.canal, { etat: 'echec', erreur: e.erreur });
     await alerter(`⚠️ <b>Diffusion sociale : post introuvable dans Buffer</b> (${row.canal}, ${row.case_id}). Vérifier s’il a été supprimé à la main.`);

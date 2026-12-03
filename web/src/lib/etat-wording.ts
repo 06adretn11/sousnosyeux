@@ -153,7 +153,9 @@ export function phrasesEtat(statut: string, etat: EtatBloc, source: SourceAffich
     return SUITE[s];
   }).filter(Boolean);
   if (suites.length) lignes.push(suites.join(' '));
-  else if (etat?.finalite === 'non_definitive') lignes.push("Cette décision n'est pas définitive.");
+  // Seulement pour une DÉCISION de jugement (condamnation, relaxe / non-lieu / classement) : sur une mise en examen ou un procès à venir, la phrase ne
+  // désigne rien (Saint-Aubin, 03/12 : « sera jugé le 7 décembre. Cette décision n'est pas définitive. »).
+  else if (etat?.finalite === 'non_definitive' && (cible.startsWith('condamnation') || cible.startsWith('relaxe'))) lignes.push("Cette décision n'est pas définitive.");
 
   const mention = MENTION[etat?.statut ?? statut];
   if (mention) lignes.push(mention);
