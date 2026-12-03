@@ -729,6 +729,12 @@
     },
     "FR-2026-0077": {
       "hash": "519f3914574cb6dd"
+    },
+    "FR-2026-0072": {
+      "hash": "47176d39f975fa82"
+    },
+    "FR-2026-0061": {
+      "hash": "b8cf15bc1360c24f"
     }
   },
   "matiere": [
@@ -2884,6 +2890,39 @@
             "groupe": "Ville de Paris et mairie du 11e"
           }
         ]
+      }
+    },
+    {
+      "id": "ab3bd039a107",
+      "nature": "parole",
+      "libelle": "Parole attribuée — M e Mathias Darmon, avocat d’une quinzaine de parties civiles : « Plus d’une trentaine de victimes ont déjà été identifiées. C’est considérable, et il est probable que d’autres ne se soient pas encore manifestées, ou ne se souviennent pas des faits »",
+      "realisation": "inconnue",
+      "portee": "territoire",
+      "acteur": "M e Mathias Darmon",
+      "territoire": "Bordeaux",
+      "date": null,
+      "periode": null,
+      "source": {
+        "media": "Le Figaro",
+        "url": "https://www.lefigaro.fr/bordeaux/bordeaux-accuse-de-17-viols-l-ex-enseignant-d-un-etablissement-catholique-renvoye-devant-la-cour-criminelle-20260108",
+        "publie_le": "2026-01-08"
+      },
+      "parole": {
+        "acteur": "M e Mathias Darmon",
+        "qualite": "avocat d’une quinzaine de parties civiles",
+        "citations": [
+          {
+            "texte": "Plus d’une trentaine de victimes ont déjà été identifiées. C’est considérable, et il est probable que d’autres ne se soient pas encore manifestées, ou ne se souviennent pas des faits"
+          }
+        ],
+        "extrait_partiel": false,
+        "contexte": "propos rapportés par le média, locuteur et qualité tels qu’écrits."
+      },
+      "case_id": "FR-2026-0061",
+      "event_id": null,
+      "destinations": {
+        "fiche": "FR-2026-0061",
+        "hubs": []
       }
     },
     {
