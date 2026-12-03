@@ -15,7 +15,7 @@
 //   · silence, expiration, bouton obsolète, clic rejoué ⇒ zéro publication ; une décision n'est enregistrée qu'une fois.
 // =====================================================================
 import { createHash } from 'node:crypto';
-import { matiereApprouvee, composerPilote, verifierPost, poidsX } from './social-editorial.mjs';
+import { matiereApprouvee, composerPilote, verifierPost, poidsX, RE_JUGEMENT } from './social-editorial.mjs';
 import { cleEvenement, evolutionSignificative, ageJours, FENETRE_SOURCE_JOURS, STATUTS_DIFFUSABLES, lienDiffusion } from './diffusion-sociale.mjs';
 import { diffuserCanal } from './diffusion-flux.mjs';
 import { visuelPartage, recontroleVisuel, imagesDeProps, examinerInstagram, dansPerimetreInstagram, creerPropositionInstagram, verifierActivationInstagram, cleProposition as cleInstagramDe } from './relais-instagram.mjs';
@@ -196,7 +196,9 @@ export function composerEvenement(c, compo) {
     evenements: compo.ev.affaires?.[c.case_id] ?? [], matiere: (compo.ev.matiere || []).filter((m) => m.case_id === c.case_id), wording: compo.wording });
   M.evocations = compo.evocations ?? []; // phrases « ce qu'il évoque » approuvées par l'éditeur (format X des prises de parole)
   if (sous === 'fiche_evolution' && c.etape) {
-    const type = c.etape.type_relais ?? (c.etape.type === 'audience' && /appel/i.test(c.etape.texte || '') ? 'audience_appel' : c.etape.type);
+    // « procès » n'est écrit que si l'étape parle d'un jugement (RE_JUGEMENT) ; « audience d’appel » pour toute audience liée à un appel (jamais « procès en appel » par défaut).
+    const t0 = c.etape.type_relais ?? c.etape.type, tx = c.etape.texte || '';
+    const type = t0 === 'audience' ? (/appel/i.test(tx) ? 'audience_appel' : RE_JUGEMENT.test(tx) ? 'audience' : 'audience_simple') : t0;
     M.evenements = [...(M.evenements || []), { event_id: c.event_id, type, statut: entree?.statut_judiciaire ?? null, date: c.etape.date ?? null, libelle: c.etape.texte, source: { media: c.etape.media, url: c.etape.url, publie_le: c.etape.publie_le } }];
   }
   const r = composerPilote({ scenario, M, publiques: compo.cases, site: compo.site, redirections: compo.redirections });
@@ -204,7 +206,7 @@ export function composerEvenement(c, compo) {
   // Une audience ANNONCÉE dont la date est atteinte : « est programmé » est périmé et le déroulement n'est pas rapporté — ni « à venir » ni « tenu » ne peut être dit : aucune rédaction automatique.
   const aujourdhui = compo.now.toISOString().slice(0, 10);
   // Seule une phrase d'ANNONCE (« programmé », « prévu », « sera rejugé »…) dont la date est atteinte est périmée : une étape qui RAPPORTE un fait (« 8 ans requis le 18 novembre, délibéré au… ») ne l'est pas.
-  const perime = sous === 'fiche_evolution' && evt?.date && String(evt.date) <= aujourdhui && ['audience_appel', 'audience', 'renvoi'].includes(evt.type) && /programm|prévu|prevu|annonc|sera |seront |rejug\w+ le|à venir/i.test(String(c.etape?.texte ?? ''));
+  const perime = sous === 'fiche_evolution' && evt?.date && String(evt.date) <= aujourdhui && ['audience_appel', 'audience', 'audience_simple', 'renvoi'].includes(evt.type) && /programm|prévu|prevu|annonc|sera |seront |rejug\w+ le|à venir/i.test(String(c.etape?.texte ?? ''));
   const dateFait = c.type === 'case_update' ? evt?.date : entree?.etat?.date ?? null;
   const exceptionFraicheur = (compo.exceptionsFraicheur || []).find((x) => x.case_id === c.case_id && c.type === 'case_update' && x.evenement === c.statut_apres) ?? null;
   const canaux = {};

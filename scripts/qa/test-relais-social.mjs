@@ -696,6 +696,14 @@ console.log('\nF. Aucun contournement : seuls les chemins protégés atteignent 
     && T('fait_rapporte', "l'animateur est en détention provisoire depuis bientôt huit mois") === null && T('contexte', "l'ancien animateur était incarcéré depuis le 11 février 2026.") === null);
   verifie('audience / appel / renvoi : inchangés', T('audience', 'x') === 'audience' && T('appel', 'x') === 'appel' && T('renvoi', 'x') === 'renvoi');
   verifie('libellés fixes de la table', /remise en liberté/.test(LIBELLES.evolution.remise_en_liberte) && /détention provisoire/.test(LIBELLES.evolution.placement_en_detention));
+  {
+    const { RE_JUGEMENT } = await import('../lib/social-editorial.mjs');
+    const rsrc = readFileSync(join(racine, 'scripts/lib/relais-social.mjs'), 'utf8');
+    verifie('libellés (Soyaux 03/12) : « procès » seulement pour un jugement ; une audience liée à un appel = « audience d’appel », jamais « procès en appel annoncé »',
+      !Object.values(LIBELLES.evolution).some((l) => /procès en appel/.test(l)) && LIBELLES.evolution.audience_appel === 'audience d’appel le {date}' && LIBELLES.evolution.audience_simple === 'audience le {date}'
+      && !RE_JUGEMENT.test("Selon ici, une audience est annoncée pour le 8 décembre afin d'étudier l'appel du parquet.") && RE_JUGEMENT.test('l’animateur sera jugé le 7 décembre')
+      && !RE_JUGEMENT.test('le juge d’instruction a ordonné') && rsrc.includes("RE_JUGEMENT.test(tx) ? 'audience' : 'audience_simple'"));
+  }
   const db = readFileSync(join(racine, 'scripts/lib/relais-social-db.mjs'), 'utf8');
   verifie('PROCÈS (03/12) : toute étape rapportant une audience de jugement est relayée comme « audience », quel que soit son type ; « procès-verbal » n’en est pas une',
     T('fait_rapporte', 'Selon ici, au deuxième jour du procès, d’anciens collègues sont venus témoigner à la barre de la cour criminelle de la Gironde.') === 'audience'

@@ -72,11 +72,13 @@ export function typeEtapeRelayee(e) {
   if (/\bproc[eè]s\b(?!-verbal)|cour criminelle|cour d['’]assises|tribunal correctionnel|à la barre|réquisitions?\b|réquisitoire|(?:ans|mois)[^.]{0,40}\brequis|délibéré|plaidoirie|verdict/i.test(t)) return 'audience';
   return null;
 }
+/** « procès » n'est écrit que si l'étape parle d'un jugement ; sinon « audience » (Soyaux 03/12 : audience sur l'appel d'une remise en liberté, pas un procès). */
+export const RE_JUGEMENT = /\bproc[eè]s\b(?!-verbal)|cour criminelle|cour d['’]assises|tribunal correctionnel|\bjug(?:é|ée|és|ées|ement)(?=$|[^a-zà-ÿ])|réquisitions?\b|délibéré|verdict|plaidoirie/i;
 /** Fait principal de l'accroche : une table FIXE indexée par le statut public / le type d'événement validé. Jamais un texte libre. */
 export const LIBELLES = Object.freeze({
   // « enquête ouverte » et non « enquête en cours » : que l'enquête se poursuive aujourd'hui n'est établi par aucune source (V4, S01 : aucun développement après juillet).
   nouvelle_affaire: { 'enquête': 'enquête ouverte', 'mise en examen': 'mise en examen', 'procès': 'affaire au stade du procès', 'condamnation non définitive': 'condamnation prononcée', 'condamnation définitive': 'condamnation définitive' },
-  evolution: { remise_en_liberte: 'remise en liberté le {date}', placement_en_detention: 'placement en détention provisoire le {date}', mise_en_examen: 'mise en examen le {date}','décision|condamnation non définitive': 'condamnation prononcée le {date}', 'décision|condamnation définitive': 'condamnation définitive le {date}', enquête: 'enquête ouverte le {date}', audience: 'procès le {date}', audience_appel: 'procès en appel annoncé le {date}', appel: 'appel interjeté', renvoi: 'renvoi devant la juridiction le {date}' },
+  evolution: { remise_en_liberte: 'remise en liberté le {date}', placement_en_detention: 'placement en détention provisoire le {date}', mise_en_examen: 'mise en examen le {date}','décision|condamnation non définitive': 'condamnation prononcée le {date}', 'décision|condamnation définitive': 'condamnation définitive le {date}', enquête: 'enquête ouverte le {date}', audience: 'procès le {date}', audience_simple: 'audience le {date}', audience_appel: 'audience d’appel le {date}', appel: 'appel interjeté', renvoi: 'renvoi devant la juridiction le {date}' },
   declaration_association: 'déclaration de {acteur}',
   declaration_victime: 'prise de parole de {acteur}',
 });

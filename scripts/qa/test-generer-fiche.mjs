@@ -28,14 +28,27 @@ t('citation : entière, accents/apostrophes neutralisés ; tronquée-puis-fabriq
   assert.ok(!citationPresente(CORPS, 'condamné mardi l’enseignant à quatre ans de prison dont trois ans fermes et une amende'), 'début vrai, fin fabriquée');
   assert.ok(!citationPresente(CORPS, 'court'), 'trop courte pour prouver quoi que ce soit');
 });
-t('date : écrite (jour+mois+année) acceptée ; « mardi » refusée ; année absente tolérée seulement près de la parution ; année contraire refusée', () => {
+t('date : écrite (jour+mois+année) acceptée ; « mardi » = le mardi de la semaine de parution (calendrier) ; année absente tolérée seulement près de la parution ; année contraire refusée', () => {
   assert.ok(dateAttestee('2025-12-04', 'le 4 décembre 2025', PUB));
-  assert.ok(!dateAttestee('2025-12-02', 'condamné mardi', PUB), 'jour relatif : pas une date écrite');
+  assert.ok(dateAttestee('2025-12-02', 'condamné mardi', PUB), 'jour relatif : le mardi écoulé (3 jours avant la parution du vendredi 5)');
+  assert.ok(!dateAttestee('2025-11-25', 'condamné mardi', PUB) && !dateAttestee('2025-12-03', 'condamné mardi', PUB), 'jamais un autre mardi, jamais un autre jour');
   assert.ok(dateAttestee('2025-12-04', 'le 4 décembre', PUB));
   assert.ok(!dateAttestee('2023-12-04', 'le 4 décembre', PUB), 'année déduite trop loin de la parution');
   assert.ok(!dateAttestee('2024-12-04', 'le 4 décembre 2025', PUB));
   assert.ok(dateAttestee('2025-12', 'en décembre 2025', PUB));
   assert.ok(dateAttestee('2025-03-04', 'le 04/03/2025', PUB));
+});
+t('date (Soyaux 03/12, article du mercredi 2 décembre 2026) : « aura lieu le 8 décembre » (à venir, sans année) et « remis en liberté ce mardi » sont datés ; « hier », « mardi dernier/prochain » suivent le calendrier ; une date sans parution connue n’est jamais déduite', () => {
+  const P = '2026-12-02';
+  assert.ok(dateAttestee('2026-12-08', 'Une audience aura lieu le 8 décembre', P), 'audience annoncée, 6 jours après la parution');
+  assert.ok(!dateAttestee('2027-12-08', 'le 8 décembre', P), 'jamais à plus de 60 jours');
+  assert.ok(!dateAttestee('2027-02-01', 'le 1er février', P) && dateAttestee('2027-01-31', 'le 31 janvier', P), 'fenêtre future : 60 jours');
+  assert.ok(dateAttestee('2026-12-01', 'a été remis en liberté ce mardi', P) && !dateAttestee('2026-12-08', 'a été remis en liberté ce mardi', P) && !dateAttestee('2026-11-30', 'ce mardi', P));
+  assert.ok(dateAttestee('2026-12-01', 'hier', P) && !dateAttestee('2026-12-02', 'hier', P));
+  assert.ok(dateAttestee('2026-12-01', 'mardi dernier', P) && !dateAttestee('2026-11-24', 'mardi dernier', P) && dateAttestee('2026-12-08', 'mardi prochain', P));
+  assert.ok(!dateAttestee('2026-12-01', 'ce mardi', null), 'sans date de parution : rien');
+  assert.ok(dateAttestee('2026-12-01', 'le 1er décembre, ce mardi', P) && !dateAttestee('2026-12-08', 'le 1er décembre, ce mardi', P), 'une date écrite prime sur le jour relatif');
+  assert.match(SYSTEME, /« ce mardi », « mardi dernier », « mardi prochain », « hier », « aujourd'hui »/);
 });
 t('date : une PLAGE ou une LISTE de jours écrite (« du 16 au 18 novembre 2026 ») atteste ses jours ; un jour hors plage ou une année contraire reste refusé (défaut Rezé : procès en appel « date non écrite »)', () => {
   const PARU = '2026-11-15';
@@ -97,7 +110,7 @@ t('nom du mis en cause : GARDÉ à l’extraction (anonymisé à la composition,
 });
 t('date non écrite : l’événement est conservé mais SANS date d’événement ; réquisitions jamais « décision »', () => {
   const r = v(base({ evenements: [
-    evt({ texte: 'Le tribunal a condamné l’enseignant à quatre ans de prison dont un an avec sursis.', date: '2025-12-02', citation_date: 'condamné mardi', citation: 'condamné mardi l\'enseignant à quatre ans de prison dont un an avec sursis' }),
+    evt({ texte: 'Le tribunal a condamné l’enseignant à quatre ans de prison dont un an avec sursis.', date: '2025-11-25', citation_date: 'condamné mardi', citation: 'condamné mardi l\'enseignant à quatre ans de prison dont un an avec sursis' }), // « mardi » ≠ le 25/11 (le mardi de la semaine de parution est le 2/12)
     evt({ texte: 'Le parquet avait requis cinq ans.', citation: 'Le parquet avait requis cinq ans' }),
   ] }));
   assert.equal(r.evenements[0].date, null); assert.equal(r.evenements[0].date_nature, 'article');
