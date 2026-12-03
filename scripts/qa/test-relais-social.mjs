@@ -697,6 +697,8 @@ console.log('\nF. Aucun contournement : seuls les chemins protégés atteignent 
   verifie('audience / appel / renvoi : inchangés', T('audience', 'x') === 'audience' && T('appel', 'x') === 'appel' && T('renvoi', 'x') === 'renvoi');
   verifie('libellés fixes de la table', /remise en liberté/.test(LIBELLES.evolution.remise_en_liberte) && /détention provisoire/.test(LIBELLES.evolution.placement_en_detention));
   const db = readFileSync(join(racine, 'scripts/lib/relais-social-db.mjs'), 'utf8');
+  verifie('affaire en base avant T0 mais PUBLIÉE après T0 par un GO « création et publication » (Saint-Genès) : candidate « nouvelle affaire », création = GO de publication, rien d’antérieur à T0',
+    db.includes("p.dedup_key like 'publication|' || c.case_id || '|creation|%' and p.decision = 'ACCEPT' and p.applied_at is not null") && /c\.created_at < \$\{T\}::timestamptz and p\.created_at >= \$\{T\}::timestamptz and p\.decided_at >= \$\{T\}::timestamptz/.test(db) && db.includes('min(p.decided_at) cree_at'));
   verifie('clés propres « liberte- » ; les clés « etape- » déjà émises ne sont pas décalées', db.includes("event_id: `fiche:${h8}:etape${k}`") && db.includes("filter((e) => ['audience', 'appel', 'renvoi'].includes(e.type))") && db.includes("statut_apres: `liberte-${h8}-${k}`"));
 }
 
