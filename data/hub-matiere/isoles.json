@@ -13976,6 +13976,24 @@
               "acces": "libre",
               "media": "ici",
               "publie_le": "2026-10-15"
+            },
+            {
+              "url": "https://www.lamontagne.fr/soyaux-16800/faits-divers/baisers-imposes-gestes-au-niveau-du-sexe-un-instituteur-mis-en-examen-pour-agressions-sexuelles-sur-quatre-enfants_15063632/",
+              "acces": "libre",
+              "media": "La Montagne",
+              "publie_le": "2026-10-14"
+            },
+            {
+              "url": "https://www.sudouest.fr/faits-divers/charente-l-enseignant-de-maternelle-mis-en-cause-pour-des-faits-de-nature-sexuelle-a-ete-place-en-detention-provisoire-31074018.php",
+              "acces": "libre",
+              "media": "Sud Ouest",
+              "publie_le": "2026-10-14"
+            },
+            {
+              "url": "https://www.ici.fr/nouvelle-aquitaine/charente-16/soyaux/soyaux-l-instituteur-poursuivi-pour-agressions-sexuelles-sur-des-mineurs-d-une-ecole-maternelle-remis-en-liberte-9373900",
+              "acces": "libre",
+              "media": "ici",
+              "publie_le": "2026-12-02"
             }
           ]
         },
@@ -14002,6 +14020,12 @@
               "url": "https://www.sudouest.fr/faits-divers/charente-l-enseignant-de-maternelle-mis-en-cause-pour-des-faits-de-nature-sexuelle-a-ete-place-en-detention-provisoire-31074018.php",
               "acces": "libre",
               "media": "Sud Ouest",
+              "publie_le": "2026-10-14"
+            },
+            {
+              "url": "https://actu.fr/nouvelle-aquitaine/soyaux_16374/pres-d-angouleme-un-enseignant-soupconne-de-viol-et-d-agressions-sexuelles-sur-cinq-fillettes-en-maternelle_64923608.html",
+              "acces": "libre",
+              "media": "Actu.fr",
               "publie_le": "2026-10-14"
             }
           ]
@@ -14047,6 +14071,19 @@
         },
         {
           "date": null,
+          "type": "signalement",
+          "texte": "Selon Charente Libre, une fillette s'est confiée à sa mère, qui a contacté d'autres parents et obtenu des témoignages similaires.",
+          "acteur": null,
+          "source": {
+            "url": "https://www.charentelibre.fr/charente/soyaux/un-enseignant-de-maternelle-interpelle-en-classe-pour-des-agressions-sexuelles-sur-cinq-enfants-a-soyaux-31056519.php",
+            "acces": "libre",
+            "media": "Charente Libre",
+            "publie_le": "2026-10-13"
+          },
+          "date_nature": "article"
+        },
+        {
+          "date": null,
           "type": "mesure_etablissement",
           "texte": "La direction des services départementaux de l'Éducation nationale a organisé une cellule d'écoute pour l'équipe pédagogique.",
           "acteur": "Éducation nationale",
@@ -14075,7 +14112,7 @@
         {
           "date": null,
           "type": "mesure_collectivite",
-          "texte": "La mairie de Soyaux a organisé une réunion en présence de l'Éducation nationale et de France Victimes.",
+          "texte": "La mairie de Soyaux a organisé une réunion d'information pour les parents, en présence de l'Éducation nationale et de France Victimes.",
           "acteur": "mairie de Soyaux",
           "source": {
             "url": "https://www.charentelibre.fr/charente/soyaux/un-enseignant-de-maternelle-interpelle-en-classe-pour-des-agressions-sexuelles-sur-cinq-enfants-a-soyaux-31056519.php",
@@ -14110,6 +14147,19 @@
             "publie_le": "2026-10-14"
           },
           "date_nature": "evenement"
+        },
+        {
+          "date": null,
+          "type": "mesure_etat",
+          "texte": "Selon Charente Libre, le Dasen de Charente a déclenché une enquête administrative.",
+          "acteur": "Dasen de Charente",
+          "source": {
+            "url": "https://www.charentelibre.fr/charente/soyaux/un-enseignant-de-maternelle-interpelle-en-classe-pour-des-agressions-sexuelles-sur-cinq-enfants-a-soyaux-31056519.php",
+            "acces": "libre",
+            "media": "Charente Libre",
+            "publie_le": "2026-10-13"
+          },
+          "date_nature": "article"
         },
         {
           "date": null,
@@ -14152,8 +14202,21 @@
         },
         {
           "date": null,
+          "type": "signalement",
+          "texte": "Selon le communiqué du maire d'Angoulême, la Ville a effectué à plusieurs reprises des signalements à l'Éducation nationale sur les difficultés relationnelles de cet enseignant avec les adultes.",
+          "acteur": "Ville d'Angoulême",
+          "source": {
+            "url": "https://www.ici.fr/nouvelle-aquitaine/charente-16/soyaux/un-instituteur-interpelle-a-soyaux-apres-des-accusations-d-agressions-sexuelles-sur-cinq-enfants-de-maternelle-5048456",
+            "acces": "libre",
+            "media": "ici",
+            "publie_le": "2026-10-14"
+          },
+          "date_nature": "article"
+        },
+        {
+          "date": null,
           "type": "plainte",
-          "texte": "Selon le procureur de la République d'Angoulême, des parents ont alerté le commissariat d'Angoulême et déposé plainte au sujet des révélations de leurs filles.",
+          "texte": "Selon le procureur de la République d'Angoulême, des parents ont alerté le commissariat d'Angoulême et déposé des plaintes au sujet des révélations de leurs filles, élèves de petite section de l'école maternelle Julie-Victoire Daubié.",
           "acteur": null,
           "source": {
             "url": "https://www.ici.fr/nouvelle-aquitaine/charente-16/soyaux/un-instituteur-interpelle-a-soyaux-apres-des-accusations-d-agressions-sexuelles-sur-cinq-enfants-de-maternelle-5048456",
@@ -14213,6 +14276,18 @@
               "acces": "libre",
               "media": "Charente Libre",
               "publie_le": "2026-10-13"
+            },
+            {
+              "url": "https://www.lamontagne.fr/soyaux-16800/faits-divers/baisers-imposes-gestes-au-niveau-du-sexe-un-instituteur-mis-en-examen-pour-agressions-sexuelles-sur-quatre-enfants_15063632/",
+              "acces": "libre",
+              "media": "La Montagne",
+              "publie_le": "2026-10-14"
+            },
+            {
+              "url": "https://actu.fr/nouvelle-aquitaine/soyaux_16374/pres-d-angouleme-un-enseignant-soupconne-de-viol-et-d-agressions-sexuelles-sur-cinq-fillettes-en-maternelle_64923608.html",
+              "acces": "libre",
+              "media": "Actu.fr",
+              "publie_le": "2026-10-14"
             }
           ]
         },
@@ -14275,6 +14350,75 @@
               "url": "https://www.ici.fr/nouvelle-aquitaine/charente-16/soyaux/instituteur-interpelle-a-soyaux-nous-exigeons-de-la-transparence-parents-et-enseignants-rassembles-a-l-ecole-3444426",
               "acces": "libre",
               "media": "ici",
+              "publie_le": "2026-10-15"
+            },
+            {
+              "url": "https://www.ici.fr/nouvelle-aquitaine/charente-16/soyaux/soyaux-l-instituteur-poursuivi-pour-agressions-sexuelles-sur-des-mineurs-d-une-ecole-maternelle-remis-en-liberte-9373900",
+              "acces": "libre",
+              "media": "ici",
+              "publie_le": "2026-12-02"
+            },
+            {
+              "url": "https://www.franceinfo.fr/societe/harcelement-sexuel/un-instituteur-d-une-ecole-maternelle-en-charente-vise-par-une-enquete-pour-agressions-sexuelles-et-viol-sur-plusieurs-enfants_8237044.html",
+              "acces": "libre",
+              "media": "France Info",
+              "publie_le": "2026-10-14"
+            }
+          ]
+        },
+        {
+          "date": "2026-10-14",
+          "type": "mise_en_examen",
+          "texte": "Selon le parquet d'Angoulême, un enseignant a été mis en examen le 14 octobre 2026 pour agressions sexuelles sur des élèves d'une école maternelle à Soyaux (Charente) et placé sous le statut de témoin assisté pour un viol sur l'une d'elles.",
+          "acteur": "parquet d'Angoulême",
+          "source": {
+            "url": "https://www.ouest-france.fr/societe/faits-divers/en-charente-un-instituteur-mis-en-examen-pour-des-agressions-sexuelles-sur-quatre-enfants-08cb91a0-c7f8-11f1-9522-1f9ae0711c0a",
+            "acces": "libre",
+            "media": "Ouest-France",
+            "publie_le": "2026-10-14"
+          },
+          "date_nature": "evenement",
+          "sources_complementaires": [
+            {
+              "url": "https://www.sudouest.fr/faits-divers/charente-l-enseignant-de-maternelle-mis-en-cause-pour-des-faits-de-nature-sexuelle-a-ete-place-en-detention-provisoire-31074018.php",
+              "acces": "libre",
+              "media": "Sud Ouest",
+              "publie_le": "2026-10-14"
+            },
+            {
+              "url": "https://actu.fr/nouvelle-aquitaine/soyaux_16374/pres-d-angouleme-un-enseignant-soupconne-de-viol-et-d-agressions-sexuelles-sur-cinq-fillettes-en-maternelle_64923608.html",
+              "acces": "libre",
+              "media": "Actu.fr",
+              "publie_le": "2026-10-14"
+            },
+            {
+              "url": "https://www.ici.fr/nouvelle-aquitaine/charente-16/soyaux/soyaux-l-instituteur-poursuivi-pour-agressions-sexuelles-sur-des-mineurs-d-une-ecole-maternelle-remis-en-liberte-9373900",
+              "acces": "libre",
+              "media": "ici",
+              "publie_le": "2026-12-02"
+            },
+            {
+              "url": "https://www.ici.fr/nouvelle-aquitaine/charente-16/soyaux/a-soyaux-les-parents-traumatises-apres-l-arrestation-d-un-enseignant-pour-agressions-sexuelles-et-viol-sur-enfants-3216307",
+              "acces": "libre",
+              "media": "ici",
+              "publie_le": "2026-10-15"
+            },
+            {
+              "url": "https://www.midilibre.fr/2026/10/14/malgre-les-plaintes-on-lui-a-confie-une-classe-de-petite-section-a-la-rentree-un-instituteur-mis-en-examen-pour-viols-et-agressions-sexuelles-sur-ses-13601628.php",
+              "acces": "libre",
+              "media": "Midi Libre",
+              "publie_le": "2026-10-14"
+            },
+            {
+              "url": "https://www.lamontagne.fr/soyaux-16800/faits-divers/baisers-imposes-gestes-au-niveau-du-sexe-un-instituteur-mis-en-examen-pour-agressions-sexuelles-sur-quatre-enfants_15063632/",
+              "acces": "libre",
+              "media": "La Montagne",
+              "publie_le": "2026-10-14"
+            },
+            {
+              "url": "https://www.sudouest.fr/faits-divers/agressions-sexuelles-dans-une-ecole-maternelle-de-charente-c-est-un-seisme-honte-sur-notre-institution-31085629.php",
+              "acces": "libre",
+              "media": "Sud Ouest",
               "publie_le": "2026-10-15"
             }
           ]
@@ -14387,6 +14531,12 @@
               "acces": "libre",
               "media": "Sud Ouest",
               "publie_le": "2026-10-15"
+            },
+            {
+              "url": "https://www.ici.fr/nouvelle-aquitaine/charente-16/soyaux/un-instituteur-interpelle-a-soyaux-apres-des-accusations-d-agressions-sexuelles-sur-cinq-enfants-de-maternelle-5048456",
+              "acces": "libre",
+              "media": "ici",
+              "publie_le": "2026-10-14"
             }
           ]
         },
@@ -14414,8 +14564,27 @@
               "acces": "libre",
               "media": "Sud Ouest",
               "publie_le": "2026-10-14"
+            },
+            {
+              "url": "https://www.ouest-france.fr/societe/faits-divers/en-charente-un-instituteur-mis-en-examen-pour-des-agressions-sexuelles-sur-quatre-enfants-08cb91a0-c7f8-11f1-9522-1f9ae0711c0a",
+              "acces": "libre",
+              "media": "Ouest-France",
+              "publie_le": "2026-10-14"
             }
           ]
+        },
+        {
+          "date": null,
+          "type": "communication_parquet",
+          "texte": "Le parquet a communiqué sur l'alerte des parents et sur les constatations médico-légales.",
+          "acteur": "parquet d'Angoulême",
+          "source": {
+            "url": "https://www.lamontagne.fr/soyaux-16800/faits-divers/baisers-imposes-gestes-au-niveau-du-sexe-un-instituteur-mis-en-examen-pour-agressions-sexuelles-sur-quatre-enfants_15063632/",
+            "acces": "libre",
+            "media": "La Montagne",
+            "publie_le": "2026-10-14"
+          },
+          "date_nature": "article"
         },
         {
           "date": "2026-10-14",
@@ -14469,9 +14638,22 @@
           ]
         },
         {
+          "date": "2026-10-14",
+          "type": "audience",
+          "texte": "Selon France Info, l'enseignant est présenté à un juge le mercredi 14 octobre.",
+          "acteur": "juge",
+          "source": {
+            "url": "https://www.franceinfo.fr/societe/harcelement-sexuel/un-instituteur-d-une-ecole-maternelle-en-charente-vise-par-une-enquete-pour-agressions-sexuelles-et-viol-sur-plusieurs-enfants_8237044.html",
+            "acces": "libre",
+            "media": "France Info",
+            "publie_le": "2026-10-14"
+          },
+          "date_nature": "evenement"
+        },
+        {
           "date": null,
           "type": "decision",
-          "texte": "Le juge de la liberté et de la détention a décidé la détention provisoire de l'enseignant, qui va être incarcéré.",
+          "texte": "Selon Charente Libre, le juge de la liberté et de la détention a décidé le placement en détention provisoire de l'enseignant, qui va être incarcéré ce mercredi soir.",
           "acteur": "juge de la liberté et de la détention",
           "source": {
             "url": "https://www.charentelibre.fr/charente/soyaux/soyaux-l-enseignant-soupconne-d-agressions-sexuelles-sur-des-fillettes-de-3-ans-place-en-detention-provisoire-31073008.php",
@@ -14492,6 +14674,12 @@
               "acces": "libre",
               "media": "ici",
               "publie_le": "2026-10-15"
+            },
+            {
+              "url": "https://www.ici.fr/nouvelle-aquitaine/charente-16/soyaux/soyaux-l-instituteur-poursuivi-pour-agressions-sexuelles-sur-des-mineurs-d-une-ecole-maternelle-remis-en-liberte-9373900",
+              "acces": "libre",
+              "media": "ici",
+              "publie_le": "2026-12-02"
             }
           ]
         },
@@ -14506,7 +14694,15 @@
             "media": "Midi Libre",
             "publie_le": "2026-10-14"
           },
-          "date_nature": "article"
+          "date_nature": "article",
+          "sources_complementaires": [
+            {
+              "url": "https://www.sudouest.fr/faits-divers/charente-l-enseignant-de-maternelle-mis-en-cause-pour-des-faits-de-nature-sexuelle-a-ete-place-en-detention-provisoire-31074018.php",
+              "acces": "libre",
+              "media": "Sud Ouest",
+              "publie_le": "2026-10-14"
+            }
+          ]
         },
         {
           "date": "2026-10-15",
@@ -14544,6 +14740,12 @@
               "acces": "libre",
               "media": "Charente Libre",
               "publie_le": "2026-10-14"
+            },
+            {
+              "url": "https://www.ici.fr/nouvelle-aquitaine/charente-16/soyaux/soyaux-l-instituteur-poursuivi-pour-agressions-sexuelles-sur-des-mineurs-d-une-ecole-maternelle-remis-en-liberte-9373900",
+              "acces": "libre",
+              "media": "ici",
+              "publie_le": "2026-12-02"
             }
           ]
         },
@@ -14601,6 +14803,33 @@
           ]
         },
         {
+          "date": null,
+          "type": "garde_a_vue",
+          "texte": "Selon ICI, l'enseignant de petite section de l'école Julie-Victoire Daubié a été interpellé lundi matin.",
+          "acteur": null,
+          "source": {
+            "url": "https://www.ici.fr/nouvelle-aquitaine/charente-16/soyaux/instituteur-interpelle-a-soyaux-nous-exigeons-de-la-transparence-parents-et-enseignants-rassembles-a-l-ecole-3444426",
+            "acces": "libre",
+            "media": "ici",
+            "publie_le": "2026-10-15"
+          },
+          "date_nature": "article",
+          "sources_complementaires": [
+            {
+              "url": "https://www.ici.fr/nouvelle-aquitaine/charente-16/soyaux/un-instituteur-interpelle-a-soyaux-apres-des-accusations-d-agressions-sexuelles-sur-cinq-enfants-de-maternelle-5048456",
+              "acces": "libre",
+              "media": "ici",
+              "publie_le": "2026-10-14"
+            },
+            {
+              "url": "https://www.franceinfo.fr/societe/harcelement-sexuel/un-instituteur-d-une-ecole-maternelle-en-charente-vise-par-une-enquete-pour-agressions-sexuelles-et-viol-sur-plusieurs-enfants_8237044.html",
+              "acces": "libre",
+              "media": "France Info",
+              "publie_le": "2026-10-14"
+            }
+          ]
+        },
+        {
           "date": "2026-10-15",
           "type": "mesure_etablissement",
           "texte": "Mesure annoncée, sans confirmation de sa réalisation dans les sources lues : selon ici, une cellule psychologique sera mise en place le 15 octobre.",
@@ -14638,14 +14867,102 @@
             "publie_le": "2026-10-15"
           },
           "date_nature": "article"
+        },
+        {
+          "date": null,
+          "type": "mesure_etat",
+          "texte": "Le rectorat a indiqué que l'Éducation nationale avait rappelé l'enseignant à ses obligations professionnelles, les photos ne présentant pas de caractère sexuel.",
+          "acteur": "rectorat",
+          "source": {
+            "url": "https://www.ici.fr/nouvelle-aquitaine/charente-16/soyaux/instituteur-interpelle-a-soyaux-nous-exigeons-de-la-transparence-parents-et-enseignants-rassembles-a-l-ecole-3444426",
+            "acces": "libre",
+            "media": "ici",
+            "publie_le": "2026-10-15"
+          },
+          "date_nature": "article",
+          "sources_complementaires": [
+            {
+              "url": "https://www.sudouest.fr/faits-divers/agressions-sexuelles-dans-une-ecole-maternelle-de-charente-c-est-un-seisme-honte-sur-notre-institution-31085629.php",
+              "acces": "libre",
+              "media": "Sud Ouest",
+              "publie_le": "2026-10-15"
+            },
+            {
+              "url": "https://www.ici.fr/nouvelle-aquitaine/charente-16/soyaux/un-instituteur-interpelle-a-soyaux-apres-des-accusations-d-agressions-sexuelles-sur-cinq-enfants-de-maternelle-5048456",
+              "acces": "libre",
+              "media": "ici",
+              "publie_le": "2026-10-14"
+            },
+            {
+              "url": "https://www.lamontagne.fr/soyaux-16800/faits-divers/baisers-imposes-gestes-au-niveau-du-sexe-un-instituteur-mis-en-examen-pour-agressions-sexuelles-sur-quatre-enfants_15063632/",
+              "acces": "libre",
+              "media": "La Montagne",
+              "publie_le": "2026-10-14"
+            }
+          ]
+        },
+        {
+          "date": null,
+          "type": "audience",
+          "texte": "Selon ici, une audience est annoncée pour le 8 décembre afin d'étudier l'appel du parquet.",
+          "acteur": "la cour d'appel de Bordeaux",
+          "source": {
+            "url": "https://www.ici.fr/nouvelle-aquitaine/charente-16/soyaux/soyaux-l-instituteur-poursuivi-pour-agressions-sexuelles-sur-des-mineurs-d-une-ecole-maternelle-remis-en-liberte-9373900",
+            "acces": "libre",
+            "media": "ici",
+            "publie_le": "2026-12-02"
+          },
+          "date_nature": "article"
+        },
+        {
+          "date": null,
+          "type": "decision",
+          "texte": "Le parquet avait saisi en urgence le président de la chambre de l'instruction de la cour d'appel de Bordeaux pour suspendre la remise en liberté ; la demande a été rejetée.",
+          "acteur": "président de la chambre de l'instruction de la cour d'appel de Bordeaux",
+          "source": {
+            "url": "https://www.ici.fr/nouvelle-aquitaine/charente-16/soyaux/soyaux-l-instituteur-poursuivi-pour-agressions-sexuelles-sur-des-mineurs-d-une-ecole-maternelle-remis-en-liberte-9373900",
+            "acces": "libre",
+            "media": "ici",
+            "publie_le": "2026-12-02"
+          },
+          "date_nature": "article"
+        },
+        {
+          "date": null,
+          "type": "appel",
+          "texte": "Le parquet d'Angoulême a fait appel de la décision de remise en liberté.",
+          "acteur": "le parquet d'Angoulême",
+          "source": {
+            "url": "https://www.ici.fr/nouvelle-aquitaine/charente-16/soyaux/soyaux-l-instituteur-poursuivi-pour-agressions-sexuelles-sur-des-mineurs-d-une-ecole-maternelle-remis-en-liberte-9373900",
+            "acces": "libre",
+            "media": "ici",
+            "publie_le": "2026-12-02"
+          },
+          "date_nature": "article",
+          "sources_complementaires": [
+            {
+              "url": "https://www.ici.fr/nouvelle-aquitaine/charente-16/soyaux/a-soyaux-les-parents-traumatises-apres-l-arrestation-d-un-enseignant-pour-agressions-sexuelles-et-viol-sur-enfants-3216307",
+              "acces": "libre",
+              "media": "ici",
+              "publie_le": "2026-10-15"
+            },
+            {
+              "url": "https://www.ici.fr/nouvelle-aquitaine/charente-16/soyaux/un-instituteur-interpelle-a-soyaux-apres-des-accusations-d-agressions-sexuelles-sur-cinq-enfants-de-maternelle-5048456",
+              "acces": "libre",
+              "media": "ici",
+              "publie_le": "2026-10-14"
+            }
+          ]
         }
       ],
       "synthese": {
+        "ouvert": "Évolution rapportée : Le parquet avait saisi en urgence le président de la chambre de l'instruction de la cour d'appel de Bordeaux pour suspendre la remise en liberté ; la demande a été rejetée.",
         "decision": "Selon Sud Ouest, le mercredi 14 octobre, l'enseignant a été déféré au parquet puis présenté à un juge d'instruction, qui l'a mis en examen pour des faits d'agressions sexuelles et d'atteinte à la vie privée par fixation d'image, et l'a placé sous le statut intermédiaire de témoin assisté pour les faits de viol."
       },
       "inconnues": [
         "Aucun jugement sur le fond n’est rapporté par les sources lues : la suite de la procédure est inconnue.",
-        "Le dossier ne repose que sur 12 articles lus (France Info, Actu.fr, Charente Libre, La Montagne, Midi Libre, Ouest-France, Sud Ouest, ici)."
+        "Le dossier ne repose que sur 12 articles lus (France Info, Actu.fr, Charente Libre, La Montagne, Midi Libre, Ouest-France, Sud Ouest, ici).",
+        "Divergence entre sources — garde à vue : dates divergentes selon les sources (28 juillet 2026 / 12 octobre 2026)."
       ],
       "reactions": [
         {
@@ -14834,18 +15151,66 @@
           "validation": "POSITION_ATTRIBUEE",
           "attribution": "POSITION_ATTRIBUEE",
           "date_nature": "article"
+        },
+        {
+          "date": "2026-10-13",
+          "acteur": "Une mère d’enfant concerné",
+          "etabli": "Établi : propos rapportés par Charente Libre. Une prise de parole n’établit pas son contenu.",
+          "portee": "affaire",
+          "source": {
+            "url": "https://www.charentelibre.fr/charente/soyaux/un-enseignant-de-maternelle-interpelle-en-classe-pour-des-agressions-sexuelles-sur-cinq-enfants-a-soyaux-31056519.php",
+            "acces": "libre",
+            "media": "Charente Libre",
+            "publie_le": "2026-10-13"
+          },
+          "qualite": "propos rapportés par Charente Libre",
+          "a_propos": "la présence de l'enseignant dans l'école",
+          "citations": [
+            {
+              "pour": "la présence de l'enseignant dans l'école",
+              "texte": "Mais comment peut-on accepter qu'il soit rentré dans cette école ?"
+            }
+          ],
+          "validation": "POSITION_ATTRIBUEE",
+          "attribution": "POSITION_ATTRIBUEE",
+          "date_nature": "article"
+        },
+        {
+          "date": "2026-10-13",
+          "acteur": "Une mère d’enfant concerné",
+          "etabli": "Établi : propos rapportés par Charente Libre. Une prise de parole n’établit pas son contenu.",
+          "portee": "affaire",
+          "source": {
+            "url": "https://www.charentelibre.fr/charente/soyaux/un-enseignant-de-maternelle-interpelle-en-classe-pour-des-agressions-sexuelles-sur-cinq-enfants-a-soyaux-31056519.php",
+            "acces": "libre",
+            "media": "Charente Libre",
+            "publie_le": "2026-10-13"
+          },
+          "qualite": "propos rapportés par Charente Libre",
+          "a_propos": "la confiance en l'Éducation nationale",
+          "citations": [
+            {
+              "pour": "la confiance en l'Éducation nationale",
+              "texte": "Comment fait-on pour avoir confiance en l'Éducation nationale ?"
+            }
+          ],
+          "validation": "POSITION_ATTRIBUEE",
+          "attribution": "POSITION_ATTRIBUEE",
+          "date_nature": "article"
         }
       ],
       "situation": {
         "suite": {
-          "cat": "blue",
-          "meta": "dans les sources consultées",
-          "label": "Suite",
-          "titre": "Issue de la procédure à documenter",
+          "cat": "orange",
+          "meta": "selon ici",
+          "label": "Suite · recours",
+          "titre": "Appel rapporté",
           "lignes": [
-            "La personne mise en cause est présumée innocente.",
+            "Évolution rapportée : Le parquet avait saisi en urgence le président de la chambre de l'instruction de la cour d'appel de Bordeaux pour suspendre la remise en liberté ; la demande a été rejetée.",
+            "Évolution rapportée : Le parquet d'Angoulême a fait appel de la décision de remise en liberté.",
+            "Évolution rapportée : Selon ici, une audience est annoncée pour le 8 décembre afin d'étudier l'appel du parquet.",
             "Mesure institutionnelle (distincte de la décision judiciaire) : la direction des services départementaux de l'Éducation nationale a organisé une cellule d'écoute pour l'équipe pédagogique.",
-            "Mesure institutionnelle (distincte de la décision judiciaire) : la mairie de Soyaux a organisé une réunion en présence de l'Éducation nationale et de France Victimes."
+            "Mesure institutionnelle (distincte de la décision judiciaire) : la mairie de Soyaux a organisé une réunion d'information pour les parents, en présence de l'Éducation nationale et de France Victimes."
           ]
         },
         "decision": {
@@ -14857,7 +15222,8 @@
         }
       },
       "etat_actuel": [
-        "Selon Sud Ouest, le mercredi 14 octobre, l'enseignant a été déféré au parquet puis présenté à un juge d'instruction, qui l'a mis en examen pour des faits d'agressions sexuelles et d'atteinte à la vie privée par fixation d'image, et l'a placé sous le statut intermédiaire de témoin assisté pour les faits de viol."
+        "Selon Sud Ouest, le mercredi 14 octobre, l'enseignant a été déféré au parquet puis présenté à un juge d'instruction, qui l'a mis en examen pour des faits d'agressions sexuelles et d'atteinte à la vie privée par fixation d'image, et l'a placé sous le statut intermédiaire de témoin assisté pour les faits de viol.",
+        "Évolution rapportée : Le parquet avait saisi en urgence le président de la chambre de l'instruction de la cour d'appel de Bordeaux pour suspendre la remise en liberté ; la demande a été rejetée."
       ],
       "statut_affiche": "mise en examen"
     },
