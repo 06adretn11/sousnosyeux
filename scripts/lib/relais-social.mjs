@@ -18,6 +18,7 @@ import { createHash } from 'node:crypto';
 import { matiereApprouvee, composerPilote, verifierPost, poidsX, RE_JUGEMENT } from './social-editorial.mjs';
 import { cleEvenement, evolutionSignificative, ageJours, FENETRE_SOURCE_JOURS, STATUTS_DIFFUSABLES, lienDiffusion } from './diffusion-sociale.mjs';
 import { diffuserCanal } from './diffusion-flux.mjs';
+import { dateEcriteDans } from './fiche-extraction.mjs';
 import { visuelPartage, recontroleVisuel, imagesDeProps, examinerInstagram, dansPerimetreInstagram, creerPropositionInstagram, verifierActivationInstagram, cleProposition as cleInstagramDe } from './relais-instagram.mjs';
 
 // X et Facebook : propositions jumelées. Instagram a SA proposition indépendante (scripts/lib/relais-instagram.mjs) : il n'entre jamais dans cette liste, donc jamais dans
@@ -162,7 +163,7 @@ export function evaluerCandidat(c, ctx) {
 // ---------------------------------------------------------------------
 const ACCES_VALIDE = ['libre', 'événement validé', 'information validée'];
 /** @returns {string[]} raisons de blocage (vide = frais) */
-export function controlerFraicheur({ source, dateFait, now, exception = null }) {
+export function controlerFraicheur({ source, dateFait, now, exception = null, annonce = false }) {
   const r = [];
   if (!source?.url) return ['source de l’affirmation introuvable'];
   const age = ageJours(source.publie_le, now);
@@ -176,7 +177,8 @@ export function controlerFraicheur({ source, dateFait, now, exception = null }) 
     const ecart = m && source.publie_le ? (Date.parse(`${String(source.publie_le).slice(0, 10)}T00:00:00Z`) - Date.parse(`${m[1]}T00:00:00Z`)) / 864e5 : null;
     if (ecart === null) r.push('date du fait illisible : silence');
     else if (ecart > FENETRE_SOURCE_JOURS) r.push(`fait daté ${Math.floor(ecart)} jours avant l’article : republication d’un fait ancien`);
-    else if (ecart < -1) r.push('fait postérieur à l’article : incohérence de dates');
+    // Une audience ou un renvoi ANNONCÉ par l'article (« audience le 8 décembre », article du 2) est par nature postérieur à l'article : admis jusqu'à 60 jours.
+    else if (ecart < -1 && !(annonce && ecart >= -60)) r.push('fait postérieur à l’article : incohérence de dates');
   }
   return r;
 }
@@ -199,7 +201,7 @@ export function composerEvenement(c, compo) {
     // « procès » n'est écrit que si l'étape parle d'un jugement (RE_JUGEMENT) ; « audience d’appel » pour toute audience liée à un appel (jamais « procès en appel » par défaut).
     const t0 = c.etape.type_relais ?? c.etape.type, tx = c.etape.texte || '';
     const type = t0 === 'audience' ? (/appel/i.test(tx) ? 'audience_appel' : RE_JUGEMENT.test(tx) ? 'audience' : 'audience_simple') : t0;
-    M.evenements = [...(M.evenements || []), { event_id: c.event_id, type, statut: entree?.statut_judiciaire ?? null, date: c.etape.date ?? null, libelle: c.etape.texte, source: { media: c.etape.media, url: c.etape.url, publie_le: c.etape.publie_le } }];
+    M.evenements = [...(M.evenements || []), { event_id: c.event_id, type, statut: entree?.statut_judiciaire ?? null, date: c.etape.date ?? dateEcriteDans(c.etape.texte, c.etape.publie_le), libelle: c.etape.texte, source: { media: c.etape.media, url: c.etape.url, publie_le: c.etape.publie_le } }];
   }
   const r = composerPilote({ scenario, M, publiques: compo.cases, site: compo.site, redirections: compo.redirections });
   const evt = c.type === 'case_update' ? (M.evenements || []).find((x) => x.event_id === c.event_id) ?? null : null;
@@ -208,6 +210,7 @@ export function composerEvenement(c, compo) {
   // Seule une phrase d'ANNONCE (« programmé », « prévu », « sera rejugé »…) dont la date est atteinte est périmée : une étape qui RAPPORTE un fait (« 8 ans requis le 18 novembre, délibéré au… ») ne l'est pas.
   const perime = sous === 'fiche_evolution' && evt?.date && String(evt.date) <= aujourdhui && ['audience_appel', 'audience', 'audience_simple', 'renvoi'].includes(evt.type) && /programm|prévu|prevu|annonc|sera |seront |rejug\w+ le|à venir/i.test(String(c.etape?.texte ?? ''));
   const dateFait = c.type === 'case_update' ? evt?.date : entree?.etat?.date ?? null;
+  const annonce = sous === 'fiche_evolution' && ['audience_appel', 'audience', 'audience_simple', 'renvoi'].includes(evt?.type);
   const exceptionFraicheur = (compo.exceptionsFraicheur || []).find((x) => x.case_id === c.case_id && c.type === 'case_update' && x.evenement === c.statut_apres) ?? null;
   const canaux = {};
   for (const canal of CANAUX_RELAIS) {
@@ -223,7 +226,7 @@ export function composerEvenement(c, compo) {
       const bloquantes = attention.filter((a) => /source liée/.test(a));
       motifs.push(...bloquantes);
       const source = canal === 'x' ? p.source : r.sourcePrincipale;
-      motifs.push(...controlerFraicheur({ source: source ? M.sources.get(source.url) ?? source : null, dateFait, now: compo.now, exception: exceptionFraicheur }));
+      motifs.push(...controlerFraicheur({ source: source ? M.sources.get(source.url) ?? source : null, dateFait, now: compo.now, exception: exceptionFraicheur, annonce }));
       if (!motifs.length) {
         const liens = (p.texte.match(/https?:\/\/\S+/g) || []);
         canaux[canal] = { ok: true, texte: p.texte, longueur: canal === 'x' ? poidsX(p.texte) : [...p.texte].length, urls: liens, source: { media: source.media, url: source.url, publie_le: source.publie_le ?? null },
@@ -236,7 +239,7 @@ export function composerEvenement(c, compo) {
     canaux[canal] = { ok: false, motifs: [...new Set(motifs)], ...(tentative ? { tentative } : {}) };
   }
   const lienSny = (canal) => lienDiffusion({ site: compo.site, case_id: c.case_id, type: c.type, statut: evt?.statut ?? c.statut_apres ?? null, canal, fiche: !!M.empreinte });
-  return { famille, M, canaux, evt, entree, fiche_hash: M.empreinte, lien: { x: lienSny('x'), facebook: lienSny('facebook') }, pilote: r, dateFait, exceptionFraicheur };
+  return { famille, M, canaux, evt, entree, fiche_hash: M.empreinte, lien: { x: lienSny('x'), facebook: lienSny('facebook') }, pilote: r, dateFait, exceptionFraicheur, annonce };
 }
 
 // ---------------------------------------------------------------------

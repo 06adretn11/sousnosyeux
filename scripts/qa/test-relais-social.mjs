@@ -705,6 +705,11 @@ console.log('\nF. Aucun contournement : seuls les chemins protégés atteignent 
     verifie('média nommé (03/12 : Saint-Dominique et Saint-Genès bloqués à tort par le contrôle V4.1) : « périscolaire parisien » ne nomme pas Le Parisien, « France Info » ne nomme pas France Bleu ; les vrais noms restent reconnus',
       N('un animateur du périscolaire parisien a été remis en liberté') === '' && N('Selon France Info, en mars 2011') === 'France Info' && N('Selon Le Parisien, l’animateur') === 'Le Parisien'
       && N('Selon ici, le procès se tient') === 'ici' && N('Selon ICI, le groupe scolaire') === 'ici' && N('Selon France Bleu, le procès') === 'France Bleu' && N('tout le monde savait') === '' && N('selon Ouest-France, le maire') === 'Ouest-France');
+    const SRC2 = new Map(['Charente Libre', 'La Dépêche du Midi'].map((m, i) => [i, { media: m }]));
+    const N2 = (t) => sourcesNommees(t, SRC2).map((s) => s.media).join('|');
+    verifie('média nommé (Soyaux 03/12) : « Soyaux (Charente) » — le département — ne nomme pas Charente Libre ; « Selon Charente Libre » et « selon La Dépêche » restent reconnus',
+      N2('Soyaux (Charente) — école maternelle : audience d’appel le 8 décembre 2026') === '' && N2('Selon Charente Libre, le mis en cause sera déféré') === 'Charente Libre'
+      && N2('Selon La Dépêche, le maire a réagi') === 'La Dépêche du Midi' && N2('Le maire a réagi (selon La Dépêche).') === 'La Dépêche du Midi');
     verifie('libellés (Soyaux 03/12) : « procès » seulement pour un jugement ; une audience liée à un appel = « audience d’appel », jamais « procès en appel annoncé »',
       !Object.values(LIBELLES.evolution).some((l) => /procès en appel/.test(l)) && LIBELLES.evolution.audience_appel === 'audience d’appel le {date}' && LIBELLES.evolution.audience_simple === 'audience le {date}'
       && !RE_JUGEMENT.test("Selon ici, une audience est annoncée pour le 8 décembre afin d'étudier l'appel du parquet.") && RE_JUGEMENT.test('l’animateur sera jugé le 7 décembre')
@@ -732,6 +737,25 @@ console.log('\nF. Aucun contournement : seuls les chemins protégés atteignent 
     /DELAI_ENTRE_PROPOSITIONS_H = 12/.test(mf) && /decision is null and created_at > now\(\) - make_interval/.test(mf) && /dedup_key like 'fiche\|%' and created_at > now\(\) - make_interval/.test(mf) && /!SEUL && recentes\.has\(id\) && !ecarts\.groupes\.some/.test(mf));
   verifie('affaire en base avant T0 mais PUBLIÉE après T0 par un GO « création et publication » (Saint-Genès) : candidate « nouvelle affaire », création = GO de publication, rien d’antérieur à T0',
     db.includes("p.dedup_key like 'publication|' || c.case_id || '|creation|%' and p.decision = 'ACCEPT' and p.applied_at is not null") && /c\.created_at < \$\{T\}::timestamptz and p\.created_at >= \$\{T\}::timestamptz and p\.decided_at >= \$\{T\}::timestamptz/.test(db) && db.includes('min(p.decided_at) cree_at'));
+  { // SOYAUX (03/12) : la date d'une étape approuvée se LIT dans son texte et la date de parution de sa source — aucune relecture de fiche, aucun modèle.
+    const { dateEcriteDans } = await import('../lib/fiche-extraction.mjs');
+    verifie('date lue dans l’étape approuvée : « annoncée pour le 8 décembre » (article du 2/12) ⇒ 2026-12-08 ; « ce mardi » ⇒ 1/12 ; sans date ⇒ null ; deux dates ⇒ null ; hors ±60 j sans année ⇒ null',
+      dateEcriteDans('Selon ici, une audience est annoncée pour le 8 décembre afin d’étudier l’appel du parquet.', '2026-12-02') === '2026-12-08'
+      && dateEcriteDans('L’instituteur a été remis en liberté ce mardi.', '2026-12-02') === '2026-12-01'
+      && dateEcriteDans('Le parquet d’Angoulême a fait appel de la décision de remise en liberté.', '2026-12-02') === null
+      && dateEcriteDans('Réquisitions le 18 novembre, délibéré au 2 décembre.', '2026-11-19') === null
+      && dateEcriteDans('Le procès se tiendra le 16 novembre.', '2026-06-10') === null
+      && dateEcriteDans('Condamné le 16 décembre 2025.', '2026-12-02') === '2025-12-16'
+      && dateEcriteDans('le 8 décembre', null) === null);
+    const s8 = { url: 'https://x.test/s', publie_le: '2026-12-02', acces: 'libre' }, n8 = new Date('2026-12-03T12:00:00Z');
+    verifie('audience ANNONCÉE postérieure à l’article : admise (≤ 60 j) ; tout autre fait postérieur reste une incohérence',
+      controlerFraicheur({ source: s8, dateFait: '2026-12-08', now: n8, annonce: true }).length === 0
+      && controlerFraicheur({ source: s8, dateFait: '2026-12-08', now: n8 }).some((m) => /incohérence de dates/.test(m))
+      && controlerFraicheur({ source: s8, dateFait: '2027-03-01', now: n8, annonce: true }).some((m) => /incohérence de dates/.test(m)));
+    verifie('relais : date dérivée seulement si l’étape n’en a pas ; « annonce » réservé aux audiences et renvois, transmis aussi à Instagram',
+      rs.includes('date: c.etape.date ?? dateEcriteDans(c.etape.texte, c.etape.publie_le)') && rs.includes("['audience_appel', 'audience', 'audience_simple', 'renvoi'].includes(evt?.type)")
+      && readFileSync(join(racine, 'scripts/lib/relais-instagram.mjs'), 'utf8').includes('annonce: !!comp.annonce'));
+  }
   verifie('clés propres « liberte- » ; les clés « etape- » déjà émises ne sont pas décalées', db.includes("event_id: `fiche:${h8}:etape${k}`") && db.includes("filter((e) => ['audience', 'appel', 'renvoi'].includes(e.type))") && db.includes("statut_apres: `liberte-${h8}-${k}`"));
 }
 

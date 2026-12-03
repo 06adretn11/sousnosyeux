@@ -78,7 +78,7 @@ export function composerInstagram(c, compo) {
   const attention = [...r.attention, ...(r.facebook.attention || [])];
   motifs.push(...attention.filter((a) => /source liée/.test(a)));
   const source = r.sourcePrincipale ? M.sources.get(r.sourcePrincipale.url) ?? r.sourcePrincipale : null;
-  motifs.push(...controlerFraicheur({ source, dateFait: comp.dateFait, now: compo.now, exception: comp.exceptionFraicheur ?? null }));
+  motifs.push(...controlerFraicheur({ source, dateFait: comp.dateFait, now: compo.now, exception: comp.exceptionFraicheur ?? null, annonce: !!comp.annonce }));
   if ([...post.texte].length > LIMITE_LEGENDE) motifs.push(`légende de ${[...post.texte].length} caractères (> ${LIMITE_LEGENDE}, plafond Instagram)`);
   if (/\.\.\.|…\s*$/.test(post.texte)) motifs.push('légende tronquée');
   const spec = specVisuel(c.type, post, entree?.statut_judiciaire ?? null);
