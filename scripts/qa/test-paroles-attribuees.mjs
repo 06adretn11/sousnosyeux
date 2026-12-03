@@ -6,6 +6,7 @@
 // cause désignée par prénom + initiale, une déclaration sans attribution) : aucun nom réel, aucun extrait de l'article.
 //   node scripts/qa/test-paroles-attribuees.mjs        Aucun réseau, aucun Neon, aucun modèle.
 // =====================================================================
+import assert from 'node:assert/strict';
 import { extraireParoles } from '../lib/paroles-attribuees.mjs';
 import { dejaConnu, dejaConnuChezVoisines, memeFait } from '../lib/nouveaute.mjs';
 import { dejaPublie } from '../lib/fait-deja-publie.mjs';
@@ -166,6 +167,23 @@ Une plainte vise un animateur de l'école maternelle Tournesol à Ville-Exemple.
 "Une vraie bombe dans notre vie", répète la mère sur France Inter.`;
   const r = extraireParoles(art, { ...TOURNESOL });
   vrai(r.faits.length === 1 && /Ça a été une vraie bombe/.test(r.faits[0].parole.citations[0].texte), 'une seule proposition, la plus complète : ' + r.faits.map((x) => x.parole.citations[0].texte).join(' / '));
+});
+
+// CONTEXTE d'une parole (03/12, retours d'Adrien sur Soyaux et Saint-Genès) : la phrase LUE qui porte la citation, mot pour mot ; la phrase précédente si la citation l'ouvre.
+test('contexte : la phrase de l’article qui porte la citation (Soyaux : « placé sous contrôle judiciaire, avec l’interdiction … », précise le parquet)', () => {
+  const corps = ['Soyaux : l’instituteur remis en liberté.', 'Pour l’heure, le prévenu est donc placé sous contrôle judiciaire, avec l’interdiction "d’exercer l’activité de professeur des écoles ainsi qu’une interdiction de paraître en Charente", précise le parquet. Cet homme de 60 ans, interpellé en octobre, avait été mis en examen, pour des agressions sexuelles sur des mineurs de l’école maternelle Julie-Victoire Daubié de Soyaux.'].join('\n\n');
+  const f = extraireParoles(corps, { etablissement: 'école maternelle Julie-Victoire Daubié', commune: 'Soyaux', caseId: 'FR-2026-0137', anneeRef: 2026 }).faits.find((x) => x.acteur === 'le parquet');
+  assert.match(f.parole.phrase, /^Pour l’heure, le prévenu est donc placé sous contrôle judiciaire, avec l’interdiction/);
+  assert.ok(f.parole.phrase.endsWith('précise le parquet.'));
+});
+test('contexte : citation en tête de phrase ⇒ la phrase précédente est reprise (Saint-Genès : le signalement de 2011)', () => {
+  const corps = ['L’école Saint-Genès La Salle de Bordeaux.', 'L’enquête révèle qu’un premier signalement avait pourtant été formulé dès 2011. « La trace de ce signalement apparaît dans les archives du diocèse de Bordeaux », explique Me Darmon.'].join('\n\n');
+  const f = extraireParoles(corps, { etablissement: 'école Saint-Genès La Salle', commune: 'Bordeaux', caseId: 'FR-2026-0061', anneeRef: 2026 }).faits[0];
+  assert.match(f.parole.phrase, /^L’enquête révèle qu’un premier signalement avait pourtant été formulé dès 2011\. « La trace de ce signalement/);
+});
+test('contexte : jamais une phrase qui nomme une personne mise en cause (contrôle commun NOM_INITIALE)', () => {
+  const corps = ['L’école Y de Ville.', 'Paul X. a été entendu. « Nous attendons des réponses », explique Me Z.'].join('\n\n');
+  for (const f of extraireParoles(corps, { etablissement: 'école Y', commune: 'Ville', caseId: 'T', anneeRef: 2026 }).faits) assert.ok(!/Paul X\./.test(f.parole?.phrase ?? ''));
 });
 
 console.log(`\n  ${ok} réussis · ${ko} en échec\n`);

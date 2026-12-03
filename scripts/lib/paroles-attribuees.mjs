@@ -129,12 +129,20 @@ export function extraireParoles(corps, { etablissement = '', autres = [], commun
       const acteur = loc.acteur, qualite = loc.qualite;
       const asterisque = /\*/.test(acteur);
       const citation = ex.citations.join(' […] ');
+      // CONTEXTE (03/12, retours d'Adrien : « citation pertinente mais il manque un mot de contexte pour comprendre ») : la phrase du paragraphe LU qui porte la citation,
+      // mot pour mot (aucune reformulation) — elle dit à propos de quoi la personne parle. Le nom d'une personne mise en cause y est vérifié comme ailleurs.
+      let debut = Math.max(0, p.lastIndexOf('. ', m.index) + 1);
+      // Citation EN TÊTE de phrase (« « … », explique Me X. ») : le contexte est dans la phrase précédente du paragraphe, reprise elle aussi.
+      if (m.index - debut < 4 && debut > 1) debut = Math.max(0, p.lastIndexOf('. ', debut - 2) + 1);
+      const finP = p.indexOf('.', m.index + m[0].length);
+      const phraseBrute = p.slice(debut, finP < 0 ? p.length : finP + 1).replace(/\s+/g, ' ').trim();
+      const phrase = phraseBrute.length > 30 && !NOM_INITIALE.test(phraseBrute) ? (phraseBrute.length > 360 ? phraseBrute.slice(0, 359) + '…' : phraseBrute) : null;
       faits.push({
         event_type: 'parole', nature: 'parole', mesure: 'parole_attribuee', realisation: null, portee, acteur, acteur_nomme: acteur,
         event_date: date?.date ?? null, event_period: date?.date ? null : date?.periode ?? null,
         libelle_public: `Parole attribuée — ${acteur}${qualite ? `, ${qualite}` : ''} : « ${citation} »`,
         evidence: ex.citations.slice(0, 2),
-        parole: { acteur, qualite: qualite || null, citations: ex.citations.map((t) => ({ texte: t })), extrait_partiel: ex.partiel,
+        parole: { acteur, qualite: qualite || null, citations: ex.citations.map((t) => ({ texte: t })), extrait_partiel: ex.partiel, ...(phrase ? { phrase } : {}),
           contexte: `${asterisque ? 'Prénom suivi d’un astérisque dans l’article ; ' : ''}propos rapportés par le média, locuteur et qualité tels qu’écrits${loc.circonstance ? ` ; circonstance indiquée : ${loc.circonstance}` : ''}${registreQualite ? ` ; rattachement du locuteur (registre des acteurs) : ${registreQualite}` : ''}.`, rattachement: raison },
         ...(portee === 'territoire' ? { territoire: commune || null } : {}),
       });
