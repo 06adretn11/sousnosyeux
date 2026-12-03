@@ -468,6 +468,15 @@ export function composer({ c, extractions, aujourdhui = new Date().toISOString()
   // Un nom que le modèle a rangé parmi les « mis en cause » mais qui est celui d'un acteur NOMMÉ AVEC SA FONCTION d'une réaction retenue (avocat, procureur, maire…) est cet acteur, pas le mis en cause.
   const acteurs = (dossier.reactions || []).map((r) => r.acteur).join(' ');
   const nomsMisEnCause = noms.filter((n) => !nomsPresents(acteurs, [n]).length);
+  // E5 + T3 (03/12, Saint-Genès FR-2026-0061 : 13 sources, articles du procès nommant l'accusé ⇒ fiche entière BLOQUÉE) : la protection porte sur le PASSAGE.
+  // Une étape ou une parole qui nomme un mis en cause est RETIRÉE (signalée, visible dans la proposition) ; si le nom subsiste ailleurs (état, synthèse, faits) :
+  // blocage, comme avant. Le nom n'est jamais publié.
+  const sansNom = (x) => !nomsPresents(JSON.stringify(x), nomsMisEnCause).length;
+  const etapesAvant = dossier.deroule.length, reactionsAvant = (dossier.reactions || []).length;
+  dossier.deroule = dossier.deroule.filter(sansNom);
+  if (dossier.reactions) dossier.reactions = dossier.reactions.filter(sansNom);
+  const retirees = etapesAvant - dossier.deroule.length + reactionsAvant - (dossier.reactions || []).length;
+  if (retirees) signale('majeur', 'PASSAGES_NOMMANT_UN_MIS_EN_CAUSE_RETIRES', `${retirees} étape(s) ou parole(s) nommant une personne mise en cause retirée(s) de la fiche (protection des personnes) : à vérifier, rien d’autre n’est modifié.`);
   const nomsFuite = nomsPresents(JSON.stringify(dossier), nomsMisEnCause);
   const publie = JSON.stringify(dossier);
   if (nomsFuite.length) bloque('NOM_MIS_EN_CAUSE_DANS_LA_FICHE', `Un nom de mis en cause figure dans la fiche produite (${nomsFuite.length}).`);

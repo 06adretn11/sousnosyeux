@@ -360,6 +360,15 @@ t('le nom d’un avocat rangé par le modèle parmi les « mis en cause » (vari
   const fuite = composer({ c: carte('mise en examen'), extractions: [ext(doc(), { noms: ['Paul Martin'], evenements: [E({ type: 'mise_en_examen', texte: 'Selon Le Monde, Paul Martin a été mis en examen.', date: '2026-07-10', citation: 'm' })] })] });
   assert.ok(fuite.blocages.some((x) => x.code === 'NOM_MIS_EN_CAUSE_DANS_LA_FICHE'), 'le nom dans une étape reste bloquant');
 });
+t('E5 + T3 (03/12, Saint-Genès) : une étape SECONDAIRE qui nomme le mis en cause est retirée et signalée ; l’état, établi sans le nom, reste publiable ; le nom n’est jamais publié', () => {
+  const r = composer({ c: carte('mise en examen'), extractions: [ext(doc(), { noms: ['Gilles Durand'], evenements: [
+    E({ type: 'mise_en_examen', texte: 'Le juge a mis en examen l’enseignant.', date: '2026-07-10', citation: 'm' }),
+    E({ type: 'fait_rapporte', texte: 'Selon France Info, Gilles Durand a été décrit par ses collègues comme discret.', date: null, date_nature: 'article', citation: 'd' })] })] });
+  assert.ok(!r.blocages.some((x) => x.code === 'NOM_MIS_EN_CAUSE_DANS_LA_FICHE'), JSON.stringify(r.blocages));
+  assert.ok(!JSON.stringify(r.dossier).includes('Gilles Durand'), 'le nom ne figure nulle part dans la fiche');
+  assert.ok(r.attention.some((a) => a.code === 'PASSAGES_NOMMANT_UN_MIS_EN_CAUSE_RETIRES'), 'le retrait est signalé dans la proposition');
+  assert.ok(r.dossier.deroule.some((e) => /mis en examen/.test(e.texte)), 'les autres étapes sont conservées');
+});
 
 t('doublons : une mesure rapportée sous deux étiquettes = un fait ; une déclaration qui répète le déroulé est écartée ; deux déclarations par acteur au plus', () => {
   const D = (acteur, citation) => ({ acteur, type_acteur: 'parquet', a_propos: 'x', portee: 'affaire', citation });
