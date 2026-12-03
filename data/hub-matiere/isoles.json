@@ -18936,6 +18936,195 @@
         "Selon le parquet de Rouen, une enquête a été ouverte après un signalement pour agression sexuelle sur mineurs dans une crèche de Rouen, visant un homme et une femme."
       ],
       "statut_affiche": "enquête"
+    },
+    "FR-2026-0064": {
+      "appel": false,
+      "faits": "Selon ICI, un professeur du conservatoire de Saint-Étienne a été mis en examen et placé en détention provisoire par le parquet du Puy-en-Velay pour corruption de mineur en 2022 et agressions sexuelles sur mineur de moins de 15 ans entre 2008 et 2009. Selon le parquet, les faits de corruption de mineur concernent l'activité professionnelle de l'enseignant, tandis que les agressions sexuelles sur mineur n'ont pas de lien avec son travail d'enseignant.",
+      "deroule": [
+        {
+          "date": "2026-01-07",
+          "type": "enquete",
+          "texte": "Selon ICI, la procédure a été ouverte le 7 janvier 2026.",
+          "acteur": null,
+          "source": {
+            "url": "https://www.ici.fr/auvergne-rhone-alpes/loire-42/saint-etienne/saint-etienne-la-mairie-suspend-un-agent-du-conservatoire-massenet-vise-par-une-procedure-penale-en-haute-loire-9427510",
+            "acces": "libre",
+            "media": "ICI",
+            "publie_le": "2026-05-13"
+          },
+          "date_nature": "evenement"
+        },
+        {
+          "date": "2026-05-12",
+          "type": "mesure_collectivite",
+          "texte": "Selon ICI, la mairie de Saint-Étienne a prononcé la suspension de l'enseignant du conservatoire Massenet le mardi 12 mai.",
+          "acteur": "mairie de Saint-Étienne",
+          "source": {
+            "url": "https://www.ici.fr/auvergne-rhone-alpes/loire-42/saint-etienne/saint-etienne-la-mairie-suspend-un-agent-du-conservatoire-massenet-vise-par-une-procedure-penale-en-haute-loire-9427510",
+            "acces": "libre",
+            "media": "ICI",
+            "publie_le": "2026-05-13"
+          },
+          "date_nature": "evenement"
+        },
+        {
+          "date": "2026-05-12",
+          "type": "mesure_collectivite",
+          "texte": "Mesure annoncée, sans confirmation de sa réalisation dans les sources lues : la mairie de Saint-Étienne a prononcé la suspension de cet enseignant du conservatoire Massenet le mardi 12 mai.",
+          "acteur": "mairie de Saint-Étienne",
+          "source": {
+            "url": "https://www.ici.fr/auvergne-rhone-alpes/loire-42/saint-etienne/saint-etienne-la-mairie-suspend-un-agent-du-conservatoire-massenet-vise-par-une-procedure-penale-en-haute-loire-9427510",
+            "acces": "libre",
+            "media": "ICI",
+            "publie_le": "2026-05-13"
+          },
+          "date_nature": "evenement"
+        },
+        {
+          "date": null,
+          "type": "plainte",
+          "texte": "La mairie de Saint-Étienne a annoncé qu'elle allait se porter partie civile dans ce dossier.",
+          "acteur": "mairie de Saint-Étienne",
+          "source": {
+            "url": "https://www.ici.fr/auvergne-rhone-alpes/loire-42/saint-etienne/saint-etienne-la-mairie-suspend-un-agent-du-conservatoire-massenet-vise-par-une-procedure-penale-en-haute-loire-9427510",
+            "acces": "libre",
+            "media": "ICI",
+            "publie_le": "2026-05-13"
+          },
+          "date_nature": "article"
+        },
+        {
+          "date": null,
+          "type": "mise_en_examen",
+          "texte": "Selon ICI, un professeur du conservatoire de Saint-Étienne a été mis en examen et placé en détention provisoire par le parquet du Puy-en-Velay pour corruption de mineur en 2022 et agressions sexuelles sur mineur de moins de 15 ans entre 2008 et 2009.",
+          "acteur": "parquet du Puy-en-Velay",
+          "source": {
+            "url": "https://www.ici.fr/auvergne-rhone-alpes/loire-42/saint-etienne/saint-etienne-la-mairie-suspend-un-agent-du-conservatoire-massenet-vise-par-une-procedure-penale-en-haute-loire-9427510",
+            "acces": "libre",
+            "media": "ICI",
+            "publie_le": "2026-05-13"
+          },
+          "date_nature": "article"
+        },
+        {
+          "date": null,
+          "type": "mesure_etablissement",
+          "texte": "Mesure annoncée, sans confirmation de sa réalisation dans les sources lues : selon ICI, le professeur va faire l'objet d'une procédure disciplinaire et n'a pas vocation à revenir travailler.",
+          "acteur": null,
+          "source": {
+            "url": "https://www.ici.fr/auvergne-rhone-alpes/loire-42/saint-etienne/saint-etienne-la-mairie-suspend-un-agent-du-conservatoire-massenet-vise-par-une-procedure-penale-en-haute-loire-9427510",
+            "acces": "libre",
+            "media": "ICI",
+            "publie_le": "2026-05-13"
+          },
+          "date_nature": "article"
+        }
+      ],
+      "synthese": {
+        "decision": "Selon ICI, un professeur du conservatoire de Saint-Étienne a été mis en examen et placé en détention provisoire par le parquet du Puy-en-Velay pour corruption de mineur en 2022 et agressions sexuelles sur mineur de moins de 15 ans entre 2008 et 2009."
+      },
+      "inconnues": [
+        "Aucun jugement sur le fond n’est rapporté par les sources lues : la suite de la procédure est inconnue.",
+        "Le dossier ne repose que sur 1 article lu (ICI)."
+      ],
+      "reactions": [
+        {
+          "date": "2026-05-13",
+          "acteur": "Isabelle Dumestre, adjointe en charge des affaires juridiques pour la ville de Saint-Étienne",
+          "etabli": "Établi : propos rapportés par ICI. Une prise de parole n’établit pas son contenu.",
+          "portee": "affaire",
+          "source": {
+            "url": "https://www.ici.fr/auvergne-rhone-alpes/loire-42/saint-etienne/saint-etienne-la-mairie-suspend-un-agent-du-conservatoire-massenet-vise-par-une-procedure-penale-en-haute-loire-9427510",
+            "acces": "libre",
+            "media": "ICI",
+            "publie_le": "2026-05-13"
+          },
+          "qualite": "propos rapportés par ICI",
+          "a_propos": "la rémunération de l'enseignant",
+          "citations": [
+            {
+              "pour": "la rémunération de l'enseignant",
+              "texte": "il n'est plus rémunéré depuis janvier pour services non faits"
+            }
+          ],
+          "paraphrase": "Contexte dans l’article (ICI) : L'homme ne venait plus travailler et \" il n'est plus rémunéré depuis janvier pour services non faits \", explique Isabelle Dumestre, adjointe en charge des affaires juridiques pour la ville de Saint-Étienne.",
+          "validation": "POSITION_ATTRIBUEE",
+          "attribution": "POSITION_ATTRIBUEE",
+          "date_nature": "article"
+        },
+        {
+          "date": "2026-05-13",
+          "acteur": "Isabelle Dumestre, adjointe en charge des affaires juridiques pour la ville de Saint-Étienne",
+          "etabli": "Établi : propos rapportés par ICI. Une prise de parole n’établit pas son contenu.",
+          "portee": "affaire",
+          "source": {
+            "url": "https://www.ici.fr/auvergne-rhone-alpes/loire-42/saint-etienne/saint-etienne-la-mairie-suspend-un-agent-du-conservatoire-massenet-vise-par-une-procedure-penale-en-haute-loire-9427510",
+            "acces": "libre",
+            "media": "ICI",
+            "publie_le": "2026-05-13"
+          },
+          "qualite": "propos rapportés par ICI",
+          "a_propos": "la décision de suspension de l'agent",
+          "citations": [
+            {
+              "pour": "la décision de suspension de l'agent",
+              "texte": "pour protéger les familles et la ville"
+            }
+          ],
+          "paraphrase": "Contexte dans l’article (ICI) : Après avoir pris conseil auprès du nouvel avocat de la commune, Maître Baptiste Bonnet, elle a pris la décision de suspendre l'agent \" pour protéger les familles et la ville \", explique l'adjointe.",
+          "validation": "POSITION_ATTRIBUEE",
+          "attribution": "POSITION_ATTRIBUEE",
+          "date_nature": "article"
+        },
+        {
+          "date": "2026-05-13",
+          "acteur": "mairie de Saint-Étienne",
+          "etabli": "Établi : propos rapportés par ICI. Une prise de parole n’établit pas son contenu.",
+          "portee": "affaire",
+          "source": {
+            "url": "https://www.ici.fr/auvergne-rhone-alpes/loire-42/saint-etienne/saint-etienne-la-mairie-suspend-un-agent-du-conservatoire-massenet-vise-par-une-procedure-penale-en-haute-loire-9427510",
+            "acces": "libre",
+            "media": "ICI",
+            "publie_le": "2026-05-13"
+          },
+          "qualite": "propos rapportés par ICI",
+          "a_propos": "la préservation des droits des enfants",
+          "citations": [
+            {
+              "pour": "la préservation des droits des enfants",
+              "texte": "dans la préservation des droits des enfants et adolescents placés sous sa responsabilité"
+            }
+          ],
+          "paraphrase": "Contexte dans l’article (ICI) : Dans son communiqué, la mairie dit être impliquée \"dans la préservation des droits des enfants et adolescents placés sous sa responsabilité\" .",
+          "validation": "POSITION_ATTRIBUEE",
+          "attribution": "POSITION_ATTRIBUEE",
+          "date_nature": "article"
+        }
+      ],
+      "situation": {
+        "suite": {
+          "cat": "blue",
+          "meta": "dans les sources consultées",
+          "label": "Suite",
+          "titre": "Issue de la procédure à documenter",
+          "lignes": [
+            "La personne mise en cause est présumée innocente.",
+            "Mesure institutionnelle (distincte de la décision judiciaire) : selon ICI, la mairie de Saint-Étienne a prononcé la suspension de l'enseignant du conservatoire Massenet le mardi 12 mai.",
+            "Mesure annoncée, sans confirmation de sa réalisation dans les sources lues : la mairie de Saint-Étienne a prononcé la suspension de cet enseignant du conservatoire Massenet le mardi 12 mai."
+          ]
+        },
+        "decision": {
+          "cat": "blue",
+          "meta": "Parquet du Puy-en-Velay",
+          "label": "Situation judiciaire",
+          "texte": "Selon ICI, un professeur du conservatoire de Saint-Étienne a été mis en examen et placé en détention provisoire par le parquet du Puy-en-Velay pour corruption de mineur en 2022 et agressions sexuelles sur mineur de moins de 15 ans entre 2008 et 2009.",
+          "titre": "Mise en examen"
+        }
+      },
+      "etat_actuel": [
+        "Selon ICI, un professeur du conservatoire de Saint-Étienne a été mis en examen et placé en détention provisoire par le parquet du Puy-en-Velay pour corruption de mineur en 2022 et agressions sexuelles sur mineur de moins de 15 ans entre 2008 et 2009."
+      ],
+      "statut_affiche": "mise en examen"
     }
   }
 }
