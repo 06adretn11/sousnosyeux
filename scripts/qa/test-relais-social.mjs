@@ -684,5 +684,21 @@ console.log('\nF. Aucun contournement : seuls les chemins protégés atteignent 
   }
 }
 
+// Détention / liberté (03/12, arbitrage d'Adrien : règle maîtresse élargie) : une remise en liberté ou un placement en détention RAPPORTÉS sont relayés ;
+// une mesure requise, demandée, refusée, ou un état « depuis » ne l'est pas ; les clés déjà émises (audience / appel / renvoi) ne bougent pas.
+{
+  const { typeEtapeRelayee, LIBELLES } = await import('../lib/social-editorial.mjs');
+  const T = (type, texte) => typeEtapeRelayee({ type, texte });
+  verifie('remise en liberté rapportée (type décision ou mise en examen) ⇒ relayée', T('decision', "Selon France 3, la cour d'appel de Rennes a remis l'ancien animateur en liberté sous contrôle judiciaire.") === 'remise_en_liberte'
+    && T('mise_en_examen', 'Selon Actu.fr, sept mois après sa mise en examen, un animateur du périscolaire parisien a été remis en liberté.') === 'remise_en_liberte');
+  verifie('placement en détention rapporté ⇒ relayé', T('mise_en_examen', "Selon Ouest-France, l'enseignant a été mis en examen et placé en détention provisoire dans la soirée.") === 'placement_en_detention');
+  verifie('mesure requise, demandée ou état « depuis » ⇒ jamais relayée', T('decision', "l'avocat général a requis la remise en liberté de l'animateur") === null && T('fait_rapporte', "l'animateur a demandé sa remise en liberté") === null
+    && T('fait_rapporte', "l'animateur est en détention provisoire depuis bientôt huit mois") === null && T('contexte', "l'ancien animateur était incarcéré depuis le 11 février 2026.") === null);
+  verifie('audience / appel / renvoi : inchangés', T('audience', 'x') === 'audience' && T('appel', 'x') === 'appel' && T('renvoi', 'x') === 'renvoi');
+  verifie('libellés fixes de la table', /remise en liberté/.test(LIBELLES.evolution.remise_en_liberte) && /détention provisoire/.test(LIBELLES.evolution.placement_en_detention));
+  const db = readFileSync(join(racine, 'scripts/lib/relais-social-db.mjs'), 'utf8');
+  verifie('clés propres « liberte- » ; les clés « etape- » déjà émises ne sont pas décalées', db.includes("event_id: `fiche:${h8}:etape${k}`") && db.includes("filter((e) => ['audience', 'appel', 'renvoi'].includes(e.type))") && db.includes("statut_apres: `liberte-${h8}-${k}`"));
+}
+
 console.log(ko ? `\n❌ ${ko} vérification(s) en échec` : '\n✅ relais social REVIEW : anti-backfill, GO, retraits, coupe-circuit et absence de contournement démontrés');
 process.exit(ko ? 1 : 0);

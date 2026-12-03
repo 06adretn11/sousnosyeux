@@ -86,10 +86,9 @@ t('quantité non attestée / issue inversée : écartées', () => {
   const r2 = v(base({ evenements: [evt({ texte: 'Le tribunal a relaxé l’enseignant.', citation: 'condamné mardi l\'enseignant à quatre ans de prison dont un an avec sursis' })] }));
   assert.match(r2.ecartes[0].raison, /^ISSUE_NON_ATTESTEE\(relaxe\)/);
 });
-t('nom du mis en cause, nombre exact d’enfants : écartés (texte rédigé)', () => {
+t('nom du mis en cause : GARDÉ à l’extraction (anonymisé à la composition, arbitrage 03/12) ; nombre exact d’enfants : écarté (texte rédigé)', () => {
   const a = v(base({ faits_rapportes: [{ portee: 'affaire', texte: 'Jean Dupont conteste les faits.', citation: 'Le prévenu, Jean Dupont, 45 ans, conteste' }] }));
-  assert.equal(a.faits.length, 0); assert.equal(a.ecartes[0].raison, 'NOM_MIS_EN_CAUSE');
-  const b = v(base({ faits_rapportes: [{ portee: 'affaire', texte: 'Trois élèves avaient porté plainte.', citation: 'Trois élèves avaient porté plainte' }] }));
+  assert.equal(a.faits.length, 1); assert.ok(!a.ecartes.some((e) => e.raison === 'NOM_MIS_EN_CAUSE'));  const b = v(base({ faits_rapportes: [{ portee: 'affaire', texte: 'Trois élèves avaient porté plainte.', citation: 'Trois élèves avaient porté plainte' }] }));
   assert.equal(b.faits.length, 0); assert.equal(b.ecartes[0].raison, 'NOMBRE_EXACT_ENFANTS');
   const c = v(base({ faits_rapportes: [{ portee: 'affaire', texte: 'Plusieurs élèves avaient porté plainte.', citation: 'Trois élèves avaient porté plainte' }] }));
   assert.equal(c.faits.length, 1, '« plusieurs » est la forme autorisée ; la citation interne n’est pas publiée');
@@ -247,9 +246,12 @@ t('divergence de chiffres entre deux sources : signalée, qualification A_REVOIR
   assert.ok(r.attention.some((a) => a.code === 'DIVERGENCE_ENTRE_SOURCES'), JSON.stringify(r.attention.map((a) => a.code)));
   assert.equal(r.qualification, 'A_REVOIR'); assert.ok(r.dossier.inconnues.some((i) => /Divergence entre sources/.test(i)));
 });
-t('garde finale : un nom de mis en cause qui aurait franchi les gardes bloque la fiche', () => {
+t('garde finale : un nom de mis en cause qui aurait franchi les gardes est anonymisé (« l’enseignant », rôle de la carte), signalé, jamais publié ni bloquant', () => {
   const r = composer({ c: carte(), extractions: [ext(doc(), { noms: ['Jean Dupont'], issue: ISSUE(), evenements: [E({ texte: 'Le tribunal a condamné Jean Dupont.' }), E({ type: 'plainte', texte: 'Une plainte est déposée.', date: '2024-03-04' })] })] });
-  assert.ok(r.blocages.some((b) => b.code === 'NOM_MIS_EN_CAUSE_DANS_LA_FICHE'));
+  assert.ok(!r.blocages.some((b) => b.code === 'NOM_MIS_EN_CAUSE_DANS_LA_FICHE'), JSON.stringify(r.blocages));
+  assert.ok(!/Dupont/.test(JSON.stringify(r.dossier)));
+  assert.ok(r.dossier.deroule.some((e) => e.texte === 'Le tribunal a condamné l’enseignant.'), JSON.stringify(r.dossier.deroule));
+  assert.ok(r.attention.some((a) => a.code === 'NOM_MIS_EN_CAUSE_ANONYMISE'));
 });
 t('attribution : une phrase sans sujet institutionnel est attribuée au média ; un nom propre initial garde sa majuscule', () => {
   assert.equal(attribue('Anne Hidalgo a été entendue au Sénat', 'Le Parisien'), 'Selon Le Parisien, Anne Hidalgo a été entendue au Sénat');
@@ -358,7 +360,20 @@ t('le nom d’un avocat rangé par le modèle parmi les « mis en cause » (vari
   assert.ok(!ok.blocages.some((x) => x.code === 'NOM_MIS_EN_CAUSE_DANS_LA_FICHE'), JSON.stringify(ok.blocages));
   assert.ok(ok.dossier.reactions.some((r) => /Paul Martin/.test(r.acteur)), 'la réaction nommée est conservée');
   const fuite = composer({ c: carte('mise en examen'), extractions: [ext(doc(), { noms: ['Paul Martin'], evenements: [E({ type: 'mise_en_examen', texte: 'Selon Le Monde, Paul Martin a été mis en examen.', date: '2026-07-10', citation: 'm' })] })] });
-  assert.ok(fuite.blocages.some((x) => x.code === 'NOM_MIS_EN_CAUSE_DANS_LA_FICHE'), 'le nom dans une étape reste bloquant');
+  assert.ok(!fuite.blocages.some((x) => x.code === 'NOM_MIS_EN_CAUSE_DANS_LA_FICHE'), JSON.stringify(fuite.blocages));
+  assert.ok(fuite.dossier.deroule.some((e) => e.texte === 'Selon Le Monde, l’enseignant a été mis en examen.'), 'le nom dans une étape est anonymisé');
+});
+t('E5 (03/12, Saint-Genès, arbitrage Adrien « anonymiser, ne pas bloquer ») : étape et citation nommant le mis en cause conservées, nom remplacé (entre crochets dans la citation), signalé ; le nom n’est jamais publié', () => {
+  const D = { acteur: 'Me Paul Martin, avocat des familles', type_acteur: 'avocat_victimes', a_propos: 'x', citation: 'Les familles attendaient que M. Durand réponde enfin de ses actes devant la cour' };
+  const r = composer({ c: carte('mise en examen'), extractions: [ext(doc(), { noms: ['Gilles Durand'], evenements: [
+    E({ type: 'mise_en_examen', texte: 'Le juge a mis en examen l’enseignant.', date: '2026-07-10', citation: 'm' }),
+    E({ type: 'fait_rapporte', texte: 'Selon France Info, Gilles Durand a été décrit par ses collègues comme discret.', date: null, date_nature: 'article', citation: 'd' })], declarations: [D] })] });
+  assert.ok(!r.blocages.some((x) => x.code === 'NOM_MIS_EN_CAUSE_DANS_LA_FICHE'), JSON.stringify(r.blocages));
+  assert.ok(!/Durand/.test(JSON.stringify(r.dossier)), 'le nom ne figure nulle part dans la fiche');
+  assert.ok(r.dossier.deroule.some((e) => e.texte === 'Selon France Info, l’enseignant a été décrit par ses collègues comme discret.'), 'l’étape est conservée, anonymisée');
+  assert.ok(r.dossier.reactions.some((x) => x.citations[0].texte.includes('que [l’enseignant] réponde')), JSON.stringify(r.dossier.reactions));
+  assert.ok(r.dossier.reactions.some((x) => /Paul Martin/.test(x.acteur)), 'l’avocat nommé reste nommé');
+  assert.ok(r.attention.some((a) => a.code === 'NOM_MIS_EN_CAUSE_ANONYMISE'), 'l’anonymisation est signalée dans la proposition');
 });
 
 t('doublons : une mesure rapportée sous deux étiquettes = un fait ; une déclaration qui répète le déroulé est écartée ; deux déclarations par acteur au plus', () => {

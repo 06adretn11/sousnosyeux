@@ -3,6 +3,7 @@
 // `sql` = le client tagged-template de scripts/lib/neon.mjs. Aucune écriture hors des trois tables du relais et du journal de diffusion.
 // =====================================================================
 import { REVUE_FICHE } from './fiche-page.mjs';
+import { typeEtapeRelayee } from './social-editorial.mjs';
 
 const iso = (d) => (d instanceof Date ? d.toISOString() : d ?? null);
 const iso8 = (v) => (v == null ? null : v instanceof Date ? v : new Date(v));
@@ -96,6 +97,8 @@ export function portNeon(sql) {
         const base = { type: 'case_update', case_id: f.case_id, statut_avant: null, propose_at: iso8(f.decided_at), decide_at: iso8(f.decided_at), evenement_enregistre_at: iso8(f.approuvee_at), fiche_approuvee_at: iso8(f.approuvee_at), fiche_hash: f.hash, ps: f.ps, retire: !!f.retire };
         const h8 = String(f.hash).slice(0, 8);
         (f.maj?.ajoutees || []).filter((e) => ['audience', 'appel', 'renvoi'].includes(e.type)).forEach((e, k) => sortie.push({ ...base, sous_type: 'fiche_evolution', event_id: `fiche:${h8}:etape${k}`, statut_apres: `etape-${h8}-${k}`, etape: e }));
+        // Détention / liberté (03/12) : clés PROPRES (« liberte-… »), pour ne jamais décaler les clés déjà émises des audiences, appels et renvois.
+        (f.maj?.ajoutees || []).map((e) => ({ e, t: typeEtapeRelayee(e) })).filter(({ e, t }) => t && t !== e.type).forEach(({ e, t }, k) => sortie.push({ ...base, sous_type: 'fiche_evolution', event_id: `fiche:${h8}:liberte${k}`, statut_apres: `liberte-${h8}-${k}`, etape: { ...e, type_relais: t } }));
         if ((f.maj?.reactions_ajoutees || 0) > 0) [...(f.dossier?.reactions || []), ...(f.dossier?.paroles || [])].forEach((r, i) => { if (/d’enfant concerné/.test(r.acteur || '')) sortie.push({ ...base, sous_type: 'fiche_temoignage', event_id: `fiche:${h8}:parole${i}`, statut_apres: `parole-${h8}-${i}`, reaction: i, parole: { acteur: r.acteur ?? null, citations: r.citations ?? null, paraphrase: r.paraphrase ?? null } }); });
       }
       return sortie;

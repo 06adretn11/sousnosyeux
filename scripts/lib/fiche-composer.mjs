@@ -9,7 +9,7 @@
 //   READY                — proposable sans réserve majeure (l'humain reste seul à décider)
 // =====================================================================
 import { createHash } from 'node:crypto';
-import { quantites, nomsPresents, RE_NOMBRE_ENFANTS, RE_AGE_MIS_EN_CAUSE, RE_AGE_ENFANT, quantitesNonAttestees, valeursDivergentes, issuesPortees } from './fiche-extraction.mjs';
+import { quantites, nomsPresents, anonymiserNoms, designationMisEnCause, RE_NOMBRE_ENFANTS, RE_AGE_MIS_EN_CAUSE, RE_AGE_ENFANT, quantitesNonAttestees, valeursDivergentes, issuesPortees } from './fiche-extraction.mjs';
 
 export const plat = (s) => String(s ?? '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
 // Mots significatifs d'une phrase : radicaux de 5 lettres (« déposée » ≈ « déposé »), sans l'attribution « Selon X, » (le média n'est pas le sujet du fait).
@@ -468,6 +468,19 @@ export function composer({ c, extractions, aujourdhui = new Date().toISOString()
   // Un nom que le modèle a rangé parmi les « mis en cause » mais qui est celui d'un acteur NOMMÉ AVEC SA FONCTION d'une réaction retenue (avocat, procureur, maire…) est cet acteur, pas le mis en cause.
   const acteurs = (dossier.reactions || []).map((r) => r.acteur).join(' ');
   const nomsMisEnCause = noms.filter((n) => !nomsPresents(acteurs, [n]).length);
+  // E5 (03/12, Saint-Genès FR-2026-0061 : articles du procès nommant l'accusé ⇒ fiche entière BLOQUÉE ; arbitrage Adrien : « anonymiser, ne pas bloquer ») :
+  // le nom d'un mis en cause est REMPLACÉ par sa désignation neutre (« l’enseignant », rôle de la carte) partout dans la fiche, entre crochets dans une citation
+  // (convention de presse pour un mot changé). Signalé dans la proposition. La garde finale reste : un nom qui subsisterait (graphie non reconnue) bloque.
+  const designation = designationMisEnCause(c.role_mis_en_cause);
+  let remplaces = 0;
+  const anonymiser = (v, cle = '') => {
+    if (typeof v === 'string') { const r = anonymiserNoms(v, nomsMisEnCause, cle === 'citation' ? `[${designation}]` : designation); remplaces += r.n; return r.texte; }
+    if (Array.isArray(v)) return v.map((x) => anonymiser(x, cle));
+    if (v && typeof v === 'object') return Object.fromEntries(Object.entries(v).map(([k, x]) => [k, ['url', 'media', 'acteur'].includes(k) ? x : anonymiser(x, k === 'texte' && cle === 'citations' ? 'citation' : k)]));
+    return v;
+  };
+  for (const k of ['etat_actuel', 'faits', 'deroule', 'inconnues', 'synthese', 'reactions', 'situation']) if (dossier[k] !== undefined) dossier[k] = anonymiser(dossier[k], k);
+  if (remplaces) signale('majeur', 'NOM_MIS_EN_CAUSE_ANONYMISE', `${remplaces} mention(s) du nom d’une personne mise en cause remplacée(s) par « ${designation} » (protection des personnes) : à relire.`);
   const nomsFuite = nomsPresents(JSON.stringify(dossier), nomsMisEnCause);
   const publie = JSON.stringify(dossier);
   if (nomsFuite.length) bloque('NOM_MIS_EN_CAUSE_DANS_LA_FICHE', `Un nom de mis en cause figure dans la fiche produite (${nomsFuite.length}).`);

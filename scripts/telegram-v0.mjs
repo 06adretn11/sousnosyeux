@@ -73,7 +73,7 @@ async function charger(cle) {
   const r = await sql`
     select p.proposal_id, p.case_id, p.statut_avant::text avant, p.statut_propose::text apres,
            p.event_date::text ed, c.statut_judiciaire::text courant,
-           p.analysis_action, p.facts, p.decision::text decision, p.payload->>'rattachement' rat, p.payload->>'note_limite' limite, p.payload->'declaration' decl,
+           p.analysis_action, p.facts, p.decision::text decision, p.payload->>'rattachement' rat, p.payload->>'note_limite' limite, p.payload->'declaration' decl, p.payload->>'_claim' claim,
            c.etablissement, c.commune, a.media, a.publication_date, a.publication_date::text pd, a.url
       from state_proposals p
       join cases c using (case_id)
@@ -580,15 +580,22 @@ async function clicEtat(cb, d, cle) {
 // UN message par affaire pour les ENRICHISSEMENTS à décider : une ligne numérotée par proposition (libellé, qui / quand, source, preuve), UNE rangée de boutons par ligne.
 // Chaque bouton reste celui d'UNE proposition (sny:ACTION:clé) : la décision, l'idempotence et l'accusé sont ceux du circuit existant ; rien n'est validé en bloc.
 const jjmm = (d) => String(d).slice(0, 10).split('-').reverse().join('/');
+// 03/12 (retours d'Adrien, F2 « une proposition compréhensible ») : une ligne « information » sans libellé public n'affichait RIEN (Soyaux : la remise en liberté
+// sous contrôle judiciaire, l'appel du parquet et l'audience du 8 décembre étaient dans l'analyse, pas dans le message) ; une parole n'avait pas son contexte.
+// Sans libellé : le résumé de l'analyse + la phrase de l'article qui l'étaye. Parole : la phrase de l'article qui ENTOURE la citation (à propos de quoi).
 function ligneDuPaquet(i, p) {
-  const f = (Array.isArray(p.facts) ? p.facts : []).find((x) => x?.libelle_public) || {};
+  const faits = Array.isArray(p.facts) ? p.facts : [];
+  const f = faits.find((x) => x?.libelle_public) || faits[0] || {};
   const quand = f.event_date ? jjmm(f.event_date) : f.event_period ? String(f.event_period) : `date non écrite · article du ${jour(p.publication_date)}`;
   const parole = f.nature === 'parole';
-  const preuve = parole ? null : (f.evidence || []).find((e) => /[.!?]["»”]?\s*$/.test(String(e))) ?? (f.evidence || [])[0];
+  const preuve = parole
+    ? (f.parole?.phrase ?? null)
+    : (f.evidence || []).find((e) => /[.!?]["»”]?\s*$/.test(String(e))) ?? (f.evidence || [])[0];
+  const titre = f.libelle_public || (p.claim ? `Information (analyse) : ${p.claim}` : 'information');
   return [
-    `<b>${i}. ${esc(cut(f.libelle_public || 'information', 330))}</b>${f.realisation ? ` (${esc(f.realisation)})` : ''}`,
+    `<b>${i}. ${esc(cut(titre, 330))}</b>${f.realisation ? ` (${esc(f.realisation)})` : ''}`,
     `   ${parole ? '' : `${esc(f.acteur_nomme || f.acteur || 'acteur non précisé')} · `}${esc(quand)}`,
-    ...(preuve ? [`   « ${esc(cut(String(preuve).replace(/\s+/g, ' '), 200))} »`] : []),
+    ...(preuve ? [`   ${parole ? 'Contexte dans l’article : ' : ''}« ${esc(cut(String(preuve).replace(/\s+/g, ' '), 280))} »`] : []),
   ].join('\n');
 }
 /** @param {string[]} ks clés (8 hex) de propositions ENRICHMENT d'UNE affaire, non décidées ; les messages individuels déjà envoyés perdent leurs boutons. */

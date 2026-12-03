@@ -232,6 +232,26 @@ export function nomsPresents(texte, noms) {
   return [...trouves];
 }
 
+// Désignation neutre d'un mis en cause, d'après le rôle de la carte (« l’enseignant ») ; sinon « la personne mise en cause ».
+const DESIGNATIONS = { 'enseignant': 'l’enseignant', 'animateur périscolaire': 'l’animateur', 'ATSEM': 'l’ATSEM', 'intervenant extérieur': 'l’intervenant', 'personnel de crèche': 'le professionnel de la crèche' };
+export const designationMisEnCause = (role) => DESIGNATIONS[role] || 'la personne mise en cause';
+const VARIANTES = { a: 'aàâä', e: 'eéèêë', i: 'iîï', o: 'oôö', u: 'uùûü', c: 'cç', y: 'yÿ' };
+const motif = (nom) => [...nom].map((ch) => (ch === ' ' ? '[\\s\\-\'’]+' : VARIANTES[ch] ? `[${VARIANTES[ch]}]` : echapper(ch))).join('');
+
+/**
+ * Remplace le nom (entier, puis chaque partie de plus de 2 lettres) d'un mis en cause par sa désignation neutre, civilité et initiale comprises
+ * (« M. Jean Dupont », « Dupont », « Jean D. » → « l’enseignant »). Insensible à la casse et aux accents. Rend { texte, n } (n = remplacements).
+ */
+export function anonymiserNoms(texte, noms, designation) {
+  let t = String(texte ?? ''), n = 0;
+  const formes = [...new Set((noms || []).flatMap((x) => [plat(x), ...plat(x).split(' ')]))].filter((x) => x.length > 2).sort((a, b) => b.length - a.length);
+  for (const f of formes) {
+    const re = new RegExp(`(?<![\\p{L}\\p{N}])(?:(?:M\\.|Mme|Monsieur|Madame)\\s+)?${motif(f)}(?:\\s+[A-Z]\\.)?(?![\\p{L}\\p{N}])`, 'giu');
+    t = t.replace(re, (m, i, s) => { n++; const debut = i === 0 || /[.!?«"“]\s*$/.test(s.slice(0, i)); return debut ? designation.replace(/\p{L}/u, (l) => l.toUpperCase()) : designation; });
+  }
+  return { texte: t, n };
+}
+
 // Mots qui annoncent plutôt qu'ils ne constatent : une mesure dont la citation en porte ne peut être « réalisée ».
 const RE_ANNONCE = /\b(?:va|vont|devrait|devraient|devra|devront|sera|seront|serait|seraient|envisage\w*|souhait\w*|prevoi\w*|prevu\w*|annonce\w*|compte|comptent|projet|promet\w*|s'engage\w*|a l'intention|dans les prochains)\b/;
 export const sembleAnnoncee = (citation) => RE_ANNONCE.test(plat(citation).replace(/\s+/g, ' ')) ;
@@ -354,9 +374,11 @@ export function verifier(rep, { corps, publieLe = null }) {
   };
 
   // Garde commune à tout texte destiné à la page : nom d'un mis en cause, nombre d'enfants, détail graphique.
-  const gardeTexte = (element, texte) => {
+  // Nom d'un mis en cause (E5, arbitrage du 03/12) : l'élément est GARDÉ, le nom sera remplacé par sa désignation neutre à la composition (anonymiserNoms) ;
+  // seul le LIBELLÉ d'un acteur (strict) qui nomme un mis en cause reste écarté : c'est alors la personne mise en cause qui parle, la composition ne l'anonymise pas.
+  const gardeTexte = (element, texte, strict = false) => {
     const n = nomsPresents(texte, noms);
-    if (n.length) { ecarte(element, 'NOM_MIS_EN_CAUSE', texte); return false; }
+    if (n.length && strict) { ecarte(element, 'NOM_MIS_EN_CAUSE', texte); return false; }
     if (RE_NOMBRE_ENFANTS.test(texte)) { ecarte(element, 'NOMBRE_EXACT_ENFANTS', texte); return false; }
     if (RE_AGE_MIS_EN_CAUSE.test(texte)) { ecarte(element, 'AGE_MIS_EN_CAUSE', texte); return false; }
     if (RE_AGE_ENFANT.test(texte)) { ecarte(element, 'AGE_ENFANT', texte); return false; }
@@ -452,7 +474,7 @@ export function verifier(rep, { corps, publieLe = null }) {
     if (!citationEntreGuillemets(corps, citation)) { ecarte('declaration', 'PROPOS_NON_ENTRE_GUILLEMETS', citation); continue; }
     if (!dansLePerimetre('declaration', d.portee, citation)) continue;
     if (RE_PROCHE_VICTIME.test(citation)) { ecarte('declaration', 'PROCHE_DE_VICTIME', citation); continue; }
-    if (!gardeTexte('declaration', citation) || !gardeTexte('declaration', d.acteur)) continue;
+    if (!gardeTexte('declaration', citation) || !gardeTexte('declaration', d.acteur, true)) continue;
     // Un propos COURT est souvent un fragment de phrase (« condamner avec la plus grande fermeté ») : on joint la phrase de l'article qui le contient,
     // si elle est sûre (aucun nom, nombre d'enfants, âge, détail) — le lecteur comprend alors de quoi il est question.
     let contexte = null;

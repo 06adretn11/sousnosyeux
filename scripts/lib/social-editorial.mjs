@@ -54,11 +54,24 @@ export const GABARITS = Object.freeze({
   source_ig: 'Source : {media}, {date}.',
   suivi_ig: 'Contexte, sources et suivi de l’affaire sur Sous nos yeux : sousnosyeux.org',
 });
+/**
+ * Étapes de fiche relayées (règle maîtresse, arbitrage d'Adrien le 03/12 : une mesure de DÉTENTION ou de LIBERTÉ est une étape importante de la judiciarisation).
+ * Audience, appel, renvoi : par leur type. Remise en liberté, placement en détention provisoire : par le texte approuvé de l'étape, quel que soit son type,
+ * et seulement si la mesure est RAPPORTÉE comme prise (jamais requise, demandée, refusée, ni un état « depuis »). Rend le type relayé, ou null.
+ */
+export function typeEtapeRelayee(e) {
+  if (['audience', 'appel', 'renvoi'].includes(e?.type)) return e.type;
+  const t = String(e?.texte ?? '');
+  if (/requi|demand|refus|rejet|sollicit|réclam/i.test(t)) return null;
+  if (/(?:a|ont) été (?:remise?s? en liberté|libérée?s?)|(?:ordonné|obtenu|décidé) (?:la |sa )?remise en liberté|a remis \S+(?: \S+)? en liberté|a quitté la détention/i.test(t)) return 'remise_en_liberte';
+  if (/(?:a|ont) été (?:mise?s? en examen (?:et|puis) )?(?:placée?s? en détention provisoire|écrouée?s?|incarcérée?s?)|(?:et|puis) (?:placée?s? en détention provisoire|écrouée?s?)|(?:ordonné|décidé) (?:la |le )?(?:mise en |placement en )?détention provisoire/i.test(t)) return 'placement_en_detention';
+  return null;
+}
 /** Fait principal de l'accroche : une table FIXE indexée par le statut public / le type d'événement validé. Jamais un texte libre. */
 export const LIBELLES = Object.freeze({
   // « enquête ouverte » et non « enquête en cours » : que l'enquête se poursuive aujourd'hui n'est établi par aucune source (V4, S01 : aucun développement après juillet).
   nouvelle_affaire: { 'enquête': 'enquête ouverte', 'mise en examen': 'mise en examen', 'procès': 'affaire au stade du procès', 'condamnation non définitive': 'condamnation prononcée', 'condamnation définitive': 'condamnation définitive' },
-  evolution: { mise_en_examen: 'mise en examen le {date}', 'décision|condamnation non définitive': 'condamnation prononcée le {date}', 'décision|condamnation définitive': 'condamnation définitive le {date}', enquête: 'enquête ouverte le {date}', audience: 'procès le {date}', audience_appel: 'procès en appel annoncé le {date}', appel: 'appel interjeté', renvoi: 'renvoi devant la juridiction le {date}' },
+  evolution: { remise_en_liberte: 'remise en liberté le {date}', placement_en_detention: 'placement en détention provisoire le {date}', mise_en_examen: 'mise en examen le {date}','décision|condamnation non définitive': 'condamnation prononcée le {date}', 'décision|condamnation définitive': 'condamnation définitive le {date}', enquête: 'enquête ouverte le {date}', audience: 'procès le {date}', audience_appel: 'procès en appel annoncé le {date}', appel: 'appel interjeté', renvoi: 'renvoi devant la juridiction le {date}' },
   declaration_association: 'déclaration de {acteur}',
   declaration_victime: 'prise de parole de {acteur}',
 });

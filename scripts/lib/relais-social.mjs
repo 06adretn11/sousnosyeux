@@ -195,7 +195,7 @@ export function composerEvenement(c, compo) {
     evenements: compo.ev.affaires?.[c.case_id] ?? [], matiere: (compo.ev.matiere || []).filter((m) => m.case_id === c.case_id), wording: compo.wording });
   M.evocations = compo.evocations ?? []; // phrases « ce qu'il évoque » approuvées par l'éditeur (format X des prises de parole)
   if (sous === 'fiche_evolution' && c.etape) {
-    const type = c.etape.type === 'audience' && /appel/i.test(c.etape.texte || '') ? 'audience_appel' : c.etape.type;
+    const type = c.etape.type_relais ?? (c.etape.type === 'audience' && /appel/i.test(c.etape.texte || '') ? 'audience_appel' : c.etape.type);
     M.evenements = [...(M.evenements || []), { event_id: c.event_id, type, statut: entree?.statut_judiciaire ?? null, date: c.etape.date ?? null, libelle: c.etape.texte, source: { media: c.etape.media, url: c.etape.url, publie_le: c.etape.publie_le } }];
   }
   const r = composerPilote({ scenario, M, publiques: compo.cases, site: compo.site, redirections: compo.redirections });
