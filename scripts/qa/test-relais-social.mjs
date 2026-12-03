@@ -699,6 +699,12 @@ console.log('\nF. Aucun contournement : seuls les chemins protégés atteignent 
   {
     const { RE_JUGEMENT } = await import('../lib/social-editorial.mjs');
     const rsrc = readFileSync(join(racine, 'scripts/lib/relais-social.mjs'), 'utf8');
+    const { sourcesNommees } = await import('../lib/social-editorial.mjs');
+    const SRC = new Map(['Le Parisien', 'France Bleu', 'France Info', 'ici', 'Actu.fr', 'Le Monde', 'Ouest-France'].map((m, i) => [i, { media: m }]));
+    const N = (t) => sourcesNommees(t, SRC).map((s) => s.media).join('|');
+    verifie('média nommé (03/12 : Saint-Dominique et Saint-Genès bloqués à tort par le contrôle V4.1) : « périscolaire parisien » ne nomme pas Le Parisien, « France Info » ne nomme pas France Bleu ; les vrais noms restent reconnus',
+      N('un animateur du périscolaire parisien a été remis en liberté') === '' && N('Selon France Info, en mars 2011') === 'France Info' && N('Selon Le Parisien, l’animateur') === 'Le Parisien'
+      && N('Selon ici, le procès se tient') === 'ici' && N('Selon ICI, le groupe scolaire') === 'ici' && N('Selon France Bleu, le procès') === 'France Bleu' && N('tout le monde savait') === '' && N('selon Ouest-France, le maire') === 'Ouest-France');
     verifie('libellés (Soyaux 03/12) : « procès » seulement pour un jugement ; une audience liée à un appel = « audience d’appel », jamais « procès en appel annoncé »',
       !Object.values(LIBELLES.evolution).some((l) => /procès en appel/.test(l)) && LIBELLES.evolution.audience_appel === 'audience d’appel le {date}' && LIBELLES.evolution.audience_simple === 'audience le {date}'
       && !RE_JUGEMENT.test("Selon ici, une audience est annoncée pour le 8 décembre afin d'étudier l'appel du parquet.") && RE_JUGEMENT.test('l’animateur sera jugé le 7 décembre')
