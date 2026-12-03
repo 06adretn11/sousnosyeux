@@ -711,7 +711,8 @@ console.log('\nF. Aucun contournement : seuls les chemins protégés atteignent 
   const rs = readFileSync(join(racine, 'scripts/lib/relais-social.mjs'), 'utf8');
   verifie('exceptions : liste versionnée, chacune nominative (affaire + événement + décideur + date) ; appliquée à un seul événement et AFFICHÉE dans la proposition',
     excs.every((x) => /^(FR-\d{4}-\d{4}|POC-\d+)$/.test(x.case_id) && x.evenement && x.decide_par && /^\d{4}-\d{2}-\d{2}$/.test(x.le))
-    && rs.includes("x.case_id === c.case_id && c.type === 'case_update' && x.evenement === c.statut_apres") && rs.includes('EXCEPTION à la règle des'));
+    && rs.includes("x.case_id === c.case_id && c.type === 'case_update' && x.evenement === c.statut_apres") && rs.includes('EXCEPTION à la règle des')
+    && readFileSync(join(racine, 'scripts/diffuser-social.mjs'), 'utf8').includes("exceptionsFraicheur: lire('data/relais-exceptions-fraicheur.json').exceptions"));
   const mf = readFileSync(join(racine, 'scripts/proposer-mises-a-jour-fiches.mjs'), 'utf8');
   verifie('mises à jour de fiche (03/12, Soyaux) : délai minimum par affaire — pas de proposition pendant qu’une proposition de Maintenance attend une décision ni juste après une proposition de fiche ; écart d’état et affaire désignée exemptés',
     /DELAI_ENTRE_PROPOSITIONS_H = 12/.test(mf) && /decision is null and created_at > now\(\) - make_interval/.test(mf) && /dedup_key like 'fiche\|%' and created_at > now\(\) - make_interval/.test(mf) && /!SEUL && recentes\.has\(id\) && !ecarts\.groupes\.some/.test(mf));
