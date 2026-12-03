@@ -19125,6 +19125,257 @@
         "Selon ICI, un professeur du conservatoire de Saint-Étienne a été mis en examen et placé en détention provisoire par le parquet du Puy-en-Velay pour corruption de mineur en 2022 et agressions sexuelles sur mineur de moins de 15 ans entre 2008 et 2009."
       ],
       "statut_affiche": "mise en examen"
+    },
+    "FR-2026-0055": {
+      "appel": false,
+      "faits": "Selon France 24, les faits se sont déroulés entre 2020 et 2024 dans le village de Lucenay, au cœur du Beaujolais, à une trentaine de kilomètres au nord de Lyon. Selon France 24, l'homme a ciblé des garçons scolarisés dans la même école que son fils et sa fille, de la maternelle à l'école élémentaire, à l'occasion par exemple d'anniversaires ou de soirées pyjamas organisés à son domicile.",
+      "deroule": [
+        {
+          "date": "2024-12",
+          "type": "garde_a_vue",
+          "texte": "Selon France 24, l'homme a été arrêté puis placé en garde à vue en décembre 2024.",
+          "acteur": "gendarmes",
+          "source": {
+            "url": "https://www.france24.com/fr/france/20260430-un-homme-mis-en-examen-pour-viols-et-agressions-sexuelles-sur-34-enfants-pr%C3%A8s-de-lyon",
+            "acces": "libre",
+            "media": "France 24",
+            "publie_le": "2026-04-30"
+          },
+          "date_nature": "approximative"
+        },
+        {
+          "date": "2025-01-27",
+          "type": "enquete",
+          "texte": "Selon RTL, une information judiciaire a été ouverte le 27 janvier 2025.",
+          "acteur": "juge d'instruction",
+          "source": {
+            "url": "https://www.rtl.fr/actu/justice-faits-divers/34-victimes-suspect-mis-en-examen-mode-operatoire-ce-que-l-on-sait-de-l-affaire-de-viols-et-d-agressions-sexuelles-sur-mineurs-dans-le-rhone-7900629665",
+            "acces": "libre",
+            "media": "RTL",
+            "publie_le": "2026-04-30"
+          },
+          "date_nature": "evenement"
+        },
+        {
+          "date": "2025-01-31",
+          "type": "mise_en_examen",
+          "texte": "Selon RTL, Présenté au juge d'instruction le 31 janvier 2025, le suspect a été mis en examen des chefs de viols, agressions sexuelles et corruption de mineurs, ainsi que d'enregistrement et détention d'images pornographiques de mineurs.",
+          "acteur": "juge d'instruction",
+          "source": {
+            "url": "https://www.rtl.fr/actu/justice-faits-divers/34-victimes-suspect-mis-en-examen-mode-operatoire-ce-que-l-on-sait-de-l-affaire-de-viols-et-d-agressions-sexuelles-sur-mineurs-dans-le-rhone-7900629665",
+            "acces": "libre",
+            "media": "RTL",
+            "publie_le": "2026-04-30"
+          },
+          "date_nature": "evenement",
+          "sources_complementaires": [
+            {
+              "url": "https://www.france24.com/fr/france/20260430-un-homme-mis-en-examen-pour-viols-et-agressions-sexuelles-sur-34-enfants-pr%C3%A8s-de-lyon",
+              "acces": "libre",
+              "media": "France 24",
+              "publie_le": "2026-04-30"
+            }
+          ]
+        },
+        {
+          "date": "2026-02",
+          "type": "audience",
+          "texte": "Selon RTL, un réquisitoire supplétif a été délivré en février 2026 pour viols, agressions sexuelles et enregistrement et détention d'images pornographiques de mineurs, qualifications précisées enfant par enfant.",
+          "acteur": "parquet",
+          "source": {
+            "url": "https://www.rtl.fr/actu/justice-faits-divers/34-victimes-suspect-mis-en-examen-mode-operatoire-ce-que-l-on-sait-de-l-affaire-de-viols-et-d-agressions-sexuelles-sur-mineurs-dans-le-rhone-7900629665",
+            "acces": "libre",
+            "media": "RTL",
+            "publie_le": "2026-04-30"
+          },
+          "date_nature": "approximative"
+        },
+        {
+          "date": null,
+          "type": "fait_rapporte",
+          "texte": "Selon RTL, le suspect a été placé en détention provisoire depuis plus d'un an.",
+          "acteur": null,
+          "source": {
+            "url": "https://www.rtl.fr/actu/justice-faits-divers/34-victimes-suspect-mis-en-examen-mode-operatoire-ce-que-l-on-sait-de-l-affaire-de-viols-et-d-agressions-sexuelles-sur-mineurs-dans-le-rhone-7900629665",
+            "acces": "libre",
+            "media": "RTL",
+            "publie_le": "2026-04-30"
+          },
+          "date_nature": "article"
+        },
+        {
+          "date": null,
+          "type": "plainte",
+          "texte": "Selon France 24, des plaintes ont fini par être déposées après que des enfants ont évoqué les agissements auprès de leurs parents.",
+          "acteur": null,
+          "source": {
+            "url": "https://www.france24.com/fr/france/20260430-un-homme-mis-en-examen-pour-viols-et-agressions-sexuelles-sur-34-enfants-pr%C3%A8s-de-lyon",
+            "acces": "libre",
+            "media": "France 24",
+            "publie_le": "2026-04-30"
+          },
+          "date_nature": "article"
+        },
+        {
+          "date": null,
+          "type": "mesure_etablissement",
+          "texte": "Selon RTL, une cellule de soutien a été mise en place et l'ensemble des familles a été contacté.",
+          "acteur": null,
+          "source": {
+            "url": "https://www.rtl.fr/actu/justice-faits-divers/34-victimes-suspect-mis-en-examen-mode-operatoire-ce-que-l-on-sait-de-l-affaire-de-viols-et-d-agressions-sexuelles-sur-mineurs-dans-le-rhone-7900629665",
+            "acces": "libre",
+            "media": "RTL",
+            "publie_le": "2026-04-30"
+          },
+          "date_nature": "article"
+        },
+        {
+          "date": null,
+          "type": "mesure_etat",
+          "texte": "Mesure annoncée, sans confirmation de sa réalisation dans les sources lues : selon RTL, une cellule de soutien a été mise en place et l'ensemble des familles a été contacté.",
+          "acteur": null,
+          "source": {
+            "url": "https://www.rtl.fr/actu/justice-faits-divers/34-victimes-suspect-mis-en-examen-mode-operatoire-ce-que-l-on-sait-de-l-affaire-de-viols-et-d-agressions-sexuelles-sur-mineurs-dans-le-rhone-7900629665",
+            "acces": "libre",
+            "media": "RTL",
+            "publie_le": "2026-04-30"
+          },
+          "date_nature": "article"
+        },
+        {
+          "date": null,
+          "type": "communication_parquet",
+          "texte": "Selon le parquet, les investigations se concentraient rapidement sur l'exploitation du matériel informatique saisi afin d'identifier les mineurs apparaissant sur les images extraites.",
+          "acteur": "parquet",
+          "source": {
+            "url": "https://www.rtl.fr/actu/justice-faits-divers/34-victimes-suspect-mis-en-examen-mode-operatoire-ce-que-l-on-sait-de-l-affaire-de-viols-et-d-agressions-sexuelles-sur-mineurs-dans-le-rhone-7900629665",
+            "acces": "libre",
+            "media": "RTL",
+            "publie_le": "2026-04-30"
+          },
+          "date_nature": "article"
+        },
+        {
+          "date": null,
+          "type": "contexte",
+          "texte": "Selon France 24, après sa garde à vue, l'homme a été laissé libre et a écrit une lettre formulant son intention de se suicider, puis a tenté de se pendre avant d'être récupéré vivant par les gendarmes.",
+          "acteur": null,
+          "source": {
+            "url": "https://www.france24.com/fr/france/20260430-un-homme-mis-en-examen-pour-viols-et-agressions-sexuelles-sur-34-enfants-pr%C3%A8s-de-lyon",
+            "acces": "libre",
+            "media": "France 24",
+            "publie_le": "2026-04-30"
+          },
+          "date_nature": "article"
+        }
+      ],
+      "synthese": {
+        "ouvert": "Évolution rapportée : Selon RTL, un réquisitoire supplétif a été délivré en février 2026 pour viols, agressions sexuelles et enregistrement et détention d'images pornographiques de mineurs, qualifications précisées enfant par enfant.",
+        "decision": "Selon RTL, Présenté au juge d'instruction le 31 janvier 2025, le suspect a été mis en examen des chefs de viols, agressions sexuelles et corruption de mineurs, ainsi que d'enregistrement et détention d'images pornographiques de mineurs."
+      },
+      "inconnues": [
+        "Aucun jugement sur le fond n’est rapporté par les sources lues : la suite de la procédure est inconnue.",
+        "Divergence entre sources — mise en examen : dates divergentes selon les sources (31 janvier 2025 / avril 2026).",
+        "Le dossier ne repose que sur 2 articles lus (RTL, France 24)."
+      ],
+      "reactions": [
+        {
+          "date": "2026-04-30",
+          "acteur": "Un parent d’enfant concerné",
+          "etabli": "Établi : propos rapportés par RTL. Une prise de parole n’établit pas son contenu.",
+          "portee": "affaire",
+          "source": {
+            "url": "https://www.rtl.fr/actu/justice-faits-divers/34-victimes-suspect-mis-en-examen-mode-operatoire-ce-que-l-on-sait-de-l-affaire-de-viols-et-d-agressions-sexuelles-sur-mineurs-dans-le-rhone-7900629665",
+            "acces": "libre",
+            "media": "RTL",
+            "publie_le": "2026-04-30"
+          },
+          "qualite": "propos rapportés par RTL",
+          "a_propos": "la réaction à l'affaire devant l'école",
+          "citations": [
+            {
+              "pour": "la réaction à l'affaire devant l'école",
+              "texte": "C'est quelque chose qui est effroyable"
+            }
+          ],
+          "validation": "POSITION_ATTRIBUEE",
+          "attribution": "POSITION_ATTRIBUEE",
+          "date_nature": "article"
+        },
+        {
+          "date": "2026-04-30",
+          "acteur": "Laetitia Francart, procureure de la République",
+          "etabli": "Établi : propos rapportés par France 24. Une prise de parole n’établit pas son contenu.",
+          "portee": "affaire",
+          "source": {
+            "url": "https://www.france24.com/fr/france/20260430-un-homme-mis-en-examen-pour-viols-et-agressions-sexuelles-sur-34-enfants-pr%C3%A8s-de-lyon",
+            "acces": "libre",
+            "media": "France 24",
+            "publie_le": "2026-04-30"
+          },
+          "qualite": "propos rapportés par France 24",
+          "a_propos": "des victimes et des infractions dont elles sont victimes",
+          "citations": [
+            {
+              "pour": "des victimes et des infractions dont elles sont victimes",
+              "texte": "Tous les mineurs ne sont pas victimes des mêmes infractions"
+            }
+          ],
+          "validation": "POSITION_ATTRIBUEE",
+          "attribution": "POSITION_ATTRIBUEE",
+          "date_nature": "article"
+        },
+        {
+          "date": "2026-04-30",
+          "acteur": "Laetitia Francart, procureure de la République",
+          "etabli": "Établi : propos rapportés par France 24. Une prise de parole n’établit pas son contenu.",
+          "portee": "affaire",
+          "source": {
+            "url": "https://www.france24.com/fr/france/20260430-un-homme-mis-en-examen-pour-viols-et-agressions-sexuelles-sur-34-enfants-pr%C3%A8s-de-lyon",
+            "acces": "libre",
+            "media": "France 24",
+            "publie_le": "2026-04-30"
+          },
+          "qualite": "propos rapportés par France 24",
+          "a_propos": "de la mise en examen supplétive d'avril",
+          "citations": [
+            {
+              "pour": "de la mise en examen supplétive d'avril",
+              "texte": "vise des victimes supplémentaires"
+            }
+          ],
+          "paraphrase": "Contexte dans l’article (France 24) : Ce père de famille avait déjà été mis en examen en janvier 2025 pour les mêmes chefs, et sa mise en examen supplétive d'avril \"vise des victimes supplémentaires\", a ajouté Laetitia Francart, précisant que, dans ce dossier, celles-ci sont désormais au nombre de 34.",
+          "validation": "POSITION_ATTRIBUEE",
+          "attribution": "POSITION_ATTRIBUEE",
+          "date_nature": "article"
+        }
+      ],
+      "situation": {
+        "suite": {
+          "cat": "blue",
+          "meta": "dans les sources consultées",
+          "label": "Suite",
+          "titre": "Issue de la procédure à documenter",
+          "lignes": [
+            "Évolution rapportée : Selon RTL, un réquisitoire supplétif a été délivré en février 2026 pour viols, agressions sexuelles et enregistrement et détention d'images pornographiques de mineurs, qualifications précisées enfant par enfant.",
+            "La personne mise en cause est présumée innocente.",
+            "Mesure institutionnelle (distincte de la décision judiciaire) : selon RTL, une cellule de soutien a été mise en place et l'ensemble des familles a été contacté.",
+            "Mesure annoncée, sans confirmation de sa réalisation dans les sources lues : selon RTL, une cellule de soutien a été mise en place et l'ensemble des familles a été contacté."
+          ]
+        },
+        "decision": {
+          "cat": "blue",
+          "meta": "Juge d'instruction",
+          "label": "Situation judiciaire",
+          "texte": "Selon RTL, Présenté au juge d'instruction le 31 janvier 2025, le suspect a été mis en examen des chefs de viols, agressions sexuelles et corruption de mineurs, ainsi que d'enregistrement et détention d'images pornographiques de mineurs.",
+          "titre": "Mise en examen"
+        }
+      },
+      "etat_actuel": [
+        "Selon RTL, Présenté au juge d'instruction le 31 janvier 2025, le suspect a été mis en examen des chefs de viols, agressions sexuelles et corruption de mineurs, ainsi que d'enregistrement et détention d'images pornographiques de mineurs.",
+        "Évolution rapportée : Selon RTL, un réquisitoire supplétif a été délivré en février 2026 pour viols, agressions sexuelles et enregistrement et détention d'images pornographiques de mineurs, qualifications précisées enfant par enfant."
+      ],
+      "statut_affiche": "mise en examen"
     }
   }
 }
