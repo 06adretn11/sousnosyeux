@@ -13,6 +13,8 @@ import { boutonValable } from '../lib/telegram-clics.mjs';
 import { decoderEntites, requetesDecouverte, affairesSoeurs, rattachementInsuffisant, sansBruit } from '../lib/fiche-sources.mjs';
 import { rendreMarkdown } from '../lib/fiche-rendu.mjs';
 import { decider, inscrire } from '../lib/promouvoir-fiche.mjs';
+import { matiereApprouvee } from '../lib/social-editorial.mjs';
+const wordingSite = await import('../../web/src/lib/etat-wording.ts');
 
 let n = 0; const t = (nom, f) => { f(); n++; console.log(`  ✓ ${nom}`); };
 const CORPS = `Le tribunal correctionnel de Rouen a condamné mardi l'enseignant à quatre ans de prison dont un an avec sursis, le 4 décembre 2025. Le parquet avait requis cinq ans. La rectrice a déclaré : « Nous avons suspendu l'enseignant dès le signalement et nous accompagnons les familles ». Le prévenu, Jean Dupont, 45 ans, conteste. Trois élèves avaient porté plainte. Le rectorat va mettre en place une cellule d'écoute dans les prochaines semaines.`;
@@ -374,6 +376,17 @@ t('E5 (03/12, Saint-Genès, arbitrage Adrien « anonymiser, ne pas bloquer ») :
   assert.ok(r.dossier.reactions.some((x) => x.citations[0].texte.includes('que [l’enseignant] réponde')), JSON.stringify(r.dossier.reactions));
   assert.ok(r.dossier.reactions.some((x) => /Paul Martin/.test(x.acteur)), 'l’avocat nommé reste nommé');
   assert.ok(r.attention.some((a) => a.code === 'NOM_MIS_EN_CAUSE_ANONYMISE'), 'l’anonymisation est signalée dans la proposition');
+});
+t('Saint-Genès 03/12 (arbitrage « liens oui, posts non ») : une ADRESSE d’article qui contient le nom ne bloque pas la fiche (lien affiché « Média, date ↗ ») ; elle est marquée et le relais social ne l’utilise jamais', () => {
+  const url = 'https://www.franceinfo.fr/justice/il-cachait-bien-son-jeu-gilles-durand-ex-instituteur-juge_8306718.html';
+  const r = composer({ c: carte('mise en examen'), extractions: [ext(doc('franceinfo', url), { noms: ['Gilles Durand'], evenements: [E({ type: 'mise_en_examen', texte: 'Le juge a mis en examen l’enseignant.', date: '2026-07-10', citation: 'm' })] })] });
+  assert.ok(!r.blocages.some((x) => x.code === 'NOM_MIS_EN_CAUSE_DANS_LA_FICHE'), JSON.stringify(r.blocages));
+  const s = r.dossier.deroule.find((e) => e.source?.url === url)?.source;
+  assert.ok(s?.url_nomme === true, JSON.stringify(r.dossier.deroule));
+  const fuite = composer({ c: carte('mise en examen'), extractions: [ext(doc('franceinfo', url), { noms: ['Gilles Durand'], evenements: [E({ type: 'mise_en_examen', texte: 'Le juge a mis en examen Gilles Durand.', date: '2026-07-10', citation: 'm' })] })] });
+  assert.ok(!/Durand/.test(JSON.stringify(fuite.dossier, (k, v) => (k === 'url' ? undefined : v))), 'le texte reste anonymisé');
+  const M = matiereApprouvee({ entree: { sources: [{ url, media: 'franceinfo' }] }, dossier: { hub: null, d: r.dossier }, empreinteApprouvee: hashDossier(r.dossier), wording: wordingSite });
+  assert.ok(!M.sources.has(url), 'source à adresse nominative absente de la matière sociale');
 });
 
 t('doublons : une mesure rapportée sous deux étiquettes = un fait ; une déclaration qui répète le déroulé est écartée ; deux déclarations par acteur au plus', () => {
