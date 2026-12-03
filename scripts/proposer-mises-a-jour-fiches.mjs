@@ -104,6 +104,18 @@ for (const g of [...ecarts.groupes, ...concurrentes, ...groupesEnrichissement, .
   x.ks.push(...g.ks.filter((k) => !x.ks.includes(k)));
   if (g.reconcilie && !x.reconcilie) x.reconcilie = g.reconcilie;
 }
+// DÉLAI ENTRE PROPOSITIONS D'UNE MÊME AFFAIRE (arbitrage d'Adrien le 03/12, Soyaux : messages de Maintenance à 07:58 puis mise à jour de fiche à 08:40, avant toute décision) :
+// pas de mise à jour de fiche tant qu'une proposition de Maintenance de cette affaire, de moins de DELAI_ENTRE_PROPOSITIONS_H heures, attend la décision de l'éditeur, ni moins de
+// DELAI_ENTRE_PROPOSITIONS_H heures après la précédente proposition de fiche. L'affaire est reprise à un passage suivant, ses apports (et les décisions prises entre-temps) RÉUNIS en une
+// seule version. Exceptions : un écart d'état (la fiche contredit la carte publique) et une affaire désignée (--case).
+const DELAI_ENTRE_PROPOSITIONS_H = 12;
+const recentes = new Set((await sql`
+  select case_id from state_proposals where decision is null and created_at > now() - make_interval(hours => ${DELAI_ENTRE_PROPOSITIONS_H})
+  union select split_part(dedup_key, '|', 2) from new_case_proposals where dedup_key like 'fiche|%' and created_at > now() - make_interval(hours => ${DELAI_ENTRE_PROPOSITIONS_H})`).map((r) => r.case_id));
+for (const [id] of parAffaire) if (!SEUL && recentes.has(id) && !ecarts.groupes.some((g) => g.case_id === id)) {
+  console.log(`  · ${id} : une proposition de cette affaire a moins de ${DELAI_ENTRE_PROPOSITIONS_H} h — mise à jour différée (apports réunis au prochain passage utile)`);
+  parAffaire.delete(id);
+}
 const groupes = [...parAffaire.values()];
 const sortie = (k, v) => { if (process.env.GITHUB_OUTPUT) appendFileSync(process.env.GITHUB_OUTPUT, `${k}=${v}\n`); };
 sortie('change', 'false');
