@@ -176,6 +176,29 @@ export function dateAttestee(iso, expr, publieLe = null) {
   return Number.isFinite(pub) && Number.isFinite(ev) && ((ev <= pub + 864e5 && pub - ev < 400 * 864e5) || (ev > pub && ev - pub <= 60 * 864e5));
 }
 
+/**
+ * Date d'une étape LUE dans son texte approuvé et la date de parution de sa source, sans modèle (Soyaux, 03/12 : « une audience est annoncée pour le 8 décembre »,
+ * article du 2 décembre ⇒ 2026-12-08). Candidats : « 8 décembre [2026] » et jours relatifs (« ce mardi », « hier »…), chacun validé par dateAttestee.
+ * Sans année écrite, seule une date à ±60 jours de la parution est retenue. Deux dates possibles ou plus ⇒ null (jamais de choix arbitraire).
+ */
+export function dateEcriteDans(texte, publieLe) {
+  const pub = Date.parse(`${String(publieLe || '').slice(0, 10)}T00:00:00Z`);
+  if (!texte || !Number.isFinite(pub)) return null;
+  const t = plat(texte), iso = (ms) => new Date(ms).toISOString().slice(0, 10), an = new Date(pub).getUTCFullYear();
+  const cands = new Set();
+  for (const m of t.matchAll(new RegExp(`\\b(\\d{1,2})(?:er)? (${MOIS.join('|')})(?: (20\\d{2}))?\\b`, 'g'))) {
+    for (const a of m[3] ? [Number(m[3])] : [an - 1, an, an + 1]) {
+      const ms = Date.UTC(a, MOIS.indexOf(m[2]), Number(m[1]));
+      if (new Date(ms).getUTCDate() !== Number(m[1])) continue;
+      if (!m[3] && Math.abs(ms - pub) > 60 * 864e5) continue;
+      cands.add(iso(ms));
+    }
+  }
+  if (!cands.size) for (let k = -7; k <= 7; k++) cands.add(iso(pub + k * 864e5));
+  const ok = [...cands].filter((d) => dateAttestee(d, texte, publieLe));
+  return ok.length === 1 ? ok[0] : null;
+}
+
 const UNITES = '(?:an|ans|annee|annees|mois|semaine|semaines|jour|jours|euros?|heures?)';
 const MOTS_NOMBRE = { zero: 0, deux: 2, trois: 3, quatre: 4, cinq: 5, six: 6, sept: 7, huit: 8, neuf: 9, dix: 10, onze: 11, douze: 12, treize: 13, quatorze: 14, quinze: 15, seize: 16, vingt: 20, trente: 30, quarante: 40, cinquante: 50, soixante: 60, cent: 100, mille: 1000 };
 const MOTS_UN = /^(?:un|une|1)$/;

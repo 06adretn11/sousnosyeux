@@ -33,6 +33,11 @@ jobs:
       NEON_DATABASE_URL: ${{ secrets.NEON_DATABASE_URL }}
       TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
       TELEGRAM_ALLOWED_USER_ID: ${{ secrets.TELEGRAM_ALLOWED_USER_ID }}
+      # Le GO social est ENREGISTRÉ dans ce job : sans ces variables, verifierActivation échoue et le clic est refusé « relais désactivé » (constaté le 03/12).
+      SNY_DIFFUSION_ACTIVE: ${{ vars.SNY_DIFFUSION_ACTIVE }}
+      SNY_DIFFUSION_MODE: ${{ vars.SNY_DIFFUSION_MODE }}
+      SNY_DIFFUSION_DEPUIS: ${{ vars.SNY_DIFFUSION_DEPUIS }}
+      SNY_DIFFUSION_CANAUX: ${{ vars.SNY_DIFFUSION_CANAUX }}
       SNY_WEBHOOK: '1'
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4

@@ -197,6 +197,8 @@ const sansAccents = (s) => String(s ?? '').normalize('NFD').replace(/[̀-ͯ]/g, 
 export function sourcesNommees(texte, sources) {
   const t = ` ${plat(texte)} `, colle = plat(texte).replace(/ /g, '');
   const brut = sansAccents(texte);
+  // Premier mot seul d'un média (« La Dépêche ») : jamais entre parenthèses sans « selon » — « Soyaux (Charente) » est le département, pas Charente Libre (Soyaux, 03/12).
+  const horsParentheses = ` ${plat(String(texte ?? '').replace(/\(([^()]{1,60})\)/g, (m, x) => (/selon/i.test(x) ? m : ' ')))} `;
   return [...sources.values()].filter((s) => {
     const mots = plat(s.media).split(' ').filter((w) => w && !['le', 'la', 'les', 'l'].includes(w));
     if (!mots.length) return false;
@@ -208,7 +210,7 @@ export function sourcesNommees(texte, sources) {
     }
     const court = mots.slice(0, Math.min(2, mots.length)).join(' ');
     const un = mots[0];
-    return t.includes(` ${court} `) || (un.length >= 6 && !PREMIERS_MOTS_GENERIQUES.has(un) && t.includes(` ${un} `)) || (court.replace(/ /g, '').length >= 6 && colle.includes(court.replace(/ /g, '')));
+    return t.includes(` ${court} `) || (un.length >= 6 && !PREMIERS_MOTS_GENERIQUES.has(un) && horsParentheses.includes(` ${un} `)) || (court.replace(/ /g, '').length >= 6 && colle.includes(court.replace(/ /g, '')));
   });
 }
 /**

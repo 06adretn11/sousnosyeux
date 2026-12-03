@@ -255,6 +255,11 @@ test('le Worker n’a AUCUN accès à la base (ni NEON, ni driver, ni SQL)', !/N
 const wfTel = readFileSync(new URL('../../.github/workflows/sny-telegram.yml', import.meta.url), 'utf8');
 test('workflow webhook : l’entrée utilisateur ne passe JAMAIS dans un `run:` (injection) — seulement par env', !/run:[^\n]*\$\{\{\s*inputs\./.test(wfTel) && /UPDATE_JSON: \$\{\{ inputs\.update \}\}/.test(wfTel));
 test('workflow webhook : même groupe de concurrence que les autres (un seul consommateur à la fois)', /group: sny-telegram/.test(wfTel));
+{ // 03/12 : le job « enregistrer » n'avait pas les variables du relais ⇒ tout GO social reçu par webhook refusé « relais désactivé » depuis le 26/11.
+  const jobEnr = wfTel.replace(/\r\n/g, '\n').split(/\n  appliquer:\n/)[0];
+  test('workflow webhook : le job qui ENREGISTRE le clic a les 4 variables d’activation du relais (sinon GO social refusé « inactif »)',
+    /node scripts\/telegram-v0\.mjs traiter/.test(jobEnr) && ['ACTIVE', 'MODE', 'DEPUIS', 'CANAUX'].every((v) => new RegExp(`SNY_DIFFUSION_${v}: \\$\\{\\{ vars\\.SNY_DIFFUSION_${v} \\}\\}`).test(jobEnr)));
+}
 
 section('9. vérification indépendante du site public');
 // Forme RÉELLE de la page (web/src/pages/index.astro) : état, première source (source_url) et synthèse `etat` — pas la liste des sources.
