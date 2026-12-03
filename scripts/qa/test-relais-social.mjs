@@ -752,6 +752,11 @@ console.log('\nF. Aucun contournement : seuls les chemins protégés atteignent 
       controlerFraicheur({ source: s8, dateFait: '2026-12-08', now: n8, annonce: true }).length === 0
       && controlerFraicheur({ source: s8, dateFait: '2026-12-08', now: n8 }).some((m) => /incohérence de dates/.test(m))
       && controlerFraicheur({ source: s8, dateFait: '2027-03-01', now: n8, annonce: true }).some((m) => /incohérence de dates/.test(m)));
+    const n15 = new Date('2026-12-15T12:00:00Z'), s15 = { ...s8, publie_le: '2026-12-01' };
+    verifie('étape ANNONCÉE à venir : la règle des 7 jours ne s’applique pas tant que la date n’est pas atteinte ; atteinte ⇒ la règle revient ; un fait non annoncé reste soumis aux 7 jours',
+      controlerFraicheur({ source: s15, dateFait: '2026-12-20', now: n15, annonce: true }).length === 0
+      && controlerFraicheur({ source: s15, dateFait: '2026-12-15', now: n15, annonce: true }).some((m) => /information non récente/.test(m))
+      && controlerFraicheur({ source: s15, dateFait: '2026-11-30', now: n15 }).some((m) => /information non récente/.test(m)));
     verifie('relais : date dérivée seulement si l’étape n’en a pas ; « annonce » réservé aux audiences et renvois, transmis aussi à Instagram',
       rs.includes('date: c.etape.date ?? dateEcriteDans(c.etape.texte, c.etape.publie_le)') && rs.includes("['audience_appel', 'audience', 'audience_simple', 'renvoi'].includes(evt?.type)")
       && readFileSync(join(racine, 'scripts/lib/relais-instagram.mjs'), 'utf8').includes('annonce: !!comp.annonce'));

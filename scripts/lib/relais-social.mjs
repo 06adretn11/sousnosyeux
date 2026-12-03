@@ -167,10 +167,12 @@ export function controlerFraicheur({ source, dateFait, now, exception = null, an
   const r = [];
   if (!source?.url) return ['source de l’affirmation introuvable'];
   const age = ageJours(source.publie_le, now);
+  // Étape ANNONCÉE encore à venir (audience, renvoi) : l'information reste actuelle jusqu'à la date annoncée, quel que soit l'âge de l'article (Adrien, 03/12).
+  const aVenir = annonce && /^\d{4}-\d{2}-\d{2}/.test(String(dateFait ?? '')) && String(dateFait).slice(0, 10) > now.toISOString().slice(0, 10);
   if (age === null) r.push('date de l’article absente ou ambiguë : silence');
   else if (age < -1) r.push('date de l’article dans le futur : silence');
   // Exception NOMINATIVE de l'éditeur (data/relais-exceptions-fraicheur.json) : lève CETTE seule règle ; tout le reste s'applique.
-  else if (age >= FENETRE_SOURCE_JOURS && !exception) r.push(`article publié il y a ${Math.floor(age)} jours (≥ ${FENETRE_SOURCE_JOURS}) : information non récente`);
+  else if (age >= FENETRE_SOURCE_JOURS && !exception && !aVenir) r.push(`article publié il y a ${Math.floor(age)} jours (≥ ${FENETRE_SOURCE_JOURS}) : information non récente`);
   if (!ACCES_VALIDE.includes(source.acces)) r.push('article non lu en entier par SNY (accès partiel ou non constaté) : source insuffisante');
   if (dateFait) {
     const m = /^(\d{4}-\d{2}-\d{2})/.exec(String(dateFait));
