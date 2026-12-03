@@ -99,7 +99,10 @@ if (!ECRIRE || !retenues.length) process.exit(0);
 const node = process.execPath;
 const script = (f) => fileURLToPath(new URL(`./${f}`, import.meta.url));
 // Dépôt public ⇒ logs publics : la sortie des scripts (titres, URL d'articles) n'est jamais réaffichée.
-const exec = (f, args) => { try { return { ok: true, out: execFileSync(node, [script(f), ...args], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], timeout: 600000 }) }; } catch (e) { return { ok: false, out: String(e.stdout || '') + String(e.stderr || '') }; } };
+// Délai aligné sur proposer-mises-a-jour-fiches (25 min) : 02/12, la première fiche de Saint-Genès (13 sources) a été coupée à 10 min (« ERREUR DE GÉNÉRATION »).
+// Un dépassement est une panne TECHNIQUE : dit comme tel et retenté au passage suivant, jamais bloqué 24 h comme une fiche non publiable.
+const DELAI_GENERATION_MS = 25 * 60 * 1000;
+const exec = (f, args) => { try { return { ok: true, out: execFileSync(node, [script(f), ...args], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], timeout: DELAI_GENERATION_MS }) }; } catch (e) { return { ok: false, delai: e.code === 'ETIMEDOUT', out: String(e.stdout || '') + String(e.stderr || '') }; } };
 const note = (id, resultat, details = {}) => journaliser(sql, { kind: 'application', cle: `premiere-fiche:${id}`, resultat, details });
 let ecrites = 0;
 for (const r of retenues.slice(0, LIMITE)) {
@@ -115,6 +118,11 @@ for (const r of retenues.slice(0, LIMITE)) {
   if (dir) rmSync(dir, { recursive: true, force: true });
   const cand = gen.ok ? dossierGeneree(r.case_id) : null;
   if (!cand?.proposable) {
+    if (gen.delai) {
+      console.log(`  ⏳ ${r.case_id} : génération trop longue (délai de ${DELAI_GENERATION_MS / 60000} min dépassé) — nouvel essai au prochain passage`);
+      await note(r.case_id, 'delai', {});
+      continue;
+    }
     const q = cand?.generation?.qualification ?? (gen.ok ? 'ABSENTE' : 'ERREUR DE GÉNÉRATION');
     // Codes de blocage (liste fermée, sans texte d'article) : l'éditeur n'a pas à les chercher dans un fichier ignoré par Git.
     const codes = (cand?.generation?.blocages || []).map((b) => b.code).filter((x) => /^[A-Z0-9_]{3,60}$/.test(String(x)));

@@ -302,6 +302,8 @@ t('écart d’état : rien si fiche = carte, HOLD, version non approuvée, aucun
 t('écart d’état raccordé : proposer-mises-a-jour-fiches le traite avant les enrichissements ; sny-maj-fiches suit le cœur de rythme (sny-clics)', () => {
   assert.ok(/selectionnerEcartsEtat\(/.test(src('scripts/proposer-mises-a-jour-fiches.mjs')));
   assert.ok(/workflow_run:\s*\n\s*workflows: \[sny-clics\]/.test(src('.github/workflows/sny-maj-fiches.yml')));
+  // T3 (02/12) : un échec local de sny-clics (fiche en attente de déploiement) ne prive pas les autres affaires de propositions ; un passage ANNULÉ ne déclenche rien.
+  assert.ok(src('.github/workflows/sny-maj-fiches.yml').includes(`contains(fromJSON('["success","failure"]'), github.event.workflow_run.conclusion)`));
 });
 
 t('VERSIONS CONCURRENTES (audit du 28/11/2026, FR-2026-0144 / FR-2026-0046) : deux GO sur deux candidates de même base → la version non servie est DÉTECTÉE ; un ancêtre, une version sans base ou une lignée étrangère ne le sont pas ; ses apports non repris sont nommés', () => {
