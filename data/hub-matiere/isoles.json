@@ -19473,7 +19473,67 @@
             "media": "ELLE",
             "publie_le": "2025-05-01"
           },
+          "date_nature": "evenement",
+          "sources_complementaires": [
+            {
+              "url": "https://www.sudouest.fr/pyrenees-atlantiques/ustaritz/pays-basque-11-plaintes-deposees-apres-les-auditions-de-victimes-du-college-saint-francois-xavier-d-ustaritz-27306970.php",
+              "acces": "libre",
+              "media": "Sud Ouest",
+              "publie_le": "2026-01-19"
+            }
+          ]
+        },
+        {
+          "date": "2025-05-28",
+          "type": "plainte",
+          "texte": "Selon la légende de la photo, un deuxième dépôt de lettres-plaintes a eu lieu au tribunal judiciaire de Bayonne le 28 mai 2025.",
+          "acteur": null,
+          "source": {
+            "url": "https://www.sudouest.fr/pyrenees-atlantiques/ustaritz/pays-basque-11-plaintes-deposees-apres-les-auditions-de-victimes-du-college-saint-francois-xavier-d-ustaritz-27306970.php",
+            "acces": "libre",
+            "media": "Sud Ouest",
+            "publie_le": "2026-01-19"
+          },
           "date_nature": "evenement"
+        },
+        {
+          "date": null,
+          "type": "enquete",
+          "texte": "Selon Sud Ouest, les victimes du collège Saint-François-Xavier à Ustaritz et de trois autres écoles basques ont été entendues par les gendarmes de la section de recherche de Pau.",
+          "acteur": "gendarmes de la section de recherche de Pau",
+          "source": {
+            "url": "https://www.sudouest.fr/pyrenees-atlantiques/ustaritz/pays-basque-11-plaintes-deposees-apres-les-auditions-de-victimes-du-college-saint-francois-xavier-d-ustaritz-27306970.php",
+            "acces": "libre",
+            "media": "Sud Ouest",
+            "publie_le": "2026-01-19"
+          },
+          "date_nature": "article"
+        },
+        {
+          "date": null,
+          "type": "enquete",
+          "texte": "Selon Sud Ouest, les enquêteurs vont désormais rechercher les personnes encore vivantes.",
+          "acteur": "gendarmes",
+          "source": {
+            "url": "https://www.sudouest.fr/pyrenees-atlantiques/ustaritz/pays-basque-11-plaintes-deposees-apres-les-auditions-de-victimes-du-college-saint-francois-xavier-d-ustaritz-27306970.php",
+            "acces": "libre",
+            "media": "Sud Ouest",
+            "publie_le": "2026-01-19"
+          },
+          "date_nature": "article"
+        },
+        {
+          "date": null,
+          "type": "garde_a_vue",
+          "texte": "Selon Sud Ouest, des placements en garde à vue ne sont pas à exclure pour les agresseurs présumés qui sont identifiés.",
+          "acteur": null,
+          "source": {
+            "url": "https://www.sudouest.fr/pyrenees-atlantiques/ustaritz/pays-basque-11-plaintes-deposees-apres-les-auditions-de-victimes-du-college-saint-francois-xavier-d-ustaritz-27306970.php",
+            "acces": "libre",
+            "media": "Sud Ouest",
+            "publie_le": "2026-01-19"
+          },
+          "date_nature": "article"
         }
       ],
       "synthese": {
@@ -19524,6 +19584,52 @@
             {
               "pour": "sa réaction aux témoignages de l’affaire Bétharram",
               "texte": "Quand j’ai lu les témoignages de Bétharram , je me suis dit qu’on avait subi la même chose"
+            }
+          ],
+          "validation": "POSITION_ATTRIBUEE",
+          "attribution": "POSITION_ATTRIBUEE",
+          "date_nature": "article"
+        },
+        {
+          "date": "2026-01-19",
+          "acteur": "Gilles Parent, porte-parole du collectif de victimes",
+          "etabli": "Établi : propos rapportés par Sud Ouest. Une prise de parole n’établit pas son contenu.",
+          "portee": "affaire",
+          "source": {
+            "url": "https://www.sudouest.fr/pyrenees-atlantiques/ustaritz/pays-basque-11-plaintes-deposees-apres-les-auditions-de-victimes-du-college-saint-francois-xavier-d-ustaritz-27306970.php",
+            "acces": "libre",
+            "media": "Sud Ouest",
+            "publie_le": "2026-01-19"
+          },
+          "qualite": "propos rapportés par Sud Ouest",
+          "a_propos": "de l'audition des victimes par les gendarmes",
+          "citations": [
+            {
+              "pour": "de l'audition des victimes par les gendarmes",
+              "texte": "Ça fait du bien d'être entendu, écouté et considéré. C'est une forme de reconnaissance pour ce que nous avons vécu. Les gendarmes ont été très professionnels, à l'écoute et bienveillants. Ils étaient presque comme des psychologues à nous écouter, sans nous juger. On sent qu'ils sont concernés"
+            }
+          ],
+          "validation": "POSITION_ATTRIBUEE",
+          "attribution": "POSITION_ATTRIBUEE",
+          "date_nature": "article"
+        },
+        {
+          "date": "2026-01-19",
+          "acteur": "Gilles Parent, porte-parole du collectif de victimes",
+          "etabli": "Établi : propos rapportés par Sud Ouest. Une prise de parole n’établit pas son contenu.",
+          "portee": "affaire",
+          "source": {
+            "url": "https://www.sudouest.fr/pyrenees-atlantiques/ustaritz/pays-basque-11-plaintes-deposees-apres-les-auditions-de-victimes-du-college-saint-francois-xavier-d-ustaritz-27306970.php",
+            "acces": "libre",
+            "media": "Sud Ouest",
+            "publie_le": "2026-01-19"
+          },
+          "qualite": "propos rapportés par Sud Ouest",
+          "a_propos": "de la suite des investigations",
+          "citations": [
+            {
+              "pour": "de la suite des investigations",
+              "texte": "Ils m'ont dit qu'ils ne lâcheraient rien et qu'ils iraient jusqu'au bout"
             }
           ],
           "validation": "POSITION_ATTRIBUEE",
