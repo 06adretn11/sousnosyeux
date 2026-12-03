@@ -19835,6 +19835,83 @@
         "Selon Alouette, une information judiciaire a été ouverte et le directeur d'école a été placé en détention provisoire."
       ],
       "statut_affiche": "mise en examen"
+    },
+    "FR-2026-0077": {
+      "appel": false,
+      "faits": "Selon One Media, les incidents ont commencé en 2019 avec une bise échangée par l'enseignant à l'occasion de l'anniversaire de l'élève. Selon OneMedia, Pendant le confinement du printemps 2020, la relation entre l'enseignant et l'élève a évolué à travers de nombreux échanges de mails où ils se déclaraient leur amour.",
+      "deroule": [
+        {
+          "date": "2021-09",
+          "type": "garde_a_vue",
+          "texte": "Selon One Media, l'accusé a reconnu les faits dès sa garde à vue en septembre 2021.",
+          "acteur": null,
+          "source": {
+            "url": "https://onemedia.fr/actualite/condamnation-dun-enseignant-pour-agressions-sexuelles-en-haute-savoie/",
+            "acces": "libre",
+            "media": "OneMedia",
+            "publie_le": "2024-10-01"
+          },
+          "date_nature": "approximative"
+        },
+        {
+          "date": null,
+          "type": "plainte",
+          "texte": "Selon One Media, les parents de la jeune fille ont déposé plainte.",
+          "acteur": "les parents de la jeune fille",
+          "source": {
+            "url": "https://onemedia.fr/actualite/condamnation-dun-enseignant-pour-agressions-sexuelles-en-haute-savoie/",
+            "acces": "libre",
+            "media": "OneMedia",
+            "publie_le": "2024-10-01"
+          },
+          "date_nature": "article"
+        },
+        {
+          "date": null,
+          "type": "decision",
+          "texte": "Selon OneMedia, une condamnation est rapportée.",
+          "acteur": null,
+          "source": {
+            "url": "https://onemedia.fr/actualite/condamnation-dun-enseignant-pour-agressions-sexuelles-en-haute-savoie/",
+            "acces": "libre",
+            "media": "OneMedia",
+            "publie_le": "2024-10-01"
+          },
+          "date_nature": "article"
+        }
+      ],
+      "synthese": {
+        "ouvert": "Appel et caractère définitif non documentés : aucun des articles consultés ne dit si la décision a été contestée ni si elle est définitive.",
+        "decision": "Selon OneMedia, une condamnation est rapportée."
+      },
+      "inconnues": [
+        "Appel et caractère définitif : aucun article consulté ne dit si la décision a été contestée ni si elle est définitive.",
+        "Mesures prises par l’établissement ou les autorités (suspension, procédure disciplinaire, accompagnement des familles) : non documentées dans les sources lues.",
+        "Le dossier ne repose que sur 1 article lu (OneMedia)."
+      ],
+      "reactions": [],
+      "situation": {
+        "suite": {
+          "cat": "blue",
+          "meta": "dans les sources consultées",
+          "label": "Suite · recours",
+          "titre": "Aucun appel rapporté",
+          "lignes": [
+            "Appel et caractère définitif non documentés : aucun des articles consultés ne dit si la décision a été contestée ni si elle est définitive."
+          ]
+        },
+        "decision": {
+          "cat": "red",
+          "label": "Décision",
+          "texte": "Selon OneMedia, une condamnation est rapportée.",
+          "titre": "Condamnation"
+        }
+      },
+      "etat_actuel": [
+        "Selon OneMedia, une condamnation est rapportée.",
+        "Appel et caractère définitif non documentés : aucun des articles consultés ne dit si la décision a été contestée ni si elle est définitive."
+      ],
+      "statut_affiche": "condamnation non définitive"
     }
   }
 }
