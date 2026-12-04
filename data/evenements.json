@@ -744,10 +744,10 @@
     {
       "id": "05df2d0db5f7",
       "nature": "parole",
-      "libelle": "Parole attribuée — l'édile à l'AFP : « L'erreur est de ne pas avoir communiqué plus globalement sur ce que la Ville faisait en termes de recrutement et d'encadrement, notamment après l'affaire de la Mairie de Paris »",
+      "libelle": "Parole attribuée — l'édile : « L'erreur est de ne pas avoir communiqué plus globalement sur ce que la Ville faisait en termes de recrutement et d'encadrement, notamment après l'affaire de la Mairie de Paris »",
       "realisation": "inconnue",
       "portee": "établissement",
-      "acteur": "l'édile à l'AFP",
+      "acteur": "l'édile",
       "territoire": null,
       "date": null,
       "periode": null,
@@ -757,7 +757,7 @@
         "publie_le": "2026-11-27"
       },
       "parole": {
-        "acteur": "l'édile à l'AFP",
+        "acteur": "l'édile",
         "qualite": null,
         "citations": [
           {
@@ -805,10 +805,10 @@
     {
       "id": "0d05a28a6d70",
       "nature": "parole",
-      "libelle": "Parole attribuée — -t-on : « A l'issue, le mis en cause a été déféré et jugé en comparution immédiate pour acquisition, détention d'images pédopornographiques, consultation habituelle d'un service de communication au public en ligne mettant à disposition l'image ou la représentation pornographique de mineurs, voyeurisme commis sur un mineur, utilisation d'un moyen pour apercevoir à son insu et sans son consentement ses parties intimes »",
+      "libelle": "Parole attribuée — une personne citée par l’article : « A l'issue, le mis en cause a été déféré et jugé en comparution immédiate pour acquisition, détention d'images pédopornographiques, consultation habituelle d'un service de communication au public en ligne mettant à disposition l'image ou la représentation pornographique de mineurs, voyeurisme commis sur un mineur, utilisation d'un moyen pour apercevoir à son insu et sans son consentement ses parties intimes »",
       "realisation": "inconnue",
       "portee": "établissement",
-      "acteur": "-t-on",
+      "acteur": "une personne citée par l’article",
       "territoire": null,
       "date": "2026-12-07",
       "periode": null,
@@ -818,7 +818,7 @@
         "publie_le": "2026-11-12"
       },
       "parole": {
-        "acteur": "-t-on",
+        "acteur": "une personne citée par l’article",
         "qualite": null,
         "citations": [
           {
@@ -1040,10 +1040,10 @@
     {
       "id": "18efdfc34c0b",
       "nature": "parole",
-      "libelle": "Parole attribuée — une enseignante au milieu de la foule d'instituteurs et de parents d'élèves venus témoigner de leur soutien à l'équipe et aux familles de l'école Julie-Victoire Daubié à Soyaux (Charente) : « C'est la honte sur notre institution »",
+      "libelle": "Parole attribuée — une enseignante au milieu de la foule d'instituteurs et de parents d'élèves venus témoigner de leur soutien à l'équipe et aux familles de l'école Julie-Victoire Daubié : « C'est la honte sur notre institution »",
       "realisation": "inconnue",
       "portee": "établissement",
-      "acteur": "une enseignante au milieu de la foule d'instituteurs et de parents d'élèves venus témoigner de leur soutien à l'équipe et aux familles de l'école Julie-Victoire Daubié à Soyaux (Charente)",
+      "acteur": "une enseignante au milieu de la foule d'instituteurs et de parents d'élèves venus témoigner de leur soutien à l'équipe et aux familles de l'école Julie-Victoire Daubié",
       "territoire": null,
       "date": "2026-10-12",
       "periode": null,
@@ -1053,7 +1053,7 @@
         "publie_le": "2026-10-15"
       },
       "parole": {
-        "acteur": "une enseignante au milieu de la foule d'instituteurs et de parents d'élèves venus témoigner de leur soutien à l'équipe et aux familles de l'école Julie-Victoire Daubié à Soyaux (Charente)",
+        "acteur": "une enseignante au milieu de la foule d'instituteurs et de parents d'élèves venus témoigner de leur soutien à l'équipe et aux familles de l'école Julie-Victoire Daubié",
         "qualite": null,
         "citations": [
           {
@@ -1074,10 +1074,10 @@
     {
       "id": "1ae52972708b",
       "nature": "parole",
-      "libelle": "Parole attribuée — Johana Duhamel : « Les parents sont très inquiets, choqués, perturbés par tous ces changements, par ce qu'il faut dire aux enfants, ce qu'il faut ne pas leur dire (...) il y a des parents qui ont retiré du temps périscolaire leurs enfants notamment de la cantine et de la période du goûter »",
+      "libelle": "Parole attribuée — une personne citée par l’article : « Les parents sont très inquiets, choqués, perturbés par tous ces changements, par ce qu'il faut dire aux enfants, ce qu'il faut ne pas leur dire (...) il y a des parents qui ont retiré du temps périscolaire leurs enfants notamment de la cantine et de la période du goûter »",
       "realisation": "inconnue",
       "portee": "établissement",
-      "acteur": "Johana Duhamel",
+      "acteur": "une personne citée par l’article",
       "territoire": null,
       "date": null,
       "periode": null,
@@ -1087,7 +1087,7 @@
         "publie_le": "2025-10-17"
       },
       "parole": {
-        "acteur": "Johana Duhamel",
+        "acteur": "une personne citée par l’article",
         "qualite": null,
         "citations": [
           {
@@ -1113,10 +1113,10 @@
     {
       "id": "1fc817f2d0aa",
       "nature": "parole",
-      "libelle": "Parole attribuée — auprès de l'AFP l'avocat Arié Alimi : « Il y a une opacité complète de la part de la municipalité, mais aussi des services d'enquête. Les parents ne sont pas informés sur la situation de leurs enfants, ni de l'étendue des violences sexuelles »",
+      "libelle": "Parole attribuée — l'avocat Arié Alimi : « Il y a une opacité complète de la part de la municipalité, mais aussi des services d'enquête. Les parents ne sont pas informés sur la situation de leurs enfants, ni de l'étendue des violences sexuelles »",
       "realisation": "inconnue",
       "portee": "établissement",
-      "acteur": "auprès de l'AFP l'avocat Arié Alimi",
+      "acteur": "l'avocat Arié Alimi",
       "territoire": null,
       "date": null,
       "periode": null,
@@ -1126,7 +1126,7 @@
         "publie_le": "2025-11-14"
       },
       "parole": {
-        "acteur": "auprès de l'AFP l'avocat Arié Alimi",
+        "acteur": "l'avocat Arié Alimi",
         "qualite": null,
         "citations": [
           {
@@ -1152,10 +1152,10 @@
     {
       "id": "2316620d6688",
       "nature": "parole",
-      "libelle": "Parole attribuée — à France Inter la maman qui a porté plainte : « Ça a été une vraie bombe dans notre vie »",
+      "libelle": "Parole attribuée — la maman qui a porté plainte : « Ça a été une vraie bombe dans notre vie »",
       "realisation": "inconnue",
       "portee": "établissement",
-      "acteur": "à France Inter la maman qui a porté plainte",
+      "acteur": "la maman qui a porté plainte",
       "territoire": null,
       "date": null,
       "periode": "2025-07",
@@ -1165,7 +1165,7 @@
         "publie_le": "2025-11-18"
       },
       "parole": {
-        "acteur": "à France Inter la maman qui a porté plainte",
+        "acteur": "la maman qui a porté plainte",
         "qualite": null,
         "citations": [
           {
@@ -1191,10 +1191,10 @@
     {
       "id": "25b8edd76d69",
       "nature": "parole",
-      "libelle": "Parole attribuée — un homme l'ayant côtoyé depuis l'enfance au Parisien : « C'était sincèrement le mec le plus charmant de la terre, vraiment le gendre idéal. Un grand gars avec une barbe d'une semaine, costaud avec des yeux clairs. Il était particulièrement calme. À l'école, c'était le chouchou de toutes les mamans. »",
+      "libelle": "Parole attribuée — un homme l'ayant côtoyé depuis l'enfance : « C'était sincèrement le mec le plus charmant de la terre, vraiment le gendre idéal. Un grand gars avec une barbe d'une semaine, costaud avec des yeux clairs. Il était particulièrement calme. À l'école, c'était le chouchou de toutes les mamans. »",
       "realisation": "inconnue",
       "portee": "établissement",
-      "acteur": "un homme l'ayant côtoyé depuis l'enfance au Parisien",
+      "acteur": "un homme l'ayant côtoyé depuis l'enfance",
       "territoire": null,
       "date": null,
       "periode": null,
@@ -1204,7 +1204,7 @@
         "publie_le": "2025-12-03"
       },
       "parole": {
-        "acteur": "un homme l'ayant côtoyé depuis l'enfance au Parisien",
+        "acteur": "un homme l'ayant côtoyé depuis l'enfance",
         "qualite": null,
         "citations": [
           {
@@ -1297,10 +1297,10 @@
     {
       "id": "2ecafd1ebf9f",
       "nature": "parole",
-      "libelle": "Parole attribuée — la Rezéenne : « La mairie avait simplement déplacé l’animateur »",
+      "libelle": "Parole attribuée — une personne citée par l’article : « La mairie avait simplement déplacé l’animateur »",
       "realisation": "inconnue",
       "portee": "établissement",
-      "acteur": "la Rezéenne",
+      "acteur": "une personne citée par l’article",
       "territoire": null,
       "date": null,
       "periode": null,
@@ -1310,7 +1310,7 @@
         "publie_le": "2025-12-14"
       },
       "parole": {
-        "acteur": "la Rezéenne",
+        "acteur": "une personne citée par l’article",
         "qualite": null,
         "citations": [
           {
@@ -1499,10 +1499,10 @@
     {
       "id": "481d355a6a0c",
       "nature": "parole",
-      "libelle": "Parole attribuée — la quarantenaire : « Le personnel de la mairie a pris nos coordonnées et nous avons été rappelés par la brigade des mineurs de Nantes afin de convenir d’un rendez-vous à l’unité d’accueil des enfants en danger (UAED) »",
+      "libelle": "Parole attribuée — une personne citée par l’article : « Le personnel de la mairie a pris nos coordonnées et nous avons été rappelés par la brigade des mineurs de Nantes afin de convenir d’un rendez-vous à l’unité d’accueil des enfants en danger (UAED) »",
       "realisation": "inconnue",
       "portee": "établissement",
-      "acteur": "la quarantenaire",
+      "acteur": "une personne citée par l’article",
       "territoire": null,
       "date": null,
       "periode": null,
@@ -1512,7 +1512,7 @@
         "publie_le": "2025-12-14"
       },
       "parole": {
-        "acteur": "la quarantenaire",
+        "acteur": "une personne citée par l’article",
         "qualite": null,
         "citations": [
           {
@@ -1730,10 +1730,10 @@
     {
       "id": "5e4e609e804f",
       "nature": "parole",
-      "libelle": "Parole attribuée — Johana Duhamel parente d'élève : « On nous a juste dit que certains faits auraient eu lieu l'année dernière et en ce qui concerne le troisième animateur, les faits qui remontent à septembre de cette année »",
+      "libelle": "Parole attribuée — parente d'élève : « On nous a juste dit que certains faits auraient eu lieu l'année dernière et en ce qui concerne le troisième animateur, les faits qui remontent à septembre de cette année »",
       "realisation": "inconnue",
       "portee": "établissement",
-      "acteur": "Johana Duhamel parente d'élève",
+      "acteur": "parente d'élève",
       "territoire": null,
       "date": null,
       "periode": null,
@@ -1743,7 +1743,7 @@
         "publie_le": "2025-10-17"
       },
       "parole": {
-        "acteur": "Johana Duhamel parente d'élève",
+        "acteur": "parente d'élève",
         "qualite": null,
         "citations": [
           {
@@ -1860,10 +1860,10 @@
     {
       "id": "67aeed25fd4f",
       "nature": "parole",
-      "libelle": "Parole attribuée — une mère de famille auprès de Franceinfo : « Je suis choquée. On se pose plein de questions. Pourquoi ? Comment ? Est-ce qu'il y a autre chose ? Est-ce qu'il a touché nos enfants ? On imagine beaucoup de choses »",
+      "libelle": "Parole attribuée — une mère de famille : « Je suis choquée. On se pose plein de questions. Pourquoi ? Comment ? Est-ce qu'il y a autre chose ? Est-ce qu'il a touché nos enfants ? On imagine beaucoup de choses »",
       "realisation": "inconnue",
       "portee": "établissement",
-      "acteur": "une mère de famille auprès de Franceinfo",
+      "acteur": "une mère de famille",
       "territoire": null,
       "date": null,
       "periode": null,
@@ -1873,7 +1873,7 @@
         "publie_le": "2025-12-03"
       },
       "parole": {
-        "acteur": "une mère de famille auprès de Franceinfo",
+        "acteur": "une mère de famille",
         "qualite": null,
         "citations": [
           {
@@ -2187,10 +2187,10 @@
     {
       "id": "72cb0bee848b",
       "nature": "parole",
-      "libelle": "Parole attribuée — aujourd'hui le maire de Paris, Emmanuel Grégoire : « Il faudrait avoir accès au traitement des antécédents judiciaires »",
+      "libelle": "Parole attribuée — le maire de Paris, Emmanuel Grégoire : « Il faudrait avoir accès au traitement des antécédents judiciaires »",
       "realisation": "inconnue",
       "portee": "établissement",
-      "acteur": "aujourd'hui le maire de Paris",
+      "acteur": "le maire de Paris",
       "territoire": null,
       "date": null,
       "periode": null,
@@ -2200,7 +2200,7 @@
         "publie_le": "2026-06-17"
       },
       "parole": {
-        "acteur": "aujourd'hui le maire de Paris",
+        "acteur": "le maire de Paris",
         "qualite": "Emmanuel Grégoire",
         "citations": [
           {
@@ -2278,10 +2278,10 @@
     {
       "id": "76c108656639",
       "nature": "parole",
-      "libelle": "Parole attribuée — à France Inter la maman qui a porté plainte : « Le nombre de cas dans notre quartier et dans Paris nous montre qu'il y a vrai problème systémique. On se sent seuls, incompris, parfois même pas crus. On veut que les choses bougent. »",
+      "libelle": "Parole attribuée — la maman qui a porté plainte : « Le nombre de cas dans notre quartier et dans Paris nous montre qu'il y a vrai problème systémique. On se sent seuls, incompris, parfois même pas crus. On veut que les choses bougent. »",
       "realisation": "inconnue",
       "portee": "établissement",
-      "acteur": "à France Inter la maman qui a porté plainte",
+      "acteur": "la maman qui a porté plainte",
       "territoire": null,
       "date": null,
       "periode": "2025-07",
@@ -2291,7 +2291,7 @@
         "publie_le": "2025-11-18"
       },
       "parole": {
-        "acteur": "à France Inter la maman qui a porté plainte",
+        "acteur": "la maman qui a porté plainte",
         "qualite": null,
         "citations": [
           {
@@ -2356,10 +2356,10 @@
     {
       "id": "7d7b2e54aa24",
       "nature": "parole",
-      "libelle": "Parole attribuée — l'un d'entre eux, : « j'apprends aux enfants à jouer aux échecs, je ne les accompagne pas aux toilettes »",
+      "libelle": "Parole attribuée — une personne citée par l’article : « j'apprends aux enfants à jouer aux échecs, je ne les accompagne pas aux toilettes »",
       "realisation": "inconnue",
       "portee": "établissement",
-      "acteur": "l'un d'entre eux,",
+      "acteur": "une personne citée par l’article",
       "territoire": null,
       "date": "2026-06-15",
       "periode": null,
@@ -2369,7 +2369,7 @@
         "publie_le": "2026-06-17"
       },
       "parole": {
-        "acteur": "l'un d'entre eux,",
+        "acteur": "une personne citée par l’article",
         "qualite": null,
         "citations": [
           {
@@ -2429,10 +2429,10 @@
     {
       "id": "83b629631b97",
       "nature": "parole",
-      "libelle": "Parole attribuée — ra cet ancien enquêteur de la Brigade de protection des mineurs à la juge : « Une famille avait été très insistante... J'avais le sentiment que l'enfant avait répondu ce que le parent avait envie d'entendre. Il y avait des copier-coller dans les propos rapportés des enfants »",
+      "libelle": "Parole attribuée — cet ancien enquêteur de la Brigade de protection des mineurs à la juge : « Une famille avait été très insistante... J'avais le sentiment que l'enfant avait répondu ce que le parent avait envie d'entendre. Il y avait des copier-coller dans les propos rapportés des enfants »",
       "realisation": "inconnue",
       "portee": "établissement",
-      "acteur": "ra cet ancien enquêteur de la Brigade de protection des mineurs à la juge",
+      "acteur": "cet ancien enquêteur de la Brigade de protection des mineurs à la juge",
       "territoire": null,
       "date": null,
       "periode": "2019-02",
@@ -2442,7 +2442,7 @@
         "publie_le": "2026-06-17"
       },
       "parole": {
-        "acteur": "ra cet ancien enquêteur de la Brigade de protection des mineurs à la juge",
+        "acteur": "cet ancien enquêteur de la Brigade de protection des mineurs à la juge",
         "qualite": null,
         "citations": [
           {
@@ -2463,10 +2463,10 @@
     {
       "id": "84b36ba0fde0",
       "nature": "parole",
-      "libelle": "Parole attribuée — au site d'investigation une mère d'élève ayant porté plainte : « Ce n'est pas vrai qu'ils préviennent immédiatement les parents »",
+      "libelle": "Parole attribuée — une mère d'élève ayant porté plainte : « Ce n'est pas vrai qu'ils préviennent immédiatement les parents »",
       "realisation": "inconnue",
       "portee": "établissement",
-      "acteur": "au site d'investigation une mère d'élève ayant porté plainte",
+      "acteur": "une mère d'élève ayant porté plainte",
       "territoire": null,
       "date": null,
       "periode": null,
@@ -2476,7 +2476,7 @@
         "publie_le": "2025-11-14"
       },
       "parole": {
-        "acteur": "au site d'investigation une mère d'élève ayant porté plainte",
+        "acteur": "une mère d'élève ayant porté plainte",
         "qualite": null,
         "citations": [
           {
@@ -2764,10 +2764,10 @@
     {
       "id": "a12dac160d0b",
       "nature": "parole",
-      "libelle": "Parole attribuée — l'un d'entre eux, : « J'ai été suspendu parce qu'un parent a écrit un mail pour dire que j'ai touché son enfant aux toilettes »",
+      "libelle": "Parole attribuée — une personne citée par l’article : « J'ai été suspendu parce qu'un parent a écrit un mail pour dire que j'ai touché son enfant aux toilettes »",
       "realisation": "inconnue",
       "portee": "établissement",
-      "acteur": "l'un d'entre eux,",
+      "acteur": "une personne citée par l’article",
       "territoire": null,
       "date": "2026-06-15",
       "periode": null,
@@ -2777,7 +2777,7 @@
         "publie_le": "2026-06-17"
       },
       "parole": {
-        "acteur": "l'un d'entre eux,",
+        "acteur": "une personne citée par l’article",
         "qualite": null,
         "citations": [
           {
@@ -3020,10 +3020,10 @@
     {
       "id": "b4c2b7e0d860",
       "nature": "parole",
-      "libelle": "Parole attribuée — la municipalité qui affirme : « coopérer pleinement avec les autorités afin que toute la lumière soit faite sur cette affaire »",
+      "libelle": "Parole attribuée — la municipalité : « coopérer pleinement avec les autorités afin que toute la lumière soit faite sur cette affaire »",
       "realisation": "inconnue",
       "portee": "établissement",
-      "acteur": "la municipalité qui affirme",
+      "acteur": "la municipalité",
       "territoire": null,
       "date": null,
       "periode": null,
@@ -3033,7 +3033,7 @@
         "publie_le": "2026-11-10"
       },
       "parole": {
-        "acteur": "la municipalité qui affirme",
+        "acteur": "la municipalité",
         "qualite": null,
         "citations": [
           {
@@ -3233,10 +3233,10 @@
     {
       "id": "bfc8a144a510",
       "nature": "parole",
-      "libelle": "Parole attribuée — la municipalité qui affirme : « À cette heure, l'agent concerné bénéficie, comme tout citoyen, de la présomption d'innocence tant que les faits n'ont pas été établis et jugés par la justice »",
+      "libelle": "Parole attribuée — la municipalité : « À cette heure, l'agent concerné bénéficie, comme tout citoyen, de la présomption d'innocence tant que les faits n'ont pas été établis et jugés par la justice »",
       "realisation": "inconnue",
       "portee": "établissement",
-      "acteur": "la municipalité qui affirme",
+      "acteur": "la municipalité",
       "territoire": null,
       "date": null,
       "periode": null,
@@ -3246,7 +3246,7 @@
         "publie_le": "2026-11-10"
       },
       "parole": {
-        "acteur": "la municipalité qui affirme",
+        "acteur": "la municipalité",
         "qualite": null,
         "citations": [
           {
@@ -3272,10 +3272,10 @@
     {
       "id": "c559b2e77398",
       "nature": "parole",
-      "libelle": "Parole attribuée — Me Cailliez qui réclame l’ouverture d’une information judiciaire : « Plus le temps passe et plus le risque d’enfouissement traumatique est grand »",
+      "libelle": "Parole attribuée — Me Cailliez : « Plus le temps passe et plus le risque d’enfouissement traumatique est grand »",
       "realisation": "inconnue",
       "portee": "établissement",
-      "acteur": "Me Cailliez qui réclame l’ouverture d’une information judiciaire",
+      "acteur": "Me Cailliez",
       "territoire": null,
       "date": null,
       "periode": null,
@@ -3285,7 +3285,7 @@
         "publie_le": "2026-03-11"
       },
       "parole": {
-        "acteur": "Me Cailliez qui réclame l’ouverture d’une information judiciaire",
+        "acteur": "Me Cailliez",
         "qualite": null,
         "citations": [
           {
@@ -3464,10 +3464,10 @@
     {
       "id": "d2a9b479ab6e",
       "nature": "parole",
-      "libelle": "Parole attribuée — Rachida Dati qui, la semaine dernière, a claqué la porte du dernier Conseil de Paris de la maire PS Anne Hidalgo pour dénoncer le : « Aucune action majeure n'a été mise en place pour connaître l'ampleur des faits commis »",
+      "libelle": "Parole attribuée — Rachida Dati, la semaine dernière, a claqué la porte du dernier Conseil de Paris de la maire PS Anne Hidalgo pour dénoncer le : « Aucune action majeure n'a été mise en place pour connaître l'ampleur des faits commis »",
       "realisation": "inconnue",
       "portee": "établissement",
-      "acteur": "Rachida Dati qui",
+      "acteur": "Rachida Dati",
       "territoire": null,
       "date": null,
       "periode": null,
@@ -3477,7 +3477,7 @@
         "publie_le": "2026-02-16"
       },
       "parole": {
-        "acteur": "Rachida Dati qui",
+        "acteur": "Rachida Dati",
         "qualite": "la semaine dernière, a claqué la porte du dernier Conseil de Paris de la maire PS Anne Hidalgo pour dénoncer le",
         "citations": [
           {
@@ -3532,10 +3532,10 @@
     {
       "id": "debc460e47e1",
       "nature": "parole",
-      "libelle": "Parole attribuée — la ville dans un communiqué : « Dès la première alerte donnée par la police nationale, cet agent a été suspendu »",
+      "libelle": "Parole attribuée — la ville : « Dès la première alerte donnée par la police nationale, cet agent a été suspendu »",
       "realisation": "inconnue",
       "portee": "établissement",
-      "acteur": "la ville dans un communiqué",
+      "acteur": "la ville",
       "territoire": null,
       "date": "2026-11-05",
       "periode": null,
@@ -3545,7 +3545,7 @@
         "publie_le": "2026-11-10"
       },
       "parole": {
-        "acteur": "la ville dans un communiqué",
+        "acteur": "la ville",
         "qualite": null,
         "citations": [
           {
@@ -3571,10 +3571,10 @@
     {
       "id": "e2ddb6f33a3f",
       "nature": "parole",
-      "libelle": "Parole attribuée — un homme l'ayant côtoyé depuis l'enfance au Parisien : « C'est impossible. Il est adorable, gentil. Personne n'aurait pu imaginer ça »",
+      "libelle": "Parole attribuée — un homme l'ayant côtoyé depuis l'enfance : « C'est impossible. Il est adorable, gentil. Personne n'aurait pu imaginer ça »",
       "realisation": "inconnue",
       "portee": "établissement",
-      "acteur": "un homme l'ayant côtoyé depuis l'enfance au Parisien",
+      "acteur": "un homme l'ayant côtoyé depuis l'enfance",
       "territoire": null,
       "date": null,
       "periode": null,
@@ -3584,7 +3584,7 @@
         "publie_le": "2025-12-03"
       },
       "parole": {
-        "acteur": "un homme l'ayant côtoyé depuis l'enfance au Parisien",
+        "acteur": "un homme l'ayant côtoyé depuis l'enfance",
         "qualite": null,
         "citations": [
           {
