@@ -14,6 +14,7 @@
 // =====================================================================
 import { HUBS_PERIMETRES } from './diagnostic-territoire.mjs';
 import { designerLocuteur } from './paroles-attribuees.mjs';
+import { neutraliserDecomptes } from './garde-publique.mjs';
 
 /**
  * Parole PUBLIÉE : même règle de désignation que l'extraction (04/12), appliquée aussi aux paroles validées avant elle (« l'édile à l'AFP », « -t-on », nom complet d'un
@@ -23,7 +24,7 @@ function paroleProjetee(f) {
   const p = f.parole, ctx = p.phrase ?? '';
   const d = designerLocuteur({ acteur: p.acteur, qualite: p.qualite ?? '', paragraphe: ctx, avant: ctx, tout: ctx });
   const sansNom = (t) => (d.retire ? String(t).split(d.retire).join(`[${d.acteur}]`) : t);
-  const citations = (p.citations || []).map((c) => ({ ...c, texte: sansNom(c.texte) }));
+  const citations = (p.citations || []).map((c) => ({ ...c, texte: neutraliserDecomptes(sansNom(c.texte), { citation: true }) }));   // phrase portant un décompte : « […] »
   const libelle = d.acteur === p.acteur && !d.retire ? f.libelle : `Parole attribuée — ${d.acteur}${d.qualite ? `, ${d.qualite}` : ''} : « ${citations.map((c) => c.texte).join(' […] ')} »`;
   return { libelle, acteur: d.acteur, parole: { acteur: d.acteur, qualite: d.qualite || null, citations, extrait_partiel: !!p.extrait_partiel, contexte: p.contexte } };
 }

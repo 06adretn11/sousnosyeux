@@ -18,6 +18,7 @@
 // =====================================================================
 
 import { repere, appliquerRelectures } from '../../../scripts/lib/chronologie.mjs';
+import { neutraliserObjet } from '../../../scripts/lib/garde-publique.mjs';
 import evenementsDoc from '../../../data/evenements.json';
 import reperesDoc from '../../../data/chronologie-reperes.json';
 
@@ -97,7 +98,8 @@ function ajusterInconnues(m: any, id: string): any {
 export function chargerHub(id: string): { matiere: any; prive: any | null } {
   const r = chargerHubBrut(id);
   const m = ajusterInconnues(r.matiere, id);
-  const dossiers = m?.dossiers ? Object.fromEntries(Object.entries(m.dossiers).map(([cid, d]) => [cid, appliquerRelectures(cid, d, reperesDoc)])) : undefined;
+  // Décompte d'enfants ou de victimes retiré AU RENDU (garde-publique.mjs) : le dossier approuvé reste intact, son empreinte d'approbation aussi.
+  const dossiers = m?.dossiers ? Object.fromEntries(Object.entries(m.dossiers).map(([cid, d]) => [cid, neutraliserObjet(appliquerRelectures(cid, d, reperesDoc))])) : undefined;
   return { ...r, matiere: dossiers ? { ...m, dossiers } : m };
 }
 export function chargerHubBrut(id: string): { matiere: any; prive: any | null } {

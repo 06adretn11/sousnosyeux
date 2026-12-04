@@ -10,17 +10,18 @@
 //   SÛRETÉ   · nombre exact d'enfants (ou décompte élevé de plaintes) · personne désignée par prénom + initiale (« Paul X. ») · nom complet d'un particulier comme locuteur
 //   ÉDITO    · « Cette décision n'est pas définitive » sans décision de jugement (condamnation, relaxe) · locuteur vague ou non relié à l'affaire · média/incise dans la
 //              désignation · texte tronqué
-// Sortie : un message Telegram listant les SEULS constats nouveaux (chacun n'est signalé qu'une fois), un résumé chiffré dans le journal du job — jamais d'extrait ni de nom
-// dans le journal (dépôt public).
-//   node scripts/controle-productions.mjs            contrôle + message Telegram des constats nouveaux
+// CORRECTION (04/12, « observe et corrige ») : faite là où le texte public se fabrique, à chaque passage — désignation des locuteurs et décomptes des paroles à la projection
+// (destinations.mjs), décomptes des fiches au rendu (garde-publique.mjs). Cette routine HEBDOMADAIRE vérifie que ces corrections tiennent. Pas de message Telegram, sauf
+// un défaut de SÛRETÉ encore visible sur une page SERVIE (une fois par constat) ; le reste va dans le résumé du job (comptes et identifiants d'affaires seulement).
+//   node scripts/controle-productions.mjs            contrôle hebdomadaire (CI)
 //   node scripts/controle-productions.mjs --local    contrôle seul, constats affichés en clair (poste de l'éditeur, jamais en CI)
 // =====================================================================
-import { readFileSync } from 'node:fs';
+import { readFileSync, appendFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { connecter } from './lib/neon.mjs';
 import { prevenir } from './lib/prevenir.mjs';
 import { schemaBoucle, journaliser } from './lib/telegram-clics.mjs';
-import { RE_NOMBRE_ENFANTS } from './lib/fiche-extraction.mjs';
+import { decompte } from './lib/garde-publique.mjs';
 import { defautsLocuteur } from './lib/paroles-attribuees.mjs';
 
 const LOCAL = process.argv.includes('--local');
@@ -34,9 +35,8 @@ const decision = (id) => /^(?:condamnation|relaxe)/.test(String(cases.get(id)?.s
 /** Règles appliquées à un TEXTE produit. @returns {{niveau:'sûreté'|'édito', regle:string, extrait:string|null}[]} */
 export function controlerTexte(texte, { caseId = null, social = false } = {}) {
   const t = String(texte ?? ''), r = [];
-  // Une date (« 4 mars », « 2026 ») devant un libellé de frise (« Plainte parents ») n'est pas un nombre d'enfants.
-  const m = RE_NOMBRE_ENFANTS.exec(t.replace(/\b\d{1,2}(?:er)?\s+(?:janvier|février|mars|avril|mai|juin|juillet|août|septembre|octobre|novembre|décembre)\b/gi, ' | ').replace(/\b(?:19|20)\d{2}\b/g, ' | '));
-  if (m) r.push({ niveau: 'sûreté', regle: 'nombre exact d’enfants ou décompte de plaintes', extrait: m[0] });
+  const m = decompte(t);   // dates (« 4 mars », « 2026 ») et composition familiale (« J'ai trois filles ») exclues
+  if (m) r.push({ niveau: 'sûreté', regle: 'nombre exact d’enfants ou décompte de plaintes', extrait: m.texte });
   const n = NOM_INITIALE.exec(t);
   if (n) r.push({ niveau: 'sûreté', regle: 'personne désignée par prénom + initiale', extrait: null });
   if (RE_NON_DEFINITIVE.test(t) && caseId && !decision(caseId) && !/appel|pourvoi/i.test(t)) r.push({ niveau: 'édito', regle: '« décision non définitive » sans décision de jugement', extrait: null });
@@ -92,19 +92,23 @@ console.log(`contrôle des productions : ${constats.length} constat(s) — sûre
 const ligne = (c) => `• [${c.niveau}] ${c.perimetre} · ${c.caseId ?? '—'} (${c.ref}) : ${c.regle}${c.extrait ? ` — « ${c.extrait} »` : ''}`;
 if (LOCAL) { for (const c of constats) console.log(ligne(c)); process.exit(0); }
 
+// Résumé du job : comptes par niveau, périmètre et règle, avec les identifiants d'affaires — jamais d'extrait ni de nom (dépôt public).
+const resume = new Map();
+for (const c of constats) { const k = `${c.niveau} · ${c.perimetre} · ${c.regle}`; resume.set(k, [...(resume.get(k) ?? []), c.caseId ?? '—']); }
+const lignes = ['## Contrôle hebdomadaire des productions', '', `${constats.length} constat(s) ; ${pagesLues} fiche(s) servie(s) lue(s).`, '', ...[...resume].map(([k, ids]) => `- ${k} : ${ids.length} (${[...new Set(ids)].join(', ')})`)];
+if (process.env.GITHUB_STEP_SUMMARY) appendFileSync(process.env.GITHUB_STEP_SUMMARY, `${lignes.join('\n')}\n`);
+
+// Seule alerte : un défaut de SÛRETÉ encore visible sur le site SERVI (la correction automatique n'a pas tenu). Une fois par constat.
 const S = await schemaBoucle(sql);
 const nouveaux = [];
-for (const c of constats) {
+for (const c of constats.filter((x) => x.niveau === 'sûreté' && x.perimetre.startsWith('site'))) {
   const k = cle(c);
   const [deja] = S.journal ? await sql`select 1 x from telegram_journal where kind = 'application' and cle = ${k} limit 1` : [];
   if (!deja) nouveaux.push({ ...c, k });
 }
-console.log(`constats nouveaux : ${nouveaux.length}`);
+console.log(`défauts de sûreté servis, nouveaux : ${nouveaux.length}`);
 if (nouveaux.length) {
   const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-  nouveaux.sort((a, b) => (a.niveau === b.niveau ? 0 : a.niveau === 'sûreté' ? -1 : 1));
-  const corps = nouveaux.slice(0, 25).map((c) => esc(ligne(c))).join('\n');
-  const ok = await prevenir(`🛡️ <b>Contrôle des productions</b> — ${nouveaux.length} constat(s) nouveau(x) (sûreté d’abord). Rien n’a été modifié.\n\n${corps}${nouveaux.length > 25 ? `\n… et ${nouveaux.length - 25} autre(s).` : ''}`);
+  const ok = await prevenir(`🛡️ <b>Sûreté — défaut encore visible sur le site</b> malgré la correction automatique (${nouveaux.length}) :\n\n${nouveaux.slice(0, 10).map((c) => esc(ligne(c))).join('\n')}`);
   if (ok && S.journal) for (const c of nouveaux) await journaliser(sql, { kind: 'application', cle: c.k, resultat: 'signale', details: { regle: c.regle } });
-  console.log(ok ? 'message envoyé' : 'message NON envoyé (Telegram indisponible) : constats re-signalés au prochain passage');
 }
