@@ -403,15 +403,30 @@ export async function proposerNouveautes(deps) {
   const now = compo.now;
   // Instagram rejoint le MÊME message (visuel + texte + bouton) quand son canal est actif et que l'événement est dans son périmètre ; sa décision et son envoi restent indépendants (relais-instagram.mjs).
   const igAct = deps.instagram ? verifierActivationInstagram({ activation, igRow: deps.instagram.igRow, now, canalConfigure: deps.instagram.canalConfigure }) : null;
+  // RELANCE APRÈS ÉCHEC BUFFER (data/relais-relancer.json, décision de l'éditeur, 04/12 Saint-Aubin) : pour les canaux NOMMÉS dont la publication a échoué, l'échec est archivé
+  // et une NOUVELLE proposition est faite (clé « <événement>#relance:1 »), recomposée avec les règles du jour, sur ces seuls canaux — un canal déjà publié n'est jamais repris.
+  // Elle attend un nouveau GO, comme toute proposition.
+  if (ecrire && deps.relancer?.size) {
+    for (const [k, r] of deps.relancer) {
+      for (const canal of r.canaux) if (await port.archiverEchec?.(k, canal)) log(`· relance ${k} [${canal}] : échec archivé, nouvelle proposition possible`);
+      if (r.canaux.includes('instagram')) await port.marquerRelanceInstagram?.(k);
+    }
+  }
   const candidats = await port.candidats(activation.t0);
   bilan.candidats = candidats.length;
   for (const c of candidats) {
     c.event_key = c.type === 'new_case' ? cleEvenement('new_case', c.case_id) : cleEvenement('case_update', c.case_id, c.statut_apres);
-    const prop = await port.propositionParEvenement(c.event_key);
+    const relance = deps.relancer?.get(c.event_key) ?? null;
+    // Relance : la proposition d'origine (décidée) est ignorée, la proposition de relance la remplace ; une seule relance par événement.
+    const prop = await port.propositionParEvenement(relance ? `${c.event_key}#relance:1` : c.event_key);
     // REPROPOSITION CIBLÉE (data/relais-reproposer.json) : toutes les propositions OUVERTES d'un événement NOMMÉ (X / Facebook et Instagram, jamais décidées) sont REMPLACÉES par une seule proposition commune
     // (clé « <événement>#commun:<id> »). Aucune décision n'est enregistrée sur les anciennes (elles sont seulement refermées) ; si une décision existe déjà sur cet événement, rien n'est reproposé.
-    let cleProp = c.event_key, anterieures = [];
-    if (deps.reproposer?.has(c.event_key)) {
+    let cleProp = relance ? `${c.event_key}#relance:1` : c.event_key, anterieures = [];
+    // Canaux relancés réellement libres : leur échec a été archivé, aucune autre ligne (publiée, en cours) ne les occupe.
+    const libres = [];
+    if (relance) for (const k of relance.canaux) if (!(await deps.ledger?.lire(c.event_key, k))) libres.push(k);
+    if (relance && !libres.length) { log(`· relance ${c.case_id} : aucun canal libre (déjà publié ou en cours) — rien à reproposer`); continue; }
+    if (!relance && deps.reproposer?.has(c.event_key)) {
       const rows = await port.propositionsDeEvenement(c.event_key);
       // Proposition commune déjà faite (remplaçante, ou proposition d'origine) : on ne la refait pas ; on la renvoie si elle n'est pas partie, et on propose X seul s'il n'était pas publiable à l'époque.
       const commune = rows.find((p) => p.event_key.startsWith(`${c.event_key}#commun:`)) ?? rows.find((p) => p.identite?.commun && !/#(instagram|x):/.test(p.event_key));
@@ -429,7 +444,8 @@ export async function proposerNouveautes(deps) {
     const cc = { ...c, event_key: cleProp };
     const exclus = await port.exclusionsDe(c.event_key);
     const ctx = { t0: activation.t0, now, holds, entree: compo.cases.get(c.case_id) ?? null, ficheHash: compo.ev.fiches_approuvees?.[c.case_id]?.hash ?? null, dossierCourant: compo.dossierFiche?.(c.case_id)?.d ?? null,
-      servi: deps.servi(c.case_id), ficheServie: await deps.ficheServie(c.case_id), proposition: false, ledger: await port.ledgerDe(c.event_key), exclusions: exclus };
+      // Relance : le journal de l'événement contient la publication réussie des autres canaux (X) — seuls les canaux libres sont proposés (contrôle ci-dessus et ci-dessous).
+      servi: deps.servi(c.case_id), ficheServie: await deps.ficheServie(c.case_id), proposition: false, ledger: relance ? false : await port.ledgerDe(c.event_key), exclusions: exclus };
     const v = evaluerCandidat(c, ctx);
     if (!v.ok) { bilan.bloquees++; log(`· ${c.type} ${c.case_id} : SILENCE — ${v.raisons.join(' ; ')}`); continue; }
     const comp = composerEvenement(c, compo);
@@ -438,7 +454,8 @@ export async function proposerNouveautes(deps) {
       if (comp.canaux[k]?.ok && !canauxConfigures.includes(k)) comp.canaux[k] = { ok: false, motifs: ['canal non configuré'] };
       if (comp.canaux[k]?.ok && await port.empreinteTexteExclue(k, empreinteTexte(comp.canaux[k].texte))) comp.canaux[k] = { ok: false, motifs: ['texte identique à une publication déjà faite (exclusion)'] };
     }
-    let proposables = CANAUX_RELAIS.filter((k) => comp.canaux[k]?.ok);
+    let proposables = CANAUX_RELAIS.filter((k) => comp.canaux[k]?.ok && (!relance || libres.includes(k)));
+    if (relance) for (const k of CANAUX_RELAIS) if (!libres.includes(k) && comp.canaux[k]?.ok) comp.canaux[k] = { ok: false, motifs: ['hors relance (déjà publié ou non relancé)'] };
     if (proposables.length) proposables = await appliquerPareFeu({ c: cc, comp, canaux: proposables, port, now });
     let visuel = null;
     if (proposables.length) {
@@ -448,7 +465,7 @@ export async function proposerNouveautes(deps) {
     if (!proposables.length) { bilan.bloquees++; log(`· ${c.type} ${c.case_id} : SILENCE — aucun canal publiable : ${CANAUX_RELAIS.map((k) => `${k}: ${motifsPublics((comp.canaux[k]?.motifs || []).join(' ; '))}`).join(' | ')}`); continue; }
     // Instagram dans le même message : mêmes contrôles que son passage autonome (point de départ, décisions, pare-feu, légende, visuel). Une panne ici n'empêche jamais X / Facebook.
     let igJoint = null;
-    if (ecrire && visuel?.image && igAct?.actif && dansPerimetreInstagram(c, igAct, deps.instagram.amorcage).ok) {
+    if (ecrire && visuel?.image && igAct?.actif && (!relance || libres.includes('instagram')) && dansPerimetreInstagram(c, igAct, deps.instagram.amorcage).ok) {
       try {
         const ex = await examinerInstagram({ c, base: c.event_key, deps: { ...deps, amorcage: deps.instagram.amorcage }, act: igAct, rejouer: anterieures.length > 0, ignorer: new Set(anterieures.map((a) => a.proposal_id)) });
         if (ex.etat === 'ok') igJoint = ex; else if (ex.etat === 'silence') log(`· instagram ${c.type} ${c.case_id} : SILENCE — ${motifsPublics(ex.motif)}`);

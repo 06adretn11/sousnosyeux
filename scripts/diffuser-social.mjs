@@ -225,6 +225,8 @@ const artefact = new Map(lire('data/cases.json').cases.map((c) => [c.case_id, c]
 const holds = new Set((lire('data/publication-holds.json').holds || []).map((h) => h.case_id));
 // Événements dont la proposition ANTÉRIEURE au visuel partagé (jamais décidée) doit être reproposée avec visuel : liste explicite et versionnée (voir relais-social.mjs, « reproposition ciblée »).
 const reproposer = new Set((lire('data/relais-reproposer.json').evenements || []));
+// Relances après échec de publication (décision de l'éditeur) : liste explicite et versionnée (voir relais-social.mjs, « relance après échec Buffer »).
+const relancer = new Map((lire('data/relais-relancer.json').relances || []).map((r) => [r.event_key, { canaux: (r.canaux || []).filter((k) => ['facebook', 'instagram'].includes(k)) }]));
 let wording = null;
 async function composition() {
   if (!wording) wording = await import('../web/src/lib/etat-wording.ts'); // formulation officielle du site
@@ -420,7 +422,7 @@ const alerter = async (texte) => { if (ECRIRE) await prevenir(texte); };
 // servi() est synchrone dans l'évaluateur : la page d'accueil est lue avant la boucle (une seule requête), seulement s'il y a un candidat potentiel.
 if (activation.actif) await accueil();
 const resultat = await executerCycle({
-  port, compo, activation, holds, ecrire: ECRIRE, log, alerter, buffer, ledger, reproposer,
+  port, compo, activation, holds, ecrire: ECRIRE, log, alerter, buffer, ledger, reproposer, relancer,
   // Instagram rejoint le MÊME message que X / Facebook (un visuel, les textes, un bouton GO par réseau) ; sa décision et son envoi restent les siens.
   instagram: INSTAGRAM_CONFIGURE ? { igRow: await port.t0Canal('instagram').catch(() => null), canalConfigure: INSTAGRAM_CONFIGURE, amorcage: AMORCAGE_INSTAGRAM } : null,
   canauxConfigures: CANAUX_ACTIFS.filter((c) => CANAL_ID[c]), channelIds: CANAL_ID, delaiMin: DELAI_MIN,

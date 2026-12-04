@@ -230,7 +230,8 @@ export async function examinerInstagram({ c, base, deps, act, rejouer = false, i
   const { port, compo, activation, holds, ledger } = deps;
   const now = compo.now;
   const amorcage = !!deps.amorcage && deps.amorcage === base;
-  const props = (await port.propositionsInstagramDeEvenement(base)).filter((p) => !ignorer.has(p.proposal_id));
+  // Un GO dont la publication a échoué puis été RELANCÉE par l'éditeur (résolution « relance: … », data/relais-relancer.json) ne vaut plus décision pour cet événement.
+  const props = (await port.propositionsInstagramDeEvenement(base)).filter((p) => !ignorer.has(p.proposal_id) && !String(p.resolution ?? '').startsWith('relance:'));
   const ouverte = props.find((p) => !p.decision && !p.resolution && new Date(p.expire_at) > now);
   if (props.some((p) => p.decision === 'GO_I' || p.decision === 'REFUS')) return { etat: 'ignore' };       // décidé : jamais reproposé
   if (await ledger.lire(base, CANAL_INSTAGRAM)) return { etat: 'ignore' };                                  // déjà diffusé (ou en cours) sur Instagram : une seule fois par événement

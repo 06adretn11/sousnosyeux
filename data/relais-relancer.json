@@ -1,0 +1,6 @@
+{
+  "_meta": "RELANCE APRÈS ÉCHEC DE PUBLICATION (décision de l'éditeur). Pour chaque événement listé, sur les seuls canaux nommés dont la publication a ÉCHOUÉ dans Buffer : l'échec est archivé dans le journal (clé « <événement>#echec:<post> », historique conservé) et une NOUVELLE proposition est faite, recomposée avec les règles du jour (texte et visuel), qui attend un nouveau GO. Un canal déjà publié ou en cours n'est jamais repris. Une seule relance par événement. Saint-Aubin (04/12) : Facebook et Instagram en échec le 03/12 (canaux Meta déconnectés), posts supprimés dans Buffer ; X déjà publié.",
+  "relances": [
+    { "event_key": "case_update|FR-2026-0144|etape-55e3f9e4-0", "canaux": ["facebook", "instagram"] }
+  ]
+}
