@@ -193,6 +193,21 @@ section('8. Timeout ou statut API incertain → réconciliation avant tout nouve
   be.posts.get('p1').status = 'error';
   await suivreLigne({ row: le.lignes.get('new_case|FR-2026-0200|x'), ledger: le, buffer: be, now: NOW, alerter: ae });
   verifie('erreur de publication signalée par Buffer : « echec » + alerte', le.lignes.get('new_case|FR-2026-0200|x').etat === 'echec' && ae.liste.length === 1);
+  { // 03/12 : canaux Facebook/Instagram déconnectés — motif réel, alerte unique, relance manuelle dans Buffer suivie jusqu'à la publication.
+    const ligneE = () => le.lignes.get('new_case|FR-2026-0200|x');
+    await suivreLigne({ row: ligneE(), ledger: le, buffer: be, now: NOW, alerter: ae });
+    verifie('échec suivi, même motif : aucune nouvelle alerte', ae.liste.length === 1 && ligneE().etat === 'echec');
+    be.posts.get('p1').error = { message: 'Channel disconnected, please reconnect' };
+    await suivreLigne({ row: ligneE(), ledger: le, buffer: be, now: NOW, alerter: ae });
+    await suivreLigne({ row: ligneE(), ledger: le, buffer: be, now: NOW, alerter: ae });
+    verifie('motif Buffer précisé : enregistré et signalé UNE fois', ae.liste.length === 2 && /Channel disconnected/.test(ae.liste[1]) && ligneE().erreur === 'Channel disconnected, please reconnect');
+    be.posts.get('p1').status = 'sent'; be.posts.get('p1').externalLink = 'https://fb.test/1';
+    await suivreLigne({ row: ligneE(), ledger: le, buffer: be, now: NOW, alerter: ae });
+    verifie('relancé dans Buffer après reconnexion : le journal passe à « verifie » avec le permalien', ligneE().etat === 'verifie' && ligneE().permalien === 'https://fb.test/1');
+    const src = (f) => readFileSync(new URL(`../lib/${f}`, import.meta.url), 'utf8');
+    verifie('Buffer : le motif est demandé (error { message … }) ; les échecs avec post Buffer restent suivis 7 jours',
+      /error \{ message supportUrl \}/.test(src('buffer.mjs')) && /etat = 'echec' and buffer_post_id is not null and created_at > now\(\) - interval '7 days'/.test(src('relais-social-db.mjs')));
+  }
   // Réservation d’un événement qui n’est plus éligible : on retrouve, on ne crée jamais.
   const lr = journal(), br = bufferFactice({ creer: async () => { throw new ErreurBuffer('incertain', 'x'); } });
   await diffuserCanal({ ev: evNew(), canal: 'x', texte: 't utm_content=fr-2026-0200', channelId: 'CX', ledger: lr, buffer: br, now: NOW });

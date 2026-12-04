@@ -17,7 +17,8 @@ export class ErreurBuffer extends Error {
   constructor(kind, message, status = null) { super(message); this.name = 'ErreurBuffer'; this.kind = kind; this.status = status; }
 }
 
-const SORTIE_POST = 'id status dueAt sentAt externalLink channelId text';
+// `error` (PostPublishingError : message, supportUrl) : motif RÉEL d'un échec de publication (03/12 : canaux Facebook/Instagram déconnectés, alerte restée générique).
+const SORTIE_POST = 'id status dueAt sentAt externalLink channelId text error { message supportUrl }';
 
 /** @param {{cle:string, organisationId:string, fetchImpl?:Function, timeoutMs?:number, endpoint?:string}} o */
 export function clientBuffer({ cle, organisationId = null, fetchImpl = globalThis.fetch, timeoutMs = 20000, endpoint = 'https://api.buffer.com' }) {

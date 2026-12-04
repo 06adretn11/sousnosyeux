@@ -757,6 +757,9 @@ console.log('\nF. Aucun contournement : seuls les chemins protégés atteignent 
       controlerFraicheur({ source: s15, dateFait: '2026-12-20', now: n15, annonce: true }).length === 0
       && controlerFraicheur({ source: s15, dateFait: '2026-12-15', now: n15, annonce: true }).some((m) => /information non récente/.test(m))
       && controlerFraicheur({ source: s15, dateFait: '2026-11-30', now: n15 }).some((m) => /information non récente/.test(m)));
+    const ph = (statut) => wording.phrasesEtat(statut, { statut, date: null, finalite: 'non_definitive', suites: [] }, { media: 'ici' }).join(' ');
+    verifie('« Cette décision n’est pas définitive » seulement pour une condamnation ou une relaxe, jamais pour une mise en examen (Saint-Aubin 03/12)',
+      !/décision n'est pas définitive/.test(ph('mise en examen')) && /décision n'est pas définitive/.test(ph('condamnation non définitive')) && /décision n'est pas définitive/.test(ph('relaxe / non-lieu / classement')));
     verifie('relais : date dérivée seulement si l’étape n’en a pas ; « annonce » réservé aux audiences et renvois, transmis aussi à Instagram',
       rs.includes('date: c.etape.date ?? dateEcriteDans(c.etape.texte, c.etape.publie_le)') && rs.includes("['audience_appel', 'audience', 'audience_simple', 'renvoi'].includes(evt?.type)")
       && readFileSync(join(racine, 'scripts/lib/relais-instagram.mjs'), 'utf8').includes('annonce: !!comp.annonce'));
