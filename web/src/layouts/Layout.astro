@@ -28,6 +28,7 @@ import '@fontsource/playfair-display/latin-400-italic.css';
 import '@fontsource/playfair-display/latin-ext-400-italic.css';
 
 import { jsonPourScript } from '../../../scripts/lib/json-script.mjs';
+import Social from '../components/Social.astro';
 
 const { title, description, variant = 'page', noindex = false, jsonld } = Astro.props;
 const path = Astro.url.pathname.replace(/\/+$/, '') || '/';
@@ -114,8 +115,11 @@ const isActive = (href: string) => {
             })}
           </ul>
         </nav>
+        <Social variante="header" />
       </div>
     </header>
+    {/* Étroit (< 800 px) : l'en-tête n'a pas la place (cibles tactiles) → même bloc, juste sous l'en-tête. Un seul des deux est affiché (display:none = hors arbre d'accessibilité). */}
+    <div class="social-bar"><Social variante="bar" /></div>
 
     <main><slot /></main>
 
@@ -280,6 +284,61 @@ const isActive = (href: string) => {
         color: white;
       }
 
+      /* ── RÉSEAUX SOCIAUX (header) ── */
+      .site-header nav { margin-left: auto; }
+      .social {
+        display: flex;
+        align-items: center;
+        flex-shrink: 0;
+      }
+      /* Header : à partir de 800 px seulement (en dessous, le bandeau .social-bar prend le relais). */
+      .social--header {
+        display: none;
+        padding-left: 0.5rem;
+        border-left: 1px solid var(--border);
+      }
+      .social-bar {
+        background: var(--bg-card);
+        border-bottom: 1px solid var(--border);
+        padding: 0 calc(1.25rem + var(--safe-r)) 0 calc(1.25rem + var(--safe-l));
+      }
+      .social--bar {
+        justify-content: flex-end;
+        gap: 0.25rem;
+        max-width: 1160px;
+        margin: 0 auto;
+        height: 40px;
+      }
+      .social--bar .social-label { display: inline; margin-right: 0.35rem; }
+      .social--bar .social-link { width: 40px; height: 40px; }
+      @media (min-width: 800px) {
+        .social--header { display: flex; }
+        .social-bar { display: none; }
+      }
+      @media (min-width: 1080px) {
+        .social--header .social-label { display: inline; padding-left: 0.25rem; }
+      }
+      .social-label {
+        display: none;
+        font-family: var(--mono);
+        font-size: 0.72rem;
+        color: var(--muted);
+        white-space: nowrap;
+        margin-right: 0.15rem;
+      }
+      .social-link {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 32px;
+        height: 32px;
+        color: var(--muted);
+        border-radius: 4px;
+        transition: color 0.12s;
+      }
+      .social-link:hover { color: var(--text); background: #F3F3F1; }
+      .social-link:focus-visible { outline: 2px solid var(--blue); outline-offset: 1px; }
+
       /* ── FOOTER ── */
       .site-footer {
         background: #111111;
@@ -388,8 +447,8 @@ const isActive = (href: string) => {
         .prose { padding: 2.5rem 1rem 4rem; }
         .prose h1 { font-size: 2.1rem; }
       }
-      /* Largeur intermédiaire : le menu complet (6 entrées) ne tient pas ; « Mentions légales » reste dans le pied de page. */
-      @media (min-width: 720px) and (max-width: 819px) {
+      /* Largeur intermédiaire : le menu complet (6 entrées) + les réseaux sociaux ne tiennent pas ; « Mentions légales » reste dans le pied de page. */
+      @media (min-width: 720px) and (max-width: 959px) {
         .site-header nav li.nav-mentions { display: none; }
       }
     </style>

@@ -1,0 +1,19 @@
+---
+// Liens vers les comptes officiels SNY (vérifiés le 04/12/2026). Liens simples : aucun SDK, widget ni script tiers.
+// Glyphes monochromes inline (couleur du texte du header) ; styles dans layouts/Layout.astro (.social*).
+interface Props { variante: 'header' | 'bar' }
+const { variante } = Astro.props;
+const comptes = [
+  { href: 'https://x.com/sousnosyeux_org', label: 'Suivre SNY sur X', path: 'M18.9 1.15h3.68l-8.04 9.19L24 22.85h-7.41l-5.8-7.59-6.64 7.59H.47l8.6-9.83L0 1.15h7.59l5.24 6.93zM17.61 20.64h2.04L6.49 3.24H4.3z' },
+  { href: 'https://www.instagram.com/sousnosyeux_org/', label: 'Suivre SNY sur Instagram', path: 'M7 2h10a5 5 0 0 1 5 5v10a5 5 0 0 1-5 5H7a5 5 0 0 1-5-5V7a5 5 0 0 1 5-5zm0 2a3 3 0 0 0-3 3v10a3 3 0 0 0 3 3h10a3 3 0 0 0 3-3V7a3 3 0 0 0-3-3zm5 3.5a4.5 4.5 0 1 1 0 9 4.5 4.5 0 0 1 0-9zm0 2a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5zM17.25 5.5a1.25 1.25 0 1 1 0 2.5 1.25 1.25 0 0 1 0-2.5z' },
+  { href: 'https://www.facebook.com/sousnosyeuxorg/', label: 'Suivre SNY sur Facebook', path: 'M24 12a12 12 0 1 0-13.88 11.85v-8.38H7.08V12h3.04V9.36c0-3 1.79-4.67 4.53-4.67 1.31 0 2.68.24 2.68.24v2.95h-1.51c-1.49 0-1.95.92-1.95 1.87V12h3.32l-.53 3.47h-2.79v8.38A12 12 0 0 0 24 12z' },
+];
+---
+<div class={`social social--${variante}`} role="group" aria-label="Suivre SNY sur les réseaux sociaux">
+  <span class="social-label" aria-hidden="true">Suivre SNY</span>
+  {comptes.map((c) => (
+    <a href={c.href} class="social-link" aria-label={c.label} title={c.label} rel="me noopener noreferrer" target="_blank">
+      <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path d={c.path} fill="currentColor" fill-rule="evenodd" /></svg>
+    </a>
+  ))}
+</div>

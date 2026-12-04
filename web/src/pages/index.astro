@@ -308,10 +308,12 @@ function caseYear(c: typeof allCases[0]): string {
     const racine = document.documentElement;
     const bandeInfo = document.getElementById('info-band');
     const barreFiltres = document.getElementById('toolbar');
+    const bandeSociale = document.querySelector('.social-bar'); // écran étroit : liens réseaux sociaux sous l'en-tête (0 px quand masquée)
     const mesurerAuDessus = () => {
       if (!bandeInfo || !barreFiltres) return;
       const entete = parseFloat(getComputedStyle(racine).getPropertyValue('--header-h')) || 60;
-      racine.style.setProperty('--above-map-h', `${Math.ceil(entete + bandeInfo.getBoundingClientRect().height + barreFiltres.getBoundingClientRect().height)}px`);
+      const sociale = bandeSociale ? bandeSociale.getBoundingClientRect().height : 0;
+      racine.style.setProperty('--above-map-h', `${Math.ceil(entete + sociale + bandeInfo.getBoundingClientRect().height + barreFiltres.getBoundingClientRect().height)}px`);
     };
     mesurerAuDessus();
 
