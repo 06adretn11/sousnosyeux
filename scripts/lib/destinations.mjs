@@ -13,6 +13,20 @@
 // Une information qu'aucun bloc existant ne peut accueillir sans forcer le sens d'une page est un BLOCAGE explicite (revue ciblée), jamais une insertion forcée.
 // =====================================================================
 import { HUBS_PERIMETRES } from './diagnostic-territoire.mjs';
+import { designerLocuteur } from './paroles-attribuees.mjs';
+
+/**
+ * Parole PUBLIÉE : même règle de désignation que l'extraction (04/12), appliquée aussi aux paroles validées avant elle (« l'édile à l'AFP », « -t-on », nom complet d'un
+ * particulier). Contexte = la phrase de l'article conservée avec la parole ; le nom d'un particulier est retiré de la désignation ET des citations.
+ */
+function paroleProjetee(f) {
+  const p = f.parole, ctx = p.phrase ?? '';
+  const d = designerLocuteur({ acteur: p.acteur, qualite: p.qualite ?? '', paragraphe: ctx, avant: ctx, tout: ctx });
+  const sansNom = (t) => (d.retire ? String(t).split(d.retire).join(`[${d.acteur}]`) : t);
+  const citations = (p.citations || []).map((c) => ({ ...c, texte: sansNom(c.texte) }));
+  const libelle = d.acteur === p.acteur && !d.retire ? f.libelle : `Parole attribuée — ${d.acteur}${d.qualite ? `, ${d.qualite}` : ''} : « ${citations.map((c) => c.texte).join(' […] ')} »`;
+  return { libelle, acteur: d.acteur, parole: { acteur: d.acteur, qualite: d.qualite || null, citations, extrait_partiel: !!p.extrait_partiel, contexte: p.contexte } };
+}
 
 const norm = (s) => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
 
@@ -130,9 +144,10 @@ export function construireMatiere(faits, ctx) {
     const id_ = { id: f.id, case_id: terr ? null : f.case_id, etablissement: terr ? null : f.etablissement ?? null, portee: f.portee, territoire: f.territoire ?? null, libelle: f.libelle };
     for (const b of d.bloques) bloques.push({ ...id_, raison: b });
     if (!d.fiche && !d.hubs.length) { if (!d.bloques.length) conservees.push(id_); continue; }
+    const pp = f.nature === 'parole' && f.parole ? paroleProjetee(f) : null;
     matiere.push({
-      id: f.id, nature: f.nature, libelle: f.libelle, realisation: f.realisation, portee: f.portee, acteur: f.acteur, territoire: f.territoire ?? null,
-      date: f.date ?? null, periode: f.periode ?? null, source: f.source, ...(f.nature === 'parole' && f.parole ? { parole: { acteur: f.parole.acteur, qualite: f.parole.qualite ?? null, citations: f.parole.citations, extrait_partiel: !!f.parole.extrait_partiel, contexte: f.parole.contexte } } : {}), ...(f.ajustements?.length ? { ajustements: f.ajustements } : {}), ...(f.portee === 'territoire' ? {} : { etablissement: ctx.cases.get(f.case_id)?.etablissement ?? null }), case_id: terr && ctx.holds.has(f.case_id) ? null : f.case_id, event_id: f.event_id ?? null, destinations: { fiche: d.fiche, hubs: d.hubs },
+      id: f.id, nature: f.nature, libelle: pp?.libelle ?? f.libelle, realisation: f.realisation, portee: f.portee, acteur: pp?.acteur ?? f.acteur, territoire: f.territoire ?? null,
+      date: f.date ?? null, periode: f.periode ?? null, source: f.source, ...(pp ? { parole: pp.parole } : {}), ...(f.ajustements?.length ? { ajustements: f.ajustements } : {}), ...(f.portee === 'territoire' ? {} : { etablissement: ctx.cases.get(f.case_id)?.etablissement ?? null }), case_id: terr && ctx.holds.has(f.case_id) ? null : f.case_id, event_id: f.event_id ?? null, destinations: { fiche: d.fiche, hubs: d.hubs },
     });
   }
   matiere.sort((a, b) => a.id.localeCompare(b.id));
