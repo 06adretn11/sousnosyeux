@@ -25,6 +25,134 @@ const NOM_INITIALE = /\b[A-ZÉÈ][a-zéèëï-]+\s+[A-ZÉÈ]\.(?![a-zA-Z])/;
 const NOMBRE_ENFANTS = /\b(?:deux|trois|quatre|cinq|six|sept|huit|neuf|dix|onze|douze|treize|quinze|vingt|\d+)\s+(?:des\s+|d['’]entre\s+eux\s+)?(?:enfants|élèves|fillettes|garçons|petites|petits)\b/i;
 const MOTS = (s) => (String(s).match(/[\p{L}\p{N}'’-]+/gu) || []).length;
 
+// ---------------------------------------------------------------------
+// DÉSIGNATION PUBLIQUE DU LOCUTEUR (04/12, retours d'Adrien sur Ustaritz et Saint-Stanislas) : « le quinquagénaire », « le Nantais », « celui qui est suivi… »,
+// « le porte-parole » ne disent pas de QUI on parle ; « Thierry J… » (nom complet d'un particulier, victime potentielle) ne doit jamais sortir. Le locuteur public est :
+//   · une fonction publique ou un rôle déjà relié à l'affaire → gardé (complété depuis l'article s'il est nu : « le porte-parole » → « le porte-parole des victimes de … ») ;
+//   · le nom complet d'un particulier → retiré, remplacé par sa qualité ou un rôle tiré de l'article ;
+//   · une désignation vague → remplacée par un rôle tiré de l'article (« un ancien élève de l'établissement », « une victime présumée », « un parent »…).
+// Le nom retiré n'est conservé nulle part (ni proposition, ni base) : il est aussi remplacé dans la citation et la phrase de contexte.
+// ---------------------------------------------------------------------
+// Testées sur le texte APLATI (sans accents) : en JavaScript, \b ne voit pas « é » comme une lettre (« édile », « élève » jamais reconnus sinon).
+const RE_FP = /(?:^|[^a-z])(?:me|m e|maitre|avocate?s?|procureure?s?|parquet|magistrate?|juges?|maire|edile|adjointe?|elue?s?|mairie|ville|municipalite|commune|rectorat|recteur|rectrice|academie|ministere|ministre|prefet|prefete|prefecture|directeur|directrice|direction|porte-parole|syndicat|syndicaliste|association|collectif|presidente?|inspect[a-z]*|gendarmerie|gendarmes?|police|policiers?|enqueteurs?|communique|conseil|deputee?|senat[a-z]*|diocese|eveque|unaape|fcpe|fsu|snuipp|cofondat[a-z]*|fondat[a-z]*|responsables?|delegue[a-z]*|secretaire|office|ofmin|brigade)(?![a-z])/;
+const RE_RA = /(?:^|[^a-z])(?:meres?|peres?|parents?|parentes?|mamans?|papas?|victimes?|eleves?|collegien[a-z]*|lyceen[a-z]*|familles?|enseignante?s?|institut[a-z]*|professeure?s?|animat[a-z]*|atsem|membre|plaignant[a-z]*|temoins?|ancien(?:ne)?s?|camarade[a-z]*|habitant[a-z]*|voisin[a-z]*|riverain[a-z]*)(?![a-z])/;
+export const RE_FONCTION_PUBLIQUE = { test: (s) => RE_FP.test(aplat(s)) };
+const RE_ROLE_AFFAIRE = { test: (s) => RE_RA.test(aplat(s)) };
+const RE_NOM_COMPLET = /^(?:M\.|Mme)?\s*([A-ZÉÈÀÎ][\p{L}'’-]+(?:\s+(?:de\s+|du\s+|d['’])?[A-ZÉÈÀÎ][\p{L}'’-]+)+)(?:\s+([a-zà-ÿ].*))?$/u;
+const RE_OBJET = /^(?:le|la|l['’]|un|une)\s*(?:courriel|mail|document|lettre|courrier|message|texte|rapport|communiqué|journal|plainte|note|tract|post|publication)\b/i;   // un document cité : sa désignation n'est pas une personne
+const RE_VAGUE = /^(?:celui|celle|ceux|celles|l['’]un|l['’]une|-t-|ce dernier|cette derni[eè]re|l['’]int[ée]ress[ée]e?)\b|^(?:le|la|l['’]|un|une|cet|cette|ce)\s*[\p{L}'’-]+$/u;
+const MOTS_ARRET = new Set(['qui', 'que', 'a', 'ont', 'est', 'sont', 'avait', 'avaient', 'était', 'se', 's', 'pour', 'lors', 'après', 'dans', 'en', 'et', 'ou', 'mais', 'avec', 'sur', 'selon']);
+
+/** Retire du libellé du média ce qui n'est pas le locuteur : média (« à 20 Minutes », « auprès de franceinfo »), incise (« quant à elle », « dans un communiqué »), relative (« qui réclame… »). */
+export function nettoyerLocuteur(brut) {
+  let s = String(brut ?? '').replace(/\s+/g, ' ').trim().replace(/[,;:\s]+$/, '');
+  for (let i = 0; i < 3; i++) {
+    const avant = s;
+    s = s.replace(/^(?:quant à (?:lui|elle|eux)|aujourd['’]hui|au mégaphone|de son côté|à son tour|encore|également|dans (?:un|son|leur) (?:communiqué|mail|courrier|message)|ra)\s+/i, '');
+    // « à 20 Minutes le quinquagénaire », « auprès de l'AFP l'avocat X » : le média précède le locuteur, qui commence par un déterminant suivi d'un mot en minuscule ou par Me.
+    const media = /^(?:à|auprès d(?:e|u|es)|au micro d(?:e|u)|au site d['’]investigation|sur)\s+(.*)$/i.exec(s);
+    if (media) {
+      const reste = media[1];
+      const d = /(?:^|\s)((?:le|la|les|un|une|des|cet|cette|ce|sa|son|ses)\s+[a-zà-ÿ]|l['’][a-zà-ÿ]|celui\b|celle\b|M e\s|Me\s|Ma[iî]tre\s)/.exec(reste);
+      if (d) s = reste.slice(d.index + (d[0].length - d[1].length));
+      else { const nom = /([A-ZÉÈÀÎ][\p{L}'’-]+(?:\s+[A-ZÉÈÀÎ][\p{L}'’-]+)+)$/u.exec(reste); if (nom) s = nom[1]; }
+    }
+    if (s === avant) break;
+  }
+  // Relative coupée après un NOM ou une institution (« Me X qui réclame… », « la municipalité qui affirme ») ; gardée après un rôle, qu'elle relie à l'affaire (« la maman qui a porté plainte »).
+  const rel = /\s+(?:qui|après|alors que|lors d['’]|lors de)(?:\s.*)?$/i.exec(s);
+  if (rel && !/^(?:celui|celle|ceux|celles)\b/i.test(s)) {
+    const tete = s.slice(0, rel.index);
+    if (/[A-ZÉÈÀÎ][\p{L}'’-]*$/u.test(tete) || RE_FP.test(aplat(tete)) || !/\bqui\b/i.test(rel[0])) s = tete;
+  }
+  s = s.replace(/\s+dans (?:un|son|leur|une) (?:communiqué|mail|courrier|message|lettre)(?:\s.*)?$/i, '');
+  s = s.replace(/\s+(?:au micro d(?:e|u)|auprès d(?:e|u|es)|sur|à|au)\s+(?:l['’]|nos\s)?[A-Z0-9].*$/u, '');
+  return s.replace(/[,;:\s]+$/, '').trim();
+}
+
+/** « le porte-parole » nu : son complément tel que l'article l'écrit (« des victimes de Saint-Stanislas »), dernière occurrence avant la citation, sinon dans tout l'article. */
+function completerFonction(nom, avant, tout) {
+  const mot = nom.replace(/^(?:le|la|les|l['’])\s*/i, '').trim();
+  if (!mot || /\s/.test(mot)) return null;
+  const re = new RegExp(`\\b${mot.replace(/[-]/g, '\\-')}\\s+((?:d(?:e|u|es)\\s|d['’])[^,.;:«»"“”()\\n]{2,90})`, 'gi');
+  const prendre = (txt) => { let m, der = null; while ((m = re.exec(txt))) der = m[1]; return der; };
+  const brut = prendre(avant) ?? prendre(tout);
+  if (!brut) return null;
+  const mots = brut.trim().split(/\s+/); const garde = [];
+  let propre = false;   // après un nom propre (« Saint-Stanislas »), un mot en minuscule qui n'est pas un article ou une préposition est le verbe : fin du complément
+  for (const w of mots) {
+    const b = w.toLowerCase().replace(/['’].*$/, '');
+    if (garde.length && MOTS_ARRET.has(b)) break;
+    if (propre && /^[a-zà-ÿ]/.test(w) && !['de', 'du', 'des', 'd', 'la', 'le', 'les', 'l', 'et'].includes(b)) break;
+    garde.push(w); if (/^[A-ZÉÈÀÎ0-9]/.test(w)) propre = true;
+    if (garde.length >= 9) break;
+  }
+  const comp = garde.join(' ').replace(/\s+(?:d(?:e|u|es)|d['’]|la|le|les|l['’])$/i, '');
+  if (!comp || NOM_INITIALE.test(comp) || NOMBRE_ENFANTS.test(comp)) return null;
+  return `${nom} ${comp}`;
+}
+
+/** Rôle relié à l'affaire tiré du paragraphe de la citation (puis du titre) : jamais d'invention, une désignation prudente à défaut. */
+function roleDepuisArticle(paragraphe, titre) {
+  for (const t of [paragraphe, titre]) {
+    const n = aplat(t || '');
+    if (/\banciens? eleves?\b|\banciens? (?:du|de|des|d')/.test(n)) return 'un ancien élève de l’établissement';
+    if (/\bvictimes?\b/.test(n)) return 'une victime présumée';
+    if (/\b(?:mere|maman)s?\b/.test(n)) return 'une mère';
+    if (/\b(?:pere|papa)s?\b/.test(n)) return 'un père';
+    if (/\bparents?\b/.test(n)) return 'un parent';
+  }
+  return 'une personne citée par l’article';
+}
+
+/** Le nom est-il celui d'une personne publique dans l'article (fonction écrite à moins de 60 signes) ? Renvoie la fonction trouvée. */
+function fonctionDansArticle(nom, tout) {
+  const i = tout.indexOf(nom);
+  if (i < 0) return null;
+  const autour = tout.slice(Math.max(0, i - 60), i + nom.length + 60);
+  return RE_FONCTION_PUBLIQUE.test(autour) ? autour : null;
+}
+
+/**
+ * @returns {{ acteur:string, qualite:string, retire:string|null, motif:string|null }}  `retire` : nom de particulier à ne jamais publier (à remplacer dans le contexte)
+ */
+export function designerLocuteur({ acteur, qualite = '', paragraphe = '', avant = '', tout = '', titre = '' }) {
+  const a = nettoyerLocuteur(acteur);
+  let q = String(qualite ?? '').trim();
+  if (/\*|prénom d['’]emprunt|prénom modifié/i.test(`${a} ${q}`) || /^[A-ZÉÈÀÎ][\p{L}'’-]+\*?$/u.test(a)) return { acteur: a, qualite: q, retire: null, motif: null }; // prénom seul ou d'emprunt : anonymat du média
+  // Nom complet d'un particulier dans la qualité (« un élève de terminale, Hugo X, secrétaire… ») : retiré.
+  const nomQ = /^([A-ZÉÈÀÎ][\p{L}'’-]+(?:\s+[A-ZÉÈÀÎ][\p{L}'’-]+)+)(?:,\s*|\s+|$)/u.exec(q);
+  let retire = null;
+  if (nomQ && !RE_FONCTION_PUBLIQUE.test(a) && !fonctionDansArticle(nomQ[1], tout)) { retire = nomQ[1]; q = q.slice(nomQ[0].length).trim(); }
+  const nc = /^(?:Me|M e|Ma[iî]tre|Dr|Docteur)\s/.test(a) ? null : RE_NOM_COMPLET.exec(a);   // « Me Cailliez » : un avocat, pas un particulier
+  if (nc) {
+    const nom = nc[1], role = (nc[2] ?? '').trim();
+    if (RE_FONCTION_PUBLIQUE.test(`${role} ${q}`) || fonctionDansArticle(nom, tout)) return { acteur: a, qualite: q, retire, motif: null };
+    const remplace = role || q || roleDepuisArticle(paragraphe, titre);
+    return { acteur: remplace, qualite: role && q ? q : '', retire: nom, motif: 'nom complet d’un particulier retiré' };
+  }
+  if (RE_FONCTION_PUBLIQUE.test(a)) {
+    const complete = /^(?:le|la|les|l['’])\s*[\p{L}-]+$/u.test(a) ? completerFonction(a, avant, tout) : null;
+    return { acteur: complete ?? a, qualite: q, retire, motif: complete ? 'fonction complétée depuis l’article' : null };
+  }
+  if (RE_VAGUE.test(a) && !RE_ROLE_AFFAIRE.test(a) && !RE_OBJET.test(a)) {
+    const r = RE_ROLE_AFFAIRE.test(q) ? q : roleDepuisArticle(paragraphe, titre);
+    return { acteur: r, qualite: '', retire, motif: 'désignation vague remplacée par le rôle tiré de l’article' };
+  }
+  return { acteur: a, qualite: q, retire, motif: null };
+}
+
+/** Contrôle (routine) : une désignation publique déjà produite respecte-t-elle la règle ? [] = conforme. */
+export function defautsLocuteur(acteur, qualite = '') {
+  const a = String(acteur ?? '').trim(), d = [];
+  if (!a) return ['locuteur absent'];
+  if (a !== nettoyerLocuteur(a)) d.push('média, incise ou relative dans la désignation');
+  const nc = /^(?:Me|M e|Ma[iî]tre|Dr|Docteur)\s/.test(a) ? null : RE_NOM_COMPLET.exec(a);
+  if (nc && !RE_FONCTION_PUBLIQUE.test(`${nc[2] ?? ''} ${qualite ?? ''}`)) d.push('nom complet sans fonction publique (particulier ?)');
+  if (!nc && RE_VAGUE.test(a) && !RE_ROLE_AFFAIRE.test(a) && !RE_FONCTION_PUBLIQUE.test(a) && !RE_OBJET.test(a)) d.push('désignation vague, non reliée à l’affaire');
+  return d;
+}
+
 /** Découpe un texte en phrases (la ponctuation reste attachée), sans toucher aux espaces internes. */
 const phrases = (t) => String(t).split(/(?<=[.!?…])\s+(?=[A-ZÉÈÀ"«“(])/).map((s) => s.trim()).filter(Boolean);
 
@@ -126,8 +254,11 @@ export function extraireParoles(corps, { etablissement = '', autres = [], commun
       const ex = extrait(quote);
       if (ex.bloque) { bloques.push({ motif: ex.bloque, locuteur: loc.acteur }); continue; }
       const date = dateEcrite(p, anneeRef);
-      const acteur = loc.acteur, qualite = loc.qualite;
+      const dsg = designerLocuteur({ acteur: loc.acteur, qualite: loc.qualite, paragraphe: p, avant: paras.slice(0, ip + 1).join('\n\n'), tout: paras.join('\n\n'), titre: paras[0] });
+      const acteur = dsg.acteur, qualite = dsg.qualite;
       const asterisque = /\*/.test(acteur);
+      const sansNom = (t) => (dsg.retire ? String(t).split(dsg.retire).join(`[${acteur}]`) : t);
+      ex.citations = ex.citations.map(sansNom);
       const citation = ex.citations.join(' […] ');
       // CONTEXTE (03/12, retours d'Adrien : « citation pertinente mais il manque un mot de contexte pour comprendre ») : la phrase du paragraphe LU qui porte la citation,
       // mot pour mot (aucune reformulation) — elle dit à propos de quoi la personne parle. Le nom d'une personne mise en cause y est vérifié comme ailleurs.
@@ -135,10 +266,10 @@ export function extraireParoles(corps, { etablissement = '', autres = [], commun
       // Citation EN TÊTE de phrase (« « … », explique Me X. ») : le contexte est dans la phrase précédente du paragraphe, reprise elle aussi.
       if (m.index - debut < 4 && debut > 1) debut = Math.max(0, p.lastIndexOf('. ', debut - 2) + 1);
       const finP = p.indexOf('.', m.index + m[0].length);
-      const phraseBrute = p.slice(debut, finP < 0 ? p.length : finP + 1).replace(/\s+/g, ' ').trim();
+      const phraseBrute = sansNom(p.slice(debut, finP < 0 ? p.length : finP + 1).replace(/\s+/g, ' ').trim());
       const phrase = phraseBrute.length > 30 && !NOM_INITIALE.test(phraseBrute) ? (phraseBrute.length > 360 ? phraseBrute.slice(0, 359) + '…' : phraseBrute) : null;
       faits.push({
-        event_type: 'parole', nature: 'parole', mesure: 'parole_attribuee', realisation: null, portee, acteur, acteur_nomme: acteur,
+        event_type: 'parole', nature: 'parole', mesure: 'parole_attribuee', realisation: null, portee, acteur, acteur_nomme: acteur, ...(dsg.motif ? { designation: dsg.motif } : {}),
         event_date: date?.date ?? null, event_period: date?.date ? null : date?.periode ?? null,
         libelle_public: `Parole attribuée — ${acteur}${qualite ? `, ${qualite}` : ''} : « ${citation} »`,
         evidence: ex.citations.slice(0, 2),

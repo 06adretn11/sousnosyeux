@@ -7,7 +7,7 @@
 //   node scripts/qa/test-paroles-attribuees.mjs        Aucun réseau, aucun Neon, aucun modèle.
 // =====================================================================
 import assert from 'node:assert/strict';
-import { extraireParoles } from '../lib/paroles-attribuees.mjs';
+import { extraireParoles, designerLocuteur, defautsLocuteur } from '../lib/paroles-attribuees.mjs';
 import { dejaConnu, dejaConnuChezVoisines, memeFait } from '../lib/nouveaute.mjs';
 import { dejaPublie } from '../lib/fait-deja-publie.mjs';
 
@@ -184,6 +184,36 @@ test('contexte : citation en tête de phrase ⇒ la phrase précédente est repr
 test('contexte : jamais une phrase qui nomme une personne mise en cause (contrôle commun NOM_INITIALE)', () => {
   const corps = ['L’école Y de Ville.', 'Paul X. a été entendu. « Nous attendons des réponses », explique Me Z.'].join('\n\n');
   for (const f of extraireParoles(corps, { etablissement: 'école Y', commune: 'Ville', caseId: 'T', anneeRef: 2026 }).faits) assert.ok(!/Paul X\./.test(f.parole?.phrase ?? ''));
+});
+
+// DÉSIGNATION DU LOCUTEUR (04/12, retours d'Adrien : Ustaritz « le quinquagénaire », Saint-Stanislas « le porte-parole », « le Nantais », nom complet d'une victime potentielle).
+test('désignation : « à <média> le quinquagénaire » ⇒ rôle tiré de l’article (ancien élève), jamais le média ni l’âge', () => {
+  const corps = ['Un ancien du collège Pins de Ville-Test dénonce des attouchements.', '« Je souhaite déposer plainte pour des violences subies à l’époque », confie à Journal Test le quinquagénaire.'].join('\n\n');
+  const f = extraireParoles(corps, { etablissement: 'collège Pins', commune: 'Ville-Test', caseId: 'T', anneeRef: 2026 }).faits[0];
+  assert.equal(f.acteur, 'un ancien élève de l’établissement');
+  assert.match(f.libelle_public, /^Parole attribuée — un ancien élève de l’établissement : «/);
+});
+test('désignation : « le Villois » ⇒ « une victime présumée » quand le paragraphe parle de victimes', () => {
+  const corps = ['Plaintes au collège Pins.', 'Plusieurs victimes du collège Pins ont été entendues. « Cela a pesé sur toute ma vie depuis cette époque », raconte le Villois.'].join('\n\n');
+  assert.equal(extraireParoles(corps, { etablissement: 'collège Pins', commune: 'Ville-Test', caseId: 'T', anneeRef: 2026 }).faits[0].acteur, 'une victime présumée');
+});
+test('désignation : nom complet d’un particulier ⇒ retiré partout (désignation, citation, contexte), jamais conservé', () => {
+  const corps = ['Collège Pins : les anciens élèves victimes se sentent ignorés.', 'Les anciens élèves du collège Pins attendent. « Nous sommes nombreux à être ignorés depuis le début », regrette Jean Testard.'].join('\n\n');
+  const f = extraireParoles(corps, { etablissement: 'collège Pins', commune: 'Ville-Test', caseId: 'T', anneeRef: 2026 }).faits[0];
+  assert.ok(!JSON.stringify(f).includes('Testard'), JSON.stringify(f));
+  assert.equal(f.acteur, 'un ancien élève de l’établissement');
+});
+test('désignation : fonction nue complétée depuis l’article (« le porte-parole » ⇒ « le porte-parole des victimes de Saint-Test »)', () => {
+  const corps = ['Collège Pins de Ville-Test.', 'Le porte-parole des victimes de Saint-Test réagit au collège Pins. « Nous attendons enfin des réponses claires de l’institution », déclare le porte-parole.'].join('\n\n');
+  assert.equal(extraireParoles(corps, { etablissement: 'collège Pins', commune: 'Ville-Test', caseId: 'T', anneeRef: 2026 }).faits[0].acteur, 'le porte-parole des victimes de Saint-Test');
+});
+test('désignation : un avocat (« Me X »), une fonction publique et un prénom d’emprunt sont gardés ; le média en incise est retiré', () => {
+  assert.equal(designerLocuteur({ acteur: 'Me Testin qui réclame une information judiciaire' }).acteur, 'Me Testin');
+  assert.equal(designerLocuteur({ acteur: "l'édile à l'AFP" }).acteur, "l'édile");
+  assert.equal(designerLocuteur({ acteur: 'Camille*', qualite: 'la maman' }).acteur, 'Camille*');
+  assert.deepEqual(defautsLocuteur('le quinquagénaire'), ['désignation vague, non reliée à l’affaire']);
+  assert.deepEqual(defautsLocuteur('Jean Testard'), ['nom complet sans fonction publique (particulier ?)']);
+  assert.deepEqual(defautsLocuteur('la maire de Ville-Test'), []);
 });
 
 console.log(`\n  ${ok} réussis · ${ko} en échec\n`);
