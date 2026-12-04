@@ -8,6 +8,7 @@
 // =====================================================================
 import assert from 'node:assert/strict';
 import { extraireParoles, designerLocuteur, defautsLocuteur } from '../lib/paroles-attribuees.mjs';
+import { neutraliserDecomptes, neutraliserObjet, decompte } from '../lib/garde-publique.mjs';
 import { dejaConnu, dejaConnuChezVoisines, memeFait } from '../lib/nouveaute.mjs';
 import { dejaPublie } from '../lib/fait-deja-publie.mjs';
 
@@ -214,6 +215,18 @@ test('désignation : un avocat (« Me X »), une fonction publique et un prénom
   assert.deepEqual(defautsLocuteur('le quinquagénaire'), ['désignation vague, non reliée à l’affaire']);
   assert.deepEqual(defautsLocuteur('Jean Testard'), ['nom complet sans fonction publique (particulier ?)']);
   assert.deepEqual(defautsLocuteur('la maire de Ville-Test'), []);
+});
+
+// CORRECTION AU RENDU des décomptes (04/12 : POC-02 « deux plaignantes », FR-0061 « une trentaine de victimes » dans une citation ; FR-0117 « J'ai trois filles » = famille).
+test('garde publique : décompte retiré (texte rédigé), phrase retirée (citation), composition familiale et dates intactes, idempotent', () => {
+  assert.equal(neutraliserDecomptes('après avoir demandé aux deux plaignantes si elles souhaitaient un avocat.'), 'après avoir demandé aux plaignantes si elles souhaitaient un avocat.');
+  assert.equal(neutraliserDecomptes('Trois enfants ont été entendus.'), 'Plusieurs enfants ont été entendus.');
+  assert.equal(neutraliserDecomptes('Plus d’une trentaine de victimes ont été identifiées. C’est considérable.', { citation: true }), '[…] C’est considérable.');
+  assert.equal(decompte("J'ai trois filles, j'y pense tout le temps."), null);
+  assert.equal(decompte('Le 4 mars 2026 Plainte parents'), null);
+  const o = neutraliserObjet({ deroule: [{ texte: 'aux deux plaignantes', source: { url: 'https://x/deux-plaignantes' } }] });
+  assert.equal(o.deroule[0].texte, 'aux plaignantes'); assert.equal(o.deroule[0].source.url, 'https://x/deux-plaignantes');
+  assert.equal(neutraliserDecomptes(neutraliserDecomptes('aux deux plaignantes')), 'aux plaignantes');
 });
 
 console.log(`\n  ${ok} réussis · ${ko} en échec\n`);

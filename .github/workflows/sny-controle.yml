@@ -1,11 +1,12 @@
-# SNY — CONTRÔLE QUOTIDIEN des productions contre les règles de sûreté et éditoriales (04/12/2026).
+# SNY — CONTRÔLE HEBDOMADAIRE des productions contre les règles de sûreté et éditoriales (04/12/2026).
 # LECTURE SEULE : propositions de maintenance en attente, propositions et diffusions sociales récentes, fiches servies par le site, paroles publiées.
-# Rien n'est modifié ni publié ; les constats NOUVEAUX partent sur Telegram (chacun une seule fois). Le journal du job ne contient que des comptes (dépôt public).
+# Les corrections sont faites là où le texte public se fabrique (projection, rendu) ; ce job vérifie qu'elles tiennent. Aucun message Telegram, sauf un défaut de
+# sûreté encore visible sur le site servi. Résumé chiffré dans le résumé du job, jamais d'extrait (dépôt public).
 name: sny-controle
 
 on:
   schedule:
-    - cron: '30 6 * * *'
+    - cron: '30 6 * * 1'   # chaque lundi
   workflow_dispatch:
 
 permissions:
