@@ -47,13 +47,20 @@ export const GABARITS = Object.freeze({
   // X (format validé par Adrien le 19/11/2026) : le fait, puis « Source : <média> », l'adresse de l'article, « A suivre sur SNY : <fiche> » — une ligne chacun (un seul retour à la ligne entre les blocs).
   source_x: 'Source : {media}\n{url}',
   source_x_compact: '{url}', // pied compact (ligne « Source : <média> » retirée, jamais le contenu ni l'adresse) — seulement si aucune option fidèle ne tient avec la ligne « Source : »
-  suivi_x: 'A suivre sur SNY : {lien}',
-  suivi_fb: 'Contexte, sources et suivi de l’affaire sur Sous nos yeux : {lien}',
+  // RENVOI VERS LA FICHE (mandat « visibilité sociale », 04/12/2026). X : accroche complète, sinon la forme courte validée le 19/11 (jamais de lien SNY retiré tant qu'une forme tient).
+  // Affaire close (condamnation définitive) : pas de « suivez l'évolution », le renvoi annonce le dossier.
+  suivi_x: 'Suivez l’évolution de cette affaire sur Sous nos yeux : {lien}',
+  suivi_x_clos: 'Chronologie et sources de cette affaire sur Sous nos yeux : {lien}',
+  suivi_x_court: 'A suivre sur SNY : {lien}',
+  suivi_fb: 'Retrouvez la chronologie de cette affaire, ses évolutions judiciaires et les sources sur Sous nos yeux : {lien}',
   // INSTAGRAM : une légende n'est pas cliquable. La source reste NOMMÉE et DATÉE (l'adresse reste portée par le champ `url`, qui prouve le rattachement mais n'est pas rendue) ;
-  // le renvoi est le nom du site en clair, jamais un lien présenté comme cliquable ni une mention « lien en bio » tant que la bio du compte ne porte pas ce lien.
+  // le renvoi est le nom du site en clair, jamais un lien présenté comme cliquable. « Lien en bio » seulement quand la bio du compte porte ce lien (BIO_INSTAGRAM_AVEC_LIEN).
   source_ig: 'Source : {media}, {date}.',
-  suivi_ig: 'Contexte, sources et suivi de l’affaire sur Sous nos yeux : sousnosyeux.org',
+  suivi_ig: 'Retrouvez la chronologie de cette affaire, ses évolutions judiciaires et les sources sur Sous nos yeux : sousnosyeux.org',
+  suivi_ig_bio: 'Retrouvez la chronologie de cette affaire, ses évolutions judiciaires et les sources sur Sous nos yeux : sousnosyeux.org (lien en bio).',
 });
+// Bio d'@sousnosyeux_org constatée SANS lien vers sousnosyeux.org le 04/12/2026 : passer à true UNIQUEMENT après avoir ajouté le lien dans la bio (et constaté qu'il s'affiche).
+export const BIO_INSTAGRAM_AVEC_LIEN = false;
 /**
  * Étapes de fiche relayées (règle maîtresse, arbitrage d'Adrien le 03/12 : une mesure de DÉTENTION ou de LIBERTÉ est une étape importante de la judiciarisation).
  * Audience, appel, renvoi : par leur type. Remise en liberté, placement en détention provisoire : par le texte approuvé de l'étape, quel que soit son type,
@@ -289,7 +296,7 @@ export function versInstagram(paragraphesFb) {
   const out = [];
   for (const para of paragraphesFb) {
     const segs = para.map((s) => (s.gabarit === 'source_fb' ? seg('source_ig', { media: s.champs.media, date: s.champs.date, url: s.champs.url }, 'attribution', s.preuve)
-      : s.gabarit === 'suivi_fb' ? seg('suivi_ig', {}, 'renvoi') : s));
+      : s.gabarit === 'suivi_fb' ? seg(BIO_INSTAGRAM_AVEC_LIEN ? 'suivi_ig_bio' : 'suivi_ig', {}, 'renvoi') : s));
     out.push(segs);
   }
   return out;
@@ -762,17 +769,19 @@ export function composerPilote({ scenario, M, publiques, site, redirections = {}
   options.sort((a, b) => premier(a) - premier(b));
   // Trois passes. 1) « Source : <média> » + adresse de l'article + « A suivre sur SNY » (format validé) ; 2) si aucune option fidèle ne tient, pied compact : l'adresse seule (le média reste nommé dans la phrase « selon … ») ; 3) en dernier recours, sans la ligne « A suivre sur SNY » (le visuel joint porte sousnosyeux.org).
   // Jamais de raccourci de la qualification (D1) ni de réserve retirée. MEILLEURE TENTATIVE : si rien ne tient, la plus courte version fidèle est conservée avec son compte (arbitrage humain).
+  // Mandat 04/12 : pour une MÊME option, l'accroche complète si elle tient, sinon la forme courte « A suivre sur SNY ». L'accroche ne déplace JAMAIS un fait plus précis ni la ligne « Source ».
+  const suiviLong = e?.statut_judiciaire === 'condamnation définitive' ? 'suivi_x_clos' : 'suivi_x';
   for (const forme of ['complet', 'compact', 'court']) {
     const compact = forme !== 'complet', sansSuivi = forme === 'court';
-    for (const o of options) {
+    parOption: for (const o of options) for (const suivi of (sansSuivi ? [null] : [suiviLong, 'suivi_x_court'])) {
       // Procédures sœurs : X doit aussi désigner la personne visée par sa fonction, sinon l'option est écartée (défaut v2 S06).
-      if (soeurs.length && !RE_DESIGNATION_ROLE.test(o.segs.map((s) => s.texte).join(' '))) { if (!compact) essais.push('option écartée : procédure non distinguée'); continue; }
+      if (soeurs.length && !RE_DESIGNATION_ROLE.test(o.segs.map((s) => s.texte).join(' '))) { if (!compact && suivi === suiviLong) essais.push('option écartée : procédure non distinguée'); continue; }
       const porteReserve = o.segs.some((s) => RE_RESERVE.test(s.texte));
       const resX = porteReserve ? [] : [segRes(reserveIndisp)];
       const tete = o.lieuInclus ? [] : [[xLieu]];
-      const paras = [...tete, [...o.segs, ...resX], [seg(compact ? 'source_x_compact' : 'source_x', { media: champ(o.src.media, 'source.media'), url: champ(o.src.url, 'source.url') }, 'attribution')], ...(sansSuivi ? [] : [[seg('suivi_x', { lien: champ(lien('x'), 'lien') }, 'renvoi')]])];
-      const t = rendreX(paras), n = poidsX(t); essais.push(`${n} car.${sansSuivi ? ' (pied compact, sans renvoi SNY)' : compact ? ' (pied compact)' : ''}`);
-      if (n <= LIMITE_X) { x = { paragraphes: paras, texte: t, repli: o !== options[0], compact, source: o.src, attention: alerteAcces(o.src) }; break; }
+      const paras = [...tete, [...o.segs, ...resX], [seg(compact ? 'source_x_compact' : 'source_x', { media: champ(o.src.media, 'source.media'), url: champ(o.src.url, 'source.url') }, 'attribution')], ...(sansSuivi ? [] : [[seg(suivi, { lien: champ(lien('x'), 'lien') }, 'renvoi')]])];
+      const t = rendreX(paras), n = poidsX(t); essais.push(`${n} car.${sansSuivi ? ' (pied compact, sans renvoi SNY)' : compact ? ' (pied compact)' : ''}${suivi === 'suivi_x_court' ? ' (renvoi court)' : ''}`);
+      if (n <= LIMITE_X) { x = { paragraphes: paras, texte: t, repli: o !== options[0], compact, source: o.src, attention: alerteAcces(o.src) }; break parOption; }
       if (!tentative || n < tentative.longueur) tentative = { texte: t, longueur: n, compact, source: o.src };
     }
     if (x) break;

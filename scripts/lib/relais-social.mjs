@@ -327,7 +327,7 @@ export function messagesProposition({ id8, c, comp, ident, expire_at, site, now,
   const blocs = [tete];
   if (fb) blocs.push(`<b>Facebook</b> (${[...fb.texte].length} car.)\n<pre>${esc(fb.texte)}</pre>`);
   if (igc) blocs.push(`<b>Instagram</b> (${[...igc.texte].length} car.)\n<pre>${esc(igc.texte)}</pre>`);
-  if (x) blocs.push(`<b>X</b> (${poidsX(x.texte)}/280 car., comptage pondéré X : URL = 23)${/A suivre sur SNY/.test(x.texte) ? '' : '\nℹ️ Sans la ligne « A suivre sur SNY » : le format complet dépasse 280 (le visuel joint porte sousnosyeux.org).'}\n<pre>${esc(x.texte)}</pre>`);
+  if (x) blocs.push(`<b>X</b> (${poidsX(x.texte)}/280 car., comptage pondéré X : URL = 23)${/https:\/\/sousnosyeux\.org\//.test(x.texte) ? '' : '\nℹ️ Sans renvoi vers la fiche SNY : même « A suivre sur SNY » dépasse 280 (le visuel joint porte sousnosyeux.org).'}\n<pre>${esc(x.texte)}</pre>`);
   // MEILLEURE TENTATIVE X (jamais envoyée : X reste bloqué tant que la difficulté n'est pas levée) — l'éditeur voit le texte, son compte et la raison, pour arbitrer ou contre-proposer.
   const tx = comp.canaux?.x?.tentative;
   if (!x && tx) blocs.push(`<b>X — meilleure tentative, NON ENVOYABLE</b> (${tx.longueur}/280 car.${tx.longueur > 280 ? `, dépasse de ${tx.longueur - 280}` : ''}, comptage pondéré X)\n<pre>${esc(tx.texte)}</pre>`);
@@ -339,7 +339,7 @@ export function messagesProposition({ id8, c, comp, ident, expire_at, site, now,
     const entete = `<b>Visuel commun</b> (envoyé juste avant ; joint tel quel aux posts ${reseaux}) : ${esc(ident.image.url)}\n`;
     blocs.push(entete + (blocs.join('\n').length + entete.length + alt.length + 450 <= TAILLE_MESSAGE ? alt : resume));
   }
-  blocs.push(`Valable jusqu’au ${new Date(expire_at).toLocaleString('fr-FR', { timeZone: 'Europe/Paris', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' })}. Chaque bouton ne vaut que pour SON réseau, sur CE texte et CE visuel (un changement de l’un ou de l’autre l’annule). Sans GO, rien n’est publié : la proposition expire. Texte, source et visuel sont revérifiés juste avant l’envoi, et la publication est programmée avec un délai d’annulation.`);
+  blocs.push(`Valable jusqu’au ${new Date(expire_at).toLocaleString('fr-FR', { timeZone: 'Europe/Paris', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' })}. Chaque bouton vaut pour SON réseau, CE texte et CE visuel (tout changement l’annule). Sans GO, rien n’est publié. Tout est revérifié avant l’envoi ; publication programmée avec délai d’annulation.`);
   const msgs = regrouper(blocs);
   // Les réserves sont abrégées en dernier recours (jamais les textes des posts, jamais les contrôles bloquants).
   return msgs.map((m) => (m.length > 4090 ? m.replace(/\n⚠️ Réserves : [^\n]*/, '\n⚠️ Réserves : voir la fiche et le contrôleur (liste trop longue pour ce message)') : m));
