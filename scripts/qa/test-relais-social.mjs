@@ -90,6 +90,8 @@ function monde({ t0, candidats = [], exclusions = [], ps = {}, retire = {}, fich
     diffusionsDeAffaire: async (id) => w.ledger.filter((l) => l.case_id === id).map(clone),
     lignesOuvertes: async () => w.ledger.filter((l) => ['reserve', 'soumis', 'programme', 'envoye', 'verifie'].includes(l.etat)).map(clone),
     etatsAffaires: async (ids) => ids.map((id) => ({ case_id: id, ps: w.ps[id] ?? 'publiée', retire: !!w.retire[id] })),
+    archiverEchec: async (k, c) => { const r = w.ledger.find((l) => l.event_key === k && l.canal === c && l.etat === 'echec'); if (!r) return false; r.event_key = `${k}#echec:${String(r.buffer_post_id ?? 'sans-post').slice(0, 8)}`; return true; },
+    marquerRelanceInstagram: async () => 0,
   }, { get: (t, k) => (typeof t[k] === 'function' ? (...a) => { w.compteurPort++; return t[k](...a); } : t[k]) });
   w.ledgerPort = {
     lire: async (k, c) => clone(w.ledger.find((l) => l.event_key === k && l.canal === c)) ?? null,
@@ -629,6 +631,30 @@ console.log('\nH. Pare-feu éditorial (1 changement judiciaire + 1 prise de paro
   const sansMessage = wP.props.length === 2 && wP.props[1].telegram_message_id == null && propositions(wP).length === 0;
   wP.pannes.photo = false; await executerCycle({ ...deps(wP, apresR(2)), reproposer: new Set([cle]) }); await executerCycle({ ...deps(wP, apresR(3)), reproposer: new Set([cle]) });
   verifie('H20. remplaçante créée mais non envoyée (photo refusée) : renvoyée au passage suivant, une seule fois', sansMessage && propositions(wP).length === 1 && wP.photos.length === 1);
+
+  // --- RELANCE APRÈS ÉCHEC BUFFER (04/12, Saint-Aubin : X publié, Facebook en échec — canal Meta déconnecté) : décision de l'éditeur, data/relais-relancer.json
+  const wL = monde({ t0: t0R, candidats: [candNouvelle(t0R)] });
+  await executerCycle(deps(wL, nowR));
+  await enregistrerDecision({ port: wL.port, action: 'XF', cle: cleDe(wL), now: apresR(5), actif: true });
+  await executerCycle(deps(wL, apresR(30)));
+  const fbL = wL.ledger.find((l) => l.canal === 'facebook'); fbL.etat = 'echec'; fbL.erreur = 'It looks like Buffer has lost authorization';
+  const relancer = new Map([[cle, { canaux: ['facebook', 'instagram'] }]]);
+  await executerCycle(deps(wL, apresR(60)));
+  verifie('H21. sans relance nommée, un échec ne repropose rien (le GO donné vaut décision)', wL.props.length === 1);
+  const creationsAvant = wL.creations();
+  await executerCycle({ ...deps(wL, apresR(61)), relancer });
+  const relanceL = wL.props.find((p) => p.event_key === `${cle}#relance:1`);
+  verifie('H22. relance nommée : l’échec est ARCHIVÉ (historique conservé) et UNE nouvelle proposition est faite sur Facebook seul — X, déjà publié, n’est jamais repris', !!relanceL && relanceL.canaux_proposes.join() === 'facebook' && wL.ledger.some((l) => l.event_key.startsWith(`${cle}#echec:`) && l.canal === 'facebook') && wL.ledger.some((l) => l.event_key === cle && l.canal === 'x') && wL.creations() === creationsAvant, JSON.stringify(wL.props.map((p) => [p.event_key, p.canaux_proposes])));
+  await executerCycle({ ...deps(wL, apresR(62)), relancer });
+  verifie('H23. passages répétés : une seule relance, aucun doublon', wL.props.filter((p) => p.event_key.startsWith(`${cle}#relance`)).length === 1);
+  await executerCycle({ ...deps(wL, apresR(70)), relancer });
+  verifie('H24. sans nouveau GO, rien ne part', wL.creations() === creationsAvant);
+  await enregistrerDecision({ port: wL.port, action: 'F', cle: relanceL?.proposal_id.slice(0, 8), now: apresR(75), actif: true });
+  await executerCycle({ ...deps(wL, apresR(90)), relancer });
+  const crees = wL.appelsBuffer.filter((a) => a.op === 'creerPost').slice(creationsAvant);
+  verifie('H25. nouveau GO Facebook : Facebook part UNE fois, journal sous la clé de la relance ; X intact', crees.length === 1 && crees[0].canal === 'facebook' && wL.ledger.some((l) => l.event_key === `${cle}#relance:1` && l.canal === 'facebook'), JSON.stringify(crees.map((a) => a.canal)));
+  const relancable = JSON.parse(readFileSync(join(racine, 'data/relais-relancer.json'), 'utf8'));
+  verifie('H26. data/relais-relancer.json : clés d’événement explicites, canaux Facebook / Instagram seulement (jamais X)', Array.isArray(relancable.relances) && relancable.relances.every((r) => /^(new_case\|FR-\d{4}-\d{4}|case_update\|FR-\d{4}-\d{4}\|[a-z0-9-]+)$/.test(r.event_key) && r.canaux.length && r.canaux.every((k) => ['facebook', 'instagram'].includes(k))), JSON.stringify(relancable));
 }
 
 // =====================================================================
