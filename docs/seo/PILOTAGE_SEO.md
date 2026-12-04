@@ -1,0 +1,47 @@
+# Pilotage Growth & SEO — sousnosyeux.org
+
+Sous-routine hebdomadaire (lundi) du pilote planifié `qgmc-pilote`, qui partage le créneau du lundi 08:40 et la méthode d'analyse avec QGMC. SNY garde **son dépôt, ses données, ses secrets, ses permissions et sa doctrine** : aucune donnée, aucun fichier, aucune clé n'est partagé entre les deux projets. Ce fichier est la source de référence de la sous-routine.
+
+Budget : moins de 10 minutes de pilotage par semaine pour Adrien, en plus des 30 minutes consacrées à QGMC.
+
+## Règles
+
+1. **La doctrine éditoriale prime** (CLAUDE.md §4 ; méthodologie). On ne modifie jamais une fiche, un titre ou un wording pour répondre à une requête Google. Une évolution éditoriale suit le circuit habituel : proposition, GO, projection, vérification.
+2. **Pas de nouvelle infrastructure.** Les mesures passent par le job `mesure-seo` de `sny-controle.yml` (lundi 06:30 UTC) et par `scripts/seo/audit-servi.mjs`. On n'ajoute ni dashboard, ni cron, ni secret, sauf décision d'Adrien.
+3. **Indexation.** On n'utilise pas l'API Indexing de Google, qui est réservée aux offres d'emploi et aux diffusions en direct, et on n'automatise aucune soumission. La routine fournit une liste courte d'URL justifiées, qu'Adrien soumet à la main avec l'outil d'inspection d'URL de GSC.
+4. **Données personnelles.** Les requêtes de recherche peuvent contenir des noms de personnes. Elles n'apparaissent donc jamais en clair dans un fichier versionné, un résumé de CI ou un rapport, puisque le dépôt est public. On publie seulement des décomptes, et les pages concernées, qui sont déjà publiques.
+5. **Distinguer** dans chaque rapport ce qui est **mesuré**, ce qui est **estimé** et ce qui est **indisponible**.
+6. **Au plus 3 actions par semaine et 2 décisions SNY** (4 au total dans le dossier commun). Le silence d'Adrien ne vaut jamais accord.
+7. **Autorisations.** La routine peut préparer des diffs, ouvrir des PR et faire des vérifications en lecture. Elle ne peut pas, sans GO d'Adrien : fusionner, publier, envoyer un message, modifier un compte externe (GSC, Bing, Cloudflare, réseaux) ou ajouter un secret.
+
+## Procédure du lundi
+
+1. **Mesurer.**
+   - `gh run list -R 06adretn11/sousnosyeux --workflow sny-controle.yml --limit 1`, puis `gh run view <id> -R 06adretn11/sousnosyeux --log` et lire le job `mesure-seo`. GSC donne 7 j contre 7 j, 28 j contre 28 j, les pages d'entrée, les sitemaps et la couverture d'indexation.
+   - Localement, dans un worktree de `origin/main` : `NODE_TLS_REJECT_UNAUTHORIZED=0 node scripts/seo/audit-servi.mjs`, l'audit technique du site servi (le proxy du poste impose cette variable).
+   - Relais : rechercher `"sousnosyeux.org"` sur le web, hors github.com, pour repérer de nouveaux domaines référents.
+2. **Diagnostiquer.** Comparer avec la ligne précédente du journal des KPI. Repérer les pages non indexées à potentiel, les pages à impressions dont le CTR est faible, les défauts techniques avérés, le maillage interne, les affaires dont l'intérêt monte et les relais possibles.
+3. **Agir.** Choisir au plus 3 actions, classées selon le rapport entre impact probable et effort. Préparer les diffs et les PR.
+4. **Restituer.**
+   - Écrire la section SNY du dossier du lundi, qui contient : 3 résultats au plus, le tableau des KPI, les freins, les actions faites avec leurs preuves, les actions proposées, 2 décisions au plus, les coûts et les blocages.
+   - La copier dans `docs/seo/rapports/AAAA-Sxx.md` via une PR documentaire `ops/seo-rapport-AAAA-Sxx` sur ce dépôt.
+   - Ajouter une ligne au journal des KPI ci-dessous.
+   - Le rapport QGMC ne contient qu'un renvoi d'une ligne vers ce rapport.
+
+## Journal des KPI
+
+Légende : `n.d.` = indisponible (accès manquant) ; `~` = estimation.
+
+| Semaine | Clics 7 j | Impr. 7 j | CTR | Pos. | Indexées / sitemap | URL sitemap | Domaines référents tiers | Défauts techniques servis |
+|---|---|---|---|---|---|---|---|---|
+| 2026-S49 (baseline, 04/12) | n.d. | n.d. | n.d. | n.d. | n.d. (~0 visible sur le web) | 82 (72 fiches, 6 Hubs, 3 pages, accueil) | 0 identifié | 0 bloquant ; 58 titres > 65 car. ; 9 pages sans JSON-LD |
+
+## Accès
+
+| Mesure | Accès | État au 04/12/2026 |
+|---|---|---|
+| Search Console | Compte de service propre à SNY, en lecture seule, dans le secret `GSC_SERVICE_ACCOUNT_JSON` du dépôt SNY | **Manquant.** Il n'existe ni secret ni accès navigateur, et on ne sait pas si la propriété est vérifiée |
+| Bing Webmaster | Import depuis GSC | Manquant (dépend de GSC) |
+| Trafic et canaux (social, référents) | Cloudflare Web Analytics, sans cookie | Absent du site. Le jeton Cloudflare existant ne couvre que les scripts Workers |
+| Clics vers les comptes sociaux | — | Non mesurable : le site ne contient aucun lien vers les comptes sociaux |
+| Audit technique | `scripts/seo/audit-servi.mjs` (public, sans secret) | Opérationnel |

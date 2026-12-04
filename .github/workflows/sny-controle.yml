@@ -33,3 +33,27 @@ jobs:
       - run: npm ci --ignore-scripts
       - name: Contrôler les productions (aucune écriture hors journal des signalements)
         run: node scripts/controle-productions.mjs
+
+  # Mesure SEO hebdomadaire (docs/seo/PILOTAGE_SEO.md), lue par la sous-routine Growth & SEO du lundi.
+  # Job SÉPARÉ, au moindre privilège : seule la clé GSC propre à SNY (portée webmasters.readonly), ni Neon ni Telegram.
+  # Aucune dépendance npm. Sans secret : « mesure indisponible », job vert. Aucune requête de recherche affichée (dépôt public).
+  mesure-seo:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      GSC_SERVICE_ACCOUNT_JSON: ${{ secrets.GSC_SERVICE_ACCOUNT_JSON }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 24
+      - name: Search Console (lecture seule)
+        run: node scripts/seo/gsc-hebdo.mjs
+      - name: Audit technique du site servi (lecture seule)
+        if: always()
+        run: |
+          node scripts/seo/audit-servi.mjs > audit.txt 2>&1; s=$?
+          head -n 9 audit.txt | tee -a "$GITHUB_STEP_SUMMARY"
+          exit $s
