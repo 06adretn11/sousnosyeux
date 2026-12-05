@@ -1858,6 +1858,39 @@
       }
     },
     {
+      "id": "62c20626a877",
+      "nature": "parole",
+      "libelle": "Parole attribuée — Jeanne : « Après, j'ai fait du sport à outrance pour reprendre le contrôle de mon corps, je voulais le rendre plus fort, moins vulnérable »",
+      "realisation": "inconnue",
+      "portee": "territoire",
+      "acteur": "Jeanne",
+      "territoire": "Bordeaux",
+      "date": null,
+      "periode": null,
+      "source": {
+        "media": "France Info",
+        "url": "https://www.franceinfo.fr/societe/pedocriminalite/temoignages-j-apprehende-de-le-revoir-la-derniere-fois-j-avais-des-yeux-d-enfant-a-bordeaux-d-anciennes-eleves-se-preparent-au-proces-de-leur-instituteur-juge-pour-viols-et-agressions-sexuelles_8304687.html",
+        "publie_le": "2026-11-29"
+      },
+      "parole": {
+        "acteur": "Jeanne",
+        "qualite": null,
+        "citations": [
+          {
+            "texte": "Après, j'ai fait du sport à outrance pour reprendre le contrôle de mon corps, je voulais le rendre plus fort, moins vulnérable"
+          }
+        ],
+        "extrait_partiel": false,
+        "contexte": "propos rapportés par le média, locuteur et qualité tels qu’écrits."
+      },
+      "case_id": "FR-2026-0061",
+      "event_id": null,
+      "destinations": {
+        "fiche": "FR-2026-0061",
+        "hubs": []
+      }
+    },
+    {
       "id": "67aeed25fd4f",
       "nature": "parole",
       "libelle": "Parole attribuée — une mère de famille : « Je suis choquée. On se pose plein de questions. Pourquoi ? Comment ? Est-ce qu'il y a autre chose ? Est-ce qu'il a touché nos enfants ? On imagine beaucoup de choses »",
