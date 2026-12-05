@@ -35,13 +35,14 @@ Légende : `n.d.` = indisponible (accès manquant) ; `~` = estimation.
 | Semaine | Clics 7 j | Impr. 7 j | CTR | Pos. | Indexées / sitemap | URL sitemap | Domaines référents tiers | Défauts techniques servis |
 |---|---|---|---|---|---|---|---|---|
 | 2026-S49 (baseline, 04/12) | n.d. | n.d. | n.d. | n.d. | n.d. (~0 visible sur le web) | 82 (72 fiches, 6 Hubs, 3 pages, accueil) | 0 identifié | 0 bloquant ; 58 titres > 65 car. ; 9 pages sans JSON-LD |
+| 2026-S49 (1re lecture GSC, 05/12 ; 26/11 → 02/12) | 3 (préc. 0) | 40 (préc. 4) | 7,5 % | 16,7 | 48/82 (59 %) : 26 inconnues de Google, 8 découvertes non indexées | 82 | 0 identifié | idem |
 
 ## Accès
 
 | Mesure | Accès | État au 04/12/2026 |
 |---|---|---|
-| Search Console | Compte de service propre à SNY, en lecture seule, dans le secret `GSC_SERVICE_ACCOUNT_JSON` du dépôt SNY | **Manquant.** Il n'existe ni secret ni accès navigateur, et on ne sait pas si la propriété est vérifiée |
-| Bing Webmaster | Import depuis GSC | Manquant (dépend de GSC) |
+| Search Console | Compte de service propre à SNY, en lecture seule, dans le secret `GSC_SERVICE_ACCOUNT_JSON` du dépôt SNY | **Opérationnel depuis le 05/12** : propriété `https://sousnosyeux.org/`, accès restreint, sitemap lu par Google le 05/12 sans erreur (run 47490193545) |
+| Bing Webmaster | Import depuis GSC | Non fait (facultatif) |
 | Trafic et canaux (social, référents) | Cloudflare Web Analytics, sans cookie | Absent du site. Le jeton Cloudflare existant ne couvre que les scripts Workers |
 | Clics vers les comptes sociaux | — | Non mesurable : le site ne contient aucun lien vers les comptes sociaux |
 | Audit technique | `scripts/seo/audit-servi.mjs` (public, sans secret) | Opérationnel |
