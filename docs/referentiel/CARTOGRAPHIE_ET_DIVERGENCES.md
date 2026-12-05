@@ -138,6 +138,30 @@ Chaque ligne est une entrée du registre exécutable (`REGISTRE_REGLES.md`) avec
 
 **Preuve de régression** (locale, 05/12) : neutraliser la condition D4 de `fiche-composer.mjs` → `banc de référence : 19/20 — RÉGRESSION sur B01 (composants : web)`, sortie 1 ; condition restaurée → 20/20.
 
+## 3 ter. Finalisation de la maîtrise d'exécution — PR 194, 05/12/2026 (suite, NON fusionnée)
+
+**Couverture exhaustive** (`scripts/referentiel/couverture-source.mjs`, testée) : 113 décisions (les 96 du 01/12 + 17 ultérieures ULT-xx) → couvertes par le registre 48 · exécutées non enregistrées 28 · partielles 20 · jugement éditorial 5 · arbitrage 8 · documentées non implémentées 4. Aucune règle par décision : 22 entrées de registre (7 ajoutées pour des comportements déjà en production : sens des boutons, version autorisée, procédure judiciaire, destinations, attribution, acquis, adresse personnelle).
+
+**Fidélité** : les seuils et conditions techniques à effet éditorial sont déclarés comme `hypotheses` (paramètre / hypothèse) dans le registre et entrent dans l'empreinte — les modifier exige une réévaluation, comme une décision. Seuil 250/600 caractères, grandes villes, marqueur d'anonymat, création de bloc Hub au rendu, détection de décompte et faux positif « Charles V. » : hypothèses à confirmer (décision attendue HYPOTHESES). Méthodologie publique alignée sur la règle de finalité ; CLAUDE.md aligné sur PER-01/D7, SRC-04/05/06, HUB-01/02 (§4 inchangé : A1 ouvert) ; test social aligné sur SRC-05.
+
+**Exception GO-07 corrigée** : un GO antérieur à la pose d'un HOLD fiche est promu ; postérieur, le jour même ou date illisible → HOLD (B22, fermé par défaut).
+
+**Statuts honnêtes** : cycle `testee_local → testee_ci → deployee → verifiee`, preuve exigée à chaque marche ; `verifiee` exige une occasion réelle `{objet, le, constat}`. Aucune règle n'est `verifiee`.
+
+**Garanties** : banc 22/22 ; `test-banc-mutations.mjs` : 9 familles de régression injectées, 9 détectées ; nouveau check de PR `sny-qa-pr` (run-all web + social, mutations, build Astro) — jusqu'ici la PR n'avait aucun check.
+
+**Trou d'observabilité réel trouvé** : la contrainte `telegram_journal_kind_check` refuse `clic_abandonne` et `alerte` → les GO abandonnés disparaissaient silencieusement et la déduplication des alertes ne marchait pas. Avertissement CI désormais visible ; migration 030 prête, **non appliquée (GO-030)**.
+
+**Rapport du lundi A–G** (`rapport-hebdo.mjs`, job `sny-controle`, option `rapport_seul` sans contrôle ni Telegram) + mesures Neon lecture seule (`mesures-production.mjs`) ; donnée indisponible = « n/m », jamais 0 ; échantillon hebdomadaire de fiches ACCEPTÉES contrôlé (0 anomalie E5 sur 73 fiches servies au 05/12).
+
+**Cockpit** : `node scripts/referentiel/rapport-hebdo.mjs --html .cache/cockpit.html` — couverture filtrable, règles (décision, attendu, hypothèses, exemples du banc, preuves, impact d'un changement, volumes), décisions attendues, remontées ; bloc « ### REMONTEE » pré-rempli par règle pour transmettre une décision sans toucher au code. Refusé en CI et hors chemin ignoré par git.
+
+**Boucle Dot** : envoi hebdomadaire groupé (texte de mandat dans `FORMAT_TRANSMISSION_DOT.md`), qualification et routage automatiques à l'entrée (jamais de clôture automatique) ; rejeu sur l'historique : 9/9 remontées ouvertes routées vers le même circuit que la revue humaine (cas historiques, pas des transmissions effectives).
+
+**Résiduels** : rétractations suspendues par un échec de QA sociale ; S13 Montpellier ; J/J+1/J+7 non câblés (JUD-04, DAT-05, SEL-03) ; 20 décisions partielles listées dans la couverture ; ULT-01/02/04 vivent dans la PR 196 ; tension ULT-03 / `destinations.mjs`.
+
+**Vérifications après fusion, règle par règle** : la CI de `main` passe chaque entrée en `testee_ci` (preuve = run) ; chaque entrée ne devient `verifiee` qu'à sa première occasion réelle contrôlée (objet, date, constat) — F5-HOLD au prochain GO sur une affaire en HOLD, E5 à chaque échantillon du lundi, E2 à la prochaine source partielle, F1-HUB au prochain bloc créé, etc. (colonne « Preuves » du cockpit).
+
 ## 4. Comportement observé, en écho
 
 | Observation (journaux, registre GO, pages servies) | Divergence |

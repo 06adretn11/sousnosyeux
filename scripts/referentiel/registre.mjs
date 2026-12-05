@@ -12,7 +12,7 @@
 // =====================================================================
 import { createHash } from 'node:crypto';
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
-import { REGLES, MODES, CYCLE } from './registre-source.mjs';
+import { REGLES, MODES, CYCLE, NATURES } from './registre-source.mjs';
 import { EVALUATIONS } from './evaluations.mjs';
 
 const RACINE = new URL('../../', import.meta.url);
@@ -23,7 +23,9 @@ const PARAMS = () => JSON.parse(readFileSync(chemin('data/parametres-editoriaux.
 /** Empreinte courante d'une entrée : texte de décision + bloc de paramètres communs qu'elle lit. */
 export function empreinte(r, params = PARAMS()) {
   const { decision: _d, ...p } = r.parametres ? params[r.parametres] ?? {} : {};
-  return h(`${r.decision.ref}|${r.decision.texte}${r.parametres ? `|${JSON.stringify(p)}` : ''}`);
+  // Les hypothèses d'implémentation à effet éditorial sont empreintées avec la décision : en changer une sans réévaluer est détecté comme une décision.
+  const hyp = (r.hypotheses || []).map((x) => `${x.quoi}=${x.valeur}`).join(';');
+  return h(`${r.decision.ref}|${r.decision.texte}${r.parametres ? `|${JSON.stringify(p)}` : ''}${hyp ? `|${hyp}` : ''}`);
 }
 
 /** Contrôles du registre. @returns {{ecarts:string[], impacts:{id:string, revoir:string[]}[]}} */
@@ -36,8 +38,13 @@ export function verifier({ regles = REGLES, evaluations = EVALUATIONS, params = 
     if (!(r.mode in MODES)) ecarts.push(`${r.id} : mode « ${r.mode} » inconnu`);
     if (!CYCLE.includes(r.cycle)) ecarts.push(`${r.id} : cycle « ${r.cycle} » inconnu`);
     // Une décision n'est « déployée » ou « vérifiée » qu'avec une preuve de production nommée ; « vérifiée » exige un contrôle du contenu servi.
-    if (['deployee', 'verifiee'].includes(r.cycle) && !r.preuve_production) ecarts.push(`${r.id} : « ${r.cycle} » sans preuve de production`);
-    if (r.mode !== 'semantique' && r.mode !== 'arbitrage' && CYCLE.indexOf(r.cycle) >= CYCLE.indexOf('testee') && !(r.tests?.scripts?.length || r.tests?.banc?.length)) ecarts.push(`${r.id} : déclarée testée sans aucun test`);
+    const rang = CYCLE.indexOf(r.cycle);
+    if (rang >= CYCLE.indexOf('testee_ci') && !r.preuve_ci) ecarts.push(`${r.id} : « ${r.cycle} » sans preuve CI (un test local n’est pas un test CI)`);
+    if (rang >= CYCLE.indexOf('deployee') && !r.preuve_deploiement) ecarts.push(`${r.id} : « ${r.cycle} » sans preuve de déploiement`);
+    const pp = r.preuve_production;
+    if (r.cycle === 'verifiee' && !(pp && pp.objet && /^\d{4}-\d{2}-\d{2}$/.test(pp.le ?? '') && pp.constat)) ecarts.push(`${r.id} : « verifiee » sans preuve de production (occasion réelle { objet, le, constat }) — un déploiement n’est pas une vérification`);
+    for (const x of r.hypotheses || []) if (!x.quoi || !x.valeur || !x.effet || !(x.nature in NATURES)) ecarts.push(`${r.id} : hypothèse incomplète (quoi, valeur, effet, nature)`);
+    if (r.mode !== 'semantique' && r.mode !== 'arbitrage' && CYCLE.indexOf(r.cycle) >= CYCLE.indexOf('testee_local') && !(r.tests?.scripts?.length || r.tests?.banc?.length)) ecarts.push(`${r.id} : déclarée testée sans aucun test`);
     for (const f of [...(r.composants || []), ...(r.tests?.scripts || []), ...(r.instructions || []).map((i) => i.split(' ')[0])]) if (!existsSync(chemin(f))) ecarts.push(`${r.id} : fichier introuvable ${f}`);
     if (banc) for (const b of r.tests?.banc || []) if (!banc.has(b)) ecarts.push(`${r.id} : scénario de banc ${b} absent du banc`);
     if (etapes) for (const s of r.tests?.scripts || []) if (!etapes.has(s)) ecarts.push(`${r.id} : ${s} n'est pas exécuté par la QA (run-all)`);

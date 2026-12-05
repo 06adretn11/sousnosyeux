@@ -12,7 +12,8 @@
    "decidee",
    "documentee",
    "implementee",
-   "testee",
+   "testee_local",
+   "testee_ci",
    "deployee",
    "verifiee"
   ]
@@ -58,12 +59,26 @@
      "B10"
     ]
    },
-   "cycle": "testee",
-   "empreinte": "0d4e08c98c27",
+   "cycle": "testee_local",
+   "hypotheses": [
+    {
+     "quoi": "grande ville sans arrondissement",
+     "valeur": "Paris, Lyon, Marseille → non rattachable (PER-05 : nom ou arrondissement requis)",
+     "effet": "une source « une école de Lyon » ne devient jamais preuve",
+     "nature": "parametre"
+    },
+    {
+     "quoi": "marqueur d’affaire anonyme",
+     "valeur": "établissement « non nommé » / « non précisé » dans la fiche",
+     "effet": "une affaire au nom vague mais sans ce marqueur reste exigeante",
+     "nature": "hypothese"
+    }
+   ],
+   "empreinte": "f48d3d6c1750",
    "evalue": {
-    "empreinte": "0d4e08c98c27",
+    "empreinte": "f48d3d6c1750",
     "le": "2026-12-05",
-    "par": "mission maîtrise de l?xécution (PR 194)"
+    "par": "hypothèses d’implémentation déclarées et revues (finalisation, PR 194)"
    },
    "ouverte": true
   },
@@ -99,12 +114,12 @@
      "B11"
     ]
    },
-   "cycle": "testee",
+   "cycle": "testee_local",
    "empreinte": "54b0c4827fa3",
    "evalue": {
     "empreinte": "54b0c4827fa3",
     "le": "2026-12-05",
-    "par": "mission maîtrise de l?xécution (PR 194)"
+    "par": "mission « maîtrise de l’exécution » (PR 194)"
    },
    "ouverte": true
   },
@@ -144,12 +159,12 @@
      "B13"
     ]
    },
-   "cycle": "testee",
+   "cycle": "testee_local",
    "empreinte": "87d192eaed7b",
    "evalue": {
     "empreinte": "87d192eaed7b",
     "le": "2026-12-05",
-    "par": "mission maîtrise de l?xécution (PR 194)"
+    "par": "mission « maîtrise de l’exécution » (PR 194)"
    },
    "ouverte": true
   },
@@ -211,12 +226,44 @@
      "B08"
     ]
    },
-   "cycle": "testee",
-   "empreinte": "929ac1539161",
+   "cycle": "testee_local",
+   "hypotheses": [
+    {
+     "quoi": "lecture partielle exploitable",
+     "valeur": "≥ 250 caractères de corps (min_corps_partiel)",
+     "effet": "en dessous, la source est « inaccessible » même si elle contient l’information",
+     "nature": "hypothese"
+    },
+    {
+     "quoi": "lecture libre",
+     "valeur": "≥ 600 caractères sans mur détecté (min_corps_libre)",
+     "effet": "fixe « libre » vs « partiel » (alerte d’accès partiel en social)",
+     "nature": "hypothese"
+    },
+    {
+     "quoi": "média payant sans marqueur de mur reconnu",
+     "valeur": "inaccessible",
+     "effet": "un article Mediapart/Libération lu en entier par erreur de détection est écarté (jamais un passage non lu)",
+     "nature": "hypothese"
+    },
+    {
+     "quoi": "liste des médias payants",
+     "valeur": "Mediapart, Libération (héritée de CLAUDE.md §3)",
+     "effet": "autres médias payants traités comme les autres (détection du mur)",
+     "nature": "hypothese"
+    },
+    {
+     "quoi": "lien payant en social",
+     "valeur": "exclu (profil S : lien lisible par le public)",
+     "effet": "aucun post ne renvoie vers un article payant",
+     "nature": "parametre"
+    }
+   ],
+   "empreinte": "4d8c91cae2e2",
    "evalue": {
-    "empreinte": "929ac1539161",
+    "empreinte": "4d8c91cae2e2",
     "le": "2026-12-05",
-    "par": "mission maîtrise de l?xécution (PR 194)"
+    "par": "hypothèses d’implémentation déclarées et revues (finalisation, PR 194)"
    },
    "ouverte": true
   },
@@ -259,12 +306,12 @@
      "B04"
     ]
    },
-   "cycle": "testee",
+   "cycle": "testee_local",
    "empreinte": "af13f9453f25",
    "evalue": {
     "empreinte": "af13f9453f25",
     "le": "2026-12-05",
-    "par": "mission maîtrise de l?xécution (PR 194)"
+    "par": "mission « maîtrise de l’exécution » (PR 194)"
    },
    "ouverte": true
   },
@@ -303,12 +350,12 @@
      "B16"
     ]
    },
-   "cycle": "testee",
+   "cycle": "testee_local",
    "empreinte": "5c6367ae3fc5",
    "evalue": {
     "empreinte": "5c6367ae3fc5",
     "le": "2026-12-05",
-    "par": "mission maîtrise de l?xécution (PR 194)"
+    "par": "mission « maîtrise de l’exécution » (PR 194)"
    },
    "ouverte": true
   },
@@ -346,12 +393,12 @@
      "B14"
     ]
    },
-   "cycle": "testee",
+   "cycle": "testee_local",
    "empreinte": "5b1c8c41c825",
    "evalue": {
     "empreinte": "5b1c8c41c825",
     "le": "2026-12-05",
-    "par": "mission maîtrise de l?xécution (PR 194)"
+    "par": "mission « maîtrise de l’exécution » (PR 194)"
    },
    "ouverte": true
   },
@@ -403,12 +450,26 @@
      "B18"
     ]
    },
-   "cycle": "testee",
-   "empreinte": "60c25a3da3a4",
+   "cycle": "testee_local",
+   "hypotheses": [
+    {
+     "quoi": "détection d’un décompte",
+     "valeur": "nombre + enfants/élèves/victimes/plaintes, dates et composition familiale exclues (decompte())",
+     "effet": "tout décompte retiré au rendu tant que A1 est ouvert, y compris « plusieurs dizaines de plaintes »",
+     "nature": "hypothese"
+    },
+    {
+     "quoi": "prénom + initiale",
+     "valeur": "motif « Prénom X. » bloqué",
+     "effet": "faux positif possible (« Charles V. ») : blocage, jamais publication",
+     "nature": "hypothese"
+    }
+   ],
+   "empreinte": "0bf31de18116",
    "evalue": {
-    "empreinte": "60c25a3da3a4",
+    "empreinte": "0bf31de18116",
     "le": "2026-12-05",
-    "par": "mission maîtrise de l?xécution (PR 194)"
+    "par": "hypothèses d’implémentation déclarées et revues (finalisation, PR 194)"
    },
    "ouverte": true
   },
@@ -441,14 +502,16 @@
     "scripts": [
      "scripts/qa/test-banc-social.mjs"
     ],
-    "banc": []
+    "banc": [
+     "B21"
+    ]
    },
-   "cycle": "testee",
+   "cycle": "testee_local",
    "empreinte": "6d450fc121ac",
    "evalue": {
     "empreinte": "6d450fc121ac",
     "le": "2026-12-05",
-    "par": "mission maîtrise de l?xécution (PR 194)"
+    "par": "mission « maîtrise de l’exécution » (PR 194)"
    },
    "ouverte": true
   },
@@ -486,12 +549,26 @@
      "B17"
     ]
    },
-   "cycle": "testee",
-   "empreinte": "b86d9bc63c04",
+   "cycle": "testee_local",
+   "hypotheses": [
+    {
+     "quoi": "nom et place du nouveau bloc",
+     "valeur": "déduit de la nature du fait (nouveauBlocDe), annoncé avant le GO",
+     "effet": "titre de section choisi par le code, pas par l’éditeur",
+     "nature": "hypothese"
+    },
+    {
+     "quoi": "création du bloc",
+     "valeur": "au rendu du Hub (aucune écriture dans la matière du Hub)",
+     "effet": "le bloc n’existe pas dans data/hub-matiere tant qu’aucun fait ne l’alimente",
+     "nature": "hypothese"
+    }
+   ],
+   "empreinte": "0a7a1df9d478",
    "evalue": {
-    "empreinte": "b86d9bc63c04",
+    "empreinte": "0a7a1df9d478",
     "le": "2026-12-05",
-    "par": "mission maîtrise de l?xécution (PR 194)"
+    "par": "hypothèses d’implémentation déclarées et revues (finalisation, PR 194)"
    },
    "ouverte": true
   },
@@ -533,19 +610,40 @@
    "tests": {
     "scripts": [
      "scripts/qa/test-fiche-approbation.mjs",
-     "scripts/qa/test-echeance-passee.mjs"
+     "scripts/qa/test-echeance-passee.mjs",
+     "scripts/qa/test-acquis.mjs"
     ],
     "banc": [
-     "B12"
+     "B12",
+     "B22"
     ]
    },
-   "cycle": "testee",
-   "residuel": "Exception « GO antérieur au HOLD appliqué malgré le HOLD » non codée : aucun GO antérieur non appliqué connu sur FR-2026-0004 (à confirmer par le registre GO en CI).",
-   "empreinte": "affd3cad8172",
+   "cycle": "testee_local",
+   "hypotheses": [
+    {
+     "quoi": "HOLD sans périmètre ou périmètre illisible",
+     "valeur": "toutes les surfaces",
+     "effet": "gel plus large que la matière (échec fermé)",
+     "nature": "hypothese"
+    },
+    {
+     "quoi": "exception GO-07 (version approuvée avant la pose du HOLD)",
+     "valeur": "appliquée à la promotion de fiche seulement ; social, Hub et état restent gelés",
+     "effet": "un post ou une transition approuvés avant un HOLD restent suspendus",
+     "nature": "hypothese"
+    },
+    {
+     "quoi": "approbation le jour même de la pose du HOLD",
+     "valeur": "bloquée (pose datée au jour)",
+     "effet": "prudence sur l’ordre réel",
+     "nature": "hypothese"
+    }
+   ],
+   "empreinte": "c79911b601f5",
    "evalue": {
-    "empreinte": "affd3cad8172",
+    "empreinte": "c79911b601f5",
     "le": "2026-12-05",
-    "par": "mission maîtrise de l?xécution (PR 194)"
+    "par": "hypothèses d’implémentation déclarées et revues (finalisation, PR 194) (exception GO-07 codée)"
    },
    "ouverte": true
   },
@@ -582,12 +680,14 @@
     ]
    },
    "cycle": "deployee",
-   "preuve_production": "PR 161 (c058564) fusionnée ; réconciliation proposée FR-2026-0144 / FR-2026-0046 (journal 28/11)",
+   "preuve_ci": "run-all exécuté en CI à chaque passage sny-telegram / sny-clics sur main (étape « QA avant toute publication »)",
+   "preuve_deploiement": "PR 161 (c058564) fusionnée",
+   "occasions": "réconciliation proposée FR-2026-0144 / FR-2026-0046 (journal 28/11) — contenu servi non contrôlé : non vérifiée",
    "empreinte": "1cfaf2c03b51",
    "evalue": {
     "empreinte": "1cfaf2c03b51",
     "le": "2026-12-05",
-    "par": "mission maîtrise de l?xécution (PR 194)"
+    "par": "mission « maîtrise de l’exécution » (PR 194)"
    },
    "ouverte": true
   },
@@ -628,12 +728,12 @@
      "B19"
     ]
    },
-   "cycle": "testee",
+   "cycle": "testee_local",
    "empreinte": "bee23af50906",
    "evalue": {
     "empreinte": "bee23af50906",
     "le": "2026-12-05",
-    "par": "mission maîtrise de l?xécution (PR 194)"
+    "par": "mission « maîtrise de l’exécution » (PR 194)"
    },
    "ouverte": true
   },
@@ -678,12 +778,12 @@
      "B20"
     ]
    },
-   "cycle": "testee",
+   "cycle": "testee_local",
    "empreinte": "746df64946ff",
    "evalue": {
     "empreinte": "746df64946ff",
     "le": "2026-12-05",
-    "par": "mission maîtrise de l?xécution (PR 194)"
+    "par": "mission « maîtrise de l’exécution » (PR 194)"
    },
    "ouverte": true
   },
@@ -725,12 +825,340 @@
     "banc": []
    },
    "cycle": "deployee",
-   "preuve_production": "contrôle hebdomadaire sny-controle (lecture des fiches servies) ; non entièrement assertable par construction",
+   "preuve_ci": "run-all exécuté en CI à chaque passage sny-telegram / sny-clics sur main (étape « QA avant toute publication »)",
+   "preuve_deploiement": "en production avant le 05/12 (fiche-extraction, GO humain)",
+   "occasions": "contrôle hebdomadaire sny-controle (lecture des fiches servies) ; non entièrement assertable par construction : évaluée par échantillon au rapport du lundi",
    "empreinte": "ea4d187fad14",
    "evalue": {
     "empreinte": "ea4d187fad14",
     "le": "2026-12-05",
-    "par": "mission maîtrise de l?xécution (PR 194)"
+    "par": "mission « maîtrise de l’exécution » (PR 194)"
+   },
+   "ouverte": true
+  },
+  {
+   "id": "F2-SENS-DES-BOUTONS",
+   "regle": "F2",
+   "profils": [
+    "C",
+    "F",
+    "S"
+   ],
+   "divergence": null,
+   "decision": {
+    "ref": "PER-06, PER-07, GO-05, GO-06, ULT-13",
+    "le": "2026-12-01",
+    "texte": "RAPPROCHER ajoute des sources sans modifier l’état ni publier ; CRÉER crée une candidate distincte, non publiée ; REVIEW laisse l’objet de côté sans écriture publique et conserve la source ou la proposition ; REJECT conserve la version publique actuelle ; un GO web n’est pas un GO social."
+   },
+   "attendu": "Chaque bouton n’a que l’effet qu’il annonce ; aucune publication ni diffusion par un bouton qui ne la nomme pas.",
+   "mode": "deterministe",
+   "surfaces": [
+    "discovery",
+    "fiche",
+    "social"
+   ],
+   "composants": [
+    "scripts/lib/discovery-messages.mjs",
+    "scripts/lib/publication-gates.mjs",
+    "scripts/lib/relais-social.mjs"
+   ],
+   "controles": [
+    "messages de proposition",
+    "evaluerPublication"
+   ],
+   "instructions": [],
+   "tests": {
+    "scripts": [
+     "scripts/qa/test-boucle.mjs",
+     "scripts/qa/test-publication-autonome.mjs",
+     "scripts/qa/test-fiche-maj.mjs",
+     "scripts/qa/test-relais-social.mjs"
+    ],
+    "banc": []
+   },
+   "cycle": "deployee",
+   "preuve_ci": "run-all exécuté en CI à chaque passage sny-telegram / sny-clics sur main (étape « QA avant toute publication »)",
+   "preuve_deploiement": "en production avant le 05/12 (exécutée, enregistrée au registre le 05/12)",
+   "empreinte": "4c546dcb43e1",
+   "evalue": {
+    "empreinte": "4c546dcb43e1",
+    "le": "2026-12-05",
+    "par": "décisions exécutées enregistrées au registre (couverture des 96 + ultérieures)"
+   },
+   "ouverte": true
+  },
+  {
+   "id": "T1-VERSION-AUTORISEE",
+   "regle": "T1",
+   "profils": [
+    "F",
+    "H"
+   ],
+   "divergence": null,
+   "decision": {
+    "ref": "GO-02, VER-02, QA-02, QA-03",
+    "le": "2026-12-01",
+    "texte": "APPROUVER autorise une version précise identifiée par son empreinte ; la base de départ doit être le dossier actuel ; la base est dynamique (plusieurs travaux en parallèle) ; une version non autorisée n’est jamais servie mais peut être retravaillée (REVIEW)."
+   },
+   "attendu": "Seule l’empreinte approuvée est promue, sur sa base ; une version plus récente autorisée n’est pas écrasée ; une version non autorisée reste hors ligne.",
+   "mode": "deterministe",
+   "surfaces": [
+    "fiche",
+    "hub"
+   ],
+   "composants": [
+    "scripts/lib/promouvoir-fiche.mjs",
+    "scripts/lib/fiche-page.mjs",
+    "scripts/lib/hub-application.mjs"
+   ],
+   "controles": [
+    "decider()",
+    "verifierLigneHub()"
+   ],
+   "instructions": [],
+   "tests": {
+    "scripts": [
+     "scripts/qa/test-fiche-priorite.mjs",
+     "scripts/qa/test-fiche-approbation.mjs",
+     "scripts/qa/test-appliquer-hubs.mjs",
+     "scripts/qa/test-acquis.mjs"
+    ],
+    "banc": []
+   },
+   "cycle": "deployee",
+   "preuve_ci": "run-all exécuté en CI à chaque passage sny-telegram / sny-clics sur main (étape « QA avant toute publication »)",
+   "preuve_deploiement": "en production avant le 05/12 (exécutée, enregistrée au registre le 05/12)",
+   "empreinte": "1bf8a731da96",
+   "evalue": {
+    "empreinte": "1bf8a731da96",
+    "le": "2026-12-05",
+    "par": "décisions exécutées enregistrées au registre (couverture des 96 + ultérieures)"
+   },
+   "ouverte": true
+  },
+  {
+   "id": "E3-PROCEDURE-JUDICIAIRE",
+   "regle": "E3",
+   "profils": [
+    "C",
+    "F"
+   ],
+   "divergence": null,
+   "decision": {
+    "ref": "JUD-05, JUD-06, JUD-07, ULT-05, ULT-06",
+    "le": "2026-12-01",
+    "texte": "Une audience renvoyée, reportée ou ajournée n’est pas un procès tenu ; le caractère définitif non documenté ne vaut pas condamnation non définitive (règle de finalité unique) ; un appel est un statut à un moment donné et une étape du processus : il ne disparaît pas."
+   },
+   "attendu": "État et wording de procédure exacts : pas de procès tenu sur un renvoi, pas de « non définitive » sans appel ou finalité documentés, appel conservé dans le déroulé.",
+   "mode": "deterministe",
+   "surfaces": [
+    "fiche",
+    "carte",
+    "etat"
+   ],
+   "composants": [
+    "scripts/lib/acte-procedural.mjs",
+    "web/src/lib/etat-wording.ts",
+    "scripts/lib/fiche-composer.mjs"
+   ],
+   "controles": [
+    "acte procédural",
+    "finaliteNonEtablie()"
+   ],
+   "instructions": [],
+   "tests": {
+    "scripts": [
+     "scripts/qa/test-acte-procedural.mjs",
+     "scripts/qa/test-wording-proces.mjs",
+     "scripts/qa/test-generer-fiche.mjs",
+     "scripts/qa/test-echeance-passee.mjs"
+    ],
+    "banc": []
+   },
+   "cycle": "deployee",
+   "preuve_ci": "run-all exécuté en CI à chaque passage sny-telegram / sny-clics sur main (étape « QA avant toute publication »)",
+   "preuve_deploiement": "en production avant le 05/12 (exécutée, enregistrée au registre le 05/12)",
+   "empreinte": "fc98f737504b",
+   "evalue": {
+    "empreinte": "fc98f737504b",
+    "le": "2026-12-05",
+    "par": "décisions exécutées enregistrées au registre (couverture des 96 + ultérieures)"
+   },
+   "ouverte": true
+  },
+  {
+   "id": "F1-DESTINATIONS",
+   "regle": "F1",
+   "profils": [
+    "F",
+    "H"
+   ],
+   "divergence": null,
+   "decision": {
+    "ref": "DST-01, DST-02, DST-03",
+    "le": "2026-12-01",
+    "texte": "Une matière acceptée s’affiche sur une fiche approuvée sans régénération complète ; sans fiche approuvée ni Hub publié, elle est validée et conservée sans modification publique ; une information de territoire se projette si un Hub publié couvre ce territoire."
+   },
+   "attendu": "Chaque matière acceptée va à sa destination publique existante, sinon reste en mémoire ; jamais perdue, jamais publiée ailleurs.",
+   "mode": "deterministe",
+   "surfaces": [
+    "fiche",
+    "hub"
+   ],
+   "composants": [
+    "scripts/lib/destinations.mjs"
+   ],
+   "controles": [
+    "destinationsDe()"
+   ],
+   "instructions": [],
+   "tests": {
+    "scripts": [
+     "scripts/qa/test-destinations.mjs",
+     "scripts/qa/test-hub-et-pistes.mjs",
+     "scripts/qa/test-confirmation-enrichissement.mjs"
+    ],
+    "banc": []
+   },
+   "cycle": "deployee",
+   "preuve_ci": "run-all exécuté en CI à chaque passage sny-telegram / sny-clics sur main (étape « QA avant toute publication »)",
+   "preuve_deploiement": "en production avant le 05/12 (exécutée, enregistrée au registre le 05/12)",
+   "empreinte": "cd68b173a6ea",
+   "evalue": {
+    "empreinte": "cd68b173a6ea",
+    "le": "2026-12-05",
+    "par": "décisions exécutées enregistrées au registre (couverture des 96 + ultérieures)"
+   },
+   "ouverte": true
+  },
+  {
+   "id": "E2-ATTRIBUTION-ET-PORTEE",
+   "regle": "E2",
+   "profils": [
+    "C",
+    "F",
+    "H",
+    "S"
+   ],
+   "divergence": null,
+   "decision": {
+    "ref": "SRC-08, SRC-12",
+    "le": "2026-12-01",
+    "texte": "Les faits et paroles sont présentés avec attribution, source et date ou précision de date (règle maîtresse) ; une publication officielle d’organisme prouve sa déclaration, pas les faits dénoncés."
+   },
+   "attendu": "Aucune phrase publique sans attribution ; une déclaration d’organisme est dite comme déclaration.",
+   "mode": "deterministe",
+   "surfaces": [
+    "fiche",
+    "hub",
+    "social"
+   ],
+   "composants": [
+    "scripts/lib/paroles-attribuees.mjs"
+   ],
+   "controles": [
+    "paroles attribuées"
+   ],
+   "instructions": [],
+   "tests": {
+    "scripts": [
+     "scripts/qa/test-paroles-attribuees.mjs",
+     "scripts/qa/test-chronologie.mjs",
+     "scripts/qa/test-declaration-organisme.mjs"
+    ],
+    "banc": []
+   },
+   "cycle": "deployee",
+   "preuve_ci": "run-all exécuté en CI à chaque passage sny-telegram / sny-clics sur main (étape « QA avant toute publication »)",
+   "preuve_deploiement": "en production avant le 05/12 (exécutée, enregistrée au registre le 05/12)",
+   "empreinte": "e37b067cd58e",
+   "evalue": {
+    "empreinte": "e37b067cd58e",
+    "le": "2026-12-05",
+    "par": "décisions exécutées enregistrées au registre (couverture des 96 + ultérieures)"
+   },
+   "ouverte": true
+  },
+  {
+   "id": "E4-ACQUIS-CONSERVES",
+   "regle": "E4",
+   "profils": [
+    "F"
+   ],
+   "divergence": null,
+   "decision": {
+    "ref": "TXT-01, SRC-03",
+    "le": "2026-12-01",
+    "texte": "Les étapes, sources et positions approuvées absentes de la relecture sont conservées : pas de remise en cause de l’historique d’une fiche approuvée sauf information nouvelle ; une source approuvée conservée n’est pas présentée comme relue."
+   },
+   "attendu": "Une relecture n’efface rien d’approuvé ; la nature de lecture d’une source reste exacte.",
+   "mode": "deterministe",
+   "surfaces": [
+    "fiche"
+   ],
+   "composants": [
+    "scripts/lib/fiche-acquis.mjs"
+   ],
+   "controles": [
+    "conserverAcquis()"
+   ],
+   "instructions": [],
+   "tests": {
+    "scripts": [
+     "scripts/qa/test-acquis.mjs",
+     "scripts/qa/test-maj-17-11.mjs"
+    ],
+    "banc": []
+   },
+   "cycle": "deployee",
+   "preuve_ci": "run-all exécuté en CI à chaque passage sny-telegram / sny-clics sur main (étape « QA avant toute publication »)",
+   "preuve_deploiement": "en production avant le 05/12 (exécutée, enregistrée au registre le 05/12)",
+   "empreinte": "5e8c99a901b1",
+   "evalue": {
+    "empreinte": "5e8c99a901b1",
+    "le": "2026-12-05",
+    "par": "décisions exécutées enregistrées au registre (couverture des 96 + ultérieures)"
+   },
+   "ouverte": true
+  },
+  {
+   "id": "E5-ADRESSE-PERSONNELLE",
+   "regle": "E5",
+   "profils": [
+    "C"
+   ],
+   "divergence": null,
+   "decision": {
+    "ref": "ETH-04",
+    "le": "2026-12-01",
+    "texte": "Aucun point à une adresse personnelle ; repli territorial signalé."
+   },
+   "attendu": "Accueil ou adresse personnelle : point au centre de la commune, repli signalé dans la proposition.",
+   "mode": "deterministe",
+   "surfaces": [
+    "carte"
+   ],
+   "composants": [
+    "scripts/lib/publication-gates.mjs"
+   ],
+   "controles": [
+    "evaluerPublication"
+   ],
+   "instructions": [],
+   "tests": {
+    "scripts": [
+     "scripts/qa/test-publication-autonome.mjs"
+    ],
+    "banc": []
+   },
+   "cycle": "deployee",
+   "preuve_ci": "run-all exécuté en CI à chaque passage sny-telegram / sny-clics sur main (étape « QA avant toute publication »)",
+   "preuve_deploiement": "en production avant le 05/12 (exécutée, enregistrée au registre le 05/12)",
+   "empreinte": "e565758028b5",
+   "evalue": {
+    "empreinte": "e565758028b5",
+    "le": "2026-12-05",
+    "par": "décisions exécutées enregistrées au registre (couverture des 96 + ultérieures)"
    },
    "ouverte": true
   }

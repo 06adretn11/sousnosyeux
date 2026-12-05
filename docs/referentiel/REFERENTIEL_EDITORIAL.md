@@ -141,7 +141,7 @@ Le score ne remplace ni la preuve, ni le rattachement, ni le GO (PER-01, SRC-01)
 |---|---|---|---|---|---|
 | **F1** | Destination et contenu prêts avant le GO | matière sans destination conservée, dite au digest ; Hub : insertion préparée | `destinations` ; « aucun bloc existant… » | `test-destinations` | D6 |
 | **F2** | Un GO explicite sur un résultat cohérent | une proposition active, au plus 1 demande site par fiche et par jour ; pas de version substituée derrière un bouton | délai entre propositions (`proposer-mises-a-jour-fiches`) ; pare-feu social | `test-fiche-maj`, `test-relais-social` | — |
-| **F3** | Recherche et reprise utiles | J/J+1/J+7 autour d'une échéance réelle ; article inchangé non relu ; refus non rejoués | `routage-veille` (mémoire), `reexamens-cibles`, `REFUSEE_PAR_L_EDITEUR` | `test-recherche-veille`, `test-reprise-bornee` | — |
+| **F3** | Recherche et reprise utiles | J/J+1/J+7 autour d'une échéance réelle ; article inchangé non relu ; refus non rejoués | `routage-veille` (mémoire), `reexamens-cibles`, `REFUSEE_PAR_L_EDITEUR` | `test-recherche-veille`, `test-reprise-bornee` | J/J+1/J+7 : **décidé, non implémenté** (`scan-maintenance` hors workflow) — couverture JUD-04, DAT-05, SEL-03 « partielle » |
 | **F4** | Un suivi synthétique | un message par proposition : résultat, motif, suite ; jamais « poussé » si la QA a bloqué | `prevenir`, `alerte-clic` ; depuis le 05/12 motifs expliqués (`motifs.mjs`) | `test-referentiel` | workflows planifiés sans alerte (RM-20261205-04) |
 | **F5** | Exceptions locales | règle, objet, motif, résultat, décision, validité, reprise ; aucun effet général | `data/publication-holds.json`, `relais-exceptions-fraicheur.json`, `DEROGATIONS_ROLE` | `test-fiche-priorite` | D3 |
 | **F6** | Journal et digest | non-propositions, reports, incidents visibles dans un bloc périodique | journal `telegram_journal`, `maintenance-funnel.json` ; **digest absent** | — | arbitrage A5 |
@@ -189,13 +189,13 @@ Observation → diagnostic → rattachement à une règle → correction → tes
 | # | Question | Divergence | Pourquoi Adrien | Recommandation |
 |---|---|---|---|---|
 | A1 | Nombres exacts (enfants, plaintes, auditions) : le E5 du 01/12 (« non bannis par principe ») ou le retrait des décomptes du 04/12 ? | D5 | deux décisions d'Adrien se contredisent | Garder le retrait du 04/12 tant que non tranché (le plus protecteur) ; s'il est confirmé, aligner le mandat ; sinon, admettre au cas par cas dans le texte soumis au GO |
-| A2 | Lever le veto paywall dans le code (`MEDIAS_PAYANTS`, corps ≥ 600, accès `partiel` exclu du social) ? | D2 | décision du 01/12 « acquise » mais code et CLAUDE.md §3 contraires | Confirmer, puis PR dédiée : passage partiel admis si l'information est complète, nature de lecture tracée |
-| A3 | Établissement non nommé : rattachement et carte admis avec réserve ? | D1 | changement du moteur de preuve, risque de faux rattachement | Confirmer pour la Discovery (REVIEW si flou) ; garder l'exigence pour la preuve d'un acte en Maintenance tant qu'un test de faux rattachement n'existe pas |
-| A4 | HOLD limité à la matière (FR-0004, FR-0049) ? | D3 | portée d'une décision humaine passée | Requalifier les deux HOLD au modèle d'exception F5, matière par matière |
-| A5 | Digest quotidien F6 (18 h) : oui / non / autre fréquence ? | — | nouvelle notification | Oui, un bloc, uniquement s'il y a du nouveau ; en attendant, `remontees.mjs etat` |
+| ~~A2~~ | **Tranché** par décision explicite (SRC-04/05/06, HUB-01) : paywall ≠ veto, lecture partielle légitime. Exécuté (D2, PR 194) ; seuils de lecture déclarés comme hypothèses d'implémentation au registre | D2 | — | — |
+| ~~A3~~ | **Tranché** (ID-01, PER-02, PER-05) : établissement non obligatoire, REVIEW si flou. Exécuté (D1, PR 194) : une affaire anonyme n'est jamais rattachée automatiquement, le rattachement DOUTEUX est arbitré par l'humain (test de faux rattachement au banc, B09–B10) | D1 | — | — |
+| ~~A4~~ | **Tranché** (GO-07) : un HOLD ne suspend que la matière soumise à approbation. Exécuté (D3 + exception « approuvé avant le HOLD », PR 194) ; FR-0004 : toutes surfaces, FR-0049 : carte | D3 | — | — |
+| A5 | Digest quotidien F6 (18 h) : oui / non / autre fréquence ? | — | nouvelle notification | Non : les matières écartées potentiellement intéressantes et les faux rejets sont dans le rapport du lundi (section C) ; pas de notification supplémentaire |
 
-D4, D6, D7, D8, D9 et D10 relèvent de l'exécution d'une décision déjà prise le 01/12 : PR techniques ordinaires, une par divergence, sans arbitrage
-nouveau, **après** validation de ce référentiel (aucune n'est faite ici pour ne pas mélanger doctrine et code).
+D4, D6, D7, D8, D9 et D10 relèvent de l'exécution d'une décision déjà prise le 01/12 : exécutées dans la PR 194 sans arbitrage nouveau
+(détail : `CARTOGRAPHIE_ET_DIVERGENCES.md` §3 bis ; registre exécutable : `REGISTRE_REGLES.md`).
 
 ## 8. Versions
 

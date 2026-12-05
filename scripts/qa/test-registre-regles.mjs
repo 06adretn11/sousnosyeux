@@ -1,14 +1,15 @@
 #!/usr/bin/env node
 // scripts/qa/test-registre-regles.mjs — le registre exécutable des règles est cohérent, à jour, et détecte une décision modifiée sans réévaluation.
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readFileSync, existsSync } from 'node:fs';
+import { DECISIONS, STATUTS_COUVERTURE } from '../referentiel/couverture-source.mjs';
 import { verifier, empreinte, vue } from '../referentiel/registre.mjs';
 import { REGLES } from '../referentiel/registre-source.mjs';
 import { EVALUATIONS } from '../referentiel/evaluations.mjs';
 import { SCENARIOS } from './test-banc-reference.mjs';
 import { ETAPES } from './run-all.mjs';
 import { trace, VERSION_DOCTRINE } from '../referentiel/trace.mjs';
-import { synthJournal, rapport } from '../referentiel/rapport-hebdo.mjs';
+import { rapport } from '../referentiel/rapport-hebdo.mjs';
 
 const racine = (p) => new URL(`../../${p}`, import.meta.url);
 const lire = (p) => readFileSync(racine(p), 'utf8').replace(/\r\n/g, '\n');
@@ -39,6 +40,35 @@ t('cycle : « déployée » ou « vérifiée » sans preuve de production est re
   assert.ok(verifier({ regles: [{ ...base, cycle: 'verifiee' }], evaluations: { [base.id]: EVALUATIONS[base.id] } }).ecarts.some((e) => /sans preuve de production/.test(e)));
   assert.ok(verifier({ regles: [{ ...base, tests: { scripts: [], banc: [] } }], evaluations: { [base.id]: EVALUATIONS[base.id] } }).ecarts.some((e) => /sans aucun test/.test(e)));
 });
+t('statuts honnêtes : test local ≠ test CI ; déploiement ≠ vérification ; « vérifiée » exige une occasion réelle { objet, le, constat }', () => {
+  const base = REGLES.find((r) => r.id === 'E3-ETAT-CARTE-NON-VETO'), ev = { [base.id]: EVALUATIONS[base.id] };
+  const ec = (r) => verifier({ regles: [{ ...base, ...r }], evaluations: ev }).ecarts.join(' | ');
+  assert.match(ec({ cycle: 'testee_ci' }), /sans preuve CI/);
+  assert.doesNotMatch(ec({ cycle: 'testee_ci', preuve_ci: 'sny-qa-pr run 1' }), /preuve CI/);
+  assert.match(ec({ cycle: 'deployee', preuve_ci: 'x' }), /sans preuve de déploiement/);
+  assert.match(ec({ cycle: 'verifiee', preuve_ci: 'x', preuve_deploiement: 'y' }), /un déploiement n’est pas une vérification/);
+  assert.match(ec({ cycle: 'verifiee', preuve_ci: 'x', preuve_deploiement: 'y', preuve_production: 'une semaine sans erreur' }), /occasion réelle/);
+  assert.equal(ec({ cycle: 'verifiee', preuve_ci: 'x', preuve_deploiement: 'y', preuve_production: { objet: 'FR-2026-0115', le: '2026-12-08', constat: 'fiche servie contrôlée' } }), '');
+  assert.ok(!REGLES.some((r) => ['testee_ci', 'deployee', 'verifiee'].includes(r.cycle) && !r.preuve_ci), 'statut CI revendiqué sans passage CI');
+});
+t('une HYPOTHÈSE d’implémentation modifiée (seuil de lecture partielle) est détectée comme une décision modifiée', () => {
+  const regles = REGLES.map((r) => (r.id === 'E2-ACCES-LECTURE-PARTIELLE' ? { ...r, hypotheses: r.hypotheses.map((x, i) => (i === 0 ? { ...x, valeur: '≥ 100 caractères' } : x)) } : r));
+  assert.deepEqual(verifier({ regles }).impacts.map((i) => i.id), ['E2-ACCES-LECTURE-PARTIELLE']);
+});
+t('couverture des décisions : les 96 entrées de l’annexe présentes une fois ; statuts fermés ; « couverte » ⇒ entrée de registre réelle ; chemins existants', () => {
+  const annexe = [...lire('docs/referentiel/ANNEXE_96_ENTREES.md').matchAll(/^\| ([A-Z]{2,4}-\d{2}) \|/gm)].map((x) => x[1]);
+  assert.equal(annexe.length, 96);
+  const ids = DECISIONS.map((d) => d.id);
+  assert.deepEqual(ids.filter((id) => !/^ULT-/.test(id)), annexe, 'ordre ou présence des 96');
+  assert.equal(new Set(ids).size, ids.length, 'identifiant en double');
+  const regles = new Set(REGLES.map((r) => r.id));
+  for (const d of DECISIONS) {
+    assert.ok(d.statut in STATUTS_COUVERTURE, `${d.id} : statut`); assert.match(d.regle, /^(E[1-5]|F[1-6]|T[1-4])$/, d.id);
+    if (d.statut === 'couverte') assert.ok(d.registre.length && d.registre.every((r) => regles.has(r)), `${d.id} : couverte sans entrée de registre réelle`);
+    for (const f of [...d.code, ...d.tests]) assert.ok(existsSync(racine(f.replace(/:\d+$/, ''))), `${d.id} : ${f} introuvable`);
+    if (d.statut === 'remplacee') assert.ok(ids.includes(d.remplacee_par), `${d.id} : remplacée par une décision inconnue`);
+  }
+});
 t('aucune règle n’est déclarée vérifiée en production par cette PR (rien n’est fusionné)', () => {
   assert.ok(!REGLES.some((r) => r.cycle === 'verifiee'));
 });
@@ -62,12 +92,15 @@ t('trace de décision : versions de composant et de doctrine, règles et action 
   assert.equal(x.version_doctrine, VERSION_DOCTRINE); assert.deepEqual(x.regles, ['E3', 'F5']); assert.deepEqual(x.motifs, ['ETAT_CARTE_EN_RETARD', 'HOLD']); assert.ok(x.suite);
   assert.deepEqual(Object.keys(x).sort(), ['composant', 'decision_humaine', 'motifs', 'objet', 'preuve', 'regles', 'resultat', 'suite', 'surface', 'version_composant', 'version_doctrine']);
 });
-t('rapport hebdomadaire : les GO non aboutis restent comptés ; sans lecture du journal, aucun chiffre de production', () => {
-  const j = synthJournal([{ kind: 'clic', resultat: 'appliqué' }, { kind: 'clic', resultat: 'erreur : base périmée' }, { kind: 'clic_echec', resultat: 'x' }, { kind: 'clic_abandonne' },
-    { kind: 'application', cle: 'maj-fiche:FR-2026-0115', resultat: 'bloquee', trace: { motifs: ['HOLD'], regles: ['F5'], version_doctrine: 'a' } }]);
-  assert.equal(j.clics, 2); assert.equal(j.echecsGo, 3); assert.equal(j.motifs.get('HOLD'), 1); assert.equal(j.fiches.get('bloquee'), 1);
-  const r = rapport({ j: null }); assert.match(r, /non lu/); assert.doesNotMatch(r, /GO \(7 j\)/);
-  assert.match(rapport({ j, b: { total: 20, ko: [{ id: 'B01', composant: 'web' }] } }), /RÉGRESSION B01 \(web\)[\s\S]*3 non abouti/);
+t('rapport du lundi (A–G) : sans mesure de production, tout est « n/m » (jamais 0) ; GO échoués visibles ; une étape non mesurable reste « n/m » ; régression nommée', () => {
+  const r = rapport({ m: null });
+  for (const s of ['### A.', '### B.', '### C.', '### D.', '### E.', '### F.', '### G.', 'Trous d’observabilité']) assert.ok(r.includes(s), s);
+  assert.match(r, /NON LUES/); assert.doesNotMatch(r, /reçus 0|échoués 0/);
+  const flux = { unite: 'affaire', detectees: null, qualifiees: null, ecartees: 2, proposees: 3, approuvees: 1, publiees: null, verifiees: null, stock_ouvert: 4, ids: ['FR-2026-0115'] };
+  const m = { mesure_le: '2026-12-07T06:30:00Z', flux: { premieres_fiches: flux }, go: { recus: 5, appliques: 3, echoues: 2, ids_echoues: ['u123'] }, motifs: { par_code: { HOLD: 1 }, par_classe: { regle_restrictive: 1 } }, qualite: { constats: 0, par_regle: {} }, trous: ['premieres_fiches.publiees : commit Git'] };
+  const r2 = rapport({ m, b: { total: 22, ko: [{ id: 'B01', composant: 'web' }] } });
+  assert.match(r2, /RÉGRESSION\*\* B01 \(web\)/); assert.match(r2, /\*\*échoués 2\*\*/); assert.match(r2, /u123/);
+  assert.match(r2, /\| premieres_fiches \(affaire\) \| n\/m \| n\/m \| 2 \| 3 \| 1 \| n\/m \| n\/m \| 4 \| FR-2026-0115 \|/); assert.match(r2, /commit Git/);
 });
 console.log(`\n  ${ok} réussi(s), ${ko} échec(s)\n`);
 process.exit(ko ? 1 : 0);

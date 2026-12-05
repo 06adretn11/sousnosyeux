@@ -9,7 +9,7 @@
 // =====================================================================
 import { readFileSync, readdirSync } from 'node:fs';
 import { MOTIFS, CLASSES, expliquer, lignesMotifs, toutTechnique, motifEcartsSite, cleMotif } from '../lib/motifs.mjs';
-import { lireBlocs, validerBloc, validerRegistre, cleDedup, cleSource, prochainId, etat } from '../lib/remontees.mjs';
+import { lireBlocs, validerBloc, validerRegistre, cleDedup, cleSource, prochainId, etat, qualifierAuto, TERMINAUX } from '../lib/remontees.mjs';
 
 const racine = (f) => new URL(`../../${f}`, import.meta.url);
 let ok = 0, ko = 0;
@@ -151,6 +151,18 @@ test('16. l’exemple du format de transmission est une transmission valide, rat
   const blocs = lireBlocs(readFileSync(racine('docs/referentiel/REMONTEES.md'), 'utf8')).filter((b) => b.id);
   vrai(blocs.some((b) => cleSource(b) === cleSource(ex)), `exemple non rattaché à sa source (clé ${cleSource(ex)})`);
   vrai(!blocs.some((b) => cleDedup(b) === cleDedup(ex)), 'reformulation fusionnée sans qualification');
+});
+test('17. qualification automatique : circuit existant, diagnostic déterministe, jamais de clôture ; a_qualifier ou règle inconnue restent « recue »', () => {
+  const ctx = { publiees: new Set(['FR-2026-0115']), fichesServies: new Map([['FR-2026-0115', new Set(['https://www.exemple.fr/article'])]]) };
+  const q = qualifierAuto(bloc(), ctx);
+  vrai(q.statut === 'qualifiee' && /sny-maj-fiches case=FR-2026-0115 regenerer=true/.test(q.circuit), JSON.stringify(q));
+  vrai(q.diagnostic.some((d) => /déjà citée/.test(d)), 'preuve déjà citée non vue');
+  const h = bloc(); h.champs.objet = 'hub:landes'; h.champs.type = 'apport_documentaire';
+  vrai(/preparer-hub\.mjs landes --maj/.test(qualifierAuto(h, ctx).circuit), 'circuit Hub');
+  const a = bloc(); a.champs.type = 'a_qualifier'; vrai(qualifierAuto(a, ctx).statut === 'recue', 'a_qualifier qualifiée');
+  const r = bloc(); r.champs.type = 'regle_restrictive_ou_ambigue'; r.champs.regle = '?'; vrai(qualifierAuto(r, ctx).statut === 'recue', 'règle inconnue qualifiée');
+  const n = bloc(); n.champs.preuves = 'https://www.autre.fr/x (Autre, 01/12/2026, non lu)'; vrai(qualifierAuto(n, ctx).diagnostic.some((d) => /non lue/.test(d)), 'preuve non lue');
+  for (const x of [bloc(), h, a, r, n]) vrai(!TERMINAUX.includes(qualifierAuto(x, ctx).statut), 'clôture automatique');
 });
 
 console.log(`\n  ${ok} réussi(s), ${ko} échec(s)\n`);

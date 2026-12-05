@@ -1,0 +1,49 @@
+# SNY — CHECK DE PULL REQUEST (05/12/2026) : la QA qui protège chaque publication tourne AVANT la fusion, pas seulement en production.
+# Aucun secret, aucune base, aucune écriture : QA web (porte de publication), QA sociale (porte de diffusion), mutations du banc de référence,
+# build Astro du site et contrôle de surface publique. Un « testé en CI » du registre des règles renvoie à un passage VERT de ce workflow.
+name: sny-qa-pr
+
+on:
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: sny-qa-pr-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  qa:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+          fetch-depth: 2   # check-projection compare data/cases.json au commit précédent
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            web/package-lock.json
+      - run: npm ci --ignore-scripts
+      - name: QA web et commune (porte de publication)
+        run: node scripts/qa/run-all.mjs 2>&1 | tee "$RUNNER_TEMP/qa.log"; s=${PIPESTATUS[0]}; tail -n 60 "$RUNNER_TEMP/qa.log" >> "$GITHUB_STEP_SUMMARY"; exit $s
+        shell: bash
+      - name: QA sociale (porte de diffusion)
+        if: always()
+        run: node scripts/qa/run-all.mjs --composant social
+      - name: Mutations du banc de référence (chaque famille de régression est détectée)
+        if: always()
+        run: node scripts/qa/test-banc-mutations.mjs
+      - name: Build du site (Astro)
+        if: always()
+        working-directory: web
+        run: |
+          npm ci --ignore-scripts
+          npm run build

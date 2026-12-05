@@ -45,9 +45,12 @@ non reprise. Une même source peut porter **plusieurs éléments distincts** (un
 ## Texte à ajouter au mandat de Dot
 
 ```text
-REMONTÉES À SNY
-Pour chaque complément documentaire, correction de fiche ou anomalie constatée sur sousnosyeux.org, ajoute en fin de restitution un bloc
-« ### REMONTEE » au format suivant, un bloc par observation, champs fixes, une ligne par champ :
+REMONTÉES À SNY — TRANSMISSION GROUPÉE HEBDOMADAIRE
+Chaque semaine, regroupe TOUTES tes remontées SNY dans UNE seule transmission : un fichier texte intitulé
+« SNY_remontees_AAAA-MM-JJ.md » (date du lundi), qui ne contient que des blocs « ### REMONTEE ». S'il n'y a rien à remonter, écris une seule ligne :
+« Aucune remontée SNY cette semaine. » (une absence de fichier n'est pas une absence de remontée).
+Pour chaque complément documentaire, correction de fiche ou anomalie constatée sur sousnosyeux.org, un bloc au format suivant,
+un bloc par élément (deux faits d'un même article = deux blocs), champs fixes, une ligne par champ :
 ### REMONTEE · <lieu — fait observé>
 - emetteur : Dot, passe du <JJ/MM/AAAA>
 - recu_le : <AAAA-MM-JJ>
@@ -58,9 +61,16 @@ Pour chaque complément documentaire, correction de fiche ou anomalie constatée
 - regle : <E1 | E2 | E3 | E4 | E5 | ?>
 - action : <suggestion>
 - statut : recue
-Ne transmets pas deux fois la même observation sans élément nouveau. Pas d'e-mail, de téléphone ni de nom de victime, de mis en cause ou de particulier.
+Ne transmets pas deux fois la même observation sans élément nouveau. Une source mise à jour = un nouveau bloc dont l'observation dit la date et le nouvel élément.
+Indique toujours si tu as lu la source en entier, en partie ou pas du tout. Pas d'e-mail, de téléphone ni de nom de victime, de mis en cause ou de particulier.
 Une remontée n'autorise aucune publication ; SNY relit la source avant toute correction.
 ```
+
+**Réception côté SNY** (aucune édition de code) : `node scripts/remontees.mjs ajouter SNY_remontees_AAAA-MM-JJ.md` (plan) puis `--ecrire`.
+Chaque bloc est validé (fermé par défaut : un bloc invalide fait refuser la transmission entière), dédoublonné, puis **qualifié automatiquement** :
+rattachement (affaire publiée, fiche servie, preuve déjà citée), diagnostic déterministe (preuve non lue → relecture obligatoire), règle et **circuit existant**
+(sny-maj-fiches, enrichissement, preparer-hub, PR + banc, arbitrage). La qualification automatique ne clôt jamais : une remontée reste ouverte jusqu'à
+correction **vérifiée**, rejet motivé ou arbitrage explicite. Mesure sur l'historique : `node scripts/remontees.mjs rejouer`.
 
 ## Exemple réel (remontée du 23/11, réécrite à ce format)
 

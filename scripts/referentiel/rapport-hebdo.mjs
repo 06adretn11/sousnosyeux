@@ -1,27 +1,33 @@
 #!/usr/bin/env node
 // =====================================================================
-// scripts/referentiel/rapport-hebdo.mjs — RAPPORT HEBDOMADAIRE UNIQUE de l'exécution éditoriale (Mission 8, 05/12/2026).
+// scripts/referentiel/rapport-hebdo.mjs — RAPPORT ÉDITORIAL HEBDOMADAIRE UNIQUE (sections A–G), lundi, job `controle` de sny-controle.yml.
 //
-// Exécuté le lundi dans le job `controle` de sny-controle.yml (même passage que la mesure SEO lue par la routine de pilotage du lundi) :
-// pas de nouveau digest, pas de message Telegram (les alertes urgentes et les GO restent dans leurs circuits).
-// Données RÉELLES seulement : registre des règles, banc de référence, registre des remontées, journal telegram_journal (7 jours) si Neon est joignable.
-// Dépôt PUBLIC : comptes, codes et identifiants d'affaires uniquement — jamais d'extrait, de nom ni de donnée personnelle.
+// Même passage que la mesure SEO lue par la routine de pilotage du lundi : pas de nouveau digest, pas de message Telegram (alertes urgentes et GO restent
+// dans leurs circuits). Données RÉELLES seulement : registre des règles, couverture des décisions, banc, remontées, journal et tables Neon (lecture seule,
+// scripts/referentiel/mesures-production.mjs). Une donnée non disponible s'écrit « n/m » (non mesurée) et son trou est nommé : jamais 0.
+// Dépôt PUBLIC : comptes, codes et identifiants seulement — jamais d'extrait, de nom ni de donnée personnelle.
 //
-//   node scripts/referentiel/rapport-hebdo.mjs                     Markdown sur la sortie (CI : >> $GITHUB_STEP_SUMMARY)
-//   node scripts/referentiel/rapport-hebdo.mjs --html .cache/x.html   vue de pilotage INTERNE, poste de l'éditeur ; refusée hors d'un dossier ignoré par git
+//   node scripts/referentiel/rapport-hebdo.mjs                              Markdown (CI : | tee -a "$GITHUB_STEP_SUMMARY")
+//   node scripts/referentiel/rapport-hebdo.mjs --mesures .cache/m.json      mesures relues d'un passage CI (sinon : Neon si joignable)
+//   node scripts/referentiel/rapport-hebdo.mjs --html .cache/cockpit.html   COCKPIT interne (poste de l'éditeur, dossier ignoré par git)
 // =====================================================================
-import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
-import { dirname } from 'node:path';
+import { readFileSync, readdirSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { verifier, vue } from './registre.mjs';
+import { REGLES, DECISIONS_ATTENDUES } from './registre-source.mjs';
 import { VERSION_DOCTRINE } from './trace.mjs';
 import { SCENARIOS } from '../qa/test-banc-reference.mjs';
-import { lireBlocs, etat } from '../lib/remontees.mjs';
+import { lireBlocs, etat, TERMINAUX } from '../lib/remontees.mjs';
+import { gardes } from '../lib/social-editorial.mjs';
+import { decompte, neutraliserDecomptes } from '../lib/garde-publique.mjs';
+import { createHash } from 'node:crypto';
 
 const RACINE = new URL('../../', import.meta.url);
-const jour = new Date().toISOString().slice(0, 10);
+const lireTxt = (p) => readFileSync(new URL(p, RACINE), 'utf8');
+export const jour = () => new Date().toISOString().slice(0, 10);
+const nm = (x) => (x == null ? 'n/m' : String(x));
 
-/** Échecs de GO : clics en échec ou abandonnés, clics dont l'issue dit une erreur. Restent visibles (jamais filtrés). */
+/** Échecs de GO (issue d'un clic) : restent visibles, jamais filtrés. */
 export const RE_GO_ECHOUE = /erreur|[ée]chec|inapplicable|p[ée]rim|introuvable|refus/i;
 
 export function banc() {
@@ -30,60 +36,133 @@ export function banc() {
   return { total: SCENARIOS.length, ko };
 }
 
-/** Journal 7 jours → comptes. `lignes` : [{kind, cle, resultat, trace}] (trace = details.trace, null avant cette version). */
-export function synthJournal(lignes) {
-  const n = (f) => lignes.filter(f).length;
-  const par = (f) => lignes.reduce((m, l) => { for (const k of [].concat(f(l) ?? [])) m.set(k, (m.get(k) || 0) + 1); return m; }, new Map());
-  const echecsGo = lignes.filter((l) => ['clic_echec', 'clic_abandonne'].includes(l.kind) || (l.kind === 'clic' && RE_GO_ECHOUE.test(l.resultat ?? '')));
-  return {
-    clics: n((l) => l.kind === 'clic'), echecsGo: echecsGo.length,
-    fiches: par((l) => (/^(?:premiere|maj)-fiche:/.test(l.cle ?? '') ? l.resultat : null)),
-    motifs: par((l) => l.trace?.motifs ?? null), regles: par((l) => l.trace?.regles ?? null),
-    traces: n((l) => l.trace), versions: [...new Set(lignes.map((l) => l.trace?.version_doctrine).filter(Boolean))],
-  };
-}
-
-async function journal() {
-  if (!process.env.NEON_DATABASE_URL) return null;
-  const { connecter } = await import('../lib/neon.mjs');
-  const sql = connecter();
+/** Couverture des décisions éditoriales (scripts/referentiel/couverture-source.mjs). Absente → null (non mesurée). */
+export async function couverture() {
   try {
-    return await sql`select kind, cle, resultat, details->'trace' as trace from telegram_journal where at > now() - interval '7 days' and kind in ('clic', 'clic_echec', 'clic_abandonne', 'application')`;
-  } catch { return null; } finally { await sql.end?.(); }
+    const { DECISIONS } = await import('./couverture-source.mjs');
+    const par = (f) => DECISIONS.filter(f).reduce((m, d) => m.set(d.statut, (m.get(d.statut) || 0) + 1), new Map());
+    return { total: DECISIONS.length, historiques: par((d) => !/^ULT-/.test(d.id)), ulterieures: par((d) => /^ULT-/.test(d.id)), decisions: DECISIONS };
+  } catch { return null; }
 }
 
-const liste = (m, max = 8) => [...m].sort((a, b) => b[1] - a[1]).slice(0, max).map(([k, v]) => `${k} ${v}`).join(' · ') || '—';
+/** Fiches servies (isolées et Hubs) → { id: texte du déroulé }. */
+export function fichesServies() {
+  const out = new Map();
+  for (const f of readdirSync(new URL('data/hub-matiere/', RACINE)).filter((x) => x.endsWith('.json'))) {
+    let m; try { m = JSON.parse(lireTxt(`data/hub-matiere/${f}`)); } catch { continue; }
+    for (const [id, d] of Object.entries(m?.dossiers || {})) out.set(id, [...(d?.deroule || []).map((e) => e?.texte), ...(d?.inconnues || [])].filter(Boolean).join(' '));
+  }
+  return out;
+}
 
-export function rapport({ reg = vue(), ecarts = verifier({}).ecarts, b = banc(), rm = null, j = null }) {
-  const cycles = reg.reduce((m, r) => m.set(r.cycle, (m.get(r.cycle) || 0) + 1), new Map());
-  const L = [`## Exécution éditoriale — semaine du ${jour}`, '', `Doctrine ${VERSION_DOCTRINE} · ${reg.length} règles au registre · ${reg.filter((r) => r.ouverte).length} ouvertes (non vérifiées en production)`, '',
-    `- **Cycle** : ${liste(cycles)}`,
-    `- **Registre** : ${ecarts.length ? `${ecarts.length} écart(s) — ${ecarts.slice(0, 3).join(' | ')}` : 'conforme, aucune décision modifiée sans réévaluation'}`,
-    `- **Banc de référence** : ${b.total - b.ko.length}/${b.total}${b.ko.length ? ` — RÉGRESSION ${b.ko.map((s) => `${s.id} (${s.composant})`).join(', ')}` : ''}`];
-  if (rm) L.push(`- **Remontées** : ${rm.total} · ouvertes ${rm.ouvertes.length} (plus ancienne ${rm.ouvertes[0]?.age ?? 0} j) · ${liste(rm.parStatut)}`);
-  if (!j) L.push('- **Production (journal 7 j)** : non lu (Neon absent de cet environnement) — aucun chiffre de production n’est affiché sans lecture réelle');
-  else L.push(`- **GO (7 j)** : ${j.clics} clic(s), **${j.echecsGo} non abouti(s)**`, `- **Fiches (7 j)** : ${liste(j.fiches)}`,
-    `- **Motifs tracés** : ${liste(j.motifs)} · règles ${liste(j.regles)} · ${j.traces} décision(s) tracée(s)${j.versions.length > 1 ? ` · ⚠️ ${j.versions.length} versions de doctrine dans la semaine` : ''}`);
-  const arb = reg.filter((r) => r.arbitrage).map((r) => `${r.id} (${r.arbitrage})`);
-  if (arb.length) L.push(`- **Arbitrages en attente** : ${arb.join(', ')}`);
-  return L.join('\n');
+/**
+ * Contrôle d'un ÉCHANTILLON de contenus ACCEPTÉS (faux positifs) : tirage déterministe par semaine, gardes E5 du profil FICHE rejouées sur le texte
+ * tel qu'il est SERVI (décomptes neutralisés au rendu, comme web/src/lib/hub-matiere.ts). Le lien de parenté (« la mère d'une élève ») est une règle du
+ * seul profil S (social) : il n'est pas un défaut de fiche. La troncature ne concerne pas un déroulé.
+ */
+const HORS_PROFIL_FICHE = /lien de parenté|texte tronqué/;
+export function echantillon(fiches, graine = jour(), n = 5) {
+  const h = (s) => createHash('sha256').update(s).digest('hex');
+  const ids = [...fiches.keys()].sort((a, b) => (h(graine + a) < h(graine + b) ? -1 : 1)).slice(0, n);
+  const anomalies = ids.map((id) => {
+    const servi = neutraliserDecomptes(fiches.get(id));
+    return { id, motifs: [...gardes(servi, {}).bloquants.filter((x) => !HORS_PROFIL_FICHE.test(x)), ...(decompte(servi) ? ['décompte servi'] : [])] };
+  }).filter((x) => x.motifs.length);
+  return { ids, anomalies, servies: fiches.size };
+}
+
+/** Changements de doctrine sur 7 jours (git) ; historique absent (clone superficiel) → null. */
+export function changements() {
+  try {
+    const out = execFileSync('git', ['log', '--since=7.days', '--format=%h %ad %s', '--date=short', '--', 'scripts/referentiel/registre-source.mjs', 'scripts/referentiel/evaluations.mjs', 'data/parametres-editoriaux.json', 'docs/referentiel/REFERENTIEL_EDITORIAL.md', 'data/publication-holds.json'], { cwd: RACINE, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] });
+    return out.split('\n').filter(Boolean).map((l) => l.slice(0, 140));
+  } catch { return null; }
+}
+
+async function mesuresNeon() {
+  if (!process.env.NEON_DATABASE_URL) return null;
+  try { const { connecter } = await import('../lib/neon.mjs'); const { sql } = connecter(); const { mesurer } = await import('./mesures-production.mjs'); return await mesurer(sql); }
+  catch { return null; }
+}
+
+const ETAPES = ['detectees', 'qualifiees', 'ecartees', 'proposees', 'approuvees', 'publiees', 'verifiees'];
+const liste = (o, max = 8) => Object.entries(o instanceof Map ? Object.fromEntries(o) : o || {}).sort((a, b) => b[1] - a[1]).slice(0, max).map(([k, v]) => `${k} ${v}`).join(' · ') || '—';
+
+/** Rapport Markdown A–G. Toutes les entrées sont injectables (tests). */
+export function rapport({ reg = vue(), ecarts = verifier({}).ecarts, b = banc(), rm = null, m = null, cov = null, ech = null, chg = null, attendus = DECISIONS_ATTENDUES }) {
+  const cycles = reg.reduce((x, r) => x.set(r.cycle, (x.get(r.cycle) || 0) + 1), new Map());
+  const hyp = REGLES.flatMap((r) => (r.hypotheses || []).filter((x) => x.nature === 'hypothese').map((x) => ({ id: r.id, ...x })));
+  const L = [`## Rapport éditorial — semaine du ${jour()}`, '', `Doctrine ${VERSION_DOCTRINE} · ${m ? `mesures de production du ${String(m.mesure_le).slice(0, 10)}` : 'mesures de production NON LUES (Neon absent de cet environnement) : toute valeur de production est « n/m »'}`, ''];
+
+  L.push('### A. Exécution de la doctrine', '');
+  if (cov) L.push(`- **Couverture des décisions** : ${cov.total} (dont ${[...cov.ulterieures.values()].reduce((a, c) => a + c, 0)} ultérieures au 01/12) — ${liste(new Map([...cov.historiques].map(([k, v]) => [k, v + (cov.ulterieures.get(k) || 0)])))}`);
+  else L.push('- **Couverture des décisions** : n/m (scripts/referentiel/couverture-source.mjs absent)');
+  L.push(`- **Registre** : ${reg.length} règles · cycle ${liste(cycles)} · ${reg.filter((r) => r.ouverte).length} non vérifiées en production · ${ecarts.length ? `**${ecarts.length} écart(s)** — ${ecarts.slice(0, 2).join(' | ')}` : 'conforme (aucune décision modifiée sans réévaluation)'}`,
+    `- **Banc de référence** : ${b.total - b.ko.length}/${b.total}${b.ko.length ? ` — **RÉGRESSION** ${b.ko.map((s) => `${s.id} (${s.composant})`).join(', ')}` : ''}`,
+    `- **Hypothèses d’implémentation à effet éditorial** (non confirmées) : ${hyp.length} — ${hyp.slice(0, 3).map((x) => `${x.quoi} = ${x.valeur}`).join(' ; ')}`,
+    `- **Changements de doctrine (7 j)** : ${chg == null ? 'n/m (historique git absent)' : chg.length ? chg.join(' ; ') : 'aucun'}`, '');
+
+  L.push('### B. Entonnoir éditorial (flux de la semaine · stock antérieur ouvert)', '');
+  if (!m) L.push('n/m — mesures de production non lues.', '');
+  else {
+    L.push(`| Flux (unité) | ${ETAPES.join(' | ')} | stock ouvert | identifiants |`, `|---|${ETAPES.map(() => '---').join('|')}|---|---|`);
+    for (const [k, f] of Object.entries(m.flux || {})) L.push(`| ${k} (${f.unite}) | ${ETAPES.map((e) => nm(f[e])).join(' | ')} | ${nm(f.stock_ouvert)} | ${(f.ids || []).slice(0, 5).join(', ') || '—'} |`);
+    L.push('', '« n/m » = non mesurable aujourd’hui (voir trous d’observabilité), jamais zéro.', '');
+  }
+
+  L.push('### C. Motifs de non-publication', '');
+  if (!m) L.push('n/m', '');
+  else {
+    const pc = m.motifs?.par_classe || {};
+    L.push(`- **Par classe** : ${liste(pc)}`, `- **Codes les plus fréquents** : ${liste(m.motifs?.par_code || {}, 10)}`,
+      `- **Faux rejets possibles** (classe « règle restrictive ») : ${nm(pc.regle_restrictive ?? (Object.keys(pc).length ? 0 : null))} — à relire en priorité : une règle trop restrictive écarte des matières intéressantes`, '');
+  }
+
+  L.push('### D. Exécution des décisions humaines (GO)', '');
+  if (!m) L.push('n/m', '');
+  else { const g = m.go || {}; L.push(`- reçus ${nm(g.recus)} · appliqués ${nm(g.appliques)} · en attente ${nm(g.en_attente)} · **échoués ${nm(g.echoues)}** · abandonnés ${nm(g.abandonnes)} · non vérifiés ${nm(g.non_verifies)} · obsolètes ${nm(g.obsoletes)}`, `- GO échoués (identifiants) : ${(g.ids_echoues || []).join(', ') || '—'} · en attente : ${(g.ids_en_attente || []).slice(0, 8).join(', ') || '—'}`, ''); }
+
+  L.push('### E. Qualité éditoriale', '');
+  L.push(`- **Routine qualité (constats journalisés, 7 j)** : ${m ? `${nm(m.qualite?.constats)} — ${liste(m.qualite?.par_regle || {})}` : 'n/m'}`);
+  if (ech) L.push(`- **Échantillon de contenus ACCEPTÉS relus par les gardes** (${ech.ids.length}/${ech.servies} fiches servies) : ${ech.ids.join(', ')} — ${ech.anomalies.length ? `**${ech.anomalies.length} anomalie(s)** : ${ech.anomalies.map((a) => `${a.id} (${a.motifs.join(', ')})`).join(' ; ')}` : 'aucune anomalie détectable par les gardes'} ; relecture humaine de ces fiches recommandée (sens, attribution)`);
+  L.push('');
+
+  L.push('### F. Amélioration continue (remontées Dot et autres)', '');
+  if (rm) {
+    const semaine = (rm.blocs || []).filter((x) => (x.champs.mis_a_jour_le || x.champs.recu_le || '') >= new Date(Date.now() - 7 * 864e5).toISOString().slice(0, 10));
+    L.push(`- ${rm.total} remontées · **${rm.ouvertes.length} ouvertes** (plus ancienne ${rm.ouvertes[0]?.age ?? 0} j) · ${liste(rm.parStatut)}`,
+      `- Mouvements de la semaine : ${semaine.length} (${semaine.filter((x) => TERMINAUX.includes(x.champs.statut)).length} closes) · récurrence par règle : ${liste(rm.parRegle, 5)}`);
+  } else L.push('- n/m');
+  L.push('');
+
+  L.push('### G. Décisions attendues d’Adrien (priorisées)', '');
+  for (const d of [...attendus].sort((x, y) => x.priorite - y.priorite)) L.push(`${d.priorite}. **${d.question}** — *Recommandation* : ${d.recommandation} *Conséquences* : ${d.consequences}${d.exemples?.length ? ` *Exemples* : ${d.exemples.join(', ')}` : ''}`);
+  L.push('');
+
+  const trous = [...(m?.trous || []), ...(m ? [] : ['mesures de production : Neon non lu dans cet environnement'])];
+  L.push('### Trous d’observabilité', '', ...(trous.length ? trous.slice(0, 12).map((t) => `- ${t}`) : ['- aucun']), trous.length > 12 ? `- … +${trous.length - 12}` : '');
+  return L.filter((x, i, a) => !(x === '' && a[i - 1] === '')).join('\n');
+}
+
+export async function collecter({ mesuresFichier = null } = {}) {
+  const blocs = lireBlocs(lireTxt('docs/referentiel/REMONTEES.md')).filter((x) => x.id);
+  const rm = { ...etat(blocs, jour()), blocs };
+  const m = mesuresFichier ? JSON.parse(readFileSync(mesuresFichier, 'utf8')) : await mesuresNeon();
+  return { rm, m, cov: await couverture(), ech: echantillon(fichesServies()), chg: changements() };
 }
 
 const direct = /rapport-hebdo\.mjs$/.test(String(process.argv[1] || '').replace(/\\/g, '/'));
 if (direct) {
-  const rm = etat(lireBlocs(readFileSync(new URL('docs/referentiel/REMONTEES.md', RACINE), 'utf8')).filter((b) => b.id), jour);
-  const lignes = await journal();
-  const md = rapport({ rm, j: lignes ? synthJournal(lignes) : null });
-  const i = process.argv.indexOf('--html');
-  if (i > 0) {
-    const cible = process.argv[i + 1] || '';
-    if (process.env.CI || !/^\.cache\//.test(cible)) { console.error('vue interne : chemin .cache/… sur le poste de l’éditeur uniquement'); process.exit(2); }
-    try { execFileSync('git', ['check-ignore', '-q', cible], { cwd: RACINE }); } catch { console.error('vue interne refusée : chemin non ignoré par git'); process.exit(2); }
-    const esc = (s) => s.replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
-    const corps = esc(md).replace(/^## (.*)$/m, '<h1>$1</h1>').replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/^- (.*)$/gm, '<li>$1</li>');
-    const regles = vue().map((r) => `<tr><td>${esc(r.id)}</td><td>${esc(r.mode)}</td><td>${esc(r.cycle)}</td><td>${esc(r.surfaces.join(', '))}</td><td>${esc(r.decision.ref)}</td></tr>`).join('');
-    mkdirSync(dirname(new URL(cible, RACINE).pathname.replace(/^\/([A-Za-z]:)/, '$1')), { recursive: true });
-    writeFileSync(new URL(cible, RACINE), `<!doctype html><meta charset="utf-8"><meta name="robots" content="noindex"><title>SNY — pilotage interne</title><style>body{font:14px system-ui;max-width:1000px;margin:2em auto}td,th{border-bottom:1px solid #ddd;padding:4px 8px;text-align:left}</style>${corps}<h2>Règles</h2><table><tr><th>Entrée</th><th>Mode</th><th>Cycle</th><th>Surfaces</th><th>Décision</th></tr>${regles}</table>`);
-    console.log(`vue interne écrite : ${cible} (ignorée par git, jamais publiée)`);
-  } else console.log(md);
+  const arg = (f) => (process.argv.includes(f) ? process.argv[process.argv.indexOf(f) + 1] : null);
+  const donnees = await collecter({ mesuresFichier: arg('--mesures') });
+  const md = rapport(donnees);
+  if (process.argv.includes('--html')) {
+    const { ecrireCockpit } = await import('./cockpit.mjs');
+    const cible = arg('--html') || '';
+    try { console.log(ecrireCockpit(cible, { ...donnees, md })); } catch (e) { console.error(e.message); process.exit(2); }
+  } else {
+    console.log(md);
+    // Mesures brutes (comptes, codes, identifiants : publiables) pour alimenter le cockpit local : `--mesures` sur un poste.
+    if (donnees.m) console.log(`\n<details><summary>Mesures brutes (JSON)</summary>\n\n<!-- MESURES:DEBUT -->\n\`\`\`json\n${JSON.stringify(donnees.m)}\n\`\`\`\n<!-- MESURES:FIN -->\n</details>`);
+  }
 }

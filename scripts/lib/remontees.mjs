@@ -127,6 +127,49 @@ export function prochainId(blocs, date) {
   return `RM-${j}-${String(n + 1).padStart(2, '0')}`;
 }
 
+// ---------------------------------------------------------------------
+// QUALIFICATION AUTOMATIQUE à la réception (boucle Dot, 05/12) : rattachement, diagnostic déterministe, circuit EXISTANT. PURE.
+// Elle ne clôt jamais : au mieux « qualifiee » (le diagnostic sémantique — l'élément est-il juste, utile, déjà dit ? — reste à la relecture SNY).
+// ---------------------------------------------------------------------
+const REGLE_PAR_TYPE = { fiche_perimee: 'E3/F', apport_documentaire: 'E4/F', erreur_factuelle_editoriale: 'E2/F', preuve_insuffisante: 'E2/C', erreur_technique: 'T4', echec_publication_externe: 'T4/S', regle_restrictive_ou_ambigue: '?', decision_humaine_manquante: 'F5' };
+/** Circuit existant par (nature de l'objet, type). `{id}` / `{slug}` remplacés. */
+export const CIRCUITS = Object.freeze({
+  'affaire:fiche_perimee': 'fiche : URL ajoutée à data/fiches-sources-extra.json puis sny-maj-fiches case={id} regenerer=true → GO Telegram',
+  'affaire:apport_documentaire': 'fiche : matière data/fiches-enrichissements/{id}.json puis sny-maj-fiches case={id} (enrichir) → GO Telegram',
+  'affaire:erreur_factuelle_editoriale': 'fiche : sny-maj-fiches case={id} regenerer=true → GO Telegram ; si l’erreur a été diffusée : retrait social (diffuser-social)',
+  'affaire:preuve_insuffisante': 'Maintenance : revue de la preuve (E2) ; HOLD de surface (data/publication-holds.json) si l’information servie est en cause',
+  'hub:*': 'Hub : node scripts/preparer-hub.mjs {slug} --maj → GO Telegram',
+  'composant:*': 'PR corrective + scénario au banc (scripts/qa/test-banc-reference.mjs)',
+  '*:regle_restrictive_ou_ambigue': 'registre : réévaluer l’entrée concernée (scripts/referentiel/registre-source.mjs) ; arbitrage d’Adrien si aucune décision n’existe',
+  '*:decision_humaine_manquante': 'arbitrage d’Adrien (rapport du lundi, section G)',
+});
+const natureObjet = (o) => (/^hub:/.test(o) ? 'hub' : /^composant:/.test(o) ? 'composant' : 'affaire');
+
+/**
+ * @param {object} b bloc de transmission (statut « recue »)
+ * @param {{ publiees:Set<string>, fichesServies:Map<string,Set<string>> }} ctx  fichesServies : case_id → URLs déjà citées par la fiche servie
+ * @returns {{ statut:'recue'|'qualifiee', regle:string, circuit:string|null, diagnostic:string[] }}
+ */
+export function qualifierAuto(b, { publiees = new Set(), fichesServies = new Map() } = {}) {
+  const c = b.champs, nat = natureObjet(c.objet ?? ''), diag = [];
+  if (nat === 'affaire') {
+    diag.push(publiees.has(c.objet) ? 'affaire publiée' : 'affaire absente de la carte');
+    const citees = fichesServies.get(c.objet);
+    if (!citees) diag.push('aucune fiche servie');
+    else {
+      const urls = urlsPreuves(c.preuves).filter((u) => !/sousnosyeux\.org/.test(u));
+      const deja = urls.filter((u) => [...citees].some((x) => x.replace(/[#?].*$/, '').replace(/\/+$/, '').toLowerCase() === u));
+      diag.push(deja.length ? `${deja.length}/${urls.length} preuve(s) déjà citée(s) par la fiche : vérifier si l’élément y figure (déjà intégrée ?)` : 'preuve nouvelle pour la fiche');
+    }
+  }
+  if (/\bnon lu\b/i.test(c.preuves ?? '')) diag.push('preuve non lue par l’émetteur : relecture SNY obligatoire avant tout usage (E2)');
+  const type = c.type;
+  const circuit = CIRCUITS[`${nat}:${type}`] ?? CIRCUITS[`${nat}:*`] ?? CIRCUITS[`*:${type}`] ?? null;
+  const regle = c.regle && c.regle !== '?' ? c.regle : (REGLE_PAR_TYPE[type] ?? '?');
+  const statut = type && type !== 'a_qualifier' && circuit && regle !== '?' ? 'qualifiee' : 'recue';
+  return { statut, regle, diagnostic: diag, circuit: circuit && circuit.replace('{id}', c.objet).replace('{slug}', (c.objet ?? '').replace(/^hub:/, '')) };
+}
+
 /** Bloc → Markdown (ordre stable des champs). */
 export function ecrireBloc(b) {
   const ordre = ['emetteur', 'recu_le', 'objet', 'observation', 'preuves', 'type', 'regle', 'action', 'statut', 'resultat', 'doublon_de', 'mis_a_jour_le'];

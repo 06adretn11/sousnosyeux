@@ -15,7 +15,9 @@ import assert from 'node:assert/strict';
 import { composer } from '../lib/fiche-composer.mjs';
 import { rattacher } from '../lib/etat-affaire.mjs';
 import { classerAcces, payantExclu, exploitable } from '../lib/parametres.mjs';
-import { holdsPour, lireHoldsDoc, perimetreDe } from '../lib/holds.mjs';
+import { holdsPour, lireHoldsDoc, perimetreDe, posesPour } from '../lib/holds.mjs';
+import { decider } from '../lib/promouvoir-fiche.mjs';
+import { hashDossier } from '../lib/fiche-page.mjs';
 import { dejaAdmises, horsPerimetrePublication, evaluerPublication } from '../lib/publication-gates.mjs';
 import { selectionnerMisesAJour, realiseUneAnnonce, versionsApprouveesPerdues } from '../lib/fiche-miseajour.mjs';
 import { problemeDate } from '../lib/enrichissement.mjs';
@@ -23,6 +25,7 @@ import { nouveauBlocDe } from '../lib/destinations.mjs';
 import { decompte } from '../lib/garde-publique.mjs';
 import { portes, ETAPES, composantDe } from './run-all.mjs';
 import { expliquer } from '../lib/motifs.mjs';
+import { gardes, REVUE_FONCTION_UNIQUE } from '../lib/social-editorial.mjs';
 
 // ---- fixtures minimales (forme des extractions de lib/fiche-composer) -------------------------------------------------------------------------------
 const carte = (statut, o = {}) => ({ case_id: 'FR-BANC-0001', etablissement: 'École Test', commune: 'Montauban', type_structure: 'élémentaire', role_mis_en_cause: 'animateur périscolaire', type_affaire: 'agression sexuelle', statut_judiciaire: statut, ...o });
@@ -91,7 +94,16 @@ export const SCENARIOS = [
       for (const s of ['carte', 'etat', 'fiche', 'hub', 'social', 'enrichissement']) assert.ok(holdsPour(s, d).has('FR-2026-0004'), s);
       assert.ok(holdsPour('carte', d).has('FR-2026-0049')); assert.ok(!holdsPour('etat', d).has('FR-2026-0049')); assert.ok(!holdsPour('fiche', d).has('FR-2026-0049'));
       assert.equal(perimetreDe({ case_id: 'Z' }).length, 6); assert.throws(() => holdsPour('inconnue', d)); } },
-  // ---- PER-01 · score à la première admission (D7) --------------------------------------------------------------------------------------------------
+  { id: 'B22', regle: 'F5/F', famille: 'DECISION', composant: 'web', cas: 'FR-2026-0004 (HOLD posé le 2026-09-21, toutes surfaces)', decision: 'GO-07',
+    attente: 'version approuvée AVANT la pose du HOLD : promue ; approuvée après, le même jour, ou date de pose inconnue : HOLD', f: () => {
+      const d = { deroule: [{ date: null, date_nature: 'article', type: 'plainte', acteur: null, texte: 'Selon Média A, des familles ont porté plainte.', source: { media: 'Média A', url: 'https://a.test/1' } }], inconnues: [] };
+      const rev = (le) => [{ reviewed_by: 'Adrien (Telegram, fiche)', decision: 'validé', reviewed_at: le, comment: `[Fiche approuvée aaaaaaaa] FR-2026-0004 hash=${hashDossier(d)}` }];
+      const base = { id: 'FR-2026-0004', generee: { d, proposable: true }, cases: [{ case_id: 'FR-2026-0004' }], holds: new Set(['FR-2026-0004']), hubs: [], isoles: { dossiers: {} } };
+      const poses = posesPour('fiche', lireHoldsDoc()); assert.equal(poses.get('FR-2026-0004'), '2026-09-21');
+      const ok = decider({ ...base, revues: rev('2026-09-20T10:00:00Z'), holdsPoses: poses }); assert.notEqual(ok.motif, 'HOLD', JSON.stringify(ok));
+      for (const le of ['2026-10-01T10:00:00Z', '2026-09-21T08:00:00Z']) assert.equal(decider({ ...base, revues: rev(le), holdsPoses: poses }).motif, 'HOLD', le);
+      assert.equal(decider({ ...base, revues: rev('2026-09-20T10:00:00Z') }).motif, 'HOLD'); } },
+  // ---- PER-01 · score à la première admission (D7)--------------------------------------------------------------------------------------------------
   { id: 'B13', regle: 'E1/C', famille: 'DECISION', composant: 'web', cas: 'générique (critère « article récent » qui vieillit)', decision: 'PER-01 (D7)',
     attente: 'une affaire déjà servie reste admise ; une candidate sous 8 n’entre pas', f: () => {
       assert.deepEqual(dejaAdmises({ cases: [{ case_id: 'FR-2026-0001' }, { case_id: 'POC-05' }] }), ['FR-2026-0001', 'POC-05']);
@@ -138,6 +150,13 @@ export const SCENARIOS = [
   { id: 'B20', regle: 'T4', famille: 'ISOLEMENT', composant: 'commun', cas: 'Montauban (motif opaque, 6 refus)', decision: 'T4',
     attente: 'les motifs introduits le 05/12 ont règle, classe et correction', f: () => {
       for (const c of ['RATTACHEMENT_SANS_ETABLISSEMENT_A_ARBITRER', 'ETAT_CARTE_EN_RETARD', 'HORS_PERIMETRE_PUBLICATION']) assert.notEqual(expliquer(c).regle, '?', c); } },
+  // ---- E5/S · protection des personnes dans les posts (D8) ---------------------------------------------------------------------------------------------
+  { id: 'B21', regle: 'E5/S', famille: 'PROPOSABLE', composant: 'social', cas: 'S13 Montpellier (rôle « animateur périscolaire »), Goethe (« le directeur »)', decision: 'ETH-01, HUB-02, TXT-08',
+    attente: 'rôle admis ; fonction unique = REVUE visible sans blocage ; prénom + initiale bloqué', f: () => {
+      assert.deepEqual(gardes('Selon le parquet, un animateur périscolaire a été mis en examen.', {}).bloquants, []);
+      const g = gardes('Selon la presse, le directeur de l’école maternelle a été suspendu.', {});
+      assert.deepEqual(g.bloquants, []); assert.ok(g.attention.includes(REVUE_FONCTION_UNIQUE));
+      assert.ok(gardes('Selon le parquet, l’animateur Paul X. a été mis en examen.', {}).bloquants.some((b) => /prénom et une initiale/.test(b))); } },
 ];
 
 const direct = /test-banc-reference\.mjs$/.test(String(process.argv[1] || '').replace(/\\/g, '/'));

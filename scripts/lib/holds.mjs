@@ -33,6 +33,21 @@ export function holdsPour(surfaces, doc = lireHoldsDoc()) {
   return new Set((doc?.holds || []).filter((h) => perimetreDe(h).some((s) => liste.includes(s))).map((h) => h.case_id));
 }
 
+/**
+ * GO-07 : date de pose (AAAA-MM-JJ) la plus ANCIENNE des HOLD de cette surface, par affaire — une approbation antérieure à TOUS ses HOLD peut être mise en
+ * production. Une affaire dont un HOLD a une date illisible est absente du résultat : son HOLD bloque sans exception (échec fermé).
+ * @returns {Map<string,string>}
+ */
+export function posesPour(surfaces, doc = lireHoldsDoc()) {
+  const m = new Map(), illisibles = new Set();
+  for (const h of entreesPour(surfaces, doc)) {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(h.pose_le ?? '')) { illisibles.add(h.case_id); continue; }
+    if (!m.has(h.case_id) || h.pose_le < m.get(h.case_id)) m.set(h.case_id, h.pose_le);
+  }
+  for (const id of illisibles) m.delete(id);
+  return m;
+}
+
 /** Entrées complètes des HOLD d'une surface (pour qui affiche raison et critère de levée). */
 export const entreesPour = (surfaces, doc = lireHoldsDoc()) => {
   const ids = holdsPour(surfaces, doc);

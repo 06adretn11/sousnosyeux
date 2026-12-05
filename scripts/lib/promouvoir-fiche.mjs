@@ -47,10 +47,13 @@ export function derniereApprobation(revues, id) {
  *   (pour le retrait) ; `generee.declare` : empreinte déclarée par la proposition (`payload.page.hash`).
  * @returns {{ok:boolean, motif?:string, hash?:string, dossier?:object, reference?:string, instant?:string}}
  */
-export function decider({ id, generee, revues, toutesRevues = null, isoles, hubs = [], cases, holds, controle = null }) {
+export function decider({ id, generee, revues, toutesRevues = null, isoles, hubs = [], cases, holds, holdsPoses = null, controle = null }) {
   if (!generee?.proposable) return { ok: false, motif: 'FICHE_GENEREE_ABSENTE_OU_NON_PROPOSABLE' };
   if (!cases.some((c) => c.case_id === id)) return { ok: false, motif: 'AFFAIRE_NON_PUBLIQUE' };
-  if (holds.has(id)) return { ok: false, motif: 'HOLD' };
+  // GO-07 : un HOLD ne suspend que la matière soumise à approbation APRÈS lui ; une version approuvée AVANT la pose du HOLD peut être mise en production.
+  // Sans date de pose connue (holdsPoses absent ou sans l'affaire), le HOLD bloque (échec fermé). Même jour = ambigu = bloqué.
+  const gele = holds.has(id);
+  if (gele && !holdsPoses?.has(id)) return { ok: false, motif: 'HOLD' };
   // Un retrait non levé par le circuit existant (dernière décision humaine « retirer ») bloque la promotion, même après une nouvelle approbation de fiche.
   if (toutesRevues && derniereDecision(toutesRevues) === 'retirer') return { ok: false, motif: 'RETRAIT_NON_LEVE' };
   const iHub = hubs.findIndex((m) => m?.dossiers?.[id]);
@@ -63,6 +66,7 @@ export function decider({ id, generee, revues, toutesRevues = null, isoles, hubs
   const der = derniereApprobation(revues, id);
   if (der.ambigu) return { ok: false, motif: 'CHRONOLOGIE_INDETERMINEE', hash, reference: der.hashes.join('|'), instant: der.instant };
   if (der.hash !== hash) return { ok: false, motif: 'SUPPLANTEE_PAR_AUTORISATION_PLUS_RECENTE', hash, reference: der.hash, instant: der.instant };
+  if (gele && !(der.instant && String(der.instant).slice(0, 10) < holdsPoses.get(id))) return { ok: false, motif: 'HOLD', hash };
   // Garde propre à CE dossier (QA de chronologie) : un défaut de la version autorisée ne doit pas faire échouer la publication de toutes les autres affaires — la promotion est refusée,
   // la version déjà en ligne reste servie, le motif est dit une fois.
   const defauts = controle ? controle(id, generee.d) : [];
@@ -98,7 +102,7 @@ export function decider({ id, generee, revues, toutesRevues = null, isoles, hubs
  *          revuesParAffaire: Map<string, object[]>, statuts?: Map<string,string>|null, isoles:{dossiers:object}, hubs?:object[], cases:{case_id:string}[], holds:Set<string>}} o
  * @returns {{lignes: string[], plan: {id:string, hash:string, dossier:object, remplace?:string}[]}}
  */
-export function evaluerPromotions({ propositions, revuesParAffaire, statuts = null, isoles, hubs = [], cases, holds, controle = null }) {
+export function evaluerPromotions({ propositions, revuesParAffaire, statuts = null, isoles, hubs = [], cases, holds, holdsPoses = null, controle = null }) {
   const lignes = [], plan = [], bloques = [];
   const parAffaire = new Map();
   for (const p of propositions) parAffaire.set(p.id, [...(parAffaire.get(p.id) || []), p]);
@@ -121,7 +125,7 @@ export function evaluerPromotions({ propositions, revuesParAffaire, statuts = nu
     }
     const choisi = [...retenus].sort((a, b) => String(b.decided_at).localeCompare(String(a.decided_at)))[0];
     if (choisi) {
-      const r = decider({ id, generee: { d: choisi.dossier, proposable: true, precedent_hash: choisi.precedent ?? null, declare: choisi.declare ?? null }, revues: toutes, toutesRevues: toutes, isoles, hubs, cases, holds, controle });
+      const r = decider({ id, generee: { d: choisi.dossier, proposable: true, precedent_hash: choisi.precedent ?? null, declare: choisi.declare ?? null }, revues: toutes, toutesRevues: toutes, isoles, hubs, cases, holds, holdsPoses, controle });
       if (!r.ok && r.motif === 'DEJA_PROMUE') { if (ecartes.length) lignes.push(`· ${id} : dossier présent conforme à la dernière approbation ${court(r.hash)} — conservé, aucun ancien candidat promu (retrait ${derniereDecision(toutes) === 'retirer' ? 'NON LEVÉ' : 'aucun'} · HOLD ${holds.has(id) ? 'OUI' : 'non'})`); continue; }
       lignes.push(`· ${id} : ${r.ok ? `promotion PERMISE (empreinte ${r.hash}${r.remplace ? `, remplace la version approuvée ${r.remplace}` : ''})` : `refusée — ${r.motif}${r.hash ? ` (empreinte ${r.hash})` : ''}`}`);
       if (r.ok) plan.push({ id, hash: r.hash, dossier: r.dossier, ...(r.remplace ? { remplace: r.remplace } : {}), ...(r.hub != null ? { hub: r.hub } : {}) });

@@ -419,6 +419,12 @@ export const ETAPES = [
     composant: 'commun',
   },
   {
+    nom: 'Mesures de production du rapport du lundi — lecture seule, indisponible ≠ zéro, identifiants assainis, trous déclarés',
+    script: 'scripts/qa/test-mesures-production.mjs',
+    bloquant: true,
+    composant: 'commun',
+  },
+  {
     nom: 'Banc de référence permanent — cas réels (Montauban, Tarnos, Camaret, Rezé, FR-0005, HOLD, social) contre la doctrine E/F/T',
     script: 'scripts/qa/test-banc-reference.mjs',
     bloquant: true,

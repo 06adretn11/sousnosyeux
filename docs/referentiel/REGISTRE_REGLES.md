@@ -5,21 +5,28 @@
 
 | Règle | Entrée | Divergence | Mode | Surfaces | Cycle | Tests (banc) | Preuve de production |
 |---|---|---|---|---|---|---|---|
-| E1/C | E1-RATTACHEMENT-SANS-ETABLISSEMENT | D1 | deterministe | maintenance, discovery, fiche | testee | 2 script(s) · B09, B10 | — |
-| E1/C | E1-PERIMETRE-ACCUEIL-DOMICILE | PER-04 (non implémentée avant le 05/12) | deterministe | discovery, carte | testee | 0 script(s) · B11 | — |
-| E1/C | E1-SCORE-PREMIERE-ADMISSION | D7 | parametrable | carte | testee | 2 script(s) · B13 | — |
-| E2/C,F,H | E2-ACCES-LECTURE-PARTIELLE | D2 | parametrable | fiche, maintenance, hub, site, social | testee | 4 script(s) · B05, B06, B07, B08 | — |
-| E3/C,F | E3-ETAT-CARTE-NON-VETO | D4 | deterministe | fiche, maintenance | testee | 1 script(s) · B01, B02, B03, B04 | — |
-| E3/F | E3-PRECISION-DES-DATES | D9 | deterministe | fiche | testee | 2 script(s) · B16 | — |
-| E4/F | E4-REALISATION-D-UNE-ANNONCE | AUCUN_EVENEMENT_JUDICIAIRE | deterministe | fiche, maintenance | testee | 2 script(s) · B14 | — |
-| E5/C,F,H,S | E5-PROTECTION-DES-PERSONNES | D5 · arbitrage A1 | deterministe | fiche, hub, social, site | testee | 1 script(s) · B18 | — |
-| E5/S | E5-ROLE-ADMIS-SOCIAL | D8 | deterministe | social | testee | 1 script(s) | — |
-| F1/H | F1-HUB-ABSENCE-DE-BLOC | D6 | deterministe | hub | testee | 2 script(s) · B17 | — |
-| F5/C,F,H,S | F5-HOLD-PERIMETRE | D3 | parametrable | carte, etat, fiche, hub, social, enrichissement | testee | 2 script(s) · B12 | — |
-| F5/F | F5-APPROUVE-JAMAIS-PERDU | — | deterministe | fiche | deployee | 1 script(s) · B15 | PR 161 (c058564) fusionnée ; réconciliation proposée FR-2026-0144 / FR-2026-0046 (journal 28/11) |
-| T3/S | T3-ISOLEMENT-SOCIAL-WEB | D10 | deterministe | social, site | testee | 1 script(s) · B19 | — |
-| T4/C,F,H,S | T4-MOTIF-EXPLIQUE | — | deterministe | fiche, maintenance, site | testee | 1 script(s) · B20 | — |
-| E2/C,F,H | E2-PERTINENCE-ET-SENS | — | semantique | fiche, hub | deployee | 1 script(s) | contrôle hebdomadaire sny-controle (lecture des fiches servies) ; non entièrement assertable par construction |
+| E1/C | E1-RATTACHEMENT-SANS-ETABLISSEMENT | D1 | deterministe | maintenance, discovery, fiche | testee_local | 2 script(s) · B09, B10 | — |
+| E1/C | E1-PERIMETRE-ACCUEIL-DOMICILE | PER-04 (non implémentée avant le 05/12) | deterministe | discovery, carte | testee_local | 0 script(s) · B11 | — |
+| E1/C | E1-SCORE-PREMIERE-ADMISSION | D7 | parametrable | carte | testee_local | 2 script(s) · B13 | — |
+| E2/C,F,H | E2-ACCES-LECTURE-PARTIELLE | D2 | parametrable | fiche, maintenance, hub, site, social | testee_local | 4 script(s) · B05, B06, B07, B08 | — |
+| E3/C,F | E3-ETAT-CARTE-NON-VETO | D4 | deterministe | fiche, maintenance | testee_local | 1 script(s) · B01, B02, B03, B04 | — |
+| E3/F | E3-PRECISION-DES-DATES | D9 | deterministe | fiche | testee_local | 2 script(s) · B16 | — |
+| E4/F | E4-REALISATION-D-UNE-ANNONCE | AUCUN_EVENEMENT_JUDICIAIRE | deterministe | fiche, maintenance | testee_local | 2 script(s) · B14 | — |
+| E5/C,F,H,S | E5-PROTECTION-DES-PERSONNES | D5 · arbitrage A1 | deterministe | fiche, hub, social, site | testee_local | 1 script(s) · B18 | — |
+| E5/S | E5-ROLE-ADMIS-SOCIAL | D8 | deterministe | social | testee_local | 1 script(s) · B21 | — |
+| F1/H | F1-HUB-ABSENCE-DE-BLOC | D6 | deterministe | hub | testee_local | 2 script(s) · B17 | — |
+| F5/C,F,H,S | F5-HOLD-PERIMETRE | D3 | parametrable | carte, etat, fiche, hub, social, enrichissement | testee_local | 3 script(s) · B12, B22 | — |
+| F5/F | F5-APPROUVE-JAMAIS-PERDU | — | deterministe | fiche | deployee | 1 script(s) · B15 | — |
+| T3/S | T3-ISOLEMENT-SOCIAL-WEB | D10 | deterministe | social, site | testee_local | 1 script(s) · B19 | — |
+| T4/C,F,H,S | T4-MOTIF-EXPLIQUE | — | deterministe | fiche, maintenance, site | testee_local | 1 script(s) · B20 | — |
+| E2/C,F,H | E2-PERTINENCE-ET-SENS | — | semantique | fiche, hub | deployee | 1 script(s) | — |
+| F2/C,F,S | F2-SENS-DES-BOUTONS | — | deterministe | discovery, fiche, social | deployee | 4 script(s) | — |
+| T1/F,H | T1-VERSION-AUTORISEE | — | deterministe | fiche, hub | deployee | 4 script(s) | — |
+| E3/C,F | E3-PROCEDURE-JUDICIAIRE | — | deterministe | fiche, carte, etat | deployee | 4 script(s) | — |
+| F1/F,H | F1-DESTINATIONS | — | deterministe | fiche, hub | deployee | 3 script(s) | — |
+| E2/C,F,H,S | E2-ATTRIBUTION-ET-PORTEE | — | deterministe | fiche, hub, social | deployee | 3 script(s) | — |
+| E4/F | E4-ACQUIS-CONSERVES | — | deterministe | fiche | deployee | 2 script(s) | — |
+| E5/C | E5-ADRESSE-PERSONNELLE | — | deterministe | carte | deployee | 1 script(s) | — |
 
 ## Détail
 
@@ -32,7 +39,7 @@
 - **Contrôles** : rattacher() → DOUTEUX ; preuve-claim : RATTACHEMENT_SANS_ETABLISSEMENT_A_ARBITRER
 - **Instructions agent/LLM** : aucune concernée
 - **Tests** : `scripts/qa/test-routage.mjs`, `scripts/qa/test-resolver.mjs`, B09, B10
-- **Cycle** : testee · empreinte 0d4e08c98c27 (évaluée le 2026-12-05)
+- **Cycle** : testee_local · empreinte f48d3d6c1750 (évaluée le 2026-12-05)
 
 ### E1-PERIMETRE-ACCUEIL-DOMICILE (E1)
 
@@ -43,7 +50,7 @@
 - **Contrôles** : evaluerPublication : hors périmètre (PER-04)
 - **Instructions agent/LLM** : aucune concernée
 - **Tests** : B11
-- **Cycle** : testee · empreinte 54b0c4827fa3 (évaluée le 2026-12-05)
+- **Cycle** : testee_local · empreinte 54b0c4827fa3 (évaluée le 2026-12-05)
 
 ### E1-SCORE-PREMIERE-ADMISSION (E1)
 
@@ -54,7 +61,7 @@
 - **Contrôles** : projeter({admises}) ; check-projection C / H bis
 - **Instructions agent/LLM** : aucune concernée
 - **Tests** : `scripts/qa/test-publication.mjs`, `scripts/qa/test-publication-autonome.mjs`, B13
-- **Cycle** : testee · empreinte 87d192eaed7b (évaluée le 2026-12-05)
+- **Cycle** : testee_local · empreinte 87d192eaed7b (évaluée le 2026-12-05)
 
 ### E2-ACCES-LECTURE-PARTIELLE (E2)
 
@@ -65,7 +72,7 @@
 - **Contrôles** : classerAcces() ; exploitable() ; payantExclu(media, surface)
 - **Instructions agent/LLM** : scripts/lib/fiche-extraction.mjs (SYSTEME : seul le texte transmis est lu ; citation littérale)
 - **Tests** : `scripts/qa/test-fiche-maj.mjs`, `scripts/qa/test-hub-et-pistes.mjs`, `scripts/qa/test-hub-publication.mjs`, `scripts/qa/test-maj-17-11.mjs`, B05, B06, B07, B08
-- **Cycle** : testee · empreinte 929ac1539161 (évaluée le 2026-12-05)
+- **Cycle** : testee_local · empreinte 4d8c91cae2e2 (évaluée le 2026-12-05)
 
 ### E3-ETAT-CARTE-NON-VETO (E3)
 
@@ -76,7 +83,7 @@
 - **Contrôles** : composer : ETAT_CARTE_EN_RETARD / ETAT_CARTE_PERIME_OU_CONTREDIT
 - **Instructions agent/LLM** : aucune concernée
 - **Tests** : `scripts/qa/test-generer-fiche.mjs`, B01, B02, B03, B04
-- **Cycle** : testee · empreinte af13f9453f25 (évaluée le 2026-12-05)
+- **Cycle** : testee_local · empreinte af13f9453f25 (évaluée le 2026-12-05)
 
 ### E3-PRECISION-DES-DATES (E3)
 
@@ -87,7 +94,7 @@
 - **Contrôles** : problemeDate()
 - **Instructions agent/LLM** : aucune concernée
 - **Tests** : `scripts/qa/test-precision-dates-enrichissement.mjs`, `scripts/qa/test-acteurs-terrain.mjs`, B16
-- **Cycle** : testee · empreinte 5c6367ae3fc5 (évaluée le 2026-12-05)
+- **Cycle** : testee_local · empreinte 5c6367ae3fc5 (évaluée le 2026-12-05)
 
 ### E4-REALISATION-D-UNE-ANNONCE (E4)
 
@@ -98,7 +105,7 @@
 - **Contrôles** : realiseUneAnnonce()
 - **Instructions agent/LLM** : aucune concernée
 - **Tests** : `scripts/qa/test-fiche-maj.mjs`, `scripts/qa/test-maj-17-11.mjs`, B14
-- **Cycle** : testee · empreinte 5b1c8c41c825 (évaluée le 2026-12-05)
+- **Cycle** : testee_local · empreinte 5b1c8c41c825 (évaluée le 2026-12-05)
 
 ### E5-PROTECTION-DES-PERSONNES (E5)
 
@@ -109,7 +116,7 @@
 - **Contrôles** : decompte() ; NOMBRE_ENFANTS_DANS_LA_FICHE ; NOM_MIS_EN_CAUSE_DANS_LA_FICHE
 - **Instructions agent/LLM** : scripts/lib/fiche-extraction.mjs (SYSTEME §5 PROTECTION) ; docs/prompt_crawler.md
 - **Tests** : `scripts/qa/test-generer-fiche.mjs`, B18
-- **Cycle** : testee · empreinte 60c25a3da3a4 (évaluée le 2026-12-05)
+- **Cycle** : testee_local · empreinte 0bf31de18116 (évaluée le 2026-12-05)
 
 ### E5-ROLE-ADMIS-SOCIAL (E5)
 
@@ -119,8 +126,8 @@
 - **Composants** : `scripts/lib/social-editorial.mjs`, `scripts/lib/instagram-visuel.mjs`
 - **Contrôles** : gardes() : REVUE_FONCTION_UNIQUE
 - **Instructions agent/LLM** : aucune concernée
-- **Tests** : `scripts/qa/test-banc-social.mjs`
-- **Cycle** : testee · empreinte 6d450fc121ac (évaluée le 2026-12-05)
+- **Tests** : `scripts/qa/test-banc-social.mjs`, B21
+- **Cycle** : testee_local · empreinte 6d450fc121ac (évaluée le 2026-12-05)
 
 ### F1-HUB-ABSENCE-DE-BLOC (F1)
 
@@ -131,7 +138,7 @@
 - **Contrôles** : destinationsDe : nouveau_bloc
 - **Instructions agent/LLM** : aucune concernée
 - **Tests** : `scripts/qa/test-hub-nouveau-bloc.mjs`, `scripts/qa/test-destinations.mjs`, B17
-- **Cycle** : testee · empreinte b86d9bc63c04 (évaluée le 2026-12-05)
+- **Cycle** : testee_local · empreinte 0a7a1df9d478 (évaluée le 2026-12-05)
 
 ### F5-HOLD-PERIMETRE (F5)
 
@@ -141,9 +148,8 @@
 - **Composants** : `data/publication-holds.json`, `scripts/lib/holds.mjs`, `web/src/lib/fiche.ts`, `web/src/lib/territoires.ts`
 - **Contrôles** : holdsPour(surface)
 - **Instructions agent/LLM** : aucune concernée
-- **Tests** : `scripts/qa/test-fiche-approbation.mjs`, `scripts/qa/test-echeance-passee.mjs`, B12
-- **Cycle** : testee · empreinte affd3cad8172 (évaluée le 2026-12-05)
-- **Résiduel** : Exception « GO antérieur au HOLD appliqué malgré le HOLD » non codée : aucun GO antérieur non appliqué connu sur FR-2026-0004 (à confirmer par le registre GO en CI).
+- **Tests** : `scripts/qa/test-fiche-approbation.mjs`, `scripts/qa/test-echeance-passee.mjs`, `scripts/qa/test-acquis.mjs`, B12, B22
+- **Cycle** : testee_local · empreinte c79911b601f5 (évaluée le 2026-12-05)
 
 ### F5-APPROUVE-JAMAIS-PERDU (F5)
 
@@ -154,7 +160,7 @@
 - **Contrôles** : versionsApprouveesPerdues()
 - **Instructions agent/LLM** : aucune concernée
 - **Tests** : `scripts/qa/test-fiche-maj.mjs`, B15
-- **Cycle** : deployee — preuve : PR 161 (c058564) fusionnée ; réconciliation proposée FR-2026-0144 / FR-2026-0046 (journal 28/11) · empreinte 1cfaf2c03b51 (évaluée le 2026-12-05)
+- **Cycle** : deployee · empreinte 1cfaf2c03b51 (évaluée le 2026-12-05)
 
 ### T3-ISOLEMENT-SOCIAL-WEB (T3)
 
@@ -165,7 +171,7 @@
 - **Contrôles** : portes() ; run-all --composant social
 - **Instructions agent/LLM** : aucune concernée
 - **Tests** : `scripts/qa/test-qa-composants.mjs`, B19
-- **Cycle** : testee · empreinte bee23af50906 (évaluée le 2026-12-05)
+- **Cycle** : testee_local · empreinte bee23af50906 (évaluée le 2026-12-05)
 
 ### T4-MOTIF-EXPLIQUE (T4)
 
@@ -176,7 +182,7 @@
 - **Contrôles** : expliquer() ; lignesMotifs()
 - **Instructions agent/LLM** : aucune concernée
 - **Tests** : `scripts/qa/test-referentiel.mjs`, B20
-- **Cycle** : testee · empreinte 746df64946ff (évaluée le 2026-12-05)
+- **Cycle** : testee_local · empreinte 746df64946ff (évaluée le 2026-12-05)
 
 ### E2-PERTINENCE-ET-SENS (E2)
 
@@ -187,5 +193,82 @@
 - **Contrôles** : citation littérale vérifiée (extractionValide) ; GO humain
 - **Instructions agent/LLM** : scripts/lib/fiche-extraction.mjs (SYSTEME)
 - **Tests** : `scripts/qa/test-generer-fiche.mjs`
-- **Cycle** : deployee — preuve : contrôle hebdomadaire sny-controle (lecture des fiches servies) ; non entièrement assertable par construction · empreinte ea4d187fad14 (évaluée le 2026-12-05)
+- **Cycle** : deployee · empreinte ea4d187fad14 (évaluée le 2026-12-05)
+
+### F2-SENS-DES-BOUTONS (F2)
+
+- **Décision** (PER-06, PER-07, GO-05, GO-06, ULT-13, 2026-12-01) : RAPPROCHER ajoute des sources sans modifier l’état ni publier ; CRÉER crée une candidate distincte, non publiée ; REVIEW laisse l’objet de côté sans écriture publique et conserve la source ou la proposition ; REJECT conserve la version publique actuelle ; un GO web n’est pas un GO social.
+- **Comportement attendu** : Chaque bouton n’a que l’effet qu’il annonce ; aucune publication ni diffusion par un bouton qui ne la nomme pas.
+- **Mode** : deterministe — contrôle pur, assertable par test
+- **Composants** : `scripts/lib/discovery-messages.mjs`, `scripts/lib/publication-gates.mjs`, `scripts/lib/relais-social.mjs`
+- **Contrôles** : messages de proposition ; evaluerPublication
+- **Instructions agent/LLM** : aucune concernée
+- **Tests** : `scripts/qa/test-boucle.mjs`, `scripts/qa/test-publication-autonome.mjs`, `scripts/qa/test-fiche-maj.mjs`, `scripts/qa/test-relais-social.mjs`
+- **Cycle** : deployee · empreinte 4c546dcb43e1 (évaluée le 2026-12-05)
+
+### T1-VERSION-AUTORISEE (T1)
+
+- **Décision** (GO-02, VER-02, QA-02, QA-03, 2026-12-01) : APPROUVER autorise une version précise identifiée par son empreinte ; la base de départ doit être le dossier actuel ; la base est dynamique (plusieurs travaux en parallèle) ; une version non autorisée n’est jamais servie mais peut être retravaillée (REVIEW).
+- **Comportement attendu** : Seule l’empreinte approuvée est promue, sur sa base ; une version plus récente autorisée n’est pas écrasée ; une version non autorisée reste hors ligne.
+- **Mode** : deterministe — contrôle pur, assertable par test
+- **Composants** : `scripts/lib/promouvoir-fiche.mjs`, `scripts/lib/fiche-page.mjs`, `scripts/lib/hub-application.mjs`
+- **Contrôles** : decider() ; verifierLigneHub()
+- **Instructions agent/LLM** : aucune concernée
+- **Tests** : `scripts/qa/test-fiche-priorite.mjs`, `scripts/qa/test-fiche-approbation.mjs`, `scripts/qa/test-appliquer-hubs.mjs`, `scripts/qa/test-acquis.mjs`
+- **Cycle** : deployee · empreinte 1bf8a731da96 (évaluée le 2026-12-05)
+
+### E3-PROCEDURE-JUDICIAIRE (E3)
+
+- **Décision** (JUD-05, JUD-06, JUD-07, ULT-05, ULT-06, 2026-12-01) : Une audience renvoyée, reportée ou ajournée n’est pas un procès tenu ; le caractère définitif non documenté ne vaut pas condamnation non définitive (règle de finalité unique) ; un appel est un statut à un moment donné et une étape du processus : il ne disparaît pas.
+- **Comportement attendu** : État et wording de procédure exacts : pas de procès tenu sur un renvoi, pas de « non définitive » sans appel ou finalité documentés, appel conservé dans le déroulé.
+- **Mode** : deterministe — contrôle pur, assertable par test
+- **Composants** : `scripts/lib/acte-procedural.mjs`, `web/src/lib/etat-wording.ts`, `scripts/lib/fiche-composer.mjs`
+- **Contrôles** : acte procédural ; finaliteNonEtablie()
+- **Instructions agent/LLM** : aucune concernée
+- **Tests** : `scripts/qa/test-acte-procedural.mjs`, `scripts/qa/test-wording-proces.mjs`, `scripts/qa/test-generer-fiche.mjs`, `scripts/qa/test-echeance-passee.mjs`
+- **Cycle** : deployee · empreinte fc98f737504b (évaluée le 2026-12-05)
+
+### F1-DESTINATIONS (F1)
+
+- **Décision** (DST-01, DST-02, DST-03, 2026-12-01) : Une matière acceptée s’affiche sur une fiche approuvée sans régénération complète ; sans fiche approuvée ni Hub publié, elle est validée et conservée sans modification publique ; une information de territoire se projette si un Hub publié couvre ce territoire.
+- **Comportement attendu** : Chaque matière acceptée va à sa destination publique existante, sinon reste en mémoire ; jamais perdue, jamais publiée ailleurs.
+- **Mode** : deterministe — contrôle pur, assertable par test
+- **Composants** : `scripts/lib/destinations.mjs`
+- **Contrôles** : destinationsDe()
+- **Instructions agent/LLM** : aucune concernée
+- **Tests** : `scripts/qa/test-destinations.mjs`, `scripts/qa/test-hub-et-pistes.mjs`, `scripts/qa/test-confirmation-enrichissement.mjs`
+- **Cycle** : deployee · empreinte cd68b173a6ea (évaluée le 2026-12-05)
+
+### E2-ATTRIBUTION-ET-PORTEE (E2)
+
+- **Décision** (SRC-08, SRC-12, 2026-12-01) : Les faits et paroles sont présentés avec attribution, source et date ou précision de date (règle maîtresse) ; une publication officielle d’organisme prouve sa déclaration, pas les faits dénoncés.
+- **Comportement attendu** : Aucune phrase publique sans attribution ; une déclaration d’organisme est dite comme déclaration.
+- **Mode** : deterministe — contrôle pur, assertable par test
+- **Composants** : `scripts/lib/paroles-attribuees.mjs`
+- **Contrôles** : paroles attribuées
+- **Instructions agent/LLM** : aucune concernée
+- **Tests** : `scripts/qa/test-paroles-attribuees.mjs`, `scripts/qa/test-chronologie.mjs`, `scripts/qa/test-declaration-organisme.mjs`
+- **Cycle** : deployee · empreinte e37b067cd58e (évaluée le 2026-12-05)
+
+### E4-ACQUIS-CONSERVES (E4)
+
+- **Décision** (TXT-01, SRC-03, 2026-12-01) : Les étapes, sources et positions approuvées absentes de la relecture sont conservées : pas de remise en cause de l’historique d’une fiche approuvée sauf information nouvelle ; une source approuvée conservée n’est pas présentée comme relue.
+- **Comportement attendu** : Une relecture n’efface rien d’approuvé ; la nature de lecture d’une source reste exacte.
+- **Mode** : deterministe — contrôle pur, assertable par test
+- **Composants** : `scripts/lib/fiche-acquis.mjs`
+- **Contrôles** : conserverAcquis()
+- **Instructions agent/LLM** : aucune concernée
+- **Tests** : `scripts/qa/test-acquis.mjs`, `scripts/qa/test-maj-17-11.mjs`
+- **Cycle** : deployee · empreinte 5e8c99a901b1 (évaluée le 2026-12-05)
+
+### E5-ADRESSE-PERSONNELLE (E5)
+
+- **Décision** (ETH-04, 2026-12-01) : Aucun point à une adresse personnelle ; repli territorial signalé.
+- **Comportement attendu** : Accueil ou adresse personnelle : point au centre de la commune, repli signalé dans la proposition.
+- **Mode** : deterministe — contrôle pur, assertable par test
+- **Composants** : `scripts/lib/publication-gates.mjs`
+- **Contrôles** : evaluerPublication
+- **Instructions agent/LLM** : aucune concernée
+- **Tests** : `scripts/qa/test-publication-autonome.mjs`
+- **Cycle** : deployee · empreinte e565758028b5 (évaluée le 2026-12-05)
 

@@ -1,0 +1,363 @@
+// =====================================================================
+// scripts/referentiel/mesures-production.mjs — MESURES RÉELLES DE PRODUCTION pour le rapport hebdomadaire (rapport-hebdo.mjs, job `controle`, lundi).
+//
+// LECTURE SEULE (SELECT uniquement), 7 jours glissants. Distingue le FLUX de la semaine (objets créés / décidés / publiés dans la fenêtre) du STOCK
+// antérieur encore ouvert (objets créés avant la fenêtre, toujours en attente).
+//
+// Règles de mesure :
+//   · une requête en échec, une table absente (migration non appliquée) ou une étape sans trace en base ⇒ la mesure vaut `null` ET un texte va dans `trous` ;
+//     jamais 0 à la place d'une mesure manquante ;
+//   · aucun GO ne disparaît : un clic en échec, abandonné ou non abouti reste compté et listé (identifiant technique) ;
+//   · DÉPÔT PUBLIC : la sortie ne contient QUE des comptes, codes fermés, dates et identifiants d'affaires (FR-2026-0001) ou préfixes de proposition
+//     (8 caractères hexadécimaux). Jamais de titre, d'extrait, d'URL, de nom, de message d'erreur brut.
+//
+// Tables lues (migrations) : discovery_signaux (017), new_case_proposals (016, 019), telegram_envois (015), state_proposals (005, 009), telegram_journal (019),
+// cases, relais_social_propositions (026, 027), diffusions_sociales (025). Chaque requête porte un marqueur `/* m:<nom> */` (diagnostic, tests).
+//
+//   import { mesurer } from './mesures-production.mjs'; const m = await mesurer(sql);   // `sql` = client tagged-template (connecter().sql)
+// =====================================================================
+import { expliquer, cleMotif } from '../lib/motifs.mjs';
+import { DECIDEUR_MACHINE } from '../lib/decision-machine.mjs';
+
+export const FENETRE = '7 days';
+const ETAPES = ['detectees', 'qualifiees', 'ecartees', 'proposees', 'approuvees', 'publiees', 'verifiees'];
+const RE_CASE = /^(?:[A-Z]+-\d{4}-\d{4}|POC-\d+|PARIS-\d+)$/;
+const RE_ID8 = /^[0-9a-f]{8}$/;
+const RE_UPDATE = /^u\d{1,15}$/;
+/** Même famille que RE_GO_ECHOUE de rapport-hebdo.mjs (non importé : éviter une dépendance circulaire quand le rapport importera ce module). */
+const RE_ISSUE_ECHOUEE = /erreur|[ée]chec|inapplicable|p[ée]rim|introuvable|refus|bouton_invalide|action_inconnue|inactif/i;
+const ISSUES_NEUTRES = new Set(['double_clic', 'ignore', 'test_recu']);
+
+/** Classes de sortie (scripts/lib/motifs.mjs CLASSES → clé stable). */
+const CLASSE_SORTIE = { EDITORIALE: 'refus_editorial', PREUVE: 'preuve_insuffisante', TECHNIQUE: 'incident_technique', DECISION: 'decision_manquante', EXTERNE: 'echec_externe', REGLE: 'regle_restrictive' };
+/** Codes synthétiques (absents du référentiel, classe imposée) : constats de table, pas des motifs émis par un composant. */
+const SYNTHETIQUES = { REFUS_EDITEUR: 'refus_editorial', DIFFUSION_ECHEC: 'echec_externe' };
+
+export const idsSurs = (xs, max = 10) => [...new Set((xs || []).filter((x) => x != null).map(String))].filter((x) => RE_CASE.test(x) || RE_ID8.test(x) || RE_UPDATE.test(x)).slice(0, max);
+const n = (x) => (x == null ? null : Number(x));
+const fluxVide = (unite, extra = {}) => ({ unite, ...Object.fromEntries(ETAPES.map((e) => [e, null])), stock_ouvert: null, ids: [], ...extra });
+
+/** Exécute une lecture ; échec ⇒ null + trou (jamais 0). Le message d'erreur brut n'est jamais repris (il peut contenir du texte) : SQLSTATE seulement. */
+async function lire(trous, nom, f) {
+  try { return await f(); }
+  catch (e) {
+    const etat = /^[0-9A-Z]{5}$/.test(String(e?.code ?? '')) ? ` (SQLSTATE ${e.code})` : '';
+    trous.push(`${nom} : requête en échec${etat} — mesures correspondantes à null (non mesurées, pas 0)`);
+    return null;
+  }
+}
+
+/** Colonnes attendues par table (preuve : migrations citées en tête). */
+const ATTENDU = {
+  discovery_signaux: ['statut', 'first_seen'],
+  new_case_proposals: ['proposal_id', 'dedup_key', 'payload', 'decision', 'decided_by', 'decided_at', 'decision_comment', 'applied_at', 'created_at'],
+  telegram_envois: ['kind', 'cle', 'message_id'],
+  state_proposals: ['proposal_id', 'case_id', 'created_at', 'decision', 'decided_at', 'analysis_action', 'applied_event_id', 'payload'],
+  telegram_journal: ['at', 'kind', 'update_id', 'cle', 'resultat', 'details'],
+  cases: ['case_id', 'publication_status'],
+  relais_social_propositions: ['proposal_id', 'case_id', 'canaux_proposes', 'canaux_autorises', 'decision', 'decided_at', 'resolution', 'resolved_at', 'expire_at', 'created_at'],
+  diffusions_sociales: ['case_id', 'etat', 'envoye_at', 'updated_at', 'created_at'],
+};
+
+/** Le prédicat « proposition Discovery » : tout new_case_proposals qui n'est ni fiche, ni publication, ni Hub (clés : lib/fiche-page cleDedupFiche, proposer-publication, lib/hub-brouillon, lib/hub-publication). */
+// (répété littéralement dans les requêtes : le client tagged-template n'accepte pas de fragment SQL composé)
+
+export async function mesurer(sql) {
+  const trous = [];
+  const sortie = {
+    fenetre: '7 jours', mesure_le: new Date().toISOString(),
+    flux: {
+      discovery: fluxVide('proposition', { unite_amont: 'signal (detectees, qualifiees, ecartees)', refusees: null, en_attente_recoupement: null }),
+      maintenance: fluxVide('proposition', { refusees: null, acces_bloque: null }),
+      premieres_fiches: fluxVide('affaire', { refusees: null, incidents: null }),
+      mises_a_jour: fluxVide('affaire', { refusees: null, incidents: null }),
+      hubs: fluxVide('proposition', { unite_amont: 'diagnostic de territoire (detectees)', refusees: null, incidents: null }),
+      social: fluxVide('post', { refusees: null, obsoletes: null, expirees: null, echecs: null, stock_propositions: null }),
+    },
+    go: { recus: null, enregistres: null, appliques: null, en_attente: null, echoues: null, abandonnes: null, non_verifies: null, obsoletes: null, autres: null, ids_echoues: [], ids_en_attente: [] },
+    motifs: { par_code: {}, par_classe: {}, sources: [] },
+    qualite: { constats: null, par_regle: {}, recidives: null },
+    trous,
+  };
+  const F = sortie.flux;
+
+  // ---- schéma réel (information_schema) : une table absente n'est pas interrogée, elle est DITE --------------------------------------------------------
+  const cols = await lire(trous, 'schéma (information_schema)', () => sql`/* m:schema */ select table_name, column_name from information_schema.columns
+      where table_schema = 'public' and table_name = any(${Object.keys(ATTENDU)})`);
+  const present = cols ? cols.reduce((m, r) => m.set(r.table_name, (m.get(r.table_name) || new Set()).add(r.column_name)), new Map()) : null;
+  const dispo = (...tables) => {
+    if (!present) return true; // schéma illisible : on tente, l'échec éventuel devient un trou
+    const manques = tables.flatMap((t) => (present.has(t) ? ATTENDU[t].filter((c) => !present.get(t).has(c)).map((c) => `${t}.${c}`) : [t]));
+    if (manques.length) trous.push(`absent en base : ${manques.join(', ')} (migration non appliquée ?) — mesures dépendantes à null`);
+    return !manques.length;
+  };
+
+  // ---- DISCOVERY ----------------------------------------------------------------------------------------------------------------------------------------
+  if (dispo('discovery_signaux')) {
+    const [r] = (await lire(trous, 'discovery : signaux', () => sql`/* m:discovery_signaux */ select
+        count(*) filter (where statut <> 'baseline')::int detectees,
+        count(*) filter (where statut = 'propose')::int qualifiees,
+        count(*) filter (where statut = 'ecarte')::int ecartees,
+        count(*) filter (where statut = 'attente')::int attente
+      from discovery_signaux where first_seen > now() - ${FENETRE}::interval`)) ?? [];
+    if (r) Object.assign(F.discovery, { detectees: n(r.detectees), qualifiees: n(r.qualifiees), ecartees: n(r.ecartees), en_attente_recoupement: n(r.attente) });
+  }
+  if (dispo('new_case_proposals', 'telegram_envois')) {
+    const [r] = (await lire(trous, 'discovery : propositions', () => sql`/* m:discovery_propositions */ select
+        count(*) filter (where p.created_at > now() - ${FENETRE}::interval and e.cle is not null)::int proposees,
+        count(*) filter (where p.decided_at > now() - ${FENETRE}::interval and p.decision = 'ACCEPT' and coalesce(p.decided_by, '') <> ${DECIDEUR_MACHINE} and coalesce(p.decision_comment, '') not like 'SUPERSEDED%')::int approuvees,
+        count(*) filter (where p.decided_at > now() - ${FENETRE}::interval and p.decision = 'REJECT' and coalesce(p.decided_by, '') <> ${DECIDEUR_MACHINE} and coalesce(p.decision_comment, '') not like 'SUPERSEDED%')::int refusees,
+        count(*) filter (where p.created_at <= now() - ${FENETRE}::interval and p.decision is null and e.cle is not null)::int stock_ouvert,
+        (array_agg(left(p.proposal_id::text, 8) order by p.created_at desc) filter (where p.created_at > now() - ${FENETRE}::interval and e.cle is not null))[1:10] ids
+      from new_case_proposals p
+      left join telegram_envois e on e.kind = 'decision' and e.cle = p.proposal_id::text and e.message_id is not null
+      where p.dedup_key not like 'fiche|%' and p.dedup_key not like 'publication|%' and p.dedup_key not like 'hub|%' and p.dedup_key not like 'hubpub|%'`)) ?? [];
+    if (r) Object.assign(F.discovery, { proposees: n(r.proposees), approuvees: n(r.approuvees), refusees: n(r.refusees), stock_ouvert: n(r.stock_ouvert), ids: idsSurs(r.ids) });
+    if (r?.refusees) ajouterMotif(sortie.motifs, 'REFUS_EDITEUR', r.refusees);
+  }
+  if (dispo('new_case_proposals', 'cases')) {
+    const [r] = (await lire(trous, 'discovery : publications', () => sql`/* m:discovery_publication */ select count(*)::int publiees,
+        (array_agg(split_part(p.dedup_key, '|', 2) order by p.applied_at desc))[1:10] ids
+      from new_case_proposals p join cases c on c.case_id = split_part(p.dedup_key, '|', 2)
+      where p.dedup_key like 'publication|%' and p.decision = 'ACCEPT' and p.applied_at > now() - ${FENETRE}::interval and c.publication_status::text = 'publiée'`)) ?? [];
+    if (r) { F.discovery.publiees = n(r.publiees); F.discovery.ids = idsSurs([...F.discovery.ids, ...(r.ids || [])]); }
+  }
+  trous.push('discovery.verifiees : aucune vérification de la page servie n’est consignée par affaire en base (verifier-site ne journalise pas) — non mesurable');
+  trous.push('discovery : detectees/qualifiees/ecartees comptent des SIGNAUX (titres) selon leur statut ACTUEL, pas des propositions ; discovery_signaux.motif est un texte libre, pas un code du référentiel (non classé)');
+
+  // ---- MAINTENANCE (state_proposals) --------------------------------------------------------------------------------------------------------------------
+  if (dispo('state_proposals', 'telegram_envois')) {
+    const [r] = (await lire(trous, 'maintenance : propositions d’état', () => sql`/* m:maintenance */ select
+        count(*) filter (where p.created_at > now() - ${FENETRE}::interval)::int detectees,
+        count(*) filter (where p.created_at > now() - ${FENETRE}::interval and p.analysis_action in ('ENRICHMENT', 'STATE_CHANGE', 'AMBIGUOUS'))::int qualifiees,
+        count(*) filter (where p.created_at > now() - ${FENETRE}::interval and (p.analysis_action = 'NO_CHANGE' or p.payload ? 'ecartee'))::int ecartees,
+        count(*) filter (where p.created_at > now() - ${FENETRE}::interval and p.analysis_action = 'SOURCE_ACCESS_BLOCKED')::int acces_bloque,
+        count(*) filter (where p.created_at > now() - ${FENETRE}::interval and e.cle is not null)::int proposees,
+        count(*) filter (where p.decided_at > now() - ${FENETRE}::interval and p.decision = 'ACCEPT')::int approuvees,
+        count(*) filter (where p.decided_at > now() - ${FENETRE}::interval and p.decision = 'REJECT')::int refusees,
+        count(*) filter (where p.decided_at > now() - ${FENETRE}::interval and p.decision = 'ACCEPT' and p.applied_event_id is not null)::int publiees,
+        count(*) filter (where p.created_at <= now() - ${FENETRE}::interval and (p.decision is null or p.decision = 'REVIEW_REQUIRED') and e.cle is not null)::int stock_ouvert,
+        (array_agg(distinct p.case_id) filter (where p.created_at > now() - ${FENETRE}::interval and e.cle is not null))[1:10] ids
+      from state_proposals p
+      left join telegram_envois e on e.kind = 'decision' and e.cle = p.proposal_id::text and e.message_id is not null`)) ?? [];
+    if (r) {
+      Object.assign(F.maintenance, { detectees: n(r.detectees), qualifiees: n(r.qualifiees), ecartees: n(r.ecartees), acces_bloque: n(r.acces_bloque), proposees: n(r.proposees),
+        approuvees: n(r.approuvees), refusees: n(r.refusees), publiees: n(r.publiees), stock_ouvert: n(r.stock_ouvert), ids: idsSurs(r.ids) });
+      if (r.acces_bloque) ajouterMotif(sortie.motifs, 'SOURCE_ACCESS_BLOCKED', r.acces_bloque);
+      if (r.refusees) ajouterMotif(sortie.motifs, 'REFUS_EDITEUR', r.refusees);
+    }
+  }
+  trous.push('maintenance.publiees = décision ACCEPT appliquée en base (state_proposals.applied_event_id) ; la page servie n’est pas vérifiée par affaire — maintenance.verifiees non mesurable');
+
+  // ---- FICHES : journal (tentatives, blocages) + propositions « fiche|<ID>|<empreinte> » -------------------------------------------------------------
+  if (dispo('telegram_journal')) {
+    const lignes = await lire(trous, 'fiches : journal', () => sql`/* m:journal_fiches */ select split_part(cle, ':', 1) famille, split_part(cle, ':', 2) suffixe,
+        details->'trace'->>'objet' objet, resultat, at
+      from telegram_journal where kind = 'application' and at > now() - ${FENETRE}::interval and (cle like 'premiere-fiche:%' or cle like 'maj-fiche:%') order by at`);
+    if (lignes) {
+      let sansObjet = 0;
+      for (const [famille, cible] of [['premiere-fiche', F.premieres_fiches], ['maj-fiche', F.mises_a_jour]]) {
+        const dernier = new Map();
+        for (const l of lignes.filter((x) => x.famille === famille)) {
+          const id = famille === 'premiere-fiche' ? l.suffixe : l.objet;
+          if (!id || !RE_CASE.test(id)) { sansObjet++; continue; }
+          dernier.set(id, l.resultat);
+        }
+        const issues = [...dernier.values()];
+        cible.detectees = dernier.size;
+        cible.ecartees = issues.filter((x) => ['bloquee', 'sans_apport', 'sans_changement'].includes(x)).length;
+        cible.incidents = issues.filter((x) => ['delai', 'erreur'].includes(x)).length;
+        cible.ids = idsSurs([...dernier.keys()]);
+      }
+      if (sansObjet) trous.push(`fiches : ${sansObjet} ligne(s) de journal sans identifiant d’affaire (entrées antérieures à la trace du 05/12) — non comptées`);
+    }
+  }
+  if (dispo('new_case_proposals', 'telegram_envois')) {
+    const props = await lire(trous, 'fiches : propositions', () => sql`/* m:fiches_propositions */ select split_part(p.dedup_key, '|', 2) case_id,
+        (p.payload->'page'->'mise_a_jour') is not null maj,
+        (p.created_at > now() - ${FENETRE}::interval) cree_fen, (e.cle is not null) envoyee, p.decision::text decision,
+        coalesce(p.decided_at > now() - ${FENETRE}::interval, false) decide_fen, coalesce(p.decision_comment, '') like 'SUPERSEDED%' machine
+      from new_case_proposals p
+      left join telegram_envois e on e.kind = 'decision' and e.cle = p.proposal_id::text and e.message_id is not null
+      where p.dedup_key like 'fiche|%' and (p.created_at > now() - ${FENETRE}::interval or p.decided_at > now() - ${FENETRE}::interval or p.decision is null)`);
+    if (props) {
+      for (const [maj, cible] of [[false, F.premieres_fiches], [true, F.mises_a_jour]]) {
+        const p = props.filter((x) => Boolean(x.maj) === maj);
+        const ids = (f) => new Set(p.filter(f).map((x) => x.case_id).filter((x) => RE_CASE.test(x)));
+        cible.proposees = ids((x) => x.cree_fen && x.envoyee).size;
+        cible.approuvees = ids((x) => x.decide_fen && x.decision === 'ACCEPT' && !x.machine).size;
+        cible.refusees = ids((x) => x.decide_fen && x.decision === 'REJECT' && !x.machine).size;
+        cible.stock_ouvert = ids((x) => !x.cree_fen && x.decision == null && x.envoyee).size;
+        cible.ids = idsSurs([...cible.ids, ...ids((x) => x.cree_fen && x.envoyee)]);
+        if (cible.refusees) ajouterMotif(sortie.motifs, 'REFUS_EDITEUR', cible.refusees);
+      }
+    }
+  }
+  for (const k of ['premieres_fiches', 'mises_a_jour']) {
+    trous.push(`${k}.qualifiees : pas d’étape de qualification distincte — la génération aboutit directement à « proposée » ou « bloquée » (journal premiere-fiche:/maj-fiche:) — non mesurable`);
+    trous.push(`${k}.publiees / verifiees : la promotion écrit data/hub-matiere/isoles.json dans Git (promouvoir-fiche.mjs), rien en base — non mesurable depuis Neon`);
+  }
+
+  // ---- HUBS : diagnostics (journal « diag: ») + propositions « hub| » (préparer) et « hubpub| » (publier) ------------------------------------------------
+  if (dispo('telegram_journal')) {
+    const rows = await lire(trous, 'hubs : journal', () => sql`/* m:journal_hubs */ select resultat, count(*)::int n from telegram_journal
+      where kind = 'application' and at > now() - ${FENETRE}::interval and (cle like 'diag:%' or resultat in ('hub_pret', 'hub_impossible', 'hub_erreur', 'hub_en_retard', 'hub_existant', 'hub_maj_proposee'))
+      group by resultat`);
+    if (rows) {
+      const v = (k) => rows.filter((r) => r.resultat === k).reduce((s, r) => s + n(r.n), 0);
+      F.hubs.detectees = v('diagnostic');
+      F.hubs.ecartees = v('hub_impossible') + v('hub_existant');
+      F.hubs.incidents = v('hub_erreur');
+    }
+  }
+  if (dispo('new_case_proposals', 'telegram_envois')) {
+    const [r] = (await lire(trous, 'hubs : propositions', () => sql`/* m:hubs_propositions */ select
+        count(*) filter (where p.created_at > now() - ${FENETRE}::interval and e.cle is not null)::int proposees,
+        count(*) filter (where p.decided_at > now() - ${FENETRE}::interval and p.decision = 'ACCEPT')::int approuvees,
+        count(*) filter (where p.decided_at > now() - ${FENETRE}::interval and p.decision = 'REJECT')::int refusees,
+        count(*) filter (where p.created_at <= now() - ${FENETRE}::interval and p.decision is null and e.cle is not null)::int stock_ouvert,
+        (array_agg(left(p.proposal_id::text, 8) order by p.created_at desc) filter (where p.created_at > now() - ${FENETRE}::interval))[1:10] ids
+      from new_case_proposals p
+      left join telegram_envois e on e.kind = 'decision' and e.cle = p.proposal_id::text and e.message_id is not null
+      where p.dedup_key like 'hub|%' or p.dedup_key like 'hubpub|%'`)) ?? [];
+    if (r) {
+      Object.assign(F.hubs, { proposees: n(r.proposees), approuvees: n(r.approuvees), refusees: n(r.refusees), stock_ouvert: n(r.stock_ouvert), ids: idsSurs(r.ids) });
+      if (r.refusees) ajouterMotif(sortie.motifs, 'REFUS_EDITEUR', r.refusees);
+    }
+  }
+  trous.push('hubs.qualifiees : pas d’étape distincte entre diagnostic et proposition — non mesurable');
+  trous.push('hubs.publiees / verifiees : la publication d’un Hub est un commit Git (applied_at = GO enregistré, pas page servie) — non mesurable depuis Neon');
+
+  // ---- SOCIAL : propositions (canaux) puis diffusions (une ligne par événement × canal = un post) ------------------------------------------------------
+  if (dispo('relais_social_propositions')) {
+    const [r] = (await lire(trous, 'social : propositions', () => sql`/* m:social_propositions */ select
+        coalesce(sum(cardinality(canaux_proposes)) filter (where created_at > now() - ${FENETRE}::interval), 0)::int proposees,
+        coalesce(sum(cardinality(coalesce(canaux_autorises, '{}'::text[]))) filter (where decided_at > now() - ${FENETRE}::interval and decision like 'GO%'), 0)::int approuvees,
+        count(*) filter (where decided_at > now() - ${FENETRE}::interval and decision = 'REFUS')::int refusees,
+        count(*) filter (where resolved_at > now() - ${FENETRE}::interval and (resolution like 'obsolete%' or resolution like 'bloque%'))::int obsoletes,
+        count(*) filter (where resolved_at > now() - ${FENETRE}::interval and resolution = 'expiree')::int expirees,
+        count(*) filter (where created_at <= now() - ${FENETRE}::interval and decision is null and resolution is null and expire_at > now())::int stock_propositions,
+        (array_agg(distinct case_id) filter (where created_at > now() - ${FENETRE}::interval))[1:10] ids
+      from relais_social_propositions`)) ?? [];
+    if (r) {
+      Object.assign(F.social, { proposees: n(r.proposees), approuvees: n(r.approuvees), refusees: n(r.refusees), obsoletes: n(r.obsoletes), expirees: n(r.expirees),
+        stock_propositions: n(r.stock_propositions), ids: idsSurs(r.ids) });
+      if (r.refusees) ajouterMotif(sortie.motifs, 'REFUS_EDITEUR', r.refusees);
+    }
+  }
+  if (dispo('diffusions_sociales')) {
+    const [r] = (await lire(trous, 'social : diffusions', () => sql`/* m:social_diffusions */ select
+        count(*) filter (where envoye_at > now() - ${FENETRE}::interval and etat in ('envoye', 'verifie'))::int publiees,
+        count(*) filter (where envoye_at > now() - ${FENETRE}::interval and etat = 'verifie')::int verifiees,
+        count(*) filter (where updated_at > now() - ${FENETRE}::interval and etat = 'echec')::int echecs,
+        count(*) filter (where created_at <= now() - ${FENETRE}::interval and etat in ('reserve', 'soumis', 'programme', 'envoye'))::int stock_ouvert,
+        count(*) filter (where etat = 'envoye')::int envoyes_non_verifies,
+        (array_agg(distinct case_id) filter (where created_at > now() - ${FENETRE}::interval))[1:10] ids
+      from diffusions_sociales`)) ?? [];
+    if (r) {
+      Object.assign(F.social, { publiees: n(r.publiees), verifiees: n(r.verifiees), echecs: n(r.echecs), stock_ouvert: n(r.stock_ouvert) });
+      F.social.ids = idsSurs([...F.social.ids, ...(r.ids || [])]);
+      sortie.go.non_verifies = n(r.envoyes_non_verifies);
+      if (r.echecs) ajouterMotif(sortie.motifs, 'DIFFUSION_ECHEC', r.echecs);
+    }
+  }
+  trous.push('social.detectees / qualifiees / ecartees : les candidats du relais sont recalculés à chaque passage (portNeon.candidats), jamais stockés — non mesurables');
+
+  // ---- GO TELEGRAM ---------------------------------------------------------------------------------------------------------------------------------------
+  if (dispo('telegram_journal')) {
+    // clic_abandonne : la contrainte CHECK de 019 (kind) ne l'admet pas ; journaliser() avale l'erreur d'insertion. Sans contrainte élargie, 0 serait un faux zéro.
+    const k = await lire(trous, 'GO : contrainte du journal', () => sql`/* m:contrainte_journal */ select pg_get_constraintdef(oid) d from pg_constraint where conname = 'telegram_journal_kind_check'`);
+    const abandonJournalisable = k ? (k.length === 0 || k.some((x) => /clic_abandonne/.test(String(x.d)))) : null;
+    if (abandonJournalisable === false) trous.push('go.abandonnes : la contrainte telegram_journal_kind_check (migration 019) n’admet pas « clic_abandonne » — ces traces sont rejetées à l’insertion (erreur avalée par journaliser) : non mesurable');
+    const clics = await lire(trous, 'GO : journal des clics', () => sql`/* m:go_journal */ select kind, update_id, cle, case when kind = 'clic' then resultat end resultat, at
+      from telegram_journal where at > now() - ${FENETRE}::interval and kind in ('clic', 'clic_echec', 'clic_abandonne') order by at`);
+    if (clics) {
+      const g = sortie.go;
+      const recus = new Set(), reussis = new Set(), echoues = [], idsEch = [];
+      let enreg = 0, obso = 0, autres = 0;
+      for (const c of clics) {
+        const u = c.update_id != null ? `u${c.update_id}` : null;
+        if (u) recus.add(u);
+        if (c.kind === 'clic') {
+          if (u) reussis.add(u);
+          const issue = String(c.resultat ?? '');
+          if (issue === 'enregistree') enreg++;
+          else if (issue === 'expiree') obso++;
+          else if (RE_ISSUE_ECHOUEE.test(issue)) { echoues.push(u ?? 'clic'); idsEch.push(RE_ID8.test(c.cle ?? '') ? c.cle : u); }
+          else if (!ISSUES_NEUTRES.has(issue)) autres++;
+        }
+      }
+      // Un clic_echec est NON ABOUTI tant qu'aucun traitement réussi du même update_id ne suit ; un clic_abandonne l'est toujours.
+      const echecsNonRepris = new Set(clics.filter((c) => c.kind === 'clic_echec' && c.update_id != null && !reussis.has(`u${c.update_id}`)).map((c) => `u${c.update_id}`));
+      const abandons = new Set(clics.filter((c) => c.kind === 'clic_abandonne').map((c) => (c.update_id != null ? `u${c.update_id}` : 'abandon')));
+      if (clics.some((c) => c.kind !== 'clic' && c.update_id == null)) trous.push('GO : trace d’échec sans update_id — comptée, non identifiable');
+      Object.assign(g, {
+        recus: recus.size + clics.filter((c) => c.update_id == null).length,
+        enregistres: enreg, obsoletes: obso, autres,
+        echoues: echoues.length + echecsNonRepris.size + abandons.size,
+        abandonnes: abandonJournalisable === false ? null : abandons.size,
+        ids_echoues: idsSurs([...idsEch, ...echecsNonRepris, ...abandons], 20),
+      });
+    }
+  }
+  if (dispo('new_case_proposals', 'state_proposals')) {
+    const [r] = (await lire(trous, 'GO : application des décisions', () => sql`/* m:go_application */ select
+        (select count(*)::int from new_case_proposals where decided_at > now() - ${FENETRE}::interval and decided_by like '%Telegram%' and applied_at is not null) nc_appliques,
+        (select count(*)::int from new_case_proposals where decided_by like '%Telegram%' and decision in ('ACCEPT', 'REJECT') and applied_at is null) nc_attente,
+        (select (array_agg(left(proposal_id::text, 8) order by decided_at))[1:10] from new_case_proposals where decided_by like '%Telegram%' and decision in ('ACCEPT', 'REJECT') and applied_at is null) nc_ids,
+        (select count(*)::int from state_proposals where decided_at > now() - ${FENETRE}::interval and decision = 'ACCEPT' and applied_event_id is not null) sp_appliques,
+        (select count(*)::int from state_proposals where decision = 'ACCEPT' and applied_event_id is null) sp_attente,
+        (select (array_agg(left(proposal_id::text, 8) order by decided_at))[1:10] from state_proposals where decision = 'ACCEPT' and applied_event_id is null) sp_ids`)) ?? [];
+    if (r) Object.assign(sortie.go, { appliques: n(r.nc_appliques) + n(r.sp_appliques), en_attente: n(r.nc_attente) + n(r.sp_attente), ids_en_attente: idsSurs([...(r.nc_ids || []), ...(r.sp_ids || [])], 20) });
+  }
+  trous.push('go.en_attente compte TOUTES les décisions enregistrées non appliquées (flux + stock) ; go.non_verifies = diffusions sociales envoyées non vérifiées (les fiches et Hubs vérifiés en ligne ne sont pas tracés en base)');
+
+  // ---- MOTIFS (journal : details.trace.motifs, details.codes, details.qualification) --------------------------------------------------------------------
+  if (dispo('telegram_journal')) {
+    const rows = await lire(trous, 'motifs : journal', () => sql`/* m:motifs_journal */ select details->'trace'->'motifs' tm, details->'codes' codes, details->>'qualification' qualif
+      from telegram_journal where kind = 'application' and at > now() - ${FENETRE}::interval and (details ? 'trace' or details ? 'codes' or details ? 'qualification')`);
+    if (rows) {
+      sortie.motifs.sources.push('telegram_journal.details');
+      for (const r of rows) {
+        const tm = Array.isArray(r.tm) ? r.tm : [], codes = Array.isArray(r.codes) ? r.codes : [];
+        const lot = [...new Set([...tm, ...codes].filter(Boolean))];
+        if (!lot.length && r.qualif) lot.push(r.qualif);
+        for (const c of lot) ajouterMotif(sortie.motifs, c, 1);
+      }
+    }
+  }
+  sortie.motifs.sources.push('state_proposals.analysis_action', 'décisions REJECT/REFUS humaines', 'diffusions_sociales.etat=echec');
+
+  // ---- QUALITÉ (controle-productions.mjs : kind 'application', cle 'controle:<empreinte>', resultat 'signale', details.regle) ----------------------------
+  if (dispo('telegram_journal')) {
+    const rows = await lire(trous, 'qualité : constats', () => sql`/* m:qualite */ select details->>'regle' regle, count(*)::int n from telegram_journal
+      where kind = 'application' and cle like 'controle:%' and resultat = 'signale' and at > now() - ${FENETRE}::interval group by 1`);
+    if (rows) {
+      sortie.qualite.constats = rows.reduce((s, r) => s + n(r.n), 0);
+      for (const r of rows) { const k = regleSure(r.regle); sortie.qualite.par_regle[k] = (sortie.qualite.par_regle[k] || 0) + n(r.n); }
+    }
+  }
+  trous.push('qualite.recidives : controle-productions ne journalise une clé qu’une fois (contrôle « deja » avant insertion) ; une récidive n’écrit rien — non mesurable depuis le journal');
+  trous.push('qualite : seuls les défauts de SÛRETÉ visibles sur le site, dont l’alerte Telegram est partie, sont journalisés ; les constats édito et hors site ne vont qu’au résumé du job');
+
+  return assainir(sortie);
+}
+
+function ajouterMotif(m, code, nb) {
+  const k = cleMotif(code);
+  if (!k || k.length > 60) return;
+  const classe = SYNTHETIQUES[k] ?? CLASSE_SORTIE[expliquer(k).classe] ?? 'a_qualifier';
+  m.par_code[k] = (m.par_code[k] || 0) + Number(nb);
+  m.par_classe[classe] = (m.par_classe[classe] || 0) + Number(nb);
+}
+
+/** Libellé de règle (liste fermée de controle-productions.mjs) : jamais d'URL ni de texte long. */
+const regleSure = (r) => { const s = String(r ?? 'regle_inconnue').trim().slice(0, 80); return /https?:|www\./i.test(s) ? 'regle_masquee' : s || 'regle_inconnue'; };
+
+/** Garde finale (dépôt public) : aucune chaîne avec URL ; les listes d'identifiants ne gardent que des identifiants sûrs. */
+export function assainir(o) {
+  if (Array.isArray(o)) return o.map(assainir);
+  if (o && typeof o === 'object') return Object.fromEntries(Object.entries(o).map(([k, v]) => [/https?:/i.test(k) ? 'cle_masquee' : k, /^ids/.test(k) && Array.isArray(v) ? idsSurs(v, 20) : assainir(v)]));
+  if (typeof o === 'string') return /https?:\/\/|www\./i.test(o) ? '[masqué]' : o;
+  return o;
+}
