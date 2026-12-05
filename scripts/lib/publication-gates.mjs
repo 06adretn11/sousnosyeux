@@ -40,6 +40,9 @@ export function evaluerPublication(c, ctx) {
   // Doctrine : une plainte seule n'est pas une procédure policière ou judiciaire établie (ni une suspension, qui n'est pas un stade).
   else if (!stadePubliable(c.statut_judiciaire)) raisons.push('procédure policière ou judiciaire non établie (plainte seule)');
   if (!c.etablissement) raisons.push('établissement absent');
+  // PER-04 (décision d'Adrien, 01/12 ; cas Camaret-sur-Mer) : « faire entrer d'autres types d'affaires est une décision éditoriale structurante = conserver ces
+  // affaires en base sans publier à ce stade ». Décidée, jamais implémentée avant le 05/12 : le bouton « VALIDER ET PUBLIER » restait proposé.
+  if (horsPerimetrePublication(c)) raisons.push('hors périmètre de publication (accueil à domicile, PER-04) : conservée en base, non publiée');
   if (!c.enfants_concernes_public) raisons.push('mention « enfants concernés » absente');
   const srcs = (ctx.sources || []).filter((s) => /^https?:\/\/[^\s.]+\.[^\s]+$/.test(s.url || '') && !/\.\.\.$|…$/.test(s.url) && s.media);
   if (!srcs.length) raisons.push('aucune source exploitable rattachée');
@@ -141,3 +144,14 @@ export function categorieDiagnostic(c, ctx) {
   if (e.etat === 'AWAITING_CREATION') return rec('MISSING_PROPOSAL', ['jamais validée, critères de publication satisfaits : proposition de création non encore émise'], 'automatique : proposer-publication émet « VALIDER ET PUBLIER » (plafond par passage) — GO d’Adrien');
   return rec('MISSING_PROPOSAL', ['validée et éligible, aucune proposition « PUBLIER ? » active'], 'proposer-publication.mjs --ids <id> --ecrire (envoie ensuite une proposition : GO d’Adrien)');
 }
+
+/**
+ * D7 (référentiel 05/12, PER-01 : « score minimal 8/10 » = règle de PREMIÈRE admission). Affaires déjà admises = servies par l'artefact de référence :
+ * la projection ne leur réapplique pas le score (un critère comme « article récent » vieillit) ; elles ne sortent que par un mécanisme de retrait
+ * (statut non « publiée » en base, revue « retirer », HOLD = gel). Fonction PURE.
+ */
+export const dejaAdmises = (artefact) => (artefact?.cases || []).map((c) => c?.case_id).filter((id) => typeof id === 'string' && /^[A-Z0-9-]{4,20}$/.test(id));
+
+/** PER-04 : accueil à domicile (assistant·e maternel·le, garde à domicile, accueil familial) — hors des structures collectives couvertes par SNY. Fonction PURE. */
+export const RE_ACCUEIL_DOMICILE = /assistant(?:e|\(e\))?s? maternel|garde (?:d['’]enfants? )?à domicile|accueil (?:familial|à domicile)|\bà (?:son|leur) domicile\b/i;
+export const horsPerimetrePublication = (c) => RE_ACCUEIL_DOMICILE.test(`${c?.etablissement ?? ''} ${c?.role_mis_en_cause ?? ''}`);

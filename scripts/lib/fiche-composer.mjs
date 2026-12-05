@@ -9,6 +9,7 @@
 //   READY                — proposable sans réserve majeure (l'humain reste seul à décider)
 // =====================================================================
 import { createHash } from 'node:crypto';
+import { exploitable } from './parametres.mjs';
 import { quantites, nomsPresents, anonymiserNoms, designationMisEnCause, RE_NOMBRE_ENFANTS, RE_AGE_MIS_EN_CAUSE, RE_AGE_ENFANT, quantitesNonAttestees, valeursDivergentes, issuesPortees } from './fiche-extraction.mjs';
 
 export const plat = (s) => String(s ?? '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
@@ -16,6 +17,16 @@ export const plat = (s) => String(s ?? '').normalize('NFD').replace(/[̀-ͯ]/g, 
 export const jetons = (s) => new Set(plat(String(s).replace(/^(?:Mesure[^:]*:\s*)?(?:À venir : )?selon [^,]{1,60},\s*/i, '')).split(' ').filter((t) => t.length > 3).map((t) => t.slice(0, 5)));
 export const jaccard = (a, b) => { const A = jetons(a), B = jetons(b); if (!A.size || !B.size) return 0; let i = 0; for (const x of A) if (B.has(x)) i++; return i / (A.size + B.size - i); };
 /** Qualification déterministe d'une fiche (même règle pour la composition et pour la fusion avec la version approuvée). */
+/** Preuve CITÉE de l'étape de procédure qui établit un état (D4) : première étape du type attendu portant une citation littérale, sinon null. */
+const TYPES_ETAT = { plainte: ['plainte'], 'enquête': ['enquete', 'garde_a_vue'], 'mise en examen': ['mise_en_examen'], 'procès': ['audience'] };
+export function preuveEtape(deroule, etat) {
+  for (const d of [...(deroule || [])].reverse()) {
+    if (!(TYPES_ETAT[etat] || []).includes(d.type)) continue;
+    const p = (d._preuves || []).find((x) => x.url && String(x.citation || '').trim());
+    if (p) return { url: p.url, media: p.media, citation: p.citation };
+  }
+  return null;
+}
 export function qualifier({ blocages = [], attention = [], etapes = 0, reactions = 0 }) {
   if (blocages.length) return 'BLOQUE';
   if (etapes < 2 && !reactions) return 'PAS_D_ENRICHISSEMENT';
@@ -91,7 +102,7 @@ export function regressionJudiciaire(precedente, nouvelle) {
 // Étiquetée « mesure » par le modèle, elle recevait le préfixe « Mesure annoncée » et se dédoublait avec la même demande rapportée comme fait (cas FR-2026-0047) : elle redevient un fait rapporté attribué.
 const ACTEUR_NON_INSTITUTIONNEL = /^\s*(?:les\s+|des\s+)?(?:parents?|collectifs?|associations?|élèves|eleves)\b/i;
 export const typeCorrige = (e) => (/^mesure_/.test(e.type) && ACTEUR_NON_INSTITUTIONNEL.test(e.acteur || '') ? 'fait_rapporte' : e.type);
-export const evenementsBruts = (extractions) => extractions.filter((x) => x.doc.acces === 'libre' && x.v.pertinence === 'CETTE_AFFAIRE').flatMap((x) => x.v.evenements.map((e) => ({ ...e, type: typeCorrige(e), doc: x.doc })));
+export const evenementsBruts = (extractions) => extractions.filter((x) => exploitable(x.doc) && x.v.pertinence === 'CETTE_AFFAIRE').flatMap((x) => x.v.evenements.map((e) => ({ ...e, type: typeCorrige(e), doc: x.doc })));
 
 /**
  * Ligne « Procès en appel : … » du bloc de situation (appel interjeté). Annonce = étape d'audience formulée « programmé / prévu / annoncé / rejugé » (postérieure à la décision) ;
@@ -169,7 +180,7 @@ export function composer({ c, extractions, aujourdhui = new Date().toISOString()
   const bloque = (code, texte) => blocages.push({ code, texte });
   const signale = (niveau, code, texte) => attention.push({ niveau, code, texte });
 
-  const lues = extractions.filter((x) => x.doc.acces === 'libre');
+  const lues = extractions.filter((x) => exploitable(x.doc));   // D2 : lecture complète OU partielle (seul le texte lu a été extrait)
   const pertinentes = lues.filter((x) => x.v.pertinence === 'CETTE_AFFAIRE');
   for (const x of lues) {
     if (x.v.pertinence === 'AFFAIRE_SOEUR') signale('mineur', 'DOC_AFFAIRE_SOEUR', `${x.doc.media} (${x.doc.url}) concerne une affaire sœur, non utilisée.`);
@@ -177,7 +188,7 @@ export function composer({ c, extractions, aujourdhui = new Date().toISOString()
     // Une page de la MÉMOIRE de l'affaire que l'on ne sait pas rattacher est, elle, un point majeur ; une page découverte et ambiguë, un point mineur.
     if (x.v.pertinence === 'AMBIGU' && !x.doc.ecarte) signale(x.doc.origine === 'memoire' ? 'majeur' : 'mineur', 'DOC_IDENTITE_AMBIGUE', `${x.doc.media} (${x.doc.url}) : rattachement à l'affaire non établi (${x.v.pertinence_raison || 'sans raison'}), non utilisé.`);
   }
-  const inaccessibles = extractions.filter((x) => x.doc.acces !== 'libre' && x.doc.origine === 'memoire');
+  const inaccessibles = extractions.filter((x) => !exploitable(x.doc) && x.doc.origine === 'memoire');
   if (holds.has(c.case_id)) bloque('HOLD', 'L’affaire est sous HOLD : jamais de fiche.');
   if (!pertinentes.length) bloque('AUCUNE_SOURCE_LISIBLE_ET_PERTINENTE', lues.length ? 'Les sources lues ne se rattachent pas de façon établie à cette affaire.' : 'Aucune source n’a pu être lue (accès refusé ou corps non reconnu) : rien ne peut être extrait, rien n’est inventé.');
   if (inaccessibles.length) signale(pertinentes.length ? 'mineur' : 'majeur', 'SOURCES_MEMOIRE_INACCESSIBLES', `${inaccessibles.length} source(s) de la mémoire n’ont pu être lues (${[...new Set(inaccessibles.map((x) => x.doc.motif))].join(' ; ')}) : leur contenu n’est pas pris en compte.`);
@@ -310,13 +321,21 @@ export function composer({ c, extractions, aujourdhui = new Date().toISOString()
     etatSources = procesTenu ? 'procès' : types.has('mise_en_examen') ? 'mise en examen' : enqueteJudiciaire || types.has('garde_a_vue') ? 'enquête' : types.has('plainte') ? 'plainte' : null;
   }
   const carte = c.statut_judiciaire;
-  let propositionEtat = null;
+  let propositionEtat = null, statutAffiche = carte;
   if (pertinentes.length && !blocages.some((b) => b.code === 'STATUT_CONTRADICTOIRE')) {
     if (/^relaxe/.test(carte) && etatSources !== 'relaxe / non-lieu / classement') bloque('ETAT_NON_ETAYE', `La carte affiche « ${carte} » mais aucune décision de relaxe, non-lieu ou classement n’est lue dans les sources : doctrine R5, jamais sans preuve.`);
     else if (/^condamnation définitive/.test(carte) && etatSources !== 'condamnation définitive') bloque('ETAT_NON_ETAYE', 'La carte affiche une condamnation définitive que aucune source lue n’établit explicitement (une absence d’appel ne rend rien définitif).');
     else if (etatSources && etatSources !== carte) {
       const [r1, r2] = [RANG[etatSources], RANG[carte]];
-      if (r1 > r2 || (r1 === r2)) { propositionEtat = { de: carte, vers: etatSources, preuve: issue ? { url: issue.doc.url, media: issue.doc.media, citation: issue.citation } : null }; bloque('ETAT_CARTE_PERIME_OU_CONTREDIT', `Les sources lues établissent « ${etatSources} » alors que la carte affiche « ${carte} » : à traiter d’abord par la Maintenance (état), pas par la fiche.`); }
+      if (r1 > r2 || (r1 === r2)) {
+        propositionEtat = { de: carte, vers: etatSources, preuve: issue ? (issue.citation ? { url: issue.doc.url, media: issue.doc.media, citation: issue.citation } : null) : preuveEtape(deroule, etatSources) };
+        // D4 (référentiel 05/12, JUD-02/JUD-03) : l'état STOCKÉ de la carte n'est pas un veto contre une information judiciaire plus récente et ÉTABLIE (décision citée
+        // littéralement, ou étape de procédure sourcée et citée). La fiche dit ce que les sources établissent, attribué ; la transition de la carte reste PROPOSÉE à la
+        // Maintenance (jamais appliquée par la fiche) et le point est signalé MAJEUR avant le GO. Restent BLOQUÉS : une contradiction de même rang (inversion d'issue,
+        // finalité) et un état plus avancé sans preuve citée.
+        if (r1 > r2 && propositionEtat.preuve) { statutAffiche = etatSources; signale('majeur', 'ETAT_CARTE_EN_RETARD', `La carte affiche « ${carte} » ; les sources lues établissent « ${etatSources} » (${propositionEtat.preuve.media}). La fiche affiche l’état des sources ; la carte reste à mettre à jour par la Maintenance (transition proposée, non appliquée).`); }
+        else bloque('ETAT_CARTE_PERIME_OU_CONTREDIT', `Les sources lues établissent « ${etatSources} » alors que la carte affiche « ${carte} »${r1 === r2 ? ' (même rang : contradiction à trancher)' : ' (aucune preuve citée)'} : à traiter d’abord par la Maintenance (état), pas par la fiche.`);
+      }
       else if (r2 >= 3) bloque('ETAT_NON_ETAYE', `La carte affiche « ${carte} » ; les sources lues n’établissent que « ${etatSources} ».`);
       else signale('majeur', 'ETAT_PLUS_HAUT_QUE_LES_SOURCES', `La carte affiche « ${carte} » ; les sources lues n’établissent que « ${etatSources} ».`);
     } else if (!etatSources && RANG[carte] >= 3) bloque('ETAT_NON_ETAYE', `La carte affiche « ${carte} » ; aucune source lue ne l’établit.`);
@@ -462,7 +481,7 @@ export function composer({ c, extractions, aujourdhui = new Date().toISOString()
   const noms = [...new Set(extractions.flatMap((x) => x.v.noms || []))];
   const dossier = {
     etat_actuel, appel: issue?.appel === 'OUI', ...(faits.length ? { faits: faits.map((f) => f.texte).join(' ') } : {}), deroule: deroule.map(({ _tri, _preuves, ...d }) => d), inconnues,
-    synthese: etat_actuel.length ? { decision: etat_actuel[0], ...(etat_actuel[1] ? { ouvert: etat_actuel[1] } : {}) } : undefined, reactions, statut_affiche: carte, ...(situation ? { situation } : {}),
+    synthese: etat_actuel.length ? { decision: etat_actuel[0], ...(etat_actuel[1] ? { ouvert: etat_actuel[1] } : {}) } : undefined, reactions, statut_affiche: statutAffiche,...(situation ? { situation } : {}),
   };
   if (!dossier.synthese) delete dossier.synthese;
   // Un nom que le modèle a rangé parmi les « mis en cause » mais qui est celui d'un acteur NOMMÉ AVEC SA FONCTION d'une réaction retenue (avocat, procureur, maire…) est cet acteur, pas le mis en cause.

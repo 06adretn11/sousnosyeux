@@ -12,7 +12,9 @@ import { createHash } from 'node:crypto';
 import { checkCase, deriveCounters } from '../qa/lib/rules.mjs';
 import { projectCase, projectSource, assertNoInternalFields } from './public-projection.mjs';
 
-export const MEDIAS_PAYANTS = ['Mediapart', 'Libération'];
+// D2 (05/12, HUB-01) : liste CENTRALE ; le média payant n'est plus exclu des Hubs (lecture partielle légitime, jamais au-delà de ce qui est lu).
+import { MEDIAS_PAYANTS, payantExclu } from './parametres.mjs';
+export { MEDIAS_PAYANTS };
 export const BASE_BROUILLONS = 'https://github.com/06adretn11/sousnosyeux/blob/main/docs/industrialisation/hub-drafts';
 export const CHEMIN_BROUILLON = (slug) => `docs/industrialisation/hub-drafts/${slug}.md`;
 export const urlBrouillon = (slug) => `${BASE_BROUILLONS}/${slug}.md`;
@@ -52,9 +54,9 @@ export function payloadProposition(nom, e, d) {
 export function composerBrouillonHub({ territoire, cases, evenements = [], genere_le, pageHash = null }) {
   if (!/^[a-z0-9-]+$/.test(territoire?.slug || '')) throw new Error('territoire : identifiant de fichier invalide');
   if (!cases.length) throw new Error('aucune affaire publique dans ce territoire : rien à préparer');
-  const affaires = cases.map((c) => ({ ...projectCase(c), sources: (c.sources || []).map(projectSource).filter((s) => !MEDIAS_PAYANTS.includes(s.media)) }));
+  const affaires = cases.map((c) => ({ ...projectCase(c), sources: (c.sources || []).map(projectSource).filter((s) => !payantExclu(s.media)) }));
   const ids = new Set(affaires.map((a) => a.case_id));
-  const evs = evenements.filter((x) => ids.has(x.case_id) && !(x.source && MEDIAS_PAYANTS.includes(x.source.media)));
+  const evs = evenements.filter((x) => ids.has(x.case_id) && !(x.source && payantExclu(x.source.media)));
   const compteurs = deriveCounters(cases);
   const findings = cases.flatMap((c) => checkCase(c, new Date(genere_le)));
   const bloquants = findings.filter((f) => f.severity === 'bloquant');

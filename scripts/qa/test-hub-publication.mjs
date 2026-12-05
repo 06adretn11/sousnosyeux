@@ -38,12 +38,13 @@ t('une affaire gelée n\'est ni intégrée ni détaillée (seul un décompte ano
   assert.match(JSON.stringify(m.recherches), /1 non intégrée\(s\)/);
   assert.throws(() => compose({ holds: new Set(CASES.map((c) => c.case_id)) }), /aucune affaire publique non gelée/);
 });
-t('réponses : institutions et mobilisations validées dans les blocs reconnus par la projection ; média payant et autre affaire écartés', () => {
+// D2 (référentiel 05/12, décision HUB-01 d'Adrien) : attente CHANGÉE par la doctrine — une mobilisation validée sourcée par un média payant n'est plus écartée.
+t('réponses : institutions et mobilisations validées dans les blocs reconnus par la projection ; média payant CONSERVÉ (D2), autre affaire écartée', () => {
   const m = compose();
   const g = Object.fromEntries(m.reponses.map((x) => [x.titre, x.items]));
   assert.deepEqual(Object.keys(g), [GROUPE_INSTITUTIONS, GROUPE_FAMILLES]);
-  assert.equal(g[GROUPE_INSTITUTIONS].length, 1); assert.equal(g[GROUPE_FAMILLES].length, 1);
-  assert.ok(!JSON.stringify(m).includes('PAYANT') && !JSON.stringify(m).includes('AUTRE AFFAIRE'));
+  assert.equal(g[GROUPE_INSTITUTIONS].length, 1); assert.equal(g[GROUPE_FAMILLES].length, 2);
+  assert.ok(JSON.stringify(m).includes('PAYANT') && !JSON.stringify(m).includes('AUTRE AFFAIRE'));
   assert.equal(g[GROUPE_FAMILLES][0].date, '2026-09-30'); assert.equal(g[GROUPE_FAMILLES][0].date_nature, 'evenement');
   assert.equal(g[GROUPE_INSTITUTIONS][0].date_nature, 'inconnue', 'jamais une date inventée');
 });

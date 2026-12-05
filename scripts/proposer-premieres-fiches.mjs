@@ -16,6 +16,7 @@
 // Rien n'est publié par ce script ; une fiche non proposable est dite UNE fois sur Telegram (jamais de silence technique).
 // Sortie GitHub Actions : `change=true` si un aperçu a été écrit (à déposer sur main AVANT l'envoi de la proposition).
 // =====================================================================
+import { trace } from './referentiel/trace.mjs';
 import { readFileSync, writeFileSync, appendFileSync, mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -29,6 +30,7 @@ import { FENETRE_SOURCE_JOURS, ageJours } from './lib/diffusion-sociale.mjs';
 import { journaliser } from './lib/telegram-clics.mjs';
 import { prevenirUneFois } from './lib/prevenir.mjs';
 import { lignesMotifs, toutTechnique } from './lib/motifs.mjs';
+import { holdsPour } from './lib/holds.mjs';
 
 const esc = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
@@ -58,7 +60,7 @@ if (!DESIGNEE) {
 
 const cases = new Map(lire('data/cases.json').cases.map((c) => [c.case_id, c]));
 const ev = lire('data/evenements.json');
-const holds = new Set(lire('data/publication-holds.json').holds.map((h) => h.case_id));
+const holds = holdsPour('fiche');   // D3
 const candidats = DESIGNEE
   ? (await sql`select c.case_id, c.publication_status::text ps, exists (select 1 from reviews r where r.case_id = c.case_id and r.decision = 'retirer') retire from cases c where c.case_id = ${SEUL}`).map((r) => ({ ...r, type: 'désignée' }))
   : (await port.candidats(activation.t0)).filter((c) => !SEUL || c.case_id === SEUL);
@@ -106,7 +108,7 @@ const script = (f) => fileURLToPath(new URL(`./${f}`, import.meta.url));
 // Un dépassement est une panne TECHNIQUE : dit comme tel et retenté au passage suivant, jamais bloqué 24 h comme une fiche non publiable.
 const DELAI_GENERATION_MS = 25 * 60 * 1000;
 const exec = (f, args) => { try { return { ok: true, out: execFileSync(node, [script(f), ...args], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], timeout: DELAI_GENERATION_MS }) }; } catch (e) { return { ok: false, delai: e.code === 'ETIMEDOUT', out: String(e.stdout || '') + String(e.stderr || '') }; } };
-const note = (id, resultat, details = {}) => journaliser(sql, { kind: 'application', cle: `premiere-fiche:${id}`, resultat, details });
+const note = (id, resultat, details = {}) => journaliser(sql, { kind: 'application', cle: `premiere-fiche:${id}`, resultat, details: { ...details, ...trace({ objet: id, surface: 'fiche', composant: 'scripts/proposer-premieres-fiches.mjs', resultat, motifs: details.codes }) } });
 let ecrites = 0;
 for (const r of retenues.slice(0, LIMITE)) {
   // Une ÉVOLUTION s'appuie sur l'article de l'événement approuvé (case_events.article_id) : il n'est pas dans les sources de l'affaire. Sans lui, le générateur ne lit que

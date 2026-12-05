@@ -121,7 +121,8 @@ if (process.argv.includes('--generique')) {
   if (REPLAY && !DRY) { console.error('--replay exige --dry-run'); process.exit(1); }
   const { libellePublic } = await import('./lib/etat-affaire.mjs');
   const { readFileSync } = await import('node:fs');
-  const holds = new Set(JSON.parse(readFileSync(new URL('../data/publication-holds.json', import.meta.url), 'utf8')).holds.map((h) => h.case_id));
+  const { holdsPour } = await import('./lib/holds.mjs');
+  const holds = holdsPour('etat');   // D3 : HOLD limité à sa matière
   const { classer, defautsStructurels } = await import('./lib/appliquer-contrat.mjs');
   const { evenementDejaValide } = await import('./lib/routage-veille.mjs');
   const { detecterInstitutionnel, faitsStructures } = await import('./lib/evenement-institutionnel.mjs');

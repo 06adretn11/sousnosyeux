@@ -19,6 +19,7 @@
 import { readFileSync } from 'node:fs';
 import { connecter } from './lib/neon.mjs';
 import { stadePubliable } from './lib/stade-judiciaire.mjs';
+import { holdsPour } from './lib/holds.mjs';
 
 const A = process.argv.slice(2);
 const id = A.find((a) => /^[A-Z]+-\d{4}-\d{4}$|^POC-\d+$/.test(a));
@@ -44,8 +45,7 @@ if (!stadePubliable(c.statut)) refus.push(`procédure policière ou judiciaire n
 const revues = await sql`select reviewed_by, decision::text d, comment from reviews where case_id = ${id}`;
 if (!revues.some((r) => r.d === 'validé' && /^Adrien/.test(r.reviewed_by))) refus.push('aucune revue « validé » d’Adrien');
 if (revues.some((r) => r.d === 'retirer')) refus.push('une revue « retirer » existe');
-const holds = JSON.parse(readFileSync(new URL('../data/publication-holds.json', import.meta.url), 'utf8')).holds || [];
-if (holds.some((h) => h.case_id === id)) refus.push('sous HOLD de publication');
+if (holdsPour('carte').has(id)) refus.push('sous HOLD de publication');   // D3 : HOLD limité à sa matière
 
 let lat = c.lat === null ? null : Number(c.lat);
 let lng = c.lng === null ? null : Number(c.lng);

@@ -9,7 +9,7 @@
 // =====================================================================
 import { readFileSync, readdirSync } from 'node:fs';
 import { MOTIFS, CLASSES, expliquer, lignesMotifs, toutTechnique, motifEcartsSite, cleMotif } from '../lib/motifs.mjs';
-import { lireBlocs, validerBloc, validerRegistre, cleDedup, prochainId, etat } from '../lib/remontees.mjs';
+import { lireBlocs, validerBloc, validerRegistre, cleDedup, cleSource, prochainId, etat } from '../lib/remontees.mjs';
 
 const racine = (f) => new URL(`../../${f}`, import.meta.url);
 let ok = 0, ko = 0;
@@ -120,6 +120,16 @@ test('13. déduplication : même objet et mêmes preuves externes (paramètres e
   vrai(!validerRegistre([a, b], { connus }).doublons.length, 'doublon déclaré encore signalé');
   const c = bloc('', 'RM-20261201-03'); c.champs.preuves = 'https://www.autre.fr/x';
   vrai(cleDedup(a) !== cleDedup(c), 'preuve différente confondue');
+  const d = bloc('', 'RM-20261201-04'); d.champs.observation = d.champs.observation.toUpperCase() + ' !';
+  vrai(cleDedup(a) === cleDedup(d), 'renvoi retypographié non reconnu comme doublon');
+});
+test('13 bis. même source, éléments DISTINCTS ou source MISE À JOUR : pas des doublons (voisines signalées, non fusionnées)', () => {
+  const a = bloc(), b = bloc('', 'RM-20261201-02'), c = bloc('', 'RM-20261201-03');
+  b.champs.observation = 'second élément du même article : la mairie annonce une inspection';
+  c.champs.observation = `${a.champs.observation} — mise à jour de la source au 2026-12-04`;
+  vrai(cleSource(a) === cleSource(b) && cleDedup(a) !== cleDedup(b), 'deux éléments d’une même source fusionnés');
+  vrai(cleDedup(a) !== cleDedup(c), 'mise à jour de la source prise pour un doublon');
+  vrai(!validerRegistre([a, b, c], { connus }).doublons.length, 'doublon signalé à tort');
 });
 test('14. identifiants : séquence par jour ; en double refusé ; point sans notification', () => {
   vrai(prochainId([bloc(), bloc('', 'RM-20261201-07')], '2026-12-01') === 'RM-20261201-08' && prochainId([], '2026-12-02') === 'RM-20261202-01', 'séquence');
@@ -133,13 +143,14 @@ test('15. registre réel docs/referentiel/REMONTEES.md conforme (objets connus d
   const { erreurs, doublons } = validerRegistre(blocs, { connus: reels });
   vrai(blocs.length > 0 && !erreurs.length && !doublons.length, `${erreurs.map((x) => `${x.id} : ${x.raisons.join(', ')}`).join(' | ')} ${doublons.join(' | ')}`);
 });
-test('16. l’exemple du format de transmission est une transmission valide, reconnue comme déjà au registre', () => {
-  const doc = readFileSync(racine('docs/referentiel/FORMAT_TRANSMISSION_DOT.md'), 'utf8');
+test('16. l’exemple du format de transmission est une transmission valide, rattachée à la remontée de même source (reformulée : signalée, non fusionnée)', () => {
+  const doc = readFileSync(racine('docs/referentiel/FORMAT_TRANSMISSION_DOT.md'), 'utf8').replace(/\r\n/g, '\n');   // poste Windows (autocrlf) comme CI
   const ex = lireBlocs(/## Exemple réel[\s\S]*?```markdown\n([\s\S]*?)```/.exec(doc)[1])[0];
   const reels = { cases: new Set(['FR-2026-0115']), hubs: new Set() };
   vrai(!validerBloc(ex, { connus: reels, transmission: true }).length, validerBloc(ex, { connus: reels, transmission: true }).join(' ; '));
   const blocs = lireBlocs(readFileSync(racine('docs/referentiel/REMONTEES.md'), 'utf8')).filter((b) => b.id);
-  vrai(blocs.some((b) => cleDedup(b) === cleDedup(ex)), `exemple non dédoublonné (clé ${cleDedup(ex)})`);
+  vrai(blocs.some((b) => cleSource(b) === cleSource(ex)), `exemple non rattaché à sa source (clé ${cleSource(ex)})`);
+  vrai(!blocs.some((b) => cleDedup(b) === cleDedup(ex)), 'reformulation fusionnée sans qualification');
 });
 
 console.log(`\n  ${ok} réussi(s), ${ko} échec(s)\n`);

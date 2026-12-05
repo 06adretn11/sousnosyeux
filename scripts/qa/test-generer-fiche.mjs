@@ -228,10 +228,24 @@ t('carte « relaxe/non-lieu/classement » sans décision de relaxe lue → BLOQU
   const avec = composer({ c: carte('relaxe / non-lieu / classement'), extractions: [ext(doc(), { issue: ISSUE({ nature: 'relaxe' }), evenements: [E({ texte: 'Le tribunal a relaxé l’enseignant.', citation: 'relaxé' }), E({ type: 'plainte', texte: 'Une plainte est déposée.', date: '2024-03-04' })] })] });
   assert.ok(!avec.blocages.length, JSON.stringify(avec.blocages));
 });
-t('carte en retard sur les sources (mise en examen → condamnation lue) → BLOQUE avec proposition à la Maintenance, état de la carte non modifié', () => {
-  const r = composer({ c: carte('mise en examen'), extractions: riche });
-  assert.equal(r.qualification, 'BLOQUE'); assert.deepEqual([r.proposition_etat.de, r.proposition_etat.vers], ['mise en examen', 'condamnation non définitive']);
-  assert.equal(r.dossier.statut_affiche, 'mise en examen');
+// D4 (référentiel 05/12, décisions JUD-02/JUD-03 d'Adrien) : attente CHANGÉE par la doctrine, pas par le code. Avant : BLOQUE (ETAT_CARTE_PERIME_OU_CONTREDIT).
+t('D4 · carte en retard sur les sources (mise en examen → condamnation citée) → fiche PROPOSABLE (A_REVOIR) à l’état des sources, transition proposée à la Maintenance, carte non modifiée', () => {
+  const c0 = carte('mise en examen');
+  const r = composer({ c: c0, extractions: riche });
+  assert.equal(r.qualification, 'A_REVOIR', JSON.stringify(r.blocages)); assert.deepEqual([r.proposition_etat.de, r.proposition_etat.vers], ['mise en examen', 'condamnation non définitive']);
+  assert.ok(r.proposition_etat.preuve?.citation, 'preuve citée exigée');
+  assert.equal(r.dossier.statut_affiche, 'condamnation non définitive');
+  assert.ok(r.attention.some((a) => a.code === 'ETAT_CARTE_EN_RETARD' && a.niveau === 'majeur'));
+  assert.equal(c0.statut_judiciaire, 'mise en examen', 'la fiche ne modifie jamais la carte');
+});
+t('D4 · négatifs : décision sans citation → BLOQUE ; contradiction de même rang → BLOQUE ; étape plus avancée sans citation → BLOQUE', () => {
+  const sansCitation = composer({ c: carte('mise en examen'), extractions: [ext(doc(), { issue: ISSUE({ citation: '' }), evenements: [E(), E({ type: 'plainte', texte: 'Une plainte est déposée.', date: '2024-03-04' })] })] });
+  assert.ok(sansCitation.blocages.some((b) => b.code === 'ETAT_CARTE_PERIME_OU_CONTREDIT'), JSON.stringify(sansCitation.blocages));
+  assert.equal(sansCitation.dossier.statut_affiche, 'mise en examen');
+  const memeRang = composer({ c: carte('relaxe / non-lieu / classement'), extractions: riche });
+  assert.ok(memeRang.blocages.length, 'inversion d’issue jamais proposée');
+  const proces = composer({ c: carte('enquête'), extractions: [ext(doc(), { evenements: [E({ type: 'mise_en_examen', texte: 'Il a été mis en examen.', citation: '', date: '2024-05-02' }), E({ type: 'plainte', texte: 'Une plainte est déposée.', date: '2024-03-04' })] })] });
+  assert.ok(proces.blocages.some((b) => b.code === 'ETAT_CARTE_PERIME_OU_CONTREDIT') || proces.dossier.statut_affiche === 'enquête', 'sans citation, l’état de la carte n’est jamais dépassé');
 });
 t('« condamnation définitive » sur la carte sans finalité écrite → BLOQUE ; finalité écrite → plus de blocage sur ce point', () => {
   assert.ok(composer({ c: carte('condamnation définitive'), extractions: riche }).blocages.length);
@@ -621,7 +635,8 @@ t('audience RENVOYÉE (procédure distincte, FR-2026-0150 Montauban) : pas un pr
   assert.ok(!renv.blocages.some((b) => b.code === 'ETAT_CARTE_PERIME_OU_CONTREDIT'), JSON.stringify(renv.blocages));
   // Non-régression : une audience de jugement réellement tenue reste un procès ; « renvoyé devant le tribunal » (ordonnance de renvoi) n'est pas un report.
   const tenu = composer({ c: carte('mise en examen'), aujourdhui: '2026-11-28', extractions: [ext(doc(), { evenements: [...base2, E({ type: 'audience', texte: 'Renvoyé devant le tribunal correctionnel, l’animateur a comparu le 20 novembre.', date: '2026-11-20', citation: 'a' })] })] });
-  assert.ok(tenu.blocages.some((b) => b.code === 'ETAT_CARTE_PERIME_OU_CONTREDIT'));
+  // D4 (05/12) : le procès tenu et cité n'est plus un blocage, mais il est toujours LU comme procès (transition proposée, carte non modifiée).
+  assert.equal(tenu.proposition_etat?.vers, 'procès'); assert.ok(tenu.attention.some((a) => a.code === 'ETAT_CARTE_EN_RETARD'));
 });
 t('carte « enquête » sans aucun acte judiciaire dans les sources (seulement administratif) : réserve majeure, pas de bloc de situation, jamais READY ; un reproche visant une PERSONNE (« n’a pas été déféré ») ne déclenche pas le signal institutionnel', () => {
   const r = composer({ c: carte('enquête'), extractions: [ext(doc(), { evenements: [E({ type: 'enquete', acteur: 'Ville', texte: 'Une enquête administrative a été lancée par la Ville.', date: '2025-08-01', citation: 'e' }), E({ type: 'signalement', texte: 'Un signalement a été fait au service départemental.', date: '2025-08-02', citation: 's' }), E({ type: 'fait_rapporte', texte: 'L’animateur n’a pas été déféré.', date: null, date_nature: 'article', citation: 'd' })] })] });

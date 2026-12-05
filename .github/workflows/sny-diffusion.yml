@@ -64,6 +64,11 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci --ignore-scripts
+      # T3 / D10 : porte SOCIALE (tests social + commun) avant toute action qui ÉCRIT dans le journal du relais. Bloquante ici : un code social en régression
+      # n'écrit rien. Les actions en LECTURE SEULE restent disponibles pour diagnostiquer. (La diffusion elle-même passe la même porte dans sny-telegram et sny-clics.)
+      - name: QA du composant social (porte des actions d'écriture du relais)
+        if: ${{ contains(fromJSON('["appliquer-migration","autotest-ecriture","exclure-montpellier","initialiser-t0","initialiser-t0-instagram"]'), inputs.action) }}
+        run: node scripts/qa/run-all.mjs --composant social
       - name: Exécuter l'action demandée (aucune publication)
         env:
           ACTION: ${{ inputs.action }}

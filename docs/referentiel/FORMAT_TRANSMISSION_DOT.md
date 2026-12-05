@@ -38,8 +38,9 @@ Un bloc par observation. Les noms de champs sont fixes ; une ligne par champ ; a
 | `regle` | E1 périmètre et rattachement · E2 preuve et attribution · E3 dates et état judiciaire · E4 apport et continuité · E5 protection des personnes · `?` |
 | `statut` | toujours `recue` : la qualification et la clôture sont faites par SNY |
 
-**Déduplication** : même `objet` et mêmes URL de preuve = même remontée (paramètres d'URL ignorés). Une observation déjà transmise n'est pas reprise,
-sauf développement nouveau (nouvelle URL).
+**Déduplication** : même `objet`, mêmes URL de preuve (paramètres d'URL ignorés) **et même observation** (casse, accents et ponctuation ignorés) = même remontée,
+non reprise. Une même source peut porter **plusieurs éléments distincts** (un bloc par élément) ou être **mise à jour** (préciser la date et le nouvel
+élément dans l'observation) : ce ne sont pas des doublons. Ils sont ajoutés et signalés « même source que RM-… » pour être rapprochés à la qualification.
 
 ## Texte à ajouter au mandat de Dot
 

@@ -59,7 +59,7 @@ const sel = (l, o = {}) => selectionnerMisesAJour({ lignes: [l], ...ctx, ...o })
 test('sélection courante : une réaction publique (parents au conseil municipal) ne déclenche pas de mise à jour judiciaire (frontière inchangée)', sel(ligne()).groupes.length === 0 && sel(ligne()).ecartees[0].motif === 'AUCUN_EVENEMENT_JUDICIAIRE');
 test('reprise après revue (tousTypes) : l’article du lot est TRANSMIS à la génération (ses gardes décident ce qui entre) ; refus de l’éditeur, source payante, rattachement douteux restent écartés', sel(ligne(), { tousTypes: true }).groupes.length === 1
   && sel(ligne({ decision: 'REJECT', decideur: 'Adrien (Telegram)' }), { tousTypes: true }).ecartees[0].motif === 'REFUSEE_PAR_L_EDITEUR'
-  && sel(ligne({ media: 'Mediapart' }), { tousTypes: true }).ecartees[0].motif === 'SOURCE_PAYANTE'
+  && sel(ligne({ media: 'Mediapart' }), { tousTypes: true }).groupes.length === 1   // D2 (05/12, SRC-04/05/06) : attente changée par la doctrine, le payant n'est plus écarté
   && sel(ligne({ rat: 'DOUTEUX' }), { tousTypes: true }).ecartees[0].motif === 'RATTACHEMENT_INSUFFISANT');
 // ---- une proposition renvoyée en revue / remplacée ne peut plus être approuvée ------------------------------------------------------------------
 const tel = src('scripts/telegram-v0.mjs');

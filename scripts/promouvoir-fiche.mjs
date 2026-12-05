@@ -25,6 +25,7 @@ import { dossierGeneree, hashDossier } from './lib/fiche-page.mjs';
 import { decider, inscrire, evaluerPromotions, confirmerPlan } from './lib/promouvoir-fiche.mjs';
 import { defautsChronologie, appliquerRelectures } from './lib/chronologie.mjs';
 import { prevenirUneFois, esc } from './lib/prevenir.mjs';
+import { holdsPour } from './lib/holds.mjs';
 
 const A = process.argv.slice(2);
 let ids = A.filter((a) => /^(?:[A-Z]+-\d{4}-\d{4}|POC-\d+|PARIS-\d+)$/.test(a));
@@ -36,7 +37,7 @@ if (!ids.length && !DEPUIS_PROPOSITIONS && !CONTROLE_FINAL) { console.error('usa
 const racine = (f) => new URL(`../${f}`, import.meta.url);
 const lire = (f) => JSON.parse(readFileSync(racine(f), 'utf8'));
 const cases = lire('data/cases.json').cases;
-const holds = new Set(lire('data/publication-holds.json').holds.map((h) => h.case_id));
+const holds = holdsPour('fiche');   // D3
 const fichiersHubs = readdirSync(racine('data/hub-matiere/')).filter((f) => f.endsWith('.json') && f !== 'isoles.json').sort();
 const hubs = fichiersHubs.map((f) => lire(`data/hub-matiere/${f}`));
 const hubsModifies = new Set();

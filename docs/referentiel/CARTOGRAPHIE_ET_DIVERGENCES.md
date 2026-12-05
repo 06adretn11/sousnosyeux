@@ -113,6 +113,31 @@ Code : `lib/enrichissement.mjs` exige `AAAA-MM-JJ` et `date_nature = evenement`.
 Mandat : « un post défaillant n'arrête pas une fiche valide ».
 Code : `scripts/qa/run-all.mjs` — `test-relais-social`, `test-relais-instagram`, `test-parole-x`, `test-diffuser-script`, `test-buffer-sonde`, `test-diffusion-sociale` sont `bloquant: true`. Ce sont des tests de code (pas de données) : l'écart ne joue qu'en cas de régression du code social, mais il est réel.
 
+## 3 bis. Correction des divergences — PR 194, 05/12/2026 (NON fusionnée : rien n'est en production)
+
+Chaque ligne est une entrée du registre exécutable (`REGISTRE_REGLES.md`) avec tests positifs et négatifs et scénario du banc permanent (`scripts/qa/test-banc-reference.mjs`).
+
+| | Décision appliquée | Code | Cycle |
+|---|---|---|---|
+| D1 | ID-01/PER-02/PER-05 : établissement non nommé → `DOUTEUX` (arbitrage), jamais `OK` ; nommé et absent de l'article → inchangé (voisine) ; Paris/Lyon/Marseille sans arrondissement → non rattachable | `etat-affaire.mjs`, `preuve-claim.mjs` | testée |
+| D2 | SRC-04/05/06, HUB-01 : payant ≠ veto ; lecture partielle (≥ 250 car.) admise ; paramètres communs `data/parametres-editoriaux.json` ; lien payant exclu du social | `parametres.mjs` + 9 consommateurs | testée |
+| D3 | GO-07 : hold limité à son périmètre (`carte`, `etat`, `fiche`, `hub`, `social`, `enrichissement`) ; périmètre absent ou invalide = tout (fermé) | `holds.mjs` + 18 consommateurs, `fiche.ts`, `territoires.ts` | testée |
+| D4 | JUD-02/03 : état des sources plus avancé ET cité → affiché sur la fiche, point d'attention `ETAT_CARTE_EN_RETARD` ; contradiction ou état sans citation → bloqué | `fiche-composer.mjs` | testée |
+| D5 | **maintenue** : protection des décomptes (arbitrage A1 ouvert) | `garde-publique.mjs` | arbitrage |
+| D6 | DST-05/07 : bloc Hub absent → `nouveau_bloc` proposé, jamais refus | `destinations.mjs`, `hub-matiere.ts` | testée |
+| D7 | PER-01 : seuil 8/10 à la PREMIÈRE admission ; une affaire déjà publiée ne sort pas de la carte par re-score | `project-public.mjs`, `check-projection.mjs` | testée |
+| D8 | ETH-01/HUB-02/TXT-08 : rôle admis dans les posts ; fonction unique → point d'attention ; prénom + initiale bloqué | `social-editorial.mjs`, `instagram-visuel.mjs` | testée |
+| D9 | DAT-01..04 : précision de date de la source conservée (événement / approximative / article) | `enrichissement.mjs`, `fiche-rendu.mjs` | testée |
+| D10 | T3 : QA par composant ; un échec social ferme la diffusion, pas la publication web | `run-all.mjs`, workflows clics/telegram/diffusion | testée |
+| PER-04 | décidée, jamais codée : accueil à domicile conservé en base, jamais publié (aucune affaire publiée touchée) | `publication-gates.mjs` | testée |
+| AUCUN_EVENEMENT_JUDICIAIRE | n'écarte plus une source qui RÉALISE une annonce servie (Tarnos) | `fiche-miseajour.mjs` | testée |
+
+**Effets visibles après fusion** : 4 liens payants redeviennent visibles (FR-2026-0006, 0016, 0026, POC-05) ; empreinte du brouillon de Hub Paris 11e possiblement modifiée ; Tarnos (FR-2026-0115) à régénérer par `sny-maj-fiches` (case, regenerer=true).
+
+**Résiduels connus (non corrigés ici)** : exception GO-07 « hold posé après un GO » non codée ; un échec de QA sociale suspend aussi les rétractations et ne lève qu'un avertissement ; défaut de composition S13 Montpellier (X > 280 caractères, Facebook cite CNEWS sans le nommer) ; la règle prénom + initiale peut viser « Charles V. » ; nouveau bloc de Hub vivant au rendu seulement ; build Astro non exécuté localement (CI) ; ligne « paywall » de CLAUDE.md §3 périmée (non modifiée sans GO d'Adrien).
+
+**Preuve de régression** (locale, 05/12) : neutraliser la condition D4 de `fiche-composer.mjs` → `banc de référence : 19/20 — RÉGRESSION sur B01 (composants : web)`, sortie 1 ; condition restaurée → 20/20.
+
 ## 4. Comportement observé, en écho
 
 | Observation (journaux, registre GO, pages servies) | Divergence |

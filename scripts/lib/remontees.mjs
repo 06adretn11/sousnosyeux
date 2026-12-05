@@ -60,8 +60,14 @@ export function lireBlocs(texte) {
 export function urlsPreuves(preuves) {
   return [...String(preuves ?? '').matchAll(/https:\/\/[^\s;)<>]+/g)].map((m) => m[0].replace(/[#?].*$/, '').replace(/\/+$/, '').toLowerCase());
 }
-// Clé de déduplication : même objet et mêmes preuves EXTERNES (les liens vers les pages SNY relues ne distinguent pas deux observations).
-export const cleDedup = (b) => `${b.champs.objet}|${[...new Set(urlsPreuves(b.champs.preuves).filter((u) => !/^https:\/\/(?:www\.)?sousnosyeux\.org\b/.test(u)))].sort().join(',')}`;
+/** Observation normalisée (casse, accents, ponctuation, espaces) : un renvoi à l'identique ou retypographié reste le même ; un autre fait ou une autre date non. */
+export const signatureObservation = (o) => String(o ?? '').normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+const externes = (b) => [...new Set(urlsPreuves(b.champs.preuves).filter((u) => !/^https:\/\/(?:www\.)?sousnosyeux\.org\b/.test(u)))].sort().join(',');
+// Clé de déduplication : même objet, mêmes preuves EXTERNES (liens SNY ignorés) ET même observation. Une source peut porter plusieurs éléments
+// distincts (deux faits d'un même article) et être mise à jour (nouvelle date, nouvel état) : ce ne sont pas des doublons (Mission 7, 05/12).
+export const cleDedup = (b) => `${b.champs.objet}|${externes(b)}|${signatureObservation(b.champs.observation)}`;
+/** Voisines : même objet et mêmes preuves, observation différente — signalées à la qualification, jamais fusionnées automatiquement. */
+export const cleSource = (b) => `${b.champs.objet}|${externes(b)}`;
 
 /**
  * → raisons de refus d'un bloc (vide = valide). `connus` : { cases:Set, hubs:Set } pour vérifier que l'objet existe.

@@ -1,0 +1,738 @@
+{
+ "_meta": {
+  "genere_par": "scripts/referentiel/registre.mjs",
+  "modes": {
+   "deterministe": "contrôle pur, assertable par test",
+   "parametrable": "contrôle pur dont la valeur vit dans data/parametres-editoriaux.json",
+   "semantique": "jugement du modèle ou de l’humain (pertinence, sens) : évalué par relecture et contrôle hebdomadaire, jamais déclaré entièrement assertable",
+   "redactionnel": "écriture (wording, attribution) : gabarits testés + relecture",
+   "arbitrage": "décision humaine requise (GO, REVIEW, arbitrage ouvert)"
+  },
+  "cycle": [
+   "decidee",
+   "documentee",
+   "implementee",
+   "testee",
+   "deployee",
+   "verifiee"
+  ]
+ },
+ "regles": [
+  {
+   "id": "E1-RATTACHEMENT-SANS-ETABLISSEMENT",
+   "regle": "E1",
+   "profils": [
+    "C"
+   ],
+   "divergence": "D1",
+   "decision": {
+    "ref": "ID-01, PER-02, PER-05",
+    "le": "2026-12-01",
+    "texte": "Commune obligatoire par défaut ; le nom de l’établissement ne l’est pas dans certains cas, notamment les petites communes ; si trop flou = REVIEW ; nom ou arrondissement si grande ville."
+   },
+   "attendu": "Affaire non nommée + éléments concordants (commune associée au rôle, département, rôle, marqueur judiciaire) → rattachement DOUTEUX arbitré par un humain, jamais une preuve automatique ; affaire nommée absente de l’article → NON_RATTACHABLE (Discovery : voisine → REVIEW).",
+   "mode": "deterministe",
+   "surfaces": [
+    "maintenance",
+    "discovery",
+    "fiche"
+   ],
+   "composants": [
+    "scripts/lib/etat-affaire.mjs",
+    "scripts/lib/preuve-claim.mjs",
+    "scripts/lib/resolver.mjs",
+    "scripts/lib/fiche-sources.mjs"
+   ],
+   "controles": [
+    "rattacher() → DOUTEUX",
+    "preuve-claim : RATTACHEMENT_SANS_ETABLISSEMENT_A_ARBITRER"
+   ],
+   "instructions": [],
+   "tests": {
+    "scripts": [
+     "scripts/qa/test-routage.mjs",
+     "scripts/qa/test-resolver.mjs"
+    ],
+    "banc": [
+     "B09",
+     "B10"
+    ]
+   },
+   "cycle": "testee",
+   "empreinte": "0d4e08c98c27",
+   "evalue": {
+    "empreinte": "0d4e08c98c27",
+    "le": "2026-12-05",
+    "par": "mission maîtrise de l?xécution (PR 194)"
+   },
+   "ouverte": true
+  },
+  {
+   "id": "E1-PERIMETRE-ACCUEIL-DOMICILE",
+   "regle": "E1",
+   "profils": [
+    "C"
+   ],
+   "divergence": "PER-04 (non implémentée avant le 05/12)",
+   "decision": {
+    "ref": "PER-04",
+    "le": "2026-12-01",
+    "texte": "Faire rentrer d’autres types d’affaires est une décision éditoriale structurante = conserver ces affaires en base sans publier à ce stade."
+   },
+   "attendu": "Accueil à domicile : conservé en base, jamais de « VALIDER ET PUBLIER » ni de publication.",
+   "mode": "deterministe",
+   "surfaces": [
+    "discovery",
+    "carte"
+   ],
+   "composants": [
+    "scripts/lib/publication-gates.mjs",
+    "scripts/lib/qualifier-signal.mjs"
+   ],
+   "controles": [
+    "evaluerPublication : hors périmètre (PER-04)"
+   ],
+   "instructions": [],
+   "tests": {
+    "scripts": [],
+    "banc": [
+     "B11"
+    ]
+   },
+   "cycle": "testee",
+   "empreinte": "54b0c4827fa3",
+   "evalue": {
+    "empreinte": "54b0c4827fa3",
+    "le": "2026-12-05",
+    "par": "mission maîtrise de l?xécution (PR 194)"
+   },
+   "ouverte": true
+  },
+  {
+   "id": "E1-SCORE-PREMIERE-ADMISSION",
+   "regle": "E1",
+   "profils": [
+    "C"
+   ],
+   "divergence": "D7",
+   "decision": {
+    "ref": "PER-01",
+    "le": "2026-12-01",
+    "texte": "Score minimal 8/10 ; cinq critères booléens de 2 points ; le score vaut pour la première admission."
+   },
+   "attendu": "Le seuil s’applique à l’entrée sur la carte ; une affaire déjà servie n’en sort que par un retrait (statut, revue « retirer », HOLD = gel).",
+   "mode": "parametrable",
+   "surfaces": [
+    "carte"
+   ],
+   "composants": [
+    "scripts/project-public.mjs",
+    "scripts/lib/publication-gates.mjs",
+    "scripts/qa/check-projection.mjs"
+   ],
+   "controles": [
+    "projeter({admises})",
+    "check-projection C / H bis"
+   ],
+   "instructions": [],
+   "tests": {
+    "scripts": [
+     "scripts/qa/test-publication.mjs",
+     "scripts/qa/test-publication-autonome.mjs"
+    ],
+    "banc": [
+     "B13"
+    ]
+   },
+   "cycle": "testee",
+   "empreinte": "87d192eaed7b",
+   "evalue": {
+    "empreinte": "87d192eaed7b",
+    "le": "2026-12-05",
+    "par": "mission maîtrise de l?xécution (PR 194)"
+   },
+   "ouverte": true
+  },
+  {
+   "id": "E2-ACCES-LECTURE-PARTIELLE",
+   "regle": "E2",
+   "profils": [
+    "C",
+    "F",
+    "H"
+   ],
+   "divergence": "D2",
+   "parametres": "acces_sources",
+   "decision": {
+    "ref": "SRC-04, SRC-05, SRC-06, HUB-01",
+    "le": "2026-12-01",
+    "texte": "Une lecture partielle qui donne une information complète est légitime ; en cas de doute, corroborer par une autre source ou ne pas utiliser ; une source payante lisible en partie peut être utilisée et citée dans les fiches et Hubs."
+   },
+   "attendu": "Paywall ≠ veto ; lecture partielle exploitable ; jamais un passage non lu (média payant sans mur reconnu = inaccessible) ; le lien payant reste exclu du seul social.",
+   "mode": "parametrable",
+   "surfaces": [
+    "fiche",
+    "maintenance",
+    "hub",
+    "site",
+    "social"
+   ],
+   "composants": [
+    "data/parametres-editoriaux.json",
+    "scripts/lib/parametres.mjs",
+    "scripts/lib/fiche-sources.mjs",
+    "scripts/lib/fiche-composer.mjs",
+    "scripts/lib/fiche-miseajour.mjs",
+    "scripts/lib/fiche-page.mjs",
+    "scripts/lib/hub-brouillon.mjs",
+    "scripts/lib/hub-publication.mjs",
+    "web/src/lib/territoires.ts",
+    "scripts/lib/social-editorial.mjs"
+   ],
+   "controles": [
+    "classerAcces()",
+    "exploitable()",
+    "payantExclu(media, surface)"
+   ],
+   "instructions": [
+    "scripts/lib/fiche-extraction.mjs (SYSTEME : seul le texte transmis est lu ; citation littérale)"
+   ],
+   "tests": {
+    "scripts": [
+     "scripts/qa/test-fiche-maj.mjs",
+     "scripts/qa/test-hub-et-pistes.mjs",
+     "scripts/qa/test-hub-publication.mjs",
+     "scripts/qa/test-maj-17-11.mjs"
+    ],
+    "banc": [
+     "B05",
+     "B06",
+     "B07",
+     "B08"
+    ]
+   },
+   "cycle": "testee",
+   "empreinte": "929ac1539161",
+   "evalue": {
+    "empreinte": "929ac1539161",
+    "le": "2026-12-05",
+    "par": "mission maîtrise de l?xécution (PR 194)"
+   },
+   "ouverte": true
+  },
+  {
+   "id": "E3-ETAT-CARTE-NON-VETO",
+   "regle": "E3",
+   "profils": [
+    "C",
+    "F"
+   ],
+   "divergence": "D4",
+   "decision": {
+    "ref": "JUD-02, JUD-03",
+    "le": "2026-12-01",
+    "texte": "Cet état stocké ne devient pas un veto contre l’information nouvelle."
+   },
+   "attendu": "État plus avancé établi par une preuve citée → fiche proposable à l’état des sources (point majeur), transition proposée à la Maintenance ; contradiction de même rang ou état sans citation → bloqué.",
+   "mode": "deterministe",
+   "surfaces": [
+    "fiche",
+    "maintenance"
+   ],
+   "composants": [
+    "scripts/lib/fiche-composer.mjs",
+    "scripts/proposer-premieres-fiches.mjs",
+    "scripts/proposer-mises-a-jour-fiches.mjs"
+   ],
+   "controles": [
+    "composer : ETAT_CARTE_EN_RETARD / ETAT_CARTE_PERIME_OU_CONTREDIT"
+   ],
+   "instructions": [],
+   "tests": {
+    "scripts": [
+     "scripts/qa/test-generer-fiche.mjs"
+    ],
+    "banc": [
+     "B01",
+     "B02",
+     "B03",
+     "B04"
+    ]
+   },
+   "cycle": "testee",
+   "empreinte": "af13f9453f25",
+   "evalue": {
+    "empreinte": "af13f9453f25",
+    "le": "2026-12-05",
+    "par": "mission maîtrise de l?xécution (PR 194)"
+   },
+   "ouverte": true
+  },
+  {
+   "id": "E3-PRECISION-DES-DATES",
+   "regle": "E3",
+   "profils": [
+    "F"
+   ],
+   "divergence": "D9",
+   "decision": {
+    "ref": "DAT-01, DAT-02, DAT-03, DAT-04",
+    "le": "2026-12-01",
+    "texte": "Une date approximative suffit si la source et le statut procédural sont clairs ; une précision mensuelle ou une date de source peut apparaître sans bloquer."
+   },
+   "attendu": "Date au jour, au mois ou à l’année selon la source ; date d’article jamais présentée comme date des faits ; date malformée refusée.",
+   "mode": "deterministe",
+   "surfaces": [
+    "fiche"
+   ],
+   "composants": [
+    "scripts/lib/enrichissement.mjs",
+    "scripts/lib/fiche-rendu.mjs",
+    "scripts/lib/chronologie.mjs"
+   ],
+   "controles": [
+    "problemeDate()"
+   ],
+   "instructions": [],
+   "tests": {
+    "scripts": [
+     "scripts/qa/test-precision-dates-enrichissement.mjs",
+     "scripts/qa/test-acteurs-terrain.mjs"
+    ],
+    "banc": [
+     "B16"
+    ]
+   },
+   "cycle": "testee",
+   "empreinte": "5c6367ae3fc5",
+   "evalue": {
+    "empreinte": "5c6367ae3fc5",
+    "le": "2026-12-05",
+    "par": "mission maîtrise de l?xécution (PR 194)"
+   },
+   "ouverte": true
+  },
+  {
+   "id": "E4-REALISATION-D-UNE-ANNONCE",
+   "regle": "E4",
+   "profils": [
+    "F"
+   ],
+   "divergence": "AUCUN_EVENEMENT_JUDICIAIRE",
+   "decision": {
+    "ref": "E3/E4 (mandat 01/12) ; remontée RM-20261123-01",
+    "le": "2026-12-05",
+    "texte": "Une page publique devenue inexacte par le temps (annonce réalisée) doit être mise à jour."
+   },
+   "attendu": "Réalisation étayée d’une mesure que la fiche dit « annoncée » → mise à jour de fiche ; une réaction ou une mesure nouvelle reste servie par la projection, sans nouvelle version.",
+   "mode": "deterministe",
+   "surfaces": [
+    "fiche",
+    "maintenance"
+   ],
+   "composants": [
+    "scripts/lib/fiche-miseajour.mjs"
+   ],
+   "controles": [
+    "realiseUneAnnonce()"
+   ],
+   "instructions": [],
+   "tests": {
+    "scripts": [
+     "scripts/qa/test-fiche-maj.mjs",
+     "scripts/qa/test-maj-17-11.mjs"
+    ],
+    "banc": [
+     "B14"
+    ]
+   },
+   "cycle": "testee",
+   "empreinte": "5b1c8c41c825",
+   "evalue": {
+    "empreinte": "5b1c8c41c825",
+    "le": "2026-12-05",
+    "par": "mission maîtrise de l?xécution (PR 194)"
+   },
+   "ouverte": true
+  },
+  {
+   "id": "E5-PROTECTION-DES-PERSONNES",
+   "regle": "E5",
+   "profils": [
+    "C",
+    "F",
+    "H",
+    "S"
+   ],
+   "divergence": "D5",
+   "arbitrage": "A1",
+   "decision": {
+    "ref": "ETH-01, HUB-02 ; PR 189 (04/12) ; A1 ouvert",
+    "le": "2026-12-04",
+    "texte": "Pas de noms de victimes ou d’accusés ; protection actuelle des décomptes maintenue jusqu’à clarification des décisions contradictoires sur les nombres."
+   },
+   "attendu": "Nom, initiale, âge, nombre exact d’enfants : jamais publiés (rendu, projection, social).",
+   "mode": "deterministe",
+   "surfaces": [
+    "fiche",
+    "hub",
+    "social",
+    "site"
+   ],
+   "composants": [
+    "scripts/lib/garde-publique.mjs",
+    "scripts/lib/fiche-extraction.mjs",
+    "scripts/lib/fiche-composer.mjs",
+    "scripts/lib/social-editorial.mjs",
+    "scripts/controle-productions.mjs"
+   ],
+   "controles": [
+    "decompte()",
+    "NOMBRE_ENFANTS_DANS_LA_FICHE",
+    "NOM_MIS_EN_CAUSE_DANS_LA_FICHE"
+   ],
+   "instructions": [
+    "scripts/lib/fiche-extraction.mjs (SYSTEME §5 PROTECTION)",
+    "docs/prompt_crawler.md"
+   ],
+   "tests": {
+    "scripts": [
+     "scripts/qa/test-generer-fiche.mjs"
+    ],
+    "banc": [
+     "B18"
+    ]
+   },
+   "cycle": "testee",
+   "empreinte": "60c25a3da3a4",
+   "evalue": {
+    "empreinte": "60c25a3da3a4",
+    "le": "2026-12-05",
+    "par": "mission maîtrise de l?xécution (PR 194)"
+   },
+   "ouverte": true
+  },
+  {
+   "id": "E5-ROLE-ADMIS-SOCIAL",
+   "regle": "E5",
+   "profils": [
+    "S"
+   ],
+   "divergence": "D8",
+   "decision": {
+    "ref": "ETH-01, HUB-02, TXT-08",
+    "le": "2026-12-01",
+    "texte": "Protection juridique = ne pas donner de noms des accusés/victimes, le reste ok ; une fonction unique peut déclencher un avertissement de revue sans empêcher le GO."
+   },
+   "attendu": "Rôle admis dans les posts ; fonction unique identifiante → point de REVUE visible, pas un blocage ; noms, initiales, âges, décomptes toujours bloqués.",
+   "mode": "deterministe",
+   "surfaces": [
+    "social"
+   ],
+   "composants": [
+    "scripts/lib/social-editorial.mjs",
+    "scripts/lib/instagram-visuel.mjs"
+   ],
+   "controles": [
+    "gardes() : REVUE_FONCTION_UNIQUE"
+   ],
+   "instructions": [],
+   "tests": {
+    "scripts": [
+     "scripts/qa/test-banc-social.mjs"
+    ],
+    "banc": []
+   },
+   "cycle": "testee",
+   "empreinte": "6d450fc121ac",
+   "evalue": {
+    "empreinte": "6d450fc121ac",
+    "le": "2026-12-05",
+    "par": "mission maîtrise de l?xécution (PR 194)"
+   },
+   "ouverte": true
+  },
+  {
+   "id": "F1-HUB-ABSENCE-DE-BLOC",
+   "regle": "F1",
+   "profils": [
+    "H"
+   ],
+   "divergence": "D6",
+   "decision": {
+    "ref": "DST-05, DST-07",
+    "le": "2026-12-01",
+    "texte": "Une absence de bloc dédié ne peut pas être la raison d’un rejet ; un GO pour enrichir un Hub doit engendrer une publication."
+   },
+   "attendu": "Sans bloc adapté : nouveau bloc préparé, visible dans la proposition avant le GO, créé à la projection.",
+   "mode": "deterministe",
+   "surfaces": [
+    "hub"
+   ],
+   "composants": [
+    "scripts/lib/destinations.mjs",
+    "web/src/lib/hub-matiere.ts"
+   ],
+   "controles": [
+    "destinationsDe : nouveau_bloc"
+   ],
+   "instructions": [],
+   "tests": {
+    "scripts": [
+     "scripts/qa/test-hub-nouveau-bloc.mjs",
+     "scripts/qa/test-destinations.mjs"
+    ],
+    "banc": [
+     "B17"
+    ]
+   },
+   "cycle": "testee",
+   "empreinte": "b86d9bc63c04",
+   "evalue": {
+    "empreinte": "b86d9bc63c04",
+    "le": "2026-12-05",
+    "par": "mission maîtrise de l?xécution (PR 194)"
+   },
+   "ouverte": true
+  },
+  {
+   "id": "F5-HOLD-PERIMETRE",
+   "regle": "F5",
+   "profils": [
+    "C",
+    "F",
+    "H",
+    "S"
+   ],
+   "divergence": "D3",
+   "decision": {
+    "ref": "GO-07",
+    "le": "2026-12-01",
+    "texte": "Un hold ou un REVIEW n’empêche pas des mises en production de modifications passées ; il ne suspend que la matière soumise à approbation sur la décision."
+   },
+   "attendu": "Chaque HOLD porte un périmètre explicite ; chaque composant ne lit que les HOLD de sa surface ; sans périmètre : toutes surfaces (échec fermé).",
+   "mode": "parametrable",
+   "surfaces": [
+    "carte",
+    "etat",
+    "fiche",
+    "hub",
+    "social",
+    "enrichissement"
+   ],
+   "composants": [
+    "data/publication-holds.json",
+    "scripts/lib/holds.mjs",
+    "web/src/lib/fiche.ts",
+    "web/src/lib/territoires.ts"
+   ],
+   "controles": [
+    "holdsPour(surface)"
+   ],
+   "instructions": [],
+   "tests": {
+    "scripts": [
+     "scripts/qa/test-fiche-approbation.mjs",
+     "scripts/qa/test-echeance-passee.mjs"
+    ],
+    "banc": [
+     "B12"
+    ]
+   },
+   "cycle": "testee",
+   "residuel": "Exception « GO antérieur au HOLD appliqué malgré le HOLD » non codée : aucun GO antérieur non appliqué connu sur FR-2026-0004 (à confirmer par le registre GO en CI).",
+   "empreinte": "affd3cad8172",
+   "evalue": {
+    "empreinte": "affd3cad8172",
+    "le": "2026-12-05",
+    "par": "mission maîtrise de l?xécution (PR 194)"
+   },
+   "ouverte": true
+  },
+  {
+   "id": "F5-APPROUVE-JAMAIS-PERDU",
+   "regle": "F5",
+   "profils": [
+    "F"
+   ],
+   "divergence": null,
+   "decision": {
+    "ref": "GO (audit 28/11)",
+    "le": "2026-11-28",
+    "texte": "Ce qui est approuvé ne disparaît pas sans être nommé."
+   },
+   "attendu": "Version approuvée non servie de la même lignée → réconciliation proposée ; jamais sans base connue.",
+   "mode": "deterministe",
+   "surfaces": [
+    "fiche"
+   ],
+   "composants": [
+    "scripts/lib/fiche-miseajour.mjs"
+   ],
+   "controles": [
+    "versionsApprouveesPerdues()"
+   ],
+   "instructions": [],
+   "tests": {
+    "scripts": [
+     "scripts/qa/test-fiche-maj.mjs"
+    ],
+    "banc": [
+     "B15"
+    ]
+   },
+   "cycle": "deployee",
+   "preuve_production": "PR 161 (c058564) fusionnée ; réconciliation proposée FR-2026-0144 / FR-2026-0046 (journal 28/11)",
+   "empreinte": "1cfaf2c03b51",
+   "evalue": {
+    "empreinte": "1cfaf2c03b51",
+    "le": "2026-12-05",
+    "par": "mission maîtrise de l?xécution (PR 194)"
+   },
+   "ouverte": true
+  },
+  {
+   "id": "T3-ISOLEMENT-SOCIAL-WEB",
+   "regle": "T3",
+   "profils": [
+    "S"
+   ],
+   "divergence": "D10",
+   "decision": {
+    "ref": "mandat 01/12 (T3)",
+    "le": "2026-12-01",
+    "texte": "Un post défaillant n’arrête pas une fiche valide."
+   },
+   "attendu": "Échec social → porte sociale fermée, publication web non affectée ; défaut commun → les deux.",
+   "mode": "deterministe",
+   "surfaces": [
+    "social",
+    "site"
+   ],
+   "composants": [
+    "scripts/qa/run-all.mjs",
+    ".github/workflows/sny-clics.yml",
+    ".github/workflows/sny-telegram.yml",
+    ".github/workflows/sny-diffusion.yml"
+   ],
+   "controles": [
+    "portes()",
+    "run-all --composant social"
+   ],
+   "instructions": [],
+   "tests": {
+    "scripts": [
+     "scripts/qa/test-qa-composants.mjs"
+    ],
+    "banc": [
+     "B19"
+    ]
+   },
+   "cycle": "testee",
+   "empreinte": "bee23af50906",
+   "evalue": {
+    "empreinte": "bee23af50906",
+    "le": "2026-12-05",
+    "par": "mission maîtrise de l?xécution (PR 194)"
+   },
+   "ouverte": true
+  },
+  {
+   "id": "T4-MOTIF-EXPLIQUE",
+   "regle": "T4",
+   "profils": [
+    "C",
+    "F",
+    "H",
+    "S"
+   ],
+   "divergence": null,
+   "decision": {
+    "ref": "mandat 01/12 (T4) ; référentiel 05/12",
+    "le": "2026-12-05",
+    "texte": "Un motif opaque ne suffit plus : tout refus dit sa règle, sa classe et la correction attendue ; un incident technique n’est jamais présenté comme un refus."
+   },
+   "attendu": "Tout code de blocage a une explication (motifs.mjs) ; messages Telegram enrichis sans notification supplémentaire.",
+   "mode": "deterministe",
+   "surfaces": [
+    "fiche",
+    "maintenance",
+    "site"
+   ],
+   "composants": [
+    "scripts/lib/motifs.mjs",
+    "scripts/proposer-premieres-fiches.mjs",
+    "scripts/proposer-mises-a-jour-fiches.mjs",
+    "scripts/verifier-site.mjs"
+   ],
+   "controles": [
+    "expliquer()",
+    "lignesMotifs()"
+   ],
+   "instructions": [],
+   "tests": {
+    "scripts": [
+     "scripts/qa/test-referentiel.mjs"
+    ],
+    "banc": [
+     "B20"
+    ]
+   },
+   "cycle": "testee",
+   "empreinte": "746df64946ff",
+   "evalue": {
+    "empreinte": "746df64946ff",
+    "le": "2026-12-05",
+    "par": "mission maîtrise de l?xécution (PR 194)"
+   },
+   "ouverte": true
+  },
+  {
+   "id": "E2-PERTINENCE-ET-SENS",
+   "regle": "E2",
+   "profils": [
+    "C",
+    "F",
+    "H"
+   ],
+   "divergence": null,
+   "decision": {
+    "ref": "SRC-02, ID-03 (mandat 01/12)",
+    "le": "2026-12-01",
+    "texte": "Une information n’entre que si la source la rapporte sur CETTE affaire, attribuée et citée."
+   },
+   "attendu": "Pertinence et sens jugés par le modèle puis par l’humain avant tout GO ; contrôlés a posteriori par le contrôle hebdomadaire.",
+   "mode": "semantique",
+   "surfaces": [
+    "fiche",
+    "hub"
+   ],
+   "composants": [
+    "scripts/lib/fiche-extraction.mjs",
+    "scripts/controle-productions.mjs"
+   ],
+   "controles": [
+    "citation littérale vérifiée (extractionValide)",
+    "GO humain"
+   ],
+   "instructions": [
+    "scripts/lib/fiche-extraction.mjs (SYSTEME)"
+   ],
+   "tests": {
+    "scripts": [
+     "scripts/qa/test-generer-fiche.mjs"
+    ],
+    "banc": []
+   },
+   "cycle": "deployee",
+   "preuve_production": "contrôle hebdomadaire sny-controle (lecture des fiches servies) ; non entièrement assertable par construction",
+   "empreinte": "ea4d187fad14",
+   "evalue": {
+    "empreinte": "ea4d187fad14",
+    "le": "2026-12-05",
+    "par": "mission maîtrise de l?xécution (PR 194)"
+   },
+   "ouverte": true
+  }
+ ]
+}

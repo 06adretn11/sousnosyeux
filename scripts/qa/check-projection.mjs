@@ -39,9 +39,13 @@ if (casSansChamp.length) ko('B. champs obligatoires', `${casSansChamp.length} af
 else ok('B. champs obligatoires', 'case_id, etablissement, statut_judiciaire présents partout');
 
 // --- C. nombre d'affaires attendu -------------------------------------
+// D7 (référentiel 05/12) : le seuil 8 est une règle de PREMIÈRE admission ; une affaire déjà servie (artefact committé) reste attendue sous le seuil.
+const { execSync: execRef } = await import('node:child_process');
+let admisesRef = [];
+try { admisesRef = JSON.parse(execRef('git show HEAD:data/cases.json', { cwd: ROOT, maxBuffer: 32 * 1024 * 1024 }).toString()).cases.map((c) => c.case_id); } catch { /* aucune référence */ }
 const attendu = await sql`
   select count(*)::int n from cases
-   where publication_status = 'publiée' and fiabilite_info_10 >= 8`;
+   where publication_status = 'publiée' and (fiabilite_info_10 >= 8 or case_id = any(${admisesRef}))`;
 const bloquees = holds.holds.map((h) => h.case_id);
 const gelPublie = doc.cases.filter((c) => bloquees.includes(c.case_id)).length;
 // Une affaire sous HOLD jamais publiée n'est pas ajoutée : elle manque
@@ -68,7 +72,7 @@ else ok('D. unicité des IDs', `${ids.length} identifiants distincts`);
 const datesNeon = await sql`
   select s.case_id, s.media, to_char(s.publication_date, 'YYYY-MM-DD') as attendu
     from sources s join cases c on c.case_id = s.case_id
-   where c.publication_status = 'publiée' and c.fiabilite_info_10 >= 8
+   where c.publication_status = 'publiée' and (c.fiabilite_info_10 >= 8 or c.case_id = any(${admisesRef}))
      and s.publication_date is not null`;
 let ecarts = 0;
 for (const d of datesNeon) {
@@ -154,8 +158,10 @@ else ok('H. cohérence publication_status', 'toute affaire de l’artefact est �
 const sousSeuil = await sql`
   select case_id, fiabilite_info_10 from cases
    where fiabilite_info_10 < 8 and case_id = any(${ids})`;
-if (sousSeuil.length) ko('H bis. seuil', `${sousSeuil.length} affaire(s) sous le seuil 8`);
-else ok('H bis. seuil de publication', 'aucune affaire sous le seuil 8');
+// D7 : sous le seuil n'est une faute que pour une affaire NOUVELLEMENT admise (absente de l'artefact de référence).
+const entreesSousSeuil = sousSeuil.filter((c) => !admisesRef.includes(c.case_id));
+if (entreesSousSeuil.length) ko('H bis. seuil', `${entreesSousSeuil.length} affaire(s) admise(s) sous le seuil 8 : ${entreesSousSeuil.map((c) => c.case_id).join(', ')}`);
+else ok('H bis. seuil de publication', `aucune admission sous le seuil 8${sousSeuil.length ? ` (${sousSeuil.length} affaire(s) déjà admise(s) dont le score a baissé, conservée(s) : D7)` : ''}`);
 
 // --- I. doctrine relaxe -------------------------------------------------
 // Doctrine retenue (pages publiques, et comportement déjà en production) :

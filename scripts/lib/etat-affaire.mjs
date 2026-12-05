@@ -289,7 +289,17 @@ export function rattacher(fiche, corps) {
   // libellé ne seront jamais dans un article, le rattachement ne pouvait donc jamais aboutir. On le fonde alors sur des éléments distinctifs
   // CONCORDANTS du contenu — la commune associée au rôle dans le titre ou une même phrase (l'article en parle, il ne la cite pas en passant), le département,
   // le rôle ET un marqueur judiciaire du statut connu —, jamais sur la commune seule. Les libellés « non nommé(e) » gardent la règle stricte.
-  if (!etabOk && estLibelleGenerique(fiche.etablissement, fiche.commune) && !/non nomm|\(/i.test(fiche.etablissement || '')) {
+  // D1 (référentiel 05/12 ; décisions ID-01, PER-02, PER-05 d'Adrien) : « commune obligatoire par défaut, nom de l'établissement non obligatoire dans certains cas,
+  // notamment les petites communes » ; « si trop floue = REVIEW » ; « nom ou arrondissement si grande ville ». Une affaire dont l'établissement N'EST PAS NOMMÉ
+  // (libellé « non nommé(e) » / « non précisé ») n'était JAMAIS rattachable hors Discovery (le repli de lib/resolver ne couvre que Discovery) : avec les MÊMES
+  // éléments concordants que le libellé générique, le rattachement devient DOUTEUX — jamais OK — donc arbitré par un humain (REVIEW), jamais une preuve
+  // automatique. Grande ville : l'arrondissement est exigé dans la commune. Une affaire NOMMÉE dont le nom manque à l'article reste NON_RATTACHABLE
+  // (l'article peut nommer un autre établissement — invariant Faidherbe) ; Discovery la signale VOISINE (REVIEW).
+  const anonyme = /non nomm|non pr[ée]cis/i.test(fiche.etablissement || '');
+  const generiquePur = estLibelleGenerique(fiche.etablissement, fiche.commune) && !/non nomm|\(/i.test(fiche.etablissement || '');
+  const grandeVilleSansArrondissement = /^(paris|lyon|marseille)$/.test(norm(fiche.commune).trim());
+  let etabDouteux = false;
+  if (!etabOk && (generiquePur || (anonyme && !grandeVilleSansArrondissement))) {
     const MARQUEUR = { 'mise en examen': /mis(?:e)? en examen|ecroue/, plainte: /plainte/, 'enquête': /enquete/, 'procès': /proces|audience|juge/,
       'condamnation non définitive': /condamn/, 'condamnation définitive': /condamn/ };
     const marq = MARQUEUR[fiche.statut_judiciaire];
@@ -301,10 +311,13 @@ export function rattacher(fiche, corps) {
       && !!fiche.departement && txtNorm.includes(norm(fiche.departement))
       && ROLE_MOTS(fiche.role_mis_en_cause).length > 0 && ROLE_MOTS(fiche.role_mis_en_cause).every((w) => txtNorm.includes(w))
       && !!marq && marq.test(txtNorm);
-    if (concordants) {
+    if (concordants && generiquePur) {
       etabOk = true;
       manquants.pop();
       signaux.push('identité (libellé générique) : commune associée au rôle (titre ou même phrase), département, rôle et marqueur « ' + fiche.statut_judiciaire + ' » concordants');
+    } else if (concordants) {
+      etabDouteux = true;
+      signaux.push('identité (établissement non nommé par l’article) : commune associée au rôle, département, rôle et marqueur « ' + fiche.statut_judiciaire + ' » concordants — rattachement à arbitrer');
     }
   }
   if (communeOk) signaux.push('commune: « ' + fiche.commune + ' » présente');
@@ -320,8 +333,8 @@ export function rattacher(fiche, corps) {
   if (!etabOk) {
     // Sans l'établissement, aucun rattachement : commune + rôle décrivent
     // des dizaines d'affaires du même dossier. C'est précisément le piège
-    // que l'invariant n°2 interdit de franchir.
-    rattachement = 'NON_RATTACHABLE';
+    // que l'invariant n°2 interdit de franchir. D1 : sauf éléments concordants hors grande ville → DOUTEUX (arbitrage humain), jamais OK.
+    rattachement = etabDouteux && communeOk && roleOk ? 'DOUTEUX' : 'NON_RATTACHABLE';
   } else if (communeOk && roleOk) {
     rattachement = 'OK';
   } else {

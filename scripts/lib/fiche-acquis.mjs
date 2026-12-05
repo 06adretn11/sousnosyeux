@@ -233,7 +233,7 @@ export function conserverAcquis({ precedent, candidat, sources = [], noms = [], 
   const A = precedent || {}, C = candidat || {};
   const attention = [];
   const J = { conservees: [], enrichies: [], retirees: [], references_ajoutees: [], devenues_secondaires: [], non_relues: [], dates_corrigees: [], divergences: [], ambigues: [], reactions_conservees: 0, reactions_ajoutees: 0 };
-  const lecture = (u) => { const s = sources.find((x) => canonique(x.url) === canonique(u)); return s ? { lue: s.acces === 'libre' && !s.ecarte, motif: s.acces !== 'libre' ? (s.motif || 'inaccessible') : s.ecarte ? 'écartée avant lecture' : null, pertinence: s.pertinence, rattachement: s.rattachement, erreurTechnique: s.raison === 'extraction indisponible' } : { lue: false, motif: 'absente de la sélection de ce passage', pertinence: undefined }; };
+  const lecture = (u) => { const s = sources.find((x) => canonique(x.url) === canonique(u)); return s ? { lue: (s.acces === 'libre' || s.acces === 'partiel') && !s.ecarte, motif: !(s.acces === 'libre' || s.acces === 'partiel') ? (s.motif || 'inaccessible') : s.ecarte ? 'écartée avant lecture' : null, pertinence: s.pertinence, rattachement: s.rattachement, erreurTechnique: s.raison === 'extraction indisponible' } : { lue: false, motif: 'absente de la sélection de ce passage', pertinence: undefined }; };
   const EA = A.deroule || [], EC = C.deroule || [];
   const cmp = comparerEtapes(EA, EC);
   const sortie = EA.map((e) => ({ ...e }));          // base : la version approuvée, dans son ordre

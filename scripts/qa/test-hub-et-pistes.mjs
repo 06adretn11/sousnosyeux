@@ -61,7 +61,8 @@ t('préparer = un dossier de revue consultable : affaires, sources, réponse pub
 });
 t('le dossier n\'invente ni ne publie : média payant écarté, aucun événement d\'une autre affaire, aucun lien postulé entre les affaires', () => {
   const r = composerBrouillonHub({ territoire: TERR, cases: CASES, evenements: [...EVTS, { ...EVTS[0], case_id: 'FR-2026-0777', libelle: 'ÉVÉNEMENT ÉTRANGER' }], genere_le: '2026-10-25' });
-  assert.ok(!/mediapart/i.test(r.markdown)); assert.ok(!r.markdown.includes('ÉVÉNEMENT ÉTRANGER')); assert.match(r.markdown, /ne postule aucun lien/);
+  // D2 (référentiel 05/12, décision HUB-01 d'Adrien) : attente CHANGÉE par la doctrine — le média payant n'est plus écarté du Hub (il reste cité, jamais lu au-delà).
+  assert.ok(/mediapart/i.test(r.markdown)); assert.ok(!r.markdown.includes('ÉVÉNEMENT ÉTRANGER')); assert.match(r.markdown, /ne postule aucun lien/);
 });
 t('rejouer ne crée pas de doublon : mêmes données → même empreinte et même dossier ; données modifiées → autre empreinte', () => {
   const a = composerBrouillonHub({ territoire: TERR, cases: CASES, evenements: EVTS, genere_le: '2026-10-25' });

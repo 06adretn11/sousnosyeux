@@ -20,13 +20,14 @@ import { niveauGeo } from './lib/rapprochement-garde.mjs';
 import { estDecisionMachine } from './lib/decision-machine.mjs';
 import { evenementDejaValide } from './lib/routage-veille.mjs';
 import { detecterInstitutionnel } from './lib/evenement-institutionnel.mjs';
+import { holdsPour } from './lib/holds.mjs';
 
 const A = process.argv.slice(2);
 const JSONOUT = A.includes('--json');
 const depuis = A.includes('--depuis') ? A[A.indexOf('--depuis') + 1] : new Date(Date.now() - 14 * 864e5).toISOString().slice(0, 10);
 const { sql } = connecter();
 
-const holds = new Set(JSON.parse(readFileSync(new URL('../data/publication-holds.json', import.meta.url), 'utf8')).holds.map((h) => h.case_id));
+const holds = holdsPour('etat');   // D3
 const casesJson = new URL('../data/cases.json', import.meta.url);
 const projetees = new Set(existsSync(casesJson) ? (JSON.parse(readFileSync(casesJson, 'utf8')).cases || JSON.parse(readFileSync(casesJson, 'utf8'))).map((c) => c.case_id || c.id) : []);
 

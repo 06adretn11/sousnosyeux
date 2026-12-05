@@ -38,6 +38,7 @@ import { localisationDe } from './lib/proposition-publication.mjs';
 import { ecartsSite } from './lib/ecarts-site.mjs';
 import { dossierFiche } from './lib/fiche-page.mjs';
 import { verifierFichesCourantes } from './lib/verifier-fiches.mjs';
+import { holdsPour } from './lib/holds.mjs';
 
 const A = process.argv.slice(2);
 const ID = /^(?:[A-Z]+-\d{4}-\d{4}|POC-\d+)$/;
@@ -50,7 +51,7 @@ const SITE = process.env.SNY_SITE_URL || 'https://sousnosyeux.org';
 const lire = (f) => JSON.parse(readFileSync(new URL(`../${f}`, import.meta.url), 'utf8'));
 
 const { sql } = connecter();
-const holds = new Set((lire('data/publication-holds.json').holds || []).map((h) => h.case_id));
+const holds = holdsPour('carte');   // D3
 const artefact = new Map(lire('data/cases.json').cases.map((c) => [c.case_id, c]));
 const avecPoint = (c) => typeof c.lat === 'number' && typeof c.lng === 'number';
 

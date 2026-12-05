@@ -11,7 +11,7 @@
 // Une transmission invalide est refusée EN ENTIER avec ses raisons (fermé par défaut) ; un doublon n'est jamais ajouté.
 // =====================================================================
 import { readFileSync, writeFileSync, readdirSync } from 'node:fs';
-import { lireBlocs, validerBloc, validerRegistre, cleDedup, prochainId, ecrireBloc, etat, STATUTS } from './lib/remontees.mjs';
+import { lireBlocs, validerBloc, validerRegistre, cleDedup, cleSource, prochainId, ecrireBloc, etat, STATUTS } from './lib/remontees.mjs';
 
 const racine = (f) => new URL(`../${f}`, import.meta.url);
 export const REGISTRE = 'docs/referentiel/REMONTEES.md';
@@ -45,10 +45,12 @@ if (cmd === 'ajouter') {
     process.exit(1);
   }
   const vus = new Map(registre.map((b) => [cleDedup(b), b.id]));
+  const memeSource = new Map(registre.map((b) => [cleSource(b), b.id]));
   const ajouts = [];
   for (const b of entrants) {
     const k = cleDedup(b);
     if (vus.has(k)) { console.log(`  = « ${b.titre || b.champs.objet} » : déjà au registre (${vus.get(k)}) — non ajoutée`); continue; }
+    if (memeSource.has(cleSource(b))) console.log(`  ~ « ${b.titre || b.champs.objet} » : même source que ${memeSource.get(cleSource(b))}, autre élément ou mise à jour — ajoutée, à rapprocher à la qualification`);
     b.id = prochainId([...registre, ...ajouts], b.champs.recu_le);
     vus.set(k, b.id); ajouts.push(b);
     console.log(`  + ${b.id} · ${b.champs.objet} · ${b.champs.type} · ${b.champs.regle}`);

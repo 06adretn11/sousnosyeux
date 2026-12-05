@@ -13,6 +13,7 @@
 // La version publique reste en ligne : une candidate invalide ou sans changement substantiel n'écrit rien de public (le blocage est dit une fois).
 // Sortie GitHub Actions : `change=true` si un aperçu a été écrit (à déposer sur main AVANT l'envoi de la proposition).
 // =====================================================================
+import { trace } from './referentiel/trace.mjs';
 import { readFileSync, writeFileSync, appendFileSync, mkdtempSync, rmSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { tmpdir } from 'node:os';
@@ -26,6 +27,7 @@ import { rectificationDerivee } from './lib/fiche-acquis.mjs';
 import { journaliser } from './lib/telegram-clics.mjs';
 import { prevenirUneFois } from './lib/prevenir.mjs';
 import { lignesMotifs, toutTechnique } from './lib/motifs.mjs';
+import { holdsPour } from './lib/holds.mjs';
 
 const esc = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
@@ -36,7 +38,7 @@ const SEUL = val('--case');
 const LIMITE = Number(val('--limite') || 2);
 const racine = (f) => new URL(`../${f}`, import.meta.url);
 const lire = (f) => JSON.parse(readFileSync(racine(f), 'utf8'));
-const holds = new Set(lire('data/publication-holds.json').holds.map((h) => h.case_id));
+const holds = holdsPour('fiche');   // D3
 const { sql } = connecter();
 
 const lignes = await sql`
@@ -131,7 +133,7 @@ const script = (f) => fileURLToPath(new URL(`./${f}`, import.meta.url));
 // « ERREUR DE GÉNÉRATION » à chaque passage (23/11 et 25/11), sans aucune erreur du modèle. Limite portée à 25 minutes ; un dépassement est dit comme tel et sera RETENTÉ (jamais marqué « traité »).
 const DELAI_GENERATION_MS = 25 * 60 * 1000;
 const exec = (f, args) => { try { return { ok: true, out: execFileSync(node, [script(f), ...args], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], timeout: DELAI_GENERATION_MS }) }; } catch (e) { return { ok: false, delai: e.code === 'ETIMEDOUT', out: String(e.stdout || '') + String(e.stderr || '') }; } };
-const note = async (g, resultat, details) => { for (const k of g.ks) await journaliser(sql, { kind: 'application', cle: `maj-fiche:${k}`, resultat, details }); };
+const note = async (g, resultat, details = {}) => { for (const k of g.ks) await journaliser(sql, { kind: 'application', cle: `maj-fiche:${k}`, resultat, details: { ...details, ...trace({ objet: g.case_id, surface: 'fiche', composant: 'scripts/proposer-mises-a-jour-fiches.mjs', resultat, motifs: details?.codes }) } }); };
 let ecrites = 0;
 for (const g of groupes.slice(0, LIMITE)) {
   const dir = mkdtempSync(join(tmpdir(), 'sny-extra-'));

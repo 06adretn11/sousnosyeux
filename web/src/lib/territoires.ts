@@ -16,7 +16,10 @@ import { finaliteNonEtablie } from './etat-wording';
 
 export const memoireCompileeLe: string = (casesDoc as any)._meta.generated_at;
 
-const holds = new Set((holdsDoc as any).holds.map((h: any) => h.case_id));
+// D3 (référentiel 05/12) : même règle que scripts/lib/holds.mjs — HOLD limité à son périmètre (sans périmètre valide : toutes les surfaces, échec fermé).
+const SURFACES_HOLD = ['carte', 'etat', 'fiche', 'hub', 'social', 'enrichissement'];
+const couvre = (h: any, s: string) => !(Array.isArray(h.perimetre) && h.perimetre.length && h.perimetre.every((x: string) => SURFACES_HOLD.includes(x))) || h.perimetre.includes(s);
+const holds = new Set((holdsDoc as any).holds.filter((h: any) => couvre(h, 'hub')).map((h: any) => h.case_id));
 
 /**
  * Hub COMPOSÉ publié : sa version approuvée peut citer une affaire devenue gelée (HOLD) ou retirée depuis. Une protection de publication l'emporte sur
@@ -38,8 +41,10 @@ export function casesParIds(ids: string[]): any[] {
  * que des articles librement accessibles. Ces médias restent sur la fiche de la
  * carte ; ils ne sont ni cités ni liés dans les vues territoriales.
  */
-export const MEDIAS_PAYANTS = ['Mediapart', 'Libération'];
-export const libre = (media: string) => !MEDIAS_PAYANTS.includes(media);
+// D2 (05/12, HUB-01/SRC-06) : liste et règle CENTRALES (data/parametres-editoriaux.json) ; le média payant n'est plus masqué (paywall_veto = false).
+import parametres from '../../../data/parametres-editoriaux.json';
+export const MEDIAS_PAYANTS: string[] = parametres.acces_sources.medias_payants;
+export const libre = (media: string) => !(parametres.acces_sources.paywall_veto && MEDIAS_PAYANTS.includes(media));
 
 export const STATUT_LABELS: Record<string, string> = {
   'plainte': 'Plainte',

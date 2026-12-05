@@ -5,7 +5,8 @@
 // publiée ne bougeait jamais. Ici on ne décide que de la SÉLECTION ; la génération (generer-fiche), l'aperçu, la proposition (proposer-fiche), le clic,
 // la promotion et la vérification du site sont ceux qui existent déjà.
 // =====================================================================
-import { urlsDe, MEDIAS_PAYANTS, hashDossier } from './fiche-page.mjs';
+import { urlsDe, hashDossier } from './fiche-page.mjs';
+import { payantExclu } from './parametres.mjs';
 import { INCONNUE_SUITE, INCONNUE_AUDIENCE_ANNONCEE, INCONNUE_ETAPE_NON_ETABLIE, inconnueIssueDe } from './fiche-composer.mjs';
 import { estDecisionMachine } from './decision-machine.mjs';
 
@@ -13,6 +14,9 @@ import { estDecisionMachine } from './decision-machine.mjs';
 export const TYPES_JUDICIAIRES = new Set(['plainte', 'enquête', 'garde_à_vue', 'mise_en_examen', 'audience', 'délibéré', 'décision', 'voie_de_recours', 'mesure_procédurale']);
 /** Un fait de la proposition est un événement JUDICIAIRE étayé : citation littérale + type de procédure. */
 export const faitJudiciaire = (f) => !!f && !f.mesure && Array.isArray(f.evidence) && f.evidence.length > 0 && TYPES_JUDICIAIRES.has(f.event_type);
+/** Une mesure RÉALISÉE, étayée par une citation, alors que la fiche servie porte une mesure « annoncée, sans confirmation de sa réalisation » (lib/fiche-composer). */
+export const realiseUneAnnonce = (facts, d) => (facts || []).some((f) => !!f?.mesure && f.realisation === 'réalisée' && Array.isArray(f.evidence) && f.evidence.length > 0)
+  && (d?.deroule || []).some((e) => /^Mesure annoncée, sans confirmation/.test(String(e.texte || '')));
 
 /**
  * @param {{lignes:{k:string, case_id:string, url:string|null, media:string|null, pd:string|null, rat:string|null, decision:string|null, facts:object[]}[],
@@ -37,9 +41,13 @@ export function selectionnerMisesAJour({ lignes, publie, approuvee, holds, deja,
     // Une matière ACCEPTÉE par l'éditeur (parole, réaction, mesure) n'a PAS besoin d'une nouvelle version de fiche : la projection (lib/matiere-validee → data/evenements.json,
     // `matiere`, destinations fiche et Hub) la sert telle quelle, sans nouvelle approbation. Vérifié le 29/11/2026 : 65 des 73 analyses acceptées retenues un temps par cette
     // sélection étaient DÉJÀ servies (POC-05 : 12 paroles sur la fiche et le Hub Paris 11e). Les régénérer aurait demandé des GO redondants (diagnostic du 28/11 retiré).
-    if (!tousTypes && !(l.facts || []).some(faitJudiciaire)) { ecarte('AUCUN_EVENEMENT_JUDICIAIRE'); continue; }
+    // Exception documentaire (référentiel 05/12, E3/E4 ; cas Tarnos FR-2026-0115, remontée RM-20261123-01) : la RÉALISATION étayée d'une mesure institutionnelle que
+    // la fiche servie présente encore comme « annoncée, sans confirmation » rend la fiche FAUSSE par le temps ; la matière seule ne la corrige pas (elle s'ajoute à côté
+    // d'une phrase devenue inexacte). Elle déclenche donc une mise à jour, comme un événement de procédure.
+    if (!tousTypes && !(l.facts || []).some(faitJudiciaire) && !realiseUneAnnonce(l.facts, pub.d)) { ecarte('AUCUN_EVENEMENT_JUDICIAIRE'); continue; }
     if (!l.url) { ecarte('SOURCE_SANS_ADRESSE'); continue; }
-    if (MEDIAS_PAYANTS.includes(l.media)) { ecarte('SOURCE_PAYANTE'); continue; }
+    // D2 (05/12) : le média payant n'est plus un veto (paywall_veto = false) ; la lecture dira ce qui est accessible, rien au-delà.
+    if (payantExclu(l.media)) { ecarte('SOURCE_PAYANTE'); continue; }
     if (urlsDe(pub.d).some((s) => s.url === l.url)) { ecarte('SOURCE_DEJA_DANS_LA_FICHE'); continue; }
     const g = par.get(l.case_id) || par.set(l.case_id, { case_id: l.case_id, sources: [], ks: [] }).get(l.case_id);
     g.ks.push(l.k);
@@ -71,7 +79,7 @@ export function selectionnerEcartsEtat({ cartes, publie, evenements, approuvee, 
     const essai = essais.get(k);
     if (essai && (!['bloquee', 'erreur', 'delai'].includes(essai.resultat) || now - new Date(essai.at) < retenteH * 3600e3)) { ecarte('DEJA_TRAITEE'); continue; }
     const sources = [];
-    for (const e of evs) if (e.url && !MEDIAS_PAYANTS.includes(e.media) && !sources.some((s) => s.url === e.url)) sources.push({ url: e.url, media: e.media, publication_date: e.pd });
+    for (const e of evs) if (e.url && !payantExclu(e.media) && !sources.some((s) => s.url === e.url)) sources.push({ url: e.url, media: e.media, publication_date: e.pd });
     if (!sources.length) { ecarte('ECART_ETAT_SANS_SOURCE_LISIBLE'); continue; }
     groupes.push({ case_id: id, sources, ks: [k], ecart: { fiche, carte } });
   }

@@ -33,6 +33,11 @@ jobs:
       - run: npm ci --ignore-scripts
       - name: Contrôler les productions (aucune écriture hors journal des signalements)
         run: node scripts/controle-productions.mjs
+      # Rapport hebdomadaire UNIQUE de l'exécution éditoriale (registre des règles, banc, remontées, GO non aboutis, motifs tracés) : résumé du job,
+      # lu avec la mesure SEO par la routine de pilotage du lundi. Comptes et identifiants seulement ; aucun message Telegram.
+      - name: Rapport d'exécution éditoriale (lecture seule)
+        if: always()
+        run: node scripts/referentiel/rapport-hebdo.mjs >> "$GITHUB_STEP_SUMMARY"
 
   # Mesure SEO hebdomadaire (docs/seo/PILOTAGE_SEO.md), lue par la sous-routine Growth & SEO du lundi.
   # Job SÉPARÉ, au moindre privilège : seule la clé GSC propre à SNY (portée webmasters.readonly), ni Neon ni Telegram.
