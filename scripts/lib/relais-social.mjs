@@ -28,6 +28,8 @@ export const MODE_REVIEW = 'review';
 export const T0_PLANCHER = '2026-11-13T00:00:00Z';              // aucune mise en service ne peut être antérieure à la mission
 export const VALIDITE_PROPOSITION_H = 48;
 const HEURE = 36e5;
+/** Résolution d'un GO NON EXÉCUTÉ au recontrôle (ensemble changé, ou blocage) : l'événement est reproposé s'il reste éligible (voir « reprise après GO périmé »). */
+export const RE_GO_PERIME = /^(?:obsolete|bloque):/;
 
 export const sha256 = (s) => createHash('sha256').update(s).digest('hex');
 /**
@@ -416,16 +418,31 @@ export async function proposerNouveautes(deps) {
   bilan.candidats = candidats.length;
   for (const c of candidats) {
     c.event_key = c.type === 'new_case' ? cleEvenement('new_case', c.case_id) : cleEvenement('case_update', c.case_id, c.statut_apres);
-    const relance = deps.relancer?.get(c.event_key) ?? null;
+    const relanceListe = deps.relancer?.get(c.event_key) ?? null;
     // Relance : la proposition d'origine (décidée) est ignorée, la proposition de relance la remplace ; une seule relance par événement.
-    const prop = await port.propositionParEvenement(relance ? `${c.event_key}#relance:1` : c.event_key);
+    let prop = await port.propositionParEvenement(relanceListe ? `${c.event_key}#relance:1` : c.event_key);
     // REPROPOSITION CIBLÉE (data/relais-reproposer.json) : toutes les propositions OUVERTES d'un événement NOMMÉ (X / Facebook et Instagram, jamais décidées) sont REMPLACÉES par une seule proposition commune
     // (clé « <événement>#commun:<id> »). Aucune décision n'est enregistrée sur les anciennes (elles sont seulement refermées) ; si une décision existe déjà sur cet événement, rien n'est reproposé.
-    let cleProp = relance ? `${c.event_key}#relance:1` : c.event_key, anterieures = [];
-    // Canaux relancés réellement libres : leur échec a été archivé, aucune autre ligne (publiée, en cours) ne les occupe.
+    let cleProp = relanceListe ? `${c.event_key}#relance:1` : c.event_key, anterieures = [];
+    // REPRISE APRÈS GO PÉRIMÉ (05/12, FR-2026-0005 : GO du 05/12 sur une proposition du 03/12 dont le texte avait changé depuis) : le message « GO non exécuté » promet une
+    // nouvelle proposition si l'événement reste éligible — elle est faite ici, recomposée (clé « <événement>#reprise:<proposition périmée> »), sur les seuls réseaux pas encore
+    // publiés, et attend un NOUVEAU GO. Une reprise par proposition périmée : sans nouveau GO, aucune boucle.
+    let reprise = false;
+    if (!relanceListe && prop?.decision && RE_GO_PERIME.test(prop.resolution ?? '')) {
+      const chaine = (await port.propositionsDeEvenement(c.event_key)).filter((p) => p.event_key === c.event_key || p.event_key.startsWith(`${c.event_key}#reprise:`));
+      const der = chaine[chaine.length - 1];
+      if (der.decision && RE_GO_PERIME.test(der.resolution ?? '')) { cleProp = `${c.event_key}#reprise:${String(der.proposal_id).slice(0, 8)}`; prop = null; reprise = true; }
+      else prop = der;   // dernière reprise : ouverte (renvoyée si son message n'est pas parti) ou décidée
+    }
+    const relance = relanceListe || reprise;
+    // Canaux réellement libres : aucun post publié ou en cours sur ce réseau pour cet événement (un échec archivé ne compte pas).
     const libres = [];
-    if (relance) for (const k of relance.canaux) if (!(await deps.ledger?.lire(c.event_key, k))) libres.push(k);
-    if (relance && !libres.length) { log(`· relance ${c.case_id} : aucun canal libre (déjà publié ou en cours) — rien à reproposer`); continue; }
+    if (relanceListe) for (const k of relanceListe.canaux) if (!(await deps.ledger?.lire(c.event_key, k))) libres.push(k);
+    if (reprise) {
+      const occupes = new Set((await port.diffusionsDeAffaire(c.case_id, new Date(0))).filter((l) => cleBase(l.event_key) === c.event_key && !['annule', 'echec'].includes(l.etat)).map((l) => l.canal));
+      for (const k of [...CANAUX_RELAIS, 'instagram']) if (!occupes.has(k)) libres.push(k);
+    }
+    if (relance && !libres.length) { log(`· ${reprise ? 'reprise' : 'relance'} ${c.case_id} : aucun canal libre (déjà publié ou en cours) — rien à reproposer`); continue; }
     if (!relance && deps.reproposer?.has(c.event_key)) {
       const rows = await port.propositionsDeEvenement(c.event_key);
       // Proposition commune déjà faite (remplaçante, ou proposition d'origine) : on ne la refait pas ; on la renvoie si elle n'est pas partie, et on propose X seul s'il n'était pas publiable à l'époque.
