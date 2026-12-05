@@ -36,7 +36,7 @@ jobs:
 
   # Mesure SEO hebdomadaire (docs/seo/PILOTAGE_SEO.md), lue par la sous-routine Growth & SEO du lundi.
   # Job SÉPARÉ, au moindre privilège : seule la clé GSC propre à SNY (portée webmasters.readonly), ni Neon ni Telegram.
-  # Aucune dépendance npm. Sans secret : « mesure indisponible », job vert. Aucune requête de recherche affichée (dépôt public).
+  # Aucune dépendance npm. Job ROUGE sans lecture GSC réelle, avec un code explicite (GSC_SECRET_ABSENT, GSC_JSON_INVALIDE, GSC_AUTH_REFUSEE, GSC_AUCUNE_PROPRIETE, GSC_ERREUR_API). Aucune requête affichée (dépôt public).
   mesure-seo:
     runs-on: ubuntu-latest
     timeout-minutes: 10
