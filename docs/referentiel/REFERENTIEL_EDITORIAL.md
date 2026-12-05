@@ -43,12 +43,26 @@ Les « contrôles » renvoient à la cartographie ; ⚠ D*n* = divergence ouvert
   établissement non nommé admis si le rattachement est clair (réserve dite au GO) ; localisation approximative signalée.
 - **Rejeter / conserver sans publier** : type d'accueil hors périmètre (ex. accueil à domicile) — conservé en base ; aucun point à une adresse personnelle.
 - **REVIEW** : rattachement ou identité de procédure réellement incertains (affaires sœurs, même lieu) — présentés avec les éléments et la question précise.
+- **Regroupement de plusieurs affaires (dossier éditorial).** Un dossier éditorial repose sur un lien transversal explicitement documenté entre plusieurs
+  affaires. Ce lien peut être judiciaire, organisationnel, institutionnel ou sociétal. Son périmètre découle du sujet documenté, et non d'un découpage
+  géographique prédéfini. Les sources officielles, institutionnelles, journalistiques et les publications originales des acteurs sont admissibles dans les
+  limites de ce qu'elles permettent d'établir. Le dossier se concentre sur le lien transversal, les acteurs, les réponses et les évolutions, tandis que les
+  affaires individuelles sont présentées de manière synthétique et renvoient vers leurs fiches. La seule proximité géographique, temporelle, procédurale ou
+  thématique ne suffit pas.
+  - *Opérationnel.* À défaut de lien documenté, le regroupement est un **accès territorial** : liste neutre des affaires publiques du périmètre, sans angle,
+    sans repères agrégés ni comparaison entre affaires (peines, réquisitions), avec la mention que les affaires sont distinctes.
+  - Un fait propre à une affaire (témoignage, parole, mesure d'une école) va sur sa fiche ; il n'est jamais présenté comme commun aux affaires d'un
+    regroupement. Une information validée pour une fiche ne vaut pas validation pour un dossier. Un dossier publié ne reçoit rien automatiquement : une
+    information de portée territoriale contenue dans sa zone (ou un acte de procédure d'une affaire rattachée à un dossier sans zone) donne lieu à une
+    proposition de mise à jour, dite au message de décision, puis rédigée dans la section appropriée et validée comme le dossier — jamais à une liste brute.
+  - Aucune composition automatique (volume, département) ne produit un dossier : la qualification est une décision humaine, et la publication d'un dossier
+    attend un GO consigné dans sa rédaction (`dossier_editorial.statut = publie`).
 - **Exceptions.** Aucune préaccordée. FR-0004 relève du registre d'exceptions (F5), pas d'une interdiction générale.
 - **Exemples.** Camaret-sur-Mer, structure non nommée : REVIEW du 29/11, rien créé. Le Perreux : « au Perreux-sur-Marne » non reconnu (réexamen ciblé,
   `data/reexamens-cibles.json`). Terra Amata = FR-2026-0123 : départage chronologique. Bullourde : déclaration commune à plusieurs écoles → Hub, pas fiche (RM-20261123-06).
 - **Contrôles.** `routage-veille` (W1/W2/C1–C3) ; `etat-affaire.rattacher` ; `preuve-claim` ; `publication-gates.evaluerPublication`. ⚠ **D1** (établissement exigé).
 - **Messages.** `NE_NOMME_PAS_ETABLISSEMENT_ET_COMMUNE`, `RATTACHEMENT_INSUFFISANT`, `RATTACHEMENT_DOUTEUX_JAMAIS_ARBITRE`, `AFFAIRE_SOEUR_JAMAIS_ARBITREE` (explications : `motifs.mjs`).
-- **Tests.** `test-routage`, `test-boucle`, `test-publication`, `test-proposition-publication`, `test-incident-12-11`.
+- **Tests.** `test-routage`, `test-boucle`, `test-publication`, `test-proposition-publication`, `test-incident-12-11` ; regroupements : `test-dossiers-editoriaux`, `test-destinations`, `test-diagnostic`.
 - **Historique.** PER-01..05, ID-01..03 (01/12 : établissement non obligatoire, hors périmètre conservé sans publier) ; réexamen ciblé 28/11 (routage-veille-0.3.0).
 
 ### E2 — Preuve exploitable et attribution
@@ -130,7 +144,7 @@ Les « contrôles » renvoient à la cartographie ; ⚠ D*n* = divergence ouvert
 |---|---|---|---|---|
 | **C** carte | 1re admission au score 8/10 (5 critères × 2 : qualité de source, récence, établissement nommé, état clair, seconde publication) ; point précis ou approximatif signalé ; état et couleur cohérents | nom d'établissement absent ; ancien état opposé à une preuve récente ; score réimposé | `publication-gates`, `project-public` | D1, D4, D7 |
 | **F** fiche | état, déroulé, paroles, sources, inconnues cohérents ; précision réelle ; acquis conservés | score répété ; relecture systématique des anciens articles | `fiche-composer`, `fiche-acquis`, `promouvoir-fiche` | D4, D9 |
-| **H** Hub | bon territoire ; dossier d'affaire ≠ contexte territorial ; insertion utile | absence de bloc préexistant ; réécriture hors matière validée | `destinations`, `hub-application`, `preparer-hub` | D6 |
+| **H** Hub — dossier éditorial ou accès territorial | dossier : lien transversal documenté (E1), GO consigné ; accès territorial : neutralité, aucune lecture commune ; dossier d'affaire ≠ contexte territorial | absence de bloc préexistant ; réécriture hors matière validée ; une affaire publique du périmètre listée sans nouveau GO dans un accès territorial | `qualification-hubs`, `destinations`, `hub-application`, `preparer-hub` | D6 |
 | **S** social | texte et visuel adaptés au canal ; faits concordants avec le site ; validation propre de la variante diffusée ; un GO web n'est pas un GO social | veto sur lecture partielle probante ; test social qui immobilise le site | `relais-social`, `social-editorial`, `diffusion-sociale` | D2, D8, D10 |
 
 Le score ne remplace ni la preuve, ni le rattachement, ni le GO (PER-01, SRC-01).
@@ -202,5 +216,6 @@ nouveau, **après** validation de ce référentiel (aucune n'est faite ici pour 
 | Version | Date | Changement | Décision |
 |---|---|---|---|
 | 1.0 | 05/12/2026 | Première consolidation : cadre E/F/T du 01/12, cartographie du code, 10 divergences, table des motifs, registre des remontées, format Dot | à valider par Adrien (fusion de la PR) |
+| 1.1 | 05/12/2026 | E1 : règle du dossier éditorial (mandat « Requalification des hubs ») et sa mise en œuvre minimale ; profil H scindé dossier / accès territorial | à valider par Adrien (fusion de la PR) |
 
 Toute évolution : nouvelle ligne ici, et ligne de décision dans l'annexe ou le registre. Une règle change par décision d'Adrien, jamais par un test ou un commit.
