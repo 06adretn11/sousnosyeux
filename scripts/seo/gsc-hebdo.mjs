@@ -27,13 +27,22 @@ const echec = (code, statut, texte) => { dire(`**ÉCHEC ${statut}** : ${texte}`)
 dire('## Mesure SEO SNY (Search Console, lecture seule)');
 
 // 1. Secret : présence, puis format. Seules des CATÉGORIES sont affichées, jamais un fragment du contenu.
-const brut = (process.env.GSC_SERVICE_ACCOUNT_JSON ?? '').replace(/^﻿/, '').trim();
+const initial = process.env.GSC_SERVICE_ACCOUNT_JSON ?? '';
+// Enveloppes fréquentes d'un collage ou d'un pipe PowerShell : BOM, octets NUL (UTF-16), espaces.
+const brut = initial.replace(/\u0000/g, '').replace(/^[\uFEFF\s]+/, '').trim();
 if (!brut) echec(2, 'GSC_SECRET_ABSENT', 'variable GSC_SERVICE_ACCOUNT_JSON vide dans le job (secret de dépôt absent, mal nommé, ou run antérieur à sa création).');
+// Catégorie du 1er caractère reçu (jamais sa valeur s'il est alphanumérique : il pourrait appartenir à la clé).
+const c0 = initial.codePointAt(0) ?? 0;
+const premier = c0 === 0x7b ? '« { »' : c0 === 0xfeff ? 'BOM U+FEFF' : c0 === 0xfffe || c0 === 0 ? 'UTF-16' : c0 === 0x22 ? 'guillemet « " »' : c0 === 0x27 ? 'apostrophe' : /\s/.test(String.fromCodePoint(c0)) ? 'espace' : /[A-Za-z0-9]/.test(String.fromCodePoint(c0)) ? 'alphanumérique (base64 ?)' : `ponctuation U+${c0.toString(16).toUpperCase().padStart(4, '0')}`;
 let sa = null; let forme = 'json';
 try { sa = JSON.parse(brut); } catch { /* essais suivants */ }
 if (typeof sa === 'string') { forme = 'json-doublement-encodé'; try { sa = JSON.parse(sa); } catch { sa = null; } }
-if (sa === null && /^[A-Za-z0-9+/=_-\s]+$/.test(brut)) { forme = 'base64'; try { sa = JSON.parse(Buffer.from(brut, 'base64').toString('utf8')); } catch { sa = null; } }
-if (!sa || typeof sa !== 'object') echec(3, 'GSC_JSON_INVALIDE', `contenu non lisible comme la clé JSON d'un compte de service (longueur ${brut.length}, premier caractère ${brut[0] === '{' ? '« { »' : 'autre que « { »'}). Recoller le fichier .json téléchargé tel quel.`);
+if (sa === null && /^[A-Za-z0-9+/=_\s-]+$/.test(brut)) { forme = 'base64'; try { sa = JSON.parse(Buffer.from(brut, 'base64').toString('utf8')); } catch { sa = null; } }
+// Dernier recours : un objet JSON entouré d'autre chose (apostrophes, guillemets, texte collé avant ou après).
+if ((!sa || typeof sa !== 'object') && brut.includes('{') && brut.lastIndexOf('}') > brut.indexOf('{')) {
+  forme = 'json-entouré'; try { sa = JSON.parse(brut.slice(brut.indexOf('{'), brut.lastIndexOf('}') + 1)); } catch { sa = null; }
+}
+if (!sa || typeof sa !== 'object') echec(3, 'GSC_JSON_INVALIDE', `contenu non lisible comme la clé JSON d'un compte de service (longueur ${initial.length}, 1er caractère : ${premier}, accolades : ${brut.includes('{') ? 'présentes' : 'absentes'}). Recoller le fichier .json téléchargé tel quel.`);
 const manquants = ['type', 'client_email', 'private_key'].filter((k) => !sa[k]);
 if (manquants.length) echec(3, 'GSC_CHAMPS_MANQUANTS', `champs absents de la clé : ${manquants.join(', ')} (est-ce bien la clé d'un compte de service ?).`);
 if (sa.type !== 'service_account') echec(3, 'GSC_CHAMPS_MANQUANTS', `type « ${sa.type} » au lieu de « service_account ».`);
