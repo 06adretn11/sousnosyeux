@@ -13,9 +13,9 @@
 import Layout from '../../../layouts/Layout.astro';
 import Index from '../../../components/territoires/Index.astro';
 import Paris11e from '../../../components/territoires/Paris11e.astro';
-import Bordeaux from '../../../components/territoires/Bordeaux.astro';
+import Navigation from '../../../components/territoires/Navigation.astro';
+import DossierEditorial from '../../../components/territoires/DossierEditorial.astro';
 import Somme from '../../../components/territoires/Somme.astro';
-import HautesAlpes from '../../../components/territoires/HautesAlpes.astro';
 import Habillage from '../../../components/territoires/Habillage.astro';
 import { chargerHub } from '../../../lib/hub-matiere';
 
@@ -27,6 +27,10 @@ export function getStaticPaths() {
     { params: { vue: 'paris-11e' }, props: { vue: 'paris-11e' } },
     { params: { vue: 'bordeaux-gironde' }, props: { vue: 'bordeaux-gironde' } },
     { params: { vue: 'hautes-alpes' }, props: { vue: 'hautes-alpes' } },
+    { params: { vue: 'landes' }, props: { vue: 'landes' } },
+    // Dossiers éditoriaux EN ATTENTE DE GO (rédaction `dossier_editorial`, statut ≠ 'publie') : relus ici avant toute publication.
+    { params: { vue: 'dossier-paris-11e' }, props: { vue: 'dossier-paris-11e' } },
+    { params: { vue: 'dossier-paris-7e-15e' }, props: { vue: 'dossier-paris-7e-15e' } },
     { params: { vue: 'somme' }, props: { vue: 'somme' } },
     // Versions « publique » : ce qui est publiable aujourd'hui, sans la matière de revue.
     { params: { vue: 'somme-public' }, props: { vue: 'somme-public' } },
@@ -38,7 +42,10 @@ const { vue } = Astro.props as { vue: string };
 const aPrive = ['paris-11e', 'bordeaux-gironde', 'hautes-alpes', 'somme'].some((id) => (vue === 'index' || vue === id) && chargerHub(id).prive);
 const base = '/brouillons/territoires';
 const titres: Record<string, string> = {
-  'index': 'Trois territoires',
+  'index': 'Dossiers et territoires',
+  'landes': 'Landes',
+  'dossier-paris-11e': 'Dossier — périscolaire parisien',
+  'dossier-paris-7e-15e': 'Dossier — Saint-Dominique et Volontaires',
   'paris-11e': 'Paris 11e',
   'bordeaux-gironde': 'Bordeaux / Gironde',
   'hautes-alpes': 'Hautes-Alpes',
@@ -63,18 +70,23 @@ const titres: Record<string, string> = {
     <strong>PRÉVISUALISATION — NON PUBLIÉE</strong>
     <span class="apercu-detail">noindex · hors build public · fiches : data/cases.json · matière : data/hub-matiere/</span>
     <nav>
-      <a href={base}>Les trois</a>
+      <a href={base}>Index</a>
+      <a href={`${base}/dossier-paris-11e`}>Dossier Paris</a>
+      <a href={`${base}/dossier-paris-7e-15e`}>Dossier 7e/15e</a>
       <a href={`${base}/paris-11e`}>Paris 11e</a>
       <a href={`${base}/bordeaux-gironde`}>Bordeaux</a>
       <a href={`${base}/hautes-alpes`}>Hautes-Alpes</a>
+      <a href={`${base}/landes`}>Landes</a>
       <a href={`${base}/somme`}>Somme (revue)</a>
       <a href={`${base}/somme-public`}>Somme (public)</a>
     </nav>
   </div>
   {vue === 'index' && <Index />}
   {vue === 'paris-11e' && <Paris11e />}
-  {vue === 'bordeaux-gironde' && <Bordeaux />}
-  {vue === 'hautes-alpes' && <HautesAlpes />}
+  {vue === 'bordeaux-gironde' && <Navigation hub="bordeaux-gironde" titre="Bordeaux / Gironde" />}
+  {vue === 'hautes-alpes' && <Navigation hub="hautes-alpes" titre="Hautes-Alpes" />}
+  {vue === 'landes' && <Navigation hub="landes" titre="Landes" />}
+  {vue.startsWith('dossier-') && <DossierEditorial slug={vue.slice('dossier-'.length)} />}
   {vue === 'somme' && <Somme />}
   {vue === 'somme-public' && <Somme publicOnly />}
 </Layout>

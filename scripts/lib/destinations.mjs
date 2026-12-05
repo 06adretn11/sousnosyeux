@@ -13,6 +13,7 @@
 // Une information qu'aucun bloc existant ne peut accueillir sans forcer le sens d'une page est un BLOCAGE explicite (revue ciblée), jamais une insertion forcée.
 // =====================================================================
 import { HUBS_PERIMETRES } from './diagnostic-territoire.mjs';
+import { accueilleAutomatiquement, DOSSIERS_EDITORIAUX } from './qualification-hubs.mjs';
 import { designerLocuteur } from './paroles-attribuees.mjs';
 import { neutraliserDecomptes } from './garde-publique.mjs';
 
@@ -78,6 +79,11 @@ export function destinationsDe(fait, ctx) {
   if (fait.nature === 'acte_procédural') return out;
   for (const [hub, p] of Object.entries(HUBS_PERIMETRES)) {
     if (!ctx.hubs[hub]?.publie) continue;
+    // Statut éditorial (qualification-hubs.mjs) : une navigation territoriale ne reçoit rien d'elle-même ; un dossier éditorial ne reçoit qu'une information
+    // de portée territoriale. Un fait propre à UNE affaire va sur SA fiche : il n'est jamais présenté comme commun aux affaires d'un regroupement.
+    if (!accueilleAutomatiquement(hub, fait)) continue;
+    // Dossier PUBLIÉ (ctx.dossiers) : plus aucune insertion automatique — une information pertinente y est PROPOSÉE (lignesDeFait), jamais ajoutée.
+    if (ctx.dossiers?.[hub]) continue;
     const dedans = fait.portee === 'territoire'
       ? territoireDansHub(fait.territoire, p.zone, departementDeCommune)
       : p.test(c);                                                                              // fait d'affaire : l'affaire est dans le périmètre
@@ -109,6 +115,14 @@ function lignesDeFait(f, ctx, site) {
   }
   if (d.fiche) out.push(`fiche ${d.fiche} — ${site}/affaires/${d.fiche.toLowerCase()}/`);
   for (const b of d.bloques) out.push(`non intégrable : ${b}`);
+  // Dossier éditorial PUBLIÉ (ctx.dossiers : { slug: { titre, ids } }) : jamais d'insertion, une PROPOSITION de mise à jour seulement si l'information touche
+  // le lien transversal (qualification-hubs.mjs). Un fait propre à une affaire (témoignage, parole, mesure d'une école) va à SA fiche, sans proposition de dossier.
+  for (const [slug, x] of Object.entries(ctx.dossiers ?? {})) {
+    const q = DOSSIERS_EDITORIAUX[slug] ?? {};
+    const territorial = f.portee === 'territoire' && q.accueille === 'territoire' && q.zone && territoireDansHub(f.territoire, q.zone, new Map());
+    const procedure = !q.zone && f.nature === 'acte_procédural' && (x.ids ?? []).includes(f.case_id);
+    if (territorial || procedure) out.push(`proposition de mise à jour du dossier « ${x.titre} » (${site}/territoires/${slug}/) : ${territorial ? `information de portée « ${f.territoire} »` : 'acte de procédure d’une affaire rattachée'} — à qualifier et rédiger dans sa section après validation ; rien n’est ajouté automatiquement`);
+  }
   return out;
 }
 

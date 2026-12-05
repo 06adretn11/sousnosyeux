@@ -1,42 +1,54 @@
 ---
-// Hubs territoriaux PUBLICS (V1) : Paris 11e, Bordeaux / Gironde, Hautes-Alpes.
-// Ils ne lisent que des affaires présentes dans data/cases.json (artefact public) et la matière éditoriale
-// versionnée data/hub-matiere/. La Somme et toute matière de revue restent sous /brouillons (build SNY_DRAFTS).
+// Pages /territoires/<slug>/ — deux statuts (doctrine « dossier éditorial », scripts/lib/qualification-hubs.mjs) :
+//   DOSSIER ÉDITORIAL : lien transversal documenté entre plusieurs affaires ; servi seulement quand sa rédaction porte `dossier_editorial.statut === 'publie'`
+//                       (GO consigné dans le fichier versionné). Tant que ce GO manque, Paris 11e garde sa page actuelle.
+//   ACCÈS TERRITORIAL : navigation neutre (Navigation.astro) — les affaires publiques du périmètre, sans angle ni lecture commune.
+// Les URL existantes sont conservées. Elles ne lisent que data/cases.json (artefact public) et la matière versionnée data/hub-matiere/.
 import Layout from '../../layouts/Layout.astro';
 import Habillage from '../../components/territoires/Habillage.astro';
 import Paris11e from '../../components/territoires/Paris11e.astro';
-import Bordeaux from '../../components/territoires/Bordeaux.astro';
-import HautesAlpes from '../../components/territoires/HautesAlpes.astro';
-import Landes from '../../components/territoires/Landes.astro';
-import HubGenerique from '../../components/territoires/HubGenerique.astro';
+import Navigation from '../../components/territoires/Navigation.astro';
+import DossierEditorial from '../../components/territoires/DossierEditorial.astro';
 import { matiereHub, chargerHub } from '../../lib/hub-matiere';
-import { casesParIds, dossierDepasse } from '../../lib/territoires';
+import { casesParIds, dossierDepasse, qualification, idsAffichables } from '../../lib/territoires';
+import { fichePubliee } from '../../lib/fiche';
+import { DOSSIERS_EDITORIAUX } from '../../../../scripts/lib/qualification-hubs.mjs';
 import evenementsDoc from '../../../../data/evenements.json';
 
 export function getStaticPaths() {
-  // Hubs COMPOSÉS puis approuvés (« PUBLIER LE HUB ») : une page par entrée de `hubs_approuves` (écrite par project-evenements, seulement si l'empreinte
-  // de la matière courante a reçu un GO). Aucune édition de code pour un nouveau Hub : le gabarit commun suffit.
-  const REDIGES = ['paris-11e', 'bordeaux-gironde', 'hautes-alpes', 'landes'];
-  const composes = Object.entries((evenementsDoc as any).hubs_approuves ?? {}).filter(([s]) => !REDIGES.includes(s)).map(([slug, a]: [string, any]) => {
-    const n = chargerHub(slug).matiere.ordre.length;
-    return { params: { hub: slug }, props: { hub: slug, titre: a.titre, description: `${a.titre} : ${n} affaire${n > 1 ? 's' : ''} rapportée${n > 1 ? 's' : ''} par la presse, avec leurs sources, les réponses publiques documentées et ce que l’on ne sait pas.` } };
-  });
+  const REDIGES: Record<string, string> = { 'paris-11e': 'Paris 11e', 'bordeaux-gironde': 'Bordeaux / Gironde', 'hautes-alpes': 'Hautes-Alpes', 'landes': 'Landes' };
+  const publie = (s: string) => { try { return chargerHub(s).matiere.dossier_editorial?.statut === 'publie'; } catch { return false; } };
+  const nav = (slug: string, titre: string) => ({ params: { hub: slug }, props: { hub: slug, titre, vue: 'navigation',
+    description: `Accès territorial — ${titre} : les affaires publiées par sousnosyeux dans ce territoire, chacune avec sa fiche et ses sources. Affaires distinctes, sans lien établi entre elles.` } });
+  const dossier = (slug: string) => {
+    const de = chargerHub(slug).matiere.dossier_editorial;
+    // Aucune disparition silencieuse : une affaire « hors périmètre » qui n'était lisible que sur l'ancienne page (sans fiche approuvée) bloque le build
+    // tant que sa fiche n'est pas publique — publier le dossier sans elle retirerait sa matière du site (échec fermé, message explicite).
+    const orphelines = (de.hors_perimetre ?? []).map((h: any) => h.case_id).filter((id: string) => idsAffichables([id]).length && !fichePubliee(id));
+    if (orphelines.length) throw new Error(`[territoires] dossier « ${slug} » publié alors que ${orphelines.join(', ')} (hors périmètre) n'a pas de fiche publique : approuver d'abord sa fiche (scripts/proposer-fiche.mjs), sinon sa matière disparaîtrait du site`);
+    return { params: { hub: slug }, props: { hub: slug, titre: de.titre, vue: 'dossier', description: `${de.chapo.split('. ')[0]}.` } };
+  };
+  // Regroupements composés puis approuvés (« PUBLIER LE HUB ») : toujours des accès territoriaux — une composition automatique ne fait jamais un dossier.
+  const composes = Object.entries((evenementsDoc as any).hubs_approuves ?? {}).filter(([s]) => !REDIGES[s]).map(([s, a]: [string, any]) => nav(s, a.titre));
+  // Dossiers éditoriaux sans territoire (ex. paris-7e-15e) : une page seulement après GO.
+  const dossiersSeuls = Object.keys(DOSSIERS_EDITORIAUX).filter((s) => !REDIGES[s] && publie(s)).map(dossier);
   return [
     ...composes,
-    { params: { hub: 'paris-11e' }, props: { hub: 'paris-11e', titre: 'Paris 11e', description: 'Huit affaires rapportées par la presse dans le 11e arrondissement de Paris : déroulés, décisions, et réponses publiques parisiennes.' } },
-    { params: { hub: 'bordeaux-gironde' }, props: { hub: 'bordeaux-gironde', titre: 'Bordeaux / Gironde', description: 'Frida-Kahlo et Cenon : déroulés sourcés, déclarations du procureur et des élus, versions divergentes.' } },
-    { params: { hub: 'hautes-alpes' }, props: { hub: 'hautes-alpes', titre: 'Hautes-Alpes', description: 'Deux affaires jugées à Gap : ce qui était poursuivi, requis, retenu et écarté, et la réponse des institutions.' } },
-    { params: { hub: 'landes' }, props: { hub: 'landes', titre: 'Landes', description: 'Deux affaires rapportées à Tarnos et à Mées : déroulés sourcés, réponses du parquet, de la Ville et de l’Éducation nationale, aucun jugement rapporté.' } },
+    ...dossiersSeuls,
+    publie('paris-11e') ? dossier('paris-11e')
+      : { params: { hub: 'paris-11e' }, props: { hub: 'paris-11e', titre: 'Paris 11e', vue: 'paris-11e', description: 'Huit affaires rapportées par la presse dans le 11e arrondissement de Paris : déroulés, décisions, et réponses publiques parisiennes.' } },
+    ...['bordeaux-gironde', 'hautes-alpes', 'landes'].filter((s) => qualification(s) === 'navigation').map((s) => nav(s, REDIGES[s])),
   ];
 }
-const { hub, titre, description } = Astro.props as { hub: string; titre: string; description: string };
+const { hub, titre, description, vue } = Astro.props as { hub: string; titre: string; description: string; vue: 'dossier' | 'navigation' | 'paris-11e' };
 const nMatiere = matiereHub(hub).length;
-// Affaires dont la fiche a changé d'état depuis la rédaction du Hub : les repères de la page peuvent ne pas en tenir compte (dit, jamais masqué).
+// Affaires dont la fiche a changé d'état depuis la rédaction : les repères de la page peuvent ne pas en tenir compte (dit, jamais masqué).
 const { matiere } = chargerHub(hub);
-const depassees = casesParIds(matiere.ordre ?? []).filter((c) => dossierDepasse(c, matiere.dossiers?.[c.case_id]));
+const depassees = vue === 'paris-11e' ? casesParIds(matiere.ordre ?? []).filter((c) => dossierDepasse(c, matiere.dossiers?.[c.case_id])) : [];
+const titrePage = vue === 'navigation' ? `${titre} : affaires publiées — sousnosyeux` : vue === 'dossier' ? `${titre} — dossier — sousnosyeux` : `${titre} — territoires — sousnosyeux`;
 ---
 
-<Layout title={`${titre} — territoires — sousnosyeux`} {description}>
+<Layout title={titrePage} {description}>
   <Habillage />
   {depassees.length > 0 && (
     <div class="terr maj-attente" role="note" style="padding-bottom: 0" data-depassees={depassees.map((c) => c.case_id).join(',')}>
@@ -46,11 +58,9 @@ const depassees = casesParIds(matiere.ordre ?? []).filter((c) => dossierDepasse(
       </p>
     </div>
   )}
-  <div data-hub={hub} data-matiere={nMatiere} style="display: contents">
-    {hub === 'paris-11e' && <Paris11e />}
-    {hub === 'bordeaux-gironde' && <Bordeaux />}
-    {hub === 'hautes-alpes' && <HautesAlpes />}
-    {hub === 'landes' && <Landes />}
-    {!['paris-11e', 'bordeaux-gironde', 'hautes-alpes', 'landes'].includes(hub) && <HubGenerique hub={hub} />}
+  <div data-hub={hub} data-matiere={nMatiere} data-vue={vue} style="display: contents">
+    {vue === 'paris-11e' && <Paris11e />}
+    {vue === 'dossier' && <DossierEditorial slug={hub} />}
+    {vue === 'navigation' && <Navigation hub={hub} titre={titre} />}
   </div>
 </Layout>

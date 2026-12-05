@@ -1342,5 +1342,409 @@
     ],
     "limite": "Ces chiffres décrivent la réponse publique, pas la fréquence des faits dans le 11e : ils concernent Paris entier et SNY ne documente que ce que la presse rapporte. Éducation nationale : aucune déclaration propre à ces écoles retrouvée.",
     "chapeau": "Depuis l’été 2025, la presse rapporte huit affaires distinctes dans des écoles et une crèche du 11e : ce ne sont pas les épisodes d’une même procédure. Elles s’inscrivent dans un débat parisien auquel les pouvoirs publics ont répondu par étapes — suspensions d’animateurs dès 2025, plan d’action en avril 2026, commission indépendante installée en juillet, rapport du Sénat présenté en octobre."
+  },
+  "dossier_editorial": {
+    "statut": "a_valider",
+    "redige_le": "2026-12-05",
+    "titre": "Violences dans le périscolaire parisien : quelles réponses institutionnelles ?",
+    "chapo": "Depuis l’automne 2025, des plaintes visant des animateurs du temps périscolaire se sont multipliées dans les écoles publiques parisiennes, où ces animateurs sont employés par la Ville de Paris. Ce dossier suit ce qui dépasse chaque affaire : les mesures de la Ville, les bilans du parquet, les travaux du Sénat et d’une commission indépendante, les plaintes de familles qui mettent en cause la gestion du service. Chaque affaire garde sa fiche. Les personnes mises en cause, comme les responsables visés par des plaintes, bénéficient de la présomption d’innocence.",
+    "affaires_commun": "Selon les sources, ces affaires concernent le temps périscolaire d’écoles publiques parisiennes, assuré par des animateurs de la Ville : elles relèvent du service visé par les mesures, les enquêtes et les rapports de ce dossier. Ce rattachement ne démontre ni un dysfonctionnement propre à chaque affaire, ni un lien entre elles. Leur nombre reflète la couverture de sousnosyeux, pas l’ampleur des faits : le Sénat fait état de 235 enquêtes pénales ouvertes à Paris.",
+    "affaires": [
+      {
+        "case_id": "FR-2026-0005",
+        "precision": "Réunie avec Volontaires dans une même information judiciaire ; plainte commune annoncée par les familles des deux écoles (dossier dédié)."
+      },
+      {
+        "case_id": "POC-10",
+        "precision": "Réunie avec Saint-Dominique dans une même information judiciaire ; plainte commune annoncée par les familles des deux écoles (dossier dédié)."
+      },
+      {
+        "case_id": "POC-05"
+      },
+      {
+        "case_id": "POC-09"
+      },
+      {
+        "case_id": "POC-07"
+      },
+      {
+        "case_id": "POC-06"
+      },
+      {
+        "case_id": "POC-08"
+      },
+      {
+        "case_id": "FR-2026-0023"
+      },
+      {
+        "case_id": "PARIS-006"
+      },
+      {
+        "case_id": "FR-2026-0001"
+      },
+      {
+        "case_id": "FR-2026-0024"
+      },
+      {
+        "case_id": "PARIS-004"
+      },
+      {
+        "case_id": "FR-2026-0006"
+      },
+      {
+        "case_id": "PARIS-007"
+      },
+      {
+        "case_id": "FR-2026-0008"
+      },
+      {
+        "case_id": "POC-04",
+        "precision": "Agent de la Ville ; une enquête administrative de l’Inspection générale de la Ville a été restituée aux parents en janvier 2026, selon la fiche."
+      }
+    ],
+    "hors_perimetre": [
+      {
+        "case_id": "FR-2026-0016",
+        "raison": "Crèche : les crèches ne relèvent pas du temps périscolaire des écoles et le plan d’action de la Ville ne les mentionne pas. L’affaire reste publiée sur la carte ; sa fiche individuelle est soumise à validation."
+      }
+    ],
+    "acteurs": [
+      {
+        "nom": "Ville de Paris (maire, direction des affaires scolaires)",
+        "categorie": "Collectivité",
+        "site": {
+          "libelle": "paris.fr — plan d’action",
+          "url": "https://www.paris.fr/pages/un-nouveau-plan-d-action-contre-les-violences-faites-aux-enfants-34461"
+        },
+        "role": "Employeur des animateurs : elle les recrute, reçoit les signalements et décide des suspensions. Auteur du plan d’action du 14 avril 2026 et commanditaire de la commission indépendante. Elle est visée, avec des élus et des responsables de ses services, par des plaintes de familles ; l’ancienne maire conteste, par son avocat, qu’une infraction puisse lui être reprochée.",
+        "sources": [
+          {
+            "media": "paris.fr",
+            "publie_le": "2026-04-14",
+            "url": "https://www.paris.fr/pages/un-nouveau-plan-d-action-contre-les-violences-faites-aux-enfants-34461"
+          },
+          {
+            "media": "ICI",
+            "publie_le": "2026-10-11",
+            "url": "https://www.ici.fr/ile-de-france/paris-75/paris/periscolaire-a-paris-de-nouvelles-familles-portent-plainte-dans-le-cadre-de-l-enquete-sur-les-violences-sexuelles-9444315"
+          }
+        ]
+      },
+      {
+        "nom": "Parquet de Paris",
+        "categorie": "Justice",
+        "role": "Conduit les enquêtes ouvertes dans les écoles et publie des bilans d’ensemble ; la procureure a indiqué avoir joint les plaintes visant des élus.",
+        "sources": [
+          {
+            "media": "France 3 Paris Île-de-France",
+            "publie_le": "2026-08-31",
+            "url": "https://france3-regions.franceinfo.fr/paris-ile-de-france/paris/violences-dans-le-periscolaire-a-paris-203-enquetes-actuellement-ouvertes-par-le-parquet-de-paris-3408983.html"
+          },
+          {
+            "media": "ICI",
+            "publie_le": "2026-09-10",
+            "url": "https://www.ici.fr/infos/faits-divers-justice/periscolaire-a-paris-des-investigations-lancees-apres-les-plaintes-visant-anne-hidalgo-et-emmanuel-gregoire-1971088"
+          }
+        ]
+      },
+      {
+        "nom": "Commission indépendante présidée par Antoine Garapon, ancien juge des enfants",
+        "categorie": "Institution",
+        "role": "Créée par la Ville avec « carte blanche » pour analyser la gestion du périscolaire depuis la réforme des rythmes scolaires de 2013.",
+        "sources": [
+          {
+            "media": "Ouest-France",
+            "publie_le": "2026-07-01",
+            "url": "https://www.ouest-france.fr/faits-divers/violence-sexuelle/periscolaire-a-paris-la-commission-denquete-presidee-par-lex-juge-des-enfants-antoine-garapon-installee-4c048212-7521-11f1-9172-187ee382b87f"
+          }
+        ]
+      },
+      {
+        "nom": "Sénat — mission d’information de la commission de la culture, dotée des prérogatives d’une commission d’enquête (président : Pierre-Antoine Levi ; rapporteure : Agnès Evren)",
+        "categorie": "Parlement",
+        "site": {
+          "libelle": "senat.fr — rapport",
+          "url": "https://www.senat.fr/salle-de-presse/dernieres-conferences-de-presse/page-de-detail/violences-dans-le-periscolaire-8381.html"
+        },
+        "role": "A enquêté sur les violences dans le périscolaire en France, avec un volet consacré à Paris, et auditionné les services de la Ville.",
+        "sources": [
+          {
+            "media": "Sénat — L’essentiel du rapport",
+            "publie_le": "2026-10-15",
+            "url": "https://www.senat.fr/fileadmin/cru-1796113076/Commissions/Culture_Education_Communication/2025-2026/Essentiel_MI_Violences_periscolaires.pdf"
+          },
+          {
+            "media": "Public Sénat",
+            "publie_le": "2026-10-08",
+            "url": "https://www.publicsenat.fr/emission/100-senat/violences-dans-le-periscolaire-parisien-audition-des-services-de-la-ville-e79"
+          }
+        ]
+      },
+      {
+        "nom": "Collectif #MeTooEcole",
+        "categorie": "Collectif de parents",
+        "role": "Accompagne des familles d’écoles des 9e, 11e et 15e arrondissements dans une plainte visant la Ville et des élus.",
+        "sources": [
+          {
+            "media": "France 3 Paris Île-de-France",
+            "publie_le": "2026-09-04",
+            "url": "https://france3-regions.franceinfo.fr/paris-ile-de-france/paris/periscolaire-a-paris-une-omerta-systemique-des-familles-deposent-plainte-contre-emmanuel-gregoire-et-anne-hidalgo-3411242.html"
+          }
+        ]
+      },
+      {
+        "nom": "Familles de Saint-Dominique (7e) et de Volontaires (15e)",
+        "categorie": "Familles",
+        "voir_dossier": "paris-7e-15e",
+        "role": "Ont annoncé une plainte commune contre des élus et des responsables de la Ville, en lien avec le déplacement d’un animateur d’une école à l’autre.",
+        "sources": [
+          {
+            "media": "Le Journal du Dimanche",
+            "publie_le": "2026-10-11",
+            "url": "https://www.lejdd.fr/Societe/scandale-du-periscolaire-nouvelle-plainte-contre-des-responsables-parisiens-185787"
+          },
+          {
+            "media": "ICI",
+            "publie_le": "2026-10-11",
+            "url": "https://www.ici.fr/ile-de-france/paris-75/paris/periscolaire-a-paris-de-nouvelles-familles-portent-plainte-dans-le-cadre-de-l-enquete-sur-les-violences-sexuelles-9444315"
+          }
+        ]
+      },
+      {
+        "nom": "Innocence en Danger",
+        "categorie": "Association",
+        "site": {
+          "libelle": "Dossier périscolaire de l’association",
+          "url": "https://www.innocenceendanger.org/dossier-periscolaire"
+        },
+        "role": "Association de protection de l’enfance ; tient un dossier public de suivi des affaires du périscolaire parisien.",
+        "sources": [
+          {
+            "media": "Innocence en Danger",
+            "publie_le": null,
+            "url": "https://www.innocenceendanger.org/dossier-periscolaire"
+          }
+        ]
+      },
+      {
+        "nom": "L’Enfant Bleu",
+        "categorie": "Association",
+        "site": {
+          "libelle": "Publication du 21 juillet 2026",
+          "url": "https://enfantbleu.org/violences-dans-le-periscolaire-comment-lenfant-bleu-accompagne-les-collectivites/"
+        },
+        "role": "Association de protection de l’enfance ; présente son accompagnement des collectivités et indique s’être constituée partie civile dans l’affaire Alphonse-Baudin (indication non confirmée par une autre source consultée).",
+        "sources": [
+          {
+            "media": "L’Enfant Bleu",
+            "publie_le": "2026-07-21",
+            "url": "https://enfantbleu.org/violences-dans-le-periscolaire-comment-lenfant-bleu-accompagne-les-collectivites/"
+          }
+        ]
+      },
+      {
+        "nom": "Syndicats d’animateurs",
+        "categorie": "Syndicats",
+        "role": "Représentent les animateurs ; ont appelé à la grève en mai et en juin 2026 et demandent des créations de postes.",
+        "sources": [
+          {
+            "media": "franceinfo",
+            "publie_le": "2026-06-08",
+            "url": "https://www.franceinfo.fr/societe/education/violences-dans-le-periscolaire/violences-dans-le-periscolaire-a-paris-les-animateurs-de-nouveau-appeles-a-faire-greve-jusqu-au-16-juin_8050382.html"
+          }
+        ]
+      }
+    ],
+    "lien": {
+      "natures": [
+        "organisationnel",
+        "institutionnel"
+      ],
+      "perimetre": "Écoles publiques de Paris, sur le temps périscolaire organisé par la Ville (direction des affaires scolaires, Dasco). Le plan d’action municipal couvre le temps scolaire et le périscolaire ; il ne mentionne pas les crèches, qui restent hors de ce dossier.",
+      "texte": "Le lien est d’abord organisationnel : dans toutes ces écoles, la même direction municipale recrute les animateurs, reçoit les signalements et décide des suspensions. Il est aussi institutionnel : la Ville, le parquet de Paris et le Sénat ont traité ces affaires comme un ensemble. Le constat d’un « phénomène systémique » est celui du Sénat ; sousnosyeux ne l’étend pas à chacune des affaires listées, entre lesquelles aucun lien direct n’est établi (sauf Saint-Dominique et Volontaires, réunies dans une même information judiciaire).",
+      "sources": [
+        {
+          "media": "paris.fr",
+          "publie_le": "2026-04-14",
+          "url": "https://www.paris.fr/pages/un-nouveau-plan-d-action-contre-les-violences-faites-aux-enfants-34461"
+        },
+        {
+          "media": "Sénat — L’essentiel du rapport",
+          "publie_le": "2026-10-15",
+          "url": "https://www.senat.fr/fileadmin/cru-1796113076/Commissions/Culture_Education_Communication/2025-2026/Essentiel_MI_Violences_periscolaires.pdf"
+        }
+      ],
+      "evolution": [
+        {
+          "date": "2025-10",
+          "date_libelle": "Automne 2025",
+          "texte": "Des affaires survenues à Paris sont médiatisées à partir de l’automne 2025. Selon le Sénat, « ce ne sont donc pas les institutions qui ont donné l’alerte » : la prise de conscience est venue des familles et de cette médiatisation.",
+          "sources": [
+            {
+              "media": "Sénat — L’essentiel du rapport",
+              "publie_le": "2026-10-15",
+              "url": "https://www.senat.fr/fileadmin/cru-1796113076/Commissions/Culture_Education_Communication/2025-2026/Essentiel_MI_Violences_periscolaires.pdf"
+            }
+          ]
+        },
+        {
+          "date": "2026-05-22",
+          "texte": "Le parquet de Paris fait état de trois informations judiciaires ouvertes et de cinq procès déjà programmés, principalement dans des écoles des 11e, 15e et 20e arrondissements.",
+          "sources": [
+            {
+              "media": "France 3 Paris Île-de-France",
+              "publie_le": "2026-05-22",
+              "url": "https://france3-regions.franceinfo.fr/paris-ile-de-france/paris/cinq-proces-deja-programmes-dans-l-affaire-du-periscolaire-a-paris-3355093.html"
+            }
+          ]
+        },
+        {
+          "date": "2026-08-31",
+          "texte": "Bilan du parquet rapporté par France 3 : 203 enquêtes ouvertes concernant 184 écoles, sans compter les crèches ; 47 classées sans suite ; six affaires renvoyées devant un tribunal.",
+          "sources": [
+            {
+              "media": "France 3 Paris Île-de-France",
+              "publie_le": "2026-08-31",
+              "url": "https://france3-regions.franceinfo.fr/paris-ile-de-france/paris/violences-dans-le-periscolaire-a-paris-203-enquetes-actuellement-ouvertes-par-le-parquet-de-paris-3408983.html"
+            }
+          ]
+        },
+        {
+          "date": "2026-09-04",
+          "texte": "Une quinzaine de familles d’écoles des 9e, 11e et 15e arrondissements, accompagnées par #MeTooEcole, déposent plainte contre la Ville, l’ancienne maire, l’actuel maire et un ancien premier adjoint (mise en danger délibérée d’autrui, non-assistance à personne en danger, non-dénonciation). Le 10 septembre, la procureure indique que plusieurs plaintes visant notamment l’ancienne et l’actuel maire ont été jointes et que des enquêtes ont été ouvertes.",
+          "sources": [
+            {
+              "media": "France 3 Paris Île-de-France",
+              "publie_le": "2026-09-04",
+              "url": "https://france3-regions.franceinfo.fr/paris-ile-de-france/paris/periscolaire-a-paris-une-omerta-systemique-des-familles-deposent-plainte-contre-emmanuel-gregoire-et-anne-hidalgo-3411242.html"
+            },
+            {
+              "media": "ICI",
+              "publie_le": "2026-09-10",
+              "url": "https://www.ici.fr/infos/faits-divers-justice/periscolaire-a-paris-des-investigations-lancees-apres-les-plaintes-visant-anne-hidalgo-et-emmanuel-gregoire-1971088"
+            }
+          ]
+        },
+        {
+          "date": "2026-10-11",
+          "texte": "Les familles de Saint-Dominique et de Volontaires annoncent une plainte commune pour le 12 octobre, visant des élus et des responsables de la Ville (dossier dédié).",
+          "sources": [
+            {
+              "media": "Le Journal du Dimanche",
+              "publie_le": "2026-10-11",
+              "url": "https://www.lejdd.fr/Societe/scandale-du-periscolaire-nouvelle-plainte-contre-des-responsables-parisiens-185787"
+            },
+            {
+              "media": "ICI",
+              "publie_le": "2026-10-11",
+              "url": "https://www.ici.fr/ile-de-france/paris-75/paris/periscolaire-a-paris-de-nouvelles-familles-portent-plainte-dans-le-cadre-de-l-enquete-sur-les-violences-sexuelles-9444315"
+            }
+          ]
+        },
+        {
+          "date": "2026-10-15",
+          "texte": "Le rapport du Sénat relève, à Paris, « une crise d’une ampleur exceptionnelle » : 235 enquêtes pénales ouvertes et plus d’une école maternelle publique sur trois visée par une enquête, d’après les données de la procureure. Il cite des facteurs propres à la Ville depuis 2013 : réforme des rythmes appliquée dans l’urgence, emploi reposant largement sur la vacation, recommandations d’inspection insuffisamment suivies, absence de traçabilité des incidents, pratiques de signalement en retrait des exigences du code de procédure pénale. Il conclut que, « même si une enquête ouverte ne vaut pas fait établi », ces chiffres traduisent « un phénomène systémique dans le périscolaire parisien ».",
+          "sources": [
+            {
+              "media": "Sénat — L’essentiel du rapport",
+              "publie_le": "2026-10-15",
+              "url": "https://www.senat.fr/fileadmin/cru-1796113076/Commissions/Culture_Education_Communication/2025-2026/Essentiel_MI_Violences_periscolaires.pdf"
+            }
+          ]
+        }
+      ]
+    },
+    "reponses": [
+      {
+        "titre": "Plan d’action et réformes de la Ville",
+        "items": [
+          {
+            "date": "2026-04-14",
+            "niveau": "decision",
+            "acteur": "Conseil de Paris",
+            "texte": "Adopte un plan d’action en six axes : transparence et information des familles, culture du signalement, formation des agents, recrutement et contrôle renforcés, prise en charge des victimes, convention citoyenne. Mesures annoncées : formation annuelle obligatoire, cellule d’écoute pour les familles, « école parisienne du périscolaire » à la rentrée 2026.",
+            "sources": [
+              {
+                "media": "paris.fr",
+                "publie_le": "2026-04-14",
+                "url": "https://www.paris.fr/pages/un-nouveau-plan-d-action-contre-les-violences-faites-aux-enfants-34461"
+              }
+            ]
+          },
+          {
+            "date": "2026-07-01",
+            "niveau": "mise_en_oeuvre",
+            "acteur": "Ville de Paris",
+            "texte": "La commission indépendante, annoncée le 9 juin, est installée ; son président espère remettre ses conclusions début 2027.",
+            "sources": [
+              {
+                "media": "Ouest-France",
+                "publie_le": "2026-07-01",
+                "url": "https://www.ouest-france.fr/faits-divers/violence-sexuelle/periscolaire-a-paris-la-commission-denquete-presidee-par-lex-juge-des-enfants-antoine-garapon-installee-4c048212-7521-11f1-9172-187ee382b87f"
+              },
+              {
+                "media": "TIME France",
+                "publie_le": "2026-06-10",
+                "url": "https://www.timefrance.fr/societe/periscolaire-a-paris-de-nouveaux-animateurs-suspendus-une-commission-denquete-bientot-lancee/"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "titre": "Suspensions",
+        "items": [
+          {
+            "date": "2026-06-09",
+            "niveau": "mise_en_oeuvre",
+            "acteur": "Ville de Paris",
+            "texte": "132 animateurs suspendus depuis le 1er janvier 2026, dont 52 pour suspicion de violences sexuelles ou sexistes, sur environ 14 000, selon la Ville. Une suspension est une mesure conservatoire, pas une sanction.",
+            "sources": [
+              {
+                "media": "TIME France",
+                "publie_le": "2026-06-10",
+                "url": "https://www.timefrance.fr/societe/periscolaire-a-paris-de-nouveaux-animateurs-suspendus-une-commission-denquete-bientot-lancee/"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "titre": "Recommandations nationales",
+        "items": [
+          {
+            "date": "2026-10-15",
+            "niveau": "recommandation",
+            "acteur": "Sénat",
+            "texte": "Rapport adopté à l’unanimité : 25 recommandations en cinq axes, dont l’attestation d’honorabilité obligatoire avant toute prise de poste, un fichier des suspensions et des interdictions partagé entre tous les secteurs accueillant des enfants, et une sanction pénale pour défaut de signalement au préfet de faits graves.",
+            "sources": [
+              {
+                "media": "Sénat — L’essentiel du rapport",
+                "publie_le": "2026-10-15",
+                "url": "https://www.senat.fr/fileadmin/cru-1796113076/Commissions/Culture_Education_Communication/2025-2026/Essentiel_MI_Violences_periscolaires.pdf"
+              },
+              {
+                "media": "TIME France",
+                "publie_le": "2026-10-16",
+                "url": "https://www.timefrance.fr/politique/periscolaire-les-25-mesures-du-senat-pour-colmater-des-failles-systemiques/"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "suites": [
+      "Conclusions de la commission indépendante, attendues début 2027 selon son président.",
+      "Mise en œuvre du plan d’action de la Ville et suites données aux recommandations du Sénat.",
+      "Enquêtes ouvertes sur les plaintes visant des élus et des responsables de la Ville."
+    ],
+    "limites": [
+      "La mise en œuvre des mesures annoncées par la Ville n’est pas documentée dans les sources lues.",
+      "Les chiffres viennent de la Ville, du parquet et du Sénat ; ils décomptent des procédures et des mesures conservatoires, pas des faits établis. Ils varient selon leur date (203 enquêtes au 31 août selon le parquet, 235 selon le rapport du Sénat d’octobre).",
+      "Plaintes et accusations ne valent pas preuve ; aucune mise en examen des responsables visés n’est rapportée dans les sources lues."
+    ],
+    "voir_aussi": [
+      "paris-7e-15e"
+    ]
   }
 }
