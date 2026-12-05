@@ -1,156 +1,158 @@
 ---
 // DOSSIER ÉDITORIAL (doctrine « dossier éditorial », scripts/lib/qualification-hubs.mjs) : un lien transversal EXPLICITEMENT documenté entre plusieurs
 // affaires. Rendu de `dossier_editorial` (data/hub-matiere/<slug>.json) — servi publiquement seulement quand `statut === 'publie'` (GO consigné dans le
-// fichier) ; sinon uniquement en prévisualisation (build SNY_DRAFTS). Chaque affaire garde sa fiche : rien de ce qui est propre à une affaire n'est
-// présenté comme commun ; les responsables visés sont désignés par leur fonction ; présomption d'innocence rappelée.
-import Dossier from '../Dossier.astro';
-import Limites from '../Limites.astro';
+// fichier) ; sinon uniquement en prévisualisation (build SNY_DRAFTS).
+//
+// Structure : 1. titre et chapô · 2. affaires (justification commune, précisions individuelles) · 3. acteurs (rôle, sans chronologie) · 4. lien et évolution
+// datée · 5. réponses et changements concrets · 6. suites, limites · 7. sources et dossiers liés.
+// Aucune liste brute de matière projetée : une information validée ultérieurement n'entre dans le dossier que rédigée dans sa section (maintenance :
+// proposition de mise à jour, destinations.mjs). Chaque affaire garde sa fiche ; les responsables visés sont désignés par leur fonction.
 import Src from './SourcesEnLigne.astro';
 import { casesParIds, libelleStatut, statutCat, statutCourant, idsAffichables } from '../../lib/territoires';
-import { chargerHub, matiereHub, carteReponse, libelleDate } from '../../lib/hub-matiere';
-import { fichePubliee, dossierDe, HUBS } from '../../lib/fiche';
+import { chargerHub, libelleDate } from '../../lib/hub-matiere';
+import { fichePubliee, dossierDe } from '../../lib/fiche';
+import { dateLongue } from '../../lib/etat-wording';
 
 interface Props { slug: string }
 const { slug } = Astro.props;
 const { matiere } = chargerHub(slug);
 const de = matiere.dossier_editorial;
-const rattachement = Object.fromEntries((de.affaires ?? []).map((a: any) => [a.case_id, a.rattachement]));
+const brouillon = Astro.url.pathname.startsWith('/brouillons');
+const precision = Object.fromEntries((de.affaires ?? []).map((a: any) => [a.case_id, a.precision]));
 const cases = casesParIds(idsAffichables((de.affaires ?? []).map((a: any) => a.case_id)));
-const hors = casesParIds(idsAffichables((de.hors_perimetre ?? []).map((a: any) => a.case_id)));
-const raisonHors = Object.fromEntries((de.hors_perimetre ?? []).map((a: any) => [a.case_id, a.raison]));
+// Hors périmètre : une ligne, jamais une fiche détaillée. Pas de disparition silencieuse : la garde de [hub].astro refuse la publication du dossier tant que
+// l'affaire n'a pas de fiche publique (elle est sinon seulement sur la carte).
+const hors = (de.hors_perimetre ?? []).map((h: any) => ({ ...h, c: casesParIds(idsAffichables([h.case_id]))[0] })).filter((h: any) => h.c);
 const NATURE_LIEN: Record<string, string> = { judiciaire: 'Lien judiciaire', organisationnel: 'Lien organisationnel', institutionnel: 'Lien institutionnel', 'sociétal': 'Lien sociétal' };
-const NATURE_FAIT: Record<string, string> = { fait: 'Fait sourcé', position: 'Position attribuée', chiffre: 'Chiffre attribué', procedure: 'Procédure' };
-const NIVEAU: Record<string, string> = { annonce: 'Annonce', decision: 'Décision', mise_en_oeuvre: 'Mise en œuvre', resultat: 'Résultat rapporté' };
-const valides = matiereHub(slug).map(carteReponse);
-const autres = (de.voir_aussi ?? []).map((s: string) => { try { const x = chargerHub(s).matiere.dossier_editorial; return x?.statut === 'publie' || Astro.url.pathname.startsWith('/brouillons') ? { s, titre: x.titre } : null; } catch { return null; } }).filter(Boolean);
-const lienDossier = (s: string) => (Astro.url.pathname.startsWith('/brouillons') ? `/brouillons/territoires/dossier-${s}/` : `/territoires/${s}/`);
-// Toutes les sources citées par la rédaction du dossier, dédupliquées, par date de publication.
+const NIVEAU: Record<string, string> = { annonce: 'Annoncé', decision: 'Décidé', mise_en_oeuvre: 'Mis en œuvre', resultat: 'Résultat rapporté', recommandation: 'Recommandation' };
+// État lisible : celui de la fiche (état validé), avec l'appel quand il est documenté (« Relaxe frappée d’appel », jamais une relaxe présentée comme acquise).
+const etat = (c: any) => {
+  const s = statutCourant(c);
+  const appel = (c.etat?.suites ?? []).includes('APPEL_EN_COURS') || dossierDe(c.case_id).d?.appel === true;
+  if (s === 'relaxe / non-lieu / classement' && appel) return 'Relaxe frappée d’appel';
+  return `${libelleStatut(s, c.etat)}${appel ? ' — appel en cours' : ''}`;
+};
+const dateEvo = (d: string) => (/^\d{4}-\d{2}-\d{2}$/.test(d) ? dateLongue(d) : libelleDate(d, 'evenement'));
+const lienDossier = (s: string) => (brouillon ? `/brouillons/territoires/dossier-${s}/` : `/territoires/${s}/`);
+const autres = (de.voir_aussi ?? []).map((s: string) => { try { const x = chargerHub(s).matiere.dossier_editorial; return x && (x.statut === 'publie' || brouillon) ? { s, titre: x.titre } : null; } catch { return null; } }).filter(Boolean);
+// Toutes les sources citées par la rédaction, dédupliquées, par date de publication.
 const toutes = new Map<string, any>();
 const ajout = (s: any) => s?.url && !toutes.has(s.url) && toutes.set(s.url, s);
 (de.lien?.sources ?? []).forEach(ajout);
-for (const a of de.acteurs ?? []) for (const x of a.actions ?? []) (x.sources ?? []).forEach(ajout);
-for (const r of de.ce_qui_relie ?? []) (r.sources ?? []).forEach(ajout);
+for (const a of de.acteurs ?? []) (a.sources ?? []).forEach(ajout);
+for (const e of de.lien?.evolution ?? []) (e.sources ?? []).forEach(ajout);
 for (const g of de.reponses ?? []) for (const i of g.items ?? []) (i.sources ?? []).forEach(ajout);
-const sources = [...toutes.values()].sort((a, b) => String(a.publie_le ?? '').localeCompare(String(b.publie_le ?? '')));
+const sources = [...toutes.values()].sort((a, b) => String(a.publie_le ?? '9').localeCompare(String(b.publie_le ?? '9')));
 ---
 
-<div class="terr" data-qualification="dossier" data-statut={de.statut}>
-  {de.statut !== 'publie' && <p class="encart limites" role="note">Version de revue : ce dossier n’est pas publié (statut « {de.statut} »). Il attend un GO éditorial.</p>}
+<div class="terr dossier-ed" data-qualification="dossier" data-statut={de.statut}>
+  {de.statut !== 'publie' && <p class="encart limites" role="note">Version de revue : ce dossier n’est pas publié. Il attend un GO éditorial.</p>}
   <p class="eyebrow">Dossier éditorial</p>
   <h1>{de.titre}</h1>
   <p class="lede">{de.chapo}</p>
 
-  <section aria-label="Ce qui relie ces affaires">
-    <h2>Le lien documenté</h2>
-    <p class="natures">{(de.lien?.natures ?? []).map((n: string) => <span class="badge">{NATURE_LIEN[n] ?? n}</span>)}</p>
-    <p class="texte">{de.lien?.texte}</p>
-    {de.lien?.perimetre && <p class="note"><strong>Périmètre.</strong> {de.lien.perimetre}</p>}
-    {de.lien?.sources?.length > 0 && <p class="src">Sources : <Src l={de.lien.sources} /></p>}
+  <section aria-label="Affaires concernées">
+    <h2>Les affaires concernées</h2>
+    <p class="commun">{de.affaires_commun}</p>
+    <ul class="affaires">
+      {cases.map((c: any) => (
+        <li id={c.case_id.toLowerCase()} class="affaire">
+          <span class="nom">{fichePubliee(c.case_id) ? <a href={`/affaires/${c.case_id.toLowerCase()}/`}>{c.etablissement}</a> : c.etablissement}</span>
+          <span class="commune">{c.commune}</span>
+          <span class={`statut ${statutCat(statutCourant(c))}`}>{etat(c)}</span>
+          {precision[c.case_id] && <span class="precision">{precision[c.case_id]}</span>}
+        </li>
+      ))}
+    </ul>
+    <p class="note">État affiché : celui de la fiche de chaque affaire. Les personnes mises en cause bénéficient de la présomption d’innocence.</p>
   </section>
 
-  <section aria-label="Affaires rattachées">
-    <h2>Les affaires rattachées</h2>
-    {de.affaires_note && <p class="note">{de.affaires_note}</p>}
-    <div class="table">
-      <table>
-        <thead><tr><th>Affaire</th><th>État publié</th><th>Rattachement au dossier</th></tr></thead>
-        <tbody>
-          {cases.map((c: any) => (
-            <tr id={c.case_id.toLowerCase()}>
-              <td>{fichePubliee(c.case_id) ? <a href={`/affaires/${c.case_id.toLowerCase()}/`}>{c.etablissement}</a> : c.etablissement}<br /><span class="commune">{c.commune}</span></td>
-              <td><span class={`statut ${statutCat(statutCourant(c))}`}>{libelleStatut(statutCourant(c), c.etat)}</span></td>
-              <td>{rattachement[c.case_id]}</td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    </div>
-    <p class="note">Chaque affaire est distincte et suit sa propre procédure. Les personnes mises en cause bénéficient de la présomption d’innocence.</p>
-  </section>
-
-  {(de.acteurs ?? []).length > 0 && (
-    <section aria-label="Acteurs">
-      <h2>Les acteurs et ce qu’ils ont fait</h2>
-      <div class="acteurs">
-        {de.acteurs.map((a: any) => (
-          <div class="acteur">
-            <p class="nom">{a.nom} <span class="cat">{a.categorie}</span></p>
-            <ul>{(a.actions ?? []).map((x: any) => <li>{x.date && <span class="d">{libelleDate(x.date, 'evenement')} · </span>}{x.texte} {x.sources?.length > 0 && <span class="src">(<Src l={x.sources} />)</span>}</li>)}</ul>
-            {a.site && <p class="site"><a href={a.site.url} target="_blank" rel="noopener noreferrer">{a.site.libelle} ↗</a></p>}
-            {a.voir_dossier && <p class="site"><a href={lienDossier(a.voir_dossier)}>Voir le dossier dédié →</a></p>}
-          </div>
-        ))}
-      </div>
-    </section>
-  )}
-
-  {(de.ce_qui_relie ?? []).length > 0 && (
-    <section aria-label="Ce qui relie">
-      <h2>Ce qui relie ces affaires</h2>
-      <ul class="relie">{de.ce_qui_relie.map((r: any) => <li><span class="badge">{NATURE_FAIT[r.nature] ?? r.nature}</span> {r.texte} {r.sources?.length > 0 && <span class="src">(<Src l={r.sources} />)</span>}</li>)}</ul>
-    </section>
-  )}
-
-  {(de.reponses ?? []).length > 0 && (
-    <section aria-label="Réponses publiques">
-      <h2>Réponses publiques</h2>
-      {de.reponses.map((g: any) => (
-        <div class="groupe">
-          <h3>{g.titre}</h3>
-          <ul>{(g.items ?? []).map((i: any) => <li><span class="d">{i.date ? libelleDate(i.date, 'evenement') : 'Date non établie'}{i.niveau ? ` · ${NIVEAU[i.niveau] ?? i.niveau}` : ''}</span> <strong>{i.acteur}</strong> — {i.texte} {i.sources?.length > 0 && <span class="src">(<Src l={i.sources} />)</span>}</li>)}</ul>
+  <section aria-label="Acteurs">
+    <h2>Les acteurs</h2>
+    <dl class="acteurs">
+      {(de.acteurs ?? []).map((a: any) => (
+        <div class="acteur">
+          <dt>{a.nom} <span class="cat">{a.categorie}</span></dt>
+          <dd>
+            {a.role} {a.sources?.length > 0 && <span class="src">(<Src l={a.sources} />)</span>}
+            {(a.site || a.voir_dossier) && (
+              <span class="liens">
+                {a.site && <a href={a.site.url} target="_blank" rel="noopener noreferrer">{a.site.libelle} ↗</a>}
+                {a.voir_dossier && <a href={lienDossier(a.voir_dossier)}>Voir le dossier dédié →</a>}
+              </span>
+            )}
+          </dd>
         </div>
       ))}
-      {valides.length > 0 && (
-        <div class="groupe">
-          <h3>Informations validées depuis la rédaction</h3>
-          <ul>{valides.map((i: any) => <li><span class="d">{libelleDate(i.date, i.date_nature)}</span> <strong>{i.acteur}</strong> — {i.texte} {i.source?.url && <span class="src">(<Src l={[i.source]} />)</span>}</li>)}</ul>
-        </div>
-      )}
-    </section>
-  )}
-
-  {(de.suites ?? []).length > 0 && (<section aria-label="Suites attendues"><h2>Ce qui est attendu</h2><ul class="relie">{de.suites.map((s: string) => <li>{s}</li>)}</ul></section>)}
-
-  <section aria-label="Limites">
-    <h2>Limites et inconnues</h2>
-    <ul class="relie">{[...(de.limites ?? []), ...(matiere.inconnues_transversales ?? [])].map((s: string) => <li>{s}</li>)}</ul>
-    {matiere.recherches && <Limites recherches={matiere.recherches} />}
+    </dl>
   </section>
 
-  {hors.length > 0 && (
-    <section aria-label="Hors périmètre">
-      <h2>Hors du périmètre de ce dossier</h2>
-      {hors.map((c: any) => (<><p class="note">{raisonHors[c.case_id]}</p><Dossier c={c} d={{ ...(matiere.dossiers?.[c.case_id] ?? dossierDe(c.case_id).d ?? {}), apercu_types: ['garde_a_vue', 'mise_en_examen', 'decision', 'renvoi', 'audience'] }} /></>))}
-    </section>
-  )}
+  <section aria-label="Lien transversal et évolution">
+    <h2>Le lien et son évolution</h2>
+    <p class="natures">{(de.lien?.natures ?? []).map((n: string) => <span class="badge">{NATURE_LIEN[n] ?? n}</span>)}</p>
+    <p class="texte">{de.lien?.texte} <span class="src">(<Src l={de.lien?.sources} />)</span></p>
+    {de.lien?.perimetre && <p class="note"><strong>Périmètre.</strong> {de.lien.perimetre}</p>}
+    <ol class="evolution">
+      {(de.lien?.evolution ?? []).map((e: any) => (
+        <li><span class="d">{e.date_libelle ?? dateEvo(e.date)}</span><span>{e.texte} <span class="src">(<Src l={e.sources} />)</span></span></li>
+      ))}
+    </ol>
+  </section>
 
-  {autres.length > 0 && (<section aria-label="Voir aussi"><h2>Voir aussi</h2><ul class="relie">{autres.map((x: any) => <li><a href={lienDossier(x.s)}>{x.titre}</a></li>)}</ul></section>)}
+  <section aria-label="Réponses et changements concrets">
+    <h2>Réponses et changements concrets</h2>
+    {de.reponses_note && <p class="note">{de.reponses_note}</p>}
+    {(de.reponses ?? []).map((g: any) => (
+      <div class="groupe">
+        <h3>{g.titre}</h3>
+        <ul>{(g.items ?? []).map((i: any) => <li><span class="d">{dateEvo(i.date)} · {NIVEAU[i.niveau] ?? i.niveau}</span> <strong>{i.acteur}</strong> — {i.texte} <span class="src">(<Src l={i.sources} />)</span></li>)}</ul>
+      </div>
+    ))}
+  </section>
 
-  <section aria-label="Sources">
-    <h2>Sources citées</h2>
+  <section aria-label="Prochaines étapes, limites et inconnues">
+    <h2>Ce qui est attendu, ce que l’on ne sait pas</h2>
+    {(de.suites ?? []).length > 0 && (<><h3>Prochaines étapes</h3><ul class="liste">{de.suites.map((s: string) => <li>{s}</li>)}</ul></>)}
+    <h3>Limites et inconnues</h3>
+    <ul class="liste">{(de.limites ?? []).map((s: string) => <li>{s}</li>)}</ul>
+    {hors.length > 0 && (<><h3>Hors du périmètre de ce dossier</h3><ul class="liste">{hors.map((h: any) => <li><strong>{h.c.etablissement}</strong> ({h.c.commune}) — {h.raison} {fichePubliee(h.case_id) && <a href={`/affaires/${h.case_id.toLowerCase()}/`}>Fiche de l’affaire →</a>}</li>)}</ul></>)}
+  </section>
+
+  <section aria-label="Sources et dossiers liés">
+    <h2>Sources et dossiers liés</h2>
+    {autres.length > 0 && <ul class="liste">{autres.map((x: any) => <li>Dossier lié : <a href={lienDossier(x.s)}>{x.titre}</a></li>)}</ul>}
     <ul class="sources">{sources.map((s: any) => <li><a href={s.url} target="_blank" rel="noopener noreferrer">{s.media}{s.publie_le ? `, ${libelleDate(s.publie_le, 'evenement')}` : ''} ↗</a></li>)}</ul>
+    <p class="note">Rédaction arrêtée le {dateLongue(de.redige_le)}, sur les sources ci-dessus.</p>
   </section>
 </div>
 
 <style>
+  .dossier-ed .lede { max-width: 780px; }
   .badge { display: inline-block; margin-right: 6px; padding: 1px 7px; border: 1px solid var(--border); font: 0.66rem var(--mono); text-transform: uppercase; letter-spacing: 0.06em; color: var(--blue); }
-  .texte { max-width: 780px; }
+  .texte, .commun { max-width: 780px; }
   .note { max-width: 780px; margin: 6px 0 10px; color: var(--muted); font-size: 0.84rem; }
   .src { color: var(--muted); font-size: 0.8rem; }
-  .table { overflow-x: auto; }
-  table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
-  th { text-align: left; font: 0.68rem var(--mono); text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); border-bottom: 1px solid var(--border); padding: 6px; }
-  td { vertical-align: top; border-bottom: 1px solid var(--border); padding: 8px 6px; }
-  .commune { color: var(--muted); font-size: 0.8rem; }
-  .statut { font-size: 0.78rem; font-weight: 600; }
+  .affaires { list-style: none; padding: 0; margin: 0; display: grid; gap: 0; border-top: 1px solid var(--border); }
+  .affaire { display: grid; grid-template-columns: minmax(12rem, 1.4fr) 7rem minmax(10rem, 1fr); gap: 2px 14px; padding: 8px 2px; border-bottom: 1px solid var(--border); font-size: 0.9rem; align-items: baseline; }
+  .affaire .commune { color: var(--muted); font-size: 0.82rem; }
+  .affaire .precision { grid-column: 1 / -1; color: #55555b; font-size: 0.82rem; }
+  .statut { font-size: 0.8rem; font-weight: 600; }
   .statut.red { color: var(--red); } .statut.blue { color: var(--blue); } .statut.green { color: var(--green); } .statut.orange { color: var(--orange); }
-  .acteurs { display: grid; gap: 12px; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); }
-  .acteur { background: var(--bg-card); border: 1px solid var(--border); padding: 0.8rem 1rem; font-size: 0.88rem; }
-  .acteur .nom { margin: 0 0 6px; font-weight: 700; }
-  .acteur .cat { font: 0.66rem var(--mono); text-transform: uppercase; color: var(--muted); margin-left: 6px; }
-  .acteur ul, .relie, .groupe ul, .sources { padding-left: 1.1rem; margin: 0; display: grid; gap: 6px; max-width: 860px; }
-  .site { margin: 6px 0 0; font-size: 0.82rem; }
+  .acteurs { margin: 0; display: grid; gap: 10px; max-width: 880px; }
+  .acteur dt { font-weight: 700; font-size: 0.92rem; }
+  .acteur .cat { font: 0.64rem var(--mono); text-transform: uppercase; color: var(--muted); margin-left: 6px; font-weight: 400; }
+  .acteur dd { margin: 2px 0 0; font-size: 0.88rem; line-height: 1.5; }
+  .liens { display: flex; flex-wrap: wrap; gap: 4px 14px; margin-top: 3px; font-size: 0.82rem; }
+  .evolution { list-style: none; padding: 0; margin: 12px 0 0; display: grid; gap: 10px; max-width: 880px; border-left: 2px solid var(--border); }
+  .evolution li { display: grid; grid-template-columns: 8.5rem 1fr; gap: 12px; padding-left: 12px; font-size: 0.9rem; line-height: 1.5; }
   .d { font: 0.74rem var(--mono); color: var(--muted); }
-  .groupe h3 { font: 700 1.05rem var(--display); margin: 1rem 0 0.5rem; }
+  .groupe h3, .terr h3 { font: 700 1.02rem var(--display); margin: 1rem 0 0.45rem; }
+  .groupe ul, .liste, .sources { padding-left: 1.1rem; margin: 0; display: grid; gap: 6px; max-width: 880px; font-size: 0.9rem; line-height: 1.5; }
   .sources { font-size: 0.85rem; }
+  @media (max-width: 640px) {
+    .affaire { grid-template-columns: 1fr auto; }
+    .affaire .commune { grid-column: 1; grid-row: 2; }
+    .affaire .statut { grid-column: 2; grid-row: 1 / span 2; text-align: right; }
+    .evolution li { grid-template-columns: 1fr; gap: 2px; }
+  }
 </style>

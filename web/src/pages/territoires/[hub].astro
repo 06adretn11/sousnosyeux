@@ -10,7 +10,8 @@ import Paris11e from '../../components/territoires/Paris11e.astro';
 import Navigation from '../../components/territoires/Navigation.astro';
 import DossierEditorial from '../../components/territoires/DossierEditorial.astro';
 import { matiereHub, chargerHub } from '../../lib/hub-matiere';
-import { casesParIds, dossierDepasse, qualification } from '../../lib/territoires';
+import { casesParIds, dossierDepasse, qualification, idsAffichables } from '../../lib/territoires';
+import { fichePubliee } from '../../lib/fiche';
 import { DOSSIERS_EDITORIAUX } from '../../../../scripts/lib/qualification-hubs.mjs';
 import evenementsDoc from '../../../../data/evenements.json';
 
@@ -19,7 +20,14 @@ export function getStaticPaths() {
   const publie = (s: string) => { try { return chargerHub(s).matiere.dossier_editorial?.statut === 'publie'; } catch { return false; } };
   const nav = (slug: string, titre: string) => ({ params: { hub: slug }, props: { hub: slug, titre, vue: 'navigation',
     description: `Accès territorial — ${titre} : les affaires publiées par sousnosyeux dans ce territoire, chacune avec sa fiche et ses sources. Affaires distinctes, sans lien établi entre elles.` } });
-  const dossier = (slug: string) => { const de = chargerHub(slug).matiere.dossier_editorial; return { params: { hub: slug }, props: { hub: slug, titre: de.titre, vue: 'dossier', description: de.chapo } }; };
+  const dossier = (slug: string) => {
+    const de = chargerHub(slug).matiere.dossier_editorial;
+    // Aucune disparition silencieuse : une affaire « hors périmètre » qui n'était lisible que sur l'ancienne page (sans fiche approuvée) bloque le build
+    // tant que sa fiche n'est pas publique — publier le dossier sans elle retirerait sa matière du site (échec fermé, message explicite).
+    const orphelines = (de.hors_perimetre ?? []).map((h: any) => h.case_id).filter((id: string) => idsAffichables([id]).length && !fichePubliee(id));
+    if (orphelines.length) throw new Error(`[territoires] dossier « ${slug} » publié alors que ${orphelines.join(', ')} (hors périmètre) n'a pas de fiche publique : approuver d'abord sa fiche (scripts/proposer-fiche.mjs), sinon sa matière disparaîtrait du site`);
+    return { params: { hub: slug }, props: { hub: slug, titre: de.titre, vue: 'dossier', description: `${de.chapo.split('. ')[0]}.` } };
+  };
   // Regroupements composés puis approuvés (« PUBLIER LE HUB ») : toujours des accès territoriaux — une composition automatique ne fait jamais un dossier.
   const composes = Object.entries((evenementsDoc as any).hubs_approuves ?? {}).filter(([s]) => !REDIGES[s]).map(([s, a]: [string, any]) => nav(s, a.titre));
   // Dossiers éditoriaux sans territoire (ex. paris-7e-15e) : une page seulement après GO.

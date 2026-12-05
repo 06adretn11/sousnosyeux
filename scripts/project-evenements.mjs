@@ -17,6 +17,7 @@ import { connecter } from './lib/neon.mjs';
 import { fichesConcernees } from './lib/pages-concernees.mjs';
 import { lireMatiereValidee } from './lib/matiere-validee.mjs';
 import { construireMatiere } from './lib/destinations.mjs';
+import { dossiersPublies } from './lib/qualification-hubs.mjs';
 import { enregistrerHub } from './lib/diagnostic-territoire.mjs';
 import { hubsApprouves, hashMatiere, CHEMIN_MATIERE, CHEMIN_APPROUVE } from './lib/hub-publication.mjs';
 import { prevenirUneFois, texteBloquee, texteConservee } from './lib/prevenir.mjs';
@@ -86,7 +87,10 @@ for (const [slug, a] of Object.entries(approbations)) {
 const hubsApprouvesCourants = Object.fromEntries(Object.entries(approbations).map(([s, a]) => [s, { hash: a.hash, titre: a.titre }]));
 for (const x of decisionsHub) if (!approbations[x.slug] && matieresHub[x.slug]) console.log(`· Hub « ${x.slug} » : aucun GO sur une version retrouvable — non publié (nouveau GO requis)`);
 for (const [slug, a] of Object.entries(approbations)) if (a.source === 'instantane' && matieresHub[slug] && hashMatiere(matieresHub[slug]) !== a.hash) console.log(`· Hub « ${slug} » : modification en attente de validation — dernière version approuvée maintenue`);
+// Dossiers éditoriaux PUBLIÉS : plus d'insertion automatique dans leurs blocs (une information pertinente est proposée au message de décision, puis rédigée).
+const dossiers = dossiersPublies(lireSi);
 const { matiere, bloques, conservees } = construireMatiere(await lireMatiereValidee(sql), {
+  dossiers,
   publiques: new Set(ids), holds, approuvees: new Set(Object.keys(fiches)), cases: new Map(casesPubliques.map((c) => [c.case_id, { commune: c.commune, departement: c.departement, etablissement: c.etablissement }])), hubs,
 });
 const doc = { _meta: { projection: 'evenements-v0', note: 'Compilé depuis Neon (case_events, reviews, informations validées) par scripts/project-evenements.mjs. Ne pas éditer à la main.' }, affaires: parAffaire, fiches_approuvees: fiches, matiere, ...(Object.keys(hubsApprouvesCourants).length ? { hubs_approuves: hubsApprouvesCourants } : {}) };

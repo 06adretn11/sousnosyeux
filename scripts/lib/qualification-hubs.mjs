@@ -28,7 +28,8 @@ export const PERIMETRES_REDIGES = {
  * dans la zone du dossier (une mesure de la Ville de Paris, une mobilisation à l'échelle de Paris…), dans un bloc existant.
  */
 export const DOSSIERS_EDITORIAUX = {
-  'paris-11e': { lien: ['institutionnel', 'organisationnel'], accueille: 'territoire' },
+  // `zone` du DOSSIER (son sujet : le périscolaire de toute la Ville), distincte de celle de l'accès territorial Paris 11e servi tant que le dossier n'a pas de GO.
+  'paris-11e': { lien: ['institutionnel', 'organisationnel'], accueille: 'territoire', zone: { ville: 'paris' } },
   // Pas de zone : rien ne s'y insère d'office ; les informations de ses deux affaires sont signalées « à examiner pour le dossier » (destinations.mjs).
   'paris-7e-15e': { lien: ['organisationnel', 'judiciaire', 'sociétal'], accueille: 'aucune' },
 };
@@ -45,6 +46,13 @@ export function dossiersPublies(lire) {
   }
   return out;
 }
+
+/**
+ * MAINTENANCE d'un dossier PUBLIÉ : il ne reçoit plus RIEN automatiquement (pas de liste brute qui s'allonge). Une information validée pour une fiche ne vaut pas
+ * validation pour un dossier. Seule une information pertinente pour le lien transversal — de portée territoriale contenue dans la zone du dossier (mesure de
+ * la Ville, bilan du parquet…), ou un acte de procédure d'une affaire rattachée à un dossier sans zone — produit une PROPOSITION de mise à jour, dite dans
+ * le message de décision (destinations.mjs → lignesDeFait) ; la mise à jour elle-même est rédigée dans la section appropriée et validée comme le dossier.
+ */
 
 /** 'dossier' | 'navigation'. */
 export const qualification = (slug) => (DOSSIERS_EDITORIAUX[slug] ? 'dossier' : 'navigation');

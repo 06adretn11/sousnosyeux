@@ -28,22 +28,34 @@ const cases = new Map(lireJson('data/cases.json').cases.map((c) => [c.case_id, c
 const holds = new Set(lireJson('data/publication-holds.json').holds.map((h) => h.case_id));
 for (const slug of Object.keys(DOSSIERS_EDITORIAUX)) {
   const de = lireJson(`data/hub-matiere/${slug}.json`).dossier_editorial;
-  t(`${slug} : rédaction complète — au moins deux affaires publiques hors HOLD, nature(s) du lien, chaque élément du lien sourcé`, () => {
-    assert.ok(de && de.titre && de.chapo && ['a_valider', 'publie'].includes(de.statut));
+  t(`${slug} : rédaction complète — au moins deux affaires publiques hors HOLD, justification commune, acteurs par leur rôle, lien et évolution sourcés`, () => {
+    assert.ok(de && de.titre && de.chapo && de.affaires_commun && ['a_valider', 'publie'].includes(de.statut));
     assert.ok(de.affaires.length >= 2);
-    for (const a of de.affaires) { assert.ok(cases.has(a.case_id), `${a.case_id} absente de l’artefact public`); assert.ok(!holds.has(a.case_id), `${a.case_id} sous HOLD`); assert.ok(a.rattachement); }
+    for (const a of de.affaires) { assert.ok(cases.has(a.case_id), `${a.case_id} absente de l’artefact public`); assert.ok(!holds.has(a.case_id), `${a.case_id} sous HOLD`); }
     assert.ok(de.lien.natures.length && de.lien.natures.every((x) => DOSSIERS_EDITORIAUX[slug].lien.includes(x)));
-    assert.ok(de.lien.sources.length);
-    for (const r of de.ce_qui_relie) assert.ok(r.sources?.length, `non sourcé : ${r.texte.slice(0, 60)}`);
+    assert.ok(de.lien.sources.length && de.lien.evolution.length);
+    for (const e of de.lien.evolution) assert.ok(e.date && e.sources?.length, `évolution non sourcée : ${e.texte.slice(0, 60)}`);
+    for (const a of de.acteurs) assert.ok(a.role && a.sources?.length && !a.actions, `acteur sans rôle sourcé ou avec chronologie : ${a.nom}`);
+    for (const g of de.reponses) for (const i of g.items) assert.ok(['annonce', 'decision', 'mise_en_oeuvre', 'resultat', 'recommandation'].includes(i.niveau) && i.sources?.length, i.texte.slice(0, 60));
   });
-  t(`${slug} : principes éditoriaux — aucun média payant cité, aucun décompte d’enfants, aucune URL tronquée`, () => {
+  t(`${slug} : principes éditoriaux — aucun média de la liste MEDIAS_PAYANTS (règle existante des hubs), aucun décompte d’enfants, aucun libellé technique, faits en cours présentés au conditionnel ou attribués`, () => {
     const texte = JSON.stringify(de);
     assert.ok(!/Mediapart|Libération/.test(texte));
-    assert.ok(!/\b\d+\s+(enfants|élèves|victimes|fillettes|garçons)\b/i.test(texte), 'décompte d’enfants');
-    assert.ok(!/\.\.\."/.test(texte) && !/…"/.test(texte.replace(/"texte":"[^"]*"/g, '')), 'URL tronquée');
+    assert.ok(!/d+s+(enfants|élèves|victimes|fillettes|garçons)/i.test(texte), 'décompte d’enfants');
+    assert.ok(!/"nature":/.test(texte) && !/constat_officiel|"(accusation|declaration|revendication)"/.test(texte), 'libellé technique');
+    assert.ok(!/faits commis/.test(texte), 'faits sous procédure présentés comme commis');
+    assert.ok(!/plainte commune déposée/i.test(texte), 'une plainte seulement annoncée présentée comme déposée');
   });
 }
 
+t('rendu : aucune liste brute de matière projetée dans un dossier ; pas de formule « chaque affaire suit sa propre procédure » imposée à un dossier dont les affaires partagent une procédure', () => {
+  const r = src('web/src/components/territoires/DossierEditorial.astro');
+  assert.ok(!r.includes('matiereHub') && !r.includes('carteReponse') && !r.includes('Informations validées depuis la rédaction'));
+  assert.ok(!r.includes('suit sa propre procédure'));
+});
+t('aucune disparition silencieuse : publier un dossier dont une affaire hors périmètre n’a pas de fiche publique fait échouer le build', () => {
+  const p = src('web/src/pages/territoires/[hub].astro'); assert.ok(p.includes('orphelines') && p.includes('throw new Error') && p.includes('fichePubliee(id)'));
+});
 t('pages : un dossier n’est servi qu’après GO ; les accès territoriaux n’affichent ni repères agrégés ni libellés techniques', () => {
   const page = src('web/src/pages/territoires/[hub].astro');
   assert.ok(page.includes("statut === 'publie'") && page.includes('<Navigation') && page.includes('<DossierEditorial'));

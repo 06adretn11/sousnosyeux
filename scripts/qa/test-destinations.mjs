@@ -32,11 +32,28 @@ t('navigation territoriale (Bordeaux / Gironde) : ne reçoit rien d’elle-même
   assert.deepEqual(destinationsDe(fait({ case_id: 'G-1', nature: 'mesure' }), ctx()).hubs, []);
   assert.deepEqual(destinationsDe(fait({ case_id: 'G-1', nature: 'mesure', portee: 'territoire', territoire: 'Bordeaux' }), ctx()).hubs, []);
 });
-t('dossier rattachant l’affaire (ctx.dossiers) : signalé « à examiner » dans les pages du message, jamais inséré', () => {
-  const c = ctx({ dossiers: { 'paris-7e-15e': { titre: 'Dossier test', ids: ['P-11'] } } });
-  const lignes = pagesSiValide([fait()], c); assert.ok(lignes.some((l) => /à examiner pour le dossier « Dossier test ».*aucune insertion automatique/.test(l)));
-  assert.deepEqual(destinationsDe(fait(), c).hubs, []);
-  assert.ok(!pagesSiValide([fait({ case_id: 'ISO' })], c).some((l) => /à examiner/.test(l)), 'une affaire non rattachée n’est pas signalée');
+// Dossier PUBLIÉ : la maintenance ne l'alimente plus par accumulation. Deux cas réels (paris-11e, dossier « périscolaire parisien ») :
+const DOSSIERS = { 'paris-11e': { titre: 'Périscolaire parisien', ids: ['P-11', 'P-10'] }, 'paris-7e-15e': { titre: 'Saint-Dominique et Volontaires', ids: ['P-10'] } };
+t('cas 1 — témoignage individuel d’un parent (parole, portée affaire) : sa fiche seulement ; aucune insertion ni proposition pour le dossier qui rattache l’affaire', () => {
+  const temoignage = fait({ nature: 'parole', parole: { acteur: 'une mère d’élève', citations: [{ texte: 'Mon fils ne voulait plus y aller.' }] } });
+  const c = ctx({ dossiers: DOSSIERS });
+  assert.deepEqual(destinationsDe(temoignage, c), { fiche: 'P-11', hubs: [], bloques: [] });
+  const lignes = pagesSiValide([temoignage], c);
+  assert.ok(lignes.some((l) => /^fiche P-11/.test(l)) && !lignes.some((l) => /dossier|Hub/.test(l)), lignes.join(' | '));
+});
+t('cas 2 — nouvelle mesure de la Ville de portée parisienne : dossier publié → PROPOSITION de mise à jour (rien d’inséré) ; dossier non publié → bloc de la page actuelle, comme avant', () => {
+  const mesure = fait({ case_id: 'P-10', nature: 'mesure', portee: 'territoire', territoire: 'Paris', acteur: 'mairie', libelle: 'Selon la presse, la Ville impose un contrôle d’honorabilité annuel.' });
+  const publie = ctx({ dossiers: DOSSIERS });
+  assert.deepEqual(destinationsDe(mesure, publie).hubs, [], 'aucune insertion automatique dans un dossier publié');
+  const lignes = pagesSiValide([mesure], publie);
+  assert.ok(lignes.some((l) => /proposition de mise à jour du dossier « Périscolaire parisien ».*portée « Paris ».*rien n’est ajouté automatiquement/.test(l)), lignes.join(' | '));
+  assert.ok(!lignes.some((l) => /Saint-Dominique et Volontaires/.test(l)), 'le dossier sans zone ne reçoit pas une mesure territoriale');
+  assert.deepEqual(destinationsDe(mesure, ctx()).hubs, [{ hub: 'paris-11e', groupe: 'Ville de Paris et mairie du 11e' }], 'avant GO : la page Paris 11e actuelle garde son comportement');
+});
+t('dossier sans zone (7e/15e) : un acte de procédure d’une affaire rattachée est proposé ; une mesure d’une autre ville, jamais', () => {
+  const c = ctx({ dossiers: DOSSIERS });
+  assert.ok(pagesSiValide([fait({ case_id: 'P-10', nature: 'acte_procédural' })], c).some((l) => /proposition de mise à jour du dossier « Saint-Dominique et Volontaires ».*acte de procédure/.test(l)));
+  assert.ok(!pagesSiValide([fait({ case_id: 'G-1', nature: 'mesure', portee: 'territoire', territoire: 'Bordeaux' })], c).some((l) => /dossier/.test(l)));
 });
 t('aucune page : affaire non publique → rien (l’information reste en mémoire, aucune page créée)', () => { const d = destinationsDe(fait({ case_id: 'CANDIDATE' }), ctx()); assert.deepEqual(d, { fiche: null, hubs: [], bloques: [] }); });
 // Affaire PUBLIQUE sous HOLD (cas FR-2026-0004) : `publiques` la contient, c'est donc bien le HOLD — et lui seul — qui décide.
