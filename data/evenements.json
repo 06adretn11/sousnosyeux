@@ -3303,6 +3303,39 @@
       }
     },
     {
+      "id": "c0bf185ac3f9",
+      "nature": "parole",
+      "libelle": "Parole attribuée — l'Ensemble Scolaire Saint-Genès La Salle : « Notre objectif est de développer une culture commune de vigilance collective et de protection des élèves. Nous le devons aux victimes et aux familles qui nous confient leurs enfants »",
+      "realisation": "inconnue",
+      "portee": "territoire",
+      "acteur": "l'Ensemble Scolaire Saint-Genès La Salle",
+      "territoire": "Bordeaux",
+      "date": null,
+      "periode": null,
+      "source": {
+        "media": "Sud Ouest",
+        "url": "https://www.sudouest.fr/gironde/bordeaux/ex-instituteur-accuse-de-17-viols-a-bordeaux-l-ecole-saint-genes-retire-sa-constitution-de-partie-civile-31730394.php",
+        "publie_le": "2026-11-30"
+      },
+      "parole": {
+        "acteur": "l'Ensemble Scolaire Saint-Genès La Salle",
+        "qualite": null,
+        "citations": [
+          {
+            "texte": "Notre objectif est de développer une culture commune de vigilance collective et de protection des élèves. Nous le devons aux victimes et aux familles qui nous confient leurs enfants"
+          }
+        ],
+        "extrait_partiel": false,
+        "contexte": "propos rapportés par le média, locuteur et qualité tels qu’écrits."
+      },
+      "case_id": "FR-2026-0061",
+      "event_id": null,
+      "destinations": {
+        "fiche": "FR-2026-0061",
+        "hubs": []
+      }
+    },
+    {
       "id": "c559b2e77398",
       "nature": "parole",
       "libelle": "Parole attribuée — Me Cailliez : « Plus le temps passe et plus le risque d’enfouissement traumatique est grand »",
