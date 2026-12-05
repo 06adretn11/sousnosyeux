@@ -42,13 +42,18 @@ if (sa === null && /^[A-Za-z0-9+/=_\s-]+$/.test(brut)) { forme = 'base64'; try {
 if ((!sa || typeof sa !== 'object') && brut.includes('{') && brut.lastIndexOf('}') > brut.indexOf('{')) {
   forme = 'json-entouré'; try { sa = JSON.parse(brut.slice(brut.indexOf('{'), brut.lastIndexOf('}') + 1)); } catch { sa = null; }
 }
-if (!sa || typeof sa !== 'object') echec(3, 'GSC_JSON_INVALIDE', `contenu non lisible comme la clé JSON d'un compte de service (longueur ${initial.length}, 1er caractère : ${premier}, accolades : ${brut.includes('{') ? 'présentes' : 'absentes'}). Recoller le fichier .json téléchargé tel quel.`);
+// Contenu collé SANS la première ligne « { » ni la dernière « } » (sélection des lignes intérieures du fichier).
+if ((!sa || typeof sa !== 'object') && !brut.includes('{') && /^"type"\s*:/.test(brut)) {
+  forme = 'json-sans-accolades'; try { sa = JSON.parse(`{${brut.replace(/,\s*$/, '')}}`); } catch { sa = null; }
+}
+if (!sa || typeof sa !== 'object') echec(3, 'GSC_JSON_INVALIDE', `contenu non lisible comme la clé JSON d'un compte de service (longueur ${initial.length}, 1er caractère : ${premier}, accolades : ${brut.includes("{") ? "présentes" : "absentes"}, champ "private_key" : ${brut.includes("\"private_key\"") ? "présent" : "absent"}). Recoller le fichier .json téléchargé tel quel.`);
 const manquants = ['type', 'client_email', 'private_key'].filter((k) => !sa[k]);
 if (manquants.length) echec(3, 'GSC_CHAMPS_MANQUANTS', `champs absents de la clé : ${manquants.join(', ')} (est-ce bien la clé d'un compte de service ?).`);
 if (sa.type !== 'service_account') echec(3, 'GSC_CHAMPS_MANQUANTS', `type « ${sa.type} » au lieu de « service_account ».`);
 const cle = String(sa.private_key).replace(/\\n/g, '\n');
 try { createPrivateKey(cle); } catch { echec(3, 'GSC_CLE_PRIVEE_ILLISIBLE', 'private_key présente mais pas au format PEM (clé tronquée ou retours à la ligne perdus au collage).'); }
 dire(`- Secret : lu (${forme}), champs attendus présents.`);
+if (forme !== 'json') console.log(`::warning title=GSC_SECRET_A_RECOLLER::secret lu après réparation (${forme}) ; recoller le fichier .json complet pour supprimer cet avertissement.`);
 
 // 2. Authentification.
 const b64 = (o) => Buffer.from(JSON.stringify(o)).toString('base64url');
