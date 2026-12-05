@@ -1,0 +1,362 @@
+{
+  "_meta": {
+    "hub_id": "paris-7e-15e",
+    "titre": "Saint-Dominique et Volontaires",
+    "redige_le": "2026-12-05",
+    "statut": "DOSSIER ÉDITORIAL rédigé, NON PUBLIÉ : statut « a_valider » tant que le GO éditorial n’est pas consigné (dossier_editorial.statut = « publie »).",
+    "methode": "Lien transversal établi sur les articles relus (JDD et ICI du 11 octobre 2026, publication du cabinet de l’avocat des familles) et sur les dossiers des fiches FR-2026-0005 et POC-10 ; aucune information non lue n’est reprise ; les responsables visés sont désignés par leur fonction."
+  },
+  "ordre": [],
+  "dossiers": {},
+  "reponses": [],
+  "dossier_editorial": {
+    "statut": "a_valider",
+    "redige_le": "2026-12-05",
+    "titre": "Saint-Dominique (7e) et Volontaires (15e) : un animateur déplacé d’une école à l’autre, une plainte commune des familles",
+    "chapo": "Selon Le Journal du Dimanche, la Ville de Paris a déplacé le 15 décembre 2025, de l’école maternelle Saint-Dominique (7e) vers l’école maternelle Volontaires (15e), un animateur dont des parents avaient signalé le comportement ; des familles de Volontaires ont ensuite porté plainte pour des violences sexuelles sur leurs enfants. Le 12 octobre 2026, une vingtaine de familles des deux écoles ont déposé une plainte commune visant la Ville, des élus et des responsables de ses services. Ce dossier documente ce lien — le déplacement et la démarche commune —, pas le détail de chaque affaire, qui reste sur les fiches. Plaintes et accusations ne valent pas preuve : l’animateur comme les responsables visés bénéficient de la présomption d’innocence.",
+    "lien": {
+      "natures": [
+        "organisationnel",
+        "judiciaire",
+        "sociétal"
+      ],
+      "perimetre": "Deux écoles maternelles publiques parisiennes, Saint-Dominique (7e) et Volontaires (15e), et leurs familles. Le lien ne s’étend pas aux autres écoles du 7e (Rapp, La Rochefoucauld) concernées par l’enquête sur le service périscolaire de Saint-Dominique.",
+      "texte": "Deux liens documentés : un lien organisationnel — une décision de la Ville a fait passer un même animateur d’une école à l’autre — et un lien judiciaire — une plainte commune des familles des deux écoles et, selon le JDD, une information judiciaire portant sur des faits commis dans les deux écoles.",
+      "sources": [
+        {
+          "media": "Le Journal du Dimanche",
+          "publie_le": "2026-10-11",
+          "url": "https://www.lejdd.fr/Societe/scandale-du-periscolaire-nouvelle-plainte-contre-des-responsables-parisiens-185787"
+        },
+        {
+          "media": "ICI",
+          "publie_le": "2026-10-11",
+          "url": "https://www.ici.fr/ile-de-france/paris-75/paris/periscolaire-a-paris-de-nouvelles-familles-portent-plainte-dans-le-cadre-de-l-enquete-sur-les-violences-sexuelles-9444315"
+        }
+      ]
+    },
+    "affaires": [
+      {
+        "case_id": "FR-2026-0005",
+        "rattachement": "École où l’animateur exerçait avant son déplacement ; des parents y avaient alerté la Ville à partir de septembre 2025, selon le JDD. L’affaire de la fiche porte plus largement sur le service périscolaire commun à Saint-Dominique, Rapp et La Rochefoucauld."
+      },
+      {
+        "case_id": "POC-10",
+        "rattachement": "École vers laquelle l’animateur a été déplacé ; selon le JDD, des familles de Volontaires ont porté plainte entre décembre 2025 et février 2026 pour des faits visant des enfants de petite section. La fiche rapporte trois plaintes visant un animateur de Volontaires (Le Parisien, 10 mars 2026)."
+      }
+    ],
+    "affaires_note": "Les sources lues ne permettent pas d’affirmer que toutes les plaintes rapportées sur la fiche de Volontaires visent la même personne ; le JDD indique que l’animateur déplacé a été mis en examen dans une information judiciaire portant sur des faits commis dans les deux écoles.",
+    "acteurs": [
+      {
+        "nom": "Familles des deux écoles (une vingtaine selon ICI et le JDD, 24 selon franceinfo, repris par le cabinet de leur avocat)",
+        "categorie": "Familles",
+        "actions": [
+          {
+            "texte": "Déposent le 12 octobre 2026 auprès du parquet de Paris une plainte commune ; elles demandent que la justice examine la responsabilité de ceux qui, selon elles, savaient et n’ont pas agi, au-delà des auteurs directs.",
+            "nature": "accusation",
+            "date": "2026-10-12",
+            "sources": [
+              {
+                "media": "ICI",
+                "publie_le": "2026-10-11",
+                "url": "https://www.ici.fr/ile-de-france/paris-75/paris/periscolaire-a-paris-de-nouvelles-familles-portent-plainte-dans-le-cadre-de-l-enquete-sur-les-violences-sexuelles-9444315"
+              },
+              {
+                "media": "Montbrial Ragot Cailliez Avocats (cabinet de l’avocat des familles)",
+                "publie_le": "2026-10-11",
+                "url": "https://www.montbrial-ragot-cailliez-avocats.fr/periscolaire-paris-omerta-mairie-hidalgo-bloche-gregoire-penal-plainte-scandale-avocat-louis-cailliez-animateur/"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "nom": "Me Louis Cailliez, avocat des familles",
+        "categorie": "Représentant des familles",
+        "site": {
+          "libelle": "Publication du cabinet",
+          "url": "https://www.montbrial-ragot-cailliez-avocats.fr/periscolaire-paris-omerta-mairie-hidalgo-bloche-gregoire-penal-plainte-scandale-avocat-louis-cailliez-animateur/"
+        },
+        "actions": [
+          {
+            "texte": "Porte la plainte commune ; il défendait déjà la famille d’un enfant de Volontaires, qui réclamait en mars 2026 la désignation d’un juge d’instruction.",
+            "nature": "fait",
+            "sources": [
+              {
+                "media": "ICI",
+                "publie_le": "2026-10-11",
+                "url": "https://www.ici.fr/ile-de-france/paris-75/paris/periscolaire-a-paris-de-nouvelles-familles-portent-plainte-dans-le-cadre-de-l-enquete-sur-les-violences-sexuelles-9444315"
+              },
+              {
+                "media": "Le Parisien",
+                "publie_le": "2026-03-10",
+                "url": "https://www.leparisien.fr/paris-75/periscolaire-a-paris-un-animateur-dune-ecole-du-xve-vise-par-trois-plaintes-pour-viol-sur-mineur-10-03-2026-ODNJZZILXJCGHFQHXTLJR7PLJ4.php"
+              }
+            ]
+          },
+          {
+            "texte": "Selon lui, la reconnaissance par l’ancienne maire de la faillite de l’institution ne doit pas permettre l’impunité de personnes qui ont fauté.",
+            "nature": "revendication",
+            "date": "2026-10-11",
+            "sources": [
+              {
+                "media": "ICI",
+                "publie_le": "2026-10-11",
+                "url": "https://www.ici.fr/ile-de-france/paris-75/paris/periscolaire-a-paris-de-nouvelles-familles-portent-plainte-dans-le-cadre-de-l-enquete-sur-les-violences-sexuelles-9444315"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "nom": "Collectif Justitia (Institut Thomas More)",
+        "categorie": "Société civile",
+        "actions": [
+          {
+            "texte": "Soutient la démarche des familles, selon le JDD.",
+            "nature": "fait",
+            "sources": [
+              {
+                "media": "Le Journal du Dimanche",
+                "publie_le": "2026-10-11",
+                "url": "https://www.lejdd.fr/Societe/scandale-du-periscolaire-nouvelle-plainte-contre-des-responsables-parisiens-185787"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "nom": "Collectif de parents « Les petits héros de Saint-Do »",
+        "categorie": "Collectif de parents",
+        "actions": [
+          {
+            "texte": "Regrette en mai 2026 qu’aucune perquisition n’ait été diligentée immédiatement après les dépôts de plaintes (Saint-Dominique).",
+            "nature": "revendication",
+            "date": "2026-05-22",
+            "sources": [
+              {
+                "media": "franceinfo",
+                "publie_le": "2026-05-22",
+                "url": "https://www.franceinfo.fr/societe/education/violences-dans-le-periscolaire/violences-dans-le-periscolaire-a-paris-deux-animateurs-mis-en-examen-pour-des-faits-a-caractere-sexuel-et-places-en-detention-provisoire_8022545.html"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "nom": "Ville de Paris — direction des affaires scolaires (Dasco)",
+        "categorie": "Gestionnaire",
+        "actions": [
+          {
+            "texte": "Selon le JDD, après un « recadrage », l’animateur n’a été ni suspendu, ni signalé au parquet, ni visé par une enquête administrative avant son déplacement, décidé en cours d’année sans que la directrice de Volontaires en connaisse les raisons.",
+            "nature": "accusation",
+            "sources": [
+              {
+                "media": "Le Journal du Dimanche",
+                "publie_le": "2026-10-11",
+                "url": "https://www.lejdd.fr/Societe/scandale-du-periscolaire-nouvelle-plainte-contre-des-responsables-parisiens-185787"
+              }
+            ]
+          },
+          {
+            "texte": "La directrice de la Dasco justifie ce déplacement : « On lui redonne une chance, mais on le remet à l’épreuve dans un autre cadre. » Son adjoint reconnaît : « on aurait sans doute dû faire un signalement là ».",
+            "nature": "declaration",
+            "sources": [
+              {
+                "media": "Le Journal du Dimanche",
+                "publie_le": "2026-10-11",
+                "url": "https://www.lejdd.fr/Societe/scandale-du-periscolaire-nouvelle-plainte-contre-des-responsables-parisiens-185787"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "nom": "Élus et responsables visés par la plainte",
+        "categorie": "Responsables publics",
+        "actions": [
+          {
+            "texte": "La plainte vise l’ancienne maire, l’actuel maire, un ancien premier adjoint, des membres de cabinet et des responsables de la Dasco et de la circonscription scolaire des 7e et 15e. L’ancienne maire conteste, par son avocat, qu’une quelconque infraction puisse lui être reprochée.",
+            "nature": "accusation",
+            "sources": [
+              {
+                "media": "ICI",
+                "publie_le": "2026-10-11",
+                "url": "https://www.ici.fr/ile-de-france/paris-75/paris/periscolaire-a-paris-de-nouvelles-familles-portent-plainte-dans-le-cadre-de-l-enquete-sur-les-violences-sexuelles-9444315"
+              },
+              {
+                "media": "Montbrial Ragot Cailliez Avocats (cabinet de l’avocat des familles)",
+                "publie_le": "2026-10-11",
+                "url": "https://www.montbrial-ragot-cailliez-avocats.fr/periscolaire-paris-omerta-mairie-hidalgo-bloche-gregoire-penal-plainte-scandale-avocat-louis-cailliez-animateur/"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "nom": "Parquet de Paris",
+        "categorie": "Justice",
+        "actions": [
+          {
+            "texte": "Avait indiqué le 10 septembre avoir joint plusieurs plaintes visant des élus et ouvert des enquêtes ; la plainte des familles de Saint-Dominique et de Volontaires doit les rejoindre, selon la publication du cabinet. Sa jonction effective n’est pas documentée.",
+            "nature": "fait",
+            "sources": [
+              {
+                "media": "ICI",
+                "publie_le": "2026-09-10",
+                "url": "https://www.ici.fr/infos/faits-divers-justice/periscolaire-a-paris-des-investigations-lancees-apres-les-plaintes-visant-anne-hidalgo-et-emmanuel-gregoire-1971088"
+              },
+              {
+                "media": "Montbrial Ragot Cailliez Avocats (cabinet de l’avocat des familles)",
+                "publie_le": "2026-10-11",
+                "url": "https://www.montbrial-ragot-cailliez-avocats.fr/periscolaire-paris-omerta-mairie-hidalgo-bloche-gregoire-penal-plainte-scandale-avocat-louis-cailliez-animateur/"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "ce_qui_relie": [
+      {
+        "texte": "Septembre 2025 : des parents de Saint-Dominique alertent la Ville sur le comportement d’un animateur envers des enfants de petite section (cris, humiliations, privations, violences).",
+        "nature": "accusation",
+        "date": "2025-09",
+        "sources": [
+          {
+            "media": "Le Journal du Dimanche",
+            "publie_le": "2026-10-11",
+            "url": "https://www.lejdd.fr/Societe/scandale-du-periscolaire-nouvelle-plainte-contre-des-responsables-parisiens-185787"
+          }
+        ]
+      },
+      {
+        "texte": "15 décembre 2025 : la Ville le déplace vers l’école Volontaires.",
+        "nature": "fait",
+        "date": "2025-12-15",
+        "sources": [
+          {
+            "media": "Le Journal du Dimanche",
+            "publie_le": "2026-10-11",
+            "url": "https://www.lejdd.fr/Societe/scandale-du-periscolaire-nouvelle-plainte-contre-des-responsables-parisiens-185787"
+          },
+          {
+            "media": "Montbrial Ragot Cailliez Avocats (cabinet de l’avocat des familles)",
+            "publie_le": "2026-10-11",
+            "url": "https://www.montbrial-ragot-cailliez-avocats.fr/periscolaire-paris-omerta-mairie-hidalgo-bloche-gregoire-penal-plainte-scandale-avocat-louis-cailliez-animateur/"
+          }
+        ]
+      },
+      {
+        "texte": "Décembre 2025 – février 2026 : des familles de Volontaires portent plainte pour viols et agressions sexuelles sur des enfants de petite section.",
+        "nature": "accusation",
+        "sources": [
+          {
+            "media": "Le Journal du Dimanche",
+            "publie_le": "2026-10-11",
+            "url": "https://www.lejdd.fr/Societe/scandale-du-periscolaire-nouvelle-plainte-contre-des-responsables-parisiens-185787"
+          },
+          {
+            "media": "Le Parisien",
+            "publie_le": "2026-03-10",
+            "url": "https://www.leparisien.fr/paris-75/periscolaire-a-paris-un-animateur-dune-ecole-du-xve-vise-par-trois-plaintes-pour-viol-sur-mineur-10-03-2026-ODNJZZILXJCGHFQHXTLJR7PLJ4.php"
+          }
+        ]
+      },
+      {
+        "texte": "L’animateur est mis en examen et placé en détention provisoire dans une information judiciaire portant sur des faits commis à Saint-Dominique et à Volontaires, selon le JDD. Il s’agit de la procédure visant l’animateur : elle est distincte de la plainte des familles visant les responsables.",
+        "nature": "fait",
+        "sources": [
+          {
+            "media": "Le Journal du Dimanche",
+            "publie_le": "2026-10-11",
+            "url": "https://www.lejdd.fr/Societe/scandale-du-periscolaire-nouvelle-plainte-contre-des-responsables-parisiens-185787"
+          }
+        ]
+      },
+      {
+        "texte": "Qualifications visées par la plainte commune : mise en danger d’autrui, non-dénonciation de mauvais traitements ou d’agressions sexuelles sur mineurs, non-assistance à mineur en danger, omission d’empêcher un crime et témoignage mensonger sous serment (ce dernier chef visant des déclarations devant le Sénat).",
+        "nature": "accusation",
+        "sources": [
+          {
+            "media": "ICI",
+            "publie_le": "2026-10-11",
+            "url": "https://www.ici.fr/ile-de-france/paris-75/paris/periscolaire-a-paris-de-nouvelles-familles-portent-plainte-dans-le-cadre-de-l-enquete-sur-les-violences-sexuelles-9444315"
+          },
+          {
+            "media": "Le Journal du Dimanche",
+            "publie_le": "2026-10-11",
+            "url": "https://www.lejdd.fr/Societe/scandale-du-periscolaire-nouvelle-plainte-contre-des-responsables-parisiens-185787"
+          }
+        ]
+      }
+    ],
+    "reponses": [
+      {
+        "titre": "Démarches judiciaires",
+        "items": [
+          {
+            "date": "2026-04-14",
+            "niveau": "annonce",
+            "acteur": "Parents d’un élève de Saint-Dominique",
+            "texte": "Plainte contre la société productrice de Cash Investigation pour non-dénonciation de mauvais traitements. Démarche propre à Saint-Dominique, distincte de la plainte commune.",
+            "sources": [
+              {
+                "media": "BFMTV",
+                "publie_le": "2026-04-15",
+                "url": "https://www.bfmtv.com/police-justice/periscolaire-parisien-des-parents-portent-plainte-contre-cash-investigation-pour-non-denonciation-de-mauvais-traitements_AN-202604150598.html"
+              }
+            ]
+          },
+          {
+            "date": "2026-10-12",
+            "niveau": "annonce",
+            "acteur": "Familles des deux écoles",
+            "texte": "Plainte commune déposée auprès du parquet de Paris.",
+            "sources": [
+              {
+                "media": "ICI",
+                "publie_le": "2026-10-11",
+                "url": "https://www.ici.fr/ile-de-france/paris-75/paris/periscolaire-a-paris-de-nouvelles-familles-portent-plainte-dans-le-cadre-de-l-enquete-sur-les-violences-sexuelles-9444315"
+              },
+              {
+                "media": "Montbrial Ragot Cailliez Avocats (cabinet de l’avocat des familles)",
+                "publie_le": "2026-10-11",
+                "url": "https://www.montbrial-ragot-cailliez-avocats.fr/periscolaire-paris-omerta-mairie-hidalgo-bloche-gregoire-penal-plainte-scandale-avocat-louis-cailliez-animateur/"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "titre": "Réponses de la Ville",
+        "items": [
+          {
+            "date": null,
+            "niveau": "declaration",
+            "acteur": "Direction des affaires scolaires",
+            "texte": "Justification du déplacement et reconnaissance d’un signalement qui « aurait sans doute » dû être fait (propos rapportés par le JDD).",
+            "sources": [
+              {
+                "media": "Le Journal du Dimanche",
+                "publie_le": "2026-10-11",
+                "url": "https://www.lejdd.fr/Societe/scandale-du-periscolaire-nouvelle-plainte-contre-des-responsables-parisiens-185787"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "suites": [
+      "Suites de la plainte commune et éventuelle jonction à l’enquête ouverte sur les plaintes visant des élus.",
+      "Suites de l’information judiciaire visant l’animateur."
+    ],
+    "limites": [
+      "La date du déplacement varie selon les sources (15 décembre 2025 selon le JDD et la publication du cabinet ; d’autres articles évoquent le 12 décembre) : SNY retient celle des sources lues.",
+      "Le nombre de familles plaignantes varie (« une vingtaine » ou 24) ; le dépôt du 12 octobre est rapporté par la publication du cabinet de l’avocat des familles, ICI l’annonçait la veille.",
+      "Aucune réponse de la Ville à cette plainte n’est rapportée dans les sources lues."
+    ],
+    "voir_aussi": [
+      "paris-11e"
+    ]
+  }
+}

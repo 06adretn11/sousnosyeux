@@ -13,6 +13,7 @@
 // Une information qu'aucun bloc existant ne peut accueillir sans forcer le sens d'une page est un BLOCAGE explicite (revue ciblée), jamais une insertion forcée.
 // =====================================================================
 import { HUBS_PERIMETRES } from './diagnostic-territoire.mjs';
+import { accueilleAutomatiquement } from './qualification-hubs.mjs';
 import { designerLocuteur } from './paroles-attribuees.mjs';
 import { neutraliserDecomptes } from './garde-publique.mjs';
 
@@ -78,6 +79,9 @@ export function destinationsDe(fait, ctx) {
   if (fait.nature === 'acte_procédural') return out;
   for (const [hub, p] of Object.entries(HUBS_PERIMETRES)) {
     if (!ctx.hubs[hub]?.publie) continue;
+    // Statut éditorial (qualification-hubs.mjs) : une navigation territoriale ne reçoit rien d'elle-même ; un dossier éditorial ne reçoit qu'une information
+    // de portée territoriale. Un fait propre à UNE affaire va sur SA fiche : il n'est jamais présenté comme commun aux affaires d'un regroupement.
+    if (!accueilleAutomatiquement(hub, fait)) continue;
     const dedans = fait.portee === 'territoire'
       ? territoireDansHub(fait.territoire, p.zone, departementDeCommune)
       : p.test(c);                                                                              // fait d'affaire : l'affaire est dans le périmètre
@@ -109,6 +113,11 @@ function lignesDeFait(f, ctx, site) {
   }
   if (d.fiche) out.push(`fiche ${d.fiche} — ${site}/affaires/${d.fiche.toLowerCase()}/`);
   for (const b of d.bloques) out.push(`non intégrable : ${b}`);
+  // Dossier éditorial PUBLIÉ qui rattache cette affaire (ctx.dossiers : { slug: { titre, ids } }) : signalé, jamais inséré — l'information d'une affaire
+  // n'est pas commune au dossier ; c'est à la décision humaine de dire si elle change ce qui RELIE les affaires (mise à jour rédigée du dossier).
+  for (const [slug, x] of Object.entries(ctx.dossiers ?? {})) {
+    if (f.portee !== 'territoire' && (x.ids ?? []).includes(f.case_id)) out.push(`à examiner pour le dossier « ${x.titre} » (${site}/territoires/${slug}/) : affaire rattachée — aucune insertion automatique`);
+  }
   return out;
 }
 

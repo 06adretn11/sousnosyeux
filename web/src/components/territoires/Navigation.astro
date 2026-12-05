@@ -1,0 +1,79 @@
+---
+// ACCÈS TERRITORIAL — navigation neutre (doctrine « dossier éditorial », scripts/lib/qualification-hubs.mjs).
+// Un regroupement purement géographique ne suggère ni responsabilité commune ni phénomène local : pas d'angle, pas de titre interprétatif, pas de
+// chiffres agrégés ou comparés entre affaires. La page liste les affaires publiques du périmètre (aperçu + lien vers la fiche) et conserve, attribuées,
+// les réponses publiques déjà rédigées pour ce territoire : aucune matière validée n'est perdue, rien n'est présenté comme commun.
+import Dossier from '../Dossier.astro';
+import Reponses from '../Reponses.astro';
+import Limites from '../Limites.astro';
+import { affairesDuPerimetre } from '../../lib/territoires';
+import { chargerHub } from '../../lib/hub-matiere';
+import { dossierDe } from '../../lib/fiche';
+
+interface Props { hub: string; titre: string }
+const { hub, titre } = Astro.props;
+const { matiere } = chargerHub(hub);
+const cases = affairesDuPerimetre(hub, matiere);
+const APERCU = ['garde_a_vue', 'mise_en_examen', 'decision', 'renvoi', 'audience'];
+const dossier = (id: string) => { const d = matiere.dossiers?.[id] ?? dossierDe(id).d ?? {}; return { ...d, apercu_types: d.apercu_types ?? APERCU }; };
+// Réponses d'une affaire gelée ou retirée depuis la rédaction : jamais affichées.
+const visibles = new Set(cases.map((c: any) => c.case_id));
+const groupes = (matiere.reponses ?? []).map((g: any) => ({ ...g, items: g.items.filter((i: any) => !i.case_id || visibles.has(i.case_id)) })).filter((g: any) => g.items.length > 0);
+const communes = [...new Set(cases.map((c: any) => c.commune))];
+// Lecture d'un jugement telle que la presse la rapporte (matière déjà rédigée) : affichée DANS le dossier de son affaire, jamais en tableau comparatif.
+const LIGNES: [string, string][] = [['poursuivi', 'Poursuivi'], ['requis', 'Requis par le parquet'], ['retenu', 'Retenu par le tribunal'], ['ecarte', 'Écarté'], ['defense', 'Défense'], ['appel', 'Appel']];
+---
+
+<div class="terr" data-qualification="navigation">
+  <p class="eyebrow">Accès territorial · {titre}</p>
+  <h1>Affaires publiées — {titre}</h1>
+  <p class="lede">
+    {cases.length} affaire{cases.length > 1 ? 's' : ''} documentée{cases.length > 1 ? 's' : ''} par sousnosyeux dans ce territoire ({communes.join(', ')}), réunie{cases.length > 1 ? 's' : ''} ici
+    pour faciliter la navigation. Ces affaires sont distinctes : leur présence sur une même page ne suggère ni lien entre elles, ni responsabilité commune,
+    ni phénomène propre au territoire. Leur nombre reflète la couverture de SNY, pas la réalité locale. Les personnes mises en cause bénéficient de la
+    présomption d’innocence. <a href="/">Voir toutes les affaires sur la carte</a>.
+  </p>
+
+  <h2>{cases.length > 1 ? 'Les affaires' : 'L’affaire'}</h2>
+  <div class="grille">
+    {cases.map((c: any) => {
+      const d = dossier(c.case_id);
+      return (
+        <div class="aff">
+          <Dossier c={c} d={d} />
+          {d.jugement && (
+            <details class="jug">
+              <summary>Ce que la presse rapporte du jugement</summary>
+              <dl>
+                {LIGNES.filter(([k]) => d.jugement[k]).map(([k, l]) => (<><dt>{l}</dt><dd>{d.jugement[k]}</dd></>))}
+              </dl>
+              <p class="note">Le jugement lui-même n’est pas public : ces éléments reprennent ce que la presse en rapporte, attribué dans le dossier.</p>
+            </details>
+          )}
+        </div>
+      );
+    })}
+  </div>
+
+  {groupes.length > 0 && (
+    <>
+      <h2>Réponses publiques rapportées</h2>
+      <p class="note">Chaque réponse est attribuée à son auteur et concerne l’affaire ou le territoire que sa source nomme ; elle ne vaut pas pour les autres affaires de cette page.</p>
+      <Reponses groupes={groupes} />
+    </>
+  )}
+
+  <h2>Limites et inconnues</h2>
+  <Limites recherches={matiere.recherches} />
+</div>
+
+<style>
+  .aff { display: grid; gap: 6px; }
+  .jug { background: var(--bg-card); border: 1px solid var(--border); padding: 0.6rem 0.9rem; font-size: 0.86rem; }
+  .jug summary { cursor: pointer; font: 0.72rem var(--mono); text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); }
+  .jug dl { margin: 8px 0 0; display: grid; grid-template-columns: 9.5rem 1fr; gap: 6px 12px; line-height: 1.45; }
+  .jug dt { font: 0.68rem/1.6 var(--mono); text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); }
+  .jug dd { margin: 0; }
+  .note { max-width: 780px; margin: 6px 0 10px; color: var(--muted); font-size: 0.8rem; }
+  @media (max-width: 560px) { .jug dl { grid-template-columns: 1fr; gap: 1px; } }
+</style>

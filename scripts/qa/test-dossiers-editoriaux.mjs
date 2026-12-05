@@ -1,0 +1,60 @@
+// Doctrine « dossier éditorial » : un regroupement d'affaires n'est un dossier que sur un lien transversal DOCUMENTÉ ; sinon c'est une navigation
+// territoriale neutre. Aucune composition automatique ne produit un dossier ; un dossier n'est servi qu'après GO consigné (statut 'publie').
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import { qualification, accueilleAutomatiquement, dossiersPublies, DOSSIERS_EDITORIAUX } from '../lib/qualification-hubs.mjs';
+
+const lireJson = (p) => JSON.parse(fs.readFileSync(p, 'utf8'));
+const src = (p) => fs.readFileSync(p, 'utf8');
+let n = 0; const t = (nom, f) => { f(); n++; console.log(`  ✓ ${nom}`); };
+
+t('qualification : Paris (périscolaire) et Paris 7e/15e sont des dossiers ; Bordeaux, Landes, Hautes-Alpes et tout regroupement composé sont des navigations', () => {
+  assert.equal(qualification('paris-11e'), 'dossier'); assert.equal(qualification('paris-7e-15e'), 'dossier');
+  for (const s of ['bordeaux-gironde', 'landes', 'hautes-alpes', 'seine-maritime', 'n-importe-quel-departement']) assert.equal(qualification(s), 'navigation', s);
+});
+t('un fait propre à UNE affaire n’entre jamais d’office dans un regroupement ; seul un dossier à zone accueille une information territoriale', () => {
+  assert.equal(accueilleAutomatiquement('paris-11e', { portee: 'territoire' }), true);
+  assert.equal(accueilleAutomatiquement('paris-11e', { portee: 'affaire' }), false);
+  assert.equal(accueilleAutomatiquement('paris-7e-15e', { portee: 'territoire' }), false, 'dossier sans zone : rien d’office');
+  for (const s of ['landes', 'seine-maritime']) for (const portee of ['affaire', 'territoire']) assert.equal(accueilleAutomatiquement(s, { portee }), false);
+});
+t('un dossier n’est « publié » que par son statut consigné : a_valider → absent ; publie → présent', () => {
+  const lire = (statut) => (p) => (p.endsWith('paris-7e-15e.json') ? { dossier_editorial: { statut, titre: 'T', affaires: [{ case_id: 'A' }, { case_id: 'B' }] } } : null);
+  assert.deepEqual(dossiersPublies(lire('a_valider')), {});
+  assert.deepEqual(dossiersPublies(lire('publie')), { 'paris-7e-15e': { titre: 'T', ids: ['A', 'B'] } });
+});
+
+const cases = new Map(lireJson('data/cases.json').cases.map((c) => [c.case_id, c]));
+const holds = new Set(lireJson('data/publication-holds.json').holds.map((h) => h.case_id));
+for (const slug of Object.keys(DOSSIERS_EDITORIAUX)) {
+  const de = lireJson(`data/hub-matiere/${slug}.json`).dossier_editorial;
+  t(`${slug} : rédaction complète — au moins deux affaires publiques hors HOLD, nature(s) du lien, chaque élément du lien sourcé`, () => {
+    assert.ok(de && de.titre && de.chapo && ['a_valider', 'publie'].includes(de.statut));
+    assert.ok(de.affaires.length >= 2);
+    for (const a of de.affaires) { assert.ok(cases.has(a.case_id), `${a.case_id} absente de l’artefact public`); assert.ok(!holds.has(a.case_id), `${a.case_id} sous HOLD`); assert.ok(a.rattachement); }
+    assert.ok(de.lien.natures.length && de.lien.natures.every((x) => DOSSIERS_EDITORIAUX[slug].lien.includes(x)));
+    assert.ok(de.lien.sources.length);
+    for (const r of de.ce_qui_relie) assert.ok(r.sources?.length, `non sourcé : ${r.texte.slice(0, 60)}`);
+  });
+  t(`${slug} : principes éditoriaux — aucun média payant cité, aucun décompte d’enfants, aucune URL tronquée`, () => {
+    const texte = JSON.stringify(de);
+    assert.ok(!/Mediapart|Libération/.test(texte));
+    assert.ok(!/\b\d+\s+(enfants|élèves|victimes|fillettes|garçons)\b/i.test(texte), 'décompte d’enfants');
+    assert.ok(!/\.\.\."/.test(texte) && !/…"/.test(texte.replace(/"texte":"[^"]*"/g, '')), 'URL tronquée');
+  });
+}
+
+t('pages : un dossier n’est servi qu’après GO ; les accès territoriaux n’affichent ni repères agrégés ni libellés techniques', () => {
+  const page = src('web/src/pages/territoires/[hub].astro');
+  assert.ok(page.includes("statut === 'publie'") && page.includes('<Navigation') && page.includes('<DossierEditorial'));
+  const nav = src('web/src/components/territoires/Navigation.astro');
+  assert.ok(!nav.includes('<Reperes') && nav.includes('ne suggère ni lien'));
+  const idx = src('web/src/components/territoires/Index.astro');
+  for (const x of ['peu dense', 'Densité', 'Hub composé']) assert.ok(!idx.includes(x), x);
+  assert.ok(!src('web/src/components/territoires/Paris11e.astro').includes('Territoire dense'));
+});
+t('la fiche mène au dossier publié qui la rattache, et à son accès territorial quand son dossier n’est rangé nulle part', () => {
+  const f = src('web/src/lib/fiche.ts'); assert.ok(f.includes('dossiersLies(id)') && f.includes('accesTerritorialDe(c)'));
+  assert.ok(src('web/src/components/FicheUnique.astro').includes('Dossier lié'));
+});
+console.log(`\n${n} contrôles dossiers éditoriaux : OK`);

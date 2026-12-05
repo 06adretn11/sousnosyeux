@@ -162,22 +162,22 @@ await t('proposition actionnable : elle NOMME les pages qu’un VALIDATE mettrai
   const ctx = { publiques: new Set(cases.map((c) => c.case_id)), holds: new Set(lire('data/publication-holds.json').holds.map((h) => h.case_id)), approuvees: new Set(Object.keys(ev.fiches_approuvees)),
     cases: new Map(cases.map((c) => [c.case_id, { commune: c.commune, departement: c.departement }])), hubs };
   const tarnos = pagesSiValide([{ case_id: 'FR-2026-0115', nature: 'mesure', portee: 'établissement', territoire: null }], ctx);
-  assert.ok(tarnos.some((x) => /^Hub Landes, bloc « Collectivités et Éducation nationale » — https:\/\/sousnosyeux\.org\/territoires\/landes\/$/.test(x)), tarnos.join(' | '));
+  assert.ok(!tarnos.some((x) => /^Hub /.test(x)), 'navigation territoriale (Landes) : aucune insertion automatique — ' + tarnos.join(' | '));
   assert.ok(tarnos.some((x) => x.startsWith('fiche FR-2026-0115 — https://sousnosyeux.org/affaires/fr-2026-0115/')));
   const mees = pagesSiValide([{ case_id: 'FR-2026-0116', nature: 'mobilisation', portee: 'établissement', territoire: null }], ctx);
-  const hubMees = 'Hub Landes, bloc « Familles et associations d’aide aux victimes » — https://sousnosyeux.org/territoires/landes/';
-  assert.ok(mees.includes(hubMees) && mees.includes('fiche FR-2026-0116 — https://sousnosyeux.org/affaires/fr-2026-0116/'), 'fiche de Mées approuvée (GO du 01/11/2026) : le Hub et la fiche : ' + mees.join(' | '));
+  assert.deepEqual(mees, ['fiche FR-2026-0116 — https://sousnosyeux.org/affaires/fr-2026-0116/'], 'fiche de Mées approuvée (GO du 01/11/2026) : la fiche seule : ' + mees.join(' | '));
   const sansFiche = pagesSiValide([{ case_id: 'FR-2026-0116', nature: 'mobilisation', portee: 'établissement', territoire: null }], { ...ctx, approuvees: new Set([...ctx.approuvees].filter((x) => x !== 'FR-2026-0116')) });
-  assert.deepEqual(sansFiche, [hubMees], 'pas de fiche approuvée : le Hub seul');
+  assert.deepEqual(sansFiche, [], 'pas de fiche approuvée : aucune page (l’information reste en mémoire)');
   assert.deepEqual(pagesSiValide([{ case_id: 'FR-2026-0004', nature: 'mesure', portee: 'établissement', territoire: null }], ctx), [], 'affaire sous HOLD : aucune page');
   // Hub rédigé : une réponse déjà écrite dans le bloc à la même date est citée (doublon probable : la décision reste humaine, rien n'est masqué).
-  const items = Object.fromEntries(lire('data/hub-matiere/landes.json').reponses.map((g) => [g.titre, g.items]));
-  const ctxItems = { ...ctx, hubs: { ...ctx.hubs, landes: { ...ctx.hubs.landes, items } } };
-  const plan = pagesSiValide([{ case_id: 'FR-2026-0115', nature: 'mesure', portee: 'établissement', territoire: null, date: '2026-10-07' }], ctxItems);
-  assert.ok(plan.some((x) => /territoires\/landes\/ — déjà dans ce bloc à cette date : « Présentation d’un plan d’action/.test(x)), plan.join(' | '));
-  assert.ok(!pagesSiValide([{ case_id: 'FR-2026-0115', nature: 'mesure', portee: 'établissement', territoire: null, date: '2026-08-01' }], ctxItems).some((x) => /déjà dans ce bloc/.test(x)), 'autre date : pas de rapprochement');
+  // dossier éditorial Paris : seule une information de portée territoriale « Paris » s'y projette
+  const items = Object.fromEntries(lire('data/hub-matiere/paris-11e.json').reponses.map((g) => [g.titre, g.items]));
+  const ctxItems = { ...ctx, hubs: { ...ctx.hubs, 'paris-11e': { ...ctx.hubs['paris-11e'], items } } };
+  const plan = pagesSiValide([{ case_id: 'POC-05', nature: 'mesure', portee: 'territoire', territoire: 'Paris', date: '2026-04-14' }], ctxItems);
+  assert.ok(plan.some((x) => /territoires\/paris-11e\/ — déjà dans ce bloc à cette date/.test(x)), plan.join(' | '));
+  assert.ok(!pagesSiValide([{ case_id: 'POC-05', nature: 'mesure', portee: 'territoire', territoire: 'Paris', date: '2026-08-01' }], ctxItems).some((x) => /déjà dans ce bloc/.test(x)), 'autre date : pas de rapprochement');
   const m = messageEnrichissement({ etablissement: ECOLE, commune: 'Tarnos', courant: 'mise en examen', media: 'ICI', publication_date: '2026-10-15', url: 'https://media.example/a' }, rxB, false, tarnos);
-  assert.ok(m.includes('Pages concernées si VALIDATE') && m.includes('territoires/landes/') && !m.includes('Utilisation possible'));
+  assert.ok(m.includes('Pages concernées si VALIDATE') && m.includes('affaires/fr-2026-0115/') && !m.includes('territoires/landes/') && !m.includes('Utilisation possible'));
   assert.match(messageEnrichissement({ etablissement: ECOLE, commune: 'X', courant: 'enquête', media: 'ICI', publication_date: '2026-10-15', url: 'https://media.example/a' }, rxB, false, []), /aucune page publique : l’information resterait en mémoire/);
 });
 await t('application : une portée territoire n’est jamais écrite comme événement de l’affaire ; mobilisation/mesure d’établissement → case_events (projetée par project-evenements)', () => {
