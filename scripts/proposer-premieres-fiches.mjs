@@ -28,6 +28,9 @@ import { verifierActivation } from './lib/relais-social.mjs';
 import { FENETRE_SOURCE_JOURS, ageJours } from './lib/diffusion-sociale.mjs';
 import { journaliser } from './lib/telegram-clics.mjs';
 import { prevenirUneFois } from './lib/prevenir.mjs';
+import { lignesMotifs, toutTechnique } from './lib/motifs.mjs';
+
+const esc = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
 const A = process.argv.slice(2);
 const ECRIRE = A.includes('--ecrire');
@@ -127,7 +130,14 @@ for (const r of retenues.slice(0, LIMITE)) {
     // Codes de blocage (liste fermée, sans texte d'article) : l'éditeur n'a pas à les chercher dans un fichier ignoré par Git.
     const codes = (cand?.generation?.blocages || []).map((b) => b.code).filter((x) => /^[A-Z0-9_]{3,60}$/.test(String(x)));
     console.log(`  ⚠ ${r.case_id} : fiche non proposable (${q}${codes.length ? ` : ${[...new Set(codes)].join(', ')}` : ''})${gen.ok ? '' : ' — erreur du générateur'}`);
-    await prevenirUneFois(sql, { cle: `premiere-fiche-bloquee:${r.case_id}`, resultat: 'bloquee', texte: `⚠️ <b>Première fiche non proposée</b> — ${r.case_id}\n${DESIGNEE ? 'Vous avez demandé la première fiche de cette affaire' : 'Le relais social attend la fiche de cette nouveauté'}, mais la génération n’a pas abouti à une fiche publiable (${q}${codes.length ? ` : ${[...new Set(codes)].join(', ')}` : ''}). Aucune publication ; la génération sera retentée dans ${RETENTE_H} h si de nouvelles sources apparaissent.` });
+    // Référentiel (05/12) : chaque motif dit sa règle E/F/T, sa classe et la correction attendue (scripts/lib/motifs.mjs) ; un incident technique n'est
+    // jamais présenté comme un refus ; un écart d'état dit l'état lu (libellés fermés et média seulement, aucun texte d'article). La clé porte les codes :
+    // un motif NOUVEAU sur la même affaire est dit une fois (avant : une seule alerte par affaire, pour toujours, même si le motif changeait).
+    const motifsBlocage = codes.length ? codes : [q];
+    const technique = !gen.ok || toutTechnique(motifsBlocage);
+    const pe = cand?.generation?.proposition_etat;
+    const etatLu = pe?.de && pe?.vers ? `\nÉtat lu dans les sources : « ${esc(pe.vers)} »${pe.preuve?.media ? ` (${esc(pe.preuve.media)})` : ''} ; carte : « ${esc(pe.de)} ».` : '';
+    await prevenirUneFois(sql, { cle: `premiere-fiche-bloquee:${r.case_id}${codes.length ? `:${[...new Set(codes)].sort().join('+')}` : ''}`, resultat: 'bloquee', texte: `⚠️ <b>Première fiche non proposée</b> — ${r.case_id}\n${DESIGNEE ? 'Vous avez demandé la première fiche de cette affaire' : 'Le relais social attend la fiche de cette nouveauté'}, mais ${technique ? 'un <b>incident technique</b> (pas un refus éditorial) a empêché la génération' : 'la génération n’a pas abouti à une fiche publiable'} (${q}${codes.length ? ` : ${[...new Set(codes)].join(', ')}` : ''}).\n${esc(lignesMotifs(motifsBlocage).join('\n'))}${etatLu}\nAucune publication ; ${technique ? 'reprise automatique au prochain passage' : `nouvel essai dans ${RETENTE_H} h si de nouvelles sources apparaissent, sinon la correction indiquée`}.` });
     await note(r.case_id, 'bloquee', { qualification: q, codes });
     continue;
   }

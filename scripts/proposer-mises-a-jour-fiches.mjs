@@ -25,6 +25,9 @@ import { jaccard } from './lib/fiche-composer.mjs';
 import { rectificationDerivee } from './lib/fiche-acquis.mjs';
 import { journaliser } from './lib/telegram-clics.mjs';
 import { prevenirUneFois } from './lib/prevenir.mjs';
+import { lignesMotifs, toutTechnique } from './lib/motifs.mjs';
+
+const esc = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
 const A = process.argv.slice(2);
 const ECRIRE = A.includes('--ecrire');
@@ -147,9 +150,15 @@ for (const g of groupes.slice(0, LIMITE)) {
   if (cand?.generation?.acquis?.inchange) { console.log(`  · ${g.case_id} : la relecture n’apporte rien d’éditorial (version approuvée inchangée) — rien à proposer`); await note(g, 'sans_apport', {}); continue; }
   if (!cand?.proposable) {
     const q = cand?.generation?.qualification ?? (gen.ok ? 'ABSENTE' : gen.delai ? 'GÉNÉRATION TROP LONGUE (délai de 25 min dépassé) — nouvel essai au prochain passage' : 'ERREUR DE GÉNÉRATION');
-    console.log(`  ⚠ ${g.case_id} : candidate non proposable (${q}) — version publique conservée`);
-    await prevenirUneFois(sql, { cle: `maj-fiche-bloquee:${g.ks[0]}`, resultat: 'bloquee', texte: `⚠️ <b>Mise à jour de fiche non proposée</b> — ${g.case_id}\nUne source nouvelle a été trouvée, mais la version candidate n’est pas publiable (${q}). La version publique reste en ligne ; rien n’a été modifié.` });
-    await note(g, gen.delai ? 'delai' : 'bloquee', { qualification: q });
+    // Référentiel (05/12) : les codes de blocage (liste fermée) et leur explication règle → classe → correction (scripts/lib/motifs.mjs) ; avant, seul « BLOQUE » était dit.
+    const codes = [...new Set((cand?.generation?.blocages || []).map((b) => b.code).filter((x) => /^[A-Z0-9_]{3,60}$/.test(String(x))))];
+    const motifsBlocage = codes.length ? codes : [gen.delai ? 'DELAI_GENERATION' : q];
+    const technique = !gen.ok || toutTechnique(motifsBlocage);
+    const pe = cand?.generation?.proposition_etat;
+    const etatLu = pe?.de && pe?.vers ? `\nÉtat lu dans les sources : « ${esc(pe.vers)} »${pe.preuve?.media ? ` (${esc(pe.preuve.media)})` : ''} ; carte : « ${esc(pe.de)} ».` : '';
+    console.log(`  ⚠ ${g.case_id} : candidate non proposable (${q}${codes.length ? ` : ${codes.join(', ')}` : ''}) — version publique conservée`);
+    await prevenirUneFois(sql, { cle: `maj-fiche-bloquee:${g.ks[0]}`, resultat: 'bloquee', texte: `⚠️ <b>Mise à jour de fiche non proposée</b> — ${g.case_id}\nUne source nouvelle a été trouvée, mais ${technique ? 'un <b>incident technique</b> (pas un refus éditorial) a empêché la candidate' : 'la version candidate n’est pas publiable'} (${q}${codes.length ? ` : ${codes.join(', ')}` : ''}).\n${esc(lignesMotifs(motifsBlocage).join('\n'))}${etatLu}\nLa version publique reste en ligne ; rien n’a été modifié.` });
+    await note(g, gen.delai ? 'delai' : 'bloquee', { qualification: q, codes });
     continue;
   }
   const ch = changementsFiche(publie.get(g.case_id).d, cand.d);

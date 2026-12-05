@@ -16,6 +16,7 @@ import { readFileSync } from 'node:fs';
 import { prevenir, texteVerifie } from './lib/prevenir.mjs';
 import { ecartsSite, ecartsFiche as ecartsFichePure, ecartsHubPur, analyserArguments } from './lib/ecarts-site.mjs';
 import { dossierFiche } from './lib/fiche-page.mjs';
+import { expliquer, motifEcartsSite } from './lib/motifs.mjs';
 
 // Le premier identifiant positionnel est un identifiant comme les autres (voir analyserArguments).
 const { ids, fiches, hubs, telegram: TELEGRAM } = analyserArguments(process.argv.slice(2));
@@ -72,7 +73,9 @@ if (!dernier.length) {
   console.log('site conforme');
   process.exitCode = 0; // fin NATURELLE (pas de process.exit) : sous Windows, quitter avec des connexions fetch encore ouvertes fait planter node (UV_HANDLE_CLOSING)
 } else {
-  if (TELEGRAM) trace(await prevenir(`⚠️ <b>Projeté mais NON vérifié sur le site</b> — ${tout}\nÉcart : ${dernier.slice(0, 2).join(' ; ')}. Le build Cloudflare est peut-être en retard : à revérifier.`));
+  // Référentiel (05/12) : la cause n'est plus devinée (« Cloudflare peut-être en retard » pour tout écart) ; injoignable/HTTP = échec externe, sinon contenu différent.
+  const x = expliquer(motifEcartsSite(dernier));
+  if (TELEGRAM) trace(await prevenir(`⚠️ <b>Projeté mais NON vérifié sur le site</b> — ${tout}\nÉcart après ${ESSAIS} essais : ${dernier.slice(0, 2).join(' ; ')}.\n${x.regle} · ${x.libelleClasse} — ${x.cause}. Suite : ${x.correction}.`));
   console.error('site non conforme : ' + dernier.join(' ; '));
   process.exitCode = 1;
 }

@@ -372,6 +372,11 @@ const ETAPES = [
     bloquant: true,
   },
   {
+    nom: 'Référentiel éditorial — tout code de blocage expliqué (règle E/F/T, classe, correction) ; incident ≠ refus ; registre des remontées conforme et dédoublonné',
+    script: 'scripts/qa/test-referentiel.mjs',
+    bloquant: true,
+  },
+  {
     nom: 'Corpus réel (data/cases.json)',
     script: 'scripts/qa/check-corpus.mjs',
     bloquant: STRICT,
