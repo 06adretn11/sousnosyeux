@@ -5,9 +5,11 @@
 // un VETO (SOURCE_PAYANTE, filtres de Hub, sources de fiche) alors que la doctrine E2 (décisions SRC-04/05/06, HUB-01 d'Adrien, 01/12) dit l'inverse.
 // Ici : une seule valeur, et des fonctions qui disent la règle. Fonctions PURES (sauf la lecture initiale du fichier).
 // =====================================================================
-import { readFileSync } from 'node:fs';
+// Import JSON (et non readFileSync + import.meta.url) : ce module entre dans le build Astro (fiches), où Vite déplace le code et casse les chemins relatifs —
+// le check sny-qa-pr l'a détecté le 05/12 (ENOENT web/data/parametres-editoriaux.json). Vite l'inline ; Node le lit nativement.
+import PARAMETRES_JSON from '../../data/parametres-editoriaux.json' with { type: 'json' };
 
-export const PARAMETRES = JSON.parse(readFileSync(new URL('../../data/parametres-editoriaux.json', import.meta.url), 'utf8'));
+export const PARAMETRES = PARAMETRES_JSON;
 const A = PARAMETRES.acces_sources;
 
 export const MEDIAS_PAYANTS = Object.freeze([...A.medias_payants]);
