@@ -20,6 +20,7 @@ import { construireMatiere } from './lib/destinations.mjs';
 import { enregistrerHub } from './lib/diagnostic-territoire.mjs';
 import { hubsApprouves, hashMatiere, CHEMIN_MATIERE, CHEMIN_APPROUVE } from './lib/hub-publication.mjs';
 import { prevenirUneFois, texteBloquee, texteConservee } from './lib/prevenir.mjs';
+import { holdsPour } from './lib/holds.mjs';
 
 const DIFF = process.argv.includes('--diff');
 const CHEMIN = new URL('../data/evenements.json', import.meta.url);
@@ -64,7 +65,7 @@ for (const id of new Set(revues.map((r) => r.case_id))) {
 // information sans page concernée, ou liée à une affaire non publique / sous HOLD, ne quitte jamais Neon (et sa citation n'est jamais projetée).
 const lire = (fichier) => JSON.parse(readFileSync(new URL(`../${fichier}`, import.meta.url), 'utf8'));
 const casesPubliques = lire('data/cases.json').cases;
-const holds = new Set((lire('data/publication-holds.json').holds || []).map((h) => h.case_id));
+const holds = holdsPour(['fiche', 'hub']);   // D3 : matière projetée sur la fiche et les Hubs
 const hubs = Object.fromEntries(['paris-11e', 'bordeaux-gironde', 'hautes-alpes', 'landes'].map((h) => [h, { publie: true, groupes: lire(`data/hub-matiere/${h}.json`).reponses.map((g) => g.titre) }]));
 // HUBS COMPOSÉS : le contenu public est la DERNIÈRE VERSION APPROUVÉE (instantané data/hub-approuve/<slug>.json, écrit quand le GO porte sur la matière
 // courante). Une modification en attente de validation ne retire jamais un Hub publié ; sans GO retrouvable, rien n'est public (échec fermé).

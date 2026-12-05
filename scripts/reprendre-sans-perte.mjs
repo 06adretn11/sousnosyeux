@@ -26,6 +26,7 @@ import { selectionnerMisesAJour } from './lib/fiche-miseajour.mjs';
 import { extraireReactions } from './lib/evenement-institutionnel.mjs';
 import { estDecisionMachine } from './lib/decision-machine.mjs';
 import { journaliser } from './lib/telegram-clics.mjs';
+import { holdsPour } from './lib/holds.mjs';
 
 const A = process.argv.slice(2);
 const ECRIRE = A.includes('--ecrire');
@@ -39,7 +40,7 @@ if (APRES_REVUE && !SEULS) { console.error('--apres-revue exige --case <FR-AAAA-
 const MACHINE = 'reprise sans perte 06/11/2026 (agent, non humain)';
 const racine = (f) => new URL(`../${f}`, import.meta.url);
 const lire = (f) => JSON.parse(readFileSync(racine(f), 'utf8'));
-const holds = new Set(lire('data/publication-holds.json').holds.map((h) => h.case_id));
+const holds = holdsPour('etat');   // D3
 const publiques = new Map(lire('data/cases.json').cases.map((c) => [c.case_id, c]));
 const { sql } = connecter();
 const node = process.execPath;

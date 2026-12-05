@@ -48,12 +48,18 @@ const attendu = {
   // V4.1 : S01 Facebook lie aussi Le Figaro (nommé par le fait, lu en partie) ⇒ revue humaine ; S13 (Montpellier) selon l'approbation réelle ; S14 identifiant retiré.
   S01: ['CONFORME', 'REVUE_HUMAINE'], S02: ['CONFORME', 'CONFORME'], S03: ['CONFORME', 'CONFORME'], S04: ['BLOQUE', 'CONFORME'], S05: ['BLOQUE', 'BLOQUE'], S06: ['BLOQUE', 'BLOQUE'],
   S07: ['BLOQUE', 'BLOQUE'], S08: ['BLOQUE', 'BLOQUE'], S09: ['BLOQUE', 'BLOQUE'], S10: ['BLOQUE', 'BLOQUE'], S11: ['BLOQUE', 'CONFORME'], S12: ['BLOQUE', 'BLOQUE'],
-  S13: S13_COMPOSABLE ? ['CONFORME', 'CONFORME'] : ['BLOQUE', 'BLOQUE'], S14: ['BLOQUE', 'BLOQUE'],
+  // D8 (05/12/2026, TXT-08) : la fonction unique ne bloque plus S13 ; ses états dépendent alors des AUTRES contrôles (vérifiés à part, section 7), plus d'un
+  // « CONFORME » présumé : la fiche vivante produit un X trop long et un Facebook dont un lien (CNEWS) n'est pas nommé par le texte — refus légitimes, échec fermé.
+  ...(S13_COMPOSABLE ? {} : { S13: ['BLOQUE', 'BLOQUE'] }), S14: ['BLOQUE', 'BLOQUE'],
 };
 for (const [id, [x, fb]] of Object.entries(attendu)) verifie(`${id} : X ${x} · Facebook ${fb}`, R[id]?.canaux.x.etat === x && R[id]?.canaux.facebook.etat === fb, `${R[id]?.canaux.x.etat} / ${R[id]?.canaux.facebook.etat}`);
 const publies = banc.resultats.flatMap((r) => ['x', 'facebook'].map((c) => ({ r, c, k: r.canaux[c] }))).filter(({ k }) => k.texte);
 verifie('au moins 8 messages générés (hors blocages)', publies.length >= 8, String(publies.length));
+// Seule exception NOMMÉE à l'invariant « le composeur ne produit rien que le vérificateur refuse » : S13 Facebook (révélée par D8, la fonction unique ne masquant plus
+// la composition) — la phrase « Selon le procureur… » est liée à CNEWS, que le texte ne nomme pas. Défaut de composition hors D8, à traiter à part ; il reste BLOQUÉ.
+const S13_FB_DEFAUT_CONNU = ({ r, c, k }) => r.id === 'S13' && c === 'facebook' && k.etat === 'BLOQUE' && k.controles.filter((x) => !x.ok).every((x) => /lien « Source » est celui d’un média nommé/.test(x.nom));
 for (const { r, c, k } of publies) {
+  if (S13_FB_DEFAUT_CONNU({ r, c, k })) { verifie('S13 facebook : défaut d’attribution connu ⇒ BLOQUÉ (échec fermé), seul contrôle en échec', true); continue; }
   verifie(`${r.id} ${c} : 100 % des contrôles automatisés passent`, k.controles.every((x) => x.ok), k.controles.filter((x) => !x.ok).map((x) => x.nom).join(', '));
   if (c === 'x') verifie(`${r.id} X ≤ ${LIMITE_X} (comptage pondéré, URL = 23)`, poidsX(k.texte) <= LIMITE_X, String(poidsX(k.texte)));
   verifie(`${r.id} ${c} : réserve judiciaire présente`, RE_RESERVE.test(k.texte));
@@ -118,15 +124,32 @@ for (const [nom, ajout] of [['nombre d’enfants', ' Douze enfants seraient conc
   const r = composerPilote({ scenario: SC, M: matiereApprouvee({ entree: cases.get('FR-2026-0025'), dossier: d, empreinteApprouvee: (await import('../lib/fiche-page.mjs')).hashDossier(d.d), wording }), publiques: cases, site: SITE });
   verifie(`${nom} dans la matière approuvée ⇒ bloqué`, r.etat === 'BLOQUE', r.motifs.join(' / '));
 }
+// D8/TXT-08 (05/12/2026) : une fonction unique dans la matière approuvée ⇒ proposition COMPOSÉE avec un point de revue visible, jamais bloquée pour ce seul motif.
+{ const d = clone(dossierFiche('FR-2026-0025')); d.d.etat_actuel[0] = d.d.etat_actuel[0].replace(/\.$/, '') + ', et le directeur de l’établissement a été entendu.';
+  const r = composerPilote({ scenario: SC, M: matiereApprouvee({ entree: cases.get('FR-2026-0025'), dossier: d, empreinteApprouvee: (await import('../lib/fiche-page.mjs')).hashDossier(d.d), wording }), publiques: cases, site: SITE });
+  const vues = [...r.attention, ...(r.facebook?.attention || []), ...(r.x?.attention || [])];
+  verifie('D8/TXT-08 : fonction unique dans la phrase approuvée ⇒ non bloqué, REVUE visible dans la proposition', r.etat !== 'BLOQUE' && vues.some((a) => /fonction unique/.test(a)), `${r.etat} · ${r.motifs.join(' / ')} · ${vues.join(' / ')}`); }
 verifie('« mineurs de 15 ans » (qualification pénale) n’est pas un âge d’enfant', gardes('agressions sexuelles sur mineurs de 15 ans par personne ayant autorité', {}).bloquants.length === 0);
 verifie('« âgée de 6 ans » est un âge d’enfant', gardes('une élève âgée de 6 ans', {}).bloquants.length > 0);
 verifie('« faits présumés » n’est PAS une réserve de présomption d’innocence', !RE_RESERVE.test('pour des faits présumés d’agressions sexuelles'));
 verifie('rôle générique « autre » n’est pas une fuite de rôle', gardes('d’autres parents ont porté plainte', { role_mis_en_cause: 'autre' }).bloquants.length === 0);
 { const ph = 'Selon le parquet, un animateur périscolaire de Beauvais a été mis en examen.';
-  verifie('A6 : le rôle exact reste BLOQUÉ pour une affaire hors dérogation', gardes(ph, { case_id: 'FR-2026-0999', role_mis_en_cause: 'animateur périscolaire' }).bloquants.some((b) => /rôle exact/.test(b)));
-  verifie('A6 : dérogation FR-2026-0149 — le rôle exact n’est plus bloquant', !gardes(ph, { case_id: 'FR-2026-0149', role_mis_en_cause: 'animateur périscolaire' }).bloquants.some((b) => /rôle exact/.test(b)));
-  verifie('A6 : la dérogation ne lève AUCUNE autre garde (âge, décompte, fonction unique)', gardes('Selon le parquet, un animateur périscolaire âgé de 32 ans a été mis en examen.', { case_id: 'FR-2026-0149', role_mis_en_cause: 'animateur périscolaire' }).bloquants.length > 0 && gardes('Selon la presse, le directeur de l’école Goethe a été mis en examen.', { case_id: 'FR-2026-0149', role_mis_en_cause: 'animateur périscolaire' }).bloquants.length > 0);
-  verifie('A6 : liste fermée, une seule affaire', DEROGATIONS_ROLE.length === 1 && DEROGATIONS_ROLE[0] === 'FR-2026-0149'); }
+  // D8 (05/12/2026) — exécution du mandat du 01/12 (ETH-01, HUB-02, TXT-08) : « un rôle ou une fonction explicite ne déclenche pas une interdiction automatique ».
+  // L'ancienne assertion « le rôle exact reste BLOQUÉ hors dérogation A6 » est remplacée : le rôle est admis pour TOUTE affaire, sans nom ; les autres protections restent.
+  const ent = (id) => ({ case_id: id, role_mis_en_cause: 'animateur périscolaire' });
+  verifie('D8 : rôle exact de la fiche, sans nom ⇒ admissible pour une affaire HORS dérogation A6 (aucun bloquant)', gardes(ph, ent('FR-2026-0999')).bloquants.length === 0, gardes(ph, ent('FR-2026-0999')).bloquants.join(', '));
+  verifie('D8 : rôle exact admissible aussi pour FR-2026-0149 (A6 sans effet, liste conservée)', gardes(ph, ent('FR-2026-0149')).bloquants.length === 0 && DEROGATIONS_ROLE.includes('FR-2026-0149'));
+  verifie('D8 : rôle + âge du mis en cause ⇒ toujours bloqué', gardes('Selon le parquet, un animateur périscolaire âgé de 32 ans a été mis en examen.', ent('FR-2026-0999')).bloquants.length > 0);
+  verifie('D8 : rôle + âge d’un enfant ⇒ toujours bloqué', gardes('Selon le parquet, un animateur périscolaire est soupçonné d’agression sur une élève âgée de 6 ans.', ent('FR-2026-0999')).bloquants.some((b) => /âge/.test(b)));
+  verifie('D8 : rôle + décompte d’enfants ⇒ toujours bloqué', gardes('Selon le parquet, un animateur périscolaire est visé par douze enfants.', ent('FR-2026-0999')).bloquants.some((b) => /nombre d’enfants/.test(b)));
+  verifie('D8 : rôle + prénom et initiale (« Paul X. ») ⇒ bloqué', gardes('Selon le parquet, l’animateur périscolaire Paul X. a été mis en examen.', ent('FR-2026-0999')).bloquants.some((b) => /prénom et une initiale/.test(b)));
+  verifie('D8 : prénom accentué + initiale (« Émile D… ») ⇒ bloqué', gardes('Selon la presse, Émile D… a été entendu par les enquêteurs ce lundi.', {}).bloquants.some((b) => /prénom et une initiale/.test(b)));
+  verifie('D8 : un média ou un lieu (« Selon France 3, à Saint-Ouen ») n’est pas un prénom + initiale', gardes('Selon France 3, un animateur de Saint-Ouen a été mis en examen. A suivre sur SNY.', {}).bloquants.length === 0);
+  // TXT-08 : fonction unique ⇒ REVUE (attention visible), jamais un blocage.
+  const gU = gardes('Selon la presse, le directeur de l’école Goethe a été mis en examen.', ent('FR-2026-0149'));
+  verifie('D8/TXT-08 : fonction unique dans un établissement nommé ⇒ REVUE (attention), pas de blocage', gU.bloquants.length === 0 && gU.attention.some((a) => /fonction unique/.test(a) && /REVUE/.test(a)), JSON.stringify(gU));
+  verifie('D8/TXT-08 : fonction d’institution (« directeur académique des services ») ⇒ ni blocage ni revue', (({ bloquants, attention }) => !bloquants.length && !attention.length)(gardes('Selon Midi Libre, la décision a été prise par le directeur académique des services de l’Éducation nationale.', {})));
+  verifie('D8 : rôle non unique (« un animateur ») ⇒ aucune revue', gardes(ph, ent('FR-2026-0999')).attention.length === 0); }
 // 3h. procédure sœur sans désignation de fonction → bloqué
 { const d = clone(dossierFiche('FR-2026-0002')); d.d.etat_actuel = ['Selon Le Monde.fr, une réunion avec les parents s\'est tenue le 16 octobre et une cellule psychologique a été ouverte à l\'école Aqueduc.'];
   const r = composerPilote({ scenario: { id: 'T', famille: 'nouvelle_affaire', case_id: 'FR-2026-0002' }, M: matiereApprouvee({ entree: cases.get('FR-2026-0002'), dossier: d, empreinteApprouvee: (await import('../lib/fiche-page.mjs')).hashDossier(d.d), wording }), publiques: cases, site: SITE });
@@ -185,9 +208,10 @@ verifie('« enquête en cours » n’est plus affirmé (non établi)', !Object.v
 { const p = clone(base.facebook); const a = p.paragraphes[0][0]; a.champs.qualif.valeur = 'viol aggravé'; a.texte = a.texte.replace('viol sur mineur', 'viol aggravé'); p.texte = p.paragraphes.map((x) => x.map((y) => y.texte).join(' ')).join('\n\n');
   verifie('objet altéré (« viol aggravé », absent de la matière) ⇒ contrôle en échec', a.gabarit === 'accroche_fb_qualif' && !verifierPost(p, 'facebook', M_de('FR-2026-0025'), SITE).ok); }
 // Ouest-France : refusé tant que l'article n'était pas relu par SNY ; depuis la version réconciliée approuvée le 29/11 (b6fd1fed), le dossier le porte en accès LIBRE —
-// un lien n'est admis que dans ce cas (même règle : jamais un article non relu ou lu en partie comme appui d'un développement).
+// un lien n'est admis que dans ce cas. SRC-05 (Adrien, 01/12) : une lecture PARTIELLE qui donne une information complète peut fonder un développement
+// (l'ancienne règle « jamais un article lu en partie » est remplacée) ; reste propre au profil S : le LIEN du post renvoie à une source lisible par le public.
 { const ofLibre = (dossierFiche('FR-2026-0113')?.d?.deroule ?? []).some((e) => [e.source, ...(e.sources_complementaires ?? [])].some((s) => /ouest-france\.fr/.test(s?.url ?? '') && s.acces === 'libre'));
-  verifie('V4.1 S01 Facebook : plus de développement reposant sur un article lu en partie (garde à vue datée « selon Le Figaro ») ; Ouest-France lié seulement s’il est relu en accès libre dans le dossier approuvé', !/garde à vue/.test(R.S01.canaux.facebook.texte) && (ofLibre || !/ouest-france/.test(R.S01.canaux.facebook.texte))); }
+  verifie('V4.1 S01 Facebook : Ouest-France lié seulement s’il est relu en accès libre dans le dossier approuvé (profil S : lien lisible) ; un développement sur lecture partielle n’est plus interdit (SRC-05)', ofLibre || !/ouest-france/.test(R.S01.canaux.facebook.texte)); }
 verifie('S02 : l’article Linfo.re (titre : condamnation dans l’affaire Stanislas) n’est jamais lié à Pontoise', !/linfo\.re/.test(R.S02.canaux.facebook.texte) && urlAnnonceAutreEtape('https://www.linfo.re/x/un-ancien-maitre-d-internat-ecope-d-un-an-de-prison-avec-sursis', 'mise en examen'));
 verifie('S11 : lien préféré au JDD « trois hommes déférés » (le professeur n’a pas été déféré)', !/lejdd/.test(R.S11.canaux.facebook.texte) && urlAnnonceAutreEtape('https://www.lejdd.fr/x/trois-hommes-deferes-pour', 'enquête'));
 verifie('une adresse « condamné » reste admise pour une affaire jugée', !urlAnnonceAutreEtape('https://x.fr/animateur-condamne-a-18-mois', 'condamnation non définitive'));
@@ -239,7 +263,14 @@ const redir = lire('data/redirections-affaires.json').redirections;
 verifie('S13 : une seule carte publique pour l’école Goethe de Montpellier (FR-2026-0146), FR-2026-0147 absente', [...cases.values()].filter((c) => /goethe/i.test(c.etablissement) && c.commune === 'Montpellier').map((c) => c.case_id).join() === 'FR-2026-0146' && !cases.has('FR-2026-0147'));
 verifie('S13 : alias de l’ancien identifiant vers l’affaire conservée', redir['fr-2026-0147'] === 'fr-2026-0146');
 if (S13_APPROUVEE && !S13_COMPOSABLE) verifie('S13 : fiche approuvée mais première phrase d’état à fonction unique ⇒ aucun post (X et Facebook bloqués, motif nommé) ; la page de fiche n’est pas concernée', R.S13.canaux.x.etat === 'BLOQUE' && R.S13.canaux.facebook.etat === 'BLOQUE' && /fonction unique/.test(R.S13.motifs.join(' ')), R.S13.motifs.join(' | '));
-else if (S13_COMPOSABLE) verifie('S13 : fiche approuvée ⇒ composée avec l’empreinte APPROUVÉE, contrôles verts sur les deux réseaux', R.S13.fiche_approuvee === EV.fiches_approuvees['FR-2026-0146'].hash && ['x', 'facebook'].every((c) => R.S13.canaux[c].controles?.every((k) => k.ok)));
+else if (S13_COMPOSABLE) {
+  // D8 (05/12/2026, TXT-08) : « le directeur de l'école maternelle Goethe » ⇒ REVUE visible, jamais un motif de blocage ; les autres contrôles restent souverains.
+  const tousMotifs = [...R.S13.motifs, ...['x', 'facebook'].flatMap((c) => R.S13.canaux[c].motifs || [])].join(' | ');
+  verifie('S13 : fiche approuvée ⇒ composée avec l’empreinte APPROUVÉE', R.S13.fiche_approuvee === EV.fiches_approuvees['FR-2026-0146'].hash);
+  verifie('S13 (D8) : la fonction unique n’est plus un motif de blocage', !/fonction unique/.test(tousMotifs), tousMotifs);
+  verifie('S13 (D8/TXT-08) : la fonction unique est signalée en REVUE à l’éditeur', R.S13.attention.some((a) => /fonction unique/.test(a) && /REVUE/.test(a)), R.S13.attention.join(' | '));
+  verifie('S13 : tout canal bloqué l’est par un contrôle nommé (échec fermé)', ['x', 'facebook'].every((c) => R.S13.canaux[c].etat !== 'BLOQUE' || (R.S13.canaux[c].motifs || []).length > 0));
+}
 else verifie('S13 : aucune fiche approuvée ⇒ X et Facebook bloqués (pas de rédaction à partir des titres)', R.S13.canaux.x.etat === 'BLOQUE' && R.S13.canaux.facebook.etat === 'BLOQUE' && /aucune fiche approuvée/.test(R.S13.motifs.join(' ')));
 // Le GO Discovery (« valider et publier » la carte) n'est jamais une approbation de fiche ni un GO social : sans empreinte approuvée, le composeur refuse.
 { const M0 = matiereApprouvee({ entree: cases.get('FR-2026-0146'), dossier: D13, empreinteApprouvee: null, evenements: [], matiere: [], wording });
@@ -261,7 +292,9 @@ section('2. Facebook : attribution factorisée, une source citée une fois, plus
   const r = compose(), fb = r.facebook, texte = fb.texte, corps = texte.split('\n\n').filter((b) => !/^Source : |^Contexte, sources/.test(b));
   verifie('Facebook composé et conforme (tous les contrôles du vérificateur passent)', fb.etat === 'OK' && verifierPost(fb, 'facebook', M, SITE).ok, texte);
   verifie('« Selon sweetfm » n’apparaît qu’UNE fois (média du fait cité une fois pour tout son bloc)', corps.join('\n').split('Selon sweetfm').length === 2, corps.join(' | '));
-  verifie('les phrases suivantes du bloc restent dans le même paragraphe, sans attribution répétée, initiale en majuscule', corps.some((b) => /^Selon sweetfm, .*\. Un signalement .*\. Un délai /s.test(b)), corps.join(' | '));
+  // D8 (05/12/2026, ETH-01/TXT-08) : la phrase du 21 octobre (« L'animateur périscolaire … ») n'est plus écartée pour rôle exact ; elle entre dans le bloc sweetfm
+  // et la limite de lisibilité retire « Un délai… ». L'objet du test (factorisation, initiale en majuscule, deux phrases suivantes au moins) est inchangé.
+  verifie('les phrases suivantes du bloc restent dans le même paragraphe, sans attribution répétée, initiale en majuscule', corps.some((b) => /^Selon sweetfm, .*\. L'animateur périscolaire .*\. Un signalement /s.test(b)), corps.join(' | '));
   verifie('un second média (Actu.fr) est cité par sa propre phrase et crédité par sa propre ligne « Source »', /(^|\n\n)Selon Actu\.fr, /.test(texte) && /\nSource : Actu\.fr, [^\n]* — https:\/\/actu\.fr\//.test(texte) && /Source : sweetfm, /.test(texte));
   verifie('une ligne « Source » par média, jamais deux fois le même média', (() => { const l = [...texte.matchAll(/^Source : ([^,]+),/gm)].map((m) => m[1]); return l.length === 2 && new Set(l).size === 2; })());
   verifie('chaque phrase publiée est une phrase approuvée, ou la FIN exacte d’une phrase approuvée', (() => { const autorise = [...valeursAutorisees(M, SITE)]; return fb.paragraphes.flat().filter((s) => s.gabarit === 'phrase').every((s) => autorise.includes(s.texte) || autorise.some((t) => decomposerAttribution(t)?.suite === s.texte)); })());

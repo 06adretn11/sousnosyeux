@@ -14,7 +14,9 @@ import { CATEGORIE_DOCUMENT, compterPoints } from './acteurs-terrain.mjs';
 
 const DATA = new URL('../../data/', import.meta.url);
 const lire = (f) => JSON.parse(readFileSync(new URL(f, DATA), 'utf8'));
-export const MEDIAS_PAYANTS = ['Mediapart', 'Libération'];
+// D2 (05/12) : liste CENTRALE (data/parametres-editoriaux.json), réexportée pour les appelants existants.
+import { MEDIAS_PAYANTS, payantExclu } from './parametres.mjs';
+export { MEDIAS_PAYANTS };
 export const REVUE_GENEREE_BASE = 'https://github.com/06adretn11/sousnosyeux/blob/main/docs/industrialisation/fiches-generees';
 
 /** Dossier éditorial d'une affaire : celui de son hub, sinon celui des affaires isolées. */
@@ -47,7 +49,7 @@ export function empreintesApprouvees(revues, id) {
 export const urlsDe = (d) => {
   const vus = new Map();
   // Un DOCUMENT D'ACTEUR (compte rendu d'un collectif…) n'est pas une source de l'affaire : jamais rattaché à la mémoire ni à la carte (sources_a_rattacher).
-  const ajoute = (s) => { if (s?.url && s.categorie !== CATEGORIE_DOCUMENT && !MEDIAS_PAYANTS.includes(s.media) && !vus.has(s.url)) vus.set(s.url, { url: s.url, media: s.media, d: s.publie_le ?? null }); };
+  const ajoute = (s) => { if (s?.url && s.categorie !== CATEGORIE_DOCUMENT && !payantExclu(s.media) && !vus.has(s.url)) vus.set(s.url, { url: s.url, media: s.media, d: s.publie_le ?? null }); };
   // Les références COMPLÉMENTAIRES d'une étape sont des sources de la fiche au même titre que la principale : une source devenue secondaire n'est pas une source retirée.
   for (const e of d.deroule || []) { ajoute(e.source); for (const s of e.sources_complementaires || []) ajoute(s); }
   for (const r of [...(d.reactions || []), ...(d.paroles || [])]) ajoute(r.source);
@@ -188,7 +190,7 @@ export function dossierGeneree(id, dossiersDir = new URL('fiches-generees/', DAT
 export function resumeGeneration(g) {
   return {
     qualification: g.qualification, contrat: g.contrat, modele: g.modele,
-    sources_lues: g.sources.filter((s) => s.acces === 'libre' && s.pertinence === 'CETTE_AFFAIRE').length, sources_total: g.sources.length,
+    sources_lues: g.sources.filter((s) => (s.acces === 'libre' || s.acces === 'partiel') && s.pertinence === 'CETTE_AFFAIRE').length, sources_total: g.sources.length,
     elements_ecartes: g.ecartes.length,
     ...(g.acquis ? { acquis: { conservees: g.acquis.conservees.length, references_ajoutees: g.acquis.references_ajoutees.length, retirees: g.acquis.retirees.length, non_relues: g.acquis.non_relues.length, inchange: g.acquis.inchange } } : {}),
     attention: g.attention.filter((a) => a.niveau !== 'mineur').concat(g.attention.filter((a) => a.niveau === 'mineur')).slice(0, 6).map((a) => ({ niveau: a.niveau, texte: a.texte.slice(0, 360) })),

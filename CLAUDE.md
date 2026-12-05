@@ -103,7 +103,7 @@ Carte publique des affaires signalées dans les structures accueillant des mineu
 
 | Décision | Choix | Raison |
 |---|---|---|
-| Seuil publication MVP | `fiabilite_info_10 >= 8` | Plus strict que le brief (≥ 7), pour le 1er MVP |
+| Seuil publication MVP | `fiabilite_info_10 >= 8` à la **première admission** sur la carte (PER-01) ; une affaire déjà publiée n'en sort que par un retrait explicite, pas par un re-score | Plus strict que le brief (≥ 7), pour le 1er MVP ; précisé le 01/12/2026 (D7) |
 | Stack DB | Supabase eu-west-1 | RGPD, même région qu'autre projet utilisateur |
 | Stack front | **Astro + MapLibre** | Bon équilibre simplicité/perf/SEO |
 | Hébergement front | Cloudflare Workers (static assets) | 0€, perf, déjà dans la stack, deploy via `wrangler deploy` |
@@ -142,8 +142,8 @@ Carte publique des affaires signalées dans les structures accueillant des mineu
 | CTA "Nous contacter" | Bouton rouge dans le header (nav) | Suppression du bandeau CTA rouge pleine largeur — intégré dans le header |
 | Hub JSON — format | 7 blocs (`case_filter`, `reponse_publique`, `ressources`, `associations`, `acteurs_cles`, `causes_presse`, `notes_edition`) + optionnels (`calendrier_judiciaire`, `etablissements_references`) | Structure stable pour l'enrichissement des zones géographiques |
 | `verifie_contenu` dans les hubs | `false` = non publiable dans la maquette | Article non lu en intégralité = info non vérifiable — empêche publication de sources inconnues |
-| Paywall dans les hubs | Ne jamais mentionner les articles payants (Mediapart, Libération) — ni en ressource ni en citation | Seuls les articles accessibles librement sont cités — cohérence avec la vérifiabilité publique |
-| « Ce que dit la presse » (hubs) | Uniquement déclarations de personnes nommées très légitimes : avocats des familles, magistrats, officiels avec titre | Exclut témoignages anonymes, positions syndicales, notes éditoriales de podcasts |
+| Accès aux sources (fiches, hubs) | Paywall ≠ veto : une lecture partielle qui donne une information complète est légitime ; en cas de doute, corroborer ou ne pas utiliser ; jamais un passage non lu. Le lien d'un post social renvoie à une source lisible par le public | Décision du 01/12/2026 (SRC-04/05/06, HUB-01), remplace l'exclusion des paywalls de juin 2026 ; paramètres : `data/parametres-editoriaux.json` |
+| Locuteurs (« Ce que dit la presse », hubs) | Déclarations attribuées et sourcées ; jamais de nom d'accusé ou de victime ; le reste admis | Décision du 01/12/2026 (HUB-02, E5), remplace le contrat restrictif de juin 2026 (locuteurs nommés seulement) |
 | Réponse publique (hubs) | Structurée en 3 groupes thématiques : (1) Suspensions et enquêtes · (2) Plans structurels · (3) État judiciaire | Donne de la lisibilité aux réponses institutionnelles — remplace la chronologie brute |
 | **Acquis oct.–nov. 2026** — Mémoire et projection | Neon → `project-public.mjs` → `data/cases.json` ; `project-evenements.mjs` → `data/evenements.json` | Constat de fait (Supabase n'est plus utilisé) ; aucune modification manuelle de l'artefact |
 | Fiche individuelle publique | Une page `/affaires/<id>/` n'existe que si une revue `[Fiche approuvée <id8>] <ID> hash=<empreinte>` d'Adrien correspond à l'empreinte du dossier courant (sha256 des clés triées, 16 hex) | « APPROUVER ≠ PUBLIER » ; un dossier modifié sans nouvelle approbation n'est pas servi |
@@ -248,7 +248,7 @@ sousnosyeux/
 - Table `cases` : 1 ligne par affaire — `case_id` PK, ENUMs sur les champs catégorisés, `publication_status` contrôle l'affichage map
 - Table `sources` : 1+ sources par case (FK `case_id`)
 - Table `reviews` : historique de validation éditoriale (à utiliser systématiquement avant bascule vers `publiée`)
-- Vue `cases_public` : filtrée `publication_status='publiée' AND fiabilite_info_10 >= 8`, c'est **la seule chose exposée publiquement**
+- Vue `cases_public` : filtrée `publication_status='publiée' AND fiabilite_info_10 >= 8`, c'est **la seule chose exposée publiquement** (historique Supabase ; la projection actuelle `scripts/project-public.mjs` applique le seuil à la première admission seulement — PER-01/D7)
 
 ## 8. Prochaines étapes prévues
 

@@ -26,8 +26,10 @@ import { SYSTEME_REGROUPEMENT, invitesRegroupement, groupesValides, SYSTEME, inv
 import { composer, evenementsBruts, regressionJudiciaire, qualifier, RANG, ligneProcesEnAppel } from './lib/fiche-composer.mjs';
 import { conserverAcquis, rangEtat, refsEtape } from './lib/fiche-acquis.mjs';
 import { canonique } from './lib/preuve-claim.mjs';
+import { exploitable } from './lib/parametres.mjs';
 import { dossierFiche, hashDossier } from './lib/fiche-page.mjs';
 import { rendreMarkdown } from './lib/fiche-rendu.mjs';
+import { holdsPour } from './lib/holds.mjs';
 
 const A = process.argv.slice(2);
 const val = (k) => { const i = A.indexOf(k); return i >= 0 ? A[i + 1] : null; };
@@ -45,7 +47,7 @@ if (!ids.length) { console.error('usage : generer-fiche.mjs <case_id>… [--deco
 
 const lire = (f) => JSON.parse(readFileSync(new URL(`../${f}`, import.meta.url), 'utf8'));
 const cases = lire('data/cases.json').cases;
-const holds = new Set(lire('data/publication-holds.json').holds.map((h) => h.case_id));
+const holds = holdsPour('fiche');   // D3
 const extraParAffaire = val('--sources-extra') ? JSON.parse(readFileSync(val('--sources-extra'), 'utf8')) : {};
 
 let sql = null;
@@ -95,7 +97,7 @@ for (const id of ids) {
   await Promise.all(Array.from({ length: 4 }, async () => {
     for (let i = suivant++; i < documents.length; i = suivant++) {
       const doc = documents[i];
-      if (doc.acces !== 'libre' || doc.ecarte) { extractions[i] = { doc, v: vide(doc.ecarte ?? doc.motif ?? 'non lue') }; continue; }
+      if (!exploitable(doc) || doc.ecarte) { extractions[i] = { doc, v: vide(doc.ecarte ?? doc.motif ?? 'non lue') }; continue; }
       const faible = rattachementInsuffisant({ c, corps: doc.corps, toutes: cases });
       if (faible) { extractions[i] = { doc, v: vide(`rattachement non établi : ${faible}`) }; console.log(`  ◦ ${doc.media} : AMBIGU (${faible}) — non envoyée au modèle`); continue; }
       // PASSES : une extraction par sel (défaut : une seule, sel vide) ; SNY_PASSES=,bis → deux extractions indépendantes dont on fait l'union (voir fusionnerPasses).

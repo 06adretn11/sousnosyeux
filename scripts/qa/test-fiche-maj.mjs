@@ -53,7 +53,9 @@ t('rattachement insuffisant, HOLD, fiche absente ou version publique non approuv
 });
 t('ni mesure d’institution, ni suspension, ni réaction publique, ni source payante ne déclenchent une mise à jour judiciaire', () => {
   for (const f of [{ event_type: 'réponse_institutionnelle', evidence: ['x'] }, { event_type: 'suspension', evidence: ['x'] }, { event_type: 'réaction_publique', evidence: ['x'] }, { event_type: 'audience', mesure: 'plan_formation', evidence: ['x'] }, { event_type: 'audience', evidence: [] }]) assert.equal(motif(ligne({ facts: [f] })), 'AUCUN_EVENEMENT_JUDICIAIRE');
-  assert.equal(motif(ligne({ media: 'Mediapart' })), 'SOURCE_PAYANTE');
+  // D2 (référentiel 05/12, décisions SRC-04/05/06 d'Adrien) : attente CHANGÉE par la doctrine — un média payant n'est plus écarté à la sélection ;
+  // la lecture dira ce qui est accessible (classerAcces), rien au-delà.
+  assert.equal(motif(ligne({ media: 'Mediapart' })), null);
 });
 t('rejeu : deux analyses de la même affaire se regroupent en UNE candidate ; une affaire non retenue n’en produit aucune', () => {
   const s = selectionnerMisesAJour({ lignes: [ligne(), ligne({ k: 'k2', url: 'https://media-d.example/4' }), ligne({ k: 'k3', case_id: 'FR-X-0002' })], ...ctx() });

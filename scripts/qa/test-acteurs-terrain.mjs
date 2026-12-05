@@ -89,7 +89,9 @@ t('enrichissement : rejouable (étapes déjà présentes non dupliquées) ; refu
   assert.ok(mauvais({ type: 'mise_en_examen' }).refus.some((x) => /non admis/.test(x)));
   assert.ok(mauvais({ texte: 'Une réunion a eu lieu.' }).refus.some((x) => /attribué/.test(x)));
   assert.ok(mauvais({ source: { media: 'Actu.fr', url: 'https://actu.fr/y' } }).refus.some((x) => /document d'acteur/.test(x)));
-  assert.ok(mauvais({ date: '2026-07', date_nature: 'approximative' }).refus.some((x) => /date d'événement complète/.test(x)));
+  // Règle E3 (DAT-02/DAT-03) : une précision mensuelle conforme à la source n'est PAS un motif de refus ; une date mal formée l'est (voir test-precision-dates-enrichissement.mjs).
+  assert.equal(mauvais({ date: '2026-07', date_nature: 'approximative' }).ok, true);
+  assert.ok(mauvais({ date: '2026-7-3', date_nature: 'evenement' }).refus.some((x) => /mal formée/.test(x)));
 });
 
 // --- empreinte, mise à jour, message, rendu -----------------------------------------------------------------------------------------------------------

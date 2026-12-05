@@ -34,8 +34,8 @@ const V = parId(prives);
 const A = parId(approuves);
 
 // MATIÈRE VALIDÉE (data/evenements.json → `matiere`, projetée depuis Neon) : une information validée UNE fois, dont les destinations ont été
-// calculées à la projection. Ici, aucune décision : seul l'ajout dans un bloc EXISTANT désigné (`groupe`) ; l'angle et l'introduction du Hub
-// ne sont jamais réécrits, aucune rubrique n'est créée.
+// calculées à la projection. Ici, aucune décision : l'ajout dans le bloc désigné (`groupe`) — un bloc EXISTANT, ou un NOUVEAU bloc quand la destination
+// porte `nouveau_bloc` (préparé et annoncé avant le GO) ; l'angle et l'introduction du Hub ne sont jamais réécrits.
 const MATIERE: any[] = (evenementsDoc as any).matiere ?? [];
 export const matiereHub = (id: string): any[] => MATIERE.filter((m) => (m.destinations?.hubs ?? []).some((h: any) => h.hub === id));
 const periodeOuDate = (m: any) => ({ date: m.date ?? m.periode ?? null, date_nature: m.date || m.periode ? 'evenement' : 'inconnue' });
@@ -106,8 +106,14 @@ export function chargerHubBrut(id: string): { matiere: any; prive: any | null } 
   const m = A[id] ?? P[id];
   if (!m) throw new Error(`[hub-matiere] data/hub-matiere/${id}.json introuvable`);
   const ajouts = matiereHub(id);
-  if (!ajouts.length || !m.reponses) return { matiere: m, prive: V[id] ?? null };
-  const reponses = m.reponses.map((g: any) => ({ ...g, items: inserer(g.items, ajouts.filter((x) => x.destinations.hubs.some((h: any) => h.hub === id && h.groupe === g.titre) && !g.items.some((i: any) => String(i.texte).startsWith(x.libelle))).map(carteReponse)) }));
+  if (!ajouts.length) return { matiere: m, prive: V[id] ?? null };
+  const existants: any[] = m.reponses ?? [];
+  const reponses = existants.map((g: any) => ({ ...g, items: inserer(g.items, ajouts.filter((x) => x.destinations.hubs.some((h: any) => h.hub === id && h.groupe === g.titre) && !g.items.some((i: any) => String(i.texte).startsWith(x.libelle))).map(carteReponse)) }));
+  // NOUVEAU BLOC (règle F1 : l'absence de bloc n'est pas un veto) : une information validée dont la destination porte `nouveau_bloc` — bloc nommé et annoncé dans
+  // la proposition AVANT le GO (destinations.mjs) — crée ce bloc, à la suite des blocs écrits, qui restent intacts. Un bloc du même nom déjà écrit l'accueille (ci-dessus).
+  const titres = new Set(existants.map((g: any) => g.titre));
+  const nouveaux = [...new Set(ajouts.flatMap((x) => x.destinations.hubs.filter((h: any) => h.hub === id && h.nouveau_bloc && !titres.has(h.groupe)).map((h: any) => h.groupe)))];
+  for (const titre of nouveaux) reponses.push({ titre, nouveau_bloc: true, items: inserer([], ajouts.filter((x) => x.destinations.hubs.some((h: any) => h.hub === id && h.nouveau_bloc && h.groupe === titre)).map(carteReponse)) });
   return { matiere: { ...m, reponses }, prive: V[id] ?? null };
 }
 

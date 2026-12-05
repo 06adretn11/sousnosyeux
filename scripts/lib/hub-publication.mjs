@@ -10,7 +10,8 @@
 // pas ré-approuvée). La matière est COMPOSÉE, jamais rédigée : affaires publiques non gelées, événements validés avec leur source, ce que l'on sait et ce
 // que l'on ne sait pas. Ce qui ne peut pas être composé de façon fiable (dossier détaillé d'une affaire) est DIT dans la page, jamais inventé.
 // =====================================================================
-import { empreinte, slugTerritoire, urlBrouillon, MEDIAS_PAYANTS } from './hub-brouillon.mjs';
+import { empreinte, slugTerritoire, urlBrouillon } from './hub-brouillon.mjs';
+import { payantExclu } from './parametres.mjs';
 
 export const CHEMIN_MATIERE = (slug) => `data/hub-matiere/${slug}.json`;
 // Titres de blocs : ils doivent rester reconnus par destinations.mjs (BLOC) pour que les informations validées ultérieures s'y projettent sans blocage.
@@ -38,7 +39,7 @@ export function composerMatiereHub({ territoire, cases, evenements = [], holds =
   const communes = [...new Set(retenues.map((c) => c.commune))];
   const statuts = {};
   for (const c of retenues) statuts[c.statut_judiciaire] = (statuts[c.statut_judiciaire] || 0) + 1;
-  const evs = evenements.filter((e) => parId.has(e.case_id) && e.libelle && !(e.source && MEDIAS_PAYANTS.includes(e.source.media)));
+  const evs = evenements.filter((e) => parId.has(e.case_id) && e.libelle && !(e.source && payantExclu(e.source.media)));
   const carte = (e) => ({ case_id: e.case_id, date: e.date || null, date_nature: e.date ? 'evenement' : 'inconnue', acteur: parId.get(e.case_id).commune, texte: e.libelle,
     source: e.source?.url ? { media: e.source.media, url: e.source.url, publie_le: jj(e.source.publication_date) || null, acces: 'libre' } : null });
   const manquants = ids.filter((id) => !dossiersExistants.has(id));

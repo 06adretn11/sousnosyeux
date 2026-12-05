@@ -6,18 +6,37 @@
 // interdite), ensuite ce qui protège d'une erreur corrigeable.
 //
 // Usage :
-//   node scripts/qa/run-all.mjs
-//   node scripts/qa/run-all.mjs --strict   (échoue aussi sur le corpus réel)
+//   node scripts/qa/run-all.mjs                       porte WEB (publication du site) : tout est exécuté, seul un échec bloquant
+//                                                     « web » ou « commun » fait échouer ; un échec social est signalé, jamais un veto web
+//   node scripts/qa/run-all.mjs --composant social    porte SOCIALE (avant toute diffusion) : étapes « social » + « commun »
+//   node scripts/qa/run-all.mjs --composant web       étapes « web » + « commun » seulement
+//   node scripts/qa/run-all.mjs --strict              (échoue aussi sur le corpus réel et le banc social)
+//
+// T3 / D10 (mandat du 01/12, exécuté le 05/12) : « un post défaillant n'arrête pas une fiche valide » ; « isoler les échecs sociaux et web, sauf défaut
+// réellement commun » ; « une régression ne bloque que le composant concerné ». Chaque étape porte un `composant` : 'web' (défaut), 'social', 'commun'.
+// Sous GitHub Actions (GITHUB_OUTPUT), écrit web_ok=true|false et social_ok=true|false.
+// Simulation d'échec (tests, exercices) : SNY_QA_SIMULER_ECHEC=<script>[,<script>] (nom de fichier sans chemin) — l'étape est comptée EN ÉCHEC sans être
+// exécutée. Ne peut que faire échouer, jamais réussir (échec fermé).
 // =====================================================================
 
-import { dirname, resolve } from 'node:path';
+import { appendFileSync } from 'node:fs';
+import { basename, dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { spawnSync } from 'node:child_process';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
 const STRICT = process.argv.includes('--strict');
 
-const ETAPES = [
+export const COMPOSANTS = Object.freeze(['web', 'social', 'commun']);
+export const composantDe = (e) => e.composant ?? 'web';
+
+export const ETAPES = [
+  {
+    nom: 'Isolation des composants QA (D10/T3) — un échec social ne bloque pas le web, un échec web ou commun bloque, la porte sociale protège la diffusion',
+    script: 'scripts/qa/test-qa-composants.mjs',
+    composant: 'commun',
+    bloquant: true,
+  },
   {
     nom: 'G10 — surface publique (fuite de champ interne, secret, prototype)',
     script: 'scripts/qa/check-public-surface.mjs',
@@ -326,36 +345,43 @@ const ETAPES = [
   {
     nom: 'Diffusion sociale (Buffer) — éligibilité, messages, idempotence, réconciliation, retrait, secrets (mocks : aucune publication)',
     script: 'scripts/qa/test-diffusion-sociale.mjs',
+    composant: 'social',
     bloquant: true,
   },
   {
     nom: 'Relais social REVIEW — anti-backfill (T0, fraîcheur, exclusions), GO social un clic, identité immuable, retraits, timeouts, coupe-circuit, aucun contournement (mocks : aucune publication)',
     script: 'scripts/qa/test-relais-social.mjs',
+    composant: 'social',
     bloquant: true,
   },
   {
     nom: 'Relais social REVIEW — canal Instagram : légende et visuel dérivés de la matière approuvée, GO Instagram indépendant, image à empreinte immuable, anti-backfill, un seul post, retraits (mocks : aucun navigateur, aucune publication)',
     script: 'scripts/qa/test-relais-instagram.mjs',
+    composant: 'social',
     bloquant: true,
   },
   {
     nom: 'Relais social REVIEW — format X standard des prises de parole : « lieu : acteur évoque … », Source / adresse / A suivre sur SNY, évocation approuvée pour la citation exacte (jamais de paraphrase machine), Facebook inchangé',
     script: 'scripts/qa/test-parole-x.mjs',
+    composant: 'social',
     bloquant: true,
   },
   {
     nom: 'Diffusion sociale — le vrai script en processus (coupe-circuit : aucun appel sortant sans mode REVIEW, T0 vérifié, tables présentes)',
     script: 'scripts/qa/test-diffuser-script.mjs',
+    composant: 'social',
     bloquant: true,
   },
   {
     nom: 'Diffusion sociale — la sonde de schéma Buffer sait échouer (filtre de dates, enums, erreurs typées, statuts) : introspection simulée',
     script: 'scripts/qa/test-buffer-sonde.mjs',
+    composant: 'social',
     bloquant: true,
   },
   {
     nom: 'Pilote éditorial social (V4.1) — banc d’essai : fait avant procédure, déclarations, concordance des sources, affaire réconciliée (Montpellier), pare-feux documentaires, traçabilité, sécurité des personnes, corpus réel, aucun chemin Buffer',
     script: 'scripts/qa/test-banc-social.mjs',
+    composant: 'social',
     // T3 (mandat du 01/12) : un contrôle social en échec ne bloque pas le web. Ce banc évalue le composeur PILOTE (non utilisé en production :
     // assertion 0 du banc) sur le corpus réel ; le 29/11 il a bloqué toute publication du site pendant 2 jours. Échec = constat signalé, jamais un veto web.
     bloquant: STRICT,
@@ -372,6 +398,43 @@ const ETAPES = [
     bloquant: true,
   },
   {
+    nom: 'Hub — l’absence de bloc n’est pas un veto : nouveau bloc préparé et visible avant le GO (D6, F1)',
+    script: 'scripts/qa/test-hub-nouveau-bloc.mjs',
+    bloquant: true,
+  },
+  {
+    nom: 'Enrichissement rédigé — précision de date conforme à la source (D9, E3)',
+    script: 'scripts/qa/test-precision-dates-enrichissement.mjs',
+    bloquant: true,
+  },
+  {
+    nom: 'Résolveur Discovery — affaire anonyme : repli DOUTEUX jamais OK ; affaire nommée absente : voisine (E1, D1). N’était exécuté par aucune QA avant le registre du 05/12',
+    script: 'scripts/qa/test-resolver.mjs',
+    bloquant: true,
+  },
+  {
+    nom: 'Registre exécutable des règles — décision modifiée sans réévaluation détectée (analyse d’impact), cycle de vie honnête, instructions LLM conformes',
+    script: 'scripts/qa/test-registre-regles.mjs',
+    bloquant: true,
+    composant: 'commun',
+  },
+  {
+    nom: 'Mesures de production du rapport du lundi — lecture seule, indisponible ≠ zéro, identifiants assainis, trous déclarés',
+    script: 'scripts/qa/test-mesures-production.mjs',
+    bloquant: true,
+    composant: 'commun',
+  },
+  {
+    nom: 'Banc de référence permanent — cas réels (Montauban, Tarnos, Camaret, Rezé, FR-0005, HOLD, social) contre la doctrine E/F/T',
+    script: 'scripts/qa/test-banc-reference.mjs',
+    bloquant: true,
+  },
+  {
+    nom: 'Référentiel éditorial — tout code de blocage expliqué (règle E/F/T, classe, correction) ; incident ≠ refus ; registre des remontées conforme et dédoublonné',
+    script: 'scripts/qa/test-referentiel.mjs',
+    bloquant: true,
+  },
+  {
     nom: 'Corpus réel (data/cases.json)',
     script: 'scripts/qa/check-corpus.mjs',
     bloquant: STRICT,
@@ -380,28 +443,88 @@ const ETAPES = [
   },
 ];
 
-let echecs = 0;
-const resume = [];
+// ---------------------------------------------------------------------
+// LOGIQUE DES PORTES — fonctions PURES (testées par scripts/qa/test-qa-composants.mjs, sans lancer aucune étape).
+// ---------------------------------------------------------------------
+/** Composants dont un échec bloquant ferme la porte : web ← web + commun ; social ← social + commun. */
+const PORTEE = Object.freeze({ web: ['web', 'commun'], social: ['social', 'commun'] });
 
-for (const e of ETAPES) {
-  console.log(`\n${'─'.repeat(72)}\n▶ ${e.nom}\n${'─'.repeat(72)}`);
-  const r = spawnSync(process.execPath, [resolve(ROOT, e.script)], { cwd: ROOT, stdio: 'inherit' });
-  const ok = r.status === 0;
-  if (!ok && e.bloquant) echecs++;
-  resume.push({ nom: e.nom, ok, bloquant: e.bloquant, note: e.note });
+/** `--composant <x>` lu dans argv : null (défaut = porte web, tout exécuté), 'web' ou 'social'. Valeur inconnue ou absente ⇒ erreur (échec fermé). */
+export function lireComposant(argv) {
+  const i = argv.indexOf('--composant');
+  if (i < 0) return { composant: null };
+  const v = argv[i + 1];
+  return v === 'web' || v === 'social' ? { composant: v } : { erreur: `--composant attend « web » ou « social » (reçu : ${v ?? 'rien'})` };
 }
 
-console.log(`\n${'═'.repeat(72)}\nRÉCAPITULATIF QA\n${'═'.repeat(72)}`);
-for (const r of resume) {
-  const etat = r.ok ? '✅ PASSED' : r.bloquant ? '❌ FAILED' : '⚠️  CONSTATS';
-  console.log(`  ${etat}  ${r.nom}`);
-  if (r.note && !r.ok) console.log(`           ${r.note}`);
+/** Étapes à exécuter : toutes par défaut ; sinon celles du composant demandé et les étapes communes. */
+export const etapesDu = (composant, etapes = ETAPES) => (composant ? etapes.filter((e) => PORTEE[composant].includes(composantDe(e))) : etapes);
+
+/** Étapes dont le composant n'est pas reconnu (doit être vide ; sinon run-all refuse de juger). */
+export const composantsInconnus = (etapes = ETAPES) => etapes.filter((e) => !COMPOSANTS.includes(composantDe(e))).map((e) => e.script);
+
+/** Scripts à compter EN ÉCHEC sans exécution (SNY_QA_SIMULER_ECHEC). */
+export const echecsSimules = (env = {}) => new Set(String(env.SNY_QA_SIMULER_ECHEC ?? '').split(',').map((s) => s.trim()).filter(Boolean));
+
+/**
+ * @param {{nom:string, composant?:string, bloquant:boolean, ok:boolean}[]} resultats
+ * @returns {{web:{ok:boolean, echecs:string[]}, social:{ok:boolean, echecs:string[]}}}
+ */
+export function portes(resultats) {
+  const echecs = (cs) => resultats.filter((r) => r.bloquant && !r.ok && cs.includes(composantDe(r))).map((r) => r.nom);
+  const web = echecs(PORTEE.web), social = echecs(PORTEE.social);
+  return { web: { ok: !web.length, echecs: web }, social: { ok: !social.length, echecs: social } };
 }
 
-console.log('');
-if (echecs === 0) {
-  console.log('QA_PASSED — aucun contrôle bloquant en échec.');
-  process.exit(0);
+/** Code de sortie : la porte du composant demandé (défaut : web). */
+export const codeSortie = (p, composant = null) => ((composant === 'social' ? p.social.ok : p.web.ok) ? 0 : 1);
+
+// ---------------------------------------------------------------------
+// EXÉCUTION (seulement si lancé directement : l'import par le test n'exécute rien).
+// ---------------------------------------------------------------------
+async function principal() {
+  const { composant, erreur } = lireComposant(process.argv);
+  if (erreur) { console.error(`QA_FAILED — ${erreur}`); process.exit(2); }
+  const inconnus = composantsInconnus();
+  if (inconnus.length) { console.error(`QA_FAILED — composant inconnu pour : ${inconnus.join(', ')}`); process.exit(2); }
+  const simules = echecsSimules(process.env);
+  const resume = [];
+
+  for (const e of etapesDu(composant)) {
+    console.log(`\n${'─'.repeat(72)}\n▶ [${composantDe(e)}] ${e.nom}\n${'─'.repeat(72)}`);
+    let ok;
+    if (simules.has(basename(e.script))) { console.log(`ÉCHEC SIMULÉ (SNY_QA_SIMULER_ECHEC) — ${basename(e.script)} non exécuté, compté en échec`); ok = false; }
+    else ok = spawnSync(process.execPath, [resolve(ROOT, e.script)], { cwd: ROOT, stdio: 'inherit' }).status === 0;
+    resume.push({ nom: e.nom, composant: composantDe(e), ok, bloquant: e.bloquant, note: e.note });
+  }
+
+  console.log(`\n${'═'.repeat(72)}\nRÉCAPITULATIF QA${composant ? ` — composant ${composant}` : ''}\n${'═'.repeat(72)}`);
+  for (const r of resume) {
+    const etat = r.ok ? '✅ PASSED' : r.bloquant ? '❌ FAILED' : '⚠️  CONSTATS';
+    console.log(`  ${etat}  [${r.composant}] ${r.nom}`);
+    if (r.note && !r.ok) console.log(`           ${r.note}`);
+  }
+
+  const p = portes(resume);
+  if (process.env.GITHUB_OUTPUT) {
+    // En mode --composant, seule la porte évaluée est écrite (l'autre n'a pas été exécutée).
+    const lignes = [composant !== 'social' && `web_ok=${p.web.ok}`, composant !== 'web' && `social_ok=${p.social.ok}`].filter(Boolean);
+    appendFileSync(process.env.GITHUB_OUTPUT, lignes.join('\n') + '\n');
+  }
+  console.log('');
+  if (composant === 'social') {
+    if (p.social.ok) { console.log('QA_SOCIAL_PASSED — porte sociale ouverte : la diffusion peut s’exécuter.'); process.exit(0); }
+    console.log(`QA_SOCIAL_FAILED — ${p.social.echecs.length} contrôle(s) bloquant(s) social/commun en échec : diffusion sociale bloquée.`);
+    process.exit(1);
+  }
+  if (composant !== 'web' && !p.social.ok) {
+    console.log(`COMPOSANT SOCIAL EN ÉCHEC — diffusion sociale bloquée, publication web non affectée (${p.social.echecs.length} contrôle(s) : ${p.social.echecs.map((n) => n.slice(0, 60)).join(' · ')}).`);
+    if (process.env.GITHUB_ACTIONS) console.log('::warning title=QA sociale::COMPOSANT SOCIAL EN ÉCHEC — diffusion sociale bloquée, publication web non affectée');
+  }
+  if (p.web.ok) { console.log(`QA_PASSED — aucun contrôle bloquant web/commun en échec${p.social.ok ? '.' : ' (composant social en échec, isolé : T3).'}`); process.exit(codeSortie(p, composant)); }
+  console.log(`QA_FAILED — ${p.web.echecs.length} contrôle(s) bloquant(s) web/commun en échec.`);
+  process.exit(codeSortie(p, composant));
 }
-console.log(`QA_FAILED — ${echecs} contrôle(s) bloquant(s) en échec.`);
-process.exit(1);
+
+const memeFichier = (a, b) => (process.platform === 'win32' ? a.toLowerCase() === b.toLowerCase() : a === b);
+if (process.argv[1] && memeFichier(fileURLToPath(import.meta.url), resolve(process.argv[1]))) await principal();

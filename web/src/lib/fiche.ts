@@ -28,7 +28,10 @@ const TYPE_NEON: Record<string, string> = {
   'décision': 'decision', voie_de_recours: 'appel', mise_en_examen: 'mise_en_examen', 'enquête': 'enquete',
   suspension: 'mesure_etablissement', 'mesure_procédurale': 'decision', 'réponse_institutionnelle': 'mesure_collectivite', mobilisation: 'mobilisation',
 };
-const holds = new Set((holdsDoc as any).holds.map((h: any) => h.case_id));
+// D3 (référentiel 05/12) : même règle que scripts/lib/holds.mjs — HOLD limité à son périmètre (sans périmètre valide : toutes les surfaces, échec fermé).
+const SURFACES_HOLD = ['carte', 'etat', 'fiche', 'hub', 'social', 'enrichissement'];
+const couvre = (h: any, s: string) => !(Array.isArray(h.perimetre) && h.perimetre.length && h.perimetre.every((x: string) => SURFACES_HOLD.includes(x))) || h.perimetre.includes(s);
+const holds = new Set((holdsDoc as any).holds.filter((h: any) => couvre(h, 'fiche')).map((h: any) => h.case_id));
 /** Fiches individuelles APPROUVÉES (revue Telegram) et dont l'empreinte est celle du dossier actuel : seules celles-ci ont une page publique. */
 export const fichesApprouvees = (): string[] => Object.keys((evenementsDoc as any).fiches_approuvees ?? {});
 export const fichePubliee = (id: string): boolean => fichesApprouvees().includes(id);

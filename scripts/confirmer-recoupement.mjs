@@ -23,6 +23,7 @@
 import { readFileSync } from 'node:fs';
 import { connecter } from './lib/neon.mjs';
 import { SEUIL_PUBLICATION } from './lib/preuves.mjs';
+import { holdsPour } from './lib/holds.mjs';
 
 const A = process.argv.slice(2);
 const id = A.find((a) => /^FR-\d{4}-\d{4}$/.test(a));
@@ -42,8 +43,7 @@ const [{ n }] = await sql`select count(distinct lower(regexp_replace(coalesce(me
 if (n < 3) refus.push(`${n} éditeur(s) distinct(s) rattaché(s) : au moins 3 requis`);
 const revues = await sql`select decision::text d from reviews where case_id = ${id}`;
 if (revues.some((r) => r.d === 'retirer')) refus.push('une revue « retirer » existe');
-const holds = JSON.parse(readFileSync(new URL('../data/publication-holds.json', import.meta.url), 'utf8')).holds || [];
-if (holds.some((h) => h.case_id === id)) refus.push('sous HOLD de publication');
+if (holdsPour('carte').has(id)) refus.push('sous HOLD de publication');   // D3 : HOLD limité à sa matière
 const apres = 2 * [c.crit_source_fiable, c.crit_article_recent, c.crit_etablissement_nomme, c.crit_statut_clair, true].filter(Boolean).length;
 if (apres < SEUIL_PUBLICATION) refus.push(`fiabilité après correction : ${apres}/10 < ${SEUIL_PUBLICATION} (d’autres critères sont en défaut : ce script ne les rattrape pas)`);
 

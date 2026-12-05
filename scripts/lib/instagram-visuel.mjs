@@ -87,7 +87,7 @@ export function verifierVisuel(spec, post, type, entree = null) {
   ok('aucune adresse ni lien sur l’image', !/https?:\/\/|www\./i.test(tout));
   ok('aucun texte tronqué (pas de « … » ni « ... »)', !/\.\.\.|…/.test(tout));
   const g = gardes(tout, entree);
-  ok('gardes de sécurité des personnes (nombre d’enfants, âge, parenté, rôle exact, fonction unique)', !g.bloquants.length, g.bloquants.join(', '));
+  ok('gardes de sécurité des personnes (nombre d’enfants, âge, parenté, prénom + initiale ; rôle et fonction admis — D8)', !g.bloquants.length, g.bloquants.join(', '));
   return { ok: c.every((x) => x.ok), controles: c };
 }
 

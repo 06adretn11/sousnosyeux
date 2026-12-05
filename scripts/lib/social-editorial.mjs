@@ -106,7 +106,6 @@ export const libelleParole = (acteur) => { const a = String(acteur ?? ''); retur
 // ---------------------------------------------------------------------
 // « mineurs de 15 ans » est une QUALIFICATION PÉNALE (moins de 15 ans), pas l'âge d'un enfant : seule exception, explicite.
 const QUALIF_15 = /\bmineur(?:e)?s? de (?:moins de )?15 ans\b/gi;
-const ROLES_GENERIQUES = new Set(['autre', 'non precise', 'inconnu', 'a qualifier']);
 // Désignation de la personne visée par sa FONCTION (distingue deux procédures d'un même établissement). Testée sur le texte APLATI (sans accents) : « éducatif » compris.
 const RE_FONCTION = /\b(animat\w*|enseignan\w*|professeur\w*|atsem|agents?|directeur|directrice|educat\w*|surveillant\w*|cadre\w*|instituteur\w*|institutrice\w*|assistantes? maternelles?|auxiliaires?)\b/;
 export const RE_DESIGNATION_ROLE = { test: (t) => RE_FONCTION.test(plat(t)) };
@@ -122,9 +121,14 @@ const RE_FONCTION_UNIQUE = /\b(?:directeur|directrice|proviseure?|chef d['’]é
 //   A5 détails déjà approuvés sur la fiche (sexe d'un enfant, peine, FIJAIS) : repris tels quels, sans revue spécifique.
 // ---------------------------------------------------------------------
 export const ARBITRAGES = Object.freeze({ date: '2026-11-12', lienAvecDecompte: true, revueSexeEnfant: false });
-// A6 (20/11/2026, Adrien) — DÉROGATION PAR AFFAIRE à la garde « rôle exact de la fiche » : l'affaire est déjà publique avec ce rôle écrit tel quel dans la fiche approuvée ET aucun établissement n'est nommé
-// (la fonction seule, dans une commune, ne désigne pas une personne). Liste FERMÉE, une affaire à la fois ; toute autre garde (âge, décompte, parenté, fonction unique, nom) reste appliquée.
+// A6 (20/11/2026, Adrien) — DÉROGATION PAR AFFAIRE à la garde « rôle exact de la fiche ». SANS EFFET depuis D8 (05/12/2026, exécution du mandat du 01/12 —
+// ETH-01, HUB-02, TXT-08) : « un rôle ou une fonction explicite ne déclenche pas une interdiction automatique » ; la garde du rôle exact n'existe plus pour aucune
+// affaire. Liste conservée (exportée, référencée par docs/referentiel F5 et test-banc-social) pour la traçabilité de l'arbitrage A6.
 export const DEROGATIONS_ROLE = Object.freeze(['FR-2026-0149']);
+// Protection juridique (ETH-01/HUB-02) = jamais le nom d'un mis en cause ou d'une victime. Défense en profondeur : une personne désignée par un prénom et une
+// initiale (« Paul X. », « Jean-Marc D… ») est refusée. Lettres Unicode (pas de \b devant « É » : piège connu, cf. « municipalité »).
+const RE_PRENOM_INITIALE = /(?<!\p{L})\p{Lu}\p{Ll}+(?:-\p{Lu}\p{Ll}+)*\s+\p{Lu}(?:\.|…)(?!\p{L})/u;
+export const REVUE_FONCTION_UNIQUE = 'fonction unique dans l’établissement (« le directeur », « la directrice »…) : peut désigner la personne — risque d’identification à apprécier (REVUE, n’empêche pas le GO)';
 const RE_SEXE_ENFANT = /\b(?:une|cette|la) enfant\b|\bfillettes?\b|\bpetite fille\b|\bmineure\b/i;
 
 export function gardes(texte, entree) {
@@ -136,13 +140,15 @@ export function gardes(texte, entree) {
   if (RE_AGE_ENFANT.test(sansQualif) || /(?:^| )agee?s? de \d+(?: et \d+)? ans\b/.test(plat(sansQualif))) bloquants.push('âge d’une personne (enfant ou mis en cause)');
   if (RE_AGE_MIS_EN_CAUSE.test(t)) bloquants.push('âge de la personne mise en cause');
   if (RE_PROCHE_VICTIME.test(t)) bloquants.push('lien de parenté avec une victime');
-  const role = plat(entree?.role_mis_en_cause);
-  if (role.length >= 6 && !ROLES_GENERIQUES.has(role) && !DEROGATIONS_ROLE.includes(entree?.case_id) && (' ' + plat(t) + ' ').includes(` ${role} `)) bloquants.push('rôle exact de la fiche (garantie du moteur actuel)');
+  // D8 (05/12/2026) : le rôle exact de la fiche (« un animateur périscolaire ») n'est plus bloquant — mandat du 01/12 (ETH-01, HUB-02, TXT-08). Les protections
+  // effectives restent : nom / prénom + initiale, âge, décompte, parenté (ci-dessus et ci-dessous).
+  if (RE_PRENOM_INITIALE.test(t)) bloquants.push('personne désignée par un prénom et une initiale');
   if (/\.\.\.|…\s*$/.test(t)) bloquants.push('texte tronqué');
-  // V4.1 (S13, hors corpus) : une fonction UNIQUE dans un établissement nommé (« le directeur de l'école maternelle Goethe ») désigne la personne aussi sûrement
-  // qu'un nom (règle : jamais le nom de la personne mise en cause). Les fonctions d'institution (« directeur académique des services ») ne sont pas visées.
-  if (RE_FONCTION_UNIQUE.test(t)) bloquants.push('fonction unique dans l’établissement (identifiante)');
-  const attention = ARBITRAGES.revueSexeEnfant && RE_SEXE_ENFANT.test(sansQualif) ? ['indication du sexe d’un enfant (déjà publiée sur la fiche) : risque d’identification à apprécier'] : [];
+  const attention = [];
+  // V4.1 (S13) puis D8 (05/12/2026, TXT-08) : une fonction UNIQUE (« le directeur de l'école maternelle Goethe ») peut désigner la personne ; elle déclenche une REVUE
+  // visible de l'éditeur dans la proposition, sans bloquer le GO. Les fonctions d'institution (« directeur académique des services ») ne sont pas visées.
+  if (RE_FONCTION_UNIQUE.test(t)) attention.push(REVUE_FONCTION_UNIQUE);
+  if (ARBITRAGES.revueSexeEnfant && RE_SEXE_ENFANT.test(sansQualif)) attention.push('indication du sexe d’un enfant (déjà publiée sur la fiche) : risque d’identification à apprécier');
   return { bloquants, attention };
 }
 /** URL portant un décompte d'enfants ou de plaignants dans son adresse (« …sur-douze-enfants… », « sept-parents-d-eleves… »). */
@@ -732,7 +738,10 @@ export function composerPilote({ scenario, M, publiques, site, redirections = {}
   while (longueurX(rendre(fbParas)) > LIMITE_FB_LISIBLE && fbCtx.length > garde) { fbCtx = fbCtx.slice(0, -1); fbParas = assembler(); }
   // V4.1 : CHAQUE article lié est contrôlé (pas seulement le premier) — un article lu en partie reste lié s'il est nommé, mais part en revue humaine.
   const liesFb = fbParas.flat().filter((s) => s.gabarit === 'source_fb').map((s) => M.sources.get(s.champs.url.valeur)).filter(Boolean);
-  const facebook = { paragraphes: fbParas, texte: rendre(fbParas), attention: [...new Set(liesFb.flatMap(alerteAcces))] };
+  // D8 : les points de revue des gardes (fonction unique…) sont recalculés sur le TEXTE FINAL du canal — toute phrase reprise, même par un chemin qui ne relaie pas l'attention.
+  const revueTexte = (t) => gardes(String(t).replace(/https?:\/\/\S+/g, ''), e).attention;
+  const fbTexte = rendre(fbParas);
+  const facebook = { paragraphes: fbParas, texte: fbTexte, attention: [...new Set([...liesFb.flatMap(alerteAcces), ...revueTexte(fbTexte)])] };
 
   // X : lieu + fait (phrases approuvées ENTIÈRES) + réserve indispensable + source DU fait affiché + suivi. Du plus riche au plus court ; rien ne tient ⇒ X bloqué.
   // Chaque option porte la source qu'elle cite : le lien « Source » est toujours celui du média nommé (défaut v1 : « Selon Ouest-France » → lien Le Figaro).
@@ -781,7 +790,7 @@ export function composerPilote({ scenario, M, publiques, site, redirections = {}
       const tete = o.lieuInclus ? [] : [[xLieu]];
       const paras = [...tete, [...o.segs, ...resX], [seg(compact ? 'source_x_compact' : 'source_x', { media: champ(o.src.media, 'source.media'), url: champ(o.src.url, 'source.url') }, 'attribution')], ...(sansSuivi ? [] : [[seg(suivi, { lien: champ(lien('x'), 'lien') }, 'renvoi')]])];
       const t = rendreX(paras), n = poidsX(t); essais.push(`${n} car.${sansSuivi ? ' (pied compact, sans renvoi SNY)' : compact ? ' (pied compact)' : ''}${suivi === 'suivi_x_court' ? ' (renvoi court)' : ''}`);
-      if (n <= LIMITE_X) { x = { paragraphes: paras, texte: t, repli: o !== options[0], compact, source: o.src, attention: alerteAcces(o.src) }; break parOption; }
+      if (n <= LIMITE_X) { x = { paragraphes: paras, texte: t, repli: o !== options[0], compact, source: o.src, attention: [...new Set([...alerteAcces(o.src), ...revueTexte(t)])] }; break parOption; }
       if (!tentative || n < tentative.longueur) tentative = { texte: t, longueur: n, compact, source: o.src };
     }
     if (x) break;

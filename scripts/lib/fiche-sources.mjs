@@ -14,9 +14,12 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { lirePage, rechercherBing, admissible, canonique, domaine } from './preuve-claim.mjs';
 import { rattacher } from './etat-affaire.mjs';
 import { normEtab } from '../qa/lib/rules.mjs';
+import { classerAcces, exploitable, MIN_CORPS_LIBRE } from './parametres.mjs';
 
 const CACHE = new URL('../../.cache/fiches/pages/', import.meta.url);
-const MIN_CORPS = 600; // en dessous : chapeau seul / mur de paiement partiel — pas une source lisible
+// D2 (05/12) : seuils dans data/parametres-editoriaux.json. ≥ min_corps_libre : lecture complète ; entre min_corps_partiel et min_corps_libre : lecture PARTIELLE
+// exploitable (E2 : « une lecture partielle qui donne une information complète est légitime ») — seul le texte lu est envoyé au modèle, toute citation doit y figurer.
+const MIN_CORPS = MIN_CORPS_LIBRE;
 
 // Paragraphes de bruit (scripts, publicités) : jamais envoyés au modèle ni cités.
 const BRUIT = /runonuserconsent|sponsoris[ée]|pageenvironment|function\s*\(|googletag/i;
@@ -45,7 +48,7 @@ export const sansBruit = (corps) => {
 const empreinteUrl = (u) => createHash('sha1').update(u).digest('hex').slice(0, 20);
 
 /** Lit une page (cache disque d'abord). Rend { ok, corps, titre, motif, acces } ; acces ∈ libre | partiel | inaccessible. */
-export async function lireDocument(url, { memoire = new Map(), reessayerEchecs = false } = {}) {
+export async function lireDocument(url, { memoire = new Map(), reessayerEchecs = false, media = null } = {}) {
   const u = canonique(url);
   const fichier = new URL(`${empreinteUrl(u)}.json`, CACHE);
   let page = null;
@@ -60,8 +63,10 @@ export async function lireDocument(url, { memoire = new Map(), reessayerEchecs =
     writeFileSync(fichier, JSON.stringify(page));
   }
   if (!page.ok) return { ...page, acces: 'inaccessible' };
+  const murDetecte = MUR_DE_PAIEMENT.test(decoderEntites(String(page.corps)));
   page = { ...page, corps: sansBruit(page.corps) };
-  return { ...page, acces: page.corps.length >= MIN_CORPS ? 'libre' : 'partiel', motif: page.corps.length >= MIN_CORPS ? undefined : `corps trop court (${page.corps.length} car.)` };
+  const cl = classerAcces({ corps: page.corps, media, murDetecte });
+  return { ...page, acces: cl.acces, motif: cl.motif };
 }
 
 const sansArrondissement = (commune) => String(commune || '').replace(/\s+\d+\s*(?:er|e|ème|eme)\b/i, '').trim();
@@ -132,9 +137,9 @@ export async function reunirSources({ c, sourcesMemoire, extra = [], decouvrir =
   for (const d of vus.values()) {
     if (d.origine === 'decouverte' && ouvertesDecouverte >= maxDecouvertes) continue;
     if (d.origine === 'decouverte') ouvertesDecouverte++;
-    const p = await lireDocument(d.url);
-    const doc = { ...d, acces: p.acces, motif: p.motif, titre: p.titre, corps: p.acces === 'libre' ? p.corps : null };
-    if (p.acces === 'libre') {
+    const p = await lireDocument(d.url, { media: d.media });
+    const doc = { ...d, acces: p.acces, motif: p.motif, titre: p.titre, corps: exploitable(p) ? p.corps : null };
+    if (exploitable(p)) {
       const att = rattacher(c, p.corps);
       doc.rattachement = { statut: att.rattachement, signaux: att.signaux };
       // Une page DÉCOUVERTE doit nommer la commune (et la structure si elle est nommée) : sinon elle n'est même pas envoyée au modèle.

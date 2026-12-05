@@ -5,8 +5,9 @@
 import { hashDossier } from './fiche-page.mjs';
 import { libelleIndices } from './fiche-acquis.mjs';
 import { AVERTISSEMENT, GENRES } from './acteurs-terrain.mjs';
-const MOIS = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'];
-const dateFr = (iso) => { const m = /^(\d{4})-(\d{2})(?:-(\d{2}))?$/.exec(iso || ''); return m ? `${m[3] ? `${Number(m[3])} ` : ''}${MOIS[Number(m[2]) - 1]} ${m[1]}` : null; };
+import { dateFr as dateFrChrono } from './chronologie.mjs';
+// Date à SA précision (jour, mois, année) — même règle que la page publique (chronologie.mjs) : « 2026 » n'est jamais rendu « null » ni complété d'un jour.
+const dateFr = (iso) => dateFrChrono(iso);
 const TYPE = { fait_rapporte: 'Faits rapportés', signalement: 'Signalement', plainte: 'Plainte', enquete: 'Enquête', garde_a_vue: 'Garde à vue', mise_en_examen: 'Mise en examen', renvoi: 'Renvoi', audience: 'Audience', decision: 'Décision', appel: 'Appel',
   mesure_etablissement: 'Mesure de l’établissement', mesure_collectivite: 'Mesure de la collectivité', mesure_etat: 'Mesure de l’État', communication_parquet: 'Parquet', contexte: 'Contexte', rencontre: 'Rencontre', courrier: 'Courrier' };
 const BADGE = { READY: '🟢 READY', A_REVOIR: '🟠 À REVOIR', BLOQUE: '🔴 BLOQUÉ', PAS_D_ENRICHISSEMENT: '⚪ PAS D’ENRICHISSEMENT' };

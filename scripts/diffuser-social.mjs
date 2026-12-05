@@ -38,6 +38,7 @@ import { verifierActivation, executerCycle, proposerNouveautes, evaluerCandidat,
 import { cycleInstagram, verifierActivationInstagram, apresPointDepart, cleEvenementDe } from './lib/relais-instagram.mjs';
 import { rendreVisuel } from './lib/instagram-visuel.mjs';
 import { mediaGithub } from './lib/media-github.mjs';
+import { holdsPour } from './lib/holds.mjs';
 
 const A = process.argv.slice(2);
 const ECRIRE = A.includes('--ecrire');
@@ -222,7 +223,7 @@ if (A.includes('--verifier-connexion')) {
 // --- données publiques et contexte de composition (V4.1) ------------------------------------------------------------------------------
 const now = new Date();
 const artefact = new Map(lire('data/cases.json').cases.map((c) => [c.case_id, c]));
-const holds = new Set((lire('data/publication-holds.json').holds || []).map((h) => h.case_id));
+const holds = holdsPour('social');   // D3
 // Événements dont la proposition ANTÉRIEURE au visuel partagé (jamais décidée) doit être reproposée avec visuel : liste explicite et versionnée (voir relais-social.mjs, « reproposition ciblée »).
 const reproposer = new Set((lire('data/relais-reproposer.json').evenements || []));
 // Relances après échec de publication (décision de l'éditeur) : liste explicite et versionnée (voir relais-social.mjs, « relance après échec Buffer »).

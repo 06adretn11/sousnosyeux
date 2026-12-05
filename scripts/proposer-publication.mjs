@@ -18,6 +18,7 @@ import { geocoderCommune } from './lib/geocoder-commune.mjs';
 import { localisationDe, payloadPublication, cleDedup } from './lib/proposition-publication.mjs';
 import { messagePublication, boutons } from './lib/discovery-messages.mjs';
 import { readFileSync } from 'node:fs';
+import { holdsPour } from './lib/holds.mjs';
 
 const A = process.argv.slice(2);
 const ID = /^(?:[A-Z]+-\d{4}-\d{4}|POC-\d+)$/;
@@ -29,7 +30,7 @@ const depuis = process.env.SNY_PUBLICATION_DEPUIS ? new Date(process.env.SNY_PUB
 const lire = (f) => JSON.parse(readFileSync(new URL(`../${f}`, import.meta.url), 'utf8'));
 
 const { sql } = connecter();
-const holds = new Set((lire('data/publication-holds.json').holds || []).map((h) => h.case_id));
+const holds = holdsPour('carte');   // D3
 const cases = await sql`
   select case_id, etablissement, commune, departement, type_structure::text type_structure, role_mis_en_cause::text role_mis_en_cause,
          statut_judiciaire::text statut_judiciaire, enfants_concernes_public::text enfants_concernes_public, publication_status::text publication_status,
