@@ -3309,6 +3309,40 @@
       }
     },
     {
+      "id": "bf42bbaab5ca",
+      "nature": "parole",
+      "libelle": "Parole attribuée — Rachida Dati, la semaine dernière, a claqué la porte du dernier Conseil de Paris pour dénoncer le : « Aucune action majeure n'a été mise en place pour connaître l'ampleur des faits commis »",
+      "realisation": "inconnue",
+      "portee": "établissement",
+      "acteur": "Rachida Dati",
+      "territoire": null,
+      "date": null,
+      "periode": null,
+      "source": {
+        "media": "CNEWS",
+        "url": "https://www.cnews.fr/france/2026-02-16/paris-neuf-animateurs-dune-ecole-maternelle-suspendus-pour-violences-physiques-et",
+        "publie_le": "2026-02-16"
+      },
+      "parole": {
+        "acteur": "Rachida Dati",
+        "qualite": "la semaine dernière, a claqué la porte du dernier Conseil de Paris pour dénoncer le",
+        "citations": [
+          {
+            "texte": "Aucune action majeure n'a été mise en place pour connaître l'ampleur des faits commis"
+          }
+        ],
+        "extrait_partiel": false,
+        "contexte": "propos rapportés par le média, locuteur et qualité tels qu’écrits."
+      },
+      "etablissement": "École maternelle Saint-Dominique",
+      "case_id": "FR-2026-0005",
+      "event_id": null,
+      "destinations": {
+        "fiche": "FR-2026-0005",
+        "hubs": []
+      }
+    },
+    {
       "id": "bfbf8271695f",
       "nature": "mesure",
       "libelle": "Selon la presse, un contrôle ou une inspection a été annoncé.",
