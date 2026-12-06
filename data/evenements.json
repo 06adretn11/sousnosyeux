@@ -2595,6 +2595,40 @@
       }
     },
     {
+      "id": "8f9ed2b88987",
+      "nature": "parole",
+      "libelle": "Parole attribuée — Arnaud Gallais, cofondateur de Mouv’Enfants : « Nous pensons bien entendu aux victimes de violences physiques, psychologiques, de torture et de barbarie »",
+      "realisation": "inconnue",
+      "portee": "établissement",
+      "acteur": "Arnaud Gallais",
+      "territoire": null,
+      "date": "2025-04-18",
+      "periode": null,
+      "source": {
+        "media": "20 Minutes",
+        "url": "https://www.20minutes.fr/societe/4149187-20250418-ecole-privee-saint-dominique-neuilly-entendait-violence-travers-murs",
+        "publie_le": "2025-04-18"
+      },
+      "parole": {
+        "acteur": "Arnaud Gallais",
+        "qualite": "cofondateur de Mouv’Enfants",
+        "citations": [
+          {
+            "texte": "Nous pensons bien entendu aux victimes de violences physiques, psychologiques, de torture et de barbarie"
+          }
+        ],
+        "extrait_partiel": false,
+        "contexte": "propos rapportés par le média, locuteur et qualité tels qu’écrits."
+      },
+      "etablissement": "Institution Saint-Dominique",
+      "case_id": "FR-2026-0022",
+      "event_id": null,
+      "destinations": {
+        "fiche": "FR-2026-0022",
+        "hubs": []
+      }
+    },
+    {
       "id": "8fa2dbb40488",
       "nature": "parole",
       "libelle": "Parole attribuée — Me Rebecca Royer : « La responsable du périscolaire était informée, le directeur de l'établissement scolaire était informé. Malheureusement, ces deux responsables n'ont pas fait de signalement au parquet alors qu'ils auraient dû. »",
