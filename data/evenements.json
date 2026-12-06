@@ -2137,6 +2137,40 @@
       }
     },
     {
+      "id": "6c19a2c1591f",
+      "nature": "parole",
+      "libelle": "Parole attribuée — Martine (prénom d'emprunt) : « On ne sait pas si nos enfants sont victimes ou pas »",
+      "realisation": "inconnue",
+      "portee": "établissement",
+      "acteur": "Martine (prénom d'emprunt)",
+      "territoire": null,
+      "date": null,
+      "periode": null,
+      "source": {
+        "media": "France Culture",
+        "url": "https://www.radiofrance.fr/franceculture/podcasts/l-info-de-france-culture/violences-sexuelles-dans-le-periscolaire-a-paris-le-desarroi-des-parents-apres-de-nouvelles-suspensions-d-animateurs-9194534",
+        "publie_le": "2026-03-11"
+      },
+      "parole": {
+        "acteur": "Martine (prénom d'emprunt)",
+        "qualite": null,
+        "citations": [
+          {
+            "texte": "On ne sait pas si nos enfants sont victimes ou pas"
+          }
+        ],
+        "extrait_partiel": false,
+        "contexte": "propos rapportés par le média, locuteur et qualité tels qu’écrits."
+      },
+      "etablissement": "École Boulard",
+      "case_id": "FR-2026-0008",
+      "event_id": null,
+      "destinations": {
+        "fiche": "FR-2026-0008",
+        "hubs": []
+      }
+    },
+    {
       "id": "6ecb33b283ba",
       "nature": "parole",
       "libelle": "Parole attribuée — Pénélope, maman d'une élève scolarisée, elle, à l'école Titon dans le 11ème arrondissement : « Alors qu'un casseur écope de dix mois de prison pour des dégâts matériels, ces hommes qui ont altéré la vie de nos enfants sont relaxés par la justice, institution d'une indulgence coupable. La justice accorde moins de valeurs aux enfants qu'aux objets »",
