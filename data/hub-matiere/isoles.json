@@ -17304,6 +17304,45 @@
               "acces": "libre",
               "media": "Tendance Ouest",
               "publie_le": "2026-11-10"
+            },
+            {
+              "url": "https://www.ici.fr/normandie/seine-maritime-76/saint-aubin-les-elbeuf/un-animateur-du-periscolaire-a-saint-aubin-les-elbeuf-sera-juge-pour-detention-d-images-pedopornographiques-3490947",
+              "acces": "libre",
+              "media": "ici",
+              "publie_le": "2026-11-12"
+            }
+          ]
+        },
+        {
+          "date": null,
+          "type": "enquete",
+          "texte": "Selon Actu.fr, une enquête, dans le cadre de laquelle des familles ont été entendues par la police, vise un animateur périscolaire de l'école Marcel-Touchard pour des comportements déplacés sur des enfants.",
+          "acteur": "police",
+          "source": {
+            "url": "https://actu.fr/normandie/saint-aubin-les-elbeuf_76561/tout-le-monde-est-sur-les-nerfs-des-parents-sexpriment-sur-lenquete-visant-un-animateur-dune-ecole-pres-de-rouen_65026144.html",
+            "acces": "libre",
+            "media": "Actu.fr",
+            "publie_le": "2026-11-06"
+          },
+          "date_nature": "article",
+          "sources_complementaires": [
+            {
+              "url": "https://actu.fr/normandie/saint-aubin-les-elbeuf_76561/comportements-inappropries-envers-des-eleves-un-animateur-vise-par-une-enquete-dans-une-ecole-pres-de-rouen_65023991.html",
+              "acces": "libre",
+              "media": "Actu.fr",
+              "publie_le": "2026-11-06"
+            },
+            {
+              "url": "https://www.tendanceouest.com/actualite-444090-pres-de-rouen-un-agent-du-periscolaire-suspendu-pour-des-faits-visiblement-graves-une-enquete-est-en-cours",
+              "acces": "libre",
+              "media": "Tendance Ouest",
+              "publie_le": "2026-11-10"
+            },
+            {
+              "url": "https://www.ici.fr/normandie/seine-maritime-76/saint-aubin-les-elbeuf/un-animateur-du-periscolaire-a-saint-aubin-les-elbeuf-sera-juge-pour-detention-d-images-pedopornographiques-3490947",
+              "acces": "libre",
+              "media": "ici",
+              "publie_le": "2026-11-12"
             }
           ]
         },
@@ -17363,6 +17402,12 @@
               "acces": "libre",
               "media": "Actu.fr",
               "publie_le": "2026-11-06"
+            },
+            {
+              "url": "https://www.tendanceouest.com/actualite-444090-pres-de-rouen-un-agent-du-periscolaire-suspendu-pour-des-faits-visiblement-graves-une-enquete-est-en-cours",
+              "acces": "libre",
+              "media": "Tendance Ouest",
+              "publie_le": "2026-11-10"
             }
           ]
         },
@@ -17428,7 +17473,7 @@
           ]
         },
         {
-          "date": null,
+          "date": "2026-11-10",
           "type": "enquete",
           "texte": "Selon Tendance Ouest, une enquête menée par la police nationale est en cours à Saint-Aubin-lès-Elbeuf ; elle concerne un agent municipal pour des faits survenus sur le temps périscolaire de l'école primaire Marcel Touchard.",
           "acteur": "police nationale",
@@ -17438,7 +17483,7 @@
             "media": "Tendance Ouest",
             "publie_le": "2026-11-10"
           },
-          "date_nature": "article",
+          "date_nature": "evenement",
           "sources_complementaires": [
             {
               "url": "https://actu.fr/normandie/saint-aubin-les-elbeuf_76561/comportements-inappropries-envers-des-eleves-un-animateur-vise-par-une-enquete-dans-une-ecole-pres-de-rouen_65023991.html",
@@ -17564,6 +17609,32 @@
           "date_nature": "article"
         },
         {
+          "date": "2026-11-10",
+          "type": "contexte",
+          "texte": "La Ville de Saint-Aubin-lès-Elbeuf a indiqué que des faits graves auraient été commis sur le temps périscolaire de l'école primaire Marcel Touchard.",
+          "acteur": "La Ville de Saint-Aubin-lès-Elbeuf",
+          "source": {
+            "url": "https://www.tendanceouest.com/actualite-444090-pres-de-rouen-un-agent-du-periscolaire-suspendu-pour-des-faits-visiblement-graves-une-enquete-est-en-cours",
+            "acces": "libre",
+            "media": "Tendance Ouest",
+            "publie_le": "2026-11-10"
+          },
+          "date_nature": "evenement"
+        },
+        {
+          "date": null,
+          "type": "fait_rapporte",
+          "texte": "Selon ici, sa garde à vue a été interrompue à deux reprises pour incompatibilité en raison de son état de santé et hospitalisation au centre hospitalier du Rouvray.",
+          "acteur": null,
+          "source": {
+            "url": "https://www.ici.fr/normandie/seine-maritime-76/saint-aubin-les-elbeuf/un-animateur-du-periscolaire-a-saint-aubin-les-elbeuf-sera-juge-pour-detention-d-images-pedopornographiques-3490947",
+            "acces": "libre",
+            "media": "ici",
+            "publie_le": "2026-11-12"
+          },
+          "date_nature": "article"
+        },
+        {
           "date": null,
           "type": "signalement",
           "texte": "Selon sweetfm, un signalement de l'Ofmin pour détention d'images pédopornographiques est à l'origine de la garde à vue de l'animateur.",
@@ -17639,6 +17710,27 @@
         },
         {
           "date": null,
+          "type": "mesure_collectivite",
+          "texte": "Selon ici, certaines familles ont déjà été reçues par les services de la mairie à leur demande.",
+          "acteur": "mairie de Saint-Aubin-lès-Elbeuf",
+          "source": {
+            "url": "https://www.ici.fr/normandie/seine-maritime-76/saint-aubin-les-elbeuf/un-animateur-du-periscolaire-a-saint-aubin-les-elbeuf-sera-juge-pour-detention-d-images-pedopornographiques-3490947",
+            "acces": "libre",
+            "media": "ici",
+            "publie_le": "2026-11-12"
+          },
+          "date_nature": "article",
+          "sources_complementaires": [
+            {
+              "url": "https://actu.fr/normandie/saint-aubin-les-elbeuf_76561/tout-le-monde-est-sur-les-nerfs-des-parents-sexpriment-sur-lenquete-visant-un-animateur-dune-ecole-pres-de-rouen_65026144.html",
+              "acces": "libre",
+              "media": "Actu.fr",
+              "publie_le": "2026-11-06"
+            }
+          ]
+        },
+        {
+          "date": null,
           "type": "mesure_etat",
           "texte": "Selon ici, l'animateur a été placé en détention provisoire en attendant son procès.",
           "acteur": null,
@@ -17685,7 +17777,7 @@
           ]
         },
         {
-          "date": null,
+          "date": "2026-12-07",
           "type": "audience",
           "texte": "Selon sweetfm, un délai ayant été demandé par les avocats du mis en cause pour préparer sa défense, le mis en cause, placé en détention provisoire, sera finalement jugé le lundi 7 décembre.",
           "acteur": "tribunal",
@@ -17695,7 +17787,15 @@
             "media": "sweetfm",
             "publie_le": "2026-11-12"
           },
-          "date_nature": "article"
+          "date_nature": "evenement",
+          "sources_complementaires": [
+            {
+              "url": "https://www.ici.fr/normandie/seine-maritime-76/saint-aubin-les-elbeuf/un-animateur-du-periscolaire-a-saint-aubin-les-elbeuf-sera-juge-pour-detention-d-images-pedopornographiques-3490947",
+              "acces": "libre",
+              "media": "ici",
+              "publie_le": "2026-11-12"
+            }
+          ]
         },
         {
           "date": null,
@@ -17734,7 +17834,7 @@
         {
           "date": "2026-12-07",
           "type": "renvoi",
-          "texte": "À venir : selon ici, un animateur du périscolaire de l'école Marcel-Touchard de Saint-Aubin-lès-Elbeuf sera jugé le 7 décembre 2026.",
+          "texte": "Selon ici, un animateur du périscolaire de l'école Marcel-Touchard de Saint-Aubin-lès-Elbeuf sera jugé le 7 décembre 2026.",
           "acteur": null,
           "source": {
             "url": "https://www.ici.fr/normandie/seine-maritime-76/saint-aubin-les-elbeuf/un-animateur-du-periscolaire-a-saint-aubin-les-elbeuf-sera-juge-pour-detention-d-images-pedopornographiques-3490947",
@@ -17755,7 +17855,7 @@
         {
           "date": "2026-12-07",
           "type": "audience",
-          "texte": "À venir : selon ici, l'animateur du périscolaire de l'école Marcel-Touchard de Saint-Aubin-lès-Elbeuf sera jugé le 7 décembre 2026 pour \"détention d'images pédopornographiques\".",
+          "texte": "Selon ici, l'animateur du périscolaire de l'école Marcel-Touchard de Saint-Aubin-lès-Elbeuf sera jugé le 7 décembre 2026 pour \"détention d'images pédopornographiques\".",
           "acteur": "tribunal",
           "source": {
             "url": "https://www.ici.fr/normandie/seine-maritime-76/saint-aubin-les-elbeuf/un-animateur-du-periscolaire-a-saint-aubin-les-elbeuf-sera-juge-pour-detention-d-images-pedopornographiques-3490947",
@@ -18000,6 +18100,52 @@
             {
               "pour": "la crainte des parents pour leurs enfants",
               "texte": "Maintenant, on a peur de les laisser…"
+            }
+          ],
+          "validation": "POSITION_ATTRIBUEE",
+          "attribution": "POSITION_ATTRIBUEE",
+          "date_nature": "article"
+        },
+        {
+          "date": "2026-11-12",
+          "acteur": "la mairie de Saint-Aubin-lès-Elbeuf",
+          "etabli": "Établi : propos rapportés par ici. Une prise de parole n’établit pas son contenu.",
+          "portee": "affaire",
+          "source": {
+            "url": "https://www.ici.fr/normandie/seine-maritime-76/saint-aubin-les-elbeuf/un-animateur-du-periscolaire-a-saint-aubin-les-elbeuf-sera-juge-pour-detention-d-images-pedopornographiques-3490947",
+            "acces": "libre",
+            "media": "ici",
+            "publie_le": "2026-11-12"
+          },
+          "qualite": "propos rapportés par ici",
+          "a_propos": "protection des enfants et accueil des familles",
+          "citations": [
+            {
+              "pour": "protection des enfants et accueil des familles",
+              "texte": "Notre priorité absolue est la protection des enfants qui nous sont confiés. Nous avons reçu les familles concernées afin de les écouter, d'échanger avec elles et de leur témoigner notre soutien"
+            }
+          ],
+          "validation": "POSITION_ATTRIBUEE",
+          "attribution": "POSITION_ATTRIBUEE",
+          "date_nature": "article"
+        },
+        {
+          "date": "2026-11-12",
+          "acteur": "ville de Saint-Aubin-lès-Elbeuf",
+          "etabli": "Établi : propos rapportés par ici. Une prise de parole n’établit pas son contenu.",
+          "portee": "affaire",
+          "source": {
+            "url": "https://www.ici.fr/normandie/seine-maritime-76/saint-aubin-les-elbeuf/un-animateur-du-periscolaire-a-saint-aubin-les-elbeuf-sera-juge-pour-detention-d-images-pedopornographiques-3490947",
+            "acces": "libre",
+            "media": "ici",
+            "publie_le": "2026-11-12"
+          },
+          "qualite": "propos rapportés par ici",
+          "a_propos": "suspension de l'animateur",
+          "citations": [
+            {
+              "pour": "suspension de l'animateur",
+              "texte": "Dès la première alerte donnée par la police nationale, cet agent a été suspendu"
             }
           ],
           "validation": "POSITION_ATTRIBUEE",
