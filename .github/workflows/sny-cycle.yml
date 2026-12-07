@@ -89,6 +89,12 @@ jobs:
         env:
           META_GRAPH_TOKEN: ${{ secrets.META_GRAPH_TOKEN }}
         run: node scripts/maintenance-cycle.mjs --moteur deepseek/deepseek-v4.1-flash --contrat v2 --sources-suivies --instagram-pilote
+      # FILET du pont fiche → carte (le déclencheur principal est sny-telegram après la mise en ligne d'une fiche) : toute fiche servie en avance sur la carte
+      # reçoit sa proposition d'état, ou une alerte unique. Idempotent : une proposition ouverte, acceptée ou refusée n'est jamais redemandée.
+      - name: B2. pont fiche → carte (proposition d'état, aucune application)
+        if: ${{ (!cancelled()) && steps.garde.outputs.skip != 'true' }}
+        continue-on-error: true
+        run: node scripts/pont-etat-fiche.mjs --ecrire
 
       # C-E tournent même si la veille ou la maintenance ont échoué : les clics en attente ne doivent pas attendre.
       - name: "C. notifier (Telegram : information sans bouton, décision avec boutons)"

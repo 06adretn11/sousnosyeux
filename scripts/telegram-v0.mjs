@@ -37,6 +37,7 @@ import { envoyerPistes } from './lib/pistes-a-qualifier.mjs';
 import { defautsStructurels } from './lib/appliquer-contrat.mjs';
 import { defautsChronologie, appliquerRelectures } from './lib/chronologie.mjs';
 import { holdsPour } from './lib/holds.mjs';
+import { ETABLIT } from './lib/pont-etat.mjs';
 
 // Relectures documentées de datation (data/chronologie-reperes.json) : même table que la QA et la promotion, pour juger AVANT envoi si une version serait refusée.
 const TABLE_REPERES = JSON.parse(readFileSync(new URL('../data/chronologie-reperes.json', import.meta.url), 'utf8'));
@@ -93,15 +94,7 @@ const citation = (p) => {
 // Contrat V0.1 : une preuve affichée sous un bouton doit établir l'ÉVÉNEMENT
 // qui justifie l'état proposé, pas seulement les faits allégués.
 // (POC-08 : la 1re citation décrivait le viol allégué, l'enquête n'était que dans la 4e.)
-const ETABLIT = {
-  'plainte': /plainte/i,
-  'enquête': /enqu[êe]te|garde à vue|information judiciaire/i,
-  'mise en examen': /mis(e|es)? en examen/i,
-  'procès': /proc[èe]s|comparaî|comparu|jugé|renvoy[ée]|audience/i,
-  'condamnation non définitive': /condamn/i,
-  'condamnation définitive': /condamn/i,
-  'relaxe / non-lieu / classement': /relax|non-lieu|classé|classement/i,
-};
+// Table unique (lib/pont-etat.mjs) : le pont fiche → carte choisit sa citation avec la MÊME règle que celle qui l'affiche sous le bouton.
 /** La citation (parmi toutes celles des faits) qui établit statut_propose, ou null. */
 function preuveDe(p) {
   const re = ETABLIT[p.apres];
@@ -651,6 +644,20 @@ async function grouper(arg) {
 // notifier : envoie, une seule fois par proposition, la matière traitée par la maintenance.
 //   STATE_CHANGE établi par une citation → décision (boutons) ; le reste → information.
 //   Ne sont pas envoyés : NO_CHANGE, propositions sans aucune citation, propositions périmées.
+/**
+ * envoyer-decision <clé> : envoi IMMÉDIAT d'UNE proposition d'état (pont fiche → carte), avec les contrôles de decision() et le même marquage que le notifier
+ * (telegram_envois) : le notifier du cycle ne la renverra pas. Déjà envoyée : rien.
+ */
+async function envoyerDecision(cle) {
+  const p = await charger(cle);
+  const [deja] = await sql`select 1 x from telegram_envois where cle = ${String(p.proposal_id)} limit 1`;
+  if (deja) { console.log(`${cle} : déjà envoyée — rien`); return; }
+  const mid = await decision(cle);
+  if (process.env.SNY_DRY) return;
+  await sql`insert into telegram_envois (kind, cle, message_id) values (${dernierAvecBoutons ? 'decision' : 'info'}, ${String(p.proposal_id)}, ${mid}) on conflict do nothing`;
+  console.log(`${cle} : ${dernierAvecBoutons ? 'décision envoyée avec boutons' : 'information envoyée sans bouton (preuve insuffisante)'}`);
+}
+
 async function notifier(max = 10) {
   const rows = await sql`
     select left(p.proposal_id::text, 8) k, p.proposal_id::text pid, p.case_id, p.analysis_action aa,
@@ -874,6 +881,7 @@ const [cmd, arg] = process.argv.slice(2);
 try {
   if (cmd === 'info') await info(arg);
   else if (cmd === 'decision') await decision(arg);
+  else if (cmd === 'envoyer-decision') await envoyerDecision(arg);
   else if (cmd === 'nouvelle') await nouvelle(arg);
   else if (cmd === 'poll') await poll(Number(arg) || 600);
   else if (cmd === 'notifier') await notifier(Number(arg) || 10);
