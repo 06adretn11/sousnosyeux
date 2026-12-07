@@ -162,6 +162,24 @@ Chaque ligne est une entrée du registre exécutable (`REGISTRE_REGLES.md`) avec
 
 **Vérifications après fusion, règle par règle** : la CI de `main` passe chaque entrée en `testee_ci` (preuve = run) ; chaque entrée ne devient `verifiee` qu'à sa première occasion réelle contrôlée (objet, date, constat) — F5-HOLD au prochain GO sur une affaire en HOLD, E5 à chaque échantillon du lundi, E2 à la prochaine source partielle, F1-HUB au prochain bloc créé, etc. (colonne « Preuves » du cockpit).
 
+## 3 quater. Dossiers éditoriaux : deux points intégrés au chantier (GO d'Adrien du 07/12/2026, à câbler dans le rapport du lundi, sans nouvelle routine)
+
+La PR 196 est fusionnée (main a564f3b). Le mécanisme est en place : un dossier publié ne reçoit rien automatiquement. Une information pertinente pour le lien (`destinations.mjs` → `dossiersAExaminer`) produit une proposition dans le message de décision, puis un rappel unique après validation (`telegram_journal`, kind `application`, résultat `dossier_a_examiner`, clé `dossier:<slug>:<id>`). La mise à jour est ensuite rédigée sur une branche, et la fusion vaut GO.
+
+1. **Monitoring des propositions de mise à jour des dossiers.** On lit les traces existantes, sans nouvelle table ni notification.
+
+   | Section du rapport | Ce qu'on mesure | Source |
+   |---|---|---|
+   | **B. Entonnoir** | Propositions émises par dossier (rappels `dossier_a_examiner` de la semaine) | `telegram_journal` |
+   | **E. Pertinence** | Part des propositions suivies d'une rédaction (commit sur `data/hub-matiere/<slug>.json` → `dossier_editorial`) ou laissées à la fiche | `git log` |
+   | **D. Exécution des GO** | Mise à jour rédigée → fusionnée → servie : présence du texte sur `/territoires/<slug>/` après déploiement | — |
+   | **G. Décisions attendues** | Propositions de plus de 14 jours sans suite | — |
+
+2. **Contrôle des modifications directes de `data/hub-matiere`.** Une modification du dossier d'une fiche approuvée faite hors du circuit (`fiches-generees` → APPROUVER → `promouvoir-fiche`) retire la fiche publique. La projection échoue alors fermé et journalise seulement « fiche approuvée mais dossier modifié depuis… NON publique ».
+   - **À câbler** : un contrôle QA bloquant en PR (`sny-qa-pr`). Il compare `hashDossier` de chaque fiche de `evenements.json.fiches_approuvees` avec son dossier dans la branche. Un écart sans empreinte approuvée correspondante est un échec explicite, qui cite la fiche et le circuit à utiliser.
+   - **Dans le rapport du lundi, section A** : le nombre de fiches approuvées non servies pour ce motif.
+   - **État au 07/12** : 0 écart (POC-10 et FR-2026-0005 servies à l'empreinte approuvée).
+
 ## 4. Comportement observé, en écho
 
 | Observation (journaux, registre GO, pages servies) | Divergence |
