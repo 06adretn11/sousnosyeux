@@ -3180,23 +3180,23 @@
       "type_structure": "élémentaire",
       "role_mis_en_cause": "animateur périscolaire",
       "type_affaire": "à qualifier",
-      "statut_judiciaire": "mise en examen",
+      "statut_judiciaire": "condamnation non définitive",
       "statut_des_faits": "allégué",
       "enfants_concernes_public": "plusieurs enfants",
       "lat": 49.302552,
       "lng": 1.020026,
       "geocode_source": "ban-commune",
       "etat": {
-        "statut": "mise en examen",
-        "date": "2026-11-12",
-        "type_evenement": "mise_en_examen",
-        "finalite": "non_definitive",
+        "statut": "condamnation non définitive",
+        "date": "2026-12-07",
+        "type_evenement": "décision",
+        "finalite": "inconnue",
         "suites": [],
         "sources": [
           {
-            "media": "sweetfm",
-            "date": "2026-11-12",
-            "url": "https://www.sweetfm.fr/saint-aubin-les-elbeuf-l-animateur-soupconne-d-avoir-filme-des-fillettes-va-etre-juge"
+            "media": "ici",
+            "date": "2026-12-07",
+            "url": "https://www.ici.fr/normandie/seine-maritime-76/saint-aubin-les-elbeuf/un-animateur-periscolaire-condamne-a-18-mois-de-prison-ferme-pour-avoir-filme-12-fillettes-a-leur-insu-pres-de-rouen-1601397"
           }
         ]
       },
@@ -3219,6 +3219,20 @@
           "url": "https://www.tendanceouest.com/actualite-444090-pres-de-rouen-un-agent-du-periscolaire-suspendu-pour-des-faits-visiblement-graves-une-enquete-est-en-cours",
           "media": "Tendance Ouest",
           "publication_date": "2026-11-10",
+          "source_type": "presse",
+          "is_primary": false
+        },
+        {
+          "url": "https://www.ici.fr/normandie/seine-maritime-76/saint-aubin-les-elbeuf",
+          "media": "ici",
+          "publication_date": "2026-11-09",
+          "source_type": "presse",
+          "is_primary": false
+        },
+        {
+          "url": "https://www.ici.fr/normandie/seine-maritime-76/saint-aubin-les-elbeuf/un-animateur-du-periscolaire-a-saint-aubin-les-elbeuf-sera-juge-pour-detention-d-images-pedopornographiques-3490947",
+          "media": "ici",
+          "publication_date": "2026-11-12",
           "source_type": "presse",
           "is_primary": false
         },
