@@ -40,7 +40,7 @@ jobs:
       - run: npm ci --ignore-scripts
       - name: Contrôler les productions (aucune écriture hors journal des signalements)
         if: ${{ !inputs.rapport_seul }}
-        run: node scripts/controle-productions.mjs
+        run: node scripts/controle-productions.mjs | tee .cache-controle.txt   # état du jour, repris par le rapport (section E)
       # Rapport hebdomadaire UNIQUE de l'exécution éditoriale (registre des règles, banc, remontées, GO non aboutis, motifs tracés) : résumé du job,
       # lu avec la mesure SEO par la routine de pilotage du lundi. Comptes et identifiants seulement ; aucun message Telegram.
       - name: Rapport d'exécution éditoriale (lecture seule)

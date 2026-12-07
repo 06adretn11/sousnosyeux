@@ -110,5 +110,5 @@ console.log(`défauts de sûreté servis, nouveaux : ${nouveaux.length}`);
 if (nouveaux.length) {
   const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
   const ok = await prevenir(`🛡️ <b>Sûreté — défaut encore visible sur le site</b> malgré la correction automatique (${nouveaux.length}) :\n\n${nouveaux.slice(0, 10).map((c) => esc(ligne(c))).join('\n')}`);
-  if (ok && S.journal) for (const c of nouveaux) await journaliser(sql, { kind: 'application', cle: c.k, resultat: 'signale', details: { regle: c.regle } });
+  if (ok && S.journal) for (const c of nouveaux) await journaliser(sql, { kind: 'application', cle: c.k, resultat: 'signale', details: { regle: c.regle, case_id: c.caseId ?? null, perimetre: c.perimetre } });   // affaire : un constat sans objet n'est pas actionnable (rapport du lundi)
 }

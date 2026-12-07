@@ -63,7 +63,25 @@ const D = JSON.parse(document.getElementById('d').textContent);
 const e = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const nm = (x) => (x == null ? '<span class="pastille">n/m</span>' : e(x));
 const S = {};
-S['Rapport du lundi'] = () => '<pre>' + e(D.md) + '</pre>';
+// Rendu minimal du rapport (titres, listes, tableaux, gras) : le markdown brut rendait l'entonnoir illisible. Le bloc JSON des mesures n'est pas affiché.
+const gras = (s) => e(s).split('**').map((x, i) => (i % 2 ? '<b>' + x + '</b>' : x.split('*').join(''))).join('');
+const tableau = (rows) => '<table>' + rows.map((r, i) => '<tr>' + r.map((c) => (i ? '<td>' : '<th>') + gras(c.trim()) + (i ? '</td>' : '</th>')).join('') + '</tr>').join('') + '</table>';
+const rendu = (t) => { const out = []; let tab = null, saute = false;
+  for (const l of String(t).split(String.fromCharCode(10))) {
+    if (l.startsWith('<details')) { saute = true; continue; } if (saute) { if (l.startsWith('</details')) saute = false; continue; }
+    if (l.startsWith('|')) { if (!l.startsWith('|---')) (tab ??= []).push(l.split('|').slice(1, -1)); continue; }
+    if (tab) { out.push(tableau(tab)); tab = null; }
+    if (l.startsWith('### ')) out.push('<h3>' + gras(l.slice(4)) + '</h3>'); else if (l.startsWith('## ')) out.push('<h2>' + gras(l.slice(3)) + '</h2>');
+    else if (l.startsWith('- ')) out.push('<li>' + gras(l.slice(2)) + '</li>'); else if (/[0-9]/.test(l[0] ?? '') && l.includes('. **')) out.push('<p class="carte">' + gras(l) + '</p>'); else if (l.trim()) out.push('<p>' + gras(l) + '</p>');
+  }
+  if (tab) out.push(tableau(tab)); return out.join(''); };
+const MODE = '<div class="carte" style="border-left:4px solid #E63946"><b>Mode d’emploi — revue du lundi (15 à 20 min)</b><ol>'
+  + '<li><b>G (en bas de ce rapport)</b> : les décisions qui vous attendent, chacune avec recommandation et conséquences — c’est la seule partie qui exige une réponse.</li>'
+  + '<li><b>D</b> : GO échoués et décisions non appliquées (affaire indiquée) — ouvrir le message Telegram correspondant.</li>'
+  + '<li><b>E</b> : relire les 5 fiches de l’échantillon sur le site (sens, attribution) ; <b>C</b> : regarder les « faux rejets possibles ».</li>'
+  + '<li><b>A</b> : une ligne <b>RÉGRESSION</b> ou un écart du registre = à signaler, rien d’autre à faire.</li></ol>'
+  + 'Répondre : écrire la décision (ex. « G3 : confirmé ») dans la conversation de travail ou sur Telegram. Corriger une règle : onglet <b>Règles</b> → « Transmettre une décision » → Copier → coller dans la conversation. « n/m » = non mesurable, jamais zéro.</div>';
+S['Rapport du lundi'] = () => MODE + rendu(D.md);
 S['Couverture'] = () => {
   const st = [...new Set(D.decisions.map((d) => d.statut))];
   const n = (s) => D.decisions.filter((d) => d.statut === s).length;

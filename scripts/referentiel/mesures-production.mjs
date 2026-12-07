@@ -326,7 +326,9 @@ export async function mesurer(sql) {
     const rows = await lire(trous, 'GO : affaires des identifiants', () => sql`/* m:go_affaires */
       select left(proposal_id::text, 8) id, split_part(dedup_key, '|', 2) affaire, split_part(dedup_key, '|', 1) nature from new_case_proposals where left(proposal_id::text, 8) = any(${courts})
       union all select left(proposal_id::text, 8), case_id, 'etat' from state_proposals where left(proposal_id::text, 8) = any(${courts})`);
-    if (rows) sortie.go.affaires = Object.fromEntries(rows.map((r) => [r.id, `${idsSurs([r.affaire])[0] ?? '?'} (${String(r.nature || 'affaire').slice(0, 12)})`]));
+    const soc = dispo('relais_social_propositions') ? await lire(trous, 'GO : propositions sociales des identifiants', () => sql`/* m:go_affaires_social */
+      select left(proposal_id::text, 8) id, case_id affaire, 'social' nature from relais_social_propositions where left(proposal_id::text, 8) = any(${courts})`) : null;
+    if (rows) sortie.go.affaires = Object.fromEntries([...rows, ...(soc || [])].map((r) => [r.id, `${idsSurs([r.affaire])[0] ?? '?'} (${String(r.nature || 'affaire').slice(0, 12)})`]));
   }
 
   // ---- MOTIFS (journal : details.trace.motifs, details.codes, details.qualification) --------------------------------------------------------------------
@@ -347,11 +349,12 @@ export async function mesurer(sql) {
 
   // ---- QUALITÉ (controle-productions.mjs : kind 'application', cle 'controle:<empreinte>', resultat 'signale', details.regle) ----------------------------
   if (dispo('telegram_journal')) {
-    const rows = await lire(trous, 'qualité : constats', () => sql`/* m:qualite */ select details->>'regle' regle, count(*)::int n from telegram_journal
+    const rows = await lire(trous, 'qualité : constats', () => sql`/* m:qualite */ select details->>'regle' regle, count(*)::int n, array_agg(distinct details->>'case_id') filter (where details ? 'case_id') ids from telegram_journal
       where kind = 'application' and cle like 'controle:%' and resultat = 'signale' and at > now() - ${FENETRE}::interval group by 1`);
     if (rows) {
       sortie.qualite.constats = rows.reduce((s, r) => s + n(r.n), 0);
       for (const r of rows) { const k = regleSure(r.regle); sortie.qualite.par_regle[k] = (sortie.qualite.par_regle[k] || 0) + n(r.n); }
+      sortie.qualite.ids = idsSurs(rows.flatMap((r) => r.ids || []), 20);
     }
   }
   trous.push('qualite.recidives : controle-productions ne journalise une clé qu’une fois (contrôle « deja » avant insertion) ; une récidive n’écrit rien — non mesurable depuis le journal');
