@@ -166,6 +166,13 @@ jobs:
           FICHES: ${{ steps.evenements.outputs.fiches }}
           HUBS: ${{ steps.evenements.outputs.hubs }}
           ABANDONNEES: ${{ steps.finale.outputs.abandonnes }}
+      # PONT fiche → carte (07/12/2026, FR-2026-0144) : une fiche approuvée et servie qui affiche un état PLUS AVANCÉ que la carte (décision citée) fait partir
+      # aussitôt la proposition d'état avec ses boutons (circuit ordinaire : ACCEPT → appliquer-decisions → carte → relais social). Aucune application ici.
+      # Sans citation littérale recevable : une alerte Telegram, jamais le silence. Jamais bloquant pour la publication.
+      - name: 8b. Pont fiche → carte (proposition d'état immédiate, aucune application)
+        if: ${{ steps.verifier.outcome == 'success' && steps.evenements.outputs.fiches != '' }}
+        continue-on-error: true
+        run: node scripts/pont-etat-fiche.mjs --ecrire
       # Le site SERVI est la preuve : tout ce que l'artefact annonce doit y être. Sinon le job est rouge et le passage suivant réessaie.
       - name: 9. Contrôler le site réellement servi
         id: controle

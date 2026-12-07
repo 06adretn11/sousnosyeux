@@ -293,6 +293,11 @@ export const ETAPES = [
     bloquant: true,
   },
   {
+    nom: 'Pont fiche → carte — une fiche approuvée en avance sur la carte (décision citée) fait partir une proposition d’état applicable, ou une alerte ; jamais d’application, jamais de régénération à reculons',
+    script: 'scripts/qa/test-pont-etat.mjs',
+    bloquant: true,
+  },
+  {
     nom: 'Telegram PUBLIER — GO explicite via publier-affaire, REJECT conserve, REVIEW ne publie rien, localisation jamais inventée',
     script: 'scripts/qa/test-proposition-publication.mjs',
     bloquant: true,

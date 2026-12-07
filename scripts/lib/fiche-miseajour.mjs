@@ -7,7 +7,7 @@
 // =====================================================================
 import { urlsDe, hashDossier } from './fiche-page.mjs';
 import { payantExclu } from './parametres.mjs';
-import { INCONNUE_SUITE, INCONNUE_AUDIENCE_ANNONCEE, INCONNUE_ETAPE_NON_ETABLIE, inconnueIssueDe } from './fiche-composer.mjs';
+import { INCONNUE_SUITE, INCONNUE_AUDIENCE_ANNONCEE, INCONNUE_ETAPE_NON_ETABLIE, inconnueIssueDe, RANG } from './fiche-composer.mjs';
 import { estDecisionMachine } from './decision-machine.mjs';
 
 /** Types d'événement de la PROCÉDURE judiciaire (une suspension, une mobilisation, une réaction publique ou une réponse d'institution n'en sont pas). */
@@ -71,6 +71,9 @@ export function selectionnerEcartsEtat({ cartes, publie, evenements, approuvee, 
     const carte = cartes.get(id), fiche = pub.d?.statut_affiche;
     if (!carte || !fiche || carte === fiche) continue;
     const ecarte = (motif) => ecartees.push({ k: `etat:${id}`, case_id: id, motif });
+    // SENS (07/12/2026, FR-2026-0144) : seule une carte EN AVANCE fait régénérer la fiche. Une fiche en avance (décision citée, D4) relève du pont
+    // fiche → carte (lib/pont-etat.mjs) : la régénérer « vers la carte » effacerait la décision approuvée.
+    if ((RANG[fiche] ?? 0) > (RANG[carte] ?? 0)) { ecarte('FICHE_EN_AVANCE_SUR_LA_CARTE'); continue; }
     if (holds.has(id)) { ecarte('HOLD'); continue; }
     if (!approuvee(id)) { ecarte('VERSION_PUBLIQUE_NON_APPROUVEE'); continue; }
     const evs = evenements.filter((e) => e.case_id === id && e.statut_apres === carte);

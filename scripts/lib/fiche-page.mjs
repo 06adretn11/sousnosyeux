@@ -153,7 +153,11 @@ export function payloadFiche({ c, dossier, sourcesNeon, nbEvenements, previewBas
         // Effet CONCRET d'une approbation : la fiche d'un Hub n'est pas promue automatiquement (le Hub se modifie par `appliquer-hubs`, empreinte exacte) ; une fiche isolée l'est (promouvoir-fiche).
         effet: precedent.hub
           ? { pages: [`Hub « ${hubTitre ?? precedent.hub} » : le dossier de cette affaire y est rédigé`], precision: 'Approuver enregistre votre GO mais ne modifie AUCUNE page automatiquement : un dossier de Hub ne s’applique que par la procédure dédiée (appliquer-hubs).' }
-          : { pages: [`page /affaires/${c.case_id.toLowerCase()}/ : la version approuvée est remplacée par celle-ci`, 'carte, Hubs, autres fiches : inchangés'], precision: 'Après votre GO : projection, QA, déploiement, puis vérification du site servi.' } } } : {}),
+          : { pages: [`page /affaires/${c.case_id.toLowerCase()}/ : la version approuvée est remplacée par celle-ci`,
+            // Fiche en avance sur la carte (D4, 07/12/2026) : l'effet n'est PAS « carte inchangée » — le pont (pont-etat-fiche) envoie la transition à décider après la mise en ligne.
+            d.statut_affiche && c.statut_judiciaire && d.statut_affiche !== c.statut_judiciaire
+              ? `carte : « ${c.statut_judiciaire} » → « ${d.statut_affiche} » proposé dans un message séparé juste après la mise en ligne (votre ACCEPT met à jour la carte et les accès territoriaux, puis ouvre la proposition sociale)`
+              : 'carte, Hubs, autres fiches : inchangés'], precision: 'Après votre GO : projection, QA, déploiement, puis vérification du site servi.' } } } : {}),
       // Dossier candidat (public par nature : c'est ce qui sera publié, sans extraits) : permet la promotion après le clic sans la copie locale du générateur.
       ...(generation ? { dossier: d } : {}),
       // Présent seulement pour une fiche PRODUITE par le circuit de génération : l'humain approuve en sachant qu'elle est automatique.
