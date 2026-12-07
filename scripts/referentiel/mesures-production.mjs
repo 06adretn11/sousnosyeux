@@ -200,12 +200,13 @@ export async function mesurer(sql) {
 
   // ---- HUBS : diagnostics (journal « diag: ») + propositions « hub| » (préparer) et « hubpub| » (publier) ------------------------------------------------
   if (dispo('telegram_journal')) {
-    const rows = await lire(trous, 'hubs : journal', () => sql`/* m:journal_hubs */ select resultat, count(*)::int n from telegram_journal
+    const rows = await lire(trous, 'hubs : journal', () => sql`/* m:journal_hubs */ select resultat, count(*)::int n, count(distinct cle)::int d from telegram_journal
       where kind = 'application' and at > now() - ${FENETRE}::interval and (cle like 'diag:%' or resultat in ('hub_pret', 'hub_impossible', 'hub_erreur', 'hub_en_retard', 'hub_existant', 'hub_maj_proposee'))
       group by resultat`);
     if (rows) {
       const v = (k) => rows.filter((r) => r.resultat === k).reduce((s, r) => s + n(r.n), 0);
-      F.hubs.detectees = v('diagnostic');
+      // territoires DISTINCTS diagnostiqués : le journal écrit une ligne « diag:<territoire> » à chaque changement d'instantané (27 852 lignes la semaine du 07/12)
+      F.hubs.detectees = rows.filter((r) => r.resultat === 'diagnostic').reduce((s, r) => s + n(r.d), 0);
       F.hubs.ecartees = v('hub_impossible') + v('hub_existant');
       F.hubs.incidents = v('hub_erreur');
     }
@@ -304,13 +305,26 @@ export async function mesurer(sql) {
     const [r] = (await lire(trous, 'GO : application des décisions', () => sql`/* m:go_application */ select
         (select count(*)::int from new_case_proposals where decided_at > now() - ${FENETRE}::interval and decided_by like '%Telegram%' and applied_at is not null) nc_appliques,
         (select count(*)::int from new_case_proposals where decided_by like '%Telegram%' and decision in ('ACCEPT', 'REJECT') and applied_at is null) nc_attente,
+        (select count(*)::int from new_case_proposals where decided_by like '%Telegram%' and decision = 'REJECT' and applied_at is null) nc_attente_reject,
+        (select count(*)::int from new_case_proposals where decided_by like '%Telegram%' and decision in ('ACCEPT', 'REJECT') and applied_at is null and decided_at <= now() - ${FENETRE}::interval) nc_attente_stock,
+        (select count(*)::int from state_proposals where decision = 'ACCEPT' and applied_event_id is null and decided_at <= now() - ${FENETRE}::interval) sp_attente_stock,
+        (select extract(day from now() - min(decided_at))::int from (select decided_at from new_case_proposals where decided_by like '%Telegram%' and decision in ('ACCEPT', 'REJECT') and applied_at is null union all select decided_at from state_proposals where decision = 'ACCEPT' and applied_event_id is null) x) attente_age_max_j,
         (select (array_agg(left(proposal_id::text, 8) order by decided_at))[1:10] from new_case_proposals where decided_by like '%Telegram%' and decision in ('ACCEPT', 'REJECT') and applied_at is null) nc_ids,
         (select count(*)::int from state_proposals where decided_at > now() - ${FENETRE}::interval and decision = 'ACCEPT' and applied_event_id is not null) sp_appliques,
         (select count(*)::int from state_proposals where decision = 'ACCEPT' and applied_event_id is null) sp_attente,
         (select (array_agg(left(proposal_id::text, 8) order by decided_at))[1:10] from state_proposals where decision = 'ACCEPT' and applied_event_id is null) sp_ids`)) ?? [];
-    if (r) Object.assign(sortie.go, { appliques: n(r.nc_appliques) + n(r.sp_appliques), en_attente: n(r.nc_attente) + n(r.sp_attente), ids_en_attente: idsSurs([...(r.nc_ids || []), ...(r.sp_ids || [])], 20) });
+    if (r) Object.assign(sortie.go, { appliques: n(r.nc_appliques) + n(r.sp_appliques), en_attente: n(r.nc_attente) + n(r.sp_attente),
+      en_attente_detail: { affaires_accept: n(r.nc_attente) - n(r.nc_attente_reject), affaires_reject: n(r.nc_attente_reject), etats_accept: n(r.sp_attente), anterieurs_7j: n(r.nc_attente_stock) + n(r.sp_attente_stock), age_max_jours: n(r.attente_age_max_j) }, ids_en_attente: idsSurs([...(r.nc_ids || []), ...(r.sp_ids || [])], 20) });
   }
   trous.push('go.en_attente compte TOUTES les décisions enregistrées non appliquées (flux + stock) ; go.non_verifies = diffusions sociales envoyées non vérifiées (les fiches et Hubs vérifiés en ligne ne sont pas tracés en base)');
+  // Un identifiant de proposition seul n'est pas actionnable : affaire et nature de chaque GO échoué ou non appliqué listé (lecture seule).
+  const courts = [...(sortie.go.ids_echoues || []), ...(sortie.go.ids_en_attente || [])].filter((x) => /^[0-9a-f]{8}$/.test(x));
+  if (courts.length && dispo('new_case_proposals', 'state_proposals')) {
+    const rows = await lire(trous, 'GO : affaires des identifiants', () => sql`/* m:go_affaires */
+      select left(proposal_id::text, 8) id, split_part(dedup_key, '|', 2) affaire, split_part(dedup_key, '|', 1) nature from new_case_proposals where left(proposal_id::text, 8) = any(${courts})
+      union all select left(proposal_id::text, 8), case_id, 'etat' from state_proposals where left(proposal_id::text, 8) = any(${courts})`);
+    if (rows) sortie.go.affaires = Object.fromEntries(rows.map((r) => [r.id, `${idsSurs([r.affaire])[0] ?? '?'} (${String(r.nature || 'affaire').slice(0, 12)})`]));
+  }
 
   // ---- MOTIFS (journal : details.trace.motifs, details.codes, details.qualification) --------------------------------------------------------------------
   if (dispo('telegram_journal')) {

@@ -43,7 +43,7 @@ const LIGNES = {
     { case_id: 'FR-2026-0144', maj: false, cree_fen: true, envoyee: true, decision: 'ACCEPT', decide_fen: true, machine: false },
     { case_id: 'FR-2026-0012', maj: true, cree_fen: false, envoyee: true, decision: null, decide_fen: false, machine: false },
   ],
-  journal_hubs: [{ resultat: 'diagnostic', n: 4 }, { resultat: 'hub_pret', n: 1 }, { resultat: 'hub_erreur', n: 1 }],
+  journal_hubs: [{ resultat: 'diagnostic', n: 40, d: 4 }, { resultat: 'hub_pret', n: 1 }, { resultat: 'hub_erreur', n: 1 }],
   hubs_propositions: [{ proposees: 1, approuvees: 1, refusees: 0, stock_ouvert: 0, ids: ['0badc0de'] }],
   social_propositions: [{ proposees: 4, approuvees: 2, refusees: 0, obsoletes: 1, expirees: 1, stock_propositions: 0, ids: ['FR-2026-0146'] }],
   social_diffusions: [{ publiees: 2, verifiees: 1, echecs: 1, stock_ouvert: 1, envoyes_non_verifies: 1, ids: ['FR-2026-0146'] }],

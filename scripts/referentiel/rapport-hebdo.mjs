@@ -106,8 +106,8 @@ export function rapport({ reg = vue(), ecarts = verifier({}).ecarts, b = banc(),
   if (!m) L.push('n/m — mesures de production non lues.', '');
   else {
     L.push(`| Flux (unité) | ${ETAPES.join(' | ')} | stock ouvert | identifiants |`, `|---|${ETAPES.map(() => '---').join('|')}|---|---|`);
-    for (const [k, f] of Object.entries(m.flux || {})) L.push(`| ${k} (${f.unite}) | ${ETAPES.map((e) => nm(f[e])).join(' | ')} | ${nm(f.stock_ouvert)} | ${(f.ids || []).slice(0, 5).join(', ') || '—'} |`);
-    L.push('', '« n/m » = non mesurable aujourd’hui (voir trous d’observabilité), jamais zéro.', '');
+    for (const [k, f] of Object.entries(m.flux || {})) L.push(`| ${k} (${f.unite_amont ? `${f.unite_amont.split(' ')[0]} → ` : ''}${f.unite}) | ${ETAPES.map((e) => nm(f[e])).join(' | ')} | ${nm(f.stock_ouvert)} | ${(f.ids || []).slice(0, 5).join(', ') || '—'} |`);
+    L.push('', '« n/m » = non mesurable aujourd’hui (voir trous d’observabilité), jamais zéro. Les colonnes detectees/qualifiees/ecartees comptent l’unité amont quand elle est indiquée (signal, territoire) ; « publiees » discovery = candidates (stock compris) publiées sur GO dans la semaine.', '');
   }
 
   L.push('### C. Motifs de non-publication', '');
@@ -120,7 +120,7 @@ export function rapport({ reg = vue(), ecarts = verifier({}).ecarts, b = banc(),
 
   L.push('### D. Exécution des décisions humaines (GO)', '');
   if (!m) L.push('n/m', '');
-  else { const g = m.go || {}; L.push(`- reçus ${nm(g.recus)} · appliqués ${nm(g.appliques)} · en attente ${nm(g.en_attente)} · **échoués ${nm(g.echoues)}** · abandonnés ${nm(g.abandonnes)} · non vérifiés ${nm(g.non_verifies)} · obsolètes ${nm(g.obsoletes)}`, `- GO échoués (identifiants) : ${(g.ids_echoues || []).join(', ') || '—'} · en attente : ${(g.ids_en_attente || []).slice(0, 8).join(', ') || '—'}`, ''); }
+  else { const g = m.go || {}; const ad = g.en_attente_detail, af = (id) => (g.affaires?.[id] ? `${id} → ${g.affaires[id]}` : id); L.push(`- clics reçus (7 j) ${nm(g.recus)} · décisions appliquées (7 j) ${nm(g.appliques)} · **échoués ${nm(g.echoues)}** · abandonnés ${nm(g.abandonnes)} · obsolètes ${nm(g.obsoletes)}`, `- décisions enregistrées NON appliquées (stock total, toutes semaines) ${nm(g.en_attente)}${ad ? ` — affaires ACCEPT ${nm(ad.affaires_accept)} · affaires REJECT ${nm(ad.affaires_reject)} · états ACCEPT ${nm(ad.etats_accept)} · dont antérieures à 7 j ${nm(ad.anterieurs_7j)} · plus ancienne ${nm(ad.age_max_jours)} j` : ''}`); L.push(`- diffusions sociales envoyées non vérifiées ${nm(g.non_verifies)}`, `- GO échoués : ${(g.ids_echoues || []).map(af).join(', ') || '—'}`, `- plus anciennes décisions non appliquées : ${(g.ids_en_attente || []).slice(0, 8).map(af).join(', ') || '—'}`, ''); }
 
   L.push('### E. Qualité éditoriale', '');
   L.push(`- **Routine qualité (constats journalisés, 7 j)** : ${m ? `${nm(m.qualite?.constats)} — ${liste(m.qualite?.par_regle || {})}` : 'n/m'}`);
