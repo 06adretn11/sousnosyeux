@@ -52,9 +52,11 @@ Les « contrôles » renvoient à la cartographie ; ⚠ D*n* = divergence ouvert
   - *Opérationnel.* À défaut de lien documenté, le regroupement est un **accès territorial** : liste neutre des affaires publiques du périmètre, sans angle,
     sans repères agrégés ni comparaison entre affaires (peines, réquisitions), avec la mention que les affaires sont distinctes.
   - Un fait propre à une affaire (témoignage, parole, mesure d'une école) va sur sa fiche ; il n'est jamais présenté comme commun aux affaires d'un
-    regroupement. Une information validée pour une fiche ne vaut pas validation pour un dossier. Un dossier publié ne reçoit rien automatiquement : une
-    information de portée territoriale contenue dans sa zone (ou un acte de procédure d'une affaire rattachée à un dossier sans zone) donne lieu à une
-    proposition de mise à jour, dite au message de décision, puis rédigée dans la section appropriée et validée comme le dossier — jamais à une liste brute.
+    regroupement. Une information validée pour une fiche ne vaut pas validation pour un dossier. Un dossier publié ne reçoit rien automatiquement. Le critère
+    est la pertinence pour le lien transversal, tranchée par l'humain : toute information sur une affaire rattachée (procédure, mesure, mobilisation, parole
+    d'un avocat ou d'une institution — hors témoignage individuel) et toute information de portée territoriale contenue dans sa zone donnent lieu à une
+    proposition de mise à jour, dite au message de décision et rappelée une fois après validation, puis rédigée dans la section appropriée et validée
+    comme le dossier (fusion de la PR) — jamais à une liste brute.
   - Aucune composition automatique (volume, département) ne produit un dossier : la qualification est une décision humaine, et la publication d'un dossier
     attend un GO consigné dans sa rédaction (`dossier_editorial.statut = publie`).
 - **Exceptions.** Aucune préaccordée. FR-0004 relève du registre d'exceptions (F5), pas d'une interdiction générale.
