@@ -169,6 +169,11 @@ const ETAPES = [
     bloquant: true,
   },
   {
+    nom: 'Dossiers éditoriaux — lien transversal documenté ou navigation neutre ; aucun fait d’une affaire présenté comme commun ; GO consigné avant toute publication',
+    script: 'scripts/qa/test-dossiers-editoriaux.mjs',
+    bloquant: true,
+  },
+  {
     nom: 'Mise à jour d’une fiche publiée par un événement judiciaire sans changement de statut — sélection, changements vs version publique, message « mise à jour », promotion après clic, contenu servi vérifié',
     script: 'scripts/qa/test-fiche-maj.mjs',
     bloquant: true,

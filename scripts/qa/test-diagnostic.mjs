@@ -2,7 +2,8 @@
 import assert from 'node:assert/strict';
 import { diagnostiquer, instantane, messageDiagnostic } from '../lib/diagnostic-territoire.mjs';
 
-const T = (o = {}) => ({ hub: 'bordeaux-gironde', publiques: ['FR-2026-0113', 'FR-2026-0114'], horsHub: [], candidatesValidees: 0, reviewNonPublic: 0, evenements: 3, reactions: 0, sources: 8, ...o });
+// Hub QUALIFIÉ dossier éditorial (paris-11e) : intégration et enrichissement restent des décisions humaines. Une navigation territoriale n'en demande aucune.
+const T = (o = {}) => ({ hub: 'paris-11e', publiques: ['FR-2026-0113', 'FR-2026-0114'], horsHub: [], candidatesValidees: 0, reviewNonPublic: 0, evenements: 3, reactions: 0, sources: 8, ...o });
 let n = 0; const t = (nom, f) => { f(); n++; console.log(`  ✓ ${nom}`); };
 
 t('premier passage : base de référence, jamais de notification', () => assert.equal(diagnostiquer(T({ horsHub: ['FR-2026-0113'] }), null).significatif, false));
@@ -49,6 +50,14 @@ t('ni les candidates validées ni le volume n’ouvrent un Hub (ancienne règle 
 t('INTEGRER_HUB reste possible : une affaire nouvellement publiée appartient à un Hub existant', () => assert.equal(diagnostiquer(T({ horsHub: ['FR-2026-0140'] }), instantane(T())).decision, 'INTEGRER_HUB'));
 t('la proposition de nouveau Hub dit l’angle, la matière, l’apport et l’action attendue', () => {
   const e = SANS({ evenements: 3, reactions: 1, avecMatiere: 2 }); const m = messageDiagnostic('hautes-alpes', e, diagnostiquer(e, null));
-  assert.match(m, /Pourquoi maintenant/); assert.match(m, /chronologie et les réponses publiques/); assert.match(m, /Décision attendue/);
+  assert.match(m, /Pourquoi maintenant/); assert.match(m, /ACCÈS TERRITORIAL/); assert.match(m, /pas un dossier éditorial/); assert.match(m, /Décision attendue/);
 });
+// --- doctrine « dossier éditorial » : une navigation territoriale ne sollicite personne ; un volume ne fait jamais un dossier ------------------
+const NAV = (o = {}) => T({ hub: 'bordeaux-gironde', ...o });
+t('navigation territoriale (Bordeaux / Gironde) : une affaire publique nouvelle est listée d’elle-même → NO_ACTION, aucune notification', () => {
+  const d = diagnostiquer(NAV({ horsHub: ['FR-2026-0061'] }), instantane(NAV())); assert.equal(d.decision, 'NO_ACTION'); assert.equal(d.significatif, false); assert.match(d.pourquoi[0], /automatiquement/);
+});
+t('navigation territoriale : matière nouvelle (événements, réactions) → NO_ACTION (rien d’éditorial à enrichir : la matière va aux fiches)', () => assert.equal(diagnostiquer(NAV({ evenements: 9, reactions: 3 }), instantane(NAV())).decision, 'NO_ACTION'));
+t('navigation territoriale : une affaire non publique à arbitrer reste signalée → REVIEW', () => assert.equal(diagnostiquer(NAV({ reviewNonPublic: 1 }), instantane(NAV())).decision, 'REVIEW'));
+t('Seine-Maritime (composé automatiquement) : navigation, jamais un dossier éditorial', () => assert.equal(diagnostiquer(T({ hub: 'seine-maritime', horsHub: ['FR-2026-0144'] }), instantane(T({ hub: 'seine-maritime' }))).decision, 'NO_ACTION'));
 console.log(`\n${n} contrôles diagnostic territorial : OK`);

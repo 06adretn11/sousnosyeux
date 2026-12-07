@@ -1,69 +1,66 @@
 ---
-// Porte d'entrée de la prévisualisation : trois expériences, trois formats,
-// et pour chaque territoire à matière non publiée, la version publique seule.
-import { casesParIds, idsAffichables } from '../../lib/territoires';
+// Page d'entrée /territoires/ (publique) et /brouillons/territoires/ (prévisualisation) — deux familles distinctes (doctrine « dossier éditorial ») :
+//   Dossiers éditoriaux : lien transversal documenté entre plusieurs affaires ; publics seulement après GO (`dossier_editorial.statut === 'publie'`).
+//   Accès territoriaux  : navigation neutre par territoire, sans angle ni lecture commune.
+// Aucun libellé technique (densité, composition) : le lecteur voit ce qu'est la page, pas comment elle a été produite.
+import { affairesDuPerimetre } from '../../lib/territoires';
 import { chargerHub } from '../../lib/hub-matiere';
+import { DOSSIERS_EDITORIAUX } from '../../../../scripts/lib/qualification-hubs.mjs';
 import evenementsDoc from '../../../../data/evenements.json';
 
 interface Props { base?: string; publique?: boolean }
 const { base = '/brouillons/territoires', publique = false } = Astro.props;
-const compter = (id: string) => {
-  const { matiere, prive } = chargerHub(id);
-  return { publiques: casesParIds(matiere._meta?.genere_auto ? idsAffichables(matiere.ordre) : matiere.ordre).length, privees: prive ? Object.keys(prive.dossiers).length : 0 };
-};
-const p = compter('paris-11e'), b = compter('bordeaux-gironde'), h = compter('hautes-alpes'), l = compter('landes');
-const loc = (n: number) => (n > 0 ? ` + ${n} dossier${n > 1 ? 's' : ''} non publié${n > 1 ? 's' : ''} (rendu local)` : '');
+const REDIGES: Record<string, string> = { 'paris-11e': 'Paris 11e', 'bordeaux-gironde': 'Bordeaux / Gironde', 'hautes-alpes': 'Hautes-Alpes', 'landes': 'Landes' };
+const nb = (slug: string) => affairesDuPerimetre(slug, chargerHub(slug).matiere).length;
+const pluriel = (n: number) => `${n} affaire${n > 1 ? 's' : ''} publiée${n > 1 ? 's' : ''}`;
 
-const cartes = [
-  { href: `${base}/paris-11e/`, t: 'Paris 11e', k: 'Densité et complexité',
-    d: `${p.publiques} fiches publiques : repères, tableau des procédures, carte, dossiers avec déroulé daté, détail des réponses des institutions.`,
-    alt: null as null | { href: string; t: string } },
-  { href: `${base}/bordeaux-gironde/`, t: 'Bordeaux / Gironde', k: 'Densité intermédiaire',
-    d: `${b.publiques} affaires (Frida-Kahlo, Cenon) : dossiers approfondis, procureur et élus nommés, versions divergentes mairie / association.`,
-    alt: null },
-  { href: `${base}/hautes-alpes/`, t: 'Hautes-Alpes', k: 'Territoire peu dense',
-    d: `${h.publiques} affaires, toutes deux jugées : lire ce que les tribunaux ont retenu et écarté, réponses du parquet et de l’enseignement catholique.`,
-    alt: publique ? null : { href: `${base}/somme/`, t: 'Somme : prototype écarté (aucune affaire validée) →' } },
-  { href: `${base}/landes/`, t: 'Landes', k: 'Territoire peu dense',
-    d: `${l.publiques} affaires récentes (Tarnos, Mées), aucune jugée : déroulés sourcés, réponses du parquet, de la Ville et de l’Éducation nationale.`,
-    alt: null },
-  // Hubs composés puis approuvés (gabarit commun) : une carte chacun, sans édition de code.
-  ...Object.entries((evenementsDoc as any).hubs_approuves ?? {}).filter(([s]) => !['paris-11e', 'bordeaux-gironde', 'hautes-alpes', 'landes'].includes(s)).map(([s, a]: [string, any]) => ({
-    href: `${base}/${s}/`, t: a.titre, k: 'Hub composé',
-    d: `${compter(s).publiques} affaire(s) rapportée(s) par la presse : état, sources, réponses publiques documentées et ce que l’on ne sait pas.`, alt: null as null | { href: string; t: string } })),
-];
+// Dossiers : publiés (public) ; en prévisualisation, aussi ceux en attente de GO, marqués comme tels.
+const dossiers = Object.keys(DOSSIERS_EDITORIAUX).map((s) => ({ s, de: chargerHub(s).matiere.dossier_editorial })).filter((x) => x.de && (x.de.statut === 'publie' || !publique))
+  .map(({ s, de }) => ({ href: publique ? `${base}/${s}/` : `${base}/dossier-${s}/`, t: de.titre, k: de.statut === 'publie' ? 'Dossier éditorial' : 'Dossier · en attente de GO',
+    d: `${de.affaires.length} affaires rattachées par un lien documenté. ${de.chapo.split('. ')[0]}.` }));
+const territoires = [
+  ...Object.entries(REDIGES).map(([s, t]) => ({ s, t, b: base })),
+  // Regroupements composés : pas de vue de prévisualisation, la page publique fait foi.
+  ...Object.entries((evenementsDoc as any).hubs_approuves ?? {}).filter(([s]) => !REDIGES[s]).map(([s, a]: [string, any]) => ({ s, t: a.titre, b: '/territoires' })),
+].filter(({ s }) => !(publique && dossiers.some((d) => d.href === `${base}/${s}/`)))
+  .map(({ s, t, b }) => ({ href: `${b}/${s}/`, t, d: `${pluriel(nb(s))} dans ce territoire, chacune avec sa fiche et ses sources. Affaires distinctes.` }));
 ---
 
 <div class="terr">
-  <p class="eyebrow">{publique ? 'Territoires' : 'Prévisualisation · trois expériences territoriales'}</p>
-  <h1>{publique ? 'Comprendre les affaires par territoire' : 'Trois formats, selon la matière'}</h1>
+  <p class="eyebrow">{publique ? 'Dossiers et territoires' : 'Prévisualisation · dossiers et territoires'}</p>
+  <h1>Dossiers et accès territoriaux</h1>
   <p class="lede">
-    Chaque page s’appuie sur les fiches publiques de SNY, enrichies d’une matière éditoriale relue source par source.
-    Les nombres décrivent la mémoire de SNY, pas la réalité des territoires : ils ne se comparent pas.
+    Un <strong>dossier éditorial</strong> réunit plusieurs affaires seulement lorsqu’un lien entre elles est documenté par des sources (une même procédure,
+    une même organisation, une même réponse institutionnelle). Un <strong>accès territorial</strong> liste simplement les affaires publiées d’un territoire :
+    il ne suggère ni lien entre elles, ni phénomène local. Les nombres décrivent la couverture de sousnosyeux, pas la réalité des territoires.
   </p>
-  <div class="cartes">
-    {cartes.map((c) => (
-      <div class="cellule">
-        <a class="carte" href={c.href}>
-          <span class="k">{c.k}</span>
-          <strong>{c.t}</strong>
-          <span class="d">{c.d}</span>
-        </a>
-        {c.alt && <a class="alt" href={c.alt.href}>{c.alt.t} →</a>}
+
+  {dossiers.length > 0 && (
+    <>
+      <h2>Dossiers éditoriaux</h2>
+      <div class="cartes">
+        {dossiers.map((c) => (<a class="carte dossier" href={c.href}><span class="k">{c.k}</span><strong>{c.t}</strong><span class="d">{c.d}</span></a>))}
       </div>
-    ))}
+    </>
+  )}
+
+  <h2>Accès territoriaux</h2>
+  <div class="cartes">
+    {territoires.map((c) => (<a class="carte" href={c.href}><span class="k">Accès territorial</span><strong>{c.t}</strong><span class="d">{c.d}</span></a>))}
   </div>
+  {!publique && <p class="alt"><a href={`${base}/somme/`}>Somme : prototype écarté (aucune affaire validée) →</a></p>}
 </div>
 
 <style>
   .cartes { display: grid; gap: 12px; grid-template-columns: repeat(3, 1fr); }
-  .cellule { display: flex; flex-direction: column; gap: 6px; }
-  .carte { flex: 1; display: flex; flex-direction: column; gap: 6px; padding: 1.1rem 1.2rem; background: var(--bg-card);
-    border: 1px solid var(--border); border-top: 3px solid var(--red); color: inherit; text-decoration: none; }
+  .carte { display: flex; flex-direction: column; gap: 6px; padding: 1.1rem 1.2rem; background: var(--bg-card);
+    border: 1px solid var(--border); border-top: 3px solid var(--blue); color: inherit; text-decoration: none; }
+  .carte.dossier { border-top-color: var(--red); }
   .carte:hover { border-color: #111; }
-  .carte strong { font: 700 1.3rem var(--display); }
-  .k { font: 0.68rem var(--mono); text-transform: uppercase; letter-spacing: 0.12em; color: var(--red); }
+  .carte strong { font: 700 1.2rem var(--display); }
+  .k { font: 0.68rem var(--mono); text-transform: uppercase; letter-spacing: 0.12em; color: var(--muted); }
+  .dossier .k { color: var(--red); }
   .d { font-size: 0.9rem; color: #55555b; }
-  .alt { font-size: 0.8rem; color: var(--blue); }
+  .alt { font-size: 0.8rem; margin-top: 12px; }
   @media (max-width: 720px) { .cartes { grid-template-columns: 1fr; } }
 </style>

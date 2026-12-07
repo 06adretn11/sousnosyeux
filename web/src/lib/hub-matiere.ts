@@ -80,7 +80,10 @@ export const carteReaction = (m: any) => m.nature === 'parole' && m.parole ? ({
  */
 function ajusterInconnues(m: any, id: string): any {
   const aj = MATIERE.filter((x) => x.ajustements?.length).flatMap((x) => x.ajustements
-    .filter((a: any) => a.hub === id && (a.cible === 'transversale' ? (x.destinations?.hubs ?? []).some((h: any) => h.hub === id)
+    // Ajustement TRANSVERSAL : lien explicite, désigné à la validation (a.hub). Depuis la doctrine « dossier éditorial », l'information d'une affaire ne
+    // s'insère plus dans les blocs d'un regroupement : il suffit qu'elle soit projetée sur une page publique (sa fiche) pour que l'inconnue qu'elle rend
+    // obsolète soit ajustée — sinon une inconnue déjà levée réapparaîtrait.
+    .filter((a: any) => a.hub === id && (a.cible === 'transversale' ? ((x.destinations?.hubs ?? []).some((h: any) => h.hub === id) || !!x.destinations?.fiche)
       : (x.destinations?.fiche === a.case_id || (x.destinations?.hubs ?? []).some((h: any) => h.hub === id))))
     .map((a: any) => a));
   if (!aj.length || !m) return m;

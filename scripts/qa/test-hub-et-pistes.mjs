@@ -219,14 +219,14 @@ await at('Hub Landes : affaires publiques et non gelées, un dossier par affaire
     for (const id of Object.keys(lire(`data/hub-matiere/${f}`).dossiers || {})) { assert.ok(!vus.has(id), `${id} dans ${vus.get(id)} ET ${f}`); vus.set(id, f); }
   }
 });
-await at('Hub Landes : une mesure ou une mobilisation validée a un bloc existant pour s\'y projeter (aucun blocage)', async () => {
+await at('Landes (navigation territoriale) : une mesure ou une mobilisation d’affaire ne s’y projette jamais d’elle-même, sans blocage (elle va à la fiche)', async () => {
   const { destinationsDe } = await import('../lib/destinations.mjs');
   const { readFileSync } = await import('node:fs');
   const groupes = JSON.parse(readFileSync(new URL('../../data/hub-matiere/landes.json', import.meta.url), 'utf8')).reponses.map((g) => g.titre);
   const ctx = { publiques: new Set(['A']), holds: new Set(), approuvees: new Set(), cases: new Map([['A', { commune: 'Tarnos', departement: 'Landes' }]]), hubs: { landes: { publie: true, groupes } } };
   for (const nature of ['mesure', 'mobilisation']) {
     const d = destinationsDe({ case_id: 'A', nature, portee: 'affaire', territoire: null }, ctx);
-    assert.deepEqual(d.bloques, []); assert.equal(d.hubs[0]?.hub, 'landes');
+    assert.deepEqual(d.bloques, []); assert.deepEqual(d.hubs, []);
   }
 });
 await at('Hubs rédigés : chaque dossier sans fiche approuvée porte l\'état pour lequel il a été écrit (une évolution validée ensuite est détectée, jamais contredite en silence) ; aucune note interne de revue dans le texte public', async () => {
