@@ -34,7 +34,12 @@ const att = await sql`
   select distinct n.attach_case_id case_id from new_case_proposals n join cases c on c.case_id = n.attach_case_id
    where n.decision = 'ACCEPT' and n.applied_at is not null and n.applied_at > now() - interval '7 days'
      and n.attach_case_id is not null and c.publication_status = 'publiée'`;
-const ids = [...new Set([...evol, ...att].map((r) => r.case_id))].filter((i) => ID.test(i)).sort();
+// Correction de données VERSIONNÉE d'une affaire déjà publique (sny-correction-donnees, GO-NNN) : la migration consigne « [Correction AAAA-MM-JJ] GO-NNN … »
+// dans reviews ; sans cette sélection, la base changeait et la carte jamais (constaté le 07/12/2026 sur POC-10, migration 031).
+const corr = await sql`
+  select distinct r.case_id from reviews r join cases c using (case_id)
+   where r.comment like '[Correction %' and r.decision = 'validé' and r.reviewed_at > now() - interval '7 days' and c.publication_status = 'publiée'`;
+const ids = [...new Set([...evol, ...att, ...corr].map((r) => r.case_id))].filter((i) => ID.test(i)).sort();
 console.log(`${ids.length} affaire(s) publiée(s) avec une décision appliquée récente`);
 
 const empreinte = () => createHash('sha256').update(readFileSync('data/cases.json')).digest('hex');
