@@ -108,6 +108,17 @@ t('message : une version RÉDIGÉE (contrat enrichissement-redige-1) n’est jam
   assert.ok(lire('scripts/lib/discovery-messages.mjs').includes("x.generation.contrat === 'enrichissement-redige-1' ? `✍️ Version RÉDIGÉE (sans modèle)"));
   assert.ok(!lire('scripts/enrichir-fiche.mjs').includes('Stop Tabou Pédo : étapes'));
 });
+t('enrichissement : l’état de la fiche ne fait que REJOINDRE celui de la carte (correction de données appliquée d’abord) ; sinon REFUS', () => {
+  const etat = { statut_affiche: 'mise en examen', titre: 'Mise en examen', meta: 'rapporté le 11 octobre 2026 · Le JDD', texte: 'Selon le JDD, un animateur a été mis en examen.' };
+  const p = { case_id: 'X', base_hash: hashDossier(approuve.d), etat };
+  assert.match(composerEnrichissement({ approuve, patch: p, statutCarte: 'plainte' }).refus.join(' | '), /appliquer d'abord la correction de données/);
+  assert.match(composerEnrichissement({ approuve, patch: p }).refus.join(' | '), /état de la carte/);
+  const r = composerEnrichissement({ approuve, patch: p, statutCarte: 'mise en examen' });
+  assert.equal(r.ok, true, r.refus.join(' | '));
+  assert.equal(r.dossier.statut_affiche, 'mise en examen');
+  assert.deepEqual(r.dossier.situation.decision, { label: 'Situation judiciaire', titre: 'Mise en examen', meta: etat.meta, cat: 'blue', texte: etat.texte });
+  assert.ok(lire('scripts/enrichir-fiche.mjs').includes('statutCarte: c.statut_judiciaire'));
+});
 
 // --- empreinte, mise à jour, message, rendu -----------------------------------------------------------------------------------------------------------
 const candidat = composerEnrichissement({ approuve, patch: p0 }).dossier;
