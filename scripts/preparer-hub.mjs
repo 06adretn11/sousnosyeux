@@ -20,6 +20,7 @@ import { fileURLToPath } from 'node:url';
 import { composerBrouillonHub, CHEMIN_BROUILLON, slugTerritoire } from './lib/hub-brouillon.mjs';
 import { composerMatiereHub, payloadPublication, hashMatiere, CHEMIN_MATIERE, CHEMIN_APPROUVE } from './lib/hub-publication.mjs';
 import { changementsHub, aProposer, blocMiseAJour } from './lib/hub-maj.mjs';
+import { holdsPour } from './lib/holds.mjs';
 
 const A = process.argv.slice(2);
 const ECRIRE = A.includes('--ecrire'), ANNONCER = A.includes('--annoncer'), SIMULER = A.includes('--simuler'), MAJ = A.includes('--maj');
@@ -111,7 +112,7 @@ for (const r of dues) {
                                    where e.case_id = any(${ids}) and e.libelle_public is not null`)
       .map(({ media, url, publication_date, ...e }) => ({ ...e, source: url ? { media, url, publication_date } : null }));
     const territoire = { slug, titre: h.departement, departement: h.departement };
-    const holds = new Set((lireJson('data/publication-holds.json').holds || []).map((x) => x.case_id));
+    const holds = holdsPour('hub');   // D3
     const publiables = cases.filter((c) => !holds.has(c.case_id));          // une affaire gelée n'entre ni dans le dossier ni dans la page
     const fMat = new URL(CHEMIN_MATIERE(slug), racine);
     const matExistante = existsSync(fMat) ? JSON.parse(readFileSync(fMat, 'utf8')) : null;
@@ -170,7 +171,7 @@ if (MAJ) {
                                      where e.case_id = any(${ids}) and e.libelle_public is not null`)
         .map(({ media, url, publication_date, ...e }) => ({ ...e, source: url ? { media, url, publication_date } : null }));
       const territoire = { slug, titre: approuvee._meta.titre, departement };
-      const holds = new Set((lireJson('data/publication-holds.json').holds || []).map((x) => x.case_id));
+      const holds = holdsPour('hub');   // D3
       const publiables = cases.filter((c) => !holds.has(c.case_id));
       const fMat = new URL(CHEMIN_MATIERE(slug), racine);
       const matExistante = existsSync(fMat) ? JSON.parse(readFileSync(fMat, 'utf8')) : null;

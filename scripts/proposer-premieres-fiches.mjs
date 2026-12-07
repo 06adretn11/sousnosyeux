@@ -16,6 +16,7 @@
 // Rien n'est publié par ce script ; une fiche non proposable est dite UNE fois sur Telegram (jamais de silence technique).
 // Sortie GitHub Actions : `change=true` si un aperçu a été écrit (à déposer sur main AVANT l'envoi de la proposition).
 // =====================================================================
+import { trace } from './referentiel/trace.mjs';
 import { readFileSync, writeFileSync, appendFileSync, mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -28,6 +29,10 @@ import { verifierActivation } from './lib/relais-social.mjs';
 import { FENETRE_SOURCE_JOURS, ageJours } from './lib/diffusion-sociale.mjs';
 import { journaliser } from './lib/telegram-clics.mjs';
 import { prevenirUneFois } from './lib/prevenir.mjs';
+import { lignesMotifs, toutTechnique } from './lib/motifs.mjs';
+import { holdsPour } from './lib/holds.mjs';
+
+const esc = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
 const A = process.argv.slice(2);
 const ECRIRE = A.includes('--ecrire');
@@ -55,7 +60,7 @@ if (!DESIGNEE) {
 
 const cases = new Map(lire('data/cases.json').cases.map((c) => [c.case_id, c]));
 const ev = lire('data/evenements.json');
-const holds = new Set(lire('data/publication-holds.json').holds.map((h) => h.case_id));
+const holds = holdsPour('fiche');   // D3
 const candidats = DESIGNEE
   ? (await sql`select c.case_id, c.publication_status::text ps, exists (select 1 from reviews r where r.case_id = c.case_id and r.decision = 'retirer') retire from cases c where c.case_id = ${SEUL}`).map((r) => ({ ...r, type: 'désignée' }))
   : (await port.candidats(activation.t0)).filter((c) => !SEUL || c.case_id === SEUL);
@@ -103,7 +108,7 @@ const script = (f) => fileURLToPath(new URL(`./${f}`, import.meta.url));
 // Un dépassement est une panne TECHNIQUE : dit comme tel et retenté au passage suivant, jamais bloqué 24 h comme une fiche non publiable.
 const DELAI_GENERATION_MS = 25 * 60 * 1000;
 const exec = (f, args) => { try { return { ok: true, out: execFileSync(node, [script(f), ...args], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], timeout: DELAI_GENERATION_MS }) }; } catch (e) { return { ok: false, delai: e.code === 'ETIMEDOUT', out: String(e.stdout || '') + String(e.stderr || '') }; } };
-const note = (id, resultat, details = {}) => journaliser(sql, { kind: 'application', cle: `premiere-fiche:${id}`, resultat, details });
+const note = (id, resultat, details = {}) => journaliser(sql, { kind: 'application', cle: `premiere-fiche:${id}`, resultat, details: { ...details, ...trace({ objet: id, surface: 'fiche', composant: 'scripts/proposer-premieres-fiches.mjs', resultat, motifs: details.codes }) } });
 let ecrites = 0;
 for (const r of retenues.slice(0, LIMITE)) {
   // Une ÉVOLUTION s'appuie sur l'article de l'événement approuvé (case_events.article_id) : il n'est pas dans les sources de l'affaire. Sans lui, le générateur ne lit que
@@ -127,7 +132,14 @@ for (const r of retenues.slice(0, LIMITE)) {
     // Codes de blocage (liste fermée, sans texte d'article) : l'éditeur n'a pas à les chercher dans un fichier ignoré par Git.
     const codes = (cand?.generation?.blocages || []).map((b) => b.code).filter((x) => /^[A-Z0-9_]{3,60}$/.test(String(x)));
     console.log(`  ⚠ ${r.case_id} : fiche non proposable (${q}${codes.length ? ` : ${[...new Set(codes)].join(', ')}` : ''})${gen.ok ? '' : ' — erreur du générateur'}`);
-    await prevenirUneFois(sql, { cle: `premiere-fiche-bloquee:${r.case_id}`, resultat: 'bloquee', texte: `⚠️ <b>Première fiche non proposée</b> — ${r.case_id}\n${DESIGNEE ? 'Vous avez demandé la première fiche de cette affaire' : 'Le relais social attend la fiche de cette nouveauté'}, mais la génération n’a pas abouti à une fiche publiable (${q}${codes.length ? ` : ${[...new Set(codes)].join(', ')}` : ''}). Aucune publication ; la génération sera retentée dans ${RETENTE_H} h si de nouvelles sources apparaissent.` });
+    // Référentiel (05/12) : chaque motif dit sa règle E/F/T, sa classe et la correction attendue (scripts/lib/motifs.mjs) ; un incident technique n'est
+    // jamais présenté comme un refus ; un écart d'état dit l'état lu (libellés fermés et média seulement, aucun texte d'article). La clé porte les codes :
+    // un motif NOUVEAU sur la même affaire est dit une fois (avant : une seule alerte par affaire, pour toujours, même si le motif changeait).
+    const motifsBlocage = codes.length ? codes : [q];
+    const technique = !gen.ok || toutTechnique(motifsBlocage);
+    const pe = cand?.generation?.proposition_etat;
+    const etatLu = pe?.de && pe?.vers ? `\nÉtat lu dans les sources : « ${esc(pe.vers)} »${pe.preuve?.media ? ` (${esc(pe.preuve.media)})` : ''} ; carte : « ${esc(pe.de)} ».` : '';
+    await prevenirUneFois(sql, { cle: `premiere-fiche-bloquee:${r.case_id}${codes.length ? `:${[...new Set(codes)].sort().join('+')}` : ''}`, resultat: 'bloquee', texte: `⚠️ <b>Première fiche non proposée</b> — ${r.case_id}\n${DESIGNEE ? 'Vous avez demandé la première fiche de cette affaire' : 'Le relais social attend la fiche de cette nouveauté'}, mais ${technique ? 'un <b>incident technique</b> (pas un refus éditorial) a empêché la génération' : 'la génération n’a pas abouti à une fiche publiable'} (${q}${codes.length ? ` : ${[...new Set(codes)].join(', ')}` : ''}).\n${esc(lignesMotifs(motifsBlocage).join('\n'))}${etatLu}\nAucune publication ; ${technique ? 'reprise automatique au prochain passage' : `nouvel essai dans ${RETENTE_H} h si de nouvelles sources apparaissent, sinon la correction indiquée`}.` });
     await note(r.case_id, 'bloquee', { qualification: q, codes });
     continue;
   }

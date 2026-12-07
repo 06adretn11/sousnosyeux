@@ -1,0 +1,16 @@
+{
+  "_meta": {
+    "role": "Paramètres éditoriaux RÉELLEMENT COMMUNS à plusieurs surfaces (fiche, Maintenance, Hubs, social, site). Une seule valeur, lue partout : scripts/lib/parametres.mjs (scripts) et import JSON (web).",
+    "doctrine": "docs/referentiel/REFERENTIEL_EDITORIAL.md ; registre exécutable docs/referentiel/registre-regles.json",
+    "regle": "Changer une valeur ici = changer une décision : le registre (empreinte de décision) et la QA (test-registre-regles) le détectent et exigent la réévaluation des composants listés."
+  },
+  "acces_sources": {
+    "decision": "E2 · SRC-04/SRC-05/SRC-06/HUB-01 (Adrien, 01/12) : le paywall ou la lecture partielle n'est pas un veto ; une lecture partielle qui donne une information complète est légitime ; en cas de doute, corroborer ou ne pas utiliser. Jamais exploiter un passage inaccessible.",
+    "paywall_veto": false,
+    "medias_payants": ["Mediapart", "Libération"],
+    "min_corps_libre": 600,
+    "min_corps_partiel": 250,
+    "payant_sans_marqueur_de_mur": "inaccessible",
+    "social_lien_payant": "exclu"
+  }
+}

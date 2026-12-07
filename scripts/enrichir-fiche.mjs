@@ -17,6 +17,7 @@ import { dossierFiche } from './lib/fiche-page.mjs';
 import { composerEnrichissement } from './lib/enrichissement.mjs';
 import { rendreMarkdown } from './lib/fiche-rendu.mjs';
 import { sourcesActeurs, compterPoints } from './lib/acteurs-terrain.mjs';
+import { holdsPour } from './lib/holds.mjs';
 
 const A = process.argv.slice(2);
 const ID = A.find((a) => /^(?:[A-Z]+-\d{4}-\d{4}|POC-\d+)$/.test(a));
@@ -33,7 +34,7 @@ if (patch.case_id !== ID) refus('case_id de la matière différent de l’affair
 const approuve = dossierFiche(ID);
 const c = lire('data/cases.json').cases.find((x) => x.case_id === ID);
 if (!approuve || !c) refus(`${ID} : dossier approuvé ou affaire publique absent`);
-if (lire('data/publication-holds.json').holds.some((h) => h.case_id === ID)) refus(`${ID} est sous HOLD`);
+if (holdsPour('enrichissement').has(ID)) refus(`${ID} est sous HOLD`);   // D3
 const comp = composerEnrichissement({ approuve, patch, statutCarte: c.statut_judiciaire });
 if (!comp.ok) refus(comp.refus.length > 1 ? `matière non conforme :\n  · ${comp.refus.join('\n  · ')}` : comp.refus[0]);
 const { dossier, ajouts, base, apres } = comp;

@@ -4,13 +4,15 @@
 // Une information = UN fait (mémoire : state_proposals.facts, lu par matiere-validee.mjs). Sa PORTÉE (de quoi parle-t-elle ?) vient de sa
 // SOURCE ; ses DESTINATIONS (où est-elle utile ?) se CALCULENT ici, jamais par une simple correspondance départementale, jamais par page :
 //   fiche   : la fiche APPROUVÉE de l'affaire dont l'article parle (rattachement explicite) — une seule, jamais « toutes les affaires du territoire » ;
-//   Hub     : un Hub PUBLIÉ dont le périmètre contient la portée du fait, dans un bloc EXISTANT approprié ;
+//   Hub     : un Hub PUBLIÉ dont le périmètre contient la portée du fait, dans un bloc EXISTANT approprié — à défaut, dans un NOUVEAU bloc
+//             préparé (nom dérivé de la nature du fait), annoncé dans la proposition AVANT le GO : le GO couvre sa création (règle F1, DST-05/DST-07) ;
 //   rien    : aucune page publique concernée → l'information reste en mémoire (affaire sans fiche, territoire sans Hub), aucune page créée.
 // Sécurité : une affaire non publique (candidate, REVIEW) n'apparaît JAMAIS, même via un Hub. Une affaire sous HOLD n'est jamais projetée NI dans sa
 // fiche NI par ses faits propres. HOLD ≠ provenance : un fait de TERRITOIRE validé (une mobilisation à l'échelle d'une ville, documentée par SON article) n'est pas
 // une mutation de l'affaire gelée ; il suit sa propre portée et sa propre preuve. La provenance (l'affaire par laquelle il a été découvert) reste dans la
 // mémoire privée : elle n'est jamais exposée côté public quand l'affaire est gelée, et le fait n'est jamais rattaché à une autre affaire.
-// Une information qu'aucun bloc existant ne peut accueillir sans forcer le sens d'une page est un BLOCAGE explicite (revue ciblée), jamais une insertion forcée.
+// L'absence d'un bloc dédié n'est JAMAIS une raison de rejet (DST-05) : c'est un travail de préparation fait avant le GO (nouveau bloc proposé, nommé,
+// visible dans le message), jamais une insertion forcée dans un bloc d'un autre sens. Seule raison de rejet : l'absence de sens éditorial — décision humaine.
 // =====================================================================
 import { HUBS_PERIMETRES } from './diagnostic-territoire.mjs';
 import { accueilleAutomatiquement, DOSSIERS_EDITORIAUX } from './qualification-hubs.mjs';
@@ -34,7 +36,11 @@ const norm = (s) => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toL
 
 // Blocs EXISTANTS des Hubs (titres de `reponses`) : une mobilisation va aux familles/associations, une mesure de collectivité à son bloc.
 const BLOC = { mobilisation: /familles|parents|associations|mobilisation/i, mesure: /ville|mairie|collectivit|municipal|rectorat|education/i };
-const blocDe = (nature, groupes) => (groupes || []).find((g) => (nature === 'mobilisation' || nature === 'parole' ? BLOC.mobilisation : BLOC.mesure).test(g)) ?? null;
+const familleDe = (nature) => (nature === 'mobilisation' || nature === 'parole' ? 'mobilisation' : 'mesure');
+const blocDe = (nature, groupes) => (groupes || []).find((g) => BLOC[familleDe(nature)].test(g)) ?? null;
+/** Nom du NOUVEAU bloc préparé quand aucun bloc existant n'a ce sens. Il répond au même motif que blocDe : les informations suivantes de même nature y vont aussi. */
+export const NOUVEAU_BLOC = Object.freeze({ mobilisation: 'Familles, parents et associations', mesure: 'Collectivités et institutions' });
+export const nouveauBlocDe = (nature) => NOUVEAU_BLOC[familleDe(nature)];
 
 /** La portée (territoire nommé par la SOURCE) est-elle contenue dans le périmètre d'un Hub ? Échec fermé si inconnu. */
 export function territoireDansHub(territoire, zone, departementDeCommune) {
@@ -62,7 +68,9 @@ export function communeDansTerritoire(commune, territoire, departement = null) {
  * @param {object} fait  { id, case_id, nature, portee, territoire }
  * @param {object} ctx   { publiques:Set<case_id>, holds:Set, approuvees:Set<case_id>, cases:Map<case_id,{commune,departement}>,
  *                         hubs:{[hub]:{publie:boolean, groupes:string[]}} }
- * @returns {{ fiche:string|null, hubs:{hub:string, groupe:string}[], bloques:string[] }}
+ * @returns {{ fiche:string|null, hubs:{hub:string, groupe:string, nouveau_bloc?:true}[], bloques:string[] }}
+ *   `nouveau_bloc: true` : aucun bloc existant du Hub n'a ce sens ; le bloc `groupe` est à créer (annoncé avant le GO, créé au rendu du Hub).
+ *   `bloques` reste dans le contrat (toujours vide ici) : l'absence de bloc n'est plus un blocage.
  */
 export function destinationsDe(fait, ctx) {
   const vide = { fiche: null, hubs: [], bloques: [] };
@@ -89,6 +97,8 @@ export function destinationsDe(fait, ctx) {
       : p.test(c);                                                                              // fait d'affaire : l'affaire est dans le périmètre
     if (!dedans) continue;
     const groupe = blocDe(fait.nature, ctx.hubs[hub].groupes);
+    // ULT-03 (05/12) l'emporte sur DST-05 (01/12) : depuis la PR 196, seul un DOSSIER éditorial reçoit automatiquement (une navigation territoriale ne reçoit rien) ;
+    // pour un dossier, « bloc existant, sinon à examiner » — jamais de nouveau bloc créé d'office. nouveauBlocDe reste pour le rendu des blocs déjà annoncés.
     if (groupe) out.hubs.push({ hub, groupe });
     else out.bloques.push(`${hub} : aucun bloc existant ne peut accueillir cette information (${fait.nature}) sans modifier le sens de la page — revue ciblée`);
   }
@@ -110,6 +120,7 @@ function lignesDeFait(f, ctx, site) {
   const out = [];
   const d = destinationsDe(f, ctx);
   for (const h of d.hubs) {
+    if (h.nouveau_bloc) { out.push(`Hub ${HUBS_PERIMETRES[h.hub]?.titre ?? h.hub}, nouveau bloc « ${h.groupe} » à créer sur le Hub (aucun bloc existant n’a ce sens ; votre GO couvre sa création avec cette information) — ${site}/territoires/${h.hub}/`); continue; }
     const meme = f.date ? (ctx.hubs[h.hub]?.items?.[h.groupe] ?? []).find((i) => i.date === f.date) : null;
     out.push(`Hub ${HUBS_PERIMETRES[h.hub]?.titre ?? h.hub}, bloc « ${h.groupe} » — ${site}/territoires/${h.hub}/${meme ? ` — déjà dans ce bloc à cette date : « ${String(meme.texte).slice(0, 90)}… »` : ''}`);
   }

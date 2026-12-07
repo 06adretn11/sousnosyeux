@@ -186,7 +186,12 @@ test('6d. libellé générique : rattachement par éléments concordants du cont
   const insuffisant = 'Morigny-Champigny : une fête de village réunit les habitants de l’Essonne\n\nLe maire de Morigny-Champigny a salué les bénévoles.';
   vrai(rattacher(F, insuffisant).rattachement === 'NON_RATTACHABLE', 'sans rôle ni marqueur judiciaire : reste non rattaché');
   const nn = { ...F, etablissement: 'Lycée non nommé' , commune: 'Rouen', departement: 'Seine-Maritime', role_mis_en_cause: 'enseignant' };
-  vrai(rattacher(nn, 'Un enseignant de Rouen (Seine-Maritime) mis en examen.\n\nL’enseignant de Rouen, mis en examen.').rattachement === 'NON_RATTACHABLE', 'règle stricte conservée pour « non nommé »');
+  // D1 (référentiel 05/12, décisions ID-01/PER-02/PER-05 d'Adrien) : attente CHANGÉE par la doctrine. « Non nommé » + éléments concordants → DOUTEUX (REVIEW),
+  // JAMAIS OK ; sans les éléments concordants → NON_RATTACHABLE ; grande ville sans arrondissement → NON_RATTACHABLE.
+  vrai(rattacher(nn, 'Un enseignant de Rouen (Seine-Maritime) mis en examen.\n\nL’enseignant de Rouen, mis en examen.').rattachement === 'DOUTEUX', 'D1 : « non nommé » concordant → DOUTEUX, à arbitrer');
+  vrai(rattacher(nn, 'Rouen (Seine-Maritime) : la rentrée des lycées.\n\nUn enseignant témoigne.').rattachement === 'NON_RATTACHABLE', 'D1 : sans marqueur judiciaire → NON_RATTACHABLE');
+  vrai(rattacher({ ...nn, commune: 'Paris', departement: 'Paris' }, 'Un enseignant de Paris mis en examen.\n\nL’enseignant de Paris (Paris), mis en examen.').rattachement === 'NON_RATTACHABLE', 'D1 : grande ville sans arrondissement → NON_RATTACHABLE');
+  vrai(rattacher({ ...F, etablissement: 'Lycée Corneille', commune: 'Rouen', departement: 'Seine-Maritime', role_mis_en_cause: 'enseignant' }, 'Un enseignant de Rouen (Seine-Maritime) mis en examen.\n\nL’enseignant de Rouen, mis en examen.').rattachement === 'NON_RATTACHABLE', 'D1 : affaire NOMMÉE dont le nom manque → NON_RATTACHABLE (invariant Faidherbe)');
 });
 
 test('6b. Titon : « le parquet fait appel de la relaxe » → claim APPEL, distinct de la relaxe', () => {

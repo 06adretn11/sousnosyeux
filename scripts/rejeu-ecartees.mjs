@@ -17,12 +17,13 @@ import { connecter } from './lib/neon.mjs';
 import { dossierFiche } from './lib/fiche-page.mjs';
 import { classerEcartee } from './lib/rejeu-ecartees.mjs';
 import { memeFait } from './lib/nouveaute.mjs';
+import { holdsPour } from './lib/holds.mjs';
 
 const { sql } = connecter();
 const arg = (f) => (process.argv.includes(f) ? process.argv[process.argv.indexOf(f) + 1] : null);
 const sortie = arg('--sortie');
 const reference = arg('--reference') ? new Set(JSON.parse(readFileSync(arg('--reference'), 'utf8')).map((x) => x.k)) : null;
-const holds = new Set((JSON.parse(readFileSync(new URL('../data/publication-holds.json', import.meta.url), 'utf8')).holds || []).map((h) => h.case_id));
+const holds = holdsPour('etat');   // D3
 const lignes = await sql`
   select p.proposal_id::text pid, p.case_id, p.analysis_action aa, p.statut_avant::text avant, p.event_date::text ed, c.statut_judiciaire::text courant, p.created_at::text cree,
          p.facts, p.payload->>'rattachement' rat, a.publication_date::text pd, a.url

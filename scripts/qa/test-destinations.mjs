@@ -156,9 +156,12 @@ t('project-evenements : la projection existante porte la matière ; sorties fich
   assert.ok(s.includes('construireMatiere') && s.includes('fiches_approuvees: fiches, matiere') && s.includes('hubs=') && s.includes('prevenirUneFois'));
   assert.ok(s.includes("select e.case_id, e.event_id::text event_id"), 'case_events toujours projetés comme avant');
 });
-t('pages : la matière s’ajoute AUX blocs existants (Paroles et réactions ; réponses d’un Hub) ; aucune rubrique créée ; introduction/angle intouchés', () => {
+t('pages : la matière s’ajoute AUX blocs existants (Paroles et réactions ; réponses d’un Hub) ; un bloc n’est créé QUE pour une destination `nouveau_bloc` (annoncée avant le GO) ; introduction/angle intouchés', () => {
   const h = src('web/src/lib/hub-matiere.ts'); const f = src('web/src/lib/fiche.ts');
-  assert.ok(h.includes('m.reponses.map((g: any) => ({ ...g, items: inserer(g.items,') && !h.includes('titre: '), 'ajout dans un groupe existant, jamais un nouveau groupe');
+  assert.ok(h.includes('existants.map((g: any) => ({ ...g, items: inserer(g.items,'), 'ajout dans le groupe existant désigné');
+  const creation = h.slice(h.indexOf('const nouveaux ='), h.indexOf('return { matiere: { ...m, reponses }'));
+  assert.ok(creation.includes('h.nouveau_bloc && !titres.has(h.groupe)') && creation.includes('reponses.push({ titre,'), 'nouveau groupe seulement pour une destination nouveau_bloc absente des blocs écrits, ajouté APRÈS eux');
+  assert.equal((h.match(/reponses\.push\(/g) || []).length, 1, 'aucun autre chemin ne crée de groupe');
   const ins = h.slice(h.indexOf('function inserer'));
   assert.ok(ins.includes('const out = [...items]') && ins.includes('out.splice('), 'insertion chronologique : les éléments écrits du bloc restent tous, dans leur ordre');
   assert.ok(f.includes('reactions: [...(d?.reactions ?? []), ...cartes]') && f.includes('dejaCartes'));

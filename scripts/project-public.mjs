@@ -30,6 +30,8 @@ import { existsSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { connecter } from './lib/neon.mjs';
+import { dejaAdmises } from './lib/publication-gates.mjs';
+import { entreesPour } from './lib/holds.mjs';
 import {
   projectCase, projectSource, assertNoInternalFields,
   PUBLIC_CASE_FIELDS, PUBLIC_SOURCE_FIELDS,
@@ -90,13 +92,15 @@ function dateTexte(v, contexte) {
 // ---------------------------------------------------------------------
 async function chargerHolds() {
   if (!existsSync(HOLDS_PATH)) return { holds: [] };
-  return JSON.parse(await readFile(HOLDS_PATH, 'utf8'));
+  // D3 : seuls les HOLD dont le périmètre couvre la CARTE gèlent l'artefact public.
+  const doc = JSON.parse(await readFile(HOLDS_PATH, 'utf8'));
+  return { ...doc, holds: entreesPour('carte', doc) };
 }
 
 // ---------------------------------------------------------------------
 // Projection
 // ---------------------------------------------------------------------
-export async function projeter(sql) {
+export async function projeter(sql, { admises = [] } = {}) {
   const colonnes = PUBLIC_CASE_FIELDS.filter((f) => !['geocode_source', 'verified_at'].includes(f));
 
   // `to_char` sur toute colonne date : la seule défense fiable contre J-1.
@@ -110,7 +114,7 @@ export async function projeter(sql) {
            enfants_concernes_public::text as enfants_concernes_public,
            lat, lng, geocode_source
       from cases
-     where (publication_status = 'publiée' and fiabilite_info_10 >= ${SEUIL})
+     where (publication_status = 'publiée' and (fiabilite_info_10 >= ${SEUIL} or case_id = any(${admises})))
         or case_id = ${SIMULER ? AJOUTER : ''}
      order by case_id`;
   if (SIMULER && COORDS) {
@@ -389,7 +393,9 @@ async function main() {
   let avant = null;
   try { avant = JSON.parse(await readFile(CASES_PATH, 'utf8')); } catch { /* absent */ }
 
-  const { cases, sources, etats, etablissements } = await projeter(sql);
+  // D7 (référentiel 05/12, PER-01) : le score 8/10 vaut pour la PREMIÈRE admission. Une affaire déjà servie (artefact committé) reste projetée si son score baisse
+  // (critère « article récent » qui vieillit…) ; elle ne sort que par les mécanismes de retrait (statut retiré en base, HOLD = gel, revue « retirer »).
+  const { cases, sources, etats, etablissements } = await projeter(sql, { admises: dejaAdmises(publie || avant) });
   const construit = construire(cases, sources, etats, etablissements, holds, publie || avant);
   let { doc } = construit;
   const { gelees } = construit;

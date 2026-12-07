@@ -151,7 +151,11 @@ export async function journaliser(sql, { kind, update_id = null, cle = null, act
     await sql`insert into telegram_journal (kind, update_id, cle, action, resultat, details)
               values (${kind}, ${update_id}, ${cle}, ${action}, ${resultat}, ${details ? JSON.stringify(details) : null}::jsonb)`;
     return true;
-  } catch { return false; }
+  } catch (e) {
+    // Jamais silencieux (05/12) : un GO ou une alerte non journalisés doivent se voir dans le journal de la CI. kind et SQLSTATE seulement (aucun contenu).
+    console.error(`::warning::journal : ligne « ${String(kind).slice(0, 30)} » refusée par la base (${/^[0-9A-Z]{5}$/.test(String(e?.code ?? '')) ? e.code : 'erreur'}) — voir migration 030`);
+    return false;
+  }
 }
 
 /**

@@ -188,6 +188,11 @@ export async function trouverSources({ fiche, claim, requetes, cache, maxOuverte
     if (!arbitre && (att.rattachement === 'NON_RATTACHABLE' || !communeOk)) {
       sortie.rejets.push({ url: r.url, motif: 'NE_NOMME_PAS_ETABLISSEMENT_ET_COMMUNE' }); continue;
     }
+    // D1 (05/12) : un rattachement établi SANS le nom de l'établissement (affaire non nommée, éléments concordants) n'est jamais une preuve automatique :
+    // il attend l'arbitrage humain du rattachement (même mécanisme `arbitres` que ci-dessus), motif distinct pour que l'éditeur sache quoi trancher.
+    if (!arbitre && att.signaux.some((s) => /rattachement à arbitrer/.test(s))) {
+      sortie.rejets.push({ url: r.url, motif: 'RATTACHEMENT_SANS_ETABLISSEMENT_A_ARBITRER' }); continue;
+    }
     // Deux affaires distinctes au même établissement (invariant Faidherbe : Aqueduc animateur / enseignant) :
     // nommer l'établissement ne départage plus, le rôle de la personne mise en cause doit être confirmé.
     if (!arbitre && exigerRole && att.rattachement !== 'OK') {

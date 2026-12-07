@@ -36,6 +36,7 @@ import { apercuInformation, aSolliciter, complementDecision } from './lib/source
 import { envoyerPistes } from './lib/pistes-a-qualifier.mjs';
 import { defautsStructurels } from './lib/appliquer-contrat.mjs';
 import { defautsChronologie, appliquerRelectures } from './lib/chronologie.mjs';
+import { holdsPour } from './lib/holds.mjs';
 
 // Relectures documentées de datation (data/chronologie-reperes.json) : même table que la QA et la promotion, pour juger AVANT envoi si une version serait refusée.
 const TABLE_REPERES = JSON.parse(readFileSync(new URL('../data/chronologie-reperes.json', import.meta.url), 'utf8'));
@@ -259,7 +260,7 @@ function pagesSiValidee(case_id, neufs) {
     const slugs = ['paris-11e', 'bordeaux-gironde', 'hautes-alpes', 'landes', ...Object.keys(ev.hubs_approuves ?? {})];
     const reponses = (s) => (lireSi(`data/hub-approuve/${s}.json`) ?? lire(CHEMIN_MATIERE(s))).reponses ?? [];
     const hubs = Object.fromEntries(slugs.map((s) => [s, { publie: true, groupes: reponses(s).map((g) => g.titre), items: Object.fromEntries(reponses(s).map((g) => [g.titre, g.items])) }]));
-    const ctx = { publiques: new Set(cases.map((c) => c.case_id)), holds: new Set((lire('data/publication-holds.json').holds || []).map((h) => h.case_id)),
+    const ctx = { publiques: new Set(cases.map((c) => c.case_id)), holds: holdsPour(['fiche', 'hub']),
       approuvees: new Set(Object.keys(ev.fiches_approuvees ?? {})), cases: new Map(cases.map((c) => [c.case_id, { commune: c.commune, departement: c.departement, etablissement: c.etablissement }])), hubs,
       dossiers: dossiersPublies(lireSi) };   // dossier éditorial publié : une information pertinente y est PROPOSÉE (mise à jour rédigée), jamais insérée
     const faits = neufs.map((f) => ({ case_id, nature: f.nature || 'mesure', portee: f.portee || 'établissement', territoire: f.territoire || null, territoires: f.territoires || null, date: f.event_date || null }));
@@ -290,7 +291,7 @@ async function decisionInstitutionnelle(cle) {
   // HOLD : aucune écriture automatique n'est possible pour un fait PROPRE à l'affaire (appliquer-decisions la refuse). Une demande de décision serait sans effet : elle n'est pas envoyée, son motif
   // est consigné avec la proposition (payload.ecartee). Un fait de TERRITOIRE suit sa propre portée (destinations.mjs) et reste proposable.
   let holds = new Set();
-  try { holds = new Set((JSON.parse(readFileSync(new URL('../data/publication-holds.json', import.meta.url), 'utf8')).holds || []).map((h) => h.case_id)); } catch { /* fichier absent : aucun HOLD */ }
+  holds = holdsPour('etat');   // D3 : HOLD limité à sa matière (fichier absent : aucun HOLD)
   if (holds.has(p.case_id) && !(structures.length && structures.every((f) => f.portee === 'territoire'))) throw new Error('affaire sous HOLD : aucune écriture automatique possible, demande non envoyée');
   if (p.rat === 'OK' && structures.length) return decisionReactions(cle, p, structures);
   const inst = p.rat === 'OK' ? detecterInstitutionnel(citationsDe(p)) : null;

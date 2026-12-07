@@ -2,7 +2,8 @@
   "_meta": {
     "role": "Garde-fou de publication. Une affaire listée ici est EXCLUE de l'artefact public par scripts/project-public.mjs, quel que soit son publication_status en base.",
     "pourquoi": "Séparer le FAIT (qui reste en mémoire dans Neon) de son AFFICHAGE. Un HOLD ne corrige pas la donnée : il empêche une mutation publique automatique tant qu'une ambiguïté n'est pas tranchée par un humain.",
-    "regle": "Toute entrée doit porter une raison, une date et un critère de levée. Un HOLD sans critère de levée est un oubli en puissance.",
+    "regle": "Toute entrée doit porter une raison, une date, un critère de levée et un PÉRIMÈTRE. Un HOLD sans critère de levée est un oubli en puissance.",
+    "perimetre": "D3 (référentiel 05/12, décision GO-07 d'Adrien) : un HOLD ne suspend que la matière soumise à décision. Surfaces : carte, etat, fiche, hub, social, enrichissement (scripts/lib/holds.mjs). Sans périmètre : toutes (échec fermé).",
     "maj": "2026-11-26",
     "levees": [
       {
@@ -21,7 +22,9 @@
       "pose_par": "Live Loop #1 — contradicteur",
       "effet": "Aucune mutation publique automatique à partir de cette affaire. Elle reste dans Neon, avec son statut actuel.",
       "leve_par": "Décision humaine sur la granularité : une ligne par procédure, ou une ligne par établissement assumée comme agrégat.",
-      "reference": "docs/industrialisation/LIVE_LOOP_1.md §6"
+      "reference": "docs/industrialisation/LIVE_LOOP_1.md §6",
+      "perimetre": ["carte", "etat", "fiche", "hub", "social", "enrichissement"],
+      "perimetre_justification": "La matière suspendue est l'IDENTITÉ de l'affaire (une ou plusieurs procédures, un ou plusieurs auteurs) : toute surface qui affirme quelque chose de CETTE affaire en dépend. Périmètre explicite, effet inchangé ; les faits de TERRITOIRE restent hors HOLD (lib/destinations)."
     },
     {
       "case_id": "FR-2026-0049",
@@ -31,7 +34,9 @@
       "pose_par": "Public Loop #1 — release candidate atomique",
       "effet": "Jamais publiée à ce jour : n'est donc pas ajoutée à l'artefact.",
       "leve_par": "Décision d'Adrien de publier ou non ces deux affaires. Une fois levée : `node scripts/project-public.mjs`, aucun développement.",
-      "reference": "docs/industrialisation/PUBLIC_LOOP_1.md §4"
+      "reference": "docs/industrialisation/PUBLIC_LOOP_1.md §4",
+      "perimetre": ["carte"],
+      "perimetre_justification": "La matière suspendue est la PUBLICATION (course de synchronisation, décision « publier ou non ») : seule l'entrée dans l'artefact public attend la décision. La Maintenance de l'affaire n'est plus gelée implicitement."
     }
   ]
 }

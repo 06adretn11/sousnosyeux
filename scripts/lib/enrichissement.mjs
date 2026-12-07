@@ -8,10 +8,29 @@
 // =====================================================================
 import { hashDossier } from './fiche-page.mjs';
 import { validerActeurs, compterPoints, CATEGORIE_DOCUMENT } from './acteurs-terrain.mjs';
+import { analyserDate } from './chronologie.mjs';
 
 export const TYPES_ADMIS = Object.freeze(['rencontre', 'courrier']);
 // Étapes de PRESSE rédigées (`deroule_presse`) : article lu, attribué (« Selon… »), daté par l'événement ou par l'article. Elles n'ont aucun effet sur l'état affiché.
 export const TYPES_PRESSE = Object.freeze(['plainte', 'signalement', 'enquete', 'garde_a_vue', 'mise_en_examen', 'audience', 'decision', 'appel', 'renvoi', 'communication_parquet', 'mesure_etablissement', 'mesure_collectivite', 'mesure_etat', 'fait_rapporte', 'contexte']);
+
+// Précision temporelle CONFORME À LA SOURCE (règle E3 ; décisions DAT-01 à DAT-04) — vocabulaire existant de scripts/lib/chronologie.mjs :
+//   « evenement »     date des faits écrite par la source, à SA précision : jour « AAAA-MM-JJ », mois « AAAA-MM » ou année « AAAA » (rendu « 3 juillet 2026 »,
+//                     « Novembre 2026 », « 2026 » — jamais de jour inventé) ;
+//   « approximative » date des faits approchée par la source (mêmes formats ; rendu « Vers … ») ;
+//   « article »       la source ne date pas les faits : la date affichée est celle de la SOURCE (« Information datée du … »), qui doit donc être sa date de
+//                     publication (source.publie_le) — jamais présentée comme la date des faits (DAT-01).
+// Refus : date absente ou mal formée (« 2026-13 », « 2026-02-30 », « nov. 2026 »), nature inconnue ou absente, date « article » qui n'est pas celle de la source.
+export const DATE_NATURES_ADMISES = Object.freeze(['evenement', 'approximative', 'article']);
+export function problemeDate(e) {
+  if (!analyserDate(e?.date)) return `date absente ou mal formée (« ${e?.date ?? ''} ») : AAAA-MM-JJ, AAAA-MM ou AAAA, à la précision de la source`;
+  if (!DATE_NATURES_ADMISES.includes(e?.date_nature)) return `date_nature « ${e?.date_nature ?? ''} » non admise (${DATE_NATURES_ADMISES.join(', ')})`;
+  if (e.date_nature === 'article' && e.date !== e?.source?.publie_le) return `date « article » (${e.date}) différente de la date de publication de la source (${e?.source?.publie_le ?? 'absente'}) : une date de source est celle de la source`;
+  return null;
+}
+// Une étape datée au JOUR est identifiée par date + type (rejeu sans doublon) ; à une précision plus large (mois, année, date de source), deux étapes
+// distinctes peuvent partager la même date et le même type : le texte départage, pour ne jamais en écarter une en silence.
+const cleEtape = (e) => (e.date_nature === 'evenement' && analyserDate(e.date)?.precision === 'jour' ? `${e.date}|${e.type}` : `${e.date}|${e.type}|${e.texte}`);
 
 // `etat` : la fiche REJOINT l'état déjà inscrit pour la carte (`statutCarte`, appliqué par une correction de données versionnée avec GO) — jamais l'inverse.
 // Un état de fiche différent de celui de la carte est refusé : l'enrichissement ne décide jamais d'un état.
@@ -25,7 +44,8 @@ export function composerEnrichissement({ approuve, patch, statutCarte = null }) 
   for (const [i, e] of (patch.deroule_ajouts || []).entries()) {
     const n = `étape ${i + 1}`;
     if (!TYPES_ADMIS.includes(e?.type)) refus.push(`${n} : type « ${e?.type} » non admis pour un enrichissement rédigé (${TYPES_ADMIS.join(', ')})`);
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(e?.date ?? '') || e?.date_nature !== 'evenement') refus.push(`${n} : date d'événement complète et date_nature « evenement » exigées`);
+    const pb = problemeDate(e);
+    if (pb) refus.push(`${n} : ${pb}`);
     if (!String(e?.texte ?? '').trim() || String(e.texte).length > 700) refus.push(`${n} : texte vide ou de plus de 700 caractères`);
     if (!/^Selon |^Le collectif /.test(e?.texte ?? '')) refus.push(`${n} : le texte doit être attribué (« Selon… » ou « Le collectif… »)`);
     if (!/^https:\/\/\S+$/.test(e?.source?.url ?? '') || !e?.source?.media) refus.push(`${n} : source https avec média exigée`);
@@ -51,8 +71,8 @@ export function composerEnrichissement({ approuve, patch, statutCarte = null }) 
   if (refus.length) return { ok: false, base, refus };
 
   const dossier = structuredClone(approuve.d);
-  const deja = new Set((dossier.deroule || []).map((e) => `${e.date}|${e.type}`));
-  const ajouts = [...(patch.deroule_ajouts || []), ...(patch.deroule_presse || [])].filter((e) => !deja.has(`${e.date}|${e.type}`));
+  const deja = new Set((dossier.deroule || []).map(cleEtape));
+  const ajouts = [...(patch.deroule_ajouts || []), ...(patch.deroule_presse || [])].filter((e) => !deja.has(cleEtape(e)));
   dossier.deroule = [...(dossier.deroule || []), ...ajouts];
   if (patch.inconnues) dossier.inconnues = patch.inconnues;
   if (patch.etat) {

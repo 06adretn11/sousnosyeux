@@ -25,6 +25,7 @@ import { dossierGeneree, hashDossier } from './lib/fiche-page.mjs';
 import { decider, inscrire, evaluerPromotions, confirmerPlan } from './lib/promouvoir-fiche.mjs';
 import { defautsChronologie, appliquerRelectures } from './lib/chronologie.mjs';
 import { prevenirUneFois, esc } from './lib/prevenir.mjs';
+import { holdsPour, posesPour } from './lib/holds.mjs';
 
 const A = process.argv.slice(2);
 let ids = A.filter((a) => /^(?:[A-Z]+-\d{4}-\d{4}|POC-\d+|PARIS-\d+)$/.test(a));
@@ -36,7 +37,8 @@ if (!ids.length && !DEPUIS_PROPOSITIONS && !CONTROLE_FINAL) { console.error('usa
 const racine = (f) => new URL(`../${f}`, import.meta.url);
 const lire = (f) => JSON.parse(readFileSync(racine(f), 'utf8'));
 const cases = lire('data/cases.json').cases;
-const holds = new Set(lire('data/publication-holds.json').holds.map((h) => h.case_id));
+const holds = holdsPour('fiche');   // D3
+const holdsPoses = posesPour('fiche');   // GO-07 : version approuvée avant la pose du HOLD
 const fichiersHubs = readdirSync(racine('data/hub-matiere/')).filter((f) => f.endsWith('.json') && f !== 'isoles.json').sort();
 const hubs = fichiersHubs.map((f) => lire(`data/hub-matiere/${f}`));
 const hubsModifies = new Set();
@@ -72,7 +74,7 @@ if (CONTROLE_FINAL) {
   const modifies = change(avant, isoles).map((id) => ({ id, hash: hashDossier(isoles.dossiers[id]) }));
   hubs.forEach((h, i) => { for (const id of change(hubsAvant[i], h)) modifies.push({ id, hash: hashDossier(h.dossiers[id]) }); });
   if (!modifies.length) { console.log('contrôle final : aucun dossier de fiche modifié dans ce passage'); process.exit(0); }
-  const { plan } = evaluerPromotions({ ...(await lireEtat()), isoles: avant, hubs: hubsAvant, cases, holds, controle });
+  const { plan } = evaluerPromotions({ ...(await lireEtat()), isoles: avant, hubs: hubsAvant, cases, holds, holdsPoses, controle });
   const { abandonnes } = confirmerPlan(modifies, plan);
   if (abandonnes.length) {
     // Retour à l'état déjà validé (dernier commit) pour les fichiers que la promotion a fait évoluer (isoles, Hubs, événements) ; le reste du passage est recalculé
@@ -85,13 +87,13 @@ if (CONTROLE_FINAL) {
 }
 
 if (DEPUIS_PROPOSITIONS) {
-  const { lignes, plan, bloques } = evaluerPromotions({ ...(await lireEtat()), isoles, hubs, cases, holds, controle });
+  const { lignes, plan, bloques } = evaluerPromotions({ ...(await lireEtat()), isoles, hubs, cases, holds, holdsPoses, controle });
   for (const l of lignes) console.log(l);          // refus des anciens candidats inclus : consignés AVANT toute exclusion, même si la sélection est vide
   // Une fiche validée dont la version présente un défaut de chronologie n'est pas promue : dit UNE fois (par version), jamais en boucle à chaque passage.
   if (ECRIRE) for (const b of bloques) await prevenirUneFois(sql, { cle: `fiche-bloquee:${b.id}:${b.hash}`, resultat: 'bloquee', texte: `⚠️ <b>Fiche validée mais NON publiée</b> — ${esc(b.id)}\nLa version approuvée (empreinte ${esc(String(b.hash).slice(0, 16))}) présente un défaut de chronologie : ${esc(b.detail)}.\nLa version actuellement en ligne reste servie ; les autres publications ne sont pas retenues. Rien à décider : la version est à corriger.` });
   if (ECRIRE && plan.length) {
     // Dernière relecture avant l'écriture : même décision recalculée sur l'état courant de Neon.
-    const relu = evaluerPromotions({ ...(await lireEtat()), isoles, hubs, cases, holds, controle }).plan;
+    const relu = evaluerPromotions({ ...(await lireEtat()), isoles, hubs, cases, holds, holdsPoses, controle }).plan;
     const { gardes, abandonnes } = confirmerPlan(plan, relu);
     for (const id of abandonnes) console.log(`· ${id} : écriture abandonnée — ETAT_MODIFIE_PENDANT_TRAITEMENT (autorisation différente à la relecture ; recalcul au prochain passage)`);
     for (const p of gardes) {

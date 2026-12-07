@@ -213,8 +213,15 @@ jobs:
       # une panne ici ne bloque JAMAIS la publication (continue-on-error) et ne republie jamais (journal idempotent). Voir docs/industrialisation/DIFFUSION_SOCIALE.md.
       # Instagram (même étape, même circuit) : visuel rendu par le Chrome de l'exécuteur, hébergé sur la branche `instagram-media` avec le jeton du workflow (contents: write, ci-dessus),
       # jamais sur main. Inerte tant que « instagram » n'est pas nommé dans SNY_DIFFUSION_CANAUX et que le point de départ du canal n'est pas posé.
-      - name: Relais social factuel (réconciliation, diffusion, retraits) — inerte si désactivé
+      # T3 / D10 : porte SOCIALE avant toute diffusion (tests social + commun). Son échec ferme le relais, jamais la publication web (continue-on-error) ;
+      # la QA web (6.) n'est plus bloquée par un test social.
+      - name: QA du composant social (porte de la diffusion — publication web non affectée)
+        id: qa_social
         if: ${{ !cancelled() }}
+        continue-on-error: true
+        run: node scripts/qa/run-all.mjs --composant social
+      - name: Relais social factuel (réconciliation, diffusion, retraits) — inerte si désactivé
+        if: ${{ !cancelled() && steps.qa_social.outcome == 'success' }}
         continue-on-error: true
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
