@@ -1,0 +1,49 @@
+# SNY — lancement MANUEL du pont fiche → carte (scripts/pont-etat-fiche.mjs) pour UNE affaire ou pour toutes, sans cycle complet de Maintenance.
+# Les déclencheurs automatiques restent sny-telegram (8b, après la mise en ligne d'une fiche) et sny-cycle (B2, filet).
+# Plan par défaut (lecture seule) ; `ecrire` écrit la proposition d'état et l'envoie avec ses boutons. N'applique AUCUN état : seul l'ACCEPT de l'éditeur change la carte.
+# Dépôt public ⇒ journaux publics : identifiants d'affaire, états et motifs seulement.
+name: sny-pont-etat
+
+on:
+  workflow_dispatch:
+    inputs:
+      affaire:
+        description: 'Affaire (FR-AAAA-NNNN, POC-NN, PARIS-NNN) — vide : toutes les fiches servies'
+        required: false
+        type: string
+      ecrire:
+        description: 'Écrire et envoyer la proposition (sinon : plan, lecture seule)'
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: sny-telegram
+  cancel-in-progress: false
+
+jobs:
+  pont:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      NEON_DATABASE_URL: ${{ secrets.NEON_DATABASE_URL }}
+      TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+      TELEGRAM_ALLOWED_USER_ID: ${{ secrets.TELEGRAM_ALLOWED_USER_ID }}
+      AFFAIRE: ${{ inputs.affaire }}
+      ECRIRE: ${{ inputs.ecrire }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci --ignore-scripts
+      # Saisies jamais interpolées dans une commande : variables d'environnement et liste d'arguments ; le script revalide l'identifiant.
+      - name: Pont fiche → carte (plan, ou écriture si demandé)
+        run: |
+          set --
+          if [ -n "$AFFAIRE" ]; then set -- --case "$AFFAIRE"; fi
+          if [ "$ECRIRE" = "true" ]; then set -- "$@" --ecrire; fi
+          node scripts/pont-etat-fiche.mjs "$@"
