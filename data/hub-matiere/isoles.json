@@ -17191,7 +17191,15 @@
             "media": "Actu.fr",
             "publie_le": "2026-11-06"
           },
-          "date_nature": "approximative"
+          "date_nature": "approximative",
+          "sources_complementaires": [
+            {
+              "url": "https://actu.fr/normandie/saint-aubin-les-elbeuf_76561/comportements-inappropries-envers-des-eleves-un-animateur-vise-par-une-enquete-dans-une-ecole-pres-de-rouen_65023991.html",
+              "acces": "libre",
+              "media": "Actu.fr",
+              "publie_le": "2026-11-06"
+            }
+          ]
         },
         {
           "date": "2026-09",
@@ -17363,6 +17371,12 @@
               "acces": "libre",
               "media": "ici",
               "publie_le": "2026-11-12"
+            },
+            {
+              "url": "https://www.ici.fr/normandie/seine-maritime-76/saint-aubin-les-elbeuf",
+              "acces": "libre",
+              "media": "ici",
+              "publie_le": "2026-11-09"
             }
           ]
         },
@@ -17448,7 +17462,15 @@
             "media": "Actu.fr",
             "publie_le": "2026-11-06"
           },
-          "date_nature": "article"
+          "date_nature": "article",
+          "sources_complementaires": [
+            {
+              "url": "https://www.tendanceouest.com/actualite-444090-pres-de-rouen-un-agent-du-periscolaire-suspendu-pour-des-faits-visiblement-graves-une-enquete-est-en-cours",
+              "acces": "libre",
+              "media": "Tendance Ouest",
+              "publie_le": "2026-11-10"
+            }
+          ]
         },
         {
           "date": null,
@@ -17770,6 +17792,27 @@
         },
         {
           "date": null,
+          "type": "mesure_collectivite",
+          "texte": "Mesure annoncée, sans confirmation de sa réalisation dans les sources lues : la Ville indique qu'une écoute psychologique est possible pour les familles concernées ou les personnes qui le souhaitent, via l'Association d'aide aux victimes, d'accès aux droits et de mesures socio-judiciaires (Avede Acje) ou la psychologue de la Police nationale.",
+          "acteur": "ville de Saint-Aubin-lès-Elbeuf",
+          "source": {
+            "url": "https://www.ici.fr/normandie/seine-maritime-76/saint-aubin-les-elbeuf/un-animateur-du-periscolaire-a-saint-aubin-les-elbeuf-sera-juge-pour-detention-d-images-pedopornographiques-3490947",
+            "acces": "libre",
+            "media": "ici",
+            "publie_le": "2026-11-12"
+          },
+          "date_nature": "article",
+          "sources_complementaires": [
+            {
+              "url": "https://www.tendanceouest.com/actualite-444090-pres-de-rouen-un-agent-du-periscolaire-suspendu-pour-des-faits-visiblement-graves-une-enquete-est-en-cours",
+              "acces": "libre",
+              "media": "Tendance Ouest",
+              "publie_le": "2026-11-10"
+            }
+          ]
+        },
+        {
+          "date": null,
           "type": "mesure_etat",
           "texte": "Selon ici, l'animateur a été placé en détention provisoire en attendant son procès.",
           "acteur": null,
@@ -17790,7 +17833,7 @@
           ]
         },
         {
-          "date": null,
+          "date": "2026-11-12",
           "type": "communication_parquet",
           "texte": "Le procureur de la République de Rouen s'est exprimé sur l'affaire dans un communiqué.",
           "acteur": "procureur de la République de Rouen",
@@ -17800,7 +17843,36 @@
             "media": "sweetfm",
             "publie_le": "2026-11-12"
           },
-          "date_nature": "article"
+          "date_nature": "evenement",
+          "sources_complementaires": [
+            {
+              "url": "https://www.ici.fr/normandie/seine-maritime-76/saint-aubin-les-elbeuf/un-animateur-du-periscolaire-a-saint-aubin-les-elbeuf-sera-juge-pour-detention-d-images-pedopornographiques-3490947",
+              "acces": "libre",
+              "media": "ici",
+              "publie_le": "2026-11-12"
+            }
+          ]
+        },
+        {
+          "date": "2026-11-12",
+          "type": "communication_parquet",
+          "texte": "Le procureur de Rouen a communiqué les qualifications retenues, ce jeudi 12 novembre 2026.",
+          "acteur": "procureur de Rouen",
+          "source": {
+            "url": "https://www.ici.fr/normandie/seine-maritime-76/saint-aubin-les-elbeuf/un-animateur-du-periscolaire-a-saint-aubin-les-elbeuf-sera-juge-pour-detention-d-images-pedopornographiques-3490947",
+            "acces": "libre",
+            "media": "ici",
+            "publie_le": "2026-11-12"
+          },
+          "date_nature": "evenement",
+          "sources_complementaires": [
+            {
+              "url": "https://www.sweetfm.fr/saint-aubin-les-elbeuf-l-animateur-soupconne-d-avoir-filme-des-fillettes-va-etre-juge",
+              "acces": "libre",
+              "media": "sweetfm",
+              "publie_le": "2026-11-12"
+            }
+          ]
         },
         {
           "date": "2026-12-07",
@@ -18239,6 +18311,29 @@
             }
           ],
           "paraphrase": "Contexte dans l’article (ici) : Un animateur de l'école primaire Marcel-Touchard à Saint-Aubin-lès-Elbeuf (Seine-Maritime) a été suspendu pour \"des faits visiblement graves\", indique la commune.",
+          "validation": "POSITION_ATTRIBUEE",
+          "attribution": "POSITION_ATTRIBUEE",
+          "date_nature": "article"
+        },
+        {
+          "date": "2026-11-06",
+          "acteur": "Un père d’enfant concerné",
+          "etabli": "Établi : propos rapportés par Actu.fr. Une prise de parole n’établit pas son contenu.",
+          "portee": "affaire",
+          "source": {
+            "url": "https://actu.fr/normandie/saint-aubin-les-elbeuf_76561/tout-le-monde-est-sur-les-nerfs-des-parents-sexpriment-sur-lenquete-visant-un-animateur-dune-ecole-pres-de-rouen_65026144.html",
+            "acces": "libre",
+            "media": "Actu.fr",
+            "publie_le": "2026-11-06"
+          },
+          "qualite": "propos rapportés par Actu.fr",
+          "a_propos": "de la réaction des parents à l'annonce de l'enquête",
+          "citations": [
+            {
+              "pour": "de la réaction des parents à l'annonce de l'enquête",
+              "texte": "Tout le monde est au courant"
+            }
+          ],
           "validation": "POSITION_ATTRIBUEE",
           "attribution": "POSITION_ATTRIBUEE",
           "date_nature": "article"
