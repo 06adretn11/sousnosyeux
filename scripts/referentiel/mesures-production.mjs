@@ -16,6 +16,7 @@
 //
 //   import { mesurer } from './mesures-production.mjs'; const m = await mesurer(sql);   // `sql` = client tagged-template (connecter().sql)
 // =====================================================================
+import { execFileSync } from 'node:child_process';
 import { expliquer, cleMotif } from '../lib/motifs.mjs';
 import { DECIDEUR_MACHINE } from '../lib/decision-machine.mjs';
 
@@ -77,6 +78,7 @@ export async function mesurer(sql) {
     go: { recus: null, enregistres: null, appliques: null, en_attente: null, echoues: null, abandonnes: null, non_verifies: null, obsoletes: null, autres: null, ids_echoues: [], ids_en_attente: [] },
     motifs: { par_code: {}, par_classe: {}, sources: [] },
     qualite: { constats: null, par_regle: {}, recidives: null },
+    dossiers: null,
     trous,
   };
   const F = sortie.flux;
@@ -211,6 +213,14 @@ export async function mesurer(sql) {
       F.hubs.incidents = v('hub_erreur');
     }
   }
+  // ---- DOSSIERS ÉDITORIAUX (§3 quater, GO 07/12) : propositions « à examiner » (rappel unique, clé dossier:<slug>:<affaire>, project-evenements) ;
+  // suite = une rédaction commitée sur data/hub-matiere/<slug>.json APRÈS la proposition (git log) ; sans suite au-delà de 14 jours ⇒ décision attendue.
+  if (dispo('telegram_journal')) {
+    const rows = await lire(trous, 'dossiers : propositions', () => sql`/* m:dossiers */ select cle, to_char(min(at) at time zone 'UTC', 'YYYY-MM-DD') le
+      from telegram_journal where resultat = 'dossier_a_examiner' group by cle`);
+    if (rows) sortie.dossiers = propositionsDossiers(rows, derniereRedaction);
+  }
+
   if (dispo('new_case_proposals', 'telegram_envois')) {
     const [r] = (await lire(trous, 'hubs : propositions', () => sql`/* m:hubs_propositions */ select
         count(*) filter (where p.created_at > now() - ${FENETRE}::interval and e.cle is not null)::int proposees,
@@ -363,6 +373,28 @@ export async function mesurer(sql) {
   trous.push('qualite : seuls les défauts de SÛRETÉ visibles sur le site, dont l’alerte Telegram est partie, sont journalisés ; les constats édito et hors site ne vont qu’au résumé du job');
 
   return assainir(sortie);
+}
+
+/** Date (AAAA-MM-JJ) du dernier commit touchant la matière d'un dossier ; null sans historique git (n/m, jamais « aucune »). */
+export function derniereRedaction(slug) {
+  if (!/^[a-z0-9-]{2,60}$/.test(slug)) return null;
+  try { return execFileSync('git', ['log', '-1', '--format=%cs', '--', `data/hub-matiere/${slug}.json`], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim() || null; } catch { return null; }
+}
+
+/** Fonction pure : par dossier, propositions de la semaine / totales / sans suite > 14 j, avec les affaires concernées. */
+export function propositionsDossiers(rows, redaction, aujourdhui = new Date()) {
+  const j7 = new Date(aujourdhui.getTime() - 7 * 864e5).toISOString().slice(0, 10);
+  const j14 = new Date(aujourdhui.getTime() - 14 * 864e5).toISOString().slice(0, 10);
+  const par = {};
+  for (const r of rows) {
+    const [, slug, id] = String(r.cle).split(':');
+    if (!slug || !/^[a-z0-9-]{2,60}$/.test(slug)) continue;
+    const d = (par[slug] ??= { semaine: 0, total: 0, sans_suite_14j: 0, derniere_redaction: redaction(slug), ids: [], ids_sans_suite: [] });
+    d.total++; if (r.le >= j7) d.semaine++;
+    if (id) d.ids.push(id);
+    if (r.le < j14 && (d.derniere_redaction == null || d.derniere_redaction < r.le)) { d.sans_suite_14j++; if (id) d.ids_sans_suite.push(id); }
+  }
+  return par;
 }
 
 function ajouterMotif(m, code, nb) {

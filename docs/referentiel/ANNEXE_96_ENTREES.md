@@ -4,6 +4,9 @@
 > Sources : tableau annoté par Adrien (`SNY_Regles_Qualite_Arbitrage_20261130.xlsx`, feuille « Règles », colonnes Règle / Décision / Commentaire)
 > et table de correspondance du mandat du 01/12 (`SNY_Mandat_Final_Sonnet_20261201.md`, annexe). Généré le 05/12/2026, texte non réécrit.
 
+
+> **Annexe historique (état du 01/12).** La colonne « décision » n'est pas l'état applicable lorsqu'une décision ultérieure existe : DST-05 / DST-07 remplacées par ULT-03 (05/12) ; TXT-05, TXT-07, DST-04 conservées le 07/12 (« supprimer » non applicable). État applicable : `scripts/referentiel/couverture-source.mjs` et `REFERENTIEL_EDITORIAL.md` §7.
+
 | ID | Famille | Règle ou contrat historique | Décision Adrien | Commentaire Adrien | Parent | Devenir |
 |---|---|---|---|---|---|---|
 | PER-01 | Périmètre et Discovery | Score minimal 8/10 ; cinq critères booléens de 2 points. | Conserver | Essentiel, rappel dans un document à part des critères qui composent la note | **E1** | conservé |

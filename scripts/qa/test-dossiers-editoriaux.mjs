@@ -3,6 +3,7 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { qualification, accueilleAutomatiquement, dossiersPublies, DOSSIERS_EDITORIAUX } from '../lib/qualification-hubs.mjs';
+import { ecarts } from './check-hub-matiere-direct.mjs';
 
 const lireJson = (p) => JSON.parse(fs.readFileSync(p, 'utf8'));
 const src = (p) => fs.readFileSync(p, 'utf8');
@@ -68,5 +69,12 @@ t('pages : un dossier n’est servi qu’après GO ; les accès territoriaux n�
 t('la fiche mène au dossier publié qui la rattache, et à son accès territorial quand son dossier n’est rangé nulle part', () => {
   const f = src('web/src/lib/fiche.ts'); assert.ok(f.includes('dossiersLies(id)') && f.includes('accesTerritorialDe(c)'));
   assert.ok(src('web/src/components/FicheUnique.astro').includes('Dossier lié'));
+});
+t('§3 quater : un dossier de fiche APPROUVÉE modifié ou retiré par une PR est un écart ; une fiche non approuvée ou nouvelle ne l’est pas', () => {
+  const avant = { A: { hash: 'h1', fichier: 'isoles.json' }, B: { hash: 'h2', fichier: 'landes.json' }, C: { hash: 'h3', fichier: 'isoles.json' } };
+  const apres = { A: { hash: 'h1x', fichier: 'isoles.json' }, C: { hash: 'h3', fichier: 'isoles.json' }, D: { hash: 'h4', fichier: 'isoles.json' }, B2: { hash: 'z', fichier: 'isoles.json' } };
+  assert.deepEqual(ecarts({ avant, apres, approuvees: { A: {}, B: {}, C: {}, D: {} } }).map((x) => `${x.id}:${x.nature}`), ['A:modifié', 'B:retiré']);
+  assert.deepEqual(ecarts({ avant, apres: { ...avant }, approuvees: { A: {}, B: {} } }), []);
+  assert.ok(src('.github/workflows/sny-qa-pr.yml').includes('check-hub-matiere-direct.mjs'), 'câblé dans le check de PR');
 });
 console.log(`\n${n} contrôles dossiers éditoriaux : OK`);
