@@ -867,12 +867,7 @@
       "event_id": null,
       "destinations": {
         "fiche": "FR-2026-0144",
-        "hubs": [
-          {
-            "hub": "seine-maritime",
-            "groupe": "Familles et associations"
-          }
-        ]
+        "hubs": []
       }
     },
     {
@@ -944,12 +939,7 @@
       "event_id": "273e440e-6aa9-4214-b672-bcb037b7564f",
       "destinations": {
         "fiche": "POC-05",
-        "hubs": [
-          {
-            "hub": "paris-11e",
-            "groupe": "Familles, avocats, syndicats, associations"
-          }
-        ]
+        "hubs": []
       }
     },
     {
@@ -1040,12 +1030,7 @@
       "event_id": null,
       "destinations": {
         "fiche": "FR-2026-0144",
-        "hubs": [
-          {
-            "hub": "seine-maritime",
-            "groupe": "Familles et associations"
-          }
-        ]
+        "hubs": []
       }
     },
     {
@@ -1136,12 +1121,7 @@
       "event_id": null,
       "destinations": {
         "fiche": "POC-06",
-        "hubs": [
-          {
-            "hub": "paris-11e",
-            "groupe": "Familles, avocats, syndicats, associations"
-          }
-        ]
+        "hubs": []
       }
     },
     {
@@ -1175,12 +1155,7 @@
       "event_id": null,
       "destinations": {
         "fiche": "POC-06",
-        "hubs": [
-          {
-            "hub": "paris-11e",
-            "groupe": "Familles, avocats, syndicats, associations"
-          }
-        ]
+        "hubs": []
       }
     },
     {
@@ -1214,12 +1189,7 @@
       "event_id": null,
       "destinations": {
         "fiche": "PARIS-006",
-        "hubs": [
-          {
-            "hub": "paris-11e",
-            "groupe": "Familles, avocats, syndicats, associations"
-          }
-        ]
+        "hubs": []
       }
     },
     {
@@ -1287,12 +1257,7 @@
       "event_id": null,
       "destinations": {
         "fiche": "POC-05",
-        "hubs": [
-          {
-            "hub": "paris-11e",
-            "groupe": "Familles, avocats, syndicats, associations"
-          }
-        ]
+        "hubs": []
       }
     },
     {
@@ -1427,12 +1392,7 @@
       "event_id": null,
       "destinations": {
         "fiche": "POC-05",
-        "hubs": [
-          {
-            "hub": "paris-11e",
-            "groupe": "Familles, avocats, syndicats, associations"
-          }
-        ]
+        "hubs": []
       }
     },
     {
@@ -1651,12 +1611,7 @@
       "event_id": "7b09ffe8-67e9-40a0-8b72-fdfbd0f1118d",
       "destinations": {
         "fiche": "FR-2026-0114",
-        "hubs": [
-          {
-            "hub": "bordeaux-gironde",
-            "groupe": "Ville de Bordeaux et Éducation nationale"
-          }
-        ]
+        "hubs": []
       }
     },
     {
@@ -1792,12 +1747,7 @@
       "event_id": null,
       "destinations": {
         "fiche": "POC-06",
-        "hubs": [
-          {
-            "hub": "paris-11e",
-            "groupe": "Familles, avocats, syndicats, associations"
-          }
-        ]
+        "hubs": []
       }
     },
     {
@@ -2023,12 +1973,7 @@
       "event_id": null,
       "destinations": {
         "fiche": "POC-05",
-        "hubs": [
-          {
-            "hub": "paris-11e",
-            "groupe": "Familles, avocats, syndicats, associations"
-          }
-        ]
+        "hubs": []
       }
     },
     {
@@ -2062,12 +2007,7 @@
       "event_id": null,
       "destinations": {
         "fiche": "PARIS-006",
-        "hubs": [
-          {
-            "hub": "paris-11e",
-            "groupe": "Familles, avocats, syndicats, associations"
-          }
-        ]
+        "hubs": []
       }
     },
     {
@@ -2269,12 +2209,7 @@
       "event_id": null,
       "destinations": {
         "fiche": "POC-09",
-        "hubs": [
-          {
-            "hub": "paris-11e",
-            "groupe": "Familles, avocats, syndicats, associations"
-          }
-        ]
+        "hubs": []
       }
     },
     {
@@ -2311,12 +2246,7 @@
       "event_id": null,
       "destinations": {
         "fiche": "POC-05",
-        "hubs": [
-          {
-            "hub": "paris-11e",
-            "groupe": "Familles, avocats, syndicats, associations"
-          }
-        ]
+        "hubs": []
       }
     },
     {
@@ -2441,12 +2371,7 @@
       "event_id": null,
       "destinations": {
         "fiche": "PARIS-006",
-        "hubs": [
-          {
-            "hub": "paris-11e",
-            "groupe": "Familles, avocats, syndicats, associations"
-          }
-        ]
+        "hubs": []
       }
     },
     {
@@ -2480,12 +2405,7 @@
       "event_id": null,
       "destinations": {
         "fiche": "POC-05",
-        "hubs": [
-          {
-            "hub": "paris-11e",
-            "groupe": "Familles, avocats, syndicats, associations"
-          }
-        ]
+        "hubs": []
       }
     },
     {
@@ -2553,12 +2473,7 @@
       "event_id": null,
       "destinations": {
         "fiche": "POC-05",
-        "hubs": [
-          {
-            "hub": "paris-11e",
-            "groupe": "Familles, avocats, syndicats, associations"
-          }
-        ]
+        "hubs": []
       }
     },
     {
@@ -2626,12 +2541,7 @@
       "event_id": null,
       "destinations": {
         "fiche": "POC-06",
-        "hubs": [
-          {
-            "hub": "paris-11e",
-            "groupe": "Familles, avocats, syndicats, associations"
-          }
-        ]
+        "hubs": []
       }
     },
     {
@@ -2688,12 +2598,7 @@
       "event_id": null,
       "destinations": {
         "fiche": "POC-05",
-        "hubs": [
-          {
-            "hub": "paris-11e",
-            "groupe": "Familles, avocats, syndicats, associations"
-          }
-        ]
+        "hubs": []
       }
     },
     {
@@ -2761,12 +2666,7 @@
       "event_id": null,
       "destinations": {
         "fiche": "POC-05",
-        "hubs": [
-          {
-            "hub": "paris-11e",
-            "groupe": "Familles, avocats, syndicats, associations"
-          }
-        ]
+        "hubs": []
       }
     },
     {
@@ -2868,12 +2768,7 @@
       "event_id": null,
       "destinations": {
         "fiche": "FR-2026-0115",
-        "hubs": [
-          {
-            "hub": "landes",
-            "groupe": "Familles et associations d’aide aux victimes"
-          }
-        ]
+        "hubs": []
       }
     },
     {
@@ -3029,12 +2924,7 @@
       "event_id": null,
       "destinations": {
         "fiche": "POC-05",
-        "hubs": [
-          {
-            "hub": "paris-11e",
-            "groupe": "Familles, avocats, syndicats, associations"
-          }
-        ]
+        "hubs": []
       }
     },
     {
@@ -3178,12 +3068,7 @@
       "event_id": null,
       "destinations": {
         "fiche": "POC-05",
-        "hubs": [
-          {
-            "hub": "paris-11e",
-            "groupe": "Familles, avocats, syndicats, associations"
-          }
-        ]
+        "hubs": []
       }
     },
     {
@@ -3217,12 +3102,7 @@
       "event_id": null,
       "destinations": {
         "fiche": "FR-2026-0144",
-        "hubs": [
-          {
-            "hub": "seine-maritime",
-            "groupe": "Familles et associations"
-          }
-        ]
+        "hubs": []
       }
     },
     {
@@ -3256,12 +3136,7 @@
       "event_id": null,
       "destinations": {
         "fiche": "FR-2026-0023",
-        "hubs": [
-          {
-            "hub": "paris-11e",
-            "groupe": "Familles, avocats, syndicats, associations"
-          }
-        ]
+        "hubs": []
       }
     },
     {
@@ -3295,12 +3170,7 @@
       "event_id": null,
       "destinations": {
         "fiche": "FR-2026-0144",
-        "hubs": [
-          {
-            "hub": "seine-maritime",
-            "groupe": "Familles et associations"
-          }
-        ]
+        "hubs": []
       }
     },
     {
@@ -3368,12 +3238,7 @@
       "event_id": null,
       "destinations": {
         "fiche": "POC-05",
-        "hubs": [
-          {
-            "hub": "paris-11e",
-            "groupe": "Familles, avocats, syndicats, associations"
-          }
-        ]
+        "hubs": []
       }
     },
     {
@@ -3464,12 +3329,7 @@
       "event_id": null,
       "destinations": {
         "fiche": "FR-2026-0144",
-        "hubs": [
-          {
-            "hub": "seine-maritime",
-            "groupe": "Familles et associations"
-          }
-        ]
+        "hubs": []
       }
     },
     {
@@ -3796,12 +3656,7 @@
       "event_id": null,
       "destinations": {
         "fiche": "FR-2026-0144",
-        "hubs": [
-          {
-            "hub": "seine-maritime",
-            "groupe": "Familles et associations"
-          }
-        ]
+        "hubs": []
       }
     },
     {
@@ -3869,12 +3724,7 @@
       "event_id": null,
       "destinations": {
         "fiche": "POC-09",
-        "hubs": [
-          {
-            "hub": "paris-11e",
-            "groupe": "Familles, avocats, syndicats, associations"
-          }
-        ]
+        "hubs": []
       }
     },
     {
@@ -3969,12 +3819,7 @@
       "event_id": "a2309d79-f615-4685-b2de-1a4fb52d22b1",
       "destinations": {
         "fiche": "POC-05",
-        "hubs": [
-          {
-            "hub": "paris-11e",
-            "groupe": "Familles, avocats, syndicats, associations"
-          }
-        ]
+        "hubs": []
       }
     },
     {
