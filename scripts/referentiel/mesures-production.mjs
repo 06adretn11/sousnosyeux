@@ -274,7 +274,7 @@ export async function mesurer(sql) {
       from telegram_journal where at > now() - ${FENETRE}::interval and kind in ('clic', 'clic_echec', 'clic_abandonne') order by at`);
     if (clics) {
       const g = sortie.go;
-      const recus = new Set(), reussis = new Set(), echoues = [], idsEch = [];
+      const recus = new Set(), reussis = new Set(), echoues = [], idsEch = [], devenir = [];
       let enreg = 0, obso = 0, autres = 0;
       for (const c of clics) {
         const u = c.update_id != null ? `u${c.update_id}` : null;
@@ -284,7 +284,7 @@ export async function mesurer(sql) {
           const issue = String(c.resultat ?? '');
           if (issue === 'enregistree') enreg++;
           else if (issue === 'expiree') obso++;
-          else if (RE_ISSUE_ECHOUEE.test(issue)) { echoues.push(u ?? 'clic'); idsEch.push(RE_ID8.test(c.cle ?? '') ? c.cle : u); }
+          else if (RE_ISSUE_ECHOUEE.test(issue)) { echoues.push(u ?? 'clic'); idsEch.push(RE_ID8.test(c.cle ?? '') ? c.cle : u); devenir.push({ id: RE_ID8.test(c.cle ?? '') ? c.cle : u, issue: issue.replace(/[^a-z_ -]/gi, '').slice(0, 40), le: String(c.at ?? '').slice(0, 10) }); }
           else if (!ISSUES_NEUTRES.has(issue)) autres++;
         }
       }
@@ -298,6 +298,8 @@ export async function mesurer(sql) {
         echoues: echoues.length + echecsNonRepris.size + abandons.size,
         abandonnes: abandonJournalisable === false ? null : abandons.size,
         ids_echoues: idsSurs([...idsEch, ...echecsNonRepris, ...abandons], 20),
+        // devenir de chaque échec : issue écrite au journal et date (un clic sans update_id reste compté, sans identifiant)
+        echecs_detail: [...devenir, ...[...echecsNonRepris].map((id) => ({ id, issue: 'echec_non_repris', le: null })), ...clics.filter((c) => c.kind !== 'clic' && c.update_id == null).map((c) => ({ id: null, issue: String(c.kind), le: String(c.at ?? '').slice(0, 10) }))].slice(0, 20),
       });
     }
   }
