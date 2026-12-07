@@ -22,7 +22,7 @@ const log = (m) => console.log(m);
 
 const v = validerNom(nom);
 if (!v.ok) { console.error(`refusé : ${v.raison}`); process.exit(2); }
-if (AFFAIRE !== null && !/^FR-\d{4}-\d{4}$/.test(AFFAIRE)) { console.error('refusé : --affaire attend FR-AAAA-NNNN'); process.exit(2); }
+if (AFFAIRE !== null && !/^(?:FR-\d{4}-\d{4}|POC-\d{2}|PARIS-\d{3})$/.test(AFFAIRE)) { console.error('refusé : --affaire attend FR-AAAA-NNNN, POC-NN ou PARIS-NNN'); process.exit(2); }
 if (ECRIRE && !confirmationValide(val('--confirmation'), v.numero)) { console.error(`refusé : confirmation attendue GO-${v.numero}`); process.exit(2); }
 
 const texte = readFileSync(new URL(`../supabase/migrations/${nom}`, import.meta.url), 'utf8');
