@@ -353,6 +353,18 @@
         }
       },
       {
+        "event_id": "c1a0e7d6-f1ac-41e1-9d7b-8a6a5bb44a9b",
+        "date": "2026-12-07",
+        "type": "décision",
+        "statut": "condamnation non définitive",
+        "libelle": "Une source publique rapporte une condamnation non définitive, susceptible d’appel.",
+        "source": {
+          "media": "ici",
+          "url": "https://www.ici.fr/normandie/seine-maritime-76/saint-aubin-les-elbeuf/un-animateur-periscolaire-condamne-a-18-mois-de-prison-ferme-pour-avoir-filme-12-fillettes-a-leur-insu-pres-de-rouen-1601397",
+          "publie_le": "2026-12-07"
+        }
+      },
+      {
         "event_id": "b82c873c-90d5-4302-94c1-cd88f34dc7d2",
         "date": null,
         "type": "suspension",
@@ -901,6 +913,29 @@
       "event_id": null,
       "destinations": {
         "fiche": "FR-2026-0048",
+        "hubs": []
+      }
+    },
+    {
+      "id": "0e4f82a08ed0",
+      "nature": "mesure",
+      "libelle": "Selon ici, un animateur périscolaire de l'école Marcel-Touchard à Saint-Aubin-lès-Elbeuf a été condamné ce lundi 7 décembre à 36 mois de prison, dont 18 fermes.",
+      "realisation": "inconnue",
+      "portee": "établissement",
+      "acteur": null,
+      "territoire": null,
+      "date": "2026-12-07",
+      "periode": null,
+      "source": {
+        "media": "ici",
+        "url": "https://www.ici.fr/normandie/seine-maritime-76/saint-aubin-les-elbeuf/un-animateur-periscolaire-condamne-a-18-mois-de-prison-ferme-pour-avoir-filme-12-fillettes-a-leur-insu-pres-de-rouen-1601397",
+        "publie_le": "2026-12-07"
+      },
+      "etablissement": "école Marcel-Touchard",
+      "case_id": "FR-2026-0144",
+      "event_id": "c1a0e7d6-f1ac-41e1-9d7b-8a6a5bb44a9b",
+      "destinations": {
+        "fiche": "FR-2026-0144",
         "hubs": []
       }
     },
