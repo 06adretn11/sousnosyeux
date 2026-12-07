@@ -166,6 +166,7 @@ Les autres décisions attendues (section G) :
 ## 6. Coordination finale avec les PR 195 et 196
 
 - **PR 195** : fusionnée dans la branche de la 194 (règle du dossier dans E1). Aucun conflit, registre conforme.
+- **PR 200 (POC-10)** : fusionnée dans `main` pendant la réception. Deux conflits de plus, résolus dans 6fc45ea : HOLD par surface et contrôle de dates (194), plus l'état de carte rejoint par la fiche (`main`).
 - **PR 196** : fusionnée dans `main`. La 194 avait 5 conflits avec `main`, tous résolus dans 0a22e20 :
   - `enrichissement.mjs` : clé d'étape de la 194 et étapes de presse de `main` ;
   - `project-evenements.mjs` et `telegram-v0.mjs` : HOLD fiche et hub (194), plus dossiers publiés (196).
