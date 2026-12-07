@@ -410,6 +410,32 @@ console.log('\nE. GO périmé, retrait, Buffer en panne');
   await executerCycle(deps(g.w, t, { compoMod: (c) => { c.ev.fiches_approuvees[NOUVELLE.id] = { hash: '0000000000000000' }; }, ficheHashServi: '0000000000000000' }));
   verifie('GO donné puis fiche approuvée modifiée → ancien GO sans effet : zéro post, résolution « obsolete/bloque »', g.w.ecritures() === 0 && /^(obsolete|bloque)/.test(g.w.props[0].resolution || ''), g.w.props[0].resolution);
   verifie('alerte Telegram « GO social non exécuté » envoyée', g.w.telegram.some((m) => m.alerte && /GO social non exécuté/.test(m.alerte)));
+  // Reprise : la promesse « une nouvelle proposition sera faite si l'événement reste éligible » est tenue
+  {
+    const w = g.w, nAvant = propositions(w).length, a = (m) => new Date(t.getTime() + m * 6e4);
+    await executerCycle(deps(w, a(30)));
+    const rep = () => w.props.filter((p) => /#reprise:[0-9a-f]{8}$/.test(p.event_key));
+    verifie('R1. GO périmé → UNE nouvelle proposition « #reprise: » envoyée au passage suivant', rep().length === 1 && propositions(w).length === nAvant + 1 && w.ecritures() === 0, JSON.stringify(w.props.map((p) => [p.event_key, p.decision, p.resolution])));
+    await executerCycle(deps(w, a(60)));
+    verifie('R2. passages répétés : pas de seconde reprise, pas de second message', rep().length === 1 && propositions(w).length === nAvant + 1);
+    const r = await enregistrerDecision({ port: w.port, action: 'XF', cle: rep()[0].proposal_id.slice(0, 8), now: a(70), actif: true });
+    await executerCycle(deps(w, a(90)));
+    await executerCycle(deps(w, a(120)));
+    verifie('R3. GO sur la reprise → UN post par canal, une seule fois', r.issue === 'enregistree' && w.creations() === 2 && w.ledger.length === 2, JSON.stringify([r.issue, w.creations(), w.ledger.map((l) => [l.event_key, l.canal, l.etat])]));
+  }
+  {
+    // Un canal déjà publié n'est pas reproposé : X publié, GO Facebook périmé ensuite
+    const g2 = await aveGo('X');
+    const w = g2.w, a = (m) => new Date(g2.now.getTime() + m * 6e4);
+    await executerCycle(deps(w, a(15)));
+    const okX = w.creations() === 1 && w.ledger.some((l) => l.canal === 'x');
+    await enregistrerDecision({ port: w.port, action: 'F', cle: cleDe(w), now: a(20), actif: true });
+    await executerCycle(deps(w, a(30), { compoMod: (c) => { c.ev.fiches_approuvees[NOUVELLE.id] = { hash: '0000000000000000' }; }, ficheHashServi: '0000000000000000' }));
+    const perime = /^(obsolete|bloque)/.test(w.props[0].resolution ?? '');
+    await executerCycle(deps(w, a(60)));
+    const rep = w.props.filter((p) => /#reprise:/.test(p.event_key));
+    verifie('R4. reprise après publication partielle : X déjà publié n’est pas reproposé, Facebook l’est', okX && perime && rep.length === 1 && !(rep[0].canaux_proposes ?? []).includes('x') && (rep[0].canaux_proposes ?? []).includes('facebook'), JSON.stringify([okX, perime, w.props.map((p) => [p.event_key, p.resolution, p.canaux_proposes])]));
+  }
   // texte changé (dossier modifié, même hash annoncé) : l'empreinte du texte diffère
   g = await aveGo('XF', {});
   await executerCycle(deps(g.w, t, { compoMod: (c) => {

@@ -48,12 +48,12 @@ t('réponses : institutions et mobilisations validées dans les blocs reconnus p
   assert.equal(g[GROUPE_FAMILLES][0].date, '2026-09-30'); assert.equal(g[GROUPE_FAMILLES][0].date_nature, 'evenement');
   assert.equal(g[GROUPE_INSTITUTIONS][0].date_nature, 'inconnue', 'jamais une date inventée');
 });
-t('les blocs composés accueillent les informations validées ultérieures sans blocage (même règle que les Hubs rédigés)', () => {
+t('un Hub composé est une navigation territoriale : il n’accueille d’office aucune information validée (ni d’affaire ni de territoire), sans blocage', () => {
   enregistrerHub('testland', 'Testland', 'Testland');
   assert.ok(HUBS_PERIMETRES.testland);
   const m = compose();
   const ctx = { publiques: new Set(['FR-X-0001']), holds: new Set(), approuvees: new Set(), cases: new Map([['FR-X-0001', { commune: 'Alpha', departement: 'Testland' }]]), hubs: { testland: { publie: true, groupes: m.reponses.map((g) => g.titre) } } };
-  for (const nature of ['mesure', 'mobilisation']) { const d = destinationsDe({ case_id: 'FR-X-0001', nature, portee: 'affaire', territoire: null }, ctx); assert.deepEqual(d.bloques, []); assert.equal(d.hubs[0]?.hub, 'testland'); }
+  for (const nature of ['mesure', 'mobilisation']) for (const portee of ['affaire', 'territoire']) { const d = destinationsDe({ case_id: 'FR-X-0001', nature, portee, territoire: portee === 'territoire' ? 'Testland' : null }, ctx); assert.deepEqual(d.bloques, []); assert.deepEqual(d.hubs, []); }
   delete HUBS_PERIMETRES.testland;
 });
 t('rejeu : mêmes données → même matière et même empreinte ; une donnée de plus → autre empreinte (nouvelle approbation requise)', () => {
@@ -99,20 +99,22 @@ t('nouveau GO sur la nouvelle matière : elle remplace l’ancienne ; un GO plus
   assert.equal(hubsApprouves([{ slug: 'testland', hash: h2 }, { slug: 'testland', hash: h1 }], { testland: v2 }, { testland: v1 }).testland.hash, h2, 'le plus récent GO retrouvable gagne');
   assert.equal(hubsApprouves([{ slug: 'testland', hash: 'b'.repeat(16) }, { slug: 'testland', hash: h1 }], { testland: v2 }, { testland: v1 }).testland.hash, h1, 'GO non retrouvable : on garde la version approuvée précédente');
 });
-t('un enrichissement déjà validé rejoint les blocs de la version APPROUVÉE pendant une modification en attente, sans second GO ; les protections restent actives', () => {
+t('Hub composé (navigation) avec une modification en attente : aucun enrichissement d’affaire ne s’y insère d’office ; les protections restent actives', () => {
   enregistrerHub('testland', 'Testland', 'Testland');
   const approuvee = compose(), enAttente = { ...compose({ evenements: EV.slice(0, 1) }), reponses: [{ titre: 'Autre bloc', items: [] }] };
   const groupes = approuvee.reponses.map((g) => g.titre);                       // ce que project-evenements fournit : les blocs de la version APPROUVÉE
   assert.ok(!enAttente.reponses.some((g) => groupes.includes(g.titre)));
   const ctx = (o = {}) => ({ publiques: new Set(['FR-X-0001']), holds: new Set(), approuvees: new Set(), cases: new Map([['FR-X-0001', { commune: 'Alpha', departement: 'Testland' }]]), hubs: { testland: { publie: true, groupes } }, ...o });
-  assert.equal(destinationsDe({ case_id: 'FR-X-0001', nature: 'mobilisation', portee: 'affaire', territoire: null }, ctx()).hubs[0]?.hub, 'testland');
+  assert.deepEqual(destinationsDe({ case_id: 'FR-X-0001', nature: 'mobilisation', portee: 'affaire', territoire: null }, ctx()).hubs, []);
   assert.deepEqual(destinationsDe({ case_id: 'FR-X-0001', nature: 'mobilisation', portee: 'affaire', territoire: null }, ctx({ holds: new Set(['FR-X-0001']) })), { fiche: null, hubs: [], bloques: [] }, 'HOLD : jamais');
   assert.deepEqual(destinationsDe({ case_id: 'FR-X-0001', nature: 'mobilisation', portee: 'affaire', territoire: null }, ctx({ publiques: new Set() })), { fiche: null, hubs: [], bloques: [] }, 'non publique : jamais');
   delete HUBS_PERIMETRES.testland;
 });
 t('retraits et protections côté page : affaire gelée ou retirée depuis l’approbation et ses réponses ne sont plus affichées ; le front sert l’instantané approuvé', () => {
-  const g = src('web/src/components/territoires/HubGenerique.astro');
-  assert.ok(g.includes('idsAffichables(matiere.ordre)') && g.includes('visibles.has(i.case_id)'));
+  // Hubs composés = accès territoriaux (Navigation.astro) : affaires publiques du périmètre, jamais sous HOLD ; réponses d'une affaire retirée masquées.
+  const g = src('web/src/components/territoires/Navigation.astro');
+  assert.ok(g.includes('affairesDuPerimetre(hub, matiere)') && g.includes('visibles.has(i.case_id)'));
+  assert.ok(src('web/src/lib/territoires.ts').includes('idsAffichables(matiere?.ordre'));
   assert.ok(src('web/src/lib/territoires.ts').includes('!holds.has(id)'));
   assert.ok(src('web/src/lib/hub-matiere.ts').includes('const m = A[id] ?? P[id]'));
   const p = src('scripts/project-evenements.mjs'); assert.ok(p.includes('versionApprouvee[slug]') && p.includes('CHEMIN_APPROUVE') && p.includes('dernière version approuvée maintenue'));
@@ -139,7 +141,7 @@ t('parcours raccordé dans les workflows : préparer → déposer (matière + do
   }
   const a = src('scripts/appliquer-nouvelles-affaires.mjs'); assert.ok(a.includes('p.hub_publication') && a.indexOf('p.hub_publication') < a.indexOf('if (p.page)'));
   const p = src('scripts/project-evenements.mjs'); assert.ok(p.includes('hubs_approuves') && p.includes('hubsApprouves(') && p.includes('hubsChanges'));
-  const f = src('web/src/pages/territoires/[hub].astro'); assert.ok(f.includes('hubs_approuves') && f.includes('HubGenerique'));
+  const f = src('web/src/pages/territoires/[hub].astro'); assert.ok(f.includes('hubs_approuves') && f.includes('<Navigation'));
   assert.ok(src('scripts/verifier-site.mjs').includes('texteVerifie({ ids, fiches, hubs, site: SITE, infos })'));
 });
 

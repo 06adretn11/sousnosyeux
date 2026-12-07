@@ -11,14 +11,10 @@
 // Ne notifie JAMAIS sans changement significatif : `significatif` n'est vrai que si les compteurs ont bougé depuis l'instantané.
 // =====================================================================
 import { readFileSync } from 'node:fs';
+import { PERIMETRES_REDIGES, qualification } from './qualification-hubs.mjs';
 
-export const HUBS_PERIMETRES = {
-  // `zone` : étendue géographique du Hub, pour savoir si la PORTÉE d'une information (nommée par sa source) y est contenue.
-  'paris-11e': { titre: 'Paris 11e', test: (c) => c.commune === 'Paris 11e', zone: { ville: 'paris', arrondissement: 11 } },
-  'bordeaux-gironde': { titre: 'Bordeaux / Gironde', test: (c) => c.departement === 'Gironde', zone: { departement: 'Gironde' } },
-  'hautes-alpes': { titre: 'Hautes-Alpes', test: (c) => c.departement === 'Hautes-Alpes', zone: { departement: 'Hautes-Alpes' } },
-  'landes': { titre: 'Landes', test: (c) => c.departement === 'Landes', zone: { departement: 'Landes' } },
-};
+// Périmètres des regroupements rédigés : définis une seule fois (scripts/lib/qualification-hubs.mjs, lu aussi par le front).
+export const HUBS_PERIMETRES = { ...PERIMETRES_REDIGES };
 
 /**
  * Déclare un Hub dont la matière a été COMPOSÉE puis approuvée (data/evenements.json → `hubs_approuves`) : son périmètre vient de sa matière
@@ -52,7 +48,12 @@ export function diagnostiquer(e, prev) {
   const hausse = (k) => (prev ? Math.max(0, s[k] - (prev[k] ?? 0)) : 0);
   const pourquoi = [];
   let decision = 'NO_ACTION';
-  if (e.hub) {
+  if (e.hub && qualification(e.hub) === 'navigation') {
+    // NAVIGATION TERRITORIALE : la page liste d'elle-même les affaires publiques de son périmètre (aucune rédaction, aucun GO à demander) et n'a rien
+    // d'éditorial à enrichir. Un regroupement ne devient « dossier » que sur un lien transversal documenté, qualifié à la main (qualification-hubs.mjs).
+    if (hausse('reviewNonPublic')) { decision = 'REVIEW'; pourquoi.push(`+${hausse('reviewNonPublic')} affaire(s) mise(s) de côté (REVIEW) dans le périmètre`); }
+    else if (e.horsHub.length) pourquoi.push(`navigation territoriale : ${e.horsHub.length} affaire(s) publique(s) listée(s) automatiquement (${e.horsHub.join(', ')}), aucune décision à prendre`);
+  } else if (e.hub) {
     if (e.horsHub.length) { decision = 'INTEGRER_HUB'; pourquoi.push(`${e.horsHub.length} affaire(s) publique(s) du périmètre absente(s) du Hub : ${e.horsHub.join(', ')}`); }
     else if (hausse('evenements') + hausse('reactions') + hausse('sources') + hausse('publiques') + hausse('candidatesValidees') > 0) {
       decision = 'ENRICHIR_HUB';
@@ -77,7 +78,7 @@ export function diagnostiquer(e, prev) {
 export function messageDiagnostic(terr, e, d) {
   const esc = (s) => String(s).replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[c]);
   const attendu = { INTEGRER_HUB: 'intégrer ces affaires au Hub existant (rédaction du dossier + validation)', ENRICHIR_HUB: 'décider si la matière nouvelle change le Hub (dossier, réponses publiques)',
-    PROPOSER_NOUVEAU_HUB: 'décider d’ouvrir un Hub pour ce territoire : l’angle est la chronologie et les réponses publiques documentées (sources réelles ci-dessus), apport = une lecture du territoire que les fiches individuelles ne donnent pas (aucun Hub n’est publié sans ta validation)', REVIEW: 'arbitrer les affaires non publiques du territoire' }[d.decision];
+    PROPOSER_NOUVEAU_HUB: 'décider d’ouvrir un ACCÈS TERRITORIAL (navigation neutre : les affaires publiques du territoire et les réponses rapportées, sans angle ni lecture commune). Ce n’est pas un dossier éditorial : plusieurs affaires dans un même territoire ne font pas un lien ; un dossier exige un lien transversal documenté (judiciaire, organisationnel, institutionnel ou sociétal), qualifié à la main. Aucune page n’est publiée sans ta validation', REVIEW: 'arbitrer les affaires non publiques du territoire' }[d.decision];
   return [
     `🗺 <b>TERRITOIRE · ${esc(d.decision)}</b> · ${esc(terr)}`,
     '', '<b>Pourquoi maintenant</b> : ' + d.pourquoi.map(esc).join(' ; '),

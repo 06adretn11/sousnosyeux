@@ -14,6 +14,7 @@ import evenementsDoc from '../../../data/evenements.json';
 import holdsDoc from '../../../data/publication-holds.json';
 import { chargerHub, chargerHubBrut, carteReaction } from './hub-matiere';
 import { hashDossier } from '../../../scripts/lib/fiche-page.mjs';
+import { PERIMETRES_REDIGES, dossiersPublies } from '../../../scripts/lib/qualification-hubs.mjs';
 
 export const HUBS: Record<string, { titre: string; url: string }> = {
   'paris-11e': { titre: 'Paris 11e', url: '/territoires/paris-11e/' },
@@ -98,6 +99,20 @@ export function derouleCommun(id: string, d: any): { items: any[]; divergences: 
   return { items, divergences };
 }
 
+/** Accès territorial dont le périmètre contient l'affaire (repli du fil d'Ariane quand son dossier n'est rangé dans aucun regroupement). */
+function accesTerritorialDe(c: any): { id: string; titre: string; url: string } | null {
+  for (const s of Object.keys(HUBS)) {
+    const p = (PERIMETRES_REDIGES as any)[s]?.test ?? ((x: any) => { const dep = chargerHubBrut(s).matiere?._meta?.perimetre?.departement; return !!dep && x.departement === dep; });
+    if (p(c)) return { id: s, ...HUBS[s] };
+  }
+  return null;
+}
+/** Dossiers éditoriaux PUBLIÉS (GO consigné) qui rattachent cette affaire : lien « Dossier lié » de la fiche. */
+export function dossiersLies(id: string): { slug: string; titre: string; url: string }[] {
+  const lire = (p: string) => { try { return chargerHubBrut(p.split('/').pop()!.replace('.json', '')).matiere; } catch { return null; } };
+  return Object.entries(dossiersPublies(lire)).filter(([, d]: [string, any]) => d.ids.includes(id)).map(([slug, d]: [string, any]) => ({ slug, titre: d.titre, url: `/territoires/${slug}/` }));
+}
+
 export function ficheDe(id: string) {
   const c = (casesDoc as any).cases.find((x: any) => x.case_id === id);
   if (!c) throw new Error(`[fiche] ${id} absente de l'artefact public`);
@@ -110,5 +125,5 @@ export function ficheDe(id: string) {
   // ni le dossier dont une information validée a ajusté l'AFFICHAGE des inconnues. Exposée dans la page (`data-dossier`) pour que la vérification du site servi
   // compare la version réellement servie à la version autorisée.
   const brut = dossierBrutDe(id);
-  return { c, hub: hub ? { id: hub, ...HUBS[hub] } : null, d: dossier, deroule: items, divergences, matiere: cartes.length, empreinte: brut ? hashDossier(brut) : null };
+  return { c, hub: hub ? { id: hub, ...HUBS[hub] } : accesTerritorialDe(c), dossiers: dossiersLies(id), d: dossier, deroule: items, divergences, matiere: cartes.length, empreinte: brut ? hashDossier(brut) : null };
 }

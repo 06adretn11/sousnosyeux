@@ -87,3 +87,30 @@ export function derniereSource(c: any): { media: string; date: string | null; ur
   const datees = toutes.filter((s) => s.date).sort((a, b) => b.date!.localeCompare(a.date!));
   return datees[0] ?? toutes[0] ?? null;
 }
+
+// =====================================================================
+// STATUT ÉDITORIAL des regroupements (doctrine « dossier éditorial », scripts/lib/qualification-hubs.mjs — même module que la projection).
+//   dossier    : lien transversal documenté entre plusieurs affaires, rédigé et approuvé (bloc `dossier_editorial` de la matière) ;
+//   navigation : accès territorial NEUTRE — les affaires publiques du périmètre, leurs réponses attribuées, sans angle ni lecture commune.
+// =====================================================================
+import { PERIMETRES_REDIGES, qualification } from '../../../scripts/lib/qualification-hubs.mjs';
+export { qualification };
+
+/** Périmètre d'un accès territorial : celui des regroupements rédigés, sinon le département déclaré par la matière composée. */
+export function perimetreDe(slug: string, matiere: any): ((c: any) => boolean) | null {
+  if ((PERIMETRES_REDIGES as any)[slug]) return (PERIMETRES_REDIGES as any)[slug].test;
+  const dep = matiere?._meta?.perimetre?.departement;
+  return dep ? (c: any) => c.departement === dep : null;
+}
+
+/**
+ * Affaires d'un accès territorial : TOUTES les affaires publiques (artefact public, jamais sous HOLD) de son périmètre — celles que la matière range déjà
+ * (dans son ordre), puis les autres par commune. Une affaire publiée dans le périmètre y figure d'elle-même : ni rédaction ni GO, puisque la page n'affirme rien.
+ */
+export function affairesDuPerimetre(slug: string, matiere: any): any[] {
+  const test = perimetreDe(slug, matiere);
+  const rangees = idsAffichables(matiere?.ordre ?? []);
+  const autres = test ? (casesDoc as any).cases.filter((c: any) => test(c) && !holds.has(c.case_id) && !rangees.includes(c.case_id))
+    .sort((a: any, b: any) => a.commune.localeCompare(b.commune, 'fr') || a.etablissement.localeCompare(b.etablissement, 'fr')).map((c: any) => c.case_id) : [];
+  return casesParIds([...rangees, ...autres]);
+}

@@ -21,7 +21,7 @@ import { hashDossier } from '../lib/fiche-page.mjs';
 import { dejaAdmises, horsPerimetrePublication, evaluerPublication } from '../lib/publication-gates.mjs';
 import { selectionnerMisesAJour, realiseUneAnnonce, versionsApprouveesPerdues } from '../lib/fiche-miseajour.mjs';
 import { problemeDate } from '../lib/enrichissement.mjs';
-import { nouveauBlocDe } from '../lib/destinations.mjs';
+import { destinationsDe } from '../lib/destinations.mjs';
 import { decompte } from '../lib/garde-publique.mjs';
 import { portes, ETAPES, composantDe } from './run-all.mjs';
 import { expliquer } from '../lib/motifs.mjs';
@@ -132,9 +132,11 @@ export const SCENARIOS = [
       assert.ok(problemeDate({ date: '2026-13', date_nature: 'evenement', source: { publie_le: '2026-11-20' } }));
       assert.ok(problemeDate({ date: '2026-11-03', date_nature: 'inconnue', source: { publie_le: '2026-11-20' } })); } },
   // ---- F1 · Hub : l'absence de bloc n'est pas un veto (D6) ------------------------------------------------------------------------------------------
-  { id: 'B17', regle: 'F1/H', famille: 'PROPOSABLE', composant: 'web', cas: 'Hub Landes (G-1, matière validée sans bloc)', decision: 'DST-05, DST-07 (D6)',
-    attente: 'toute nature hors acte procédural a un bloc de destination (existant ou nouveau, préparé avant le GO)', f: () => {
-      for (const n of ['mobilisation', 'parole', 'mesure', 'réponse_institutionnelle']) assert.ok(nouveauBlocDe(n), n); }, couvert_aussi_par: 'test-hub-nouveau-bloc.mjs' },
+  { id: 'B17', regle: 'F1/H', famille: 'BLOQUE', composant: 'web', cas: 'Dossier Paris (périscolaire) dont le seul bloc est « Justice » : mobilisation de portée « Paris »', decision: 'ULT-03 (05/12, remplace DST-05/DST-07)',
+    attente: 'aucun bloc existant du même sens → blocage nommé pour revue, rien inséré, aucun bloc créé d’office', f: () => {
+      const d = destinationsDe({ id: 'f1', case_id: 'P-10', nature: 'mobilisation', portee: 'territoire', territoire: 'Paris', libelle: 'Selon la presse, des parents ont tenu un rassemblement.', realisation: 'réalisée', acteur: 'parents' },
+        { publiques: new Set(['P-10']), holds: new Set(), approuvees: new Set(), cases: new Map([['P-10', { commune: 'Paris 11e', departement: 'Paris', etablissement: 'École A' }]]), hubs: { 'paris-11e': { publie: true, groupes: ['Justice'] } } });
+      assert.deepEqual(d.hubs, []); assert.match(d.bloques[0] ?? '', /paris-11e.*aucun bloc existant/); }, couvert_aussi_par: 'test-destinations.mjs' },
   // ---- E5 · protection des personnes (D5 : protection actuelle maintenue) ---------------------------------------------------------------------------
   { id: 'B18', regle: 'E5', famille: 'BLOQUE', composant: 'web', cas: 'PR 189 (04/12) — décomptes retirés au rendu', decision: 'A1 ouvert : protection actuelle maintenue (D5)',
     attente: 'un nombre exact d’enfants est toujours détecté ; une date ne l’est pas', f: () => {

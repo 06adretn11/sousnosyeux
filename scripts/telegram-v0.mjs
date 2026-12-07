@@ -28,6 +28,7 @@ import { detecterActesProcéduraux, faitDeInstitutionnel } from './lib/acte-proc
 import { signauxNonRetenus } from './lib/signaux-actes.mjs';
 import { memeFait } from './lib/nouveaute.mjs';
 import { pagesSiValide, pagesParFait } from './lib/destinations.mjs';
+import { dossiersPublies } from './lib/qualification-hubs.mjs';
 import { porteeRelais, evolutionSignificative } from './lib/diffusion-sociale.mjs';
 import { portNeon } from './lib/relais-social-db.mjs';
 import { enregistrerDecision, verifierActivation, ACTIONS_SOCIALES } from './lib/relais-social.mjs';
@@ -260,7 +261,8 @@ function pagesSiValidee(case_id, neufs) {
     const reponses = (s) => (lireSi(`data/hub-approuve/${s}.json`) ?? lire(CHEMIN_MATIERE(s))).reponses ?? [];
     const hubs = Object.fromEntries(slugs.map((s) => [s, { publie: true, groupes: reponses(s).map((g) => g.titre), items: Object.fromEntries(reponses(s).map((g) => [g.titre, g.items])) }]));
     const ctx = { publiques: new Set(cases.map((c) => c.case_id)), holds: holdsPour(['fiche', 'hub']),
-      approuvees: new Set(Object.keys(ev.fiches_approuvees ?? {})), cases: new Map(cases.map((c) => [c.case_id, { commune: c.commune, departement: c.departement, etablissement: c.etablissement }])), hubs };
+      approuvees: new Set(Object.keys(ev.fiches_approuvees ?? {})), cases: new Map(cases.map((c) => [c.case_id, { commune: c.commune, departement: c.departement, etablissement: c.etablissement }])), hubs,
+      dossiers: dossiersPublies(lireSi) };   // dossier éditorial publié : une information pertinente y est PROPOSÉE (mise à jour rédigée), jamais insérée
     const faits = neufs.map((f) => ({ case_id, nature: f.nature || 'mesure', portee: f.portee || 'établissement', territoire: f.territoire || null, territoires: f.territoires || null, date: f.event_date || null }));
     const site = process.env.SNY_SITE_URL || 'https://sousnosyeux.org';
     return { flat: pagesSiValide(faits, ctx, site), parFait: pagesParFait(faits, ctx, site) };

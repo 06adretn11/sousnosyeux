@@ -294,7 +294,7 @@ function messageFicheMiseAJour(p) {
     '',
     `<b>${esc(p.etablissement)}</b> · ${esc(p.commune)}`,
     `La page existe déjà : la version publique actuelle (empreinte <code>${esc(m.precedent_hash)}</code>) reste EN LIGNE tant que vous n’approuvez pas celle-ci (<code>${esc(x.hash)}</code>).`,
-    ...(x.generation ? [`🧪 Version PRODUITE AUTOMATIQUEMENT à partir de la version approuvée · qualification ${esc(x.generation.qualification)}`] : []),
+    ...(x.generation ? [x.generation.contrat === 'enrichissement-redige-1' ? `✍️ Version RÉDIGÉE (sans modèle) à partir de la version approuvée · qualification ${esc(x.generation.qualification)}` : `🧪 Version PRODUITE AUTOMATIQUEMENT à partir de la version approuvée · qualification ${esc(x.generation.qualification)}`] : []),
     '',
     // UN SEUL GO pour un ENSEMBLE : ce que ce clic autorise, dit ligne à ligne (rien d'implicite) ; porté par payload.page.ensemble = { lignes[], effets[] }.
     ...(x.ensemble?.lignes?.length ? ['<b>Ce GO autorise précisément (ensemble)</b>', ...x.ensemble.lignes.slice(0, 8).map((l) => `• ${esc(cut(l, 250))}`), ''] : []),

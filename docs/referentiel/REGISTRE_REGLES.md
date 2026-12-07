@@ -14,7 +14,7 @@
 | E4/F | E4-REALISATION-D-UNE-ANNONCE | AUCUN_EVENEMENT_JUDICIAIRE | deterministe | fiche, maintenance | testee_local | 2 script(s) · B14 | — |
 | E5/C,F,H,S | E5-PROTECTION-DES-PERSONNES | D5 · arbitrage A1 | deterministe | fiche, hub, social, site | testee_local | 1 script(s) · B18 | — |
 | E5/S | E5-ROLE-ADMIS-SOCIAL | D8 | deterministe | social | testee_local | 1 script(s) · B21 | — |
-| F1/H | F1-HUB-ABSENCE-DE-BLOC | D6 | deterministe | hub | testee_local | 2 script(s) · B17 | — |
+| F1/H | F1-HUB-ABSENCE-DE-BLOC | D6 | deterministe | hub | testee_local | 3 script(s) · B17 | — |
 | F5/C,F,H,S | F5-HOLD-PERIMETRE | D3 | parametrable | carte, etat, fiche, hub, social, enrichissement | testee_local | 3 script(s) · B12, B22 | — |
 | F5/F | F5-APPROUVE-JAMAIS-PERDU | — | deterministe | fiche | deployee | 1 script(s) · B15 | — |
 | T3/S | T3-ISOLEMENT-SOCIAL-WEB | D10 | deterministe | social, site | testee_local | 1 script(s) · B19 | — |
@@ -131,14 +131,14 @@
 
 ### F1-HUB-ABSENCE-DE-BLOC (F1)
 
-- **Décision** (DST-05, DST-07, 2026-12-01) : Une absence de bloc dédié ne peut pas être la raison d’un rejet ; un GO pour enrichir un Hub doit engendrer une publication.
-- **Comportement attendu** : Sans bloc adapté : nouveau bloc préparé, visible dans la proposition avant le GO, créé à la projection.
+- **Décision** (ULT-03 (remplace DST-05, DST-07), 2026-12-05) : Un fait propre à une affaire n’est jamais présenté comme commun ; un dossier éditorial reçoit une information dans un bloc existant, sinon elle est à examiner ; une navigation territoriale ne reçoit rien d’elle-même.
+- **Comportement attendu** : Dossier sans bloc adapté : blocage nommé (« aucun bloc existant… revue ciblée »), validation conservée, aucun GO redemandé ; jamais de bloc créé d’office ; navigation : rien.
 - **Mode** : deterministe — contrôle pur, assertable par test
-- **Composants** : `scripts/lib/destinations.mjs`, `web/src/lib/hub-matiere.ts`
-- **Contrôles** : destinationsDe : nouveau_bloc
+- **Composants** : `scripts/lib/destinations.mjs`, `scripts/lib/qualification-hubs.mjs`
+- **Contrôles** : destinationsDe : bloques
 - **Instructions agent/LLM** : aucune concernée
-- **Tests** : `scripts/qa/test-hub-nouveau-bloc.mjs`, `scripts/qa/test-destinations.mjs`, B17
-- **Cycle** : testee_local · empreinte 0a7a1df9d478 (évaluée le 2026-12-05)
+- **Tests** : `scripts/qa/test-destinations.mjs`, `scripts/qa/test-confirmation-enrichissement.mjs`, `scripts/qa/test-dossiers-editoriaux.mjs`, B17
+- **Cycle** : testee_local · empreinte 19c0853c391b (évaluée le 2026-12-07)
 
 ### F5-HOLD-PERIMETRE (F5)
 

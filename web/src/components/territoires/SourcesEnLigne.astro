@@ -1,0 +1,7 @@
+---
+// Sources d'un élément de dossier, en ligne : « média, date ↗ · média, date ↗ ».
+import { libelleDate } from '../../lib/hub-matiere';
+interface Props { l?: any[] }
+const { l = [] } = Astro.props;
+---
+{l.map((s: any, k: number) => <>{k > 0 && ' · '}<a href={s.url} target="_blank" rel="noopener noreferrer">{s.media}{s.publie_le ? `, ${libelleDate(s.publie_le, 'evenement')}` : ''} ↗</a></>)}

@@ -188,6 +188,11 @@ export const ETAPES = [
     bloquant: true,
   },
   {
+    nom: 'Dossiers éditoriaux — lien transversal documenté ou navigation neutre ; aucun fait d’une affaire présenté comme commun ; GO consigné avant toute publication',
+    script: 'scripts/qa/test-dossiers-editoriaux.mjs',
+    bloquant: true,
+  },
+  {
     nom: 'Mise à jour d’une fiche publiée par un événement judiciaire sans changement de statut — sélection, changements vs version publique, message « mise à jour », promotion après clic, contenu servi vérifié',
     script: 'scripts/qa/test-fiche-maj.mjs',
     bloquant: true,
@@ -395,11 +400,6 @@ export const ETAPES = [
   {
     nom: 'Retours « À revoir » du 17/11 — jour de semaine d’un fait annoncé · « fermer » de page ≠ fermeture de structure · reprise ciblée après revue (une affaire, une fois, rien approuvé) · transmission de tous les articles du lot · ancienne proposition inerte',
     script: 'scripts/qa/test-maj-17-11.mjs',
-    bloquant: true,
-  },
-  {
-    nom: 'Hub — l’absence de bloc n’est pas un veto : nouveau bloc préparé et visible avant le GO (D6, F1)',
-    script: 'scripts/qa/test-hub-nouveau-bloc.mjs',
     bloquant: true,
   },
   {

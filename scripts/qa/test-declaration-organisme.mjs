@@ -150,13 +150,14 @@ const message = messageEnrichissement({ etablissement: 'École maternelle Alphon
   + complementDecision({ decl, limite, publication_date: PUB_A, proposal_id: 'f1daa077-0de6-4c9b-a1b8-b23a68a891e8', information_envoyee_le: '2026-11-06T10:01:58Z' });
 await t('message de décision : contenu exact, passage probant, émetteur, date de publication ≠ date de la démarche, rattachement, limites, pages concernées, 3 actions', () => {
   for (const s of ['ENRICHISSEMENT PROPOSÉ', 'état judiciaire inchangé (relaxe / non-lieu / classement)', 'Dans sa publication du 21 juillet 2026, L’Enfant Bleu revient sur la suspension d’un animateur en avril 2025 à l’école maternelle Alphonse-Baudin (Paris 11e).', 'Cette déclaration n’est pas confirmée par une autre source consultée.', 'école Alphonse Baudin', 'Inconnue(s) ajustée(s) si VALIDATE', 'Avant :', 'Après :', 'pour d’autres associations', 'L&#39;Enfant Bleu'.replace('&#39;', "'"),
-    '21/07/2026', 'date non établie', 'Rattachement', 'ne précise ni la procédure ni son étape', 'Pages concernées si VALIDATE', 'fiche POC-05', 'Hub', 'Familles, avocats, syndicats, associations',
+    '21/07/2026', 'date non établie', 'Rattachement', 'ne précise ni la procédure ni son étape', 'Pages concernées si VALIDATE', 'fiche POC-05',
     'Suite de l’information du', 'VALIDATE', 'REVIEW', 'REJECT'])
     assert.ok(message.includes(s), `absent : ${s}`);
   assert.ok(message.length < 4000, 'sous la limite Telegram (4096)');
 });
-await t('emplacement : fiche POC-05 (approuvée) et le bloc EXISTANT « Familles, avocats, syndicats, associations » du Hub Paris 11e — aucune page créée, aucun autre Hub', () => {
-  assert.equal(pages.length, 2); assert.ok(pages.some((x) => /^fiche POC-05/.test(x))); assert.ok(pages.some((x) => /Hub .*Paris 11e.*Familles, avocats, syndicats, associations/.test(x)));
+await t('emplacement : la fiche POC-05 (approuvée) SEULE — une publication propre à une affaire n’est jamais insérée dans un regroupement (doctrine « dossier éditorial »), aucune page créée', () => {
+  assert.equal(pages.length, 1); assert.ok(pages.some((x) => /^fiche POC-05/.test(x))); assert.ok(!pages.some((x) => /^Hub /.test(x)));
+  assert.ok(!message.includes('Familles, avocats, syndicats, associations'));
 });
 await t('déduplication : une fois le libellé connu de l\'affaire, plus aucune demande (nouvelle publication du même apport ≠ nouvelle information)', () => {
   assert.equal(planReactions(faitsStructures(faits), [{ event_type: 'mobilisation', event_date: null, libelle_public: faits[0].libelle_public }]).neufs.length, 0);
@@ -204,16 +205,16 @@ await t('seule une décision ACCEPT alimente la matière publique (refus, REVIEW
 });
 const validee = await lireMatiereValidee(fakeSql, {});
 const { matiere } = construireMatiere(validee.map((v) => ({ id: v.id, case_id: v.case_id, nature: v.nature, libelle: v.libelle, realisation: v.realisation, portee: v.portee, acteur: v.acteur, territoire: v.territoire, date: v.date, periode: v.periode, source: v.source, event_id: v.event_id, etablissement: v.etablissement, ajustements: v.ajustements })), pageCtx());
-await t('ACCEPT → matière projetée : texte exact validé, source = la publication, deux destinations existantes (fiche approuvée + bloc de Hub), aucune citation exposée', () => {
+await t('ACCEPT → matière projetée : texte exact validé, source = la publication, destination = la fiche approuvée seule (une publication propre à une affaire n’est jamais insérée dans un regroupement), aucune citation exposée', () => {
   assert.equal(matiere.length, 1); const m = matiere[0];
   assert.equal(m.libelle, faits[0].libelle_public); assert.deepEqual(m.ajustements, faits[0].ajustements_inconnues); assert.equal(m.source.url, A.url); assert.equal(m.source.publie_le, PUB_A); assert.equal(m.date, null);
-  assert.equal(m.destinations.fiche, 'POC-05'); assert.deepEqual(m.destinations.hubs, [{ hub: 'paris-11e', groupe: 'Familles, avocats, syndicats, associations' }]);
+  assert.equal(m.destinations.fiche, 'POC-05'); assert.deepEqual(m.destinations.hubs, []);
   assert.ok(!JSON.stringify(m).includes('constituée partie civile. Depuis'), 'la citation reste en mémoire privée');
 });
-await t('HOLD sur l\'affaire → aucune projection ; fiche non approuvée → seulement le Hub ; affaire non publique → rien', () => {
+await t('HOLD sur l\'affaire → aucune projection ; fiche non approuvée → rien de projeté (conservée en mémoire) ; affaire non publique → rien', () => {
   const base = pageCtx(); const f = [{ id: 'x', case_id: 'POC-05', nature: 'mobilisation', libelle: 'L', realisation: 'réalisée', portee: 'établissement', acteur: 'a', source: {}, etablissement: 'E' }];
   assert.equal(construireMatiere(f, { ...base, holds: new Set([...base.holds, 'POC-05']) }).matiere.length, 0);
-  const sansFiche = construireMatiere(f, { ...base, approuvees: new Set() }).matiere[0]; assert.equal(sansFiche.destinations.fiche, null); assert.equal(sansFiche.destinations.hubs.length, 1);
+  const sansFiche = construireMatiere(f, { ...base, approuvees: new Set() }); assert.equal(sansFiche.matiere.length, 0); assert.deepEqual(sansFiche.conservees.map((x) => x.id), ['x']);
   assert.equal(construireMatiere(f, { ...base, publiques: new Set() }).matiere.length, 0);
 });
 await t('le raccord n\'ajoute aucun front : pas de nouveau script, cron, registre, table ni canal', () => {

@@ -7,7 +7,7 @@
 // =====================================================================
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { destinationsDe, construireMatiere, territoireDansHub, communeDansTerritoire } from '../lib/destinations.mjs';
+import { destinationsDe, construireMatiere, territoireDansHub, communeDansTerritoire, pagesSiValide } from '../lib/destinations.mjs';
 
 let n = 0; const t = (nom, f) => { f(); n++; console.log(`  ✓ ${nom}`); };
 const src = (f) => readFileSync(new URL(`../../${f}`, import.meta.url), 'utf8').replace(/\r\n/g, '\n');
@@ -23,11 +23,61 @@ const ctx = (o = {}) => ({
 const fait = (o) => ({ id: 'f1', case_id: 'P-11', nature: 'mobilisation', portee: 'établissement', libelle: 'Selon la presse, des parents ont tenu un rassemblement.', realisation: 'réalisée', acteur: 'parents', territoire: null, date: '2026-10-14', periode: null, source: { media: 'M', url: 'https://m.example/a', publie_le: '2026-10-14' }, ...o });
 
 console.log('\n  DESTINATIONS — calculées, jamais devinées');
-t('fiche + Hub : une information d’affaire (fiche approuvée, Hub dont le périmètre contient l’affaire) → UNE information, deux surfaces', () => {
-  const d = destinationsDe(fait(), ctx()); assert.equal(d.fiche, 'P-11'); assert.deepEqual(d.hubs, [{ hub: 'paris-11e', groupe: 'Familles, avocats, syndicats, associations' }]);
+t('information PROPRE à une affaire (fiche approuvée) → sa fiche seulement : jamais insérée dans un regroupement, même un dossier éditorial qui contient l’affaire', () => {
+  const d = destinationsDe(fait(), ctx()); assert.equal(d.fiche, 'P-11'); assert.deepEqual(d.hubs, []);
 });
 t('fiche seule : affaire isolée (aucun Hub) mais fiche approuvée', () => { const d = destinationsDe(fait({ case_id: 'ISO' }), ctx()); assert.equal(d.fiche, 'ISO'); assert.deepEqual(d.hubs, []); });
-t('Hub seul : affaire publique du périmètre sans fiche approuvée ; une affaire d’un autre arrondissement n’est pas dans le périmètre du Hub 11e', () => { assert.deepEqual(destinationsDe(fait({ case_id: 'P-10' }), ctx()).hubs, []); const d = destinationsDe(fait({ case_id: 'P-11B' }), ctx()); assert.equal(d.fiche, null); assert.equal(d.hubs.length, 1); });
+t('affaire du périmètre sans fiche approuvée : son information propre reste en mémoire (aucun regroupement ne l’accueille d’office)', () => { assert.deepEqual(destinationsDe(fait({ case_id: 'P-10' }), ctx()).hubs, []); const d = destinationsDe(fait({ case_id: 'P-11B' }), ctx()); assert.equal(d.fiche, null); assert.equal(d.hubs.length, 0); });
+t('navigation territoriale (Bordeaux / Gironde) : ne reçoit rien d’elle-même, ni fait d’affaire ni fait de territoire', () => {
+  assert.deepEqual(destinationsDe(fait({ case_id: 'G-1', nature: 'mesure' }), ctx()).hubs, []);
+  assert.deepEqual(destinationsDe(fait({ case_id: 'G-1', nature: 'mesure', portee: 'territoire', territoire: 'Bordeaux' }), ctx()).hubs, []);
+});
+// Dossier PUBLIÉ : la maintenance ne l'alimente plus par accumulation. Deux cas réels (paris-11e, dossier « périscolaire parisien ») :
+const DOSSIERS = { 'paris-11e': { titre: 'Périscolaire parisien', ids: ['P-11', 'P-10'] }, 'paris-7e-15e': { titre: 'Saint-Dominique et Volontaires', ids: ['P-10'] } };
+t('cas 1 — témoignage individuel d’un parent (parole, portée affaire) : sa fiche seulement ; aucune insertion ni proposition pour le dossier qui rattache l’affaire', () => {
+  const temoignage = fait({ nature: 'parole', parole: { acteur: 'une mère d’élève', citations: [{ texte: 'Mon fils ne voulait plus y aller.' }] } });
+  const c = ctx({ dossiers: DOSSIERS });
+  assert.deepEqual(destinationsDe(temoignage, c), { fiche: 'P-11', hubs: [], bloques: [] });
+  const lignes = pagesSiValide([temoignage], c);
+  assert.ok(lignes.some((l) => /^fiche P-11/.test(l)) && !lignes.some((l) => /dossier|Hub/.test(l)), lignes.join(' | '));
+});
+t('cas 2 — nouvelle mesure de la Ville de portée parisienne : dossier publié → PROPOSITION de mise à jour (rien d’inséré) ; dossier non publié → bloc de la page actuelle, comme avant', () => {
+  const mesure = fait({ case_id: 'P-10', nature: 'mesure', portee: 'territoire', territoire: 'Paris', acteur: 'mairie', libelle: 'Selon la presse, la Ville impose un contrôle d’honorabilité annuel.' });
+  const publie = ctx({ dossiers: DOSSIERS });
+  assert.deepEqual(destinationsDe(mesure, publie).hubs, [], 'aucune insertion automatique dans un dossier publié');
+  const lignes = pagesSiValide([mesure], publie);
+  assert.ok(lignes.some((l) => /proposition de mise à jour du dossier « Périscolaire parisien ».*portée « Paris ».*rien n’est ajouté automatiquement/.test(l)), lignes.join(' | '));
+  assert.ok(!lignes.some((l) => /Saint-Dominique et Volontaires/.test(l)), 'le dossier sans zone ne reçoit pas une mesure territoriale');
+  assert.deepEqual(destinationsDe(mesure, ctx()).hubs, [{ hub: 'paris-11e', groupe: 'Ville de Paris et mairie du 11e' }], 'avant GO : la page Paris 11e actuelle garde son comportement');
+});
+// Le critère est la pertinence pour le LIEN (une information sur une affaire rattachée), pas la seule portée territoriale. Trois cas du mandat de clôture (07/12) :
+const propose = (f, titre) => pagesSiValide([f], ctx({ dossiers: DOSSIERS })).some((l) => new RegExp(`proposition de mise à jour du dossier « ${titre} ».*rien n’est ajouté automatiquement`).test(l));
+t('cas 3 — information sur UNE école éclairant le déplacement de l’animateur (mesure d’établissement) : proposée aux dossiers qui rattachent l’affaire, sans insertion', () => {
+  const f = fait({ case_id: 'P-10', nature: 'mesure', portee: 'établissement', acteur: 'direction des affaires scolaires', libelle: 'Selon la presse, l’animateur avait été affecté dans cette école après une première alerte dans une autre.' });
+  assert.ok(propose(f, 'Saint-Dominique et Volontaires') && propose(f, 'Périscolaire parisien'));
+  assert.deepEqual(destinationsDe(f, ctx({ dossiers: DOSSIERS })).hubs, []);
+});
+t('cas 4 — évolution judiciaire de la plainte commune (acte de procédure d’une affaire rattachée) : proposée, y compris au dossier à zone (Paris)', () => {
+  const f = fait({ case_id: 'P-10', nature: 'acte_procédural', libelle: 'Selon la presse, le parquet a ouvert une enquête sur la plainte des familles.' });
+  assert.ok(propose(f, 'Saint-Dominique et Volontaires') && propose(f, 'Périscolaire parisien'));
+});
+t('cas 5 — mobilisation d’un collectif / parole de l’avocat des familles sur une affaire rattachée : proposée ; même fait sur une affaire non rattachée ou gelée : non', () => {
+  assert.ok(propose(fait({ case_id: 'P-10', nature: 'mobilisation', acteur: 'collectif de parents' }), 'Saint-Dominique et Volontaires'));
+  assert.ok(propose(fait({ case_id: 'P-10', nature: 'parole', parole: { acteur: 'Me X, avocat des familles', citations: [{ texte: 'Les deux écoles sont liées.' }] } }), 'Saint-Dominique et Volontaires'));
+  assert.ok(!propose(fait({ case_id: 'G-1', nature: 'mobilisation' }), '.*'));
+  const gelee = ctx({ dossiers: { 'paris-7e-15e': { titre: 'Gel', ids: ['P-HOLD'] } }, publiques: new Set(['P-HOLD']) });
+  assert.ok(!pagesSiValide([fait({ case_id: 'P-HOLD', nature: 'mobilisation' })], gelee).some((l) => /dossier/.test(l)), 'affaire sous HOLD : rien');
+});
+t('dossier sans zone : une mesure territoriale (Paris, Bordeaux) n’y est jamais proposée — seule la zone d’un dossier fait entrer une information territoriale', () => {
+  assert.ok(!propose(fait({ case_id: 'G-1', nature: 'mesure', portee: 'territoire', territoire: 'Bordeaux' }), '.*'));
+  assert.ok(!propose(fait({ case_id: 'P-10', nature: 'mesure', portee: 'territoire', territoire: 'Paris' }), 'Saint-Dominique et Volontaires'));
+});
+t('rappel DURABLE après validation : la projection liste l’information à examiner (une entrée par dossier), sans rien insérer', () => {
+  const r = construireMatiere([fait({ id: 'fx', case_id: 'P-10', nature: 'acte_procédural' }), fait({ id: 'ft', nature: 'parole', parole: { acteur: 'un parent', citations: [{ texte: 'x' }] } })], ctx({ dossiers: DOSSIERS }));
+  assert.deepEqual(r.aExaminer.map((x) => `${x.id}:${x.slug}`), ['fx:paris-11e', 'fx:paris-7e-15e']);
+  assert.ok(r.matiere.every((m) => m.destinations.hubs.length === 0));
+  assert.ok(src('scripts/project-evenements.mjs').includes("prevenirUneFois(sql, { cle: `dossier:${x.slug}:${x.id}`, resultat: 'dossier_a_examiner', texte: texteADossier(x) })"));
+});
 t('aucune page : affaire non publique → rien (l’information reste en mémoire, aucune page créée)', () => { const d = destinationsDe(fait({ case_id: 'CANDIDATE' }), ctx()); assert.deepEqual(d, { fiche: null, hubs: [], bloques: [] }); });
 // Affaire PUBLIQUE sous HOLD (cas FR-2026-0004) : `publiques` la contient, c'est donc bien le HOLD — et lui seul — qui décide.
 const ctxHold = (o = {}) => ctx({ publiques: new Set(['P-11', 'P-11B', 'P-10', 'G-1', 'ISO', 'P-HOLD']), ...o });
@@ -83,11 +133,10 @@ t('communeDansTerritoire : Paris ⊃ Paris 10e ; Lyon ⊅ Cenon ; le départemen
   assert.equal(communeDansTerritoire('Paris 10e', 'Paris'), true); assert.equal(communeDansTerritoire('Cenon', 'Lyon', 'Gironde'), false); assert.equal(communeDansTerritoire('Cenon', 'Gironde', 'Gironde'), true);
 });
 
-console.log('\n  BLOC ABSENT — préparation avant le GO, jamais un veto (règle F1, DST-05/DST-07), jamais une insertion forcée');
-t('aucun bloc existant approprié (mobilisation dans un Hub sans bloc « familles ») → NOUVEAU bloc préparé sur ce Hub, rien inséré dans un bloc d’un autre sens', () => {
-  const d = destinationsDe(fait({ case_id: 'G-1' }), ctx({ approuvees: new Set() }));
-  assert.deepEqual(d.hubs, [{ hub: 'bordeaux-gironde', groupe: 'Familles, parents et associations', nouveau_bloc: true }]); assert.deepEqual(d.bloques, []);
-  assert.ok(!d.hubs.some((h) => h.groupe === 'Justice' || /Ville de Bordeaux/.test(h.groupe)), 'jamais dans « Justice » ni dans le bloc de la Ville');
+console.log('\n  BLOCAGE EXPLICITE — jamais une insertion forcée');
+t('aucun bloc existant approprié (mobilisation territoriale dans un dossier sans bloc « familles ») → blocage nommé, rien d’ajouté', () => {
+  const c = ctx({ approuvees: new Set(), hubs: { 'paris-11e': { publie: true, groupes: ['Justice'] } } });
+  const d = destinationsDe(fait({ case_id: 'P-10', portee: 'territoire', territoire: 'Paris' }), c); assert.deepEqual(d.hubs, []); assert.match(d.bloques[0], /paris-11e.*aucun bloc existant/);
 });
 
 console.log('\n  PROJECTION — une seule information, pas de fuite, rejeu identique');

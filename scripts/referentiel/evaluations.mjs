@@ -10,7 +10,7 @@ export const EVALUATIONS = {
   'E4-REALISATION-D-UNE-ANNONCE': { empreinte: '5b1c8c41c825', le: '2026-12-05', par: 'mission « maîtrise de l’exécution » (PR 194)' },
   'E5-PROTECTION-DES-PERSONNES': { empreinte: '0bf31de18116', le: '2026-12-05', par: 'hypothèses d’implémentation déclarées et revues (finalisation, PR 194)' },
   'E5-ROLE-ADMIS-SOCIAL': { empreinte: '6d450fc121ac', le: '2026-12-05', par: 'mission « maîtrise de l’exécution » (PR 194)' },
-  'F1-HUB-ABSENCE-DE-BLOC': { empreinte: '0a7a1df9d478', le: '2026-12-05', par: 'hypothèses d’implémentation déclarées et revues (finalisation, PR 194)' },
+  'F1-HUB-ABSENCE-DE-BLOC': { empreinte: '19c0853c391b', le: '2026-12-07', par: 'fusion de main (PR 196) : ULT-03 remplace DST-05/07 — destinations.mjs, B17, test-destinations, test-confirmation-enrichissement revus ; test-hub-nouveau-bloc retiré' },
   'F5-HOLD-PERIMETRE': { empreinte: 'c79911b601f5', le: '2026-12-05', par: 'hypothèses d’implémentation déclarées et revues (finalisation, PR 194) (exception GO-07 codée)' },
   'F5-APPROUVE-JAMAIS-PERDU': { empreinte: '1cfaf2c03b51', le: '2026-12-05', par: 'mission « maîtrise de l’exécution » (PR 194)' },
   'T3-ISOLEMENT-SOCIAL-WEB': { empreinte: 'bee23af50906', le: '2026-12-05', par: 'mission « maîtrise de l’exécution » (PR 194)' },

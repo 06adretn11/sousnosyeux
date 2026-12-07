@@ -33,6 +33,12 @@ export function texteConservee(f) {
   if (f.portee === 'territoire') return `📌 <b>Information territoriale validée et conservée</b> — ${esc(f.territoire || 'territoire non précisé')}\n${esc(f.libelle)}\n<b>Aucune page publique n’est modifiée</b> : aucun Hub publié ne couvre ce territoire. L’information reste disponible pour un futur Hub, sans nouvelle validation. Aucune publication n’est en cours.`;
   return `📌 <b>Enrichissement validé et conservé</b> — ${esc(f.etablissement || f.case_id)}\n${esc(f.libelle)}\n<b>Aucune page publique n’est modifiée</b> : aucune fiche approuvée ni Hub publié n’est concerné. L’information reste disponible pour une future fiche ou un Hub, sans nouvelle validation. Aucune publication n’est en cours.`;
 }
+/** Information validée à examiner pour un dossier éditorial PUBLIÉ (destinations.mjs → dossiersAExaminer) : rien n’est ajouté ; la mise à jour se rédige puis se valide. */
+export function texteADossier(x) {
+  return `🗂 <b>Information validée à examiner pour le dossier</b> « ${esc(x.titre)} » — ${esc(x.motif)}
+${esc(x.libelle || '')}
+<b>Le dossier n’est pas modifié.</b> Si l’information éclaire le lien entre les affaires : rédiger la mise à jour dans sa section (data/hub-matiere/${esc(x.slug)}.json, sur une branche), relire /brouillons/territoires/dossier-${esc(x.slug)}/, puis fusion de la PR = GO. Sinon, rien à faire : l’information reste sur la fiche.`;
+}
 export function texteBloquee(b) {
   return `⚠️ <b>${b.portee === 'territoire' ? 'Information territoriale validée mais NON intégrée' : 'Enrichissement validé mais NON intégré'} aux pages</b> — ${esc(b.portee === 'territoire' ? (b.territoire || 'territoire') : (b.etablissement || b.case_id || b.id))}\n${esc(b.libelle || '')}\nMotif : ${esc(b.raison)}\nLa validation est conservée ; aucune page n’a été modifiée. Aucun nouveau GO n’est demandé : une revue ciblée de la page est nécessaire.`;
 }

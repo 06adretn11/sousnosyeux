@@ -523,27 +523,28 @@
    ],
    "divergence": "D6",
    "decision": {
-    "ref": "DST-05, DST-07",
-    "le": "2026-12-01",
-    "texte": "Une absence de bloc dédié ne peut pas être la raison d’un rejet ; un GO pour enrichir un Hub doit engendrer une publication."
+    "ref": "ULT-03 (remplace DST-05, DST-07)",
+    "le": "2026-12-05",
+    "texte": "Un fait propre à une affaire n’est jamais présenté comme commun ; un dossier éditorial reçoit une information dans un bloc existant, sinon elle est à examiner ; une navigation territoriale ne reçoit rien d’elle-même."
    },
-   "attendu": "Sans bloc adapté : nouveau bloc préparé, visible dans la proposition avant le GO, créé à la projection.",
+   "attendu": "Dossier sans bloc adapté : blocage nommé (« aucun bloc existant… revue ciblée »), validation conservée, aucun GO redemandé ; jamais de bloc créé d’office ; navigation : rien.",
    "mode": "deterministe",
    "surfaces": [
     "hub"
    ],
    "composants": [
     "scripts/lib/destinations.mjs",
-    "web/src/lib/hub-matiere.ts"
+    "scripts/lib/qualification-hubs.mjs"
    ],
    "controles": [
-    "destinationsDe : nouveau_bloc"
+    "destinationsDe : bloques"
    ],
    "instructions": [],
    "tests": {
     "scripts": [
-     "scripts/qa/test-hub-nouveau-bloc.mjs",
-     "scripts/qa/test-destinations.mjs"
+     "scripts/qa/test-destinations.mjs",
+     "scripts/qa/test-confirmation-enrichissement.mjs",
+     "scripts/qa/test-dossiers-editoriaux.mjs"
     ],
     "banc": [
      "B17"
@@ -552,23 +553,17 @@
    "cycle": "testee_local",
    "hypotheses": [
     {
-     "quoi": "nom et place du nouveau bloc",
-     "valeur": "déduit de la nature du fait (nouveauBlocDe), annoncé avant le GO",
-     "effet": "titre de section choisi par le code, pas par l’éditeur",
-     "nature": "hypothese"
-    },
-    {
-     "quoi": "création du bloc",
-     "valeur": "au rendu du Hub (aucune écriture dans la matière du Hub)",
-     "effet": "le bloc n’existe pas dans data/hub-matiere tant qu’aucun fait ne l’alimente",
+     "quoi": "bloc « approprié »",
+     "valeur": "blocDe(nature, groupes du Hub) — correspondance par nature du fait",
+     "effet": "une information dont la nature n’a pas de bloc du même sens est bloquée pour revue, même si un humain l’aurait placée",
      "nature": "hypothese"
     }
    ],
-   "empreinte": "0a7a1df9d478",
+   "empreinte": "19c0853c391b",
    "evalue": {
-    "empreinte": "0a7a1df9d478",
-    "le": "2026-12-05",
-    "par": "hypothèses d’implémentation déclarées et revues (finalisation, PR 194)"
+    "empreinte": "19c0853c391b",
+    "le": "2026-12-07",
+    "par": "fusion de main (PR 196) : ULT-03 remplace DST-05/07 — destinations.mjs, B17, test-destinations, test-confirmation-enrichissement revus ; test-hub-nouveau-bloc retiré"
    },
    "ouverte": true
   },

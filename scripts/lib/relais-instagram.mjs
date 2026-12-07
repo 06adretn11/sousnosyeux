@@ -230,8 +230,9 @@ export async function examinerInstagram({ c, base, deps, act, rejouer = false, i
   const { port, compo, activation, holds, ledger } = deps;
   const now = compo.now;
   const amorcage = !!deps.amorcage && deps.amorcage === base;
-  // Un GO dont la publication a échoué puis été RELANCÉE par l'éditeur (résolution « relance: … », data/relais-relancer.json) ne vaut plus décision pour cet événement.
-  const props = (await port.propositionsInstagramDeEvenement(base)).filter((p) => !ignorer.has(p.proposal_id) && !String(p.resolution ?? '').startsWith('relance:'));
+  // Ne valent plus décision pour cet événement : un GO dont la publication a échoué puis été RELANCÉE par l'éditeur (« relance: … », data/relais-relancer.json), et un GO
+  // NON EXÉCUTÉ au recontrôle (« obsolete: … », « bloque: … ») — le message promet alors une nouvelle proposition si l'événement reste éligible (05/12, FR-2026-0005).
+  const props = (await port.propositionsInstagramDeEvenement(base)).filter((p) => !ignorer.has(p.proposal_id) && !/^(?:relance|obsolete|bloque):/.test(String(p.resolution ?? '')));
   const ouverte = props.find((p) => !p.decision && !p.resolution && new Date(p.expire_at) > now);
   if (props.some((p) => p.decision === 'GO_I' || p.decision === 'REFUS')) return { etat: 'ignore' };       // décidé : jamais reproposé
   if (await ledger.lire(base, CANAL_INSTAGRAM)) return { etat: 'ignore' };                                  // déjà diffusé (ou en cours) sur Instagram : une seule fois par événement

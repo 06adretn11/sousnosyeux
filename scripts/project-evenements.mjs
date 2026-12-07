@@ -17,9 +17,10 @@ import { connecter } from './lib/neon.mjs';
 import { fichesConcernees } from './lib/pages-concernees.mjs';
 import { lireMatiereValidee } from './lib/matiere-validee.mjs';
 import { construireMatiere } from './lib/destinations.mjs';
+import { dossiersPublies } from './lib/qualification-hubs.mjs';
 import { enregistrerHub } from './lib/diagnostic-territoire.mjs';
 import { hubsApprouves, hashMatiere, CHEMIN_MATIERE, CHEMIN_APPROUVE } from './lib/hub-publication.mjs';
-import { prevenirUneFois, texteBloquee, texteConservee } from './lib/prevenir.mjs';
+import { prevenirUneFois, texteBloquee, texteConservee, texteADossier } from './lib/prevenir.mjs';
 import { holdsPour } from './lib/holds.mjs';
 
 const DIFF = process.argv.includes('--diff');
@@ -87,7 +88,10 @@ for (const [slug, a] of Object.entries(approbations)) {
 const hubsApprouvesCourants = Object.fromEntries(Object.entries(approbations).map(([s, a]) => [s, { hash: a.hash, titre: a.titre }]));
 for (const x of decisionsHub) if (!approbations[x.slug] && matieresHub[x.slug]) console.log(`· Hub « ${x.slug} » : aucun GO sur une version retrouvable — non publié (nouveau GO requis)`);
 for (const [slug, a] of Object.entries(approbations)) if (a.source === 'instantane' && matieresHub[slug] && hashMatiere(matieresHub[slug]) !== a.hash) console.log(`· Hub « ${slug} » : modification en attente de validation — dernière version approuvée maintenue`);
-const { matiere, bloques, conservees } = construireMatiere(await lireMatiereValidee(sql), {
+// Dossiers éditoriaux PUBLIÉS : plus d'insertion automatique dans leurs blocs (une information pertinente est proposée au message de décision, puis rédigée).
+const dossiers = dossiersPublies(lireSi);
+const { matiere, bloques, conservees, aExaminer } = construireMatiere(await lireMatiereValidee(sql), {
+  dossiers,
   publiques: new Set(ids), holds, approuvees: new Set(Object.keys(fiches)), cases: new Map(casesPubliques.map((c) => [c.case_id, { commune: c.commune, departement: c.departement, etablissement: c.etablissement }])), hubs,
 });
 const doc = { _meta: { projection: 'evenements-v0', note: 'Compilé depuis Neon (case_events, reviews, informations validées) par scripts/project-evenements.mjs. Ne pas éditer à la main.' }, affaires: parAffaire, fiches_approuvees: fiches, matiere, ...(Object.keys(hubsApprouvesCourants).length ? { hubs_approuves: hubsApprouvesCourants } : {}) };
@@ -116,6 +120,8 @@ if (!DIFF) for (const b of bloques) await prevenirUneFois(sql, { cle: `matiere:$
 // Une information validée SANS page concernée (ni fiche approuvée, ni Hub publié) : confirmation de PERSISTANCE, une seule fois, sans promesse de publication.
 // L'issue vient du résultat réel de la projection ci-dessus, jamais du statut « publiée » de l'affaire.
 if (!DIFF) for (const f of conservees) await prevenirUneFois(sql, { cle: `matiere:conservee:${f.id}`, resultat: 'conservee', texte: texteConservee(f) });
+// Information validée à EXAMINER pour un dossier éditorial publié : rappel UNE fois (le dossier ne change pas ; sa mise à jour est rédigée puis validée).
+if (!DIFF) for (const x of aExaminer) await prevenirUneFois(sql, { cle: `dossier:${x.slug}:${x.id}`, resultat: 'dossier_a_examiner', texte: texteADossier(x) });
 // Instantanés des versions approuvées : écrits quand le GO porte sur la matière COURANTE (jamais réécrits tant que la version approuvée est la même).
 const instantanesAEcrire = Object.entries(approbations).filter(([s, a]) => a.source === 'courante' && !(instantanesHub[s] && hashMatiere(instantanesHub[s]) === a.hash));
 if (!DIFF) for (const [s] of instantanesAEcrire) { mkdirSync(new URL('../data/hub-approuve/', import.meta.url), { recursive: true }); writeFileSync(new URL(`../${CHEMIN_APPROUVE(s)}`, import.meta.url), JSON.stringify(matieresHub[s], null, 2) + '\n', 'utf8'); console.log(`✅ version approuvée conservée : ${CHEMIN_APPROUVE(s)}`); }

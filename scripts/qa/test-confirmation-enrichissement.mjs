@@ -53,15 +53,11 @@ t('seul verifier-site (après lecture du site servi) annonce « publié et véri
 
 console.log('\n  3. VALIDÉ MAIS BLOQUÉ — motif exact, sans nouveau GO');
 t('le message porte le motif EXACT de la projection, dit que la validation est conservée et qu’aucun GO n’est redemandé', () => {
-  // Règle F1 (DST-05) : l'absence de bloc n'est plus un motif de blocage (voir le test suivant) ; le message de blocage reste le contrat pour tout autre motif.
-  const b = { id: 'f', case_id: 'G-1', etablissement: 'École C', portee: 'établissement', libelle: 'Selon la presse, des parents ont tenu un rassemblement.', raison: 'bordeaux-gironde : motif de blocage de la projection' };
-  const m = texteBloquee(b); assert.ok(m.includes(b.raison)); assert.match(m, /validation est conservée/); assert.match(m, /Aucun nouveau GO/);
+  // mobilisation de portée « Paris » : le dossier Paris l'accueillerait, mais son bloc « Justice » seul ne le peut pas → blocage nommé
+  const r = construireMatiere([fait({ case_id: 'G-1', etablissement: 'École C', portee: 'territoire', territoire: 'Paris' })], CTX({ approuvees: new Set() }));
+  assert.equal(r.bloques.length, 1); assert.equal(r.conservees.length, 0);                       // bloqué ≠ conservé sans page
+  const m = texteBloquee(r.bloques[0]); assert.ok(m.includes(r.bloques[0].raison)); assert.match(m, /aucun bloc existant/); assert.match(m, /validation est conservée/); assert.match(m, /Aucun nouveau GO/);
   assert.ok(!MAUVAIS.test(m));
-});
-t('aucun bloc existant approprié : PAS un blocage — l’information est projetée vers le Hub dans le nouveau bloc préparé (annoncé avant le GO), ni bloquée ni « conservée »', () => {
-  const r = construireMatiere([fait({ case_id: 'G-1', etablissement: 'École C' })], CTX({ approuvees: new Set() }));
-  assert.equal(r.bloques.length, 0); assert.equal(r.conservees.length, 0); assert.equal(r.matiere.length, 1);
-  assert.deepEqual(r.matiere[0].destinations.hubs, [{ hub: 'bordeaux-gironde', groupe: 'Familles, parents et associations', nouveau_bloc: true }]);
 });
 
 console.log('\n  4. NOUVELLE AFFAIRE — circuit et messages existants conservés');

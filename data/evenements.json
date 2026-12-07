@@ -704,7 +704,7 @@
       "hash": "30f7d4f0f4369ae3"
     },
     "FR-2026-0144": {
-      "hash": "55e3f9e426592b9a"
+      "hash": "d4a00e52e6400287"
     },
     "FR-2026-0149": {
       "hash": "e01f1cc21374792a"
@@ -776,6 +776,40 @@
       }
     },
     {
+      "id": "0ac26ff1037b",
+      "nature": "parole",
+      "libelle": "Parole attribuée — Rachida Dati, la semaine dernière, a claqué la porte du dernier Conseil de Paris de la maire PS Anne Hidalgo pour dénoncer le : « Aucune action majeure n'a été mise en place pour connaître l'ampleur des faits commis »",
+      "realisation": "inconnue",
+      "portee": "établissement",
+      "acteur": "Rachida Dati",
+      "territoire": null,
+      "date": null,
+      "periode": null,
+      "source": {
+        "media": "Sud Ouest",
+        "url": "https://www.sudouest.fr/politique/education/paris-neuf-animateurs-d-une-ecole-maternelle-suspendus-pour-violences-physiques-et-sexuelles-apres-un-reportage-de-cash-investigation-27905599.php",
+        "publie_le": "2026-02-16"
+      },
+      "parole": {
+        "acteur": "Rachida Dati",
+        "qualite": "la semaine dernière, a claqué la porte du dernier Conseil de Paris de la maire PS Anne Hidalgo pour dénoncer le",
+        "citations": [
+          {
+            "texte": "Aucune action majeure n'a été mise en place pour connaître l'ampleur des faits commis"
+          }
+        ],
+        "extrait_partiel": false,
+        "contexte": "propos rapportés par le média, locuteur et qualité tels qu’écrits."
+      },
+      "etablissement": "École maternelle Saint-Dominique",
+      "case_id": "FR-2026-0005",
+      "event_id": null,
+      "destinations": {
+        "fiche": "FR-2026-0005",
+        "hubs": []
+      }
+    },
+    {
       "id": "0ad349d2135c",
       "nature": "mesure",
       "libelle": "Selon la presse, la collectivité a annoncé un plan de formation de ses agents au contact des enfants.",
@@ -833,12 +867,7 @@
       "event_id": null,
       "destinations": {
         "fiche": "FR-2026-0144",
-        "hubs": [
-          {
-            "hub": "seine-maritime",
-            "groupe": "Familles et associations"
-          }
-        ]
+        "hubs": []
       }
     },
     {
@@ -910,12 +939,7 @@
       "event_id": "273e440e-6aa9-4214-b672-bcb037b7564f",
       "destinations": {
         "fiche": "POC-05",
-        "hubs": [
-          {
-            "hub": "paris-11e",
-            "groupe": "Familles, avocats, syndicats, associations"
-          }
-        ]
+        "hubs": []
       }
     },
     {
@@ -1006,12 +1030,7 @@
       "event_id": null,
       "destinations": {
         "fiche": "FR-2026-0144",
-        "hubs": [
-          {
-            "hub": "seine-maritime",
-            "groupe": "Familles et associations"
-          }
-        ]
+        "hubs": []
       }
     },
     {
@@ -1102,12 +1121,7 @@
       "event_id": null,
       "destinations": {
         "fiche": "POC-06",
-        "hubs": [
-          {
-            "hub": "paris-11e",
-            "groupe": "Familles, avocats, syndicats, associations"
-          }
-        ]
+        "hubs": []
       }
     },
     {
@@ -1141,12 +1155,7 @@
       "event_id": null,
       "destinations": {
         "fiche": "POC-06",
-        "hubs": [
-          {
-            "hub": "paris-11e",
-            "groupe": "Familles, avocats, syndicats, associations"
-          }
-        ]
+        "hubs": []
       }
     },
     {
@@ -1180,12 +1189,7 @@
       "event_id": null,
       "destinations": {
         "fiche": "PARIS-006",
-        "hubs": [
-          {
-            "hub": "paris-11e",
-            "groupe": "Familles, avocats, syndicats, associations"
-          }
-        ]
+        "hubs": []
       }
     },
     {
@@ -1253,12 +1257,7 @@
       "event_id": null,
       "destinations": {
         "fiche": "POC-05",
-        "hubs": [
-          {
-            "hub": "paris-11e",
-            "groupe": "Familles, avocats, syndicats, associations"
-          }
-        ]
+        "hubs": []
       }
     },
     {
@@ -1393,12 +1392,7 @@
       "event_id": null,
       "destinations": {
         "fiche": "POC-05",
-        "hubs": [
-          {
-            "hub": "paris-11e",
-            "groupe": "Familles, avocats, syndicats, associations"
-          }
-        ]
+        "hubs": []
       }
     },
     {
@@ -1617,12 +1611,7 @@
       "event_id": "7b09ffe8-67e9-40a0-8b72-fdfbd0f1118d",
       "destinations": {
         "fiche": "FR-2026-0114",
-        "hubs": [
-          {
-            "hub": "bordeaux-gironde",
-            "groupe": "Ville de Bordeaux et Éducation nationale"
-          }
-        ]
+        "hubs": []
       }
     },
     {
@@ -1758,12 +1747,7 @@
       "event_id": null,
       "destinations": {
         "fiche": "POC-06",
-        "hubs": [
-          {
-            "hub": "paris-11e",
-            "groupe": "Familles, avocats, syndicats, associations"
-          }
-        ]
+        "hubs": []
       }
     },
     {
@@ -1797,6 +1781,40 @@
       "event_id": null,
       "destinations": {
         "fiche": "FR-2026-0027",
+        "hubs": []
+      }
+    },
+    {
+      "id": "6057bd612cb9",
+      "nature": "parole",
+      "libelle": "Parole attribuée — la plainte : « enfants ont pu être placés sous la responsabilité de personnes insuffisamment qualifiées ou plus encore d’individus dangereux »",
+      "realisation": "inconnue",
+      "portee": "établissement",
+      "acteur": "la plainte",
+      "territoire": null,
+      "date": null,
+      "periode": null,
+      "source": {
+        "media": "CNEWS",
+        "url": "https://www.cnews.fr/france/2026-02-16/paris-neuf-animateurs-dune-ecole-maternelle-suspendus-pour-violences-physiques-et",
+        "publie_le": "2026-02-16"
+      },
+      "parole": {
+        "acteur": "la plainte",
+        "qualite": null,
+        "citations": [
+          {
+            "texte": "enfants ont pu être placés sous la responsabilité de personnes insuffisamment qualifiées ou plus encore d’individus dangereux"
+          }
+        ],
+        "extrait_partiel": false,
+        "contexte": "propos rapportés par le média, locuteur et qualité tels qu’écrits."
+      },
+      "etablissement": "École maternelle Saint-Dominique",
+      "case_id": "FR-2026-0005",
+      "event_id": null,
+      "destinations": {
+        "fiche": "FR-2026-0005",
         "hubs": []
       }
     },
@@ -1854,6 +1872,39 @@
       "event_id": "35e25593-99f7-48be-b7c1-ed6fa3ae0b35",
       "destinations": {
         "fiche": "FR-2026-0139",
+        "hubs": []
+      }
+    },
+    {
+      "id": "62c20626a877",
+      "nature": "parole",
+      "libelle": "Parole attribuée — Jeanne : « Après, j'ai fait du sport à outrance pour reprendre le contrôle de mon corps, je voulais le rendre plus fort, moins vulnérable »",
+      "realisation": "inconnue",
+      "portee": "territoire",
+      "acteur": "Jeanne",
+      "territoire": "Bordeaux",
+      "date": null,
+      "periode": null,
+      "source": {
+        "media": "France Info",
+        "url": "https://www.franceinfo.fr/societe/pedocriminalite/temoignages-j-apprehende-de-le-revoir-la-derniere-fois-j-avais-des-yeux-d-enfant-a-bordeaux-d-anciennes-eleves-se-preparent-au-proces-de-leur-instituteur-juge-pour-viols-et-agressions-sexuelles_8304687.html",
+        "publie_le": "2026-11-29"
+      },
+      "parole": {
+        "acteur": "Jeanne",
+        "qualite": null,
+        "citations": [
+          {
+            "texte": "Après, j'ai fait du sport à outrance pour reprendre le contrôle de mon corps, je voulais le rendre plus fort, moins vulnérable"
+          }
+        ],
+        "extrait_partiel": false,
+        "contexte": "propos rapportés par le média, locuteur et qualité tels qu’écrits."
+      },
+      "case_id": "FR-2026-0061",
+      "event_id": null,
+      "destinations": {
+        "fiche": "FR-2026-0061",
         "hubs": []
       }
     },
@@ -1922,12 +1973,7 @@
       "event_id": null,
       "destinations": {
         "fiche": "POC-05",
-        "hubs": [
-          {
-            "hub": "paris-11e",
-            "groupe": "Familles, avocats, syndicats, associations"
-          }
-        ]
+        "hubs": []
       }
     },
     {
@@ -1961,12 +2007,7 @@
       "event_id": null,
       "destinations": {
         "fiche": "PARIS-006",
-        "hubs": [
-          {
-            "hub": "paris-11e",
-            "groupe": "Familles, avocats, syndicats, associations"
-          }
-        ]
+        "hubs": []
       }
     },
     {
@@ -2104,6 +2145,40 @@
       }
     },
     {
+      "id": "6c19a2c1591f",
+      "nature": "parole",
+      "libelle": "Parole attribuée — Martine (prénom d'emprunt) : « On ne sait pas si nos enfants sont victimes ou pas »",
+      "realisation": "inconnue",
+      "portee": "établissement",
+      "acteur": "Martine (prénom d'emprunt)",
+      "territoire": null,
+      "date": null,
+      "periode": null,
+      "source": {
+        "media": "France Culture",
+        "url": "https://www.radiofrance.fr/franceculture/podcasts/l-info-de-france-culture/violences-sexuelles-dans-le-periscolaire-a-paris-le-desarroi-des-parents-apres-de-nouvelles-suspensions-d-animateurs-9194534",
+        "publie_le": "2026-03-11"
+      },
+      "parole": {
+        "acteur": "Martine (prénom d'emprunt)",
+        "qualite": null,
+        "citations": [
+          {
+            "texte": "On ne sait pas si nos enfants sont victimes ou pas"
+          }
+        ],
+        "extrait_partiel": false,
+        "contexte": "propos rapportés par le média, locuteur et qualité tels qu’écrits."
+      },
+      "etablissement": "École Boulard",
+      "case_id": "FR-2026-0008",
+      "event_id": null,
+      "destinations": {
+        "fiche": "FR-2026-0008",
+        "hubs": []
+      }
+    },
+    {
       "id": "6ecb33b283ba",
       "nature": "parole",
       "libelle": "Parole attribuée — Pénélope, maman d'une élève scolarisée, elle, à l'école Titon dans le 11ème arrondissement : « Alors qu'un casseur écope de dix mois de prison pour des dégâts matériels, ces hommes qui ont altéré la vie de nos enfants sont relaxés par la justice, institution d'une indulgence coupable. La justice accorde moins de valeurs aux enfants qu'aux objets »",
@@ -2134,12 +2209,7 @@
       "event_id": null,
       "destinations": {
         "fiche": "POC-09",
-        "hubs": [
-          {
-            "hub": "paris-11e",
-            "groupe": "Familles, avocats, syndicats, associations"
-          }
-        ]
+        "hubs": []
       }
     },
     {
@@ -2176,12 +2246,7 @@
       "event_id": null,
       "destinations": {
         "fiche": "POC-05",
-        "hubs": [
-          {
-            "hub": "paris-11e",
-            "groupe": "Familles, avocats, syndicats, associations"
-          }
-        ]
+        "hubs": []
       }
     },
     {
@@ -2306,12 +2371,7 @@
       "event_id": null,
       "destinations": {
         "fiche": "PARIS-006",
-        "hubs": [
-          {
-            "hub": "paris-11e",
-            "groupe": "Familles, avocats, syndicats, associations"
-          }
-        ]
+        "hubs": []
       }
     },
     {
@@ -2345,12 +2405,7 @@
       "event_id": null,
       "destinations": {
         "fiche": "POC-05",
-        "hubs": [
-          {
-            "hub": "paris-11e",
-            "groupe": "Familles, avocats, syndicats, associations"
-          }
-        ]
+        "hubs": []
       }
     },
     {
@@ -2418,12 +2473,7 @@
       "event_id": null,
       "destinations": {
         "fiche": "POC-05",
-        "hubs": [
-          {
-            "hub": "paris-11e",
-            "groupe": "Familles, avocats, syndicats, associations"
-          }
-        ]
+        "hubs": []
       }
     },
     {
@@ -2491,12 +2541,7 @@
       "event_id": null,
       "destinations": {
         "fiche": "POC-06",
-        "hubs": [
-          {
-            "hub": "paris-11e",
-            "groupe": "Familles, avocats, syndicats, associations"
-          }
-        ]
+        "hubs": []
       }
     },
     {
@@ -2553,12 +2598,41 @@
       "event_id": null,
       "destinations": {
         "fiche": "POC-05",
-        "hubs": [
+        "hubs": []
+      }
+    },
+    {
+      "id": "8f9ed2b88987",
+      "nature": "parole",
+      "libelle": "Parole attribuée — Arnaud Gallais, cofondateur de Mouv’Enfants : « Nous pensons bien entendu aux victimes de violences physiques, psychologiques, de torture et de barbarie »",
+      "realisation": "inconnue",
+      "portee": "établissement",
+      "acteur": "Arnaud Gallais",
+      "territoire": null,
+      "date": "2025-04-18",
+      "periode": null,
+      "source": {
+        "media": "20 Minutes",
+        "url": "https://www.20minutes.fr/societe/4149187-20250418-ecole-privee-saint-dominique-neuilly-entendait-violence-travers-murs",
+        "publie_le": "2025-04-18"
+      },
+      "parole": {
+        "acteur": "Arnaud Gallais",
+        "qualite": "cofondateur de Mouv’Enfants",
+        "citations": [
           {
-            "hub": "paris-11e",
-            "groupe": "Familles, avocats, syndicats, associations"
+            "texte": "Nous pensons bien entendu aux victimes de violences physiques, psychologiques, de torture et de barbarie"
           }
-        ]
+        ],
+        "extrait_partiel": false,
+        "contexte": "propos rapportés par le média, locuteur et qualité tels qu’écrits."
+      },
+      "etablissement": "Institution Saint-Dominique",
+      "case_id": "FR-2026-0022",
+      "event_id": null,
+      "destinations": {
+        "fiche": "FR-2026-0022",
+        "hubs": []
       }
     },
     {
@@ -2592,12 +2666,7 @@
       "event_id": null,
       "destinations": {
         "fiche": "POC-05",
-        "hubs": [
-          {
-            "hub": "paris-11e",
-            "groupe": "Familles, avocats, syndicats, associations"
-          }
-        ]
+        "hubs": []
       }
     },
     {
@@ -2699,12 +2768,7 @@
       "event_id": null,
       "destinations": {
         "fiche": "FR-2026-0115",
-        "hubs": [
-          {
-            "hub": "landes",
-            "groupe": "Familles et associations d’aide aux victimes"
-          }
-        ]
+        "hubs": []
       }
     },
     {
@@ -2860,12 +2924,7 @@
       "event_id": null,
       "destinations": {
         "fiche": "POC-05",
-        "hubs": [
-          {
-            "hub": "paris-11e",
-            "groupe": "Familles, avocats, syndicats, associations"
-          }
-        ]
+        "hubs": []
       }
     },
     {
@@ -3009,12 +3068,7 @@
       "event_id": null,
       "destinations": {
         "fiche": "POC-05",
-        "hubs": [
-          {
-            "hub": "paris-11e",
-            "groupe": "Familles, avocats, syndicats, associations"
-          }
-        ]
+        "hubs": []
       }
     },
     {
@@ -3048,12 +3102,7 @@
       "event_id": null,
       "destinations": {
         "fiche": "FR-2026-0144",
-        "hubs": [
-          {
-            "hub": "seine-maritime",
-            "groupe": "Familles et associations"
-          }
-        ]
+        "hubs": []
       }
     },
     {
@@ -3087,12 +3136,7 @@
       "event_id": null,
       "destinations": {
         "fiche": "FR-2026-0023",
-        "hubs": [
-          {
-            "hub": "paris-11e",
-            "groupe": "Familles, avocats, syndicats, associations"
-          }
-        ]
+        "hubs": []
       }
     },
     {
@@ -3126,12 +3170,7 @@
       "event_id": null,
       "destinations": {
         "fiche": "FR-2026-0144",
-        "hubs": [
-          {
-            "hub": "seine-maritime",
-            "groupe": "Familles et associations"
-          }
-        ]
+        "hubs": []
       }
     },
     {
@@ -3199,12 +3238,41 @@
       "event_id": null,
       "destinations": {
         "fiche": "POC-05",
-        "hubs": [
+        "hubs": []
+      }
+    },
+    {
+      "id": "bf42bbaab5ca",
+      "nature": "parole",
+      "libelle": "Parole attribuée — Rachida Dati, la semaine dernière, a claqué la porte du dernier Conseil de Paris pour dénoncer le : « Aucune action majeure n'a été mise en place pour connaître l'ampleur des faits commis »",
+      "realisation": "inconnue",
+      "portee": "établissement",
+      "acteur": "Rachida Dati",
+      "territoire": null,
+      "date": null,
+      "periode": null,
+      "source": {
+        "media": "CNEWS",
+        "url": "https://www.cnews.fr/france/2026-02-16/paris-neuf-animateurs-dune-ecole-maternelle-suspendus-pour-violences-physiques-et",
+        "publie_le": "2026-02-16"
+      },
+      "parole": {
+        "acteur": "Rachida Dati",
+        "qualite": "la semaine dernière, a claqué la porte du dernier Conseil de Paris pour dénoncer le",
+        "citations": [
           {
-            "hub": "paris-11e",
-            "groupe": "Familles, avocats, syndicats, associations"
+            "texte": "Aucune action majeure n'a été mise en place pour connaître l'ampleur des faits commis"
           }
-        ]
+        ],
+        "extrait_partiel": false,
+        "contexte": "propos rapportés par le média, locuteur et qualité tels qu’écrits."
+      },
+      "etablissement": "École maternelle Saint-Dominique",
+      "case_id": "FR-2026-0005",
+      "event_id": null,
+      "destinations": {
+        "fiche": "FR-2026-0005",
+        "hubs": []
       }
     },
     {
@@ -3261,12 +3329,40 @@
       "event_id": null,
       "destinations": {
         "fiche": "FR-2026-0144",
-        "hubs": [
+        "hubs": []
+      }
+    },
+    {
+      "id": "c0bf185ac3f9",
+      "nature": "parole",
+      "libelle": "Parole attribuée — l'Ensemble Scolaire Saint-Genès La Salle : « Notre objectif est de développer une culture commune de vigilance collective et de protection des élèves. Nous le devons aux victimes et aux familles qui nous confient leurs enfants »",
+      "realisation": "inconnue",
+      "portee": "territoire",
+      "acteur": "l'Ensemble Scolaire Saint-Genès La Salle",
+      "territoire": "Bordeaux",
+      "date": null,
+      "periode": null,
+      "source": {
+        "media": "Sud Ouest",
+        "url": "https://www.sudouest.fr/gironde/bordeaux/ex-instituteur-accuse-de-17-viols-a-bordeaux-l-ecole-saint-genes-retire-sa-constitution-de-partie-civile-31730394.php",
+        "publie_le": "2026-11-30"
+      },
+      "parole": {
+        "acteur": "l'Ensemble Scolaire Saint-Genès La Salle",
+        "qualite": null,
+        "citations": [
           {
-            "hub": "seine-maritime",
-            "groupe": "Familles et associations"
+            "texte": "Notre objectif est de développer une culture commune de vigilance collective et de protection des élèves. Nous le devons aux victimes et aux familles qui nous confient leurs enfants"
           }
-        ]
+        ],
+        "extrait_partiel": false,
+        "contexte": "propos rapportés par le média, locuteur et qualité tels qu’écrits."
+      },
+      "case_id": "FR-2026-0061",
+      "event_id": null,
+      "destinations": {
+        "fiche": "FR-2026-0061",
+        "hubs": []
       }
     },
     {
@@ -3560,12 +3656,7 @@
       "event_id": null,
       "destinations": {
         "fiche": "FR-2026-0144",
-        "hubs": [
-          {
-            "hub": "seine-maritime",
-            "groupe": "Familles et associations"
-          }
-        ]
+        "hubs": []
       }
     },
     {
@@ -3633,12 +3724,7 @@
       "event_id": null,
       "destinations": {
         "fiche": "POC-09",
-        "hubs": [
-          {
-            "hub": "paris-11e",
-            "groupe": "Familles, avocats, syndicats, associations"
-          }
-        ]
+        "hubs": []
       }
     },
     {
@@ -3733,12 +3819,7 @@
       "event_id": "a2309d79-f615-4685-b2de-1a4fb52d22b1",
       "destinations": {
         "fiche": "POC-05",
-        "hubs": [
-          {
-            "hub": "paris-11e",
-            "groupe": "Familles, avocats, syndicats, associations"
-          }
-        ]
+        "hubs": []
       }
     },
     {

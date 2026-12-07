@@ -5,8 +5,8 @@
 | | |
 |---|---|
 | Territoire | Seine-Maritime (département : Seine-Maritime) |
-| Généré le | 2026-12-02 |
-| Empreinte du dossier | `21b308fe38cd5fae` |
+| Généré le | 2026-12-07 |
+| Empreinte du dossier | `a3f588cd2e0e6b95` |
 | Page à publier | `/territoires/seine-maritime/` — matière `data/hub-matiere/seine-maritime.json`, empreinte `a810e2f885009f57` (c’est elle que « PUBLIER LE HUB » autorise) |
 | Publiable en l’état | ❌ non — aucune page de Hub n’existe pour ce territoire ; la publication est un acte distinct |
 
@@ -107,6 +107,6 @@ _Dates de publication des articles, pas dates des faits._
 - [ ] Chaque affirmation relue sur la source citée
 - [ ] Aucune information interdite (nom, âge, nombre exact d’enfants, détail des faits)
 - [ ] L’apport territorial est réel (pas un simple cumul de fiches)
-- [ ] Approbation portant sur l’empreinte `21b308fe38cd5fae`
+- [ ] Approbation portant sur l’empreinte `a3f588cd2e0e6b95`
 
 _Ce dossier est un brouillon. Une page de Hub n’existera qu’après ta validation explicite, sur cette empreinte._

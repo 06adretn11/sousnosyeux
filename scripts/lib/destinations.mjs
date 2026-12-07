@@ -15,7 +15,8 @@
 // visible dans le message), jamais une insertion forcée dans un bloc d'un autre sens. Seule raison de rejet : l'absence de sens éditorial — décision humaine.
 // =====================================================================
 import { HUBS_PERIMETRES } from './diagnostic-territoire.mjs';
-import { designerLocuteur } from './paroles-attribuees.mjs';
+import { accueilleAutomatiquement, DOSSIERS_EDITORIAUX } from './qualification-hubs.mjs';
+import { designerLocuteur, RE_FONCTION_PUBLIQUE, RE_ROLE_AFFAIRE } from './paroles-attribuees.mjs';
 import { neutraliserDecomptes } from './garde-publique.mjs';
 
 /**
@@ -86,12 +87,20 @@ export function destinationsDe(fait, ctx) {
   if (fait.nature === 'acte_procédural') return out;
   for (const [hub, p] of Object.entries(HUBS_PERIMETRES)) {
     if (!ctx.hubs[hub]?.publie) continue;
+    // Statut éditorial (qualification-hubs.mjs) : une navigation territoriale ne reçoit rien d'elle-même ; un dossier éditorial ne reçoit qu'une information
+    // de portée territoriale. Un fait propre à UNE affaire va sur SA fiche : il n'est jamais présenté comme commun aux affaires d'un regroupement.
+    if (!accueilleAutomatiquement(hub, fait)) continue;
+    // Dossier PUBLIÉ (ctx.dossiers) : plus aucune insertion automatique — une information pertinente y est PROPOSÉE (lignesDeFait), jamais ajoutée.
+    if (ctx.dossiers?.[hub]) continue;
     const dedans = fait.portee === 'territoire'
       ? territoireDansHub(fait.territoire, p.zone, departementDeCommune)
       : p.test(c);                                                                              // fait d'affaire : l'affaire est dans le périmètre
     if (!dedans) continue;
     const groupe = blocDe(fait.nature, ctx.hubs[hub].groupes);
-    out.hubs.push(groupe ? { hub, groupe } : { hub, groupe: nouveauBlocDe(fait.nature), nouveau_bloc: true });
+    // ULT-03 (05/12) l'emporte sur DST-05 (01/12) : depuis la PR 196, seul un DOSSIER éditorial reçoit automatiquement (une navigation territoriale ne reçoit rien) ;
+    // pour un dossier, « bloc existant, sinon à examiner » — jamais de nouveau bloc créé d'office. nouveauBlocDe reste pour le rendu des blocs déjà annoncés.
+    if (groupe) out.hubs.push({ hub, groupe });
+    else out.bloques.push(`${hub} : aucun bloc existant ne peut accueillir cette information (${fait.nature}) sans modifier le sens de la page — revue ciblée`);
   }
   return out;
 }
@@ -117,6 +126,30 @@ function lignesDeFait(f, ctx, site) {
   }
   if (d.fiche) out.push(`fiche ${d.fiche} — ${site}/affaires/${d.fiche.toLowerCase()}/`);
   for (const b of d.bloques) out.push(`non intégrable : ${b}`);
+  for (const x of dossiersAExaminer(f, ctx)) out.push(`proposition de mise à jour du dossier « ${x.titre} » (${site}/territoires/${x.slug}/) : ${x.motif} — à qualifier et rédiger dans sa section après validation ; rien n’est ajouté automatiquement`);
+  return out;
+}
+
+// Témoignage individuel : parole d'une personne de l'affaire (parent, élève, famille…) qui ne parle ni pour une institution ni pour une organisation (avocat, collectif…).
+const temoignage = (f) => { const qui = `${f.parole?.acteur ?? f.acteur ?? ''} ${f.parole?.qualite ?? ''}`; return f.nature === 'parole' && RE_ROLE_AFFAIRE.test(qui) && !RE_FONCTION_PUBLIQUE.test(qui); };
+
+/**
+ * Dossiers éditoriaux PUBLIÉS (ctx.dossiers : { slug: { titre, ids } }) pour lesquels une information validée est à EXAMINER — jamais insérée. Critère : la pertinence
+ * possible pour le lien transversal, que seule la qualification humaine tranche : (1) une information sur une affaire RATTACHÉE au dossier (acte de procédure, mesure
+ * d'une école, mobilisation d'un collectif, parole d'un avocat ou d'une institution…), sauf le témoignage individuel, qui reste à la fiche ; (2) une information de
+ * portée territoriale contenue dans la zone du dossier (mesure de la Ville…).
+ * @returns {{slug:string, titre:string, motif:string}[]}
+ */
+export function dossiersAExaminer(f, ctx) {
+  const out = [];
+  const c = ctx.cases.get(f.case_id);
+  const rattachable = f.portee !== 'territoire' && c && ctx.publiques.has(f.case_id) && !ctx.holds.has(f.case_id) && !temoignage(f);
+  for (const [slug, x] of Object.entries(ctx.dossiers ?? {})) {
+    const q = DOSSIERS_EDITORIAUX[slug] ?? {};
+    const territorial = f.portee === 'territoire' && q.zone && territoireDansHub(f.territoire, q.zone, new Map());
+    const rattachee = rattachable && (x.ids ?? []).includes(f.case_id);
+    if (territorial || rattachee) out.push({ slug, titre: x.titre, motif: territorial ? `information de portée « ${f.territoire} »` : `information sur une affaire rattachée (${c.etablissement ?? f.case_id})` });
+  }
   return out;
 }
 
@@ -145,12 +178,13 @@ export function pagesParFait(faits, ctx, site = 'https://sousnosyeux.org') {
 
 /** Projection publique : SEULES les informations qui ont au moins une destination ; le reste ne quitte jamais Neon. Pas de citation (preuve ≠ publication). */
 export function construireMatiere(faits, ctx) {
-  const matiere = [], bloques = [], conservees = [];
+  const matiere = [], bloques = [], conservees = [], aExaminer = [];
   for (const f of faits) {
     const d = destinationsDe(f, ctx);
     // Un fait de territoire n'est pas « de » l'établissement par lequel il a été découvert : ni son nom ni son identifiant ne servent à le présenter.
     const terr = f.portee === 'territoire';
     const id_ = { id: f.id, case_id: terr ? null : f.case_id, etablissement: terr ? null : f.etablissement ?? null, portee: f.portee, territoire: f.territoire ?? null, libelle: f.libelle };
+    for (const x of dossiersAExaminer(f, ctx)) aExaminer.push({ ...id_, ...x });   // rappel durable (project-evenements) : la mise à jour du dossier reste à rédiger
     for (const b of d.bloques) bloques.push({ ...id_, raison: b });
     if (!d.fiche && !d.hubs.length) { if (!d.bloques.length) conservees.push(id_); continue; }
     const pp = f.nature === 'parole' && f.parole ? paroleProjetee(f) : null;
@@ -160,5 +194,5 @@ export function construireMatiere(faits, ctx) {
     });
   }
   matiere.sort((a, b) => a.id.localeCompare(b.id));
-  return { matiere, bloques, conservees };
+  return { matiere, bloques, conservees, aExaminer };
 }

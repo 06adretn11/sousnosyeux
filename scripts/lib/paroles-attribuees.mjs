@@ -37,7 +37,7 @@ const MOTS = (s) => (String(s).match(/[\p{L}\p{N}'’-]+/gu) || []).length;
 const RE_FP = /(?:^|[^a-z])(?:me|m e|maitre|avocate?s?|procureure?s?|parquet|magistrate?|juges?|maire|edile|adjointe?|elue?s?|mairie|ville|municipalite|commune|rectorat|recteur|rectrice|academie|ministere|ministre|prefet|prefete|prefecture|directeur|directrice|direction|porte-parole|syndicat|syndicaliste|association|collectif|presidente?|inspect[a-z]*|gendarmerie|gendarmes?|police|policiers?|enqueteurs?|communique|conseil|deputee?|senat[a-z]*|diocese|eveque|unaape|fcpe|fsu|snuipp|cofondat[a-z]*|fondat[a-z]*|responsables?|delegue[a-z]*|secretaire|office|ofmin|brigade)(?![a-z])/;
 const RE_RA = /(?:^|[^a-z])(?:meres?|peres?|parents?|parentes?|mamans?|papas?|victimes?|eleves?|collegien[a-z]*|lyceen[a-z]*|familles?|enseignante?s?|institut[a-z]*|professeure?s?|animat[a-z]*|atsem|membre|plaignant[a-z]*|temoins?|ancien(?:ne)?s?|camarade[a-z]*|habitant[a-z]*|voisin[a-z]*|riverain[a-z]*)(?![a-z])/;
 export const RE_FONCTION_PUBLIQUE = { test: (s) => RE_FP.test(aplat(s)) };
-const RE_ROLE_AFFAIRE = { test: (s) => RE_RA.test(aplat(s)) };
+export const RE_ROLE_AFFAIRE = { test: (s) => RE_RA.test(aplat(s)) };
 const RE_NOM_COMPLET = /^(?:M\.|Mme)?\s*([A-ZÉÈÀÎ][\p{L}'’-]+(?:\s+(?:de\s+|du\s+|d['’])?[A-ZÉÈÀÎ][\p{L}'’-]+)+)(?:\s+([a-zà-ÿ].*))?$/u;
 const RE_OBJET = /^(?:le|la|l['’]|un|une)\s*(?:courriel|mail|document|lettre|courrier|message|texte|rapport|communiqué|journal|plainte|note|tract|post|publication)\b/i;   // un document cité : sa désignation n'est pas une personne
 const RE_VAGUE = /^(?:celui|celle|ceux|celles|l['’]un|l['’]une|-t-|ce dernier|cette derni[eè]re|l['’]int[ée]ress[ée]e?)\b|^(?:le|la|l['’]|un|une|cet|cette|ce)\s*[\p{L}'’-]+$/u;
