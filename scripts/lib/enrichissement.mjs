@@ -32,7 +32,9 @@ export function problemeDate(e) {
 // distinctes peuvent partager la même date et le même type : le texte départage, pour ne jamais en écarter une en silence.
 const cleEtape = (e) => (e.date_nature === 'evenement' && analyserDate(e.date)?.precision === 'jour' ? `${e.date}|${e.type}` : `${e.date}|${e.type}|${e.texte}`);
 
-export function composerEnrichissement({ approuve, patch }) {
+// `etat` : la fiche REJOINT l'état déjà inscrit pour la carte (`statutCarte`, appliqué par une correction de données versionnée avec GO) — jamais l'inverse.
+// Un état de fiche différent de celui de la carte est refusé : l'enrichissement ne décide jamais d'un état.
+export function composerEnrichissement({ approuve, patch, statutCarte = null }) {
   const refus = [];
   if (!approuve?.d) return { ok: false, refus: ['aucun dossier approuvé pour cette affaire'] };
   if (!patch || typeof patch !== 'object') return { ok: false, refus: ['aucune matière d’enrichissement'] };
@@ -59,8 +61,13 @@ export function composerEnrichissement({ approuve, patch }) {
     if (!/^https:\/\/\S+$/.test(e?.source?.url ?? '') || !e?.source?.media || e?.source?.categorie === CATEGORIE_DOCUMENT) refus.push(`${n} : source de presse https avec média exigée`);
   }
   if (patch.inconnues !== undefined && (!Array.isArray(patch.inconnues) || !patch.inconnues.length || patch.inconnues.some((x) => typeof x !== 'string' || !x.trim() || x.length > 600))) refus.push('inconnues : liste non vide de phrases de 600 caractères au plus');
+  if (patch.etat !== undefined) {
+    const x = patch.etat;
+    if (!x?.statut_affiche || x.statut_affiche !== statutCarte) refus.push(`état : « ${x?.statut_affiche ?? '?'} » ≠ état de la carte « ${statutCarte ?? '?'} » — appliquer d'abord la correction de données (GO), la fiche ne fait que la rejoindre`);
+    if (!/^Selon /.test(x?.texte ?? '') || String(x.texte).length > 700 || !x?.titre || !x?.meta) refus.push('état : titre, meta et texte attribué (« Selon… », 700 caractères au plus) exigés');
+  }
   refus.push(...validerActeurs(patch.acteurs_de_terrain));
-  if (!(patch.deroule_ajouts || []).length && !(patch.deroule_presse || []).length && !patch.inconnues && !compterPoints(patch.acteurs_de_terrain)) refus.push('matière vide');
+  if (!(patch.deroule_ajouts || []).length && !(patch.deroule_presse || []).length && !patch.inconnues && !patch.etat && !compterPoints(patch.acteurs_de_terrain)) refus.push('matière vide');
   if (refus.length) return { ok: false, base, refus };
 
   const dossier = structuredClone(approuve.d);
@@ -68,6 +75,14 @@ export function composerEnrichissement({ approuve, patch }) {
   const ajouts = [...(patch.deroule_ajouts || []), ...(patch.deroule_presse || [])].filter((e) => !deja.has(cleEtape(e)));
   dossier.deroule = [...(dossier.deroule || []), ...ajouts];
   if (patch.inconnues) dossier.inconnues = patch.inconnues;
+  if (patch.etat) {
+    const { statut_affiche, titre, meta, texte, cat } = patch.etat;
+    dossier.statut_affiche = statut_affiche;
+    dossier.etat_actuel = [texte];
+    dossier.faits = texte;
+    dossier.synthese = { ...(dossier.synthese || {}), decision: texte };
+    dossier.situation = { ...(dossier.situation || {}), decision: { label: 'Situation judiciaire', titre, meta, cat: cat ?? 'blue', texte } };
+  }
   if (patch.acteurs_de_terrain) dossier.acteurs_de_terrain = patch.acteurs_de_terrain;
   return { ok: true, refus: [], dossier, ajouts, base, apres: hashDossier(dossier) };
 }

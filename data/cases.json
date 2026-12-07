@@ -7,7 +7,7 @@
     "source": "neon",
     "note": "Artefact COMPILÉ depuis Neon par scripts/project-public.mjs. Ne pas éditer à la main.",
     "projection": "public-whitelist-v0",
-    "generated_at": "2026-12-03"
+    "generated_at": "2026-12-07"
   },
   "cases": [
     {
@@ -281,6 +281,13 @@
           "is_primary": false
         },
         {
+          "url": "https://www.lejdd.fr/Societe/violences-dans-le-periscolaire-parisien-16-personnes-en-garde-a-vue-pour-des-faits-commis-a-lecole-saint-dominique-174447",
+          "media": "Le Journal du Dimanche",
+          "publication_date": "2026-05-20",
+          "source_type": "presse",
+          "is_primary": false
+        },
+        {
           "url": "https://www.lejdd.fr/Societe/periscolaire-a-paris-la-mairie-accusee-davoir-maintenu-un-animateur-malgre-une-plainte-pour-agressions-sexuelles-174609",
           "media": "Le Journal du Dimanche",
           "publication_date": "2026-05-23",
@@ -291,13 +298,6 @@
           "url": "https://www.lejdd.fr/Societe/scandale-du-periscolaire-nouvelle-plainte-contre-des-responsables-parisiens-185787",
           "media": "Le Journal du Dimanche",
           "publication_date": "2026-10-11",
-          "source_type": "presse",
-          "is_primary": false
-        },
-        {
-          "url": "https://www.lejdd.fr/Societe/violences-dans-le-periscolaire-parisien-16-personnes-en-garde-a-vue-pour-des-faits-commis-a-lecole-saint-dominique-174447",
-          "media": "Le Journal du Dimanche",
-          "publication_date": "2026-05-20",
           "source_type": "presse",
           "is_primary": false
         },
