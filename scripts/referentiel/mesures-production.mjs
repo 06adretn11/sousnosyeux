@@ -307,14 +307,17 @@ export async function mesurer(sql) {
         (select count(*)::int from new_case_proposals where decided_by like '%Telegram%' and decision in ('ACCEPT', 'REJECT') and applied_at is null) nc_attente,
         (select count(*)::int from new_case_proposals where decided_by like '%Telegram%' and decision = 'REJECT' and applied_at is null) nc_attente_reject,
         (select count(*)::int from new_case_proposals where decided_by like '%Telegram%' and decision in ('ACCEPT', 'REJECT') and applied_at is null and decided_at <= now() - ${FENETRE}::interval) nc_attente_stock,
-        (select count(*)::int from state_proposals where decision = 'ACCEPT' and applied_event_id is null and decided_at <= now() - ${FENETRE}::interval) sp_attente_stock,
-        (select extract(day from now() - min(decided_at))::int from (select decided_at from new_case_proposals where decided_by like '%Telegram%' and decision in ('ACCEPT', 'REJECT') and applied_at is null union all select decided_at from state_proposals where decision = 'ACCEPT' and applied_event_id is null) x) attente_age_max_j,
+        (select count(*)::int from state_proposals where decision = 'ACCEPT' and applied_event_id is null and analysis_action = 'STATE_CHANGE' and decided_at <= now() - ${FENETRE}::interval) sp_attente_stock,
+        (select extract(day from now() - min(decided_at))::int from (select decided_at from new_case_proposals where decided_by like '%Telegram%' and decision in ('ACCEPT', 'REJECT') and applied_at is null union all select decided_at from state_proposals where decision = 'ACCEPT' and applied_event_id is null and analysis_action = 'STATE_CHANGE') x) attente_age_max_j,
         (select (array_agg(left(proposal_id::text, 8) order by decided_at))[1:10] from new_case_proposals where decided_by like '%Telegram%' and decision in ('ACCEPT', 'REJECT') and applied_at is null) nc_ids,
         (select count(*)::int from state_proposals where decided_at > now() - ${FENETRE}::interval and decision = 'ACCEPT' and applied_event_id is not null) sp_appliques,
-        (select count(*)::int from state_proposals where decision = 'ACCEPT' and applied_event_id is null) sp_attente,
-        (select (array_agg(left(proposal_id::text, 8) order by decided_at))[1:10] from state_proposals where decision = 'ACCEPT' and applied_event_id is null) sp_ids`)) ?? [];
+        -- appliquer-decisions.mjs : un ACCEPT d'ENRICHISSEMENT (paroles attribuées) n'écrit AUCUN événement par conception — sans applied_event_id pour toujours.
+        -- Seul un changement d'état (STATE_CHANGE) accepté sans événement est une décision réellement non appliquée (ou retenue par un HOLD).
+        (select count(*)::int from state_proposals where decision = 'ACCEPT' and applied_event_id is null and analysis_action = 'STATE_CHANGE') sp_attente,
+        (select count(*)::int from state_proposals where decision = 'ACCEPT' and applied_event_id is null and analysis_action is distinct from 'STATE_CHANGE') sp_sans_evenement,
+        (select (array_agg(left(proposal_id::text, 8) order by decided_at))[1:10] from state_proposals where decision = 'ACCEPT' and applied_event_id is null and analysis_action = 'STATE_CHANGE') sp_ids`)) ?? [];
     if (r) Object.assign(sortie.go, { appliques: n(r.nc_appliques) + n(r.sp_appliques), en_attente: n(r.nc_attente) + n(r.sp_attente),
-      en_attente_detail: { affaires_accept: n(r.nc_attente) - n(r.nc_attente_reject), affaires_reject: n(r.nc_attente_reject), etats_accept: n(r.sp_attente), anterieurs_7j: n(r.nc_attente_stock) + n(r.sp_attente_stock), age_max_jours: n(r.attente_age_max_j) }, ids_en_attente: idsSurs([...(r.nc_ids || []), ...(r.sp_ids || [])], 20) });
+      en_attente_detail: { affaires_accept: n(r.nc_attente) - n(r.nc_attente_reject), affaires_reject: n(r.nc_attente_reject), etats_accept: n(r.sp_attente), enrichissements_sans_evenement: n(r.sp_sans_evenement), anterieurs_7j: n(r.nc_attente_stock) + n(r.sp_attente_stock), age_max_jours: n(r.attente_age_max_j) }, ids_en_attente: idsSurs([...(r.nc_ids || []), ...(r.sp_ids || [])], 20) });
   }
   trous.push('go.en_attente compte TOUTES les décisions enregistrées non appliquées (flux + stock) ; go.non_verifies = diffusions sociales envoyées non vérifiées (les fiches et Hubs vérifiés en ligne ne sont pas tracés en base)');
   // Un identifiant de proposition seul n'est pas actionnable : affaire et nature de chaque GO échoué ou non appliqué listé (lecture seule).
