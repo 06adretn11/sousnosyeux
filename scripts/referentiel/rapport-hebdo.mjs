@@ -11,10 +11,12 @@
 //   node scripts/referentiel/rapport-hebdo.mjs --mesures .cache/m.json      mesures relues d'un passage CI (sinon : Neon si joignable)
 //   node scripts/referentiel/rapport-hebdo.mjs --html .cache/cockpit.html   COCKPIT interne (poste de l'éditeur, dossier ignoré par git)
 // =====================================================================
-import { readFileSync, readdirSync } from 'node:fs';
+import { readFileSync, readdirSync, writeFileSync, mkdirSync } from 'node:fs';
+import { dirname } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { execFileSync } from 'node:child_process';
 import { verifier, vue } from './registre.mjs';
-import { REGLES, DECISIONS_ATTENDUES } from './registre-source.mjs';
+import { REGLES, DECISIONS_ATTENDUES, PRIORITES_DETTE } from './registre-source.mjs';
 import { VERSION_DOCTRINE } from './trace.mjs';
 import { SCENARIOS } from '../qa/test-banc-reference.mjs';
 import { lireBlocs, etat, TERMINAUX } from '../lib/remontees.mjs';
@@ -107,6 +109,7 @@ export function rapport({ reg = vue(), ecarts = verifier({}).ecarts, b = banc(),
   else {
     L.push(`| Flux (unité) | ${ETAPES.join(' | ')} | stock ouvert | identifiants |`, `|---|${ETAPES.map(() => '---').join('|')}|---|---|`);
     for (const [k, f] of Object.entries(m.flux || {})) L.push(`| ${k} (${f.unite_amont ? `${f.unite_amont.split(' ')[0]} → ` : ''}${f.unite}) | ${ETAPES.map((e) => nm(f[e])).join(' | ')} | ${nm(f.stock_ouvert)} | ${(f.ids || []).slice(0, 5).join(', ') || '—'} |`);
+    const dos = m.dossiers; L.push(`| dossiers éditoriaux (proposition à examiner) | ${dos ? Object.entries(dos).map(([k, d]) => `${k} : ${d.semaine} cette semaine, ${d.total} au total, dernière rédaction ${d.derniere_redaction ?? 'n/m'}`).join(' ; ') || 'aucune proposition' : 'n/m'} |||||||| ${dos ? Object.values(dos).flatMap((d) => d.ids).slice(0, 5).join(', ') || '—' : '—'} |`);
     L.push('', '« n/m » = non mesurable aujourd’hui (voir trous d’observabilité), jamais zéro. Les colonnes detectees/qualifiees/ecartees comptent l’unité amont quand elle est indiquée (signal, territoire) ; « publiees » discovery = candidates (stock compris) publiées sur GO dans la semaine.', '');
   }
 
@@ -139,8 +142,24 @@ export function rapport({ reg = vue(), ecarts = verifier({}).ecarts, b = banc(),
   L.push('');
 
   L.push('### G. Décisions attendues d’Adrien (priorisées)', '');
+  const sansSuite = Object.entries(m?.dossiers || {}).filter(([, d]) => d.sans_suite_14j);
+  if (sansSuite.length) L.push(`0. **Propositions de mise à jour de dossier sans suite depuis plus de 14 jours** : ${sansSuite.map(([k, d]) => `${k} (${d.ids_sans_suite.join(', ') || d.sans_suite_14j})`).join(' ; ')} — rédiger dans le dossier ou laisser l’information à la fiche.`);
   for (const d of [...attendus].sort((x, y) => x.priorite - y.priorite)) L.push(`${d.priorite}. **${d.question}** — *Recommandation* : ${d.recommandation} *Conséquences* : ${d.consequences}${d.exemples?.length ? ` *Exemples* : ${d.exemples.join(', ')}` : ''}`);
   L.push('');
+
+  L.push('### H. Dette éditoriale priorisée (backlog)', '');
+  if (!cov?.decisions) L.push('n/m (couverture absente)', '');
+  else {
+    const D = new Map(cov.decisions.map((d) => [d.id, d]));
+    const court = (t) => String(t ?? '').slice(0, 170);
+    for (const pr of PRIORITES_DETTE) L.push(`${pr.rang}. **${pr.titre}** (${pr.impact}) — ${pr.ids.map((id) => `${id} [${D.get(id)?.statut ?? '?'}] ${court(D.get(id)?.note)}`).join(' · ')}`);
+    const prio = new Set(PRIORITES_DETTE.flatMap((x) => x.ids));
+    const de = (st) => cov.decisions.filter((d) => d.statut === st && !prio.has(d.id)).map((d) => d.id);
+    L.push('', `- **Autres partielles** (${de('partielle').length}) : ${de('partielle').join(', ') || '—'}`,
+      `- **Décidées non implémentées** : ${de('documentee_non_implementee').join(', ') || '—'}`,
+      `- **Exécutées hors registre** (${de('executee_non_enregistree').length}) — à enregistrer quand une preuve réelle existe, sans promotion au calendrier : ${de('executee_non_enregistree').join(', ')}`,
+      `- **Hypothèses non validées** (${hyp.length}, jamais en bloc) : ${hyp.map((x) => `${x.id} · ${x.quoi}`).join(' ; ')}`, '');
+  }
 
   const trous = [...(m?.trous || []), ...(m ? [] : ['mesures de production : Neon non lu dans cet environnement'])];
   L.push('### Trous d’observabilité', '', ...(trous.length ? trous.slice(0, 12).map((t) => `- ${t}`) : ['- aucun']), trous.length > 12 ? `- … +${trous.length - 12}` : '');
@@ -157,7 +176,29 @@ export async function collecter({ mesuresFichier = null } = {}) {
 const direct = /rapport-hebdo\.mjs$/.test(String(process.argv[1] || '').replace(/\\/g, '/'));
 if (direct) {
   const arg = (f) => (process.argv.includes(f) ? process.argv[process.argv.indexOf(f) + 1] : null);
-  const donnees = await collecter({ mesuresFichier: arg('--mesures') });
+  // --depuis-ci : mesures du dernier passage réussi de sny-controle (bloc « Mesures brutes » de son journal, comptes et identifiants seulement),
+  // écrites dans .cache/mesures.json — revue du lundi en une commande, sans accès Neon sur le poste. Exige gh authentifié.
+  let mesuresFichier = arg('--mesures');
+  if (process.argv.includes('--depuis-ci')) {
+    const gh = (a) => execFileSync('gh', a, { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024, stdio: ['ignore', 'pipe', 'ignore'] });
+    const R = '06adretn11/sousnosyeux';
+    // passages réussis récents (toute branche : les mesures lisent la même base) ; le premier dont le journal porte le bloc de mesures
+    const runs = JSON.parse(gh(['run', 'list', '--repo', R, '--workflow', 'sny-controle.yml', '--status', 'success', '--limit', '10', '--json', 'databaseId,createdAt,headBranch']));
+    let run = null, brut = null;
+    for (const r of runs) {
+      const job = JSON.parse(gh(['run', 'view', String(r.databaseId), '--repo', R, '--json', 'jobs'])).jobs.find((j) => j.name === 'controle');
+      if (!job) continue;
+      let log = ''; try { log = gh(['api', '--allow-escape-sequences', `repos/${R}/actions/jobs/${job.databaseId}/logs`]); } catch { continue; }
+      const i = log.indexOf('MESURES:DEBUT'); const d = log.indexOf('{', i); const f = log.indexOf('MESURES:FIN', d);
+      if (i >= 0 && d > i && f > d) { run = r; brut = log.slice(d, log.lastIndexOf('}', f) + 1); break; }
+    }
+    if (!brut) { console.error('aucun passage réussi récent de sny-controle ne porte de mesures (rapport du lundi ou rapport_seul=true)'); process.exit(2); }
+    mesuresFichier = fileURLToPath(new URL('../../.cache/mesures.json', import.meta.url));
+    mkdirSync(dirname(mesuresFichier), { recursive: true });
+    writeFileSync(mesuresFichier, JSON.stringify(JSON.parse(brut), null, 1));
+    console.error(`mesures du passage sny-controle ${run.databaseId} (${run.headBranch}, ${run.createdAt.slice(0, 10)}) → .cache/mesures.json`);
+  }
+  const donnees = await collecter({ mesuresFichier });
   const md = rapport(donnees);
   if (process.argv.includes('--html')) {
     const { ecrireCockpit } = await import('./cockpit.mjs');

@@ -35,6 +35,9 @@ jobs:
       - name: QA web et commune (porte de publication)
         run: node scripts/qa/run-all.mjs 2>&1 | tee "$RUNNER_TEMP/qa.log"; s=${PIPESTATUS[0]}; tail -n 60 "$RUNNER_TEMP/qa.log" >> "$GITHUB_STEP_SUMMARY"; exit $s
         shell: bash
+      - name: Dossiers de fiches approuvées non modifiés hors circuit (data/hub-matiere, §3 quater)
+        if: always() && github.event_name == 'pull_request'
+        run: node scripts/qa/check-hub-matiere-direct.mjs --base HEAD^1
       - name: QA sociale (porte de diffusion)
         if: always()
         run: node scripts/qa/run-all.mjs --composant social

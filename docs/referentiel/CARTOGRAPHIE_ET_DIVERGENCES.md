@@ -94,7 +94,9 @@ Code : `NOMBRE_ENFANTS_DANS_LA_FICHE` bloque la fiche entière ; et **le 04/12**
 La décision la plus récente (04/12) re-durcit ce que le 01/12 assouplissait : **arbitrage A1**.
 
 **D6 — Absence de bloc Hub = matière non intégrée (F1, profil H).**
-Mandat : l'absence de bloc devient un travail de préparation avant le GO (DST-05, DST-07, HUB-03).
+> **HISTORIQUE — NON APPLICABLE.** DST-05 / DST-07 sont remplacées par **ULT-03 (05/12)** : un dossier ne reçoit que dans un bloc existant, sinon blocage explicite ; une navigation ne reçoit rien. Le mandat ci-dessous est conservé pour la traçabilité.
+
+Mandat (historique) : l'absence de bloc devient un travail de préparation avant le GO (DST-05, DST-07, HUB-03).
 Code : `lib/destinations.mjs` « aucun bloc existant ne peut accueillir cette information… — revue ciblée », sans préparation d'insertion.
 
 **D7 — Score réimposé après la première entrée (profil C).**
@@ -124,7 +126,7 @@ Chaque ligne est une entrée du registre exécutable (`REGISTRE_REGLES.md`) avec
 | D3 | GO-07 : hold limité à son périmètre (`carte`, `etat`, `fiche`, `hub`, `social`, `enrichissement`) ; périmètre absent ou invalide = tout (fermé) | `holds.mjs` + 18 consommateurs, `fiche.ts`, `territoires.ts` | testée |
 | D4 | JUD-02/03 : état des sources plus avancé ET cité → affiché sur la fiche, point d'attention `ETAT_CARTE_EN_RETARD` ; contradiction ou état sans citation → bloqué | `fiche-composer.mjs` | testée |
 | D5 | **maintenue** : protection des décomptes (arbitrage A1 ouvert) | `garde-publique.mjs` | arbitrage |
-| D6 | DST-05/07 : bloc Hub absent → `nouveau_bloc` proposé, jamais refus | `destinations.mjs`, `hub-matiere.ts` | testée |
+| D6 | *(historique, remplacé par ULT-03 le 05/12 : bloc absent → blocage nommé)* DST-05/07 : bloc Hub absent → `nouveau_bloc` proposé, jamais refus | `destinations.mjs`, `hub-matiere.ts` | testée |
 | D7 | PER-01 : seuil 8/10 à la PREMIÈRE admission ; une affaire déjà publiée ne sort pas de la carte par re-score | `project-public.mjs`, `check-projection.mjs` | testée |
 | D8 | ETH-01/HUB-02/TXT-08 : rôle admis dans les posts ; fonction unique → point d'attention ; prénom + initiale bloqué | `social-editorial.mjs`, `instagram-visuel.mjs` | testée |
 | D9 | DAT-01..04 : précision de date de la source conservée (événement / approximative / article) | `enrichissement.mjs`, `fiche-rendu.mjs` | testée |

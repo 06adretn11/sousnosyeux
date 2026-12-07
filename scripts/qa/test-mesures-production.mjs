@@ -6,7 +6,7 @@
 // Vérifie : structure complète ; requête en échec ⇒ null + trou (jamais 0) ; GO échoués comptés ET listés ; aucune URL dans la sortie ;
 // aucun identifiant avec espace ; lecture seule (SELECT) ; sortie JSON-sérialisable.
 // =====================================================================
-import { mesurer } from '../referentiel/mesures-production.mjs';
+import { mesurer, propositionsDossiers } from '../referentiel/mesures-production.mjs';
 
 let ok = 0, ko = 0;
 const test = async (nom, fn) => {
@@ -188,6 +188,14 @@ await test('12. table absente du schéma ⇒ non interrogée, null + trou « mig
   vrai(!v4.some((v) => /m:social_diffusions/.test(v)), 'la table absente a été interrogée');
   vrai(x.flux.social.publiees === null && x.go.non_verifies === null, 'mesures dépendantes ≠ null');
   vrai(x.trous.some((t) => /diffusions_sociales/.test(t) && /migration/.test(t)), 'trou absent');
+});
+
+await test('13. dossiers éditoriaux (§3 quater) : propositions de la semaine, sans suite > 14 j sauf rédaction commitée après', async () => {
+  const rows = [{ cle: 'dossier:paris-11e:FR-2026-0001', le: '2026-12-05' }, { cle: 'dossier:paris-11e:FR-2026-0002', le: '2026-11-10' }, { cle: 'dossier:landes:FR-2026-0003', le: '2026-11-10' }, { cle: 'dossier:Hack/../x:Y', le: '2026-11-01' }];
+  const r = propositionsDossiers(rows, (slug) => (slug === 'landes' ? '2026-11-20' : '2026-11-01'), new Date('2026-12-07T12:00:00Z'));
+  vrai(Object.keys(r).join(',') === 'paris-11e,landes', 'slugs sûrs seulement');
+  vrai(r['paris-11e'].semaine === 1 && r['paris-11e'].total === 2 && r['paris-11e'].sans_suite_14j === 1 && r['paris-11e'].ids_sans_suite[0] === 'FR-2026-0002', 'paris-11e');
+  vrai(r.landes.sans_suite_14j === 0, 'rédaction commitée après la proposition = suite');
 });
 
 console.log(`\n  ${ok} réussi(s), ${ko} échec(s)\n`);

@@ -181,25 +181,30 @@ export const REGLES = [
  * Décisions attendues d'Adrien (section G du rapport du lundi) : liste COURTE, priorisée, avec recommandation et conséquences.
  * Une question n'entre ici que si aucune décision explicite n'existe (sinon : exécution, pas arbitrage). Retirer une entrée = décision prise (consigner où).
  */
+/**
+ * DETTE ÉDITORIALE PRIORISÉE (07/12, « GO PR 194 et stabilisation ») : ordre fixé par Adrien, par impact réel
+ * (qualité, perte de matière, sûreté juridique, exécution des décisions humaines). Le reste de la dette (partielles, TXT-06, exécutées hors registre,
+ * hypothèses) est listé par le rapport à partir de la couverture. Pas de réécriture générale des pipelines : un chantier = une décision exécutée.
+ */
+export const PRIORITES_DETTE = [
+  { rang: 1, titre: 'Cohérence état judiciaire carte / fiche', impact: 'qualité, sûreté juridique', ids: ['JUD-02', 'GO-04', 'SEL-01', 'SEL-02'] },
+  { rang: 2, titre: 'Relaxes définitives (retrait, diffusion)', impact: 'sûreté juridique', ids: ['JUD-08'] },
+  { rang: 3, titre: 'Contradictions sans demande d’arbitrage', impact: 'qualité, exécution des décisions', ids: ['JUD-03', 'VER-03'] },
+  { rang: 4, titre: 'Recherches ciblées J / J+1 / J+7 autour d’une échéance', impact: 'perte de matière', ids: ['JUD-04', 'DAT-05', 'SEL-03'] },
+  { rang: 5, titre: 'Retirer un contenu erroné malgré un échec de QA sociale', impact: 'sûreté juridique', ids: ['ULT-11'] },
+];
+
 export const DECISIONS_ATTENDUES = [
-  { id: 'GO-PR-194', priorite: 1, question: 'Fusionner la PR 194 (doctrine exécutée, registre, banc, rapport) ?',
-    recommandation: 'Oui, après lecture du check sny-qa-pr vert ; puis vérifications post-fusion règle par règle (REGISTRE_REGLES.md).',
-    consequences: '4 liens payants redeviennent visibles (FR-2026-0006, 0016, 0026, POC-05) ; Tarnos FR-2026-0115 à régénérer ; empreinte du brouillon de Hub Paris 11e possiblement modifiée.',
-    exemples: ['FR-2026-0115', 'FR-2026-0006'] },
-  { id: 'GO-030', priorite: 2, question: 'Appliquer la migration 030 (kinds clic_abandonne et alerte admis au journal) ?',
-    recommandation: 'Oui, après la fusion de la PR 194 (additive, idempotente). Aujourd’hui un GO abandonné vous est bien signalé (⛔ sur Telegram) mais n’est pas journalisé : le rapport ne peut pas le compter (« abandonnés n/m ») ; et une alerte d’échec est renvoyée à chaque passage en échec au lieu d’une fois par 6 h.',
-    consequences: 'sny-correction-donnees sur main : plan (lecture seule) puis écriture avec GO-030 ; aucune ligne existante modifiée ; vérification = le rapport suivant affiche « abandonnés 0 » ou un nombre, plus « n/m ».', exemples: [] },
-  { id: 'A1', priorite: 3, question: 'Nombres exacts (enfants, plaintes, auditions) : E5 du 01/12 (« non bannis par principe ») ou retrait des décomptes du 04/12 ?',
-    recommandation: 'Confirmer le retrait du 04/12 (le plus protecteur, déjà en production) et aligner le texte de E5.',
-    consequences: 'Si confirmé : aucun changement de code, mandat aligné. Si E5 l’emporte : admettre au cas par cas dans le texte soumis au GO (garde à assouplir, banc B18 à réécrire).',
+  // Tranchées le 07/12 (« GO PR 194 et stabilisation ») et retirées : GO-PR-194 (fusionnée 8d69fb1), GO-030 (appliquée après dry run conforme),
+  // A5 (non : rapport hebdomadaire), TXT-05 / TXT-07 / DST-04 (conservées) — consignées dans couverture-source.mjs.
+  { id: 'A1', priorite: 1, question: 'Nombres exacts (enfants, plaintes, auditions) : E5 du 01/12 (« non bannis par principe ») ou retrait des décomptes du 04/12 ?',
+    recommandation: 'PROVISOIRE (07/12) : la protection actuelle (retrait des décomptes) reste appliquée, sans être définitivement arbitrée. À rouvrir sur exemples réels où un nombre serait utile.',
+    consequences: 'Tant que non tranché : aucun nombre exact publié ; ETH-02, ETH-03, ULT-07 restent « arbitrage ». Si E5 l’emporte : garde à assouplir au cas par cas, banc B18 à réécrire.',
     exemples: ['RM-20261126-03 (Tarnos, communiqué du parquet)'] },
-  { id: 'HYPOTHESES', priorite: 4, question: 'Confirmer les hypothèses d’implémentation à effet éditorial (registre, champ « hypotheses ») ?',
-    recommandation: 'Confirmer en bloc, sauf : seuil de lecture partielle (250 caractères) et exception GO-07 limitée à la fiche, à regarder sur exemples.',
-    consequences: 'Confirmées : deviennent des paramètres (nature « parametre »). Refusées : valeur changée → réévaluation exigée par le registre.', exemples: ['FR-2026-0005 (Le Figaro, accès partiel)'] },
-  { id: 'A-INSTRUIRE', priorite: 6, question: 'Quatre décisions du 01/12 ont été prises sans que la règle soit comprise (« je ne comprends pas », « à expliciter ») : les confirmer une fois expliquées ?',
-    recommandation: 'TXT-07 « A_REVOIR n’existe pas » : il existe — c’est une candidate proposable avec un point d’attention majeur (ex. ETAT_CARTE_EN_RETARD), jamais publiée sans GO : le garder. DST-04 « supprimer » : la projection exige un libellé public pour qu’une matière acceptée s’affiche — sans lui la matière resterait invisible : le garder. TXT-05 : le recalcul ne crée aucun fait — il choisit l’une de 3 phrases fermées selon le déroulé et la date (ex. FR-2026-0144, jugement annoncé au 07/12 : le 08/12 « une audience est annoncée ; son issue est inconnue » devient « une étape avait été annoncée, sa date est passée ; sa tenue et son issue ne sont pas documentées ») ; sans lui la fiche affirmerait une audience à venir déjà passée : le garder. GO-03/GO-09/VER-01 : à présenter sur exemple.',
-    consequences: 'Sans confirmation, le code garde le comportement actuel et la couverture les classe « arbitrage » : rien n’est supprimé sur une décision non éclairée.', exemples: ['FR-2026-0115 (A_REVOIR, ETAT_CARTE_EN_RETARD)', 'scripts/lib/matiere-validee.mjs (libellé public)'] },
-  { id: 'A5', priorite: 5, question: 'Digest quotidien F6 (18 h) ?',
-    recommandation: 'Non : la section C du rapport du lundi couvre les matières écartées et les faux rejets, sans notification supplémentaire.',
-    consequences: 'RM-20261205-05 clos « non retenue » si confirmé.', exemples: ['RM-20261205-05'] },
+  { id: 'HYPOTHESES', priorite: 2, question: 'Hypothèses d’implémentation à effet éditorial : à confirmer UNE PAR UNE, sur exemples (jamais en bloc) ?',
+    recommandation: 'Les garder au registre (champ « hypotheses ») avec leur impact ; en présenter une ou deux par revue, en commençant par le seuil de lecture partielle (250 caractères) et l’exception GO-07 limitée à la fiche.',
+    consequences: 'Non validées : elles restent des hypothèses, réévaluées si leur valeur change ; aucune ne devient paramètre sans décision explicite.', exemples: ['FR-2026-0005 (Le Figaro, accès partiel)'] },
+  { id: 'A-INSTRUIRE', priorite: 3, question: 'GO-03, GO-09, VER-01 (décisions du 01/12 prises « à expliciter ») : les confirmer une fois présentées sur exemple ?',
+    recommandation: 'À présenter sur un exemple réel lors d’une revue du lundi ; le code garde le comportement actuel.',
+    consequences: 'Sans confirmation, rien n’est supprimé sur une décision non éclairée.', exemples: [] },
 ];

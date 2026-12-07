@@ -119,7 +119,7 @@ Les « contrôles » renvoient à la cartographie ; ⚠ D*n* = divergence ouvert
 - **Contrôles.** `fiche-acquis` (`apportsNonRepris`) ; `PAS_D_ENRICHISSEMENT` ; `AUCUN_EVENEMENT_JUDICIAIRE` (à challenger).
 - **Messages.** « Version de fiche approuvée non servie… apports non repris » ; `PAS_D_ENRICHISSEMENT`, `SANS_APPORT`.
 - **Tests.** `test-acquis`, `test-generer-fiche`, `test-fiche-maj`, `test-maj-17-11`.
-- **Historique.** TXT-01..07 (TXT-07 supprimé), GO-02, QA-03.
+- **Historique.** TXT-01..07, GO-02, QA-03. « Supprimer » TXT-07 (01/12) est historique et non applicable : conservé le 07/12.
 
 ### E5 — Protection des personnes et précision utile
 
@@ -204,11 +204,13 @@ Observation → diagnostic → rattachement à une règle → correction → tes
 
 | # | Question | Divergence | Pourquoi Adrien | Recommandation |
 |---|---|---|---|---|
-| A1 | Nombres exacts (enfants, plaintes, auditions) : le E5 du 01/12 (« non bannis par principe ») ou le retrait des décomptes du 04/12 ? | D5 | deux décisions d'Adrien se contredisent | Garder le retrait du 04/12 tant que non tranché (le plus protecteur) ; s'il est confirmé, aligner le mandat ; sinon, admettre au cas par cas dans le texte soumis au GO |
+| A1 *(PROVISOIRE 07/12 : protection actuelle maintenue, non définitivement arbitrée)* | Nombres exacts (enfants, plaintes, auditions) : le E5 du 01/12 (« non bannis par principe ») ou le retrait des décomptes du 04/12 ? | D5 | deux décisions d'Adrien se contredisent | Garder le retrait du 04/12 tant que non tranché (le plus protecteur) ; s'il est confirmé, aligner le mandat ; sinon, admettre au cas par cas dans le texte soumis au GO |
 | ~~A2~~ | **Tranché** par décision explicite (SRC-04/05/06, HUB-01) : paywall ≠ veto, lecture partielle légitime. Exécuté (D2, PR 194) ; seuils de lecture déclarés comme hypothèses d'implémentation au registre | D2 | — | — |
 | ~~A3~~ | **Tranché** (ID-01, PER-02, PER-05) : établissement non obligatoire, REVIEW si flou. Exécuté (D1, PR 194) : une affaire anonyme n'est jamais rattachée automatiquement, le rattachement DOUTEUX est arbitré par l'humain (test de faux rattachement au banc, B09–B10) | D1 | — | — |
 | ~~A4~~ | **Tranché** (GO-07) : un HOLD ne suspend que la matière soumise à approbation. Exécuté (D3 + exception « approuvé avant le HOLD », PR 194) ; FR-0004 : toutes surfaces, FR-0049 : carte | D3 | — | — |
-| A5 | Digest quotidien F6 (18 h) : oui / non / autre fréquence ? | — | nouvelle notification | Non : les matières écartées potentiellement intéressantes et les faux rejets sont dans le rapport du lundi (section C) ; pas de notification supplémentaire |
+| ~~A5~~ | **Tranché 07/12** : pas de digest quotidien, intégré au rapport hebdomadaire. Question d'origine : digest quotidien F6 (18 h) ? | — | nouvelle notification | Non : les matières écartées potentiellement intéressantes et les faux rejets sont dans le rapport du lundi (section C) ; pas de notification supplémentaire |
+
+**Arbitrages du 07/12** (GO PR 194) : TXT-05 conservé — recalcul temporel sans jamais déduire la tenue ou l'issue d'une étape judiciaire ; TXT-07 conservé — candidates avec points d'attention présentées avant GO ; DST-04 conservé — libellé public écrit et relu exigé. Les « supprimer » du 01/12 sur ces trois règles sont **historiques et non applicables**. Hypothèses d'implémentation : **non validées en bloc**, gardées au registre avec impact et exemples, à confirmer une par une. ULT-03 remplace DST-05/07 (05/12) ; la décision la plus récente l'emporte (ULT-17).
 
 D4, D6, D7, D8, D9 et D10 relèvent de l'exécution d'une décision déjà prise le 01/12 : exécutées dans la PR 194 sans arbitrage nouveau
 (détail : `CARTOGRAPHIE_ET_DIVERGENCES.md` §3 bis ; registre exécutable : `REGISTRE_REGLES.md`).

@@ -249,3 +249,21 @@ Aucun de ces manques n'empêche la revue. Le premier et le dernier peuvent se tr
   - le bloc « Transmettre » du cockpit.
 - **Ce qui sert peu chaque semaine** : l'onglet Couverture (113 lignes) et les fiches de règles détaillées. Ce sont des outils de gouvernance quand une décision change, pas de revue hebdomadaire.
 - **Le principal risque était la fiabilité des chiffres, pas leur absence.** Trois des chiffres du premier rapport réel étaient trompeurs (§0). Un tableau de bord faux est pire qu'un « n/m ». Chaque nouvelle mesure doit être confrontée une fois aux données réelles avant d'être crue.
+
+## 9. Après fusion (07/12) et revue du lundi 14/12
+
+**Exécuté le 07/12 (GO d'Adrien)**
+- PR 194 fusionnée (8d69fb1), check `sny-qa-pr` vert sur la tête fusionnée ; `sny-clics` passé avec succès sur 8d69fb1.
+- Migration 030 : garde fermée + dry run réel (PR 202, 1f8bbba) ; dry run conforme (0 ligne hors liste, transaction d'essai annulée, contrainte inchangée), puis écriture GO-030 : `clic_abandonne` et `alerte` admis, les 7 valeurs de 019 conservées, aucune ligne modifiée.
+- Liens payants : visibles là où SRC-04 les admet (Libération sur les fiches FR-2026-0006 et POC-05, un lien sur la carte) ; FR-2026-0016 et 0026 n'ont pas de fiche ; aucun lien Mediapart servi.
+- Territoires : 5 pages servies (Paris 11e en dossier ; Landes, Seine-Maritime, Bordeaux-Gironde, Hautes-Alpes en navigation), hubs approuvés inchangés.
+- PARIS-006 : la proposition 5aa7ec2d (« plainte → enquête ») est refusée à l'application, car une suspension n'est jamais un état judiciaire (JUD-01). Les conditions d'autorisation ne sont pas réunies : rien n'est forcé ; il faut une source qui dit « enquête ».
+- Tarnos (FR-2026-0115) : `sny-maj-fiches` relancé (case, regenerer=true) → proposition sur Telegram, jamais publiée sans APPROUVER.
+
+**Revue du lundi : déroulé (aucune commande pour Adrien)**
+1. 06 h 30 : `sny-controle` publie le rapport A–H dans le résumé du passage (Actions → sny-controle → dernier passage).
+2. Pendant la revue, l'agent génère le cockpit : `node scripts/referentiel/rapport-hebdo.mjs --depuis-ci --html .cache/cockpit.html`. Les mesures sont celles du dernier passage réussi ; aucun accès Neon sur le poste.
+3. **Dot** : Adrien colle les blocs `### REMONTEE` de la semaine (format `FORMAT_TRANSMISSION_DOT.md`) dans la session. L'agent lance `node scripts/remontees.mjs ajouter <fichier>` (plan, puis `--ecrire`) ; la section F du rapport suivant les compte.
+4. Ordre de lecture : G (décisions), D (GO non appliqués, devenir des échecs), E (contrôle du jour), H (dette priorisée), puis B / C.
+5. Une règle ne change de cycle que sur preuve réelle (page servie, passage, journal). Une semaine de déploiement ne vaut jamais « vérifiée ».
+6. Comparaison hebdomadaire : à partir du 14/12, chaque rapport est comparé au précédent. Une absence de mesure (« n/m ») n'est jamais lue comme une absence de problème.
