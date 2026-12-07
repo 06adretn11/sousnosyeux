@@ -6,16 +6,16 @@
 |---|---|
 | Territoire | Seine-Maritime (département : Seine-Maritime) |
 | Généré le | 2026-12-07 |
-| Empreinte du dossier | `a3f588cd2e0e6b95` |
-| Page à publier | `/territoires/seine-maritime/` — matière `data/hub-matiere/seine-maritime.json`, empreinte `a810e2f885009f57` (c’est elle que « PUBLIER LE HUB » autorise) |
+| Empreinte du dossier | `7933d9f775ea13b4` |
+| Page à publier | `/territoires/seine-maritime/` — matière `data/hub-matiere/seine-maritime.json`, empreinte `bdbe12483e5183fa` (c’est elle que « PUBLIER LE HUB » autorise) |
 | Publiable en l’état | ❌ non — aucune page de Hub n’existe pour ce territoire ; la publication est un acte distinct |
 
 ## Ce que le Hub apporte au-delà des fiches individuelles
 
 - **Périmètre** : 4 affaire(s) publique(s) dans 3 commune(s) — Rouen, Saint-Valéry-en-Caux, Saint-Aubin-lès-Elbeuf. Ce brouillon ne postule aucun lien entre les affaires : elles ne sont réunies que par le territoire.
 - **Structures et rôles** : lycée, collège, crèche, élémentaire · enseignant, autre, personnel de crèche, animateur périscolaire.
-- **Où en sont les affaires** : 2 × condamnation non définitive · 1 × enquête · 1 × mise en examen.
-- **Couverture** : 16 source(s) de presse, 13 média(s) distinct(s), publiées du 17/09/2025 au 12/11/2026.
+- **Où en sont les affaires** : 3 × condamnation non définitive · 1 × enquête.
+- **Couverture** : 18 source(s) de presse, 14 média(s) distinct(s), publiées du 17/09/2025 au 12/11/2026.
 - **Réponses publiques et mobilisations documentées** : 1 (voir ci-dessous).
 
 ## Les affaires du territoire
@@ -25,7 +25,7 @@
 | `FR-2026-0041` | Lycée non nommé | Rouen | lycée · enseignant | condamnation non définitive | 2 | 04/12/2025 |
 | `FR-2026-0045` | Collège Jehan le Povremoyne | Saint-Valéry-en-Caux | collège · autre | condamnation non définitive | 4 | 17/09/2025 |
 | `FR-2026-0083` | Crèche non nommée | Rouen | crèche · personnel de crèche | enquête | 6 | 09/06/2026 |
-| `FR-2026-0144` | école Marcel-Touchard | Saint-Aubin-lès-Elbeuf | élémentaire · animateur périscolaire | mise en examen | 4 | 12/11/2026 |
+| `FR-2026-0144` | école Marcel-Touchard | Saint-Aubin-lès-Elbeuf | élémentaire · animateur périscolaire | condamnation non définitive | 6 | 12/11/2026 |
 
 ## Chronologie du territoire
 
@@ -33,9 +33,11 @@
   ICI (France Bleu) (date non établie) — https://www.francebleu.fr/infos/faits-divers-justice/un-ancien-surveillant-du-college-de-saint-valery-en-caux-condamne-a-six-ans-de-prison-pour-agressions-sexuelles-7726539
 - **17/09/2025** — Condamnation à six ans de prison ferme par le tribunal correctionnel de Rouen. (`FR-2026-0045`, Saint-Valéry-en-Caux)  
   source non rattachée à l’événement dans la mémoire
-- **12/11/2026** — État de l'affaire : mise en examen (non_definitive) (`FR-2026-0144`, Saint-Aubin-lès-Elbeuf)  
-  sweetfm (date non établie) — https://www.sweetfm.fr/saint-aubin-les-elbeuf-l-animateur-soupconne-d-avoir-filme-des-fillettes-va-etre-juge
 - **12/11/2026** — Une source publique rapporte une mise en examen. La mise en examen ne vaut pas culpabilité. (`FR-2026-0144`, Saint-Aubin-lès-Elbeuf)  
+  source non rattachée à l’événement dans la mémoire
+- **07/12/2026** — État de l'affaire : condamnation non définitive (inconnue) (`FR-2026-0144`, Saint-Aubin-lès-Elbeuf)  
+  ici (date non établie) — https://www.ici.fr/normandie/seine-maritime-76/saint-aubin-les-elbeuf/un-animateur-periscolaire-condamne-a-18-mois-de-prison-ferme-pour-avoir-filme-12-fillettes-a-leur-insu-pres-de-rouen-1601397
+- **07/12/2026** — Une source publique rapporte une condamnation non définitive, susceptible d’appel. (`FR-2026-0144`, Saint-Aubin-lès-Elbeuf)  
   source non rattachée à l’événement dans la mémoire
 
 **Sans date établie** (la date de publication d’un article n’est pas la date du fait) :
@@ -50,7 +52,7 @@ _Dates de publication des articles, pas dates des faits._
 - **12/2025** : Rouen (2 articles)
 - **05/2026** : Rouen (5 articles)
 - **06/2026** : Rouen (1 article)
-- **11/2026** : Saint-Aubin-lès-Elbeuf (4 articles)
+- **11/2026** : Saint-Aubin-lès-Elbeuf (6 articles)
 
 ## Réponses publiques et mobilisations
 
@@ -80,7 +82,9 @@ _Dates de publication des articles, pas dates des faits._
 **`FR-2026-0144` — école Marcel-Touchard**
 - Actu.fr (06/11/2026) — https://actu.fr/normandie/saint-aubin-les-elbeuf_76561/tout-le-monde-est-sur-les-nerfs-des-parents-sexpriment-sur-lenquete-visant-un-animateur-dune-ecole-pres-de-rouen_65026144.html
 - Actu.fr (06/11/2026) — https://actu.fr/normandie/saint-aubin-les-elbeuf_76561/comportements-inappropries-envers-des-eleves-un-animateur-vise-par-une-enquete-dans-une-ecole-pres-de-rouen_65023991.html
+- ici (09/11/2026) — https://www.ici.fr/normandie/seine-maritime-76/saint-aubin-les-elbeuf
 - Tendance Ouest (10/11/2026) — https://www.tendanceouest.com/actualite-444090-pres-de-rouen-un-agent-du-periscolaire-suspendu-pour-des-faits-visiblement-graves-une-enquete-est-en-cours
+- ici (12/11/2026) — https://www.ici.fr/normandie/seine-maritime-76/saint-aubin-les-elbeuf/un-animateur-du-periscolaire-a-saint-aubin-les-elbeuf-sera-juge-pour-detention-d-images-pedopornographiques-3490947
 - sweetfm (12/11/2026) — https://www.sweetfm.fr/saint-aubin-les-elbeuf-l-animateur-soupconne-d-avoir-filme-des-fillettes-va-etre-juge
 
 ## À établir avant toute publication
@@ -90,7 +94,7 @@ _Dates de publication des articles, pas dates des faits._
 - `FR-2026-0041` : état « condamnation non définitive » — l’issue et son caractère définitif ne sont pas établis
 - `FR-2026-0045` : état « condamnation non définitive » — l’issue et son caractère définitif ne sont pas établis
 - `FR-2026-0083` : état « enquête » — l’issue et son caractère définitif ne sont pas établis
-- `FR-2026-0144` : état « mise en examen » — l’issue et son caractère définitif ne sont pas établis
+- `FR-2026-0144` : état « condamnation non définitive » — l’issue et son caractère définitif ne sont pas établis
 - aucune date de vérification humaine portée par les fiches
 
 ## Contrôles automatiques
@@ -107,6 +111,6 @@ _Dates de publication des articles, pas dates des faits._
 - [ ] Chaque affirmation relue sur la source citée
 - [ ] Aucune information interdite (nom, âge, nombre exact d’enfants, détail des faits)
 - [ ] L’apport territorial est réel (pas un simple cumul de fiches)
-- [ ] Approbation portant sur l’empreinte `a3f588cd2e0e6b95`
+- [ ] Approbation portant sur l’empreinte `7933d9f775ea13b4`
 
 _Ce dossier est un brouillon. Une page de Hub n’existera qu’après ta validation explicite, sur cette empreinte._
