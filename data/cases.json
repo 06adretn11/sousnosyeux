@@ -3959,7 +3959,7 @@
       "type_structure": "périscolaire",
       "role_mis_en_cause": "animateur périscolaire",
       "type_affaire": "mixte",
-      "statut_judiciaire": "plainte",
+      "statut_judiciaire": "mise en examen",
       "statut_des_faits": "allégué",
       "enfants_concernes_public": "plusieurs enfants",
       "lat": 48.841438,
@@ -3971,6 +3971,13 @@
           "publication_date": "2026-03-16",
           "source_type": "presse",
           "is_primary": true
+        },
+        {
+          "url": "https://www.lejdd.fr/Societe/scandale-du-periscolaire-nouvelle-plainte-contre-des-responsables-parisiens-185787",
+          "media": "Le JDD",
+          "publication_date": "2026-10-11",
+          "source_type": "presse",
+          "is_primary": false
         },
         {
           "url": "https://www.leparisien.fr/paris-75/periscolaire-a-paris-un-animateur-dune-ecole-du-xve-vise-par-trois-plaintes-pour-viol-sur-mineur-10-03-2026-ODNJZZILXJCGHFQHXTLJR7PLJ4.php",
