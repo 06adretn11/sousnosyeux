@@ -14,7 +14,7 @@
 // =====================================================================
 import { HUBS_PERIMETRES } from './diagnostic-territoire.mjs';
 import { accueilleAutomatiquement, DOSSIERS_EDITORIAUX } from './qualification-hubs.mjs';
-import { designerLocuteur } from './paroles-attribuees.mjs';
+import { designerLocuteur, RE_FONCTION_PUBLIQUE, RE_ROLE_AFFAIRE } from './paroles-attribuees.mjs';
 import { neutraliserDecomptes } from './garde-publique.mjs';
 
 /**
@@ -115,13 +115,29 @@ function lignesDeFait(f, ctx, site) {
   }
   if (d.fiche) out.push(`fiche ${d.fiche} — ${site}/affaires/${d.fiche.toLowerCase()}/`);
   for (const b of d.bloques) out.push(`non intégrable : ${b}`);
-  // Dossier éditorial PUBLIÉ (ctx.dossiers : { slug: { titre, ids } }) : jamais d'insertion, une PROPOSITION de mise à jour seulement si l'information touche
-  // le lien transversal (qualification-hubs.mjs). Un fait propre à une affaire (témoignage, parole, mesure d'une école) va à SA fiche, sans proposition de dossier.
+  for (const x of dossiersAExaminer(f, ctx)) out.push(`proposition de mise à jour du dossier « ${x.titre} » (${site}/territoires/${x.slug}/) : ${x.motif} — à qualifier et rédiger dans sa section après validation ; rien n’est ajouté automatiquement`);
+  return out;
+}
+
+// Témoignage individuel : parole d'une personne de l'affaire (parent, élève, famille…) qui ne parle ni pour une institution ni pour une organisation (avocat, collectif…).
+const temoignage = (f) => { const qui = `${f.parole?.acteur ?? f.acteur ?? ''} ${f.parole?.qualite ?? ''}`; return f.nature === 'parole' && RE_ROLE_AFFAIRE.test(qui) && !RE_FONCTION_PUBLIQUE.test(qui); };
+
+/**
+ * Dossiers éditoriaux PUBLIÉS (ctx.dossiers : { slug: { titre, ids } }) pour lesquels une information validée est à EXAMINER — jamais insérée. Critère : la pertinence
+ * possible pour le lien transversal, que seule la qualification humaine tranche : (1) une information sur une affaire RATTACHÉE au dossier (acte de procédure, mesure
+ * d'une école, mobilisation d'un collectif, parole d'un avocat ou d'une institution…), sauf le témoignage individuel, qui reste à la fiche ; (2) une information de
+ * portée territoriale contenue dans la zone du dossier (mesure de la Ville…).
+ * @returns {{slug:string, titre:string, motif:string}[]}
+ */
+export function dossiersAExaminer(f, ctx) {
+  const out = [];
+  const c = ctx.cases.get(f.case_id);
+  const rattachable = f.portee !== 'territoire' && c && ctx.publiques.has(f.case_id) && !ctx.holds.has(f.case_id) && !temoignage(f);
   for (const [slug, x] of Object.entries(ctx.dossiers ?? {})) {
     const q = DOSSIERS_EDITORIAUX[slug] ?? {};
-    const territorial = f.portee === 'territoire' && q.accueille === 'territoire' && q.zone && territoireDansHub(f.territoire, q.zone, new Map());
-    const procedure = !q.zone && f.nature === 'acte_procédural' && (x.ids ?? []).includes(f.case_id);
-    if (territorial || procedure) out.push(`proposition de mise à jour du dossier « ${x.titre} » (${site}/territoires/${slug}/) : ${territorial ? `information de portée « ${f.territoire} »` : 'acte de procédure d’une affaire rattachée'} — à qualifier et rédiger dans sa section après validation ; rien n’est ajouté automatiquement`);
+    const territorial = f.portee === 'territoire' && q.zone && territoireDansHub(f.territoire, q.zone, new Map());
+    const rattachee = rattachable && (x.ids ?? []).includes(f.case_id);
+    if (territorial || rattachee) out.push({ slug, titre: x.titre, motif: territorial ? `information de portée « ${f.territoire} »` : `information sur une affaire rattachée (${c.etablissement ?? f.case_id})` });
   }
   return out;
 }
@@ -151,12 +167,13 @@ export function pagesParFait(faits, ctx, site = 'https://sousnosyeux.org') {
 
 /** Projection publique : SEULES les informations qui ont au moins une destination ; le reste ne quitte jamais Neon. Pas de citation (preuve ≠ publication). */
 export function construireMatiere(faits, ctx) {
-  const matiere = [], bloques = [], conservees = [];
+  const matiere = [], bloques = [], conservees = [], aExaminer = [];
   for (const f of faits) {
     const d = destinationsDe(f, ctx);
     // Un fait de territoire n'est pas « de » l'établissement par lequel il a été découvert : ni son nom ni son identifiant ne servent à le présenter.
     const terr = f.portee === 'territoire';
     const id_ = { id: f.id, case_id: terr ? null : f.case_id, etablissement: terr ? null : f.etablissement ?? null, portee: f.portee, territoire: f.territoire ?? null, libelle: f.libelle };
+    for (const x of dossiersAExaminer(f, ctx)) aExaminer.push({ ...id_, ...x });   // rappel durable (project-evenements) : la mise à jour du dossier reste à rédiger
     for (const b of d.bloques) bloques.push({ ...id_, raison: b });
     if (!d.fiche && !d.hubs.length) { if (!d.bloques.length) conservees.push(id_); continue; }
     const pp = f.nature === 'parole' && f.parole ? paroleProjetee(f) : null;
@@ -166,5 +183,5 @@ export function construireMatiere(faits, ctx) {
     });
   }
   matiere.sort((a, b) => a.id.localeCompare(b.id));
-  return { matiere, bloques, conservees };
+  return { matiere, bloques, conservees, aExaminer };
 }

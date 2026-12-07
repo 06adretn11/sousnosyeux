@@ -49,9 +49,10 @@ export function dossiersPublies(lire) {
 
 /**
  * MAINTENANCE d'un dossier PUBLIÉ : il ne reçoit plus RIEN automatiquement (pas de liste brute qui s'allonge). Une information validée pour une fiche ne vaut pas
- * validation pour un dossier. Seule une information pertinente pour le lien transversal — de portée territoriale contenue dans la zone du dossier (mesure de
- * la Ville, bilan du parquet…), ou un acte de procédure d'une affaire rattachée à un dossier sans zone — produit une PROPOSITION de mise à jour, dite dans
- * le message de décision (destinations.mjs → lignesDeFait) ; la mise à jour elle-même est rédigée dans la section appropriée et validée comme le dossier.
+ * validation pour un dossier. Critère : la pertinence possible pour le LIEN transversal (destinations.mjs → dossiersAExaminer) — toute information sur une affaire
+ * rattachée (acte de procédure, mesure d'une école, mobilisation, parole d'un avocat ou d'une institution), sauf le témoignage individuel, et toute information de
+ * portée territoriale contenue dans la zone du dossier. Elle produit une PROPOSITION de mise à jour, dite au message de décision puis rappelée une fois après
+ * validation (project-evenements) ; la mise à jour est rédigée dans la section appropriée (branche), relue en brouillon, et la fusion de la PR vaut GO.
  */
 
 /** 'dossier' | 'navigation'. */

@@ -50,10 +50,33 @@ t('cas 2 — nouvelle mesure de la Ville de portée parisienne : dossier publié
   assert.ok(!lignes.some((l) => /Saint-Dominique et Volontaires/.test(l)), 'le dossier sans zone ne reçoit pas une mesure territoriale');
   assert.deepEqual(destinationsDe(mesure, ctx()).hubs, [{ hub: 'paris-11e', groupe: 'Ville de Paris et mairie du 11e' }], 'avant GO : la page Paris 11e actuelle garde son comportement');
 });
-t('dossier sans zone (7e/15e) : un acte de procédure d’une affaire rattachée est proposé ; une mesure d’une autre ville, jamais', () => {
-  const c = ctx({ dossiers: DOSSIERS });
-  assert.ok(pagesSiValide([fait({ case_id: 'P-10', nature: 'acte_procédural' })], c).some((l) => /proposition de mise à jour du dossier « Saint-Dominique et Volontaires ».*acte de procédure/.test(l)));
-  assert.ok(!pagesSiValide([fait({ case_id: 'G-1', nature: 'mesure', portee: 'territoire', territoire: 'Bordeaux' })], c).some((l) => /dossier/.test(l)));
+// Le critère est la pertinence pour le LIEN (une information sur une affaire rattachée), pas la seule portée territoriale. Trois cas du mandat de clôture (07/12) :
+const propose = (f, titre) => pagesSiValide([f], ctx({ dossiers: DOSSIERS })).some((l) => new RegExp(`proposition de mise à jour du dossier « ${titre} ».*rien n’est ajouté automatiquement`).test(l));
+t('cas 3 — information sur UNE école éclairant le déplacement de l’animateur (mesure d’établissement) : proposée aux dossiers qui rattachent l’affaire, sans insertion', () => {
+  const f = fait({ case_id: 'P-10', nature: 'mesure', portee: 'établissement', acteur: 'direction des affaires scolaires', libelle: 'Selon la presse, l’animateur avait été affecté dans cette école après une première alerte dans une autre.' });
+  assert.ok(propose(f, 'Saint-Dominique et Volontaires') && propose(f, 'Périscolaire parisien'));
+  assert.deepEqual(destinationsDe(f, ctx({ dossiers: DOSSIERS })).hubs, []);
+});
+t('cas 4 — évolution judiciaire de la plainte commune (acte de procédure d’une affaire rattachée) : proposée, y compris au dossier à zone (Paris)', () => {
+  const f = fait({ case_id: 'P-10', nature: 'acte_procédural', libelle: 'Selon la presse, le parquet a ouvert une enquête sur la plainte des familles.' });
+  assert.ok(propose(f, 'Saint-Dominique et Volontaires') && propose(f, 'Périscolaire parisien'));
+});
+t('cas 5 — mobilisation d’un collectif / parole de l’avocat des familles sur une affaire rattachée : proposée ; même fait sur une affaire non rattachée ou gelée : non', () => {
+  assert.ok(propose(fait({ case_id: 'P-10', nature: 'mobilisation', acteur: 'collectif de parents' }), 'Saint-Dominique et Volontaires'));
+  assert.ok(propose(fait({ case_id: 'P-10', nature: 'parole', parole: { acteur: 'Me X, avocat des familles', citations: [{ texte: 'Les deux écoles sont liées.' }] } }), 'Saint-Dominique et Volontaires'));
+  assert.ok(!propose(fait({ case_id: 'G-1', nature: 'mobilisation' }), '.*'));
+  const gelee = ctx({ dossiers: { 'paris-7e-15e': { titre: 'Gel', ids: ['P-HOLD'] } }, publiques: new Set(['P-HOLD']) });
+  assert.ok(!pagesSiValide([fait({ case_id: 'P-HOLD', nature: 'mobilisation' })], gelee).some((l) => /dossier/.test(l)), 'affaire sous HOLD : rien');
+});
+t('dossier sans zone : une mesure territoriale (Paris, Bordeaux) n’y est jamais proposée — seule la zone d’un dossier fait entrer une information territoriale', () => {
+  assert.ok(!propose(fait({ case_id: 'G-1', nature: 'mesure', portee: 'territoire', territoire: 'Bordeaux' }), '.*'));
+  assert.ok(!propose(fait({ case_id: 'P-10', nature: 'mesure', portee: 'territoire', territoire: 'Paris' }), 'Saint-Dominique et Volontaires'));
+});
+t('rappel DURABLE après validation : la projection liste l’information à examiner (une entrée par dossier), sans rien insérer', () => {
+  const r = construireMatiere([fait({ id: 'fx', case_id: 'P-10', nature: 'acte_procédural' }), fait({ id: 'ft', nature: 'parole', parole: { acteur: 'un parent', citations: [{ texte: 'x' }] } })], ctx({ dossiers: DOSSIERS }));
+  assert.deepEqual(r.aExaminer.map((x) => `${x.id}:${x.slug}`), ['fx:paris-11e', 'fx:paris-7e-15e']);
+  assert.ok(r.matiere.every((m) => m.destinations.hubs.length === 0));
+  assert.ok(src('scripts/project-evenements.mjs').includes("prevenirUneFois(sql, { cle: `dossier:${x.slug}:${x.id}`, resultat: 'dossier_a_examiner', texte: texteADossier(x) })"));
 });
 t('aucune page : affaire non publique → rien (l’information reste en mémoire, aucune page créée)', () => { const d = destinationsDe(fait({ case_id: 'CANDIDATE' }), ctx()); assert.deepEqual(d, { fiche: null, hubs: [], bloques: [] }); });
 // Affaire PUBLIQUE sous HOLD (cas FR-2026-0004) : `publiques` la contient, c'est donc bien le HOLD — et lui seul — qui décide.
