@@ -17295,7 +17295,7 @@
           ]
         },
         {
-          "date": null,
+          "date": "2026-11-05",
           "type": "enquete",
           "texte": "Selon Le Journal d'Elbeuf, une enquête a été ouverte à l'encontre d'un animateur périscolaire de la commune de Saint-Aubin-lès-Elbeuf, pilotée depuis le commissariat de Rouen, et plusieurs familles ont déjà été entendues.",
           "acteur": "commissariat de Rouen",
@@ -17305,7 +17305,7 @@
             "media": "Actu.fr",
             "publie_le": "2026-11-06"
           },
-          "date_nature": "article",
+          "date_nature": "evenement",
           "sources_complementaires": [
             {
               "url": "https://actu.fr/normandie/saint-aubin-les-elbeuf_76561/tout-le-monde-est-sur-les-nerfs-des-parents-sexpriment-sur-lenquete-visant-un-animateur-dune-ecole-pres-de-rouen_65026144.html",
@@ -17324,6 +17324,12 @@
               "acces": "libre",
               "media": "ici",
               "publie_le": "2026-11-12"
+            },
+            {
+              "url": "https://www.ici.fr/normandie/seine-maritime-76/saint-aubin-les-elbeuf",
+              "acces": "libre",
+              "media": "ici",
+              "publie_le": "2026-11-09"
             }
           ]
         },
@@ -17422,6 +17428,12 @@
               "acces": "libre",
               "media": "Tendance Ouest",
               "publie_le": "2026-11-10"
+            },
+            {
+              "url": "https://www.ici.fr/normandie/seine-maritime-76/saint-aubin-les-elbeuf",
+              "acces": "libre",
+              "media": "ici",
+              "publie_le": "2026-11-09"
             }
           ]
         },
@@ -17650,6 +17662,19 @@
         },
         {
           "date": null,
+          "type": "fait_rapporte",
+          "texte": "Selon le procureur de la République de Rouen, l'exploitation du matériel informatique du mis en cause saisi pendant la garde à vue a permis de trouver des fichiers vidéos récents de plusieurs fillettes scolarisées dans l'école, tournées dans les toilettes à leur insu.",
+          "acteur": "procureur de la République de Rouen",
+          "source": {
+            "url": "https://www.sweetfm.fr/saint-aubin-les-elbeuf-l-animateur-soupconne-d-avoir-filme-des-fillettes-va-etre-juge",
+            "acces": "libre",
+            "media": "sweetfm",
+            "publie_le": "2026-11-12"
+          },
+          "date_nature": "article"
+        },
+        {
+          "date": null,
           "type": "signalement",
           "texte": "Selon sweetfm, un signalement de l'Ofmin pour détention d'images pédopornographiques est à l'origine de la garde à vue de l'animateur.",
           "acteur": "Ofmin",
@@ -17754,7 +17779,15 @@
             "media": "ici",
             "publie_le": "2026-11-12"
           },
-          "date_nature": "article"
+          "date_nature": "article",
+          "sources_complementaires": [
+            {
+              "url": "https://www.sweetfm.fr/saint-aubin-les-elbeuf-l-animateur-soupconne-d-avoir-filme-des-fillettes-va-etre-juge",
+              "acces": "libre",
+              "media": "sweetfm",
+              "publie_le": "2026-11-12"
+            }
+          ]
         },
         {
           "date": null,
@@ -17848,16 +17881,22 @@
         {
           "date": "2026-12-07",
           "type": "renvoi",
-          "texte": "Selon ici, un animateur du périscolaire de l'école Marcel-Touchard de Saint-Aubin-lès-Elbeuf sera jugé le 7 décembre 2026.",
+          "texte": "Selon ici, un animateur du périscolaire de l'école Marcel-Touchard de Saint-Aubin-lès-Elbeuf sera jugé le 7 décembre 2026 pour détention d'images pédopornographiques.",
           "acteur": null,
           "source": {
-            "url": "https://www.ici.fr/normandie/seine-maritime-76/saint-aubin-les-elbeuf/un-animateur-du-periscolaire-a-saint-aubin-les-elbeuf-sera-juge-pour-detention-d-images-pedopornographiques-3490947",
+            "url": "https://www.ici.fr/normandie/seine-maritime-76/saint-aubin-les-elbeuf",
             "acces": "libre",
             "media": "ici",
-            "publie_le": "2026-11-12"
+            "publie_le": "2026-11-09"
           },
           "date_nature": "evenement",
           "sources_complementaires": [
+            {
+              "url": "https://www.ici.fr/normandie/seine-maritime-76/saint-aubin-les-elbeuf/un-animateur-du-periscolaire-a-saint-aubin-les-elbeuf-sera-juge-pour-detention-d-images-pedopornographiques-3490947",
+              "acces": "libre",
+              "media": "ici",
+              "publie_le": "2026-11-12"
+            },
             {
               "url": "https://www.sweetfm.fr/saint-aubin-les-elbeuf-l-animateur-soupconne-d-avoir-filme-des-fillettes-va-etre-juge",
               "acces": "libre",
@@ -17878,14 +17917,28 @@
             "publie_le": "2026-11-12"
           },
           "date_nature": "evenement"
+        },
+        {
+          "date": "2026-12-07",
+          "type": "decision",
+          "texte": "Selon ici, un animateur périscolaire de l'école Marcel-Touchard à Saint-Aubin-lès-Elbeuf a été condamné ce lundi 7 décembre à 36 mois de prison, dont 18 fermes.",
+          "acteur": null,
+          "source": {
+            "url": "https://www.ici.fr/normandie/seine-maritime-76/saint-aubin-les-elbeuf",
+            "acces": "libre",
+            "media": "ici",
+            "publie_le": "2026-11-09"
+          },
+          "date_nature": "evenement"
         }
       ],
       "synthese": {
-        "decision": "Selon sweetfm, le mis en cause a été mis en examen le 12 novembre à l'issue de sa garde à vue."
+        "ouvert": "Appel et caractère définitif non documentés : aucun des articles consultés ne dit si la décision a été contestée ni si elle est définitive.",
+        "decision": "Selon ici, un animateur périscolaire de l'école Marcel-Touchard à Saint-Aubin-lès-Elbeuf a été condamné ce lundi 7 décembre à 36 mois de prison, dont 18 fermes."
       },
       "inconnues": [
-        "Aucun jugement sur le fond n’est rapporté par les sources lues : une audience est annoncée (voir le déroulé) ; son issue est inconnue.",
-        "Le dossier ne repose que sur 4 articles lus (Actu.fr, Tendance Ouest, sweetfm)."
+        "Le dossier ne repose que sur 4 articles lus (Actu.fr, Tendance Ouest, sweetfm).",
+        "Appel et caractère définitif : aucun article consulté ne dit si la décision a été contestée ni si elle est définitive."
       ],
       "reactions": [
         {
@@ -18165,32 +18218,57 @@
           "validation": "POSITION_ATTRIBUEE",
           "attribution": "POSITION_ATTRIBUEE",
           "date_nature": "article"
+        },
+        {
+          "date": "2026-11-12",
+          "acteur": "commune de Saint-Aubin-lès-Elbeuf",
+          "etabli": "Établi : propos rapportés par ici. Une prise de parole n’établit pas son contenu.",
+          "portee": "affaire",
+          "source": {
+            "url": "https://www.ici.fr/normandie/seine-maritime-76/saint-aubin-les-elbeuf/un-animateur-du-periscolaire-a-saint-aubin-les-elbeuf-sera-juge-pour-detention-d-images-pedopornographiques-3490947",
+            "acces": "libre",
+            "media": "ici",
+            "publie_le": "2026-11-12"
+          },
+          "qualite": "propos rapportés par ici",
+          "a_propos": "gravité des faits",
+          "citations": [
+            {
+              "pour": "gravité des faits",
+              "texte": "des faits visiblement graves"
+            }
+          ],
+          "paraphrase": "Contexte dans l’article (ici) : Un animateur de l'école primaire Marcel-Touchard à Saint-Aubin-lès-Elbeuf (Seine-Maritime) a été suspendu pour \"des faits visiblement graves\", indique la commune.",
+          "validation": "POSITION_ATTRIBUEE",
+          "attribution": "POSITION_ATTRIBUEE",
+          "date_nature": "article"
         }
       ],
       "situation": {
         "suite": {
           "cat": "blue",
           "meta": "dans les sources consultées",
-          "label": "Suite",
-          "titre": "Issue de la procédure à documenter",
+          "label": "Suite · recours",
+          "titre": "Aucun appel rapporté",
           "lignes": [
-            "La personne mise en cause est présumée innocente.",
-            "Mesure institutionnelle (distincte de la décision judiciaire) : selon Actu.fr, la commune a envoyé un mail aux parents pour leur faire connaître les graves faits reprochés à l'animateur.",
-            "Mesure institutionnelle (distincte de la décision judiciaire) : selon Actu.fr, une cellule psychologique a été ouverte auprès de l'Avede ACJE et de la police nationale."
+            "Appel et caractère définitif non documentés : aucun des articles consultés ne dit si la décision a été contestée ni si elle est définitive.",
+            "Mesure institutionnelle (distincte de la décision judiciaire) : selon ici, les familles ont été prévenues par la mairie le jeudi 5 novembre 2026.",
+            "Mesure institutionnelle (distincte de la décision judiciaire) : selon Actu.fr, la mairie de Saint-Aubin-lès-Elbeuf a suspendu de ses fonctions cet agent dès qu'elle a été informée de ces faits."
           ]
         },
         "decision": {
-          "cat": "blue",
-          "meta": "12 novembre 2026",
-          "label": "Situation judiciaire",
-          "texte": "Selon sweetfm, le mis en cause a été mis en examen le 12 novembre à l'issue de sa garde à vue.",
-          "titre": "Mise en examen"
+          "cat": "red",
+          "meta": "7 décembre 2026",
+          "label": "Décision",
+          "texte": "Selon ici, un animateur périscolaire de l'école Marcel-Touchard à Saint-Aubin-lès-Elbeuf a été condamné ce lundi 7 décembre à 36 mois de prison, dont 18 fermes.",
+          "titre": "Condamnation"
         }
       },
       "etat_actuel": [
-        "Selon sweetfm, le mis en cause a été mis en examen le 12 novembre à l'issue de sa garde à vue."
+        "Selon ici, un animateur périscolaire de l'école Marcel-Touchard à Saint-Aubin-lès-Elbeuf a été condamné ce lundi 7 décembre à 36 mois de prison, dont 18 fermes.",
+        "Appel et caractère définitif non documentés : aucun des articles consultés ne dit si la décision a été contestée ni si elle est définitive."
       ],
-      "statut_affiche": "mise en examen"
+      "statut_affiche": "condamnation non définitive"
     },
     "FR-2026-0149": {
       "appel": false,
