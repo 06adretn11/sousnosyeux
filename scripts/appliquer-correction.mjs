@@ -11,7 +11,7 @@
 // =====================================================================
 import { readFileSync } from 'node:fs';
 import { connecter } from './lib/neon.mjs';
-import { validerNom, confirmationValide, preparer } from './lib/correction-donnees.mjs';
+import { validerNom, confirmationValide, preparer, kindsAjoutes } from './lib/correction-donnees.mjs';
 
 const A = process.argv.slice(2);
 const nom = A.find((a) => !a.startsWith('--') && /\.sql$/.test(a));
@@ -27,7 +27,7 @@ if (ECRIRE && !confirmationValide(val('--confirmation'), v.numero)) { console.er
 
 const texte = readFileSync(new URL(`../supabase/migrations/${nom}`, import.meta.url), 'utf8');
 const p = preparer(texte);
-log(`${nom} : ${p.instructions.length} instruction(s) — ${p.resume.insert} insert, ${p.resume.update} update`);
+log(`${nom} : ${p.instructions.length} instruction(s) — ${p.resume.insert} insert, ${p.resume.update} update, ${p.resume.schema} schéma, ${p.resume.lecture} lecture`);
 if (!p.ok) { console.error(`REFUS :\n  · ${p.refus.join('\n  · ')}`); process.exit(2); }
 
 const { sql } = connecter();
@@ -44,9 +44,36 @@ async function etat() {
 
 const avant = await etat();
 if (avant) log(`AVANT : ${JSON.stringify(avant)}`);
-if (!ECRIRE) { log('plan seulement (aucune écriture)'); process.exit(0); }
 
-await sql.transaction(p.instructions.map((i) => sql.query(i)));
+// Modification de schéma (exception fermée : contrainte de kind du journal, additive) : DRY RUN RÉEL avant toute écriture.
+//   1. définition actuelle ; 2. lignes existantes qui violeraient la nouvelle liste (doit être 0) ; 3. instructions exécutées dans une transaction
+//   volontairement ANNULÉE (division par zéro finale) ; 4. définition relue : inchangée. Aucune ligne n'est modifiée ; seul un comptage par kind est lu.
+const lecture = p.instructions.filter((i) => /^\s*select\b/i.test(i));
+const ecritures = p.instructions.filter((i) => !/^\s*select\b/i.test(i));
+const kindsNouveaux = ecritures.map((i) => kindsAjoutes(String(i).replace(/\s+/g, ' ').trim())).find(Boolean) ?? null;
+const definition = async () => (await sql`select pg_get_constraintdef(oid) d from pg_constraint where conname = 'telegram_journal_kind_check'`)[0]?.d ?? '(absente)';
+if (p.resume.schema) {
+  let conforme = true;
+  const d0 = await definition();
+  log(`contrainte actuelle : ${d0}`);
+  const parKind = await sql`select kind, count(*)::int n from telegram_journal group by kind order by kind`;
+  log(`lignes par kind : ${parKind.map((r) => `${r.kind} ${r.n}`).join(' · ') || 'aucune'}`);
+  const hors = kindsNouveaux ? parKind.filter((r) => !kindsNouveaux.includes(r.kind)) : [];
+  log(`lignes existantes hors de la nouvelle liste : ${hors.reduce((a, r) => a + r.n, 0)} (doit être 0)`);
+  if (hors.length) conforme = false;
+  if (!ECRIRE) {
+    try { await sql.transaction([...ecritures.map((i) => sql.query(i)), sql`select 1 / 0 as annulation_volontaire`]); log('ANOMALIE : la transaction d’essai n’a pas été annulée'); conforme = false; }
+    catch (e) { const ok = /division by zero/i.test(String(e?.message)); log(ok ? 'essai : instructions valides, transaction ANNULÉE comme prévu' : `essai : instruction refusée par la base (SQLSTATE ${e?.code ?? '?'})`); if (!ok) conforme = false; }
+    const d1 = await definition();
+    log(`contrainte après essai : ${d1 === d0 ? 'INCHANGÉE' : 'MODIFIÉE (anomalie)'}`);
+    if (d1 !== d0) conforme = false;
+  }
+  if (!conforme) { console.error('REFUS : dry run de schéma non conforme'); process.exit(1); }
+}
+if (!ECRIRE) { log(`plan seulement (aucune écriture)${p.resume.schema ? ' — dry run de schéma CONFORME' : ''}`); process.exit(0); }
+
+await sql.transaction(ecritures.map((i) => sql.query(i)));
+for (const q of lecture) log(`contrôle : ${JSON.stringify(await sql.query(q))}`);
 log(`✅ ${p.instructions.length} instruction(s) appliquée(s) dans une transaction`);
 const apres = await etat();
 if (apres) log(`APRÈS : ${JSON.stringify(apres)}`);

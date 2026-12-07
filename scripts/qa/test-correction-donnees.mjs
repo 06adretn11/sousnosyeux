@@ -1,7 +1,7 @@
 // Garde-fous de la correction de données appliquée à Neon par la CI (sny-correction-donnees). Sans base ni réseau.
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { validerNom, confirmationValide, jugerInstruction, preparer } from '../lib/correction-donnees.mjs';
+import { validerNom, confirmationValide, jugerInstruction, preparer, KINDS_019 } from '../lib/correction-donnees.mjs';
 
 let n = 0; const t = (nom, f) => { f(); n++; console.log(`  ✓ ${nom}`); };
 const lire = (f) => readFileSync(new URL(`../../${f}`, import.meta.url), 'utf8').replace(/\r\n/g, '\n');
@@ -10,7 +10,7 @@ t('correction d’une affaire DÉJÀ publique : la migration consigne « [Correc
   const p = lire('scripts/publier-evolutions.mjs');
   assert.ok(p.includes("where r.comment like '[Correction %' and r.decision = 'validé'") && p.includes('[...evol, ...att, ...corr]'));
   const m = preparer(lire('supabase/migrations/032_poc_10_projection_correction.sql'));
-  assert.equal(m.ok, true, (m.refus || []).join(' | ')); assert.deepEqual(m.resume, { insert: 1, update: 0 });
+  assert.equal(m.ok, true, (m.refus || []).join(' | ')); assert.deepEqual(m.resume, { insert: 1, update: 0, schema: 0, lecture: 0 });
   assert.ok(lire('scripts/appliquer-correction.mjs').includes('/^(?:FR-\\d{4}-\\d{4}|POC-\\d{2}|PARIS-\\d{3})$/'), '--affaire accepte POC-NN');
 });
 t('nom : seul un fichier NNN_xxx.sql sans chemin est admis', () => {
@@ -49,7 +49,7 @@ t('la migration 029 est acceptée : 7 instructions attendues (4 insertions, 3 mi
   assert.deepEqual(p.refus, []);
   assert.equal(p.ok, true);
   assert.equal(p.instructions.length, 7);
-  assert.deepEqual(p.resume, { insert: 4, update: 3 });
+  assert.deepEqual(p.resume, { insert: 4, update: 3, schema: 0, lecture: 0 });
   // aucune instruction n'a avalé la suivante : chacune commence par insert ou update (un « ; » dans un texte entre guillemets est légitime)
   for (const ins of p.instructions) assert.ok(/^(insert into|update) /i.test(ins));
   assert.ok(p.instructions.some((i) => /GO d''Adrien/.test(i)));
@@ -66,5 +66,16 @@ t('workflow : manuel seulement, saisies par variables d’environnement, aucun s
   assert.ok(!/\$\{\{\s*inputs\./.test(y.split('steps:')[1]), 'aucune saisie interpolée dans une commande');
   assert.ok(/NEON_DATABASE_URL: \$\{\{ secrets\.NEON_DATABASE_URL \}\}/.test(y));
   assert.ok(/concurrency:\n  group: sny-telegram/.test(y));
+});
+t('exception de schéma FERMÉE : migration 030 admise (additive), toute autre modification de schéma refusée', () => {
+  const m = preparer(lire('supabase/migrations/030_journal_kinds_go_et_alertes.sql'));
+  assert.equal(m.ok, true, (m.refus || []).join(' | ')); assert.deepEqual(m.resume, { insert: 0, update: 0, schema: 2, lecture: 1 });
+  const perte = preparer("alter table telegram_journal add constraint telegram_journal_kind_check check (kind in ('clic', 'alerte'));");
+  assert.equal(perte.ok, false); assert.match(perte.refus[0], /NON additive/);
+  for (const x of ['alter table cases drop constraint if exists telegram_journal_kind_check', 'alter table telegram_journal drop column kind', 'alter table telegram_journal drop constraint if exists autre_check',
+    'select 1; drop table cases', 'select * into copie from cases', 'select pg_sleep(60)', 'select * from telegram_journal', 'drop table telegram_journal']) assert.equal(jugerInstruction(x).ok, false, x);
+  assert.deepEqual([...KINDS_019], ['passage', 'clic', 'clic_echec', 'clic_ignore', 'test_envoye', 'test_recu', 'application']);
+  const a = lire('scripts/appliquer-correction.mjs');
+  assert.ok(a.includes('annulation_volontaire') && a.includes('hors de la nouvelle liste') && a.includes('INCHANGÉE'), 'dry run réel : essai annulé, lignes hors liste, définition relue');
 });
 console.log(`\n  ${n} contrôles : OK`);
