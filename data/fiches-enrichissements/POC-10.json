@@ -1,0 +1,36 @@
+{
+  "case_id": "POC-10",
+  "base_hash": "99673d401ef0fb4e",
+  "redige_le": "2026-12-07",
+  "motif": "Décision de l'éditeur (07/12/2026) : intégrer l'information judiciaire rapportée par le JDD (11/10/2026, article lu en entier) en précisant son périmètre, sans changer l'état affiché de la fiche.",
+  "deroule_presse": [
+    {
+      "date": null,
+      "date_nature": "article",
+      "type": "mise_en_examen",
+      "acteur": null,
+      "texte": "Selon le JDD (11 octobre 2026), un animateur affecté à l'école Volontaires en décembre 2025, après avoir exercé à l'école Saint-Dominique (7e arrondissement), « a ensuite été mis en examen et placé en détention provisoire » ; l'information judiciaire porte sur des faits qui auraient été commis dans les deux écoles. L'article ne dit pas si cette procédure correspond aux trois plaintes rapportées en mars 2026.",
+      "source": {
+        "media": "Le JDD",
+        "url": "https://www.lejdd.fr/Societe/scandale-du-periscolaire-nouvelle-plainte-contre-des-responsables-parisiens-185787",
+        "publie_le": "2026-10-11",
+        "acces": "libre"
+      }
+    }
+  ],
+  "inconnues": [
+    "Selon le JDD (11 octobre 2026), une information judiciaire est ouverte et un animateur passé par les deux écoles a été mis en examen ; les sources lues ne disent pas explicitement que les trois plaintes rapportées en mars 2026 visent ce même animateur.",
+    "Le Parisien (10 mars 2026) rapporte que l'animateur est visé par trois plaintes et que les parents d'un enfant scolarisé à Volontaires ont porté plainte mi-février ; il ne précise pas combien des trois plaintes émanent de cette école.",
+    "Le dossier repose sur 3 articles lus (ELLE, Le Parisien, Le JDD)."
+  ],
+  "attention": [
+    {
+      "niveau": "majeur",
+      "texte": "Matière rédigée (sans modèle) à partir de l'article du JDD du 11/10/2026, lu en entier. L'état affiché reste « plainte » : aucune source lue ne dit que les trois plaintes de la fiche visent l'animateur mis en examen. Changer l'état est une décision distincte."
+    },
+    {
+      "niveau": "mineur",
+      "texte": "La date du changement d'affectation diffère selon les sources (15 ou 12 décembre 2025) : l'étape écrit « en décembre 2025 »."
+    }
+  ]
+}

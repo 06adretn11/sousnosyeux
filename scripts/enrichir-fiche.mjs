@@ -45,12 +45,14 @@ if (!ECRIRE) { console.log('(plan : rien écrit)'); process.exit(0); }
 const sources = [
   ...(c.sources || []).map((s) => ({ url: s.url, media: s.media, publication_date: s.publication_date, origine: 'memoire', acces: 'libre', pertinence: 'CETTE_AFFAIRE' })),
   ...sourcesActeurs(patch.acteurs_de_terrain).map((s) => ({ url: s.url, media: s.media, publication_date: s.d, origine: 'fournie', acces: 'libre', pertinence: 'CETTE_AFFAIRE' })),
+  ...(patch.deroule_presse || []).map((e) => ({ url: e.source.url, media: e.source.media, publication_date: e.source.publie_le ?? null, origine: 'fournie', acces: 'libre', pertinence: 'CETTE_AFFAIRE' })),
 ].filter((s, i, t) => t.findIndex((x) => x.url === s.url) === i);
 const generation = {
   contrat: 'enrichissement-redige-1', modele: 'aucun (matière rédigée et attribuée, sans appel modèle)', genere_le: patch.redige_le, qualification: 'A_REVOIR', blocages: [],
+  // Points d'attention : ceux de la matière (`attention`), sinon son motif — jamais un texte propre à une autre affaire.
   attention: [
-    { niveau: 'majeur', code: 'ENRICHISSEMENT_REDIGE', texte: 'Matière rédigée (sans modèle) à partir de deux documents du collectif Stop Tabou Pédo : étapes « rencontre » et « courrier » + bloc « Acteur de terrain ». Les propos sont attribués au collectif et jamais présentés comme des faits ; aucune étape, source de presse, état ni décision judiciaire n’est modifié.' },
-    { niveau: 'mineur', code: 'DOCUMENTS_D_ACTEUR', texte: 'Les documents du collectif ne sont pas des sources de presse : ils ne sont ni rattachés à la mémoire de l’affaire ni ajoutés aux sources de la carte.' },
+    ...(patch.attention?.length ? patch.attention.map((a) => ({ niveau: a.niveau ?? 'majeur', code: 'ENRICHISSEMENT_REDIGE', texte: a.texte })) : [{ niveau: 'majeur', code: 'ENRICHISSEMENT_REDIGE', texte: `Matière rédigée (sans modèle) : ${patch.motif ?? 'motif non renseigné'}` }]),
+    ...((patch.acteurs_de_terrain || []).length || (patch.deroule_ajouts || []).length ? [{ niveau: 'mineur', code: 'DOCUMENTS_D_ACTEUR', texte: 'Les documents d’acteur ne sont pas des sources de presse : ils ne sont ni rattachés à la mémoire de l’affaire ni ajoutés aux sources de la carte.' }] : []),
   ],
   proposition_etat: null, citations_recuperees: 0, requetes_decouverte: [], erreurs_decouverte: [],
   stats: { sources_pertinentes: sources.length, sources_contributrices: sources.length, etapes: dossier.deroule.length, reactions: (dossier.reactions || []).length, inconnues: (dossier.inconnues || []).length, empreinte: apres },

@@ -92,6 +92,23 @@ t('enrichissement : rejouable (étapes déjà présentes non dupliquées) ; refu
   assert.ok(mauvais({ date: '2026-07', date_nature: 'approximative' }).refus.some((x) => /date d'événement complète/.test(x)));
 });
 
+t('enrichissement : étape de PRESSE rédigée (datée par l’article) + inconnues remplacées ; état affiché intouché ; refus si non attribuée, document d’acteur ou date absente', () => {
+  const presse = { date: null, date_nature: 'article', type: 'mise_en_examen', texte: 'Selon le JDD, un animateur a été mis en examen.', source: { media: 'Le JDD', url: 'https://www.lejdd.fr/x', publie_le: '2026-10-11' } };
+  const r = composerEnrichissement({ approuve, patch: { case_id: 'X', base_hash: hashDossier(approuve.d), deroule_presse: [presse], inconnues: ['Le lien entre les plaintes n’est pas établi.'] } });
+  assert.equal(r.ok, true, r.refus.join(' | '));
+  assert.deepEqual(r.dossier.situation, approuve.d.situation);
+  assert.deepEqual(r.dossier.inconnues, ['Le lien entre les plaintes n’est pas établi.']);
+  assert.equal(r.dossier.deroule.at(-1).source.url, 'https://www.lejdd.fr/x');
+  const non = (e) => composerEnrichissement({ approuve, patch: { case_id: 'X', base_hash: hashDossier(approuve.d), deroule_presse: [{ ...presse, ...e }] } }).refus.join(' | ');
+  assert.match(non({ texte: 'Un animateur a été mis en examen.' }), /attribué/);
+  assert.match(non({ source: { ...presse.source, categorie: CATEGORIE_DOCUMENT } }), /source de presse/);
+  assert.match(non({ source: { ...presse.source, publie_le: null } }), /date de l'article/);
+});
+t('message : une version RÉDIGÉE (contrat enrichissement-redige-1) n’est jamais annoncée « produite automatiquement » ; points d’attention tirés de la matière', () => {
+  assert.ok(lire('scripts/lib/discovery-messages.mjs').includes("x.generation.contrat === 'enrichissement-redige-1' ? `✍️ Version RÉDIGÉE (sans modèle)"));
+  assert.ok(!lire('scripts/enrichir-fiche.mjs').includes('Stop Tabou Pédo : étapes'));
+});
+
 // --- empreinte, mise à jour, message, rendu -----------------------------------------------------------------------------------------------------------
 const candidat = composerEnrichissement({ approuve, patch: p0 }).dossier;
 t('empreinte : le bloc change l’empreinte du dossier ; une mise à jour avec bloc est SUBSTANTIELLE (sinon « rien à proposer »)', () => {
