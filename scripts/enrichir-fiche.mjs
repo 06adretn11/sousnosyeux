@@ -34,7 +34,7 @@ const approuve = dossierFiche(ID);
 const c = lire('data/cases.json').cases.find((x) => x.case_id === ID);
 if (!approuve || !c) refus(`${ID} : dossier approuvé ou affaire publique absent`);
 if (lire('data/publication-holds.json').holds.some((h) => h.case_id === ID)) refus(`${ID} est sous HOLD`);
-const comp = composerEnrichissement({ approuve, patch });
+const comp = composerEnrichissement({ approuve, patch, statutCarte: c.statut_judiciaire });
 if (!comp.ok) refus(comp.refus.length > 1 ? `matière non conforme :\n  · ${comp.refus.join('\n  · ')}` : comp.refus[0]);
 const { dossier, ajouts, base, apres } = comp;
 console.log(`${ID} — version approuvée ${base} → version candidate ${apres}`);

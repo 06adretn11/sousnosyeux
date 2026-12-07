@@ -2,7 +2,7 @@
   "case_id": "POC-10",
   "base_hash": "99673d401ef0fb4e",
   "redige_le": "2026-12-07",
-  "motif": "Décision de l'éditeur (07/12/2026) : intégrer l'information judiciaire rapportée par le JDD (11/10/2026, article lu en entier) en précisant son périmètre, sans changer l'état affiché de la fiche.",
+  "motif": "Décision de l'éditeur (07/12/2026) : intégrer l'information judiciaire rapportée par le JDD (11/10/2026, article lu en entier) et aligner l'état de la fiche sur « mise en examen » (correction de données 031, GO d'Adrien), en une seule mise à jour.",
   "deroule_presse": [
     {
       "date": null,
@@ -26,11 +26,18 @@
   "attention": [
     {
       "niveau": "majeur",
-      "texte": "Matière rédigée (sans modèle) à partir de l'article du JDD du 11/10/2026, lu en entier. L'état affiché reste « plainte » : aucune source lue ne dit que les trois plaintes de la fiche visent l'animateur mis en examen. Changer l'état est une décision distincte."
+      "texte": "Matière rédigée (sans modèle) à partir de l'article du JDD du 11/10/2026, lu en entier. L'état passe de « plainte » à « mise en examen », aligné sur la carte (correction de données 031). Réserve conservée en inconnue : aucune source lue ne dit que les trois plaintes rapportées en mars 2026 visent l'animateur mis en examen."
     },
     {
       "niveau": "mineur",
-      "texte": "La date du changement d'affectation diffère selon les sources (15 ou 12 décembre 2025) : l'étape écrit « en décembre 2025 »."
+      "texte": "La date du changement d'affectation diffère selon les sources (15 ou 12 décembre 2025) : la fiche écrit « en décembre 2025 »."
     }
-  ]
+  ],
+  "etat": {
+    "statut_affiche": "mise en examen",
+    "titre": "Mise en examen",
+    "meta": "rapporté le 11 octobre 2026 · Le JDD",
+    "cat": "blue",
+    "texte": "Selon le JDD (11 octobre 2026), un animateur affecté à l'école Volontaires en décembre 2025, après avoir exercé à l'école Saint-Dominique (7e arrondissement), a été mis en examen et placé en détention provisoire, dans une information judiciaire portant sur des faits qui auraient été commis dans les deux écoles."
+  }
 }
