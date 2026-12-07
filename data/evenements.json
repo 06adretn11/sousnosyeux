@@ -776,6 +776,40 @@
       }
     },
     {
+      "id": "0ac26ff1037b",
+      "nature": "parole",
+      "libelle": "Parole attribuée — Rachida Dati, la semaine dernière, a claqué la porte du dernier Conseil de Paris de la maire PS Anne Hidalgo pour dénoncer le : « Aucune action majeure n'a été mise en place pour connaître l'ampleur des faits commis »",
+      "realisation": "inconnue",
+      "portee": "établissement",
+      "acteur": "Rachida Dati",
+      "territoire": null,
+      "date": null,
+      "periode": null,
+      "source": {
+        "media": "Sud Ouest",
+        "url": "https://www.sudouest.fr/politique/education/paris-neuf-animateurs-d-une-ecole-maternelle-suspendus-pour-violences-physiques-et-sexuelles-apres-un-reportage-de-cash-investigation-27905599.php",
+        "publie_le": "2026-02-16"
+      },
+      "parole": {
+        "acteur": "Rachida Dati",
+        "qualite": "la semaine dernière, a claqué la porte du dernier Conseil de Paris de la maire PS Anne Hidalgo pour dénoncer le",
+        "citations": [
+          {
+            "texte": "Aucune action majeure n'a été mise en place pour connaître l'ampleur des faits commis"
+          }
+        ],
+        "extrait_partiel": false,
+        "contexte": "propos rapportés par le média, locuteur et qualité tels qu’écrits."
+      },
+      "etablissement": "École maternelle Saint-Dominique",
+      "case_id": "FR-2026-0005",
+      "event_id": null,
+      "destinations": {
+        "fiche": "FR-2026-0005",
+        "hubs": []
+      }
+    },
+    {
       "id": "0ad349d2135c",
       "nature": "mesure",
       "libelle": "Selon la presse, la collectivité a annoncé un plan de formation de ses agents au contact des enfants.",
@@ -1797,6 +1831,40 @@
       "event_id": null,
       "destinations": {
         "fiche": "FR-2026-0027",
+        "hubs": []
+      }
+    },
+    {
+      "id": "6057bd612cb9",
+      "nature": "parole",
+      "libelle": "Parole attribuée — la plainte : « enfants ont pu être placés sous la responsabilité de personnes insuffisamment qualifiées ou plus encore d’individus dangereux »",
+      "realisation": "inconnue",
+      "portee": "établissement",
+      "acteur": "la plainte",
+      "territoire": null,
+      "date": null,
+      "periode": null,
+      "source": {
+        "media": "CNEWS",
+        "url": "https://www.cnews.fr/france/2026-02-16/paris-neuf-animateurs-dune-ecole-maternelle-suspendus-pour-violences-physiques-et",
+        "publie_le": "2026-02-16"
+      },
+      "parole": {
+        "acteur": "la plainte",
+        "qualite": null,
+        "citations": [
+          {
+            "texte": "enfants ont pu être placés sous la responsabilité de personnes insuffisamment qualifiées ou plus encore d’individus dangereux"
+          }
+        ],
+        "extrait_partiel": false,
+        "contexte": "propos rapportés par le média, locuteur et qualité tels qu’écrits."
+      },
+      "etablissement": "École maternelle Saint-Dominique",
+      "case_id": "FR-2026-0005",
+      "event_id": null,
+      "destinations": {
+        "fiche": "FR-2026-0005",
         "hubs": []
       }
     },
