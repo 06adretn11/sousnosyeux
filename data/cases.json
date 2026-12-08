@@ -7,7 +7,7 @@
     "source": "neon",
     "note": "Artefact COMPILÉ depuis Neon par scripts/project-public.mjs. Ne pas éditer à la main.",
     "projection": "public-whitelist-v0",
-    "generated_at": "2026-12-07"
+    "generated_at": "2026-12-08"
   },
   "cases": [
     {
@@ -3008,6 +3008,13 @@
           "is_primary": false
         },
         {
+          "url": "https://www.charentelibre.fr/charente/soyaux/soyaux-l-enseignant-soupconne-d-agressions-sexuelles-sur-des-fillettes-de-3-ans-place-en-detention-provisoire-31073008.php",
+          "media": "Charente Libre",
+          "publication_date": "2026-10-14",
+          "source_type": "presse",
+          "is_primary": false
+        },
+        {
           "url": "https://www.charentelibre.fr/charente/soyaux/un-enseignant-de-maternelle-interpelle-en-classe-pour-des-agressions-sexuelles-sur-cinq-enfants-a-soyaux-31056519.php",
           "media": "Charente Libre",
           "publication_date": "2026-10-13",
@@ -3036,6 +3043,13 @@
           "is_primary": false
         },
         {
+          "url": "https://www.sudouest.fr/faits-divers/charente-l-enseignant-de-maternelle-mis-en-cause-pour-des-faits-de-nature-sexuelle-a-ete-place-en-detention-provisoire-31074018.php",
+          "media": "Sud Ouest",
+          "publication_date": "2026-10-14",
+          "source_type": "presse",
+          "is_primary": false
+        },
+        {
           "url": "https://www.sudouest.fr/faits-divers/agressions-sexuelles-dans-une-ecole-maternelle-de-charente-c-est-un-seisme-honte-sur-notre-institution-31085629.php",
           "media": "Sud Ouest",
           "publication_date": "2026-10-15",
@@ -3043,9 +3057,9 @@
           "is_primary": false
         },
         {
-          "url": "https://www.sudouest.fr/faits-divers/charente-l-enseignant-de-maternelle-mis-en-cause-pour-des-faits-de-nature-sexuelle-a-ete-place-en-detention-provisoire-31074018.php",
-          "media": "Sud Ouest",
-          "publication_date": "2026-10-14",
+          "url": "https://www.ici.fr/nouvelle-aquitaine/charente-16/soyaux/instituteur-interpelle-a-soyaux-nous-exigeons-de-la-transparence-parents-et-enseignants-rassembles-a-l-ecole-3444426",
+          "media": "ici",
+          "publication_date": "2026-10-15",
           "source_type": "presse",
           "is_primary": false
         },
@@ -3057,9 +3071,9 @@
           "is_primary": false
         },
         {
-          "url": "https://www.ici.fr/nouvelle-aquitaine/charente-16/soyaux/instituteur-interpelle-a-soyaux-nous-exigeons-de-la-transparence-parents-et-enseignants-rassembles-a-l-ecole-3444426",
+          "url": "https://www.ici.fr/nouvelle-aquitaine/charente-16/soyaux/soyaux-l-instituteur-poursuivi-pour-agressions-sexuelles-sur-des-mineurs-d-une-ecole-maternelle-remis-en-liberte-9373900",
           "media": "ici",
-          "publication_date": "2026-10-15",
+          "publication_date": "2026-12-02",
           "source_type": "presse",
           "is_primary": false
         },
