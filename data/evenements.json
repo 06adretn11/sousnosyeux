@@ -309,6 +309,19 @@
           "url": "https://www.ici.fr/nouvelle-aquitaine/charente-16/soyaux/instituteur-interpelle-a-soyaux-nous-exigeons-de-la-transparence-parents-et-enseignants-rassembles-a-l-ecole-3444426",
           "publie_le": "2026-10-15"
         }
+      },
+      {
+        "event_id": "bd3c7a9e-a432-4e66-a90a-abfc52d63740",
+        "date": null,
+        "type": "mesure_procédurale",
+        "statut": null,
+        "libelle": "Selon la presse, la personne mise en cause a été remise en liberté sous contrôle judiciaire.",
+        "realisation": "réalisée",
+        "source": {
+          "media": "Charente Libre",
+          "url": "https://www.charentelibre.fr/societe/l-enseignant-de-soyaux-accuse-d-agressions-sexuelles-sur-des-eleves-reste-libre-31839035.php",
+          "publie_le": "2026-12-08"
+        }
       }
     ],
     "FR-2026-0139": [
@@ -3759,6 +3772,40 @@
       "event_id": null,
       "destinations": {
         "fiche": "POC-09",
+        "hubs": []
+      }
+    },
+    {
+      "id": "e8833a9d1182",
+      "nature": "parole",
+      "libelle": "Parole attribuée — le parquet d'Angoulême : « d’exercer l’activité de professeur des écoles ainsi qu’une interdiction de paraître en Charente »",
+      "realisation": "inconnue",
+      "portee": "établissement",
+      "acteur": "le parquet d'Angoulême",
+      "territoire": null,
+      "date": null,
+      "periode": "2026-10",
+      "source": {
+        "media": "ici",
+        "url": "https://www.ici.fr/nouvelle-aquitaine/charente-16/soyaux/soyaux-l-instituteur-poursuivi-pour-agressions-sexuelles-sur-des-mineurs-d-une-ecole-maternelle-remis-en-liberte-9373900",
+        "publie_le": "2026-12-02"
+      },
+      "parole": {
+        "acteur": "le parquet d'Angoulême",
+        "qualite": null,
+        "citations": [
+          {
+            "texte": "d’exercer l’activité de professeur des écoles ainsi qu’une interdiction de paraître en Charente"
+          }
+        ],
+        "extrait_partiel": false,
+        "contexte": "propos rapportés par le média, locuteur et qualité tels qu’écrits."
+      },
+      "etablissement": "école maternelle Julie-Victoire Daubié",
+      "case_id": "FR-2026-0137",
+      "event_id": null,
+      "destinations": {
+        "fiche": "FR-2026-0137",
         "hubs": []
       }
     },
