@@ -3539,6 +3539,29 @@
       }
     },
     {
+      "id": "cef728a33da2",
+      "nature": "mobilisation",
+      "libelle": "Selon la presse, des parents et des enseignants ont tenu un rassemblement.",
+      "realisation": "réalisée",
+      "portee": "établissement",
+      "acteur": "parents, enseignants",
+      "territoire": null,
+      "date": "2026-11-26",
+      "periode": null,
+      "source": {
+        "media": "ici",
+        "url": "https://www.ici.fr/nouvelle-aquitaine/charente-16/soyaux",
+        "publie_le": "2026-12-01"
+      },
+      "etablissement": "école maternelle Julie-Victoire Daubié",
+      "case_id": "FR-2026-0137",
+      "event_id": "d533f367-456e-4050-bc36-3458bdd0748a",
+      "destinations": {
+        "fiche": "FR-2026-0137",
+        "hubs": []
+      }
+    },
+    {
       "id": "cf1e081f708e",
       "nature": "parole",
       "libelle": "Parole attribuée — la magistrate : « maximum de témoignages de potentielles victimes et de témoins, certains ayant quitté le département depuis de nombreuses années »",
