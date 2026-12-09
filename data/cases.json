@@ -3,7 +3,7 @@
     "project": "sousnosyeux",
     "version": "projection",
     "seuil_publication": 8,
-    "total_cases": 86,
+    "total_cases": 87,
     "source": "neon",
     "note": "Artefact COMPILÉ depuis Neon par scripts/project-public.mjs. Ne pas éditer à la main.",
     "projection": "public-whitelist-v0",
@@ -3528,6 +3528,72 @@
           "url": "https://www.ouest-france.fr/faits-divers/agression-sexuelle/un-animateur-periscolaire-mis-en-examen-pour-agressions-sexuelles-dans-le-tarn-et-garonne-8227c776-e503-11f1-bd4e-6f30b8f49e21",
           "media": "Ouest-France",
           "publication_date": "2026-11-20",
+          "source_type": "presse",
+          "is_primary": false
+        }
+      ]
+    },
+    {
+      "case_id": "FR-2026-0151",
+      "etablissement": "école maternelle Vandrezanne",
+      "commune": "Paris",
+      "departement": "Paris",
+      "type_structure": "maternelle",
+      "role_mis_en_cause": "animateur périscolaire",
+      "type_affaire": "mixte",
+      "statut_judiciaire": "enquête",
+      "statut_des_faits": "allégué",
+      "enfants_concernes_public": "plusieurs enfants",
+      "lat": 48.859,
+      "lng": 2.347,
+      "geocode_source": "ban-commune",
+      "etat": {
+        "statut": "enquête",
+        "date": null,
+        "type_evenement": "enquête",
+        "finalite": "inconnue",
+        "suites": [],
+        "sources": [
+          {
+            "media": "TF1 INFO",
+            "date": "2026-12-08",
+            "url": "https://www.tf1info.fr/justice-faits-divers/paris-des-animateurs-d-une-ecole-maternelle-du-13-arrondissement-accuses-de-viol-agression-sexuelle-et-exhibition-2480677.html"
+          }
+        ]
+      },
+      "sources": [
+        {
+          "url": "https://www.femmeactuelle.fr/actu/mon-fils-est-en-grande-souffrance-une-quinzaine-de-plaintes-deposees-contre-trois-animateurs-dans-une-ecole-maternelle-pour-des-soupcons-de-viol-2213912",
+          "media": "Femme Actuelle",
+          "publication_date": "2026-12-08",
+          "source_type": "presse",
+          "is_primary": true
+        },
+        {
+          "url": "https://www.ledauphine.com/faits-divers-justice/2026/12/08/violences-sexuelles-dans-le-periscolaire-une-quinzaine-de-plaintes-deposees-et-neuf-agents-suspendus",
+          "media": "Le Dauphiné Libéré",
+          "publication_date": "2026-12-08",
+          "source_type": "presse",
+          "is_primary": false
+        },
+        {
+          "url": "https://www.lefigaro.fr/actualite-france/periscolaire-a-paris-une-quinzaine-de-plaintes-notamment-pour-viols-deposees-dans-une-nouvelle-ecole-20261208",
+          "media": "Le Figaro",
+          "publication_date": "2026-12-08",
+          "source_type": "presse",
+          "is_primary": false
+        },
+        {
+          "url": "https://stephanelarue.com/periscolaire-a-paris-environ-15-plaintes-visent-trois-animateurs-de-lecole-vandrezanne/",
+          "media": "Stéphane Larue",
+          "publication_date": "2026-12-08",
+          "source_type": "presse",
+          "is_primary": false
+        },
+        {
+          "url": "https://www.tf1info.fr/justice-faits-divers/paris-des-animateurs-d-une-ecole-maternelle-du-13-arrondissement-accuses-de-viol-agression-sexuelle-et-exhibition-2480677.html",
+          "media": "tf1info",
+          "publication_date": "2026-12-08",
           "source_type": "presse",
           "is_primary": false
         }

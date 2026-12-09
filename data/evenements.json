@@ -442,6 +442,55 @@
         "source": null
       }
     ],
+    "FR-2026-0151": [
+      {
+        "event_id": "59bfe1bf-f749-404f-bc9d-1ed0f90449b3",
+        "date": "2026-10-16",
+        "type": "réponse_institutionnelle",
+        "statut": null,
+        "libelle": "Selon la presse, la collectivité a annoncé la mise en place d’une commission indépendante chargée d’évaluer ses procédures.",
+        "realisation": "annoncée",
+        "source": {
+          "media": "Stéphane Larue",
+          "url": "https://stephanelarue.com/periscolaire-a-paris-environ-15-plaintes-visent-trois-animateurs-de-lecole-vandrezanne/",
+          "publie_le": "2026-12-08"
+        }
+      },
+      {
+        "event_id": "bb21481d-e2ce-4688-a2d6-35a4ef91187e",
+        "date": null,
+        "type": "suspension",
+        "statut": null,
+        "libelle": "Selon la presse, l’agent concerné a été suspendu de ses fonctions.",
+        "realisation": "réalisée",
+        "source": null
+      },
+      {
+        "event_id": "53f5652a-4e40-42c5-9930-86a80cc20b3e",
+        "date": null,
+        "type": "enquête",
+        "statut": "enquête",
+        "libelle": "Une source publique rapporte qu’une enquête a été ouverte. L’ouverture d’une enquête ne préjuge pas de la culpabilité.",
+        "source": {
+          "media": "TF1 INFO",
+          "url": "https://www.tf1info.fr/justice-faits-divers/paris-des-animateurs-d-une-ecole-maternelle-du-13-arrondissement-accuses-de-viol-agression-sexuelle-et-exhibition-2480677.html",
+          "publie_le": "2026-12-08"
+        }
+      },
+      {
+        "event_id": "0fbb4018-a471-49be-b3f6-c2944833a284",
+        "date": null,
+        "type": "réponse_institutionnelle",
+        "statut": null,
+        "libelle": "Selon la presse, un contrôle ou une inspection a été annoncé.",
+        "realisation": "annoncée",
+        "source": {
+          "media": "TF1 INFO",
+          "url": "https://www.tf1info.fr/justice-faits-divers/paris-des-animateurs-d-une-ecole-maternelle-du-13-arrondissement-accuses-de-viol-agression-sexuelle-et-exhibition-2480677.html",
+          "publie_le": "2026-12-08"
+        }
+      }
+    ],
     "POC-05": [
       {
         "event_id": "bf3e73ae-05f3-422a-ad50-246e164a3cff",
