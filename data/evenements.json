@@ -812,6 +812,9 @@
     },
     "FR-2026-0071": {
       "hash": "674389d6fa0843cb"
+    },
+    "FR-2026-0151": {
+      "hash": "262e2a0845e4557b"
     }
   },
   "matiere": [
@@ -1127,6 +1130,29 @@
       "event_id": null,
       "destinations": {
         "fiche": "FR-2026-0144",
+        "hubs": []
+      }
+    },
+    {
+      "id": "11e84dab3292",
+      "nature": "mesure",
+      "libelle": "Selon la presse, la collectivité a annoncé la mise en place d’une commission indépendante chargée d’évaluer ses procédures.",
+      "realisation": "annoncée",
+      "portee": "établissement",
+      "acteur": "la ville",
+      "territoire": "Paris",
+      "date": "2026-10-16",
+      "periode": null,
+      "source": {
+        "media": "Stéphane Larue",
+        "url": "https://stephanelarue.com/periscolaire-a-paris-environ-15-plaintes-visent-trois-animateurs-de-lecole-vandrezanne/",
+        "publie_le": "2026-12-08"
+      },
+      "etablissement": "école maternelle Vandrezanne",
+      "case_id": "FR-2026-0151",
+      "event_id": "59bfe1bf-f749-404f-bc9d-1ed0f90449b3",
+      "destinations": {
+        "fiche": "FR-2026-0151",
         "hubs": []
       }
     },
@@ -2276,6 +2302,29 @@
       }
     },
     {
+      "id": "6d2df82eea96",
+      "nature": "mesure",
+      "libelle": "Selon la presse, un contrôle ou une inspection a été annoncé.",
+      "realisation": "annoncée",
+      "portee": "établissement",
+      "acteur": "Ville de Paris",
+      "territoire": "Paris",
+      "date": null,
+      "periode": null,
+      "source": {
+        "media": "TF1 INFO",
+        "url": "https://www.tf1info.fr/justice-faits-divers/paris-des-animateurs-d-une-ecole-maternelle-du-13-arrondissement-accuses-de-viol-agression-sexuelle-et-exhibition-2480677.html",
+        "publie_le": "2026-12-08"
+      },
+      "etablissement": "école maternelle Vandrezanne",
+      "case_id": "FR-2026-0151",
+      "event_id": "0fbb4018-a471-49be-b3f6-c2944833a284",
+      "destinations": {
+        "fiche": "FR-2026-0151",
+        "hubs": []
+      }
+    },
+    {
       "id": "6ecb33b283ba",
       "nature": "parole",
       "libelle": "Parole attribuée — Pénélope, maman d'une élève scolarisée, elle, à l'école Titon dans le 11ème arrondissement : « Alors qu'un casseur écope de dix mois de prison pour des dégâts matériels, ces hommes qui ont altéré la vie de nos enfants sont relaxés par la justice, institution d'une indulgence coupable. La justice accorde moins de valeurs aux enfants qu'aux objets »",
@@ -2604,6 +2653,40 @@
       "event_id": null,
       "destinations": {
         "fiche": "FR-2026-0005",
+        "hubs": []
+      }
+    },
+    {
+      "id": "83bc11d02d2f",
+      "nature": "parole",
+      "libelle": "Parole attribuée — le collectif : « Nous ne pouvons qu’être affligées de découvrir, encore, une nouvelle affaire, mais surtout de l’ampleur que prend celle-ci. Le fait que plusieurs animateurs et animatrices aient pu agir ensemble est un nouveau signal que ce que nous appelons des microréseaux peuvent se mettre en place et perdurer longtemps avant que les enfants ne les dénoncent »",
+      "realisation": "inconnue",
+      "portee": "établissement",
+      "acteur": "le collectif",
+      "territoire": null,
+      "date": null,
+      "periode": null,
+      "source": {
+        "media": "TF1 INFO",
+        "url": "https://www.tf1info.fr/justice-faits-divers/paris-des-animateurs-d-une-ecole-maternelle-du-13-arrondissement-accuses-de-viol-agression-sexuelle-et-exhibition-2480677.html",
+        "publie_le": "2026-12-08"
+      },
+      "parole": {
+        "acteur": "le collectif",
+        "qualite": null,
+        "citations": [
+          {
+            "texte": "Nous ne pouvons qu’être affligées de découvrir, encore, une nouvelle affaire, mais surtout de l’ampleur que prend celle-ci. Le fait que plusieurs animateurs et animatrices aient pu agir ensemble est un nouveau signal que ce que nous appelons des microréseaux peuvent se mettre en place et perdurer longtemps avant que les enfants ne les dénoncent"
+          }
+        ],
+        "extrait_partiel": false,
+        "contexte": "propos rapportés par le média, locuteur et qualité tels qu’écrits."
+      },
+      "etablissement": "école maternelle Vandrezanne",
+      "case_id": "FR-2026-0151",
+      "event_id": null,
+      "destinations": {
+        "fiche": "FR-2026-0151",
         "hubs": []
       }
     },
