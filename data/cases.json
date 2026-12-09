@@ -7,7 +7,7 @@
     "source": "neon",
     "note": "Artefact COMPILÉ depuis Neon par scripts/project-public.mjs. Ne pas éditer à la main.",
     "projection": "public-whitelist-v0",
-    "generated_at": "2026-12-08"
+    "generated_at": "2026-12-09"
   },
   "cases": [
     {
@@ -3043,13 +3043,6 @@
           "is_primary": false
         },
         {
-          "url": "https://www.sudouest.fr/faits-divers/charente-l-enseignant-de-maternelle-mis-en-cause-pour-des-faits-de-nature-sexuelle-a-ete-place-en-detention-provisoire-31074018.php",
-          "media": "Sud Ouest",
-          "publication_date": "2026-10-14",
-          "source_type": "presse",
-          "is_primary": false
-        },
-        {
           "url": "https://www.sudouest.fr/faits-divers/agressions-sexuelles-dans-une-ecole-maternelle-de-charente-c-est-un-seisme-honte-sur-notre-institution-31085629.php",
           "media": "Sud Ouest",
           "publication_date": "2026-10-15",
@@ -3057,9 +3050,9 @@
           "is_primary": false
         },
         {
-          "url": "https://www.ici.fr/nouvelle-aquitaine/charente-16/soyaux/instituteur-interpelle-a-soyaux-nous-exigeons-de-la-transparence-parents-et-enseignants-rassembles-a-l-ecole-3444426",
-          "media": "ici",
-          "publication_date": "2026-10-15",
+          "url": "https://www.sudouest.fr/faits-divers/charente-l-enseignant-de-maternelle-mis-en-cause-pour-des-faits-de-nature-sexuelle-a-ete-place-en-detention-provisoire-31074018.php",
+          "media": "Sud Ouest",
+          "publication_date": "2026-10-14",
           "source_type": "presse",
           "is_primary": false
         },
@@ -3067,6 +3060,13 @@
           "url": "https://www.ici.fr/nouvelle-aquitaine/charente-16/soyaux/un-instituteur-interpelle-a-soyaux-apres-des-accusations-d-agressions-sexuelles-sur-cinq-enfants-de-maternelle-5048456",
           "media": "ici",
           "publication_date": "2026-10-14",
+          "source_type": "presse",
+          "is_primary": false
+        },
+        {
+          "url": "https://www.ici.fr/nouvelle-aquitaine/charente-16/soyaux/instituteur-interpelle-a-soyaux-nous-exigeons-de-la-transparence-parents-et-enseignants-rassembles-a-l-ecole-3444426",
+          "media": "ici",
+          "publication_date": "2026-10-15",
           "source_type": "presse",
           "is_primary": false
         },
