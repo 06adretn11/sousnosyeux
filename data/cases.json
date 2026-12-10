@@ -7,7 +7,7 @@
     "source": "neon",
     "note": "Artefact COMPILÉ depuis Neon par scripts/project-public.mjs. Ne pas éditer à la main.",
     "projection": "public-whitelist-v0",
-    "generated_at": "2026-12-09"
+    "generated_at": "2026-12-10"
   },
   "cases": [
     {
@@ -3008,16 +3008,16 @@
           "is_primary": false
         },
         {
-          "url": "https://www.charentelibre.fr/charente/soyaux/soyaux-l-enseignant-soupconne-d-agressions-sexuelles-sur-des-fillettes-de-3-ans-place-en-detention-provisoire-31073008.php",
+          "url": "https://www.charentelibre.fr/charente/soyaux/un-enseignant-de-maternelle-interpelle-en-classe-pour-des-agressions-sexuelles-sur-cinq-enfants-a-soyaux-31056519.php",
           "media": "Charente Libre",
-          "publication_date": "2026-10-14",
+          "publication_date": "2026-10-13",
           "source_type": "presse",
           "is_primary": false
         },
         {
-          "url": "https://www.charentelibre.fr/charente/soyaux/un-enseignant-de-maternelle-interpelle-en-classe-pour-des-agressions-sexuelles-sur-cinq-enfants-a-soyaux-31056519.php",
+          "url": "https://www.charentelibre.fr/charente/soyaux/soyaux-l-enseignant-soupconne-d-agressions-sexuelles-sur-des-fillettes-de-3-ans-place-en-detention-provisoire-31073008.php",
           "media": "Charente Libre",
-          "publication_date": "2026-10-13",
+          "publication_date": "2026-10-14",
           "source_type": "presse",
           "is_primary": false
         },
@@ -3064,6 +3064,13 @@
           "is_primary": false
         },
         {
+          "url": "https://www.ici.fr/nouvelle-aquitaine/charente-16/soyaux/a-soyaux-les-parents-traumatises-apres-l-arrestation-d-un-enseignant-pour-agressions-sexuelles-et-viol-sur-enfants-3216307",
+          "media": "ici",
+          "publication_date": "2026-10-15",
+          "source_type": "presse",
+          "is_primary": false
+        },
+        {
           "url": "https://www.ici.fr/nouvelle-aquitaine/charente-16/soyaux/instituteur-interpelle-a-soyaux-nous-exigeons-de-la-transparence-parents-et-enseignants-rassembles-a-l-ecole-3444426",
           "media": "ici",
           "publication_date": "2026-10-15",
@@ -3074,13 +3081,6 @@
           "url": "https://www.ici.fr/nouvelle-aquitaine/charente-16/soyaux/soyaux-l-instituteur-poursuivi-pour-agressions-sexuelles-sur-des-mineurs-d-une-ecole-maternelle-remis-en-liberte-9373900",
           "media": "ici",
           "publication_date": "2026-12-02",
-          "source_type": "presse",
-          "is_primary": false
-        },
-        {
-          "url": "https://www.ici.fr/nouvelle-aquitaine/charente-16/soyaux/a-soyaux-les-parents-traumatises-apres-l-arrestation-d-un-enseignant-pour-agressions-sexuelles-et-viol-sur-enfants-3216307",
-          "media": "ici",
-          "publication_date": "2026-10-15",
           "source_type": "presse",
           "is_primary": false
         }
@@ -3289,13 +3289,6 @@
           "is_primary": false
         },
         {
-          "url": "https://www.ouest-france.fr/faits-divers/agression-sexuelle/soupcons-dagressions-sexuelles-sur-mineurs-en-anjou-garde-a-vue-levee-il-est-place-sous-le-statut-de-temoin-assiste-e3b394e4-dce7-11f1-a62b-776e3051b0df",
-          "media": "Ouest-France",
-          "publication_date": "2026-11-10",
-          "source_type": "presse",
-          "is_primary": false
-        },
-        {
           "url": "https://www.ouest-france.fr/faits-divers/agression-sexuelle/soupcons-dagressions-sexuelles-dans-le-periscolaire-en-anjou-un-agent-ecarte-un-elu-demissionne-fb5b92ea-d60c-11f1-84f3-5611f158a658",
           "media": "Ouest-France",
           "publication_date": "2026-11-01",
@@ -3306,6 +3299,20 @@
           "url": "https://www.ouest-france.fr/faits-divers/agression-sexuelle/en-images-a-noyant-villages-une-centaine-de-personnes-dans-les-rues-contre-les-violences-sexuelles-faites-aux-enfants-b4b6590e-e437-11f1-9a72-32f9104dab1b",
           "media": "Ouest-France",
           "publication_date": "2026-11-19",
+          "source_type": "presse",
+          "is_primary": false
+        },
+        {
+          "url": "https://www.ouest-france.fr/faits-divers/agression-sexuelle/soupcon-dagressions-sexuelles-dans-le-periscolaire-un-elu-de-noyant-villages-demande-une-mission-denquete-administrative-independante-7edb82f0-f3be-11f1-af69-3079f260c458",
+          "media": "Ouest-France",
+          "publication_date": "2026-12-09",
+          "source_type": "presse",
+          "is_primary": false
+        },
+        {
+          "url": "https://www.ouest-france.fr/faits-divers/agression-sexuelle/soupcons-dagressions-sexuelles-sur-mineurs-en-anjou-garde-a-vue-levee-il-est-place-sous-le-statut-de-temoin-assiste-e3b394e4-dce7-11f1-a62b-776e3051b0df",
+          "media": "Ouest-France",
+          "publication_date": "2026-11-10",
           "source_type": "presse",
           "is_primary": false
         },
