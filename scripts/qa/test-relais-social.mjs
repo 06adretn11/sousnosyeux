@@ -10,15 +10,18 @@ import { fileURLToPath } from 'node:url';
 import { join } from 'node:path';
 import { dossierFiche as dossierFicheVivant, hashDossier } from '../lib/fiche-page.mjs';
 import { ErreurBuffer, clientBuffer } from '../lib/buffer.mjs';
-import { composerInstagram, texteAlternatif, controlerImageDistante } from '../lib/relais-instagram.mjs';
+import { composerInstagram, texteAlternatif, controlerImageDistante, specPartagee } from '../lib/relais-instagram.mjs';
 import { urlMedia } from '../lib/media-github.mjs';
 import { LARGEUR, HAUTEUR } from '../lib/instagram-visuel.mjs';
-import { poidsX } from '../lib/social-editorial.mjs';
+import { poidsX, qualification } from '../lib/social-editorial.mjs';
 import { signatureTexte } from '../lib/diffusion-sociale.mjs';
 import { decoderCallback } from '../lib/telegram-clics.mjs';
 import { DATA_RE } from '../../workers/telegram-webhook/worker.mjs';
 import { verifierActivation, executerCycle, enregistrerDecision, evaluerCandidat, controlerFraicheur, decouperInstructions, instructionDestructrice, boutonsProposition,
-  CANAUX_RELAIS, T0_PLANCHER, sha256, empreinteTexte, motifsPublics, controlerPareFeu, themeDe } from '../lib/relais-social.mjs';
+  CANAUX_RELAIS, T0_PLANCHER, sha256, empreinteTexte, motifsPublics, controlerPareFeu, themeDe, composerEvenement, classerMotifs, persisterQualifications, bilanQualifications, etatNotification,
+  RESOLUTION_NON_NOTIFIEE } from '../lib/relais-social.mjs';
+import { dedoublonnerActes } from '../lib/relais-social-db.mjs';
+const dbTexte = readFileSync(fileURLToPath(new URL('../lib/relais-social-db.mjs', import.meta.url)), 'utf8');
 
 let ko = 0;
 const verifie = (nom, cond, detail = '') => { console.log(`  ${cond ? '✅' : '❌'} ${nom}${cond ? '' : ' — ' + String(detail).slice(0, 400)}`); if (!cond) ko++; };
@@ -73,13 +76,13 @@ function monde({ t0, candidats = [], exclusions = [], ps = {}, retire = {}, fich
     propositionsDeEvenement: async (k) => w.props.filter((p) => p.event_key === k || p.event_key.startsWith(`${k}#`)).map(clone),
     propositionParCle: async (cle) => { const r = w.props.filter((p) => p.proposal_id.startsWith(cle)); return r.length === 1 ? clone(r[0]) : null; },
     creerProposition: async (p) => { if (w.props.some((x) => x.event_key === p.event_key)) return null; const row = { ...clone(p), proposal_id: sha256(p.event_key).slice(0, 8) + '-0000-4000-8000-000000000000', decision: null, canaux_autorises: null, resolution: null, telegram_message_id: null, notif_programme_at: null, notif_publie_at: null, created_at: new Date() }; w.props.push(row); return clone(row); },
-    reclamerEnvoi: async (id) => { const p = parId(id); if (p && p.telegram_message_id == null && !p.decision) { p.telegram_message_id = -1; return true; } return false; },
+    reclamerEnvoi: async (id) => { const p = parId(id); if (!p || p.decision) return false; let incertain = false; if (p.telegram_message_id === -1 && w.reclamationAbandonnee?.(p)) { p.telegram_message_id = null; incertain = true; } if (p.telegram_message_id == null) { p.telegram_message_id = -1; return { incertain }; } return false; },
     noterEnvoi: async (id, mid) => { parId(id).telegram_message_id = mid ?? -2; },
     libererEnvoi: async (id) => { const p = parId(id); if (p.telegram_message_id === -1) p.telegram_message_id = null; },
     decider: async (id, { decision, canaux, now, resolution }) => { const p = parId(id); if (!p || p.decision) return false; p.decision = decision; p.canaux_autorises = canaux; p.decided_at = now; p.resolution = resolution ?? null; return true; },
     ajouterGo: async (id, { canaux, now }) => { const p = parId(id); if (!p || ['REFUS', 'EXPIREE'].includes(p.decision) || (p.resolution && p.resolution !== 'publie') || canaux.every((k) => (p.canaux_autorises || []).includes(k))) return false; const u = [...new Set([...(p.canaux_autorises || []), ...canaux])].sort(); p.canaux_autorises = u; p.decision = u.includes('x') && u.includes('facebook') ? 'GO_XF' : u.includes('x') ? 'GO_X' : u.includes('facebook') ? 'GO_F' : 'GO_I'; p.decided_at = p.decided_at ?? now; p.resolution = null; p.notif_programme_at = null; p.notif_publie_at = null; return true; },
     propositionsInstagramDeEvenement: async (k) => w.props.filter((p) => p.event_key.startsWith(`${k}#instagram:`)).map(clone),
-    propositionsExpirees: async (now) => w.props.filter((p) => !p.decision && new Date(p.expire_at) < now).map((p) => ({ proposal_id: p.proposal_id })),
+    propositionsExpirees: async (now) => w.props.filter((p) => !p.decision && new Date(p.expire_at) < now).map((p) => ({ proposal_id: p.proposal_id, case_id: p.case_id, telegram_message_id: p.telegram_message_id ?? null })),
     propositionsAvecGo: async () => w.props.filter((p) => ['GO_XF', 'GO_F', 'GO_X'].includes(p.decision) && !p.resolution).map(clone),
     resoudre: async (id, r) => { const p = parId(id); if (!p.resolution) p.resolution = r; },
     noterNotif: async (id, q) => { const p = parId(id); if (q === 'programme') p.notif_programme_at = p.notif_programme_at ?? new Date(); else p.notif_publie_at = p.notif_publie_at ?? new Date(); },
@@ -817,6 +820,164 @@ console.log('\nF. Aucun contournement : seuls les chemins protégés atteignent 
       && readFileSync(join(racine, 'scripts/lib/relais-instagram.mjs'), 'utf8').includes('annonce: !!comp.annonce'));
   }
   verifie('clés propres « liberte- » ; les clés « etape- » déjà émises ne sont pas décalées', db.includes("event_id: `fiche:${h8}:etape${k}`") && db.includes("filter((e) => ['audience', 'appel', 'renvoi'].includes(e.type))") && db.includes("statut_apres: `liberte-${h8}-${k}`"));
+}
+
+// =====================================================================
+console.log('\nI. Fiabilisation de bout en bout (10/12/2026) : notification, expirations distinguées, reprise, actes sans changement de statut, qualification explicable');
+// =====================================================================
+{
+  const now = NOUVELLE.now, t0 = T0_DEFAUT(now);
+  // I1. Envoi Telegram en échec : la proposition existe, n'est pas notifiée ; le passage le COMPTE (reste=true côté workflow), la matière est qualifiée.
+  let w = monde({ t0, candidats: [candNouvelle(t0)] });
+  let d = deps(w, now); d.envoyer = async () => { throw new Error('Telegram HS'); };
+  let r = await executerCycle(d);
+  verifie('I1. notification Telegram en échec → proposition créée non notifiée, comptée (nonEnvoyees = 1), qualifiée « proposee » avec l’échec',
+    w.props.length === 1 && w.props[0].telegram_message_id == null && r.propositions.nonEnvoyees === 1
+    && r.propositions.qualifications.some((q) => q.classe === 'proposee' && /échec/.test(q.motif)), JSON.stringify(r.propositions.qualifications));
+  // I2. Expiration SANS notification : résolution distincte, alerte, puis reprise (nouvelle proposition, nouveau GO requis) — jamais un refus silencieux.
+  await executerCycle(deps(w, new Date(now.getTime() + 49 * H)));
+  const p0 = w.props[0];
+  verifie('I2. expirée sans notification → résolution « non notifiée » (≠ « expiree »), alerte Telegram', p0.decision === 'EXPIREE' && p0.resolution === RESOLUTION_NON_NOTIFIEE
+    && w.telegram.some((m) => m.alerte && /sans notification Telegram confirmée/.test(m.alerte)), p0.resolution);
+  await executerCycle(deps(w, new Date(now.getTime() + 50 * H)));
+  const rep = w.props.find((p) => p.event_key.includes('#reprise:'));
+  verifie('I3. passage suivant → reprise (clé « #reprise: »), notifiée, mêmes contrôles (aucune exception de fraîcheur), aucun post sans GO',
+    rep && rep.telegram_message_id > 0 && !rep.decision && propositions(w).length === 1 && w.ecritures() === 0, JSON.stringify(w.props.map((p) => [p.event_key, p.resolution, p.telegram_message_id])));
+  // I4. Expiration APRÈS notification : silence de l'éditeur = refus implicite, jamais repris.
+  w = monde({ t0, candidats: [candNouvelle(t0)] });
+  await executerCycle(deps(w, now));
+  await executerCycle(deps(w, new Date(now.getTime() + 49 * H)));
+  await executerCycle(deps(w, new Date(now.getTime() + 50 * H)));
+  verifie('I4. expirée APRÈS notification → « expiree », aucune reprise, aucune alerte', w.props.length === 1 && w.props[0].resolution === 'expiree' && !w.telegram.some((m) => m.alerte), JSON.stringify(w.props.map((p) => p.event_key)));
+  // I5. Envoi « -2 » (envoyé, identifiant non confirmé) : expiration distincte, pas de reprise (le message est peut-être parti).
+  w = monde({ t0, candidats: [candNouvelle(t0)] });
+  d = deps(w, now); d.envoyer = async (texte, markup) => { w.telegram.push({ texte, markup }); return null; };
+  await executerCycle(d);
+  await executerCycle(deps(w, new Date(now.getTime() + 49 * H)));
+  await executerCycle(deps(w, new Date(now.getTime() + 50 * H)));
+  verifie('I5. identifiant non confirmé (-2) → « expiree: notification non confirmée », alerte, aucune reprise', w.props.length === 1 && w.props[0].resolution === 'expiree: notification non confirmée'
+    && w.telegram.some((m) => m.alerte && /Vérifier le fil Telegram/.test(m.alerte)), JSON.stringify(w.props.map((p) => [p.event_key, p.resolution])));
+  // I6. Réclamation -1 : récente → rien (un autre passage envoie peut-être) ; abandonnée → renvoyée avec l'avertissement d'incertitude, une seule fois.
+  w = monde({ t0, candidats: [candNouvelle(t0)] });
+  d = deps(w, now); d.envoyer = async () => { throw new Error('coupure'); };
+  await executerCycle(d);
+  w.props[0].telegram_message_id = -1; w.reclamationAbandonnee = () => false;
+  await executerCycle(deps(w, new Date(now.getTime() + 10 * 6e4)));
+  const avant = propositions(w).length;
+  w.reclamationAbandonnee = () => true;
+  await executerCycle(deps(w, new Date(now.getTime() + 40 * 6e4)));
+  await executerCycle(deps(w, new Date(now.getTime() + 41 * 6e4)));
+  const renvois = propositions(w).filter((m) => /Renvoi/.test(m.texte));
+  verifie('I6. réclamation -1 récente : aucun envoi ; abandonnée (> 30 min) : renvoyée UNE fois, avec « ⚠️ Renvoi »', avant === 0 && renvois.length === 1 && w.props[0].telegram_message_id > 0 && w.props.length === 1,
+    `${avant} ${renvois.length} ${w.props[0].telegram_message_id}`);
+  // I7. Déjà proposé : qualifié (état de notification dit), jamais recréé.
+  w = monde({ t0, candidats: [candNouvelle(t0)] });
+  await executerCycle(deps(w, now));
+  r = await executerCycle(deps(w, new Date(now.getTime() + H)));
+  verifie('I7. événement déjà proposé → qualifié « proposee — notifiée, en attente de décision », aucune nouvelle proposition', w.props.length === 1
+    && r.propositions.qualifications.length === 1 && r.propositions.qualifications[0].classe === 'proposee' && /notifiée, en attente/.test(r.propositions.qualifications[0].motif));
+}
+{
+  // I8. Actes sans changement de statut (Soyaux 0137, doctrine du 03/12) : captés, typés par la règle maîtresse, dédoublonnés avec la mise à jour de fiche, jamais datés par l'article.
+  const now = EVOLUTION.now, t0 = T0_DEFAUT(now);
+  const acte = { type: 'case_update', sous_type: 'acte', case_id: EVOLUTION.id, event_id: 'aaaaaaaa-0000-4000-8000-000000000001', statut_avant: 'mise en examen', statut_apres: 'acte-aaaaaaaa', type_relais: 'liberte',
+    propose_at: new Date(t0.getTime() + H), decide_at: new Date(t0.getTime() + 2 * H), evenement_enregistre_at: new Date(t0.getTime() + 2 * H), ps: 'publiée', retire: false };
+  const ctx = { t0, now, holds: new Set(), entree: casesPubliques.get(EVOLUTION.id), ficheHash: ev.fiches_approuvees[EVOLUTION.id]?.hash, dossierCourant: dossierFiche(EVOLUTION.id)?.d, servi: true,
+    ficheServie: { status: 200, hash: ev.fiches_approuvees[EVOLUTION.id]?.hash }, proposition: false, ledger: false, exclusions: new Set() };
+  const v1 = evaluerCandidat(acte, ctx), v2 = evaluerCandidat({ ...acte, type_relais: null }, ctx);
+  verifie('I8. acte typé (liberté) sans changement de statut : pas écarté comme « évolution non significative » ; acte hors règle maîtresse : écarté avec motif',
+    !v1.raisons.some((m) => /non significative|hors de la règle/.test(m)) && v2.raisons.some((m) => /hors de la règle maîtresse/.test(m)), JSON.stringify([v1.raisons, v2.raisons]));
+  const evt = { event_id: acte.event_id, statut: 'mise en examen', type: 'mesure_procédurale', date: null, libelle: 'Selon la presse, la personne mise en cause a été remise en liberté sous contrôle judiciaire.',
+    source: { media: 'Charente Libre', url: 'https://www.charentelibre.fr/exemple-acte', publie_le: '2026-05-22', acces: 'libre' } };
+  const comp = composerEvenement(acte, { cases: casesPubliques, ev: { ...ev, affaires: { ...ev.affaires, [EVOLUTION.id]: [...(ev.affaires[EVOLUTION.id] || []), evt] } }, redirections, wording, dossierFiche, site: SITE, now });
+  const motifsActe = CANAUX_RELAIS.flatMap((k) => comp.canaux[k]?.motifs || []);
+  verifie('I9. acte sans date du fait ni date écrite dans le libellé → silence « non daté », jamais la date de l’article (22/05) à la place', !comp.evt?.date && motifsActe.some((m) => /non daté/.test(m)), JSON.stringify(motifsActe).slice(0, 300));
+  const fiche = { type: 'case_update', sous_type: 'fiche_evolution', case_id: 'X', statut_apres: 'liberte-12345678-0', etape: { type: 'liberte' } };
+  const dd = dedoublonnerActes([{ ...acte, case_id: 'X' }, fiche, { ...acte, case_id: 'X', event_id: 'b', type_relais: 'audience' }]);
+  verifie('I10. acte et mise à jour de fiche de même type sur la même affaire → une seule matière (celle de la fiche) ; un acte d’un autre type reste',
+    dd.length === 2 && dd.includes(fiche) && dd.some((c) => c.type_relais === 'audience'));
+  verifie('I11. requête des actes : ACCEPT Telegram appliqués, statut INCHANGÉ, décidés après T0, typés par typeEtapeRelayee', /statut_avant is not distinct from p\.statut_propose/.test(dbTexte) && /typeEtapeRelayee/.test(dbTexte) && /sous_type: 'acte'/.test(dbTexte));
+}
+{
+  // I12–I14. Qualification : classes explicables, persistance compacte (aucune réécriture d'un état inchangé).
+  verifie('I12. classes : non pertinent > dédupliqué > attente > documentaire > technique ; motif inconnu ⇒ technique',
+    classerMotifs(['évolution non significative (statut inchangé, en recul ou ambigu)', 'article publié il y a 9 jours (≥ 7) : information non récente']) === 'non_pertinente'
+    && classerMotifs(['événement validé non daté : la nouvelle étape ne peut pas être située']) === 'documentaire'
+    && classerMotifs(['aucune version fidèle ne tient en 280 caractères avec la réserve indispensable et le lien de l’article']) === 'documentaire'
+    && classerMotifs(['visuel : contrôle V4.1 « … » : France 3 Régions']) === 'documentaire'
+    && classerMotifs(['affaire non publiée ou retirée']) === 'attente' && classerMotifs(['événement déjà diffusé (journal de diffusion)']) === 'dedupliquee'
+    && classerMotifs(['envoi Telegram en échec']) === 'technique' && classerMotifs(['canal non configuré']) === 'technique'
+    && classerMotifs(['motif jamais vu']) === 'technique');
+  const bd = bilanQualifications([{ event_key: 'a', classe: 'attente' }, { event_key: 'a', classe: 'documentaire' }, { event_key: 'b', classe: 'technique' }]);
+  verifie('I12 bis. bilan EXHAUSTIF et EXCLUSIF : une matière = une clé = une classe (somme des classes = matières) ; une double qualification est comptée à part, visible',
+    bd.matieres === 2 && Object.values(bd.parClasse).reduce((a, x) => a + x, 0) === 2 && bd.parClasse.documentaire === 1 && bd.parClasse.attente === 0 && bd.qualifications_en_double === 1, JSON.stringify(bd));
+  const ecrites = [];
+  const connues = new Map([['k1', { classe: 'documentaire', motif: 'article publié il y a 8 jours (≥ 7) : information non récente' }], ['k2', { classe: 'attente', motif: 'x' }]]);
+  const portQ = { qualificationsConnues: async (cles) => new Map([...connues].filter(([k]) => cles.includes(k))), enregistrerQualifications: async (l) => { ecrites.push(...l); return l.length; } };
+  const q = [{ event_key: 'k1', classe: 'documentaire', motif: 'article publié il y a 9 jours (≥ 7) : information non récente' }, { event_key: 'k2', classe: 'proposee', motif: 'notifiée' }, { event_key: 'k3', classe: 'technique', motif: 'y' }];
+  const res = await persisterQualifications(portQ, q);
+  verifie('I13. persistance : seule une matière nouvelle (k3) ou requalifiée (k2) est écrite ; l’âge qui avance (8 → 9 jours) n’est pas un changement', res.table && res.ecrites === 2 && ecrites.map((l) => l.event_key).sort().join() === 'k2,k3');
+  const sansTable = await persisterQualifications({ qualificationsConnues: async () => null, enregistrerQualifications: async () => { throw new Error('ne doit pas écrire'); } }, q);
+  const b = bilanQualifications(q);
+  verifie('I14. sans migration 033 : rien écrit, aucun échec ; bilan par classe (journal public : compteurs seulement)', sansTable.table === false && b.matieres === 3 && b.parClasse.technique === 1
+    && !/https?:|«/.test(JSON.stringify(b)));
+  verifie('I15. état de notification en clair', etatNotification({ telegram_message_id: 12 }) === 'notifiée, en attente de décision' && /non confirmé/.test(etatNotification({ telegram_message_id: -2 }))
+    && /non notifiée/.test(etatNotification({ telegram_message_id: null })) && /déjà décidée \(GO_XF/.test(etatNotification({ decision: 'GO_XF', resolution: 'publie' })));
+}
+{
+  // I16–I18. Composition (défaut B, Paris 0151 FIGÉE) et visuel partagé (défaut F) — génériques : aucune règle propre à une affaire.
+  const F0151 = lire('scripts/qa/fixtures/relais-0151-fige.json');
+  const id = F0151._meta.case_id, n0151 = new Date('2026-12-09T17:00:00Z');
+  const ev51 = JSON.parse(JSON.stringify(ev));
+  ev51.affaires = { ...ev51.affaires, [id]: F0151.evenements };
+  ev51.matiere = [...(ev51.matiere || []).filter((m) => m.case_id !== id), ...F0151.matiere];
+  ev51.fiches_approuvees = { ...ev51.fiches_approuvees, [id]: { hash: hashDossier(F0151.dossier.d) } };
+  const cases51 = new Map(casesPubliques); cases51.set(id, F0151.entree);
+  const compo51 = (now) => ({ cases: cases51, ev: ev51, redirections, wording, dossierFiche: (x) => (x === id ? F0151.dossier : dossierFiche(x)), site: SITE, now });
+  const c51 = { type: 'new_case', case_id: id };
+  const comp = composerEvenement(c51, compo51(n0151));
+  verifie('I16. fait principal sans média nommé, article documenté par l’étape du dossier → le média est nommé (« … (selon tf1info). ») : Facebook publiable, contrôleur indépendant passé',
+    hashDossier(F0151.dossier.d) === F0151._meta.hash && comp.canaux.facebook.ok && /\(selon tf1info\)\./.test(comp.canaux.facebook.texte), JSON.stringify(comp.canaux.facebook.motifs));
+  // Arbitrage d'Adrien (10/12) : un post X peut se concentrer sur UN fait majeur, contextualisé, avec réserve, attribution et lien.
+  const tx = comp.canaux.x.texte || '', fait51 = (/^([^\n]*?) \(selon tf1info\)\./m.exec(tx) || [])[1] || '';
+  const debut51 = fait51;
+  const approuvees51 = []; (function tous(v) { if (typeof v === 'string') approuvees51.push(v); else if (v && typeof v === 'object') Object.values(v).forEach(tous); })(F0151.dossier.d);
+  verifie('I17. X : un seul fait majeur = DÉBUT EXACT d’une phrase approuvée (coupé à une articulation, jamais au milieu), attribué, réserve et lien de l’article présents, ≤ 280, contrôleur passé',
+    comp.canaux.x.ok && [...tx.replace(/https?:\/\/\S+/g, 'u'.repeat(23))].length <= 280 && debut51.length >= 40 && approuvees51.some((t) => t.startsWith(`${debut51}, `) || t === `${debut51}.`)
+      && /ne vaut pas culpabilité/.test(tx) && /https:\/\/\S+/.test(tx), JSON.stringify([comp.canaux.x.motifs, debut51]));
+  // Aucune articulation où couper (même fiche, articulations neutralisées) → refus EXPLICITE et chiffré, jamais un texte tronqué.
+  const sansCoupe = JSON.parse(JSON.stringify(F0151.dossier).replace(/, (dans le cadre (?:de laquelle|duquel|desquel(?:le)?s)|dont |où )/g, ' $1'));
+  const ev51b = { ...ev51, fiches_approuvees: { ...ev51.fiches_approuvees, [id]: { hash: hashDossier(sansCoupe.d) } } };
+  const compB = composerEvenement(c51, { ...compo51(n0151), ev: ev51b, dossierFiche: (x) => (x === id ? sansCoupe : dossierFiche(x)) });
+  const approuveesB = []; (function tous(v) { if (typeof v === 'string') approuveesB.push(v); else if (v && typeof v === 'object') Object.values(v).forEach(tous); })(sansCoupe.d);
+  const faitB = (compB.canaux.x.texte || '').split('\n')[1] || '';
+  const entiereB = approuveesB.some((t) => t.length >= 40 && faitB.startsWith(t.replace(/\.$/, '')));
+  verifie('I17 bis. aucune articulation où couper → soit un AUTRE fait approuvé ENTIER (attribué, réservé), soit un refus explicite et motivé ; jamais un texte tronqué ni une double attribution',
+    (compB.canaux.x.ok ? entiereB : (!compB.canaux.x.texte && compB.canaux.x.motifs.length > 0)) && !/(?:selon|d['’]après) [^()\n]*\(selon/i.test(compB.canaux.x.texte || '') && !/d['’]après [^()]*\(selon/i.test(JSON.stringify(compB.pilote?.x ?? '')),
+    JSON.stringify([compB.canaux.x.motifs, faitB.slice(0, 120)]));
+  const ig = composerInstagram(c51, compo51(n0151)), sp = specPartagee(c51, compo51(n0151));
+  const tard = new Date('2026-12-20T12:00:00Z'), igTard = composerInstagram(c51, compo51(tard)), spTard = specPartagee(c51, compo51(tard));
+  verifie('I18. visuel partagé : même spécification qu’Instagram (même empreinte) ; une légende Instagram refusée pour une raison propre à la légende (source > 7 j) ne retire plus le visuel de X / Facebook',
+    ig.ok && sp.ok && sp.specHash === ig.specHash && !igTard.ok && igTard.motifs.some((m) => /information non récente/.test(m)) && spTard.ok && spTard.specHash === ig.specHash,
+    JSON.stringify([ig.motifs, igTard.motifs, spTard.motifs]));
+  // Audit de fidélité des coupes (10/12) — génériques.
+  const variante = (f) => { const dos = JSON.parse(f(JSON.stringify(F0151.dossier))); const evv = { ...ev51, fiches_approuvees: { ...ev51.fiches_approuvees, [id]: { hash: hashDossier(dos.d) } } };
+    return composerEvenement(c51, { ...compo51(n0151), ev: evv, dossierFiche: (x) => (x === id ? dos : dossierFiche(x)) }); };
+  const RE_DEB = /La Ville de Paris a confié une enquête administrative à l'Inspection générale de la Ville de Paris(?: \(selon [^)]+\))?\./;
+  const nuance = variante((t) => t.replace('dans le cadre de laquelle les témoignages', 'dans le cadre de laquelle les témoignages ne'));
+  verifie('I19. la partie retirée porte une nuance (négation, chiffre, modalité, issue) → aucune coupe : le fait n’est jamais amputé de sa nuance',
+    !RE_DEB.test(nuance.canaux.x.texte || ''), JSON.stringify([nuance.canaux.x.ok, (nuance.canaux.x.texte || '').slice(0, 160)]));
+  const dont = variante((t) => t.replace(', dans le cadre de laquelle', ', dont'));
+  verifie('I19 bis. jamais de coupe devant « dont » (« 36 mois de prison, dont la moitié… » faisait lire 36 mois fermes)', !RE_DEB.test(dont.canaux.x.texte || ''), (dont.canaux.x.texte || '').slice(0, 160));
+  const T29 = 'Le prévenu a été condamné à 24 mois de prison, dont 18 avec sursis probatoire pour une durée de deux ans, pour agressions sexuelles.';
+  verifie('I20. objet de la condamnation : jamais un « pour » pris dans la ventilation de la peine (« pour une durée de deux ans » lu comme la peine)',
+    qualification('condamnation non définitive', [{ texte: T29, origine: 't' }], {})?.qualif !== 'une durée de deux ans'
+      && qualification('condamnation non définitive', [{ texte: "L'enseignant a été condamné à six mois de prison avec sursis, pour une agression sexuelle sur une élève.", origine: 't' }], {})?.qualif === 'une agression sexuelle sur une élève',
+    JSON.stringify(qualification('condamnation non définitive', [{ texte: T29, origine: 't' }], {})));
+  const deja = variante((t) => t.replace("La Ville de Paris a confié une enquête administrative", 'Selon tf1info, la Ville de Paris a confié une enquête administrative'));
+  const textes = [deja.canaux.x.texte, deja.canaux.facebook.texte, deja.pilote?.facebook?.texte].filter(Boolean).join('\n');
+  verifie('I21. phrase déjà attribuée à un média (« Selon tf1info, … ») : jamais « (selon tf1info) » en plus, sur aucun canal',
+    !/Selon tf1info,[^\n]*\(selon tf1info\)/i.test(textes), textes.slice(0, 200));
 }
 
 console.log(ko ? `\n❌ ${ko} vérification(s) en échec` : '\n✅ relais social REVIEW : anti-backfill, GO, retraits, coupe-circuit et absence de contournement démontrés');

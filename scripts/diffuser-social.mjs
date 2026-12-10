@@ -25,7 +25,7 @@
 // Dépôt public ⇒ logs publics : identifiants d'affaire, canaux et issues seulement — ni nom, ni lieu, ni texte, ni clé.
 // Code de sortie 1 seulement sur erreur technique (l'étape est `continue-on-error` : jamais bloquante pour la publication sur SNY).
 // =====================================================================
-import { readFileSync } from 'node:fs';
+import { readFileSync, appendFileSync } from 'node:fs';
 import { connecter } from './lib/neon.mjs';
 import { ecartsSite } from './lib/ecarts-site.mjs';
 import { prevenir } from './lib/prevenir.mjs';
@@ -34,7 +34,7 @@ import { REQUETE_INTROSPECTION, comparerAuSchema, informations } from './lib/buf
 import { dossierFiche } from './lib/fiche-page.mjs';
 import { CANAUX } from './lib/diffusion-sociale.mjs';
 import { portNeon, ledgerNeon } from './lib/relais-social-db.mjs';
-import { verifierActivation, executerCycle, proposerNouveautes, evaluerCandidat, decouperInstructions, instructionDestructrice, empreinteTexte, CANAUX_RELAIS } from './lib/relais-social.mjs';
+import { verifierActivation, executerCycle, proposerNouveautes, evaluerCandidat, decouperInstructions, instructionDestructrice, empreinteTexte, CANAUX_RELAIS, bilanQualifications, persisterQualifications } from './lib/relais-social.mjs';
 import { cycleInstagram, verifierActivationInstagram, apresPointDepart, cleEvenementDe } from './lib/relais-instagram.mjs';
 import { rendreVisuel } from './lib/instagram-visuel.mjs';
 import { mediaGithub } from './lib/media-github.mjs';
@@ -443,4 +443,17 @@ if (resultat.actif && INSTAGRAM_CONFIGURE) {
   } catch (e) { erreursInstagram++; log(`instagram : erreur technique isolée (${String(e.message).slice(0, 100)})`); }
 }
 if (CI && !ECRIRE) log('plan : aucune écriture, aucun message, aucun appel Buffer');
+// OBSERVABILITÉ : bilan par classe (une matière = une clé d'événement de base) — journal public (compteurs seulement) et, en écriture, qualification persistée (033).
+const q = resultat.propositions?.qualifications ?? [];
+if (q.length) {
+  log(`RELAIS_BILAN ${JSON.stringify(bilanQualifications(q))}`);
+  if (ECRIRE) {
+    try {
+      const r = await persisterQualifications(port, q);
+      log(r.table ? `qualifications sociales : ${r.ecrites} matière(s) nouvelle(s) ou requalifiée(s) enregistrée(s), ${new Set(q.map((l) => l.event_key)).size - r.ecrites} inchangée(s) non réécrite(s)` : 'qualifications sociales : table absente (migration 033 non appliquée) — bilan au journal seulement');
+    } catch (e) { log(`qualifications sociales : enregistrement impossible${/^[0-9A-Z]{5}$/.test(String(e?.code ?? '')) ? ` (SQLSTATE ${e.code})` : ''} — le relais n’est pas affecté`); }
+  }
+}
+// Travail resté en plan (envoi Telegram en échec, réclamation reprise) : le prochain passage de sny-clics doit être complet (garde-passage).
+if (process.env.GITHUB_OUTPUT && (resultat.propositions?.nonEnvoyees ?? 0) > 0) appendFileSync(process.env.GITHUB_OUTPUT, 'reste=true\n');
 process.exitCode = resultat.erreurs || erreursInstagram ? 1 : 0;

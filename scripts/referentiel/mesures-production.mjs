@@ -19,6 +19,8 @@
 import { execFileSync } from 'node:child_process';
 import { expliquer, cleMotif } from '../lib/motifs.mjs';
 import { DECIDEUR_MACHINE } from '../lib/decision-machine.mjs';
+import { cleEvenement } from '../lib/diffusion-sociale.mjs';
+import { typeEtapeRelayee } from '../lib/social-editorial.mjs';
 
 export const FENETRE = '7 days';
 const ETAPES = ['detectees', 'qualifiees', 'ecartees', 'proposees', 'approuvees', 'publiees', 'verifiees'];
@@ -36,6 +38,37 @@ const SYNTHETIQUES = { REFUS_EDITEUR: 'refus_editorial', DIFFUSION_ECHEC: 'echec
 
 export const idsSurs = (xs, max = 10) => [...new Set((xs || []).filter((x) => x != null).map(String))].filter((x) => RE_CASE.test(x) || RE_ID8.test(x) || RE_UPDATE.test(x)).slice(0, max);
 const n = (x) => (x == null ? null : Number(x));
+
+/**
+ * Réconciliation de captation à la maille MATIÈRE (PURE, testée). Une ligne = une approbation éditoriale de la fenêtre ; `cles` = clés qualifiées de l'affaire depuis.
+ * Clé attendue (format du relais, diffusion-sociale.cleEvenement) : publication → new_case|ID ; changement de statut → case_update|ID|<statut> ; acte sans changement
+ * de statut reconnu par la règle maîtresse (typeEtapeRelayee) → case_update|ID|acte-<événement> ; mise à jour de fiche avec étape relayable → une étape de SA version.
+ * Un acte mineur (hors règle) n'est pas attendu : compté à part (hors_doctrine), jamais en défaut.
+ */
+export function reconcilierCaptation(rows) {
+  const par = {}, ids = [], horsDoctrine = { n: 0 };
+  for (const a of rows) {
+    const cles = new Set(a.cles || []);
+    let attendu = null, vu = false;
+    if (a.origine === 'publication') { attendu = cleEvenement('new_case', a.case_id); vu = cles.has(attendu); }
+    else if (a.origine === 'maintenance' && a.apres && a.apres !== a.avant) { attendu = cleEvenement('case_update', a.case_id, a.apres); vu = cles.has(attendu); }
+    else if (a.origine === 'maintenance') {
+      if (!typeEtapeRelayee({ type: ['appel', 'renvoi', 'audience'].includes(a.type) ? a.type : null, texte: a.libelle })) { horsDoctrine.n++; continue; }
+      attendu = cleEvenement('case_update', a.case_id, `acte-${String(a.event_id).slice(0, 8)}`);
+      vu = cles.has(attendu) || [...cles].some((k) => k.startsWith(`case_update|${a.case_id}|etape-`) || k.startsWith(`case_update|${a.case_id}|liberte-`));
+    } else if (a.origine === 'mise_a_jour_fiche') {
+      if (!(a.ajoutees || []).some((e) => ['audience', 'appel', 'renvoi'].includes(e?.type) || (typeEtapeRelayee(e) && typeEtapeRelayee(e) !== e?.type))) { horsDoctrine.n++; continue; }
+      const h8 = String(a.hash).slice(0, 8);
+      vu = [...cles].some((k) => k.startsWith(`case_update|${a.case_id}|`) && new RegExp(`\\|(?:etape|liberte)-${h8}-`).test(k));
+      attendu = `${a.case_id} v${h8}`;
+    } else continue;
+    const o = (par[a.origine] ??= { attendues: 0, manquantes: 0 });
+    o.attendues++; if (!vu) { o.manquantes++; ids.push(a.case_id); }
+  }
+  const att = Object.values(par).reduce((s, x) => s + x.attendues, 0), man = Object.values(par).reduce((s, x) => s + x.manquantes, 0);
+  return { captation_attendues: att, captation_manquantes: man, taux_capture: att ? Math.round((1000 * (att - man)) / att) / 1000 : null,
+    captation_par_origine: par, captation_hors_doctrine: horsDoctrine.n, ids_non_captees: idsSurs(ids) };
+}
 const fluxVide = (unite, extra = {}) => ({ unite, ...Object.fromEntries(ETAPES.map((e) => [e, null])), stock_ouvert: null, ids: [], ...extra });
 
 /** Exécute une lecture ; échec ⇒ null + trou (jamais 0). Le message d'erreur brut n'est jamais repris (il peut contenir du texte) : SQLSTATE seulement. */
@@ -56,8 +89,10 @@ const ATTENDU = {
   state_proposals: ['proposal_id', 'case_id', 'created_at', 'decision', 'decided_at', 'analysis_action', 'applied_event_id', 'payload'],
   telegram_journal: ['at', 'kind', 'update_id', 'cle', 'resultat', 'details'],
   cases: ['case_id', 'publication_status'],
-  relais_social_propositions: ['proposal_id', 'case_id', 'canaux_proposes', 'canaux_autorises', 'decision', 'decided_at', 'resolution', 'resolved_at', 'expire_at', 'created_at'],
+  relais_social_propositions: ['proposal_id', 'case_id', 'canaux_proposes', 'canaux_autorises', 'decision', 'decided_at', 'resolution', 'resolved_at', 'expire_at', 'created_at', 'telegram_message_id'],
   diffusions_sociales: ['case_id', 'etat', 'envoye_at', 'updated_at', 'created_at'],
+  relais_social_qualifications: ['event_key', 'case_id', 'classe', 'motif', 'capte_at', 'maj_at'], // 033
+  case_events: ['event_id', 'event_type', 'libelle_public'],
 };
 
 /** Le prédicat « proposition Discovery » : tout new_case_proposals qui n'est ni fiche, ni publication, ni Hub (clés : lib/fiche-page cleDedupFiche, proposer-publication, lib/hub-brouillon, lib/hub-publication). */
@@ -73,7 +108,9 @@ export async function mesurer(sql) {
       premieres_fiches: fluxVide('affaire', { refusees: null, incidents: null }),
       mises_a_jour: fluxVide('affaire', { refusees: null, incidents: null }),
       hubs: fluxVide('proposition', { unite_amont: 'diagnostic de territoire (detectees)', refusees: null, incidents: null }),
-      social: fluxVide('post', { refusees: null, obsoletes: null, expirees: null, echecs: null, stock_propositions: null }),
+      social: fluxVide('post', { unite_amont: 'matière éditoriale (detectees, qualifiees, ecartees, par_classe)', unite_propositions: 'proposition Telegram (notifiees, expirees_non_notifiees, taux_notification)',
+        refusees: null, obsoletes: null, expirees: null, echecs: null, stock_propositions: null, par_classe: null, non_datees: null, taux_qualification_explicable: null, notifiees: null, expirees_non_notifiees: null, taux_notification: null,
+        unite_captation: 'approbation éditoriale de la fenêtre (affaire × origine) attendue dans la qualification sociale', captation_attendues: null, captation_manquantes: null, taux_capture: null, captation_par_origine: null, ids_non_captees: [] }),
     },
     go: { recus: null, enregistres: null, appliques: null, en_attente: null, echoues: null, abandonnes: null, non_verifies: null, obsoletes: null, autres: null, ids_echoues: [], ids_en_attente: [] },
     motifs: { par_code: {}, par_classe: {}, sources: [] },
@@ -246,13 +283,18 @@ export async function mesurer(sql) {
         coalesce(sum(cardinality(coalesce(canaux_autorises, '{}'::text[]))) filter (where decided_at > now() - ${FENETRE}::interval and decision like 'GO%'), 0)::int approuvees,
         count(*) filter (where decided_at > now() - ${FENETRE}::interval and decision = 'REFUS')::int refusees,
         count(*) filter (where resolved_at > now() - ${FENETRE}::interval and (resolution like 'obsolete%' or resolution like 'bloque%'))::int obsoletes,
-        count(*) filter (where resolved_at > now() - ${FENETRE}::interval and resolution = 'expiree')::int expirees,
+        count(*) filter (where resolved_at > now() - ${FENETRE}::interval and resolution like 'expiree%')::int expirees,
+        count(*) filter (where resolved_at > now() - ${FENETRE}::interval and resolution like 'expiree: non notifi%')::int expirees_non_notifiees,
+        count(*) filter (where created_at > now() - ${FENETRE}::interval)::int creees,
+        count(*) filter (where created_at > now() - ${FENETRE}::interval and telegram_message_id > 0)::int notifiees,
         count(*) filter (where created_at <= now() - ${FENETRE}::interval and decision is null and resolution is null and expire_at > now())::int stock_propositions,
         (array_agg(distinct case_id) filter (where created_at > now() - ${FENETRE}::interval))[1:10] ids
       from relais_social_propositions`)) ?? [];
     if (r) {
       Object.assign(F.social, { proposees: n(r.proposees), approuvees: n(r.approuvees), refusees: n(r.refusees), obsoletes: n(r.obsoletes), expirees: n(r.expirees),
-        stock_propositions: n(r.stock_propositions), ids: idsSurs(r.ids) });
+        stock_propositions: n(r.stock_propositions), ids: idsSurs(r.ids), notifiees: n(r.notifiees), expirees_non_notifiees: n(r.expirees_non_notifiees),
+        taux_notification: r.creees ? Math.round((1000 * r.notifiees) / r.creees) / 1000 : null });
+      if (!r.creees) trous.push('social.taux_notification : aucune proposition créée dans la fenêtre — non calculable (pas 0)');
       if (r.refusees) ajouterMotif(sortie.motifs, 'REFUS_EDITEUR', r.refusees);
     }
   }
@@ -272,7 +314,53 @@ export async function mesurer(sql) {
       if (r.echecs) ajouterMotif(sortie.motifs, 'DIFFUSION_ECHEC', r.echecs);
     }
   }
-  trous.push('social.detectees / qualifiees / ecartees : les candidats du relais sont recalculés à chaque passage (portNeon.candidats), jamais stockés — non mesurables');
+  // Qualification par matière (033) : une ligne par matière vue par le relais, écrite seulement quand sa qualification change.
+  if (dispo('relais_social_qualifications')) {
+    const rows = await lire(trous, 'social : qualifications', () => sql`/* m:social_qualifications */ select classe, count(*)::int n,
+        count(*) filter (where motif is not null and motif <> '')::int expliquees,
+        -- stock (pas la fenêtre) : matières aujourd'hui silencieuses faute de date du fait — sujet d'arbitrage SOC-NON-DATE (une ligne par matière, table bornée)
+        (select count(*)::int from relais_social_qualifications where motif like '%non daté%') non_datees
+      from relais_social_qualifications where capte_at > now() - ${FENETRE}::interval or maj_at > now() - ${FENETRE}::interval group by classe`);
+    if (rows) {
+      const par = Object.fromEntries(rows.map((x) => [x.classe, n(x.n)]));
+      const tot = rows.reduce((a, x) => a + x.n, 0), expl = rows.reduce((a, x) => a + x.expliquees, 0);
+      const somme = (...k) => k.reduce((a, x) => a + (par[x] ?? 0), 0);
+      Object.assign(F.social, { detectees: tot, qualifiees: somme('proposee', 'eligible'), ecartees: somme('non_pertinente', 'documentaire', 'dedupliquee'), par_classe: par,
+        taux_qualification_explicable: tot ? Math.round((1000 * expl) / tot) / 1000 : null, non_datees: rows.length ? n(rows[0].non_datees) : null });
+    }
+  }
+  // Réconciliation de CAPTATION, indépendante du relais (mandat du 10/12) : les affaires dont la chaîne éditoriale a APPROUVÉ une nouveauté dans la fenêtre
+  // (Maintenance appliquée, mise à jour de fiche, publication, nouvelle affaire) doivent avoir une qualification sociale postérieure à cette approbation —
+  // quelle qu'en soit la classe (même « non pertinente »). Sans elle, le relais ne les a jamais vues (défaut de Soyaux : acte du 08/12 appliqué, jamais capté).
+  // Une seule lecture bornée par la fenêtre ; les approbations des 6 dernières heures attendent le passage suivant du relais (pas un défaut).
+  if (dispo('relais_social_qualifications', 'state_proposals', 'new_case_proposals', 'cases', 'case_events')) {
+    // Maille MATIÈRE : chaque approbation donne la clé d'événement que le relais doit qualifier, reconstruite des identifiants existants (statut proposé, événement
+    // appliqué, empreinte de la version de fiche) ; la sous-requête rapporte les clés qualifiées de l'affaire depuis l'approbation (bornées par affaire et par date).
+    const rows = await lire(trous, 'social : réconciliation de captation', () => sql`/* m:social_captation */ with attendues as (
+        select p.case_id, 'maintenance' origine, p.decided_at, p.statut_avant::text avant, p.statut_propose::text apres, p.applied_event_id::text event_id,
+               e.event_type::text type, e.libelle_public libelle, null::text hash, null::jsonb ajoutees
+          from state_proposals p join cases c using (case_id) join case_events e on e.event_id = p.applied_event_id
+         where p.decision = 'ACCEPT' and p.applied_event_id is not null and c.publication_status::text = 'publiée'
+           and p.decided_at > now() - ${FENETRE}::interval and p.decided_at < now() - interval '6 hours'
+        union all
+        select p.payload->'page'->>'case_id', 'mise_a_jour_fiche', p.decided_at, null, null, null, null, null, p.payload->'page'->>'hash', p.payload->'page'->'mise_a_jour'->'ajoutees'
+          from new_case_proposals p
+         where p.dedup_key like 'fiche|%' and p.decision = 'ACCEPT' and (p.payload->'page'->'mise_a_jour') is not null
+           and p.decided_at > now() - ${FENETRE}::interval and p.decided_at < now() - interval '6 hours'
+        union all
+        select split_part(p.dedup_key, '|', 2), 'publication', p.decided_at, null, null, null, null, null, null, null from new_case_proposals p
+         where p.dedup_key like 'publication|%' and p.decision = 'ACCEPT' and p.applied_at is not null
+           and p.decided_at > now() - ${FENETRE}::interval and p.decided_at < now() - interval '6 hours')
+      select a.*, (select array_agg(q.event_key) from relais_social_qualifications q
+                    where q.case_id = a.case_id and greatest(q.capte_at, coalesce(q.maj_at, q.capte_at)) >= a.decided_at) cles
+        from attendues a`);
+    if (rows) {
+      const r = reconcilierCaptation(rows);
+      Object.assign(F.social, r);
+      if (!r.captation_attendues) trous.push('social.taux_capture : aucune matière approuvée attendue dans la fenêtre — non calculable (pas 1)');
+    }
+  }
+  trous.push('social.taux_capture : unité = matière approuvée (clé d’événement reconstruite) ; « captée » = cette clé qualifiée après l’approbation, quelle qu’en soit la classe. Limites : un acte Maintenance absorbé par une étape de fiche du même type compte capté si une étape de fiche de l’affaire est qualifiée ; une mise à jour de fiche compte captée si une étape de SA version est qualifiée ; les témoignages ajoutés ne sont pas reconstruits (non attendus)');
 
   // ---- GO TELEGRAM ---------------------------------------------------------------------------------------------------------------------------------------
   if (dispo('telegram_journal')) {

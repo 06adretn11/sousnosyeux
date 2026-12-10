@@ -16,7 +16,7 @@
 //   · un événement n'est diffusé qu'UNE fois sur Instagram : le journal est tenu sur la clé de l'événement (pas sur celle de la proposition) ;
 //   · silence, refus, expiration, clic rejoué, image altérée ou injoignable ⇒ zéro publication.
 // =====================================================================
-import { composerEvenement, evaluerCandidat, controlerFraicheur, controlerPareFeu, esc, sha256, jsonCanonique, motifsPublics, cleBase, VALIDITE_PROPOSITION_H } from './relais-social.mjs';
+import { composerEvenement, evaluerCandidat, controlerFraicheur, controlerPareFeu, esc, sha256, jsonCanonique, motifsPublics, cleBase, VALIDITE_PROPOSITION_H, RE_NON_NOTIFIEE, refermerExpirees } from './relais-social.mjs';
 import { verifierPost, rendre } from './social-editorial.mjs';
 import { versInstagram } from './social-editorial.mjs';
 import { cleEvenement, ageJours, FENETRE_SOURCE_JOURS } from './diffusion-sociale.mjs';
@@ -66,28 +66,45 @@ export function verifierActivationInstagram({ activation, igRow, now, canalConfi
 // ---------------------------------------------------------------------
 /** @returns {{ok:boolean, motifs:string[], texte?:string, post?:object, spec?:object, specHash?:string, source?:object, reserves?:string[], controles?:object[], comp:object}} */
 export function composerInstagram(c, compo) {
-  const comp = composerEvenement(c, compo);
-  const { pilote: r, M, entree } = comp;
-  const motifs = [];
-  if (r.etat === 'BLOQUE') return { ok: false, motifs: r.motifs, comp };
-  if (r.facebook?.etat !== 'OK') return { ok: false, motifs: r.facebook?.motifs || ['composition impossible'], comp };
-  const post = { paragraphes: versInstagram(r.facebook.paragraphes) };
-  post.texte = rendre(post.paragraphes);
-  const verif = verifierPost(post, 'instagram', M, compo.site, compo.redirections);
-  if (!verif.ok) motifs.push(...verif.controles.filter((k) => !k.ok).map((k) => `contrôle V4.1 « ${k.nom} » : ${k.detail || 'échec'}`));
-  const attention = [...r.attention, ...(r.facebook.attention || [])];
-  motifs.push(...attention.filter((a) => /source liée/.test(a)));
+  const sp = specPartagee(c, compo);
+  const { comp, post, spec, verif, vv, attention } = sp;
+  if (!post) return { ok: false, motifs: sp.motifs, comp };
+  const { pilote: r, M } = comp;
+  // Contenu du visuel (commun à X / Facebook) d'abord, puis contrôles propres à la LÉGENDE.
+  const motifs = [...sp.motifs];
   const source = r.sourcePrincipale ? M.sources.get(r.sourcePrincipale.url) ?? r.sourcePrincipale : null;
   motifs.push(...controlerFraicheur({ source, dateFait: comp.dateFait, now: compo.now, exception: comp.exceptionFraicheur ?? null, annonce: !!comp.annonce }));
   if ([...post.texte].length > LIMITE_LEGENDE) motifs.push(`légende de ${[...post.texte].length} caractères (> ${LIMITE_LEGENDE}, plafond Instagram)`);
   if (/\.\.\.|…\s*$/.test(post.texte)) motifs.push('légende tronquée');
-  const spec = specVisuel(c.type, post, entree?.statut_judiciaire ?? null);
-  const vv = verifierVisuel(spec, post, c.type, entree);
-  if (!vv.ok) motifs.push(...vv.controles.filter((k) => !k.ok).map((k) => `contrôle du visuel « ${k.nom} » : ${k.detail || 'échec'}`));
   if (motifs.length) return { ok: false, motifs: [...new Set(motifs)], comp };
   const reserves = [...attention.filter((a) => !/source liée/.test(a)), ...(comp.dateFait ? [] : ['date du fait non établie : seule la date de l’article fait foi — ancienneté à apprécier'])];
   return { ok: true, motifs: [], texte: post.texte, post, spec, specHash: empreinteSpec(spec), source: { media: source.media, url: source.url, publie_le: source.publie_le ?? null }, reserves,
     controles: [...verif.controles, ...vv.controles], comp };
+}
+
+/**
+ * CONTENU DU VISUEL PARTAGÉ (10/12/2026, défaut F) : dérivé des paragraphes Facebook composés. Bloquent le visuel — donc X / Facebook — les seuls contrôles qui
+ * portent sur ce que l'IMAGE montre : contrôle V4.1 du texte dérivé (valeurs approuvées, attribution, concordance des sources), source liée lue en partie ou non
+ * constatée, contrôle du visuel. Les contrôles propres à la LÉGENDE (plafond de caractères Instagram, troncature, fraîcheur de la source principale Facebook)
+ * restent dans composerInstagram : chaque canal garde ses propres contrôles de texte et de fraîcheur, un défaut de légende ne retient plus X.
+ * Spécification identique à celle d'Instagram (même calcul) ⇒ même empreinte, même fichier.
+ */
+export function specPartagee(c, compo) {
+  const comp = composerEvenement(c, compo);
+  const { pilote: r, M } = comp;
+  if (r.etat === 'BLOQUE') return { ok: false, motifs: r.motifs, comp };
+  if (r.facebook?.etat !== 'OK') return { ok: false, motifs: r.facebook?.motifs || ['composition impossible'], comp };
+  const post = { paragraphes: versInstagram(r.facebook.paragraphes) };
+  post.texte = rendre(post.paragraphes);
+  const motifs = [];
+  const verif = verifierPost(post, 'instagram', M, compo.site, compo.redirections);
+  if (!verif.ok) motifs.push(...verif.controles.filter((k) => !k.ok).map((k) => `contrôle V4.1 « ${k.nom} » : ${k.detail || 'échec'}`));
+  const attention = [...r.attention, ...(r.facebook.attention || [])];
+  motifs.push(...attention.filter((a) => /source liée/.test(a)));
+  const spec = specVisuel(c.type, post, comp.entree?.statut_judiciaire ?? null);
+  const vv = verifierVisuel(spec, post, c.type, comp.entree);
+  if (!vv.ok) motifs.push(...vv.controles.filter((k) => !k.ok).map((k) => `contrôle du visuel « ${k.nom} » : ${k.detail || 'échec'}`));
+  return { ok: !motifs.length, motifs: [...new Set(motifs)], comp, post, spec, specHash: empreinteSpec(spec), verif, vv, attention };
 }
 
 /** Contenu validé (hors image) : légende + spécification du visuel + gabarit. Sert de clé de proposition et de comparaison au recontrôle. */
@@ -161,7 +178,7 @@ export async function produireOuReutiliser(spec, specHash, c, imageDeps, existan
  * @returns {Promise<{ok:boolean, motifs?:string[], spec?:object, spec_hash?:string, gabarit?:string, alt?:string|null, image?:object|null}>}
  */
 export async function visuelPartage({ c, compo, imageDeps, ecrire, existantes = [] }) {
-  const ig = composerInstagram(c, compo);
+  const ig = specPartagee(c, compo);
   if (!ig.ok) return { ok: false, motifs: ig.motifs.map((m) => `visuel : ${m}`) };
   const v = { ok: true, spec: ig.spec, spec_hash: ig.specHash, gabarit: GABARIT_VISUEL, alt: texteAlternatif(ig.spec), image: null };
   if (!ecrire) return v;
@@ -175,7 +192,7 @@ export async function visuelPartage({ c, compo, imageDeps, ecrire, existantes = 
  */
 export async function recontroleVisuel({ c, compo, stock, imageDeps }) {
   if (!stock?.url || !stock?.sha256 || !stock?.spec_hash) return { motif: 'obsolete: proposition antérieure au visuel partagé (aucune image validée par le GO)' };
-  const ig = composerInstagram(c, compo);
+  const ig = specPartagee(c, compo);
   if (!ig.ok) return { motif: `bloque: le visuel n’est plus composable (${ig.motifs.join(' ; ').slice(0, 160)})` };
   if (ig.specHash !== stock.spec_hash || stock.gabarit !== GABARIT_VISUEL) return { motif: 'obsolete: le visuel validé a changé (spécification ou gabarit)' };
   if (!imageDeps) return { motif: 'bloque: contrôle de l’image impossible (hébergement non configuré)' };
@@ -232,7 +249,10 @@ export async function examinerInstagram({ c, base, deps, act, rejouer = false, i
   const amorcage = !!deps.amorcage && deps.amorcage === base;
   // Ne valent plus décision pour cet événement : un GO dont la publication a échoué puis été RELANCÉE par l'éditeur (« relance: … », data/relais-relancer.json), et un GO
   // NON EXÉCUTÉ au recontrôle (« obsolete: … », « bloque: … ») — le message promet alors une nouvelle proposition si l'événement reste éligible (05/12, FR-2026-0005).
-  const props = (await port.propositionsInstagramDeEvenement(base)).filter((p) => !ignorer.has(p.proposal_id) && !/^(?:relance|obsolete|bloque):/.test(String(p.resolution ?? '')));
+  const toutes = (await port.propositionsInstagramDeEvenement(base)).filter((p) => !ignorer.has(p.proposal_id));
+  // Une proposition expirée SANS notification Telegram (10/12/2026) n'a jamais été vue : ni décision, ni « contenu déjà proposé » — reproposée sous une clé distincte.
+  const nonNotifiees = toutes.filter((p) => RE_NON_NOTIFIEE.test(String(p.resolution ?? '')));
+  const props = toutes.filter((p) => !/^(?:relance|obsolete|bloque):/.test(String(p.resolution ?? '')) && !RE_NON_NOTIFIEE.test(String(p.resolution ?? '')));
   const ouverte = props.find((p) => !p.decision && !p.resolution && new Date(p.expire_at) > now);
   if (props.some((p) => p.decision === 'GO_I' || p.decision === 'REFUS')) return { etat: 'ignore' };       // décidé : jamais reproposé
   if (await ledger.lire(base, CANAL_INSTAGRAM)) return { etat: 'ignore' };                                  // déjà diffusé (ou en cours) sur Instagram : une seule fois par événement
@@ -247,7 +267,8 @@ export async function examinerInstagram({ c, base, deps, act, rejouer = false, i
   if (!ig.ok) return { etat: 'silence', motif: ig.motifs.join(' ; ') };
   const contenu = contenuDe(ig);
   if (!rejouer && props.some((p) => p.identite?.canaux?.instagram?.contenu === contenu)) return { etat: 'ignore' }; // même contenu déjà proposé (expiré, obsolète) : jamais reproposé à l'identique
-  return { etat: 'ok', ig, contenu, amorcage };
+  const deja = nonNotifiees.filter((p) => p.identite?.canaux?.instagram?.contenu === contenu);
+  return { etat: 'ok', ig, contenu, amorcage, ...(deja.length ? { reprise: String(deja[deja.length - 1].proposal_id).slice(0, 4) } : {}) };
 }
 
 /** Crée la proposition Instagram (ligne propre, clé `<événement>#instagram:<empreinte>`) avec l'image DÉJÀ produite (`cle` : clé distincte quand une proposition de même contenu vient d'être refermée). null = un autre passage vient de la créer. `commun` : jointe au message X / Facebook. */
@@ -262,7 +283,8 @@ export async function creerPropositionInstagram({ c, base, ex, image, deps, expi
 
 export async function proposerInstagram(deps) {
   const { port, compo, activation, log, ecrire } = deps;
-  const bilan = { candidats: 0, proposees: 0, bloquees: 0, envoyees: 0, hors_perimetre: 0 };
+  // Bilan EXHAUSTIF (10/12) : chaque candidat tombe dans exactement une case — hors périmètre, déjà traité, en attente de clic, silence, éligible (plan), créée, concurrente, reportée.
+  const bilan = { candidats: 0, proposees: 0, bloquees: 0, envoyees: 0, hors_perimetre: 0, deja_traitees: 0, ouvertes: 0, eligibles_plan: 0, concurrentes: 0, reportees: 0 };
   const act = verifierActivationInstagram({ activation, igRow: deps.igRow, now: compo.now, canalConfigure: deps.canalConfigure });
   if (!act.actif) { log(`instagram inactif : ${act.raisons.join(' ; ')}`); return bilan; }
   const now = compo.now;
@@ -272,25 +294,27 @@ export async function proposerInstagram(deps) {
     const base = cleEvenementDe(c);
     const p0 = dansPerimetreInstagram(c, act, deps.amorcage);
     if (!p0.ok) { bilan.hors_perimetre++; continue; }
-    if (bilan.proposees >= MAX_PROPOSITIONS_PAR_PASSAGE) { log('· plafond de propositions par passage atteint : suite au prochain passage'); break; }
+    if (bilan.proposees >= MAX_PROPOSITIONS_PAR_PASSAGE) { bilan.reportees = candidats.length - candidats.indexOf(c); log('· plafond de propositions par passage atteint : suite au prochain passage'); break; }
     const ex = await examinerInstagram({ c, base, deps, act });
-    if (ex.etat === 'ignore') continue;
+    if (ex.etat === 'ignore') { bilan.deja_traitees++; continue; }
     if (ex.etat === 'ouverte') {                                                                       // proposition en attente de clic : on ne fait que renvoyer le message s'il n'est pas parti
-      if (ecrire && ex.ouverte.telegram_message_id == null) bilan.envoyees += await envoyer({ prop: ex.ouverte, deps, now }) ? 1 : 0;
+      const t = ex.ouverte.telegram_message_id == null ? null : Number(ex.ouverte.telegram_message_id);
+      bilan.ouvertes++;
+      if (ecrire && (t === null || t === -1)) bilan.envoyees += await envoyer({ prop: ex.ouverte, deps, now }) ? 1 : 0;
       continue;
     }
     if (ex.etat === 'silence') { bilan.bloquees++; log(`· instagram ${c.type} ${c.case_id} : SILENCE — ${motifsPublics(ex.motif)}`); continue; }
-    if (!ecrire) { log(`· instagram ${c.type} ${c.case_id} : ÉLIGIBLE${ex.amorcage ? ' (amorçage)' : ''} — plan, ni rendu, ni enregistrement, ni envoi`); continue; }
+    if (!ecrire) { bilan.eligibles_plan++; log(`· instagram ${c.type} ${c.case_id} : ÉLIGIBLE${ex.amorcage ? ' (amorçage)' : ''} — plan, ni rendu, ni enregistrement, ni envoi`); continue; }
     let image;
     try { image = await produireOuReutiliser(ex.ig.spec, ex.ig.specHash, c, deps.image, imagesDeProps(await port.propositionsDeEvenement(base))); }
     catch (e) { bilan.bloquees++; log(`· instagram ${c.type} ${c.case_id} : SILENCE — visuel impossible (${motifsPublics(e.message)})`); continue; }
-    const cree = await creerPropositionInstagram({ c, base, ex, image, deps, expire_at: new Date(now.getTime() + VALIDITE_PROPOSITION_H * HEURE) });
-    if (!cree) continue;                                                                             // un autre passage vient de la créer
+    const cree = await creerPropositionInstagram({ c, base, ex, image, deps, expire_at: new Date(now.getTime() + VALIDITE_PROPOSITION_H * HEURE), cle: ex.reprise ? `${cleProposition(base, ex.contenu)}-n${ex.reprise}` : null });
+    if (!cree) { bilan.concurrentes++; continue; }                                                   // un autre passage vient de la créer
     bilan.proposees++;
     log(`· instagram ${c.type} ${c.case_id} : proposition créée${ex.amorcage ? ' (amorçage)' : ''}`);
     bilan.envoyees += await envoyer({ prop: cree, deps, now }) ? 1 : 0;
   }
-  log(`instagram : ${bilan.candidats} candidat(s) après T0 global, ${bilan.hors_perimetre} antérieur(s) au point de départ du canal (ignorés), ${bilan.proposees} proposition(s) créée(s), ${bilan.bloquees} silence(s)`);
+  log(`instagram : ${bilan.candidats} candidat(s) après T0 global, ${bilan.hors_perimetre} antérieur(s) au point de départ du canal (ignorés), ${bilan.deja_traitees} déjà décidé(s), diffusé(s) ou proposé(s) à l’identique, ${bilan.ouvertes} en attente de clic, ${bilan.eligibles_plan} éligible(s) en plan, ${bilan.proposees} proposition(s) créée(s), ${bilan.concurrentes} créée(s) par un passage concurrent, ${bilan.bloquees} silence(s), ${bilan.reportees} reporté(s) (plafond)`);
   return bilan;
 }
 
@@ -300,8 +324,10 @@ async function envoyer({ prop, deps, now }) {
   const id8 = String(prop.proposal_id).slice(0, 8);
   const ident = prop.identite;
   if (!ident?.canaux?.instagram?.image?.url) { log(`· proposition ${id8} : identité incomplète, rien envoyé`); return false; }
-  if (!(await port.reclamerEnvoi(prop.proposal_id))) return false;
+  const rec = await port.reclamerEnvoi(prop.proposal_id);
+  if (!rec) return false;
   try {
+    if (rec?.incertain) await deps.envoyer(`⚠️ Renvoi de la proposition ${id8} : un premier envoi a peut-être déjà atteint ce fil (réclamation interrompue). Un seul GO compte.`);
     await deps.envoyerPhoto(ident.canaux.instagram.image.url, legendePhoto(ident));
     const mid = await deps.envoyer(messagePropositionInstagram({ id8, ident, affichage: ident.affichage, expire_at: prop.expire_at, now: now ?? compo.now, amorcage: !!ident.amorcage }), boutonsInstagram(id8));
     await port.noterEnvoi(prop.proposal_id, mid);
@@ -323,7 +349,7 @@ export async function publierInstagram(deps) {
   const bilan = { go: 0, publiees: 0, obsoletes: 0, bloquees: 0 };
   if (!activation.actif || !ecrire) return bilan;
   // Silence = zéro publication : une proposition sans décision et expirée est refermée ici aussi (le passage X / Facebook le fait déjà : la clause « decision is null » rend le doublon sans effet).
-  for (const p of await port.propositionsExpirees(compo.now)) await port.decider(p.proposal_id, { decision: 'EXPIREE', canaux: [], now: compo.now, resolution: 'expiree' });
+  await refermerExpirees({ port, now: compo.now, log, alerter });
   const aTraiter = await port.propositionsInstagramAvecGo();
   if (!aTraiter.length) return bilan;
   const now = compo.now;

@@ -212,7 +212,14 @@ jobs:
         id: qa_social
         if: ${{ !cancelled() }}
         continue-on-error: true
-        run: node scripts/qa/run-all.mjs --composant social
+        run: |
+          set -o pipefail
+          node scripts/qa/run-all.mjs --composant social 2>&1 | tee "$RUNNER_TEMP/qa-social.log"
+      # Défaut A (10/12/2026) : la porte fermée n'est plus muette — l'éditeur est prévenu (une fois par cause et par 6 h). Jamais bloquant.
+      - name: Alerter si la porte sociale est fermée
+        if: ${{ !cancelled() && steps.qa_social.outcome == 'failure' }}
+        continue-on-error: true
+        run: node scripts/alerte-porte-sociale.mjs "$RUNNER_TEMP/qa-social.log"
       - name: Relais social factuel (réconciliation, diffusion, retraits) — inerte si désactivé
         id: relais
         if: ${{ !cancelled() && steps.qa_social.outcome == 'success' }}
@@ -224,7 +231,7 @@ jobs:
       # Lu par la garde du passage suivant (nom de l'étape = MARQUEUR_RESTE de scripts/garde-passage.mjs) : un passage réussi qui laisse du travail en plan
       # (plafond d'envoi atteint, publication abandonnée, étape non bloquante en échec) rend le suivant complet, comme avant la garde.
       - name: Travail resté en plan (le prochain passage sera complet)
-        if: ${{ !cancelled() && (steps.notifier.outputs.reste == 'true' || steps.proposer.outputs.reste == 'true' || steps.publier.outputs.abandon == 'true' || steps.reprise_webhook.outcome == 'failure' || steps.hubs.outcome == 'failure' || steps.depot_hub.outcome == 'failure' || steps.annonce_hub.outcome == 'failure' || steps.diagnostic.outcome == 'failure' || steps.qa_social.outcome == 'failure' || steps.relais.outcome == 'failure') }}
+        if: ${{ !cancelled() && (steps.notifier.outputs.reste == 'true' || steps.proposer.outputs.reste == 'true' || steps.publier.outputs.abandon == 'true' || steps.reprise_webhook.outcome == 'failure' || steps.hubs.outcome == 'failure' || steps.depot_hub.outcome == 'failure' || steps.annonce_hub.outcome == 'failure' || steps.diagnostic.outcome == 'failure' || steps.qa_social.outcome == 'failure' || steps.relais.outcome == 'failure' || steps.relais.outputs.reste == 'true') }}
         run: echo "travail resté en plan — la garde rendra le prochain passage complet"
 
   # GARDE (incident Neon 10/12/2026) : ne lit que GitHub, jamais Neon. Saute le passage quand ni workflow écrivain, ni commit sur main, ni échec

@@ -30,6 +30,65 @@ export const VALIDITE_PROPOSITION_H = 48;
 const HEURE = 36e5;
 /** Résolution d'un GO NON EXÉCUTÉ au recontrôle (ensemble changé, ou blocage) : l'événement est reproposé s'il reste éligible (voir « reprise après GO périmé »). */
 export const RE_GO_PERIME = /^(?:obsolete|bloque):/;
+/** Résolution d'une proposition EXPIRÉE alors qu'AUCUN message Telegram n'a été confirmé (identifiant null ou -1) : l'éditeur ne l'a jamais vue — ce n'est pas un refus. */
+export const RESOLUTION_NON_NOTIFIEE = 'expiree: non notifiée (aucun envoi Telegram confirmé)';
+export const RE_NON_NOTIFIEE = /^expiree: non notifi/;
+export const RE_REPRISE = new RegExp(`${RE_GO_PERIME.source}|${RE_NON_NOTIFIEE.source}`);
+const tmidDe = (p) => (p?.telegram_message_id == null ? null : Number(p.telegram_message_id));
+/** Proposition ouverte dont le message n'est pas (ou pas sûrement) parti : null = jamais réclamé, -1 = réclamé (reclamerEnvoi ne reprend qu'une réclamation abandonnée). */
+const aEnvoyer = (p, now) => !p.decision && !p.resolution && (tmidDe(p) === null || tmidDe(p) === -1) && new Date(p.expire_at) > now;
+/** État de notification d'une proposition existante, en clair (journaux publics : aucun texte). */
+export function etatNotification(p) {
+  const t = tmidDe(p);
+  if (p.decision) return `déjà décidée (${p.decision}${p.resolution ? `, ${String(p.resolution).split(':')[0]}` : ''})`;
+  if (p.resolution) return `refermée (${String(p.resolution).split(':')[0]})`;
+  if (t > 0) return 'notifiée, en attente de décision';
+  if (t === -2) return 'envoyée, identifiant Telegram non confirmé';
+  if (t === -1) return 'envoi réclamé, non confirmé (repris après 30 min)';
+  return 'non notifiée (nouvel essai au prochain passage)';
+}
+
+// ---------------------------------------------------------------------
+// QUALIFICATION : chaque matière vue par le relais reçoit UNE classe explicable (mandat du 10/12/2026). Classement par motif, sans nouvelle règle éditoriale :
+// les motifs sont ceux que les contrôles existants produisent déjà ; un motif inconnu est classé « technique » (à examiner, jamais caché).
+// ---------------------------------------------------------------------
+export const CLASSES_RELAIS = Object.freeze(['proposee', 'eligible', 'non_pertinente', 'dedupliquee', 'attente', 'documentaire', 'technique']);
+const REGLES_CLASSES = [
+  ['non_pertinente', /hors de la règle|non significative|non diffusable|antérieur\(e\) à T0|revue « retirer »|finalité non établie/],
+  ['dedupliquee', /déjà proposé|déjà diffusé|déjà publié|exclusion|hors relance/],
+  ['attente', /non publiée|HOLD|fiche individuelle approuvée|non servie|version servie|plus la version courante|version de fiche approuvée|artefact public|statut public n’est pas|événement non identifié/],
+  // TECHNIQUE = incident réel seulement (envoi, configuration, donnée de contrôle manquante, erreur) — et tout motif inconnu (échec visible). Les refus de COMPOSITION
+  // (longueur, contrôle V4.1, visuel, légende) sont des limites éditoriales / documentaires : comptés en « documentaire » pour que la classe technique reste lisible (10/12).
+  ['technique', /canal non configuré|Telegram|horodatage absent|erreur|exception|indisponible|échec technique/i],
+  ['documentaire', /dat|récente|non lu|source|réserve|fait ancien|incohérence|programmé|prévu|ambigu|inutilisable|caractères|contrôle V4\.1|contrôle du visuel|visuel|composition impossible|légende|scénario bloqué/],
+];
+const RANG = ['non_pertinente', 'dedupliquee', 'attente', 'documentaire', 'technique'];
+const classeDe = (m) => (REGLES_CLASSES.find(([, re]) => re.test(m)) ?? ['technique'])[0];
+/** Classe d'une matière à partir de ses motifs : la plus forte selon non_pertinente > dedupliquee > attente > documentaire > technique. */
+export function classerMotifs(motifs) {
+  const ks = (motifs || []).map(classeDe);
+  return RANG.find((k) => ks.includes(k)) ?? 'technique';
+}
+export const classerCanaux = (listes) => classerMotifs(listes.flat());
+/** Comptes du passage, par classe (journal RELAIS_BILAN). */
+export function bilanQualifications(q) {
+  const parClasse = Object.fromEntries(CLASSES_RELAIS.map((k) => [k, 0]));
+  // Une matière = une clé : catégories EXHAUSTIVES et EXCLUSIVES (la dernière qualification d'une clé dans le passage l'emporte ; les doublons sont comptés à part).
+  const parCle = new Map(q.map((l) => [l.event_key, l]));
+  for (const l of parCle.values()) parClasse[l.classe] = (parClasse[l.classe] ?? 0) + 1;
+  return { matieres: parCle.size, parClasse, ...(q.length > parCle.size ? { qualifications_en_double: q.length - parCle.size } : {}) };
+}
+// Un âge qui avance chaque jour (« il y a 8 jours ») n'est pas un changement de qualification.
+const stable = (m) => String(m ?? '').replace(/\d+ jours/g, 'N jours');
+/** Persistance compacte : seules les matières dont la classe ou le motif ont changé sont écrites (aucune réécriture d'un état inchangé). Sans migration 033 : rien. */
+export async function persisterQualifications(port, q) {
+  if (!port.qualificationsConnues || !q.length) return { table: false, ecrites: 0 };
+  const parCle = new Map(q.map((l) => [l.event_key, l]));
+  const connues = await port.qualificationsConnues([...parCle.keys()]);
+  if (!connues) return { table: false, ecrites: 0 };
+  const lignes = [...parCle.values()].filter((l) => { const k = connues.get(l.event_key); return !k || k.classe !== l.classe || stable(k.motif) !== stable(l.motif); });
+  return { table: true, ecrites: await port.enregistrerQualifications(lignes) };
+}
 
 export const sha256 = (s) => createHash('sha256').update(s).digest('hex');
 /**
@@ -133,7 +192,11 @@ export function evaluerCandidat(c, ctx) {
     // Ce qui interdit le rattrapage : la DÉCISION (une seule par proposition) et l'enregistrement de l'événement sont postérieurs à T0, et la source a moins de 7 jours.
     apresT0('approbation de l’événement', c.decide_at, ctx.t0, r);
     apresT0('enregistrement de l’événement', c.evenement_enregistre_at, ctx.t0, r);
-    if (c.sous_type) {
+    if (c.sous_type === 'acte') {
+      // Acte significatif validé par la Maintenance sans changement de statut (règle maîtresse du 03/12, typeEtapeRelayee) : l'événement validé suffit, aucune version de fiche n'est exigée
+      // pour la CAPTATION ; la composition exige ensuite, comme pour toute évolution, un événement daté et sourcé (jamais la date de l'article à la place de celle du fait).
+      if (!c.type_relais) r.push('acte hors de la règle maîtresse du 03/12 (détention / liberté, procès, audience, appel, renvoi)');
+    } else if (c.sous_type) {
       // Évolution tirée d'une MISE À JOUR DE FICHE approuvée (procès/appel annoncés, parole de parent) : même rigueur qu'un événement — l'approbation (revue d'empreinte) et la décision sont postérieures à T0,
       // et la version approuvée est celle que le site sert. Aucun changement de statut n'est exigé, mais la matière doit être dans la version approuvée.
       apresT0('approbation de la version de fiche', c.fiche_approuvee_at, ctx.t0, r);
@@ -201,6 +264,16 @@ export function composerEvenement(c, compo) {
   const M = matiereApprouvee({ entree, dossier: compo.dossierFiche(c.case_id), empreinteApprouvee: compo.ev.fiches_approuvees?.[c.case_id]?.hash ?? null,
     evenements: compo.ev.affaires?.[c.case_id] ?? [], matiere: (compo.ev.matiere || []).filter((m) => m.case_id === c.case_id), wording: compo.wording });
   M.evocations = compo.evocations ?? []; // phrases « ce qu'il évoque » approuvées par l'éditeur (format X des prises de parole)
+  if (sous === 'acte') {
+    // Acte de la Maintenance : l'événement validé LUI-MÊME (libellé, source), typé par la règle maîtresse. Date : celle de l'événement, sinon une date ÉCRITE dans son libellé
+    // (comme pour une étape de fiche) — jamais la date de publication de l'article.
+    const evt0 = (M.evenements || []).find((x) => x.event_id === c.event_id);
+    if (evt0) {
+      const tx = evt0.libelle || '', t0 = c.type_relais;
+      const type = t0 === 'audience' ? (/appel/i.test(tx) ? 'audience_appel' : RE_JUGEMENT.test(tx) ? 'audience' : 'audience_simple') : t0;
+      M.evenements = M.evenements.map((x) => (x === evt0 ? { ...x, type, statut: entree?.statut_judiciaire ?? x.statut ?? null, date: x.date ?? dateEcriteDans(tx, x.source?.publie_le) ?? null } : x));
+    }
+  }
   if (sous === 'fiche_evolution' && c.etape) {
     // « procès » n'est écrit que si l'étape parle d'un jugement (RE_JUGEMENT) ; « audience d’appel » pour toute audience liée à un appel (jamais « procès en appel » par défaut).
     const t0 = c.etape.type_relais ?? c.etape.type, tx = c.etape.texte || '';
@@ -212,9 +285,10 @@ export function composerEvenement(c, compo) {
   // Une audience ANNONCÉE dont la date est atteinte : « est programmé » est périmé et le déroulement n'est pas rapporté — ni « à venir » ni « tenu » ne peut être dit : aucune rédaction automatique.
   const aujourdhui = compo.now.toISOString().slice(0, 10);
   // Seule une phrase d'ANNONCE (« programmé », « prévu », « sera rejugé »…) dont la date est atteinte est périmée : une étape qui RAPPORTE un fait (« 8 ans requis le 18 novembre, délibéré au… ») ne l'est pas.
-  const perime = sous === 'fiche_evolution' && evt?.date && String(evt.date) <= aujourdhui && ['audience_appel', 'audience', 'audience_simple', 'renvoi'].includes(evt.type) && /programm|prévu|prevu|annonc|sera |seront |rejug\w+ le|à venir/i.test(String(c.etape?.texte ?? ''));
+  const etapeOuActe = sous === 'fiche_evolution' || sous === 'acte';
+  const perime = etapeOuActe && evt?.date && String(evt.date) <= aujourdhui && ['audience_appel', 'audience', 'audience_simple', 'renvoi'].includes(evt.type) && /programm|prévu|prevu|annonc|sera |seront |rejug\w+ le|à venir/i.test(String(c.etape?.texte ?? evt?.libelle ?? ''));
   const dateFait = c.type === 'case_update' ? evt?.date : entree?.etat?.date ?? null;
-  const annonce = sous === 'fiche_evolution' && ['audience_appel', 'audience', 'audience_simple', 'renvoi'].includes(evt?.type);
+  const annonce = etapeOuActe && ['audience_appel', 'audience', 'audience_simple', 'renvoi'].includes(evt?.type);
   const exceptionFraicheur = (compo.exceptionsFraicheur || []).find((x) => x.case_id === c.case_id && c.type === 'case_update' && x.evenement === c.statut_apres) ?? null;
   const canaux = {};
   for (const canal of CANAUX_RELAIS) {
@@ -318,7 +392,8 @@ export function messagesProposition({ id8, c, comp, ident, expire_at, site, now,
   const remplace = ident.remplace ?? [];
   const evenement = (ident.complementX ? '➕ <b>X seul</b> — Facebook et Instagram ont déjà été décidés pour cet événement ; seule la rédaction de X est proposée ici (format standard des prises de parole)\n' : '')
     + (remplace.length ? `🔁 <b>Remplace ${remplace.length > 1 ? 'les propositions' : 'la proposition'} ${remplace.map(esc).join(', ')}</b> (jamais décidée${remplace.length > 1 ? 's' : ''}, refermée${remplace.length > 1 ? 's' : ''} sans décision) — même événement, un seul message pour les réseaux\n` : '')
-    + (c.type === 'new_case' ? 'Nouvelle affaire' : c.sous_type === 'fiche_temoignage' ? 'Parole d’un parent (mise à jour de fiche approuvée) — statut judiciaire inchangé' : c.sous_type === 'fiche_evolution' ? `Évolution de procédure (mise à jour de fiche approuvée) — statut judiciaire inchangé${comp.evt?.date ? ` (${jourFr(comp.evt.date)})` : ''}` : `Évolution judiciaire : ${esc(c.statut_avant ?? '?')} → ${esc(c.statut_apres)}${comp.evt?.date ? ` (${jourFr(comp.evt.date)})` : ''}`);
+    + (ident.incertain ? '⚠️ <b>Renvoi</b> — un envoi précédent de cette proposition a été interrompu : si vous l’avez déjà reçue, ce message la remplace (mêmes boutons, une seule décision possible)\n' : '')
+    + (c.type === 'new_case' ? 'Nouvelle affaire' : c.sous_type === 'acte' ? `Acte de procédure (événement validé) — statut judiciaire inchangé${comp.evt?.date ? ` (${jourFr(comp.evt.date)})` : ''}` : c.sous_type === 'fiche_temoignage' ? 'Parole d’un parent (mise à jour de fiche approuvée) — statut judiciaire inchangé' : c.sous_type === 'fiche_evolution' ? `Évolution de procédure (mise à jour de fiche approuvée) — statut judiciaire inchangé${comp.evt?.date ? ` (${jourFr(comp.evt.date)})` : ''}` : `Évolution judiciaire : ${esc(c.statut_avant ?? '?')} → ${esc(c.statut_apres)}${comp.evt?.date ? ` (${jourFr(comp.evt.date)})` : ''}`);
   const reserves = [...new Set([...['facebook', 'x'].flatMap((k) => comp.canaux[k]?.reserves ?? []), ...(ig?.affichage?.reserves ?? [])])];
   const bloques = CANAUX_RELAIS.filter((k) => !comp.canaux[k]?.ok && (!ident.complementX || k === 'x')).map((k) => `${NOM_RESEAU[k]} BLOQUÉ : ${esc((comp.canaux[k]?.motifs || []).join(' ; ').slice(0, 300))}`);
   const tete = `📣 <b>RELAIS SOCIAL — proposition</b> (${id8})\n<b>${esc(e.etablissement)} — ${esc(e.commune)}</b>\n${evenement}\n`
@@ -400,7 +475,11 @@ async function refuserAncien({ port, p, a, now }) { // bouton « Refuser » d'un
  */
 export async function proposerNouveautes(deps) {
   const { port, compo, activation, holds, canauxConfigures, envoyer, log, ecrire } = deps;
-  const bilan = { candidats: 0, proposees: 0, bloquees: 0, envoyees: 0 };
+  const bilan = { candidats: 0, proposees: 0, bloquees: 0, envoyees: 0, nonEnvoyees: 0, qualifications: [] };
+  deps.echecsEnvoi = 0;
+  // Une matière = UNE qualification par passage (clé d'événement de base), quel que soit le chemin : c'est ce qui rend un silence explicable sans relire le code.
+  const qualifier = (c, classe, motif, etape) => bilan.qualifications.push({ event_key: cleBase(c.event_key), case_id: c.case_id, type_event: c.type, sous_type: c.sous_type ?? null, classe, motif: motifsPublics(motif), etape });
+  const envoyerSuivi = async (a) => { const ok = await envoyerProposition(a); if (ok) bilan.envoyees++; return ok; };
   if (!activation.actif) { log(`relais social inactif : ${activation.raisons.join(' ; ')}`); return bilan; }
   const now = compo.now;
   // Instagram rejoint le MÊME message (visuel + texte + bouton) quand son canal est actif et que l'événement est dans son périmètre ; sa décision et son envoi restent indépendants (relais-instagram.mjs).
@@ -428,10 +507,11 @@ export async function proposerNouveautes(deps) {
     // nouvelle proposition si l'événement reste éligible — elle est faite ici, recomposée (clé « <événement>#reprise:<proposition périmée> »), sur les seuls réseaux pas encore
     // publiés, et attend un NOUVEAU GO. Une reprise par proposition périmée : sans nouveau GO, aucune boucle.
     let reprise = false;
-    if (!relanceListe && prop?.decision && RE_GO_PERIME.test(prop.resolution ?? '')) {
+    // Même reprise pour une proposition EXPIRÉE SANS NOTIFICATION (10/12/2026) : elle n'a jamais été vue par l'éditeur, son expiration n'est pas un refus.
+    if (!relanceListe && prop?.decision && RE_REPRISE.test(prop.resolution ?? '')) {
       const chaine = (await port.propositionsDeEvenement(c.event_key)).filter((p) => p.event_key === c.event_key || p.event_key.startsWith(`${c.event_key}#reprise:`));
       const der = chaine[chaine.length - 1];
-      if (der.decision && RE_GO_PERIME.test(der.resolution ?? '')) { cleProp = `${c.event_key}#reprise:${String(der.proposal_id).slice(0, 8)}`; prop = null; reprise = true; }
+      if (der.decision && RE_REPRISE.test(der.resolution ?? '')) { cleProp = `${c.event_key}#reprise:${String(der.proposal_id).slice(0, 8)}`; prop = null; reprise = true; }
       else prop = der;   // dernière reprise : ouverte (renvoyée si son message n'est pas parti) ou décidée
     }
     const relance = relanceListe || reprise;
@@ -442,20 +522,28 @@ export async function proposerNouveautes(deps) {
       const occupes = new Set((await port.diffusionsDeAffaire(c.case_id, new Date(0))).filter((l) => cleBase(l.event_key) === c.event_key && !['annule', 'echec'].includes(l.etat)).map((l) => l.canal));
       for (const k of [...CANAUX_RELAIS, 'instagram']) if (!occupes.has(k)) libres.push(k);
     }
-    if (relance && !libres.length) { log(`· ${reprise ? 'reprise' : 'relance'} ${c.case_id} : aucun canal libre (déjà publié ou en cours) — rien à reproposer`); continue; }
+    if (relance && !libres.length) { log(`· ${reprise ? 'reprise' : 'relance'} ${c.case_id} : aucun canal libre (déjà publié ou en cours) — rien à reproposer`); qualifier(c, 'dedupliquee', 'déjà publié ou en cours sur tous les réseaux', 'deduplication'); continue; }
     if (!relance && deps.reproposer?.has(c.event_key)) {
       const rows = await port.propositionsDeEvenement(c.event_key);
       // Proposition commune déjà faite (remplaçante, ou proposition d'origine) : on ne la refait pas ; on la renvoie si elle n'est pas partie, et on propose X seul s'il n'était pas publiable à l'époque.
       const commune = rows.find((p) => p.event_key.startsWith(`${c.event_key}#commun:`)) ?? rows.find((p) => p.identite?.commun && !/#(instagram|x):/.test(p.event_key));
-      if (commune) { if (ecrire && !commune.decision && !commune.resolution && commune.telegram_message_id == null && new Date(commune.expire_at) > now) bilan.envoyees += await envoyerProposition({ prop: commune, deps, c: { ...c, event_key: commune.event_key } }) ? 1 : 0; if (ecrire) bilan.envoyees += await proposerXSeul({ c, rows, deps }); continue; }
+      if (commune) {
+        const ok = ecrire && aEnvoyer(commune, now) && await envoyerSuivi({ prop: commune, deps, c: { ...c, event_key: commune.event_key } });
+        if (ecrire) bilan.envoyees += await proposerXSeul({ c, rows, deps });
+        qualifier(c, 'proposee', ok ? 'notifiée sur Telegram' : etatNotification(commune), 'notification'); continue;
+      }
       if (!rows.some((p) => p.decision && p.decision !== 'EXPIREE')) {
         anterieures = rows.filter((p) => !p.decision && !p.resolution && new Date(p.expire_at) > now);
         if (anterieures.length) cleProp = `${c.event_key}#commun:${String(anterieures[0].proposal_id).slice(0, 8)}`;
       }
     }
     // Proposition déjà créée : on ne la recrée jamais ; on ne fait qu'envoyer le message si l'envoi n'a pas eu lieu (reprise après panne).
+    // Un identifiant -1 (réclamation) est aussi présenté à reclamerEnvoi : seule une réclamation ABANDONNÉE (> 30 min) est reprise, avec un renvoi qui dit l'incertitude.
     if (prop && !anterieures.length) {
-      if (ecrire && !prop.decision && !prop.resolution && prop.telegram_message_id == null && new Date(prop.expire_at) > now) bilan.envoyees += await envoyerProposition({ prop, deps, c }) ? 1 : 0;
+      const ok = ecrire && aEnvoyer(prop, now) && await envoyerSuivi({ prop, deps, c });
+      const etat = ok ? 'notifiée sur Telegram' : etatNotification(prop);
+      log(`· ${c.type} ${c.case_id} : déjà proposé (${String(prop.proposal_id).slice(0, 8)}) — ${etat}`);
+      qualifier(c, 'proposee', etat, 'notification');
       continue;
     }
     const cc = { ...c, event_key: cleProp };
@@ -464,7 +552,7 @@ export async function proposerNouveautes(deps) {
       // Relance : le journal de l'événement contient la publication réussie des autres canaux (X) — seuls les canaux libres sont proposés (contrôle ci-dessus et ci-dessous).
       servi: deps.servi(c.case_id), ficheServie: await deps.ficheServie(c.case_id), proposition: false, ledger: relance ? false : await port.ledgerDe(c.event_key), exclusions: exclus };
     const v = evaluerCandidat(c, ctx);
-    if (!v.ok) { bilan.bloquees++; log(`· ${c.type} ${c.case_id} : SILENCE — ${v.raisons.join(' ; ')}`); continue; }
+    if (!v.ok) { const k = classerMotifs(v.raisons); bilan.bloquees++; log(`· ${c.type} ${c.case_id} : SILENCE [${k}] — ${v.raisons.join(' ; ')}`); qualifier(c, k, v.raisons.join(' ; '), 'qualification'); continue; }
     const comp = composerEvenement(c, compo);
     for (const k of CANAUX_RELAIS) {
       if (exclus.has(k) && comp.canaux[k]?.ok) comp.canaux[k] = { ok: false, motifs: ['publication déjà faite hors circuit sur ce canal (exclusion définitive)'] };
@@ -479,7 +567,12 @@ export async function proposerNouveautes(deps) {
       visuel = await visuelPartage({ c, compo, imageDeps: deps.image, ecrire, existantes: imagesDeProps(await port.propositionsDeEvenement(c.event_key)) });
       if (!visuel.ok) { for (const k of proposables) comp.canaux[k] = sansVisuel(comp.canaux[k], k, visuel.motifs); proposables = []; }
     }
-    if (!proposables.length) { bilan.bloquees++; log(`· ${c.type} ${c.case_id} : SILENCE — aucun canal publiable : ${CANAUX_RELAIS.map((k) => `${k}: ${motifsPublics((comp.canaux[k]?.motifs || []).join(' ; '))}`).join(' | ')}`); continue; }
+    if (!proposables.length) {
+      const k = classerCanaux(CANAUX_RELAIS.map((x) => comp.canaux[x]?.motifs || ['composition impossible']));
+      const etape = visuel && !visuel.ok ? 'visuel' : CANAUX_RELAIS.some((x) => (comp.canaux[x]?.motifs || []).some((m) => /^pare-feu/.test(m))) ? 'pare-feu' : 'composition';
+      bilan.bloquees++; log(`· ${c.type} ${c.case_id} : SILENCE [${k}] — aucun canal publiable : ${CANAUX_RELAIS.map((x) => `${x}: ${motifsPublics((comp.canaux[x]?.motifs || []).join(' ; '))}`).join(' | ')}`);
+      qualifier(c, k, CANAUX_RELAIS.map((x) => `${x}: ${(comp.canaux[x]?.motifs || []).join(' ; ')}`).join(' | '), etape); continue;
+    }
     // Instagram dans le même message : mêmes contrôles que son passage autonome (point de départ, décisions, pare-feu, légende, visuel). Une panne ici n'empêche jamais X / Facebook.
     let igJoint = null;
     if (ecrire && visuel?.image && igAct?.actif && (!relance || libres.includes('instagram')) && dansPerimetreInstagram(c, igAct, deps.instagram.amorcage).ok) {
@@ -492,18 +585,20 @@ export async function proposerNouveautes(deps) {
     if (anterieures.length) ident.remplace = anterieures.map((a) => String(a.proposal_id).slice(0, 8));
     ident.commun = true;
     log(`· ${c.type} ${c.case_id} : ÉLIGIBLE${anterieures.length ? ' (remplace des propositions antérieures)' : ''} (${[...proposables, ...(igJoint ? ['instagram'] : [])].join(' + ')})${ecrire ? '' : ' — plan, rien enregistré ni envoyé'}`);
-    if (!ecrire) continue;
+    if (!ecrire) { qualifier(c, 'eligible', `éligible : ${proposables.join(' + ')}`, 'proposition'); continue; }
     const expire_at = new Date(now.getTime() + VALIDITE_PROPOSITION_H * HEURE);
     const cree = await port.creerProposition({ event_key: cleProp, case_id: c.case_id, type_event: c.type, identite: ident, texte_x: ident.canaux.x?.texte ?? null, texte_facebook: ident.canaux.facebook?.texte ?? null,
       canaux_proposes: proposables, empreinte_x: ident.canaux.x?.empreinte ?? null, empreinte_facebook: ident.canaux.facebook?.empreinte ?? null, expire_at });
-    if (!cree) continue; // un autre passage vient de la créer
+    if (!cree) { qualifier(c, 'proposee', 'créée par un passage concurrent', 'proposition'); continue; } // un autre passage vient de la créer
     let igProp = null;
     if (igJoint) { try { igProp = await creerPropositionInstagram({ c, base: c.event_key, ex: igJoint, image: visuel.image, deps, expire_at, commun: true, cle: anterieures.length ? `${cleInstagramDe(c.event_key, igJoint.contenu)}-${String(anterieures[0].proposal_id).slice(0, 4)}` : null }); } catch (e) { log(`· instagram ${c.type} ${c.case_id} : proposition non créée (${motifsPublics(e.message).slice(0, 80)})`); } }
     for (const a of anterieures) await port.resoudre(a.proposal_id, 'remplacee: proposition antérieure, reproposée dans le message commun (aucune décision enregistrée)');
     bilan.proposees++;
-    bilan.envoyees += await envoyerProposition({ prop: cree, deps, c: cc, comp, ident, igProp }) ? 1 : 0;
+    const ok = await envoyerSuivi({ prop: cree, deps, c: cc, comp, ident, igProp });
+    qualifier(c, 'proposee', ok ? 'notifiée sur Telegram' : 'créée, notification Telegram en échec (nouvel essai au prochain passage)', 'notification');
   }
-  log(`${bilan.candidats} candidat(s) après T0, ${bilan.proposees} proposition(s) créée(s), ${bilan.bloquees} silence(s)`);
+  bilan.nonEnvoyees = deps.echecsEnvoi;
+  log(`${bilan.candidats} candidat(s) après T0, ${bilan.proposees} proposition(s) créée(s), ${bilan.bloquees} silence(s)${bilan.nonEnvoyees ? `, ${bilan.nonEnvoyees} notification(s) en échec` : ''}`);
   return bilan;
 }
 
@@ -545,9 +640,12 @@ async function envoyerProposition({ prop, deps, c, comp = null, ident = null, ig
   // Reprise après panne : l'Instagram créé avec cette proposition, s'il attend toujours son message, repart dans le MÊME message.
   if (!igProp) igProp = (await port.propositionsInstagramDeEvenement(cleBase(prop.event_key))).find((p) => p.identite?.commun && !p.decision && !p.resolution && p.telegram_message_id == null && new Date(p.expire_at) > compo.now) ?? null;
   // Le message reprend le texte ENREGISTRÉ (celui du GO), pas une recomposition éventuellement différente.
-  if (!(await port.reclamerEnvoi(prop.proposal_id))) return false;
+  const rec = await port.reclamerEnvoi(prop.proposal_id);
+  if (!rec) return false;
   if (igProp && !(await port.reclamerEnvoi(igProp.proposal_id))) igProp = null;
-  const messages = messagesProposition({ id8, c, comp: cp, ident: reconstruit, expire_at: prop.expire_at, site: compo.site, now: compo.now, ig: igProp?.identite ?? null });
+  // Réclamation abandonnée reprise : le premier envoi a PEUT-ÊTRE atteint Telegram — le message le dit (jamais de doublon silencieux).
+  const incertain = !!rec?.incertain;
+  const messages = messagesProposition({ id8, c, comp: cp, ident: incertain ? { ...reconstruit, incertain: true } : reconstruit, expire_at: prop.expire_at, site: compo.site, now: compo.now, ig: igProp?.identite ?? null });
   try {
     // Le visuel EXACT (celui qui sera joint aux posts) : Telegram le télécharge à l'adresse publique, preuve de plus qu'elle est servie.
     if (reconstruit?.image?.url) {
@@ -559,11 +657,12 @@ async function envoyerProposition({ prop, deps, c, comp = null, ident = null, ig
     for (const [i, m] of messages.entries()) mid = await envoyer(m, i === messages.length - 1 ? boutons : undefined);
     await port.noterEnvoi(prop.proposal_id, mid);
     if (igProp) await port.noterEnvoi(igProp.proposal_id, mid);
-    log(`· proposition ${id8} (${c.case_id}) envoyée sur Telegram${igProp ? ' (avec Instagram)' : ''}`);
+    log(`· proposition ${id8} (${c.case_id}) envoyée sur Telegram${igProp ? ' (avec Instagram)' : ''}${incertain ? ' — renvoi après réclamation abandonnée' : ''}`);
     return true;
   } catch (e) {
     await port.libererEnvoi(prop.proposal_id);
     if (igProp) await port.libererEnvoi(igProp.proposal_id);
+    deps.echecsEnvoi = (deps.echecsEnvoi ?? 0) + 1;
     log(`· proposition ${id8} : envoi Telegram impossible (${String(e.message).slice(0, 80)}) — nouvel essai au prochain passage`);
     return false;
   }
@@ -575,13 +674,34 @@ async function envoyerProposition({ prop, deps, c, comp = null, ident = null, ig
 /**
  * deps (en plus de proposerNouveautes) = { buffer, ledger, channelIds:{x,facebook}, delaiMin, alerter:(texte)=>Promise }
  */
+/**
+ * Referme les propositions expirées sans décision. Trois expirations distinctes (10/12/2026) : notifiée et laissée sans GO (silence de l'éditeur) ; envoyée sans
+ * identifiant confirmé (-2) ; JAMAIS notifiée (null / -1) — cette dernière n'est pas un refus : alerte, et reprise possible au passage suivant si l'événement
+ * reste éligible (fraîcheur et contrôles inchangés, aucune exception).
+ */
+export async function refermerExpirees({ port, now, log, alerter }) {
+  const r = { expirees: 0, nonNotifiees: 0 };
+  for (const p of await port.propositionsExpirees(now)) {
+    const t = tmidDe(p), id8 = String(p.proposal_id).slice(0, 8);
+    const resolution = t > 0 ? 'expiree' : t === -2 ? 'expiree: notification non confirmée' : RESOLUTION_NON_NOTIFIEE;
+    if (!(await port.decider(p.proposal_id, { decision: 'EXPIREE', canaux: [], now, resolution }))) continue; // déjà refermée par l'autre passage
+    r.expirees++;
+    if (t > 0) { log(`· proposition ${id8} expirée sans GO : aucun envoi`); continue; }
+    r.nonNotifiees++;
+    log(`· proposition ${id8} (${p.case_id}) expirée — ${resolution} : aucun envoi${t === -2 ? '' : ', reprise possible au prochain passage'}`);
+    if (alerter) { try { await alerter(`⚠️ Relais social : la proposition ${id8} (${p.case_id}) a expiré sans notification Telegram confirmée. ${t === -2 ? 'Vérifier le fil Telegram.' : 'Elle sera reproposée si elle reste éligible.'}`); } catch { /* alerte non bloquante */ } }
+  }
+  return r;
+}
+
 export async function publierDecisions(deps) {
   const { port, compo, activation, holds, canauxConfigures, log, ecrire, buffer, ledger, channelIds, delaiMin = 15, alerter } = deps;
   const bilan = { go: 0, publiees: 0, obsoletes: 0, bloquees: 0, expirees: 0 };
   if (!activation.actif || !ecrire) return bilan;
   const now = compo.now;
   // Silence = zéro publication : une proposition sans décision et expirée est refermée, jamais publiée.
-  for (const p of await port.propositionsExpirees(now)) { await port.decider(p.proposal_id, { decision: 'EXPIREE', canaux: [], now, resolution: 'expiree' }); bilan.expirees++; log(`· proposition ${String(p.proposal_id).slice(0, 8)} expirée sans GO : aucun envoi`); }
+  const ex = await refermerExpirees({ port, now, log, alerter });
+  bilan.expirees += ex.expirees; bilan.expireesNonNotifiees = ex.nonNotifiees;
   const aTraiter = await port.propositionsAvecGo();
   if (!aTraiter.length) return bilan;
   const candidats = await port.candidats(activation.t0);

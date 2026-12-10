@@ -1,0 +1,522 @@
+{
+ "_meta": {
+  "case_id": "FR-2026-0151",
+  "fige_le": "2026-12-10",
+  "raison": "défaut B (10/12/2026) : fait principal sans média nommé dont l’étape du dossier documente l’article lié",
+  "hash": "262e2a0845e4557b"
+ },
+ "entree": {
+  "case_id": "FR-2026-0151",
+  "etablissement": "école maternelle Vandrezanne",
+  "commune": "Paris",
+  "departement": "Paris",
+  "type_structure": "maternelle",
+  "role_mis_en_cause": "animateur périscolaire",
+  "type_affaire": "mixte",
+  "statut_judiciaire": "enquête",
+  "statut_des_faits": "allégué",
+  "enfants_concernes_public": "plusieurs enfants",
+  "lat": 48.859,
+  "lng": 2.347,
+  "geocode_source": "ban-commune",
+  "etat": {
+   "statut": "enquête",
+   "date": null,
+   "type_evenement": "enquête",
+   "finalite": "inconnue",
+   "suites": [],
+   "sources": [
+    {
+     "media": "TF1 INFO",
+     "date": "2026-12-08",
+     "url": "https://www.tf1info.fr/justice-faits-divers/paris-des-animateurs-d-une-ecole-maternelle-du-13-arrondissement-accuses-de-viol-agression-sexuelle-et-exhibition-2480677.html"
+    }
+   ]
+  },
+  "sources": [
+   {
+    "url": "https://www.femmeactuelle.fr/actu/mon-fils-est-en-grande-souffrance-une-quinzaine-de-plaintes-deposees-contre-trois-animateurs-dans-une-ecole-maternelle-pour-des-soupcons-de-viol-2213912",
+    "media": "Femme Actuelle",
+    "publication_date": "2026-12-08",
+    "source_type": "presse",
+    "is_primary": true
+   },
+   {
+    "url": "https://www.ledauphine.com/faits-divers-justice/2026/12/08/violences-sexuelles-dans-le-periscolaire-une-quinzaine-de-plaintes-deposees-et-neuf-agents-suspendus",
+    "media": "Le Dauphiné Libéré",
+    "publication_date": "2026-12-08",
+    "source_type": "presse",
+    "is_primary": false
+   },
+   {
+    "url": "https://www.lefigaro.fr/actualite-france/periscolaire-a-paris-une-quinzaine-de-plaintes-notamment-pour-viols-deposees-dans-une-nouvelle-ecole-20261208",
+    "media": "Le Figaro",
+    "publication_date": "2026-12-08",
+    "source_type": "presse",
+    "is_primary": false
+   },
+   {
+    "url": "https://stephanelarue.com/periscolaire-a-paris-environ-15-plaintes-visent-trois-animateurs-de-lecole-vandrezanne/",
+    "media": "Stéphane Larue",
+    "publication_date": "2026-12-08",
+    "source_type": "presse",
+    "is_primary": false
+   },
+   {
+    "url": "https://www.tf1info.fr/justice-faits-divers/paris-des-animateurs-d-une-ecole-maternelle-du-13-arrondissement-accuses-de-viol-agression-sexuelle-et-exhibition-2480677.html",
+    "media": "tf1info",
+    "publication_date": "2026-12-08",
+    "source_type": "presse",
+    "is_primary": false
+   }
+  ]
+ },
+ "evenements": [
+  {
+   "event_id": "59bfe1bf-f749-404f-bc9d-1ed0f90449b3",
+   "date": "2026-10-16",
+   "type": "réponse_institutionnelle",
+   "statut": null,
+   "libelle": "Selon la presse, la collectivité a annoncé la mise en place d’une commission indépendante chargée d’évaluer ses procédures.",
+   "realisation": "annoncée",
+   "source": {
+    "media": "Stéphane Larue",
+    "url": "https://stephanelarue.com/periscolaire-a-paris-environ-15-plaintes-visent-trois-animateurs-de-lecole-vandrezanne/",
+    "publie_le": "2026-12-08"
+   }
+  },
+  {
+   "event_id": "bb21481d-e2ce-4688-a2d6-35a4ef91187e",
+   "date": null,
+   "type": "suspension",
+   "statut": null,
+   "libelle": "Selon la presse, l’agent concerné a été suspendu de ses fonctions.",
+   "realisation": "réalisée",
+   "source": null
+  },
+  {
+   "event_id": "53f5652a-4e40-42c5-9930-86a80cc20b3e",
+   "date": null,
+   "type": "enquête",
+   "statut": "enquête",
+   "libelle": "Une source publique rapporte qu’une enquête a été ouverte. L’ouverture d’une enquête ne préjuge pas de la culpabilité.",
+   "source": {
+    "media": "TF1 INFO",
+    "url": "https://www.tf1info.fr/justice-faits-divers/paris-des-animateurs-d-une-ecole-maternelle-du-13-arrondissement-accuses-de-viol-agression-sexuelle-et-exhibition-2480677.html",
+    "publie_le": "2026-12-08"
+   }
+  },
+  {
+   "event_id": "0fbb4018-a471-49be-b3f6-c2944833a284",
+   "date": null,
+   "type": "réponse_institutionnelle",
+   "statut": null,
+   "libelle": "Selon la presse, un contrôle ou une inspection a été annoncé.",
+   "realisation": "annoncée",
+   "source": {
+    "media": "TF1 INFO",
+    "url": "https://www.tf1info.fr/justice-faits-divers/paris-des-animateurs-d-une-ecole-maternelle-du-13-arrondissement-accuses-de-viol-agression-sexuelle-et-exhibition-2480677.html",
+    "publie_le": "2026-12-08"
+   }
+  }
+ ],
+ "matiere": [
+  {
+   "id": "11e84dab3292",
+   "nature": "mesure",
+   "libelle": "Selon la presse, la collectivité a annoncé la mise en place d’une commission indépendante chargée d’évaluer ses procédures.",
+   "realisation": "annoncée",
+   "portee": "établissement",
+   "acteur": "la ville",
+   "territoire": "Paris",
+   "date": "2026-10-16",
+   "periode": null,
+   "source": {
+    "media": "Stéphane Larue",
+    "url": "https://stephanelarue.com/periscolaire-a-paris-environ-15-plaintes-visent-trois-animateurs-de-lecole-vandrezanne/",
+    "publie_le": "2026-12-08"
+   },
+   "etablissement": "école maternelle Vandrezanne",
+   "case_id": "FR-2026-0151",
+   "event_id": "59bfe1bf-f749-404f-bc9d-1ed0f90449b3",
+   "destinations": {
+    "fiche": "FR-2026-0151",
+    "hubs": []
+   }
+  },
+  {
+   "id": "6d2df82eea96",
+   "nature": "mesure",
+   "libelle": "Selon la presse, un contrôle ou une inspection a été annoncé.",
+   "realisation": "annoncée",
+   "portee": "établissement",
+   "acteur": "Ville de Paris",
+   "territoire": "Paris",
+   "date": null,
+   "periode": null,
+   "source": {
+    "media": "TF1 INFO",
+    "url": "https://www.tf1info.fr/justice-faits-divers/paris-des-animateurs-d-une-ecole-maternelle-du-13-arrondissement-accuses-de-viol-agression-sexuelle-et-exhibition-2480677.html",
+    "publie_le": "2026-12-08"
+   },
+   "etablissement": "école maternelle Vandrezanne",
+   "case_id": "FR-2026-0151",
+   "event_id": "0fbb4018-a471-49be-b3f6-c2944833a284",
+   "destinations": {
+    "fiche": "FR-2026-0151",
+    "hubs": []
+   }
+  },
+  {
+   "id": "83bc11d02d2f",
+   "nature": "parole",
+   "libelle": "Parole attribuée — le collectif : « Nous ne pouvons qu’être affligées de découvrir, encore, une nouvelle affaire, mais surtout de l’ampleur que prend celle-ci. Le fait que plusieurs animateurs et animatrices aient pu agir ensemble est un nouveau signal que ce que nous appelons des microréseaux peuvent se mettre en place et perdurer longtemps avant que les enfants ne les dénoncent »",
+   "realisation": "inconnue",
+   "portee": "établissement",
+   "acteur": "le collectif",
+   "territoire": null,
+   "date": null,
+   "periode": null,
+   "source": {
+    "media": "TF1 INFO",
+    "url": "https://www.tf1info.fr/justice-faits-divers/paris-des-animateurs-d-une-ecole-maternelle-du-13-arrondissement-accuses-de-viol-agression-sexuelle-et-exhibition-2480677.html",
+    "publie_le": "2026-12-08"
+   },
+   "parole": {
+    "acteur": "le collectif",
+    "qualite": null,
+    "citations": [
+     {
+      "texte": "Nous ne pouvons qu’être affligées de découvrir, encore, une nouvelle affaire, mais surtout de l’ampleur que prend celle-ci. Le fait que plusieurs animateurs et animatrices aient pu agir ensemble est un nouveau signal que ce que nous appelons des microréseaux peuvent se mettre en place et perdurer longtemps avant que les enfants ne les dénoncent"
+     }
+    ],
+    "extrait_partiel": false,
+    "contexte": "propos rapportés par le média, locuteur et qualité tels qu’écrits."
+   },
+   "etablissement": "école maternelle Vandrezanne",
+   "case_id": "FR-2026-0151",
+   "event_id": null,
+   "destinations": {
+    "fiche": "FR-2026-0151",
+    "hubs": []
+   }
+  }
+ ],
+ "dossier": {
+  "hub": null,
+  "d": {
+   "appel": false,
+   "faits": "Selon Stéphane Larue, les faits dénoncés portent sur des viols, des agressions sexuelles, de l'exhibition et des violences sur des enfants de maternelle. Selon Stéphane Larue, deux de ces animateurs seraient mis en cause pour viol ; le troisième serait visé pour des violences physiques et des comportements jugés inappropriés.",
+   "deroule": [
+    {
+     "date": "2026-09",
+     "type": "plainte",
+     "texte": "Selon Femme Actuelle, la Ville a porté plainte contre la responsable pour non-dénonciation, après avoir eu connaissance d'un premier signalement en septembre 2026.",
+     "acteur": "Ville",
+     "source": {
+      "url": "https://www.femmeactuelle.fr/actu/mon-fils-est-en-grande-souffrance-une-quinzaine-de-plaintes-deposees-contre-trois-animateurs-dans-une-ecole-maternelle-pour-des-soupcons-de-viol-2213912",
+      "acces": "libre",
+      "media": "Femme Actuelle",
+      "publie_le": "2026-12-08"
+     },
+     "date_nature": "approximative",
+     "sources_complementaires": [
+      {
+       "url": "https://www.ledauphine.com/faits-divers-justice/2026/12/08/violences-sexuelles-dans-le-periscolaire-une-quinzaine-de-plaintes-deposees-et-neuf-agents-suspendus",
+       "acces": "libre",
+       "media": "Le Dauphiné Libéré",
+       "publie_le": "2026-12-08"
+      },
+      {
+       "url": "https://stephanelarue.com/periscolaire-a-paris-environ-15-plaintes-visent-trois-animateurs-de-lecole-vandrezanne/",
+       "acces": "libre",
+       "media": "Stéphane Larue",
+       "publie_le": "2026-12-08"
+      }
+     ]
+    },
+    {
+     "date": "2026-09-25",
+     "type": "signalement",
+     "texte": "Selon le parquet de Paris, un signalement a été reçu quelques semaines après la rentrée scolaire concernant des faits très graves survenus à l'école maternelle Vandrezanne.",
+     "acteur": "parquet de Paris",
+     "source": {
+      "url": "https://www.tf1info.fr/justice-faits-divers/paris-des-animateurs-d-une-ecole-maternelle-du-13-arrondissement-accuses-de-viol-agression-sexuelle-et-exhibition-2480677.html",
+      "acces": "libre",
+      "media": "tf1info",
+      "publie_le": "2026-12-08"
+     },
+     "date_nature": "evenement",
+     "sources_complementaires": [
+      {
+       "url": "https://www.ledauphine.com/faits-divers-justice/2026/12/08/violences-sexuelles-dans-le-periscolaire-une-quinzaine-de-plaintes-deposees-et-neuf-agents-suspendus",
+       "acces": "libre",
+       "media": "Le Dauphiné Libéré",
+       "publie_le": "2026-12-08"
+      },
+      {
+       "url": "https://stephanelarue.com/periscolaire-a-paris-environ-15-plaintes-visent-trois-animateurs-de-lecole-vandrezanne/",
+       "acces": "libre",
+       "media": "Stéphane Larue",
+       "publie_le": "2026-12-08"
+      },
+      {
+       "url": "https://www.femmeactuelle.fr/actu/mon-fils-est-en-grande-souffrance-une-quinzaine-de-plaintes-deposees-contre-trois-animateurs-dans-une-ecole-maternelle-pour-des-soupcons-de-viol-2213912",
+       "acces": "libre",
+       "media": "Femme Actuelle",
+       "publie_le": "2026-12-08"
+      }
+     ]
+    },
+    {
+     "date": "2026-11",
+     "type": "mesure_collectivite",
+     "texte": "Selon Femme Actuelle, deux des animateurs ont été évincés en novembre 2026 pour des faits présumés de viols et d'agressions sexuelles sur des enfants de maternelle.",
+     "acteur": "Ville",
+     "source": {
+      "url": "https://www.femmeactuelle.fr/actu/mon-fils-est-en-grande-souffrance-une-quinzaine-de-plaintes-deposees-contre-trois-animateurs-dans-une-ecole-maternelle-pour-des-soupcons-de-viol-2213912",
+      "acces": "libre",
+      "media": "Femme Actuelle",
+      "publie_le": "2026-12-08"
+     },
+     "date_nature": "approximative"
+    },
+    {
+     "date": "2026-11-25",
+     "type": "enquete",
+     "texte": "Selon une mère, l'audition de son enfant a eu lieu le 25 novembre, soit deux mois après le signalement.",
+     "acteur": null,
+     "source": {
+      "url": "https://www.tf1info.fr/justice-faits-divers/paris-des-animateurs-d-une-ecole-maternelle-du-13-arrondissement-accuses-de-viol-agression-sexuelle-et-exhibition-2480677.html",
+      "acces": "libre",
+      "media": "tf1info",
+      "publie_le": "2026-12-08"
+     },
+     "date_nature": "evenement",
+     "sources_complementaires": [
+      {
+       "url": "https://www.ledauphine.com/faits-divers-justice/2026/12/08/violences-sexuelles-dans-le-periscolaire-une-quinzaine-de-plaintes-deposees-et-neuf-agents-suspendus",
+       "acces": "libre",
+       "media": "Le Dauphiné Libéré",
+       "publie_le": "2026-12-08"
+      }
+     ]
+    },
+    {
+     "date": "2026-12-07",
+     "type": "mesure_collectivite",
+     "texte": "Selon Le Dauphiné Libéré, un courrier de la direction des affaires scolaires de la mairie, envoyé lundi aux parents, fait état de la suspension de neuf agents du périscolaire de l'école Vandrezanne, dont six animateurs.",
+     "acteur": "mairie de Paris (direction des affaires scolaires)",
+     "source": {
+      "url": "https://www.ledauphine.com/faits-divers-justice/2026/12/08/violences-sexuelles-dans-le-periscolaire-une-quinzaine-de-plaintes-deposees-et-neuf-agents-suspendus",
+      "acces": "libre",
+      "media": "Le Dauphiné Libéré",
+      "publie_le": "2026-12-08"
+     },
+     "date_nature": "evenement",
+     "sources_complementaires": [
+      {
+       "url": "https://www.lefigaro.fr/actualite-france/periscolaire-a-paris-une-quinzaine-de-plaintes-notamment-pour-viols-deposees-dans-une-nouvelle-ecole-20261208",
+       "acces": "libre",
+       "media": "Le Figaro",
+       "publie_le": "2026-12-08"
+      },
+      {
+       "url": "https://stephanelarue.com/periscolaire-a-paris-environ-15-plaintes-visent-trois-animateurs-de-lecole-vandrezanne/",
+       "acces": "libre",
+       "media": "Stéphane Larue",
+       "publie_le": "2026-12-08"
+      },
+      {
+       "url": "https://www.tf1info.fr/justice-faits-divers/paris-des-animateurs-d-une-ecole-maternelle-du-13-arrondissement-accuses-de-viol-agression-sexuelle-et-exhibition-2480677.html",
+       "acces": "libre",
+       "media": "tf1info",
+       "publie_le": "2026-12-08"
+      },
+      {
+       "url": "https://www.femmeactuelle.fr/actu/mon-fils-est-en-grande-souffrance-une-quinzaine-de-plaintes-deposees-contre-trois-animateurs-dans-une-ecole-maternelle-pour-des-soupcons-de-viol-2213912",
+       "acces": "libre",
+       "media": "Femme Actuelle",
+       "publie_le": "2026-12-08"
+      }
+     ]
+    },
+    {
+     "date": null,
+     "type": "signalement",
+     "texte": "D'après le quotidien, des parents avaient signalé à la municipalité, dès 2025, l'attitude de certains animateurs.",
+     "acteur": "des parents",
+     "source": {
+      "url": "https://stephanelarue.com/periscolaire-a-paris-environ-15-plaintes-visent-trois-animateurs-de-lecole-vandrezanne/",
+      "acces": "libre",
+      "media": "Stéphane Larue",
+      "publie_le": "2026-12-08"
+     },
+     "date_nature": "article"
+    },
+    {
+     "date": null,
+     "type": "enquete",
+     "texte": "La Ville de Paris a confié une enquête administrative à l'Inspection générale de la Ville de Paris, dans le cadre de laquelle les témoignages des familles et des équipes enseignantes et périscolaires seront recueillis et examinés.",
+     "acteur": "Ville de Paris",
+     "source": {
+      "url": "https://www.tf1info.fr/justice-faits-divers/paris-des-animateurs-d-une-ecole-maternelle-du-13-arrondissement-accuses-de-viol-agression-sexuelle-et-exhibition-2480677.html",
+      "acces": "libre",
+      "media": "tf1info",
+      "publie_le": "2026-12-08"
+     },
+     "date_nature": "article",
+     "sources_complementaires": [
+      {
+       "url": "https://www.ledauphine.com/faits-divers-justice/2026/12/08/violences-sexuelles-dans-le-periscolaire-une-quinzaine-de-plaintes-deposees-et-neuf-agents-suspendus",
+       "acces": "libre",
+       "media": "Le Dauphiné Libéré",
+       "publie_le": "2026-12-08"
+      }
+     ]
+    },
+    {
+     "date": null,
+     "type": "mesure_collectivite",
+     "texte": "La Ville de Paris indique que les mesures conservatoires les plus fermes ont été prises pour garantir la protection des enfants.",
+     "acteur": "Ville de Paris",
+     "source": {
+      "url": "https://www.tf1info.fr/justice-faits-divers/paris-des-animateurs-d-une-ecole-maternelle-du-13-arrondissement-accuses-de-viol-agression-sexuelle-et-exhibition-2480677.html",
+      "acces": "libre",
+      "media": "tf1info",
+      "publie_le": "2026-12-08"
+     },
+     "date_nature": "article"
+    },
+    {
+     "date": null,
+     "type": "mesure_collectivite",
+     "texte": "Le maire du 13ᵉ arrondissement indique que des réunions des parents ont eu lieu à deux reprises, que les délégués des parents ont été réunis et qu'un accompagnement psychologique a été mis en place avec l'Œuvre de Secours aux Enfants.",
+     "acteur": "mairie du 13ᵉ arrondissement",
+     "source": {
+      "url": "https://www.tf1info.fr/justice-faits-divers/paris-des-animateurs-d-une-ecole-maternelle-du-13-arrondissement-accuses-de-viol-agression-sexuelle-et-exhibition-2480677.html",
+      "acces": "libre",
+      "media": "tf1info",
+      "publie_le": "2026-12-08"
+     },
+     "date_nature": "article"
+    },
+    {
+     "date": "2026-12-08",
+     "type": "communication_parquet",
+     "texte": "Selon Le Figaro, l'AFP a appris auprès du parquet, ce mardi 8 décembre, le dépôt de ces plaintes, confirmant une information du Parisien.",
+     "acteur": "parquet",
+     "source": {
+      "url": "https://www.lefigaro.fr/actualite-france/periscolaire-a-paris-une-quinzaine-de-plaintes-notamment-pour-viols-deposees-dans-une-nouvelle-ecole-20261208",
+      "acces": "libre",
+      "media": "Le Figaro",
+      "publie_le": "2026-12-08"
+     },
+     "date_nature": "evenement"
+    }
+   ],
+   "synthese": {
+    "decision": "La Ville de Paris a confié une enquête administrative à l'Inspection générale de la Ville de Paris, dans le cadre de laquelle les témoignages des familles et des équipes enseignantes et périscolaires seront recueillis et examinés."
+   },
+   "inconnues": [
+    "Le dossier ne repose que sur 5 articles lus (Femme Actuelle, Le Dauphiné Libéré, Le Figaro, Stéphane Larue, tf1info)."
+   ],
+   "reactions": [
+    {
+     "date": "2026-12-08",
+     "acteur": "Inès de Raguenel, conseillère de Paris et vice-présidente du groupe d'opposition Paris Liberté",
+     "etabli": "Établi : propos rapportés par Stéphane Larue. Une prise de parole n’établit pas son contenu.",
+     "portee": "affaire",
+     "source": {
+      "url": "https://stephanelarue.com/periscolaire-a-paris-environ-15-plaintes-visent-trois-animateurs-de-lecole-vandrezanne/",
+      "acces": "libre",
+      "media": "Stéphane Larue",
+      "publie_le": "2026-12-08"
+     },
+     "qualite": "propos rapportés par Stéphane Larue",
+     "a_propos": "réaction à la gestion par la municipalité des alertes remontant à 2025",
+     "citations": [
+      {
+       "pour": "réaction à la gestion par la municipalité des alertes remontant à 2025",
+       "texte": "Il n'y a pas de changement avec Emmanuel Grégoire à la mairie de Paris"
+      }
+     ],
+     "validation": "POSITION_ATTRIBUEE",
+     "attribution": "POSITION_ATTRIBUEE",
+     "date_nature": "article"
+    },
+    {
+     "date": "2026-12-08",
+     "acteur": "le parquet de Paris",
+     "etabli": "Établi : propos rapportés par tf1info. Une prise de parole n’établit pas son contenu.",
+     "portee": "affaire",
+     "source": {
+      "url": "https://www.tf1info.fr/justice-faits-divers/paris-des-animateurs-d-une-ecole-maternelle-du-13-arrondissement-accuses-de-viol-agression-sexuelle-et-exhibition-2480677.html",
+      "acces": "libre",
+      "media": "tf1info",
+      "publie_le": "2026-12-08"
+     },
+     "qualite": "propos rapportés par tf1info",
+     "a_propos": "état de l'enquête et chefs de poursuite",
+     "citations": [
+      {
+       "pour": "état de l'enquête et chefs de poursuite",
+       "texte": "Une enquête a été ouverte et confiée au service d'accueil et d'investigation de proximité du 13ᵉ (SAIP13 ndlr) à la suite d’un signalement du 25 septembre 2026 - sans éléments d’identification de mis en cause."
+      }
+     ],
+     "validation": "POSITION_ATTRIBUEE",
+     "attribution": "POSITION_ATTRIBUEE",
+     "date_nature": "article"
+    },
+    {
+     "date": "2026-12-08",
+     "acteur": "Une mère d’enfant concerné",
+     "etabli": "Établi : propos rapportés par tf1info. Une prise de parole n’établit pas son contenu.",
+     "portee": "affaire",
+     "source": {
+      "url": "https://www.tf1info.fr/justice-faits-divers/paris-des-animateurs-d-une-ecole-maternelle-du-13-arrondissement-accuses-de-viol-agression-sexuelle-et-exhibition-2480677.html",
+      "acces": "libre",
+      "media": "tf1info",
+      "publie_le": "2026-12-08"
+     },
+     "qualite": "propos rapportés par tf1info",
+     "a_propos": "délai des auditions et suspension des animateurs",
+     "citations": [
+      {
+       "pour": "délai des auditions et suspension des animateurs",
+       "texte": "Pendant ce temps-là, les animateurs suspendus par la Ville ont tout le temps d'effacer leurs traces."
+      }
+     ],
+     "validation": "POSITION_ATTRIBUEE",
+     "attribution": "POSITION_ATTRIBUEE",
+     "date_nature": "article"
+    }
+   ],
+   "situation": {
+    "suite": {
+     "cat": "blue",
+     "meta": "dans les sources consultées",
+     "label": "Suite",
+     "titre": "Issue de la procédure à documenter",
+     "lignes": [
+      "La personne mise en cause est présumée innocente.",
+      "Mesure institutionnelle (distincte de la décision judiciaire) : selon Femme Actuelle, deux des animateurs ont été évincés en novembre 2026 pour des faits présumés de viols et d'agressions sexuelles sur des enfants de maternelle.",
+      "Mesure institutionnelle (distincte de la décision judiciaire) : selon Le Dauphiné Libéré, un courrier de la direction des affaires scolaires de la mairie, envoyé lundi aux parents, fait état de la suspension de neuf agents du périscolaire de l'école Vandrezanne, dont six animateurs."
+     ]
+    },
+    "decision": {
+     "cat": "blue",
+     "meta": "Ville de Paris",
+     "label": "Situation judiciaire",
+     "texte": "La Ville de Paris a confié une enquête administrative à l'Inspection générale de la Ville de Paris, dans le cadre de laquelle les témoignages des familles et des équipes enseignantes et périscolaires seront recueillis et examinés.",
+     "titre": "Enquête"
+    }
+   },
+   "etat_actuel": [
+    "La Ville de Paris a confié une enquête administrative à l'Inspection générale de la Ville de Paris, dans le cadre de laquelle les témoignages des familles et des équipes enseignantes et périscolaires seront recueillis et examinés."
+   ],
+   "statut_affiche": "enquête"
+  },
+  "verifie_le": "2026-10-12"
+ }
+}
