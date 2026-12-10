@@ -283,7 +283,8 @@ export async function creerPropositionInstagram({ c, base, ex, image, deps, expi
 
 export async function proposerInstagram(deps) {
   const { port, compo, activation, log, ecrire } = deps;
-  const bilan = { candidats: 0, proposees: 0, bloquees: 0, envoyees: 0, hors_perimetre: 0 };
+  // Bilan EXHAUSTIF (10/12) : chaque candidat tombe dans exactement une case — hors périmètre, déjà traité, en attente de clic, silence, éligible (plan), créée, concurrente, reportée.
+  const bilan = { candidats: 0, proposees: 0, bloquees: 0, envoyees: 0, hors_perimetre: 0, deja_traitees: 0, ouvertes: 0, eligibles_plan: 0, concurrentes: 0, reportees: 0 };
   const act = verifierActivationInstagram({ activation, igRow: deps.igRow, now: compo.now, canalConfigure: deps.canalConfigure });
   if (!act.actif) { log(`instagram inactif : ${act.raisons.join(' ; ')}`); return bilan; }
   const now = compo.now;
@@ -293,26 +294,27 @@ export async function proposerInstagram(deps) {
     const base = cleEvenementDe(c);
     const p0 = dansPerimetreInstagram(c, act, deps.amorcage);
     if (!p0.ok) { bilan.hors_perimetre++; continue; }
-    if (bilan.proposees >= MAX_PROPOSITIONS_PAR_PASSAGE) { log('· plafond de propositions par passage atteint : suite au prochain passage'); break; }
+    if (bilan.proposees >= MAX_PROPOSITIONS_PAR_PASSAGE) { bilan.reportees = candidats.length - candidats.indexOf(c); log('· plafond de propositions par passage atteint : suite au prochain passage'); break; }
     const ex = await examinerInstagram({ c, base, deps, act });
-    if (ex.etat === 'ignore') continue;
+    if (ex.etat === 'ignore') { bilan.deja_traitees++; continue; }
     if (ex.etat === 'ouverte') {                                                                       // proposition en attente de clic : on ne fait que renvoyer le message s'il n'est pas parti
       const t = ex.ouverte.telegram_message_id == null ? null : Number(ex.ouverte.telegram_message_id);
+      bilan.ouvertes++;
       if (ecrire && (t === null || t === -1)) bilan.envoyees += await envoyer({ prop: ex.ouverte, deps, now }) ? 1 : 0;
       continue;
     }
     if (ex.etat === 'silence') { bilan.bloquees++; log(`· instagram ${c.type} ${c.case_id} : SILENCE — ${motifsPublics(ex.motif)}`); continue; }
-    if (!ecrire) { log(`· instagram ${c.type} ${c.case_id} : ÉLIGIBLE${ex.amorcage ? ' (amorçage)' : ''} — plan, ni rendu, ni enregistrement, ni envoi`); continue; }
+    if (!ecrire) { bilan.eligibles_plan++; log(`· instagram ${c.type} ${c.case_id} : ÉLIGIBLE${ex.amorcage ? ' (amorçage)' : ''} — plan, ni rendu, ni enregistrement, ni envoi`); continue; }
     let image;
     try { image = await produireOuReutiliser(ex.ig.spec, ex.ig.specHash, c, deps.image, imagesDeProps(await port.propositionsDeEvenement(base))); }
     catch (e) { bilan.bloquees++; log(`· instagram ${c.type} ${c.case_id} : SILENCE — visuel impossible (${motifsPublics(e.message)})`); continue; }
     const cree = await creerPropositionInstagram({ c, base, ex, image, deps, expire_at: new Date(now.getTime() + VALIDITE_PROPOSITION_H * HEURE), cle: ex.reprise ? `${cleProposition(base, ex.contenu)}-n${ex.reprise}` : null });
-    if (!cree) continue;                                                                             // un autre passage vient de la créer
+    if (!cree) { bilan.concurrentes++; continue; }                                                   // un autre passage vient de la créer
     bilan.proposees++;
     log(`· instagram ${c.type} ${c.case_id} : proposition créée${ex.amorcage ? ' (amorçage)' : ''}`);
     bilan.envoyees += await envoyer({ prop: cree, deps, now }) ? 1 : 0;
   }
-  log(`instagram : ${bilan.candidats} candidat(s) après T0 global, ${bilan.hors_perimetre} antérieur(s) au point de départ du canal (ignorés), ${bilan.proposees} proposition(s) créée(s), ${bilan.bloquees} silence(s)`);
+  log(`instagram : ${bilan.candidats} candidat(s) après T0 global, ${bilan.hors_perimetre} antérieur(s) au point de départ du canal (ignorés), ${bilan.deja_traitees} déjà décidé(s), diffusé(s) ou proposé(s) à l’identique, ${bilan.ouvertes} en attente de clic, ${bilan.eligibles_plan} éligible(s) en plan, ${bilan.proposees} proposition(s) créée(s), ${bilan.concurrentes} créée(s) par un passage concurrent, ${bilan.bloquees} silence(s), ${bilan.reportees} reporté(s) (plafond)`);
   return bilan;
 }
 
