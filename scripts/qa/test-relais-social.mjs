@@ -933,8 +933,19 @@ console.log('\nI. Fiabilisation de bout en bout (10/12/2026) : notification, exp
   const comp = composerEvenement(c51, compo51(n0151));
   verifie('I16. fait principal sans média nommé, article documenté par l’étape du dossier → le média est nommé (« … (selon tf1info). ») : Facebook publiable, contrôleur indépendant passé',
     hashDossier(F0151.dossier.d) === F0151._meta.hash && comp.canaux.facebook.ok && /\(selon tf1info\)\./.test(comp.canaux.facebook.texte), JSON.stringify(comp.canaux.facebook.motifs));
-  verifie('I17. X : aucune version fidèle ≤ 280 → refus EXPLICITE (motif chiffré), jamais un texte raccourci hors matière approuvée',
-    !comp.canaux.x.ok && comp.canaux.x.motifs.some((m) => /aucune version fidèle ne tient en 280/.test(m)));
+  // Arbitrage d'Adrien (10/12) : un post X peut se concentrer sur UN fait majeur, contextualisé, avec réserve, attribution et lien.
+  const tx = comp.canaux.x.texte || '', fait51 = (/^([^\n]*?) \(selon tf1info\)\./m.exec(tx) || [])[1] || '';
+  const debut51 = fait51;
+  const approuvees51 = []; (function tous(v) { if (typeof v === 'string') approuvees51.push(v); else if (v && typeof v === 'object') Object.values(v).forEach(tous); })(F0151.dossier.d);
+  verifie('I17. X : un seul fait majeur = DÉBUT EXACT d’une phrase approuvée (coupé à une articulation, jamais au milieu), attribué, réserve et lien de l’article présents, ≤ 280, contrôleur passé',
+    comp.canaux.x.ok && [...tx.replace(/https?:\/\/\S+/g, 'u'.repeat(23))].length <= 280 && debut51.length >= 40 && approuvees51.some((t) => t.startsWith(`${debut51}, `) || t === `${debut51}.`)
+      && /ne vaut pas culpabilité/.test(tx) && /https:\/\/\S+/.test(tx), JSON.stringify([comp.canaux.x.motifs, debut51]));
+  // Aucune articulation où couper (même fiche, articulations neutralisées) → refus EXPLICITE et chiffré, jamais un texte tronqué.
+  const sansCoupe = JSON.parse(JSON.stringify(F0151.dossier).replace(/, (dans le cadre (?:de laquelle|duquel|desquel(?:le)?s)|dont |où )/g, ' $1'));
+  const ev51b = { ...ev51, fiches_approuvees: { ...ev51.fiches_approuvees, [id]: { hash: hashDossier(sansCoupe.d) } } };
+  const compB = composerEvenement(c51, { ...compo51(n0151), ev: ev51b, dossierFiche: (x) => (x === id ? sansCoupe : dossierFiche(x)) });
+  verifie('I17 bis. aucune articulation où couper → refus EXPLICITE et motivé (longueur ou contrôleur indépendant), jamais un texte tronqué ni une double attribution « D’après … (selon …) »',
+    !compB.canaux.x.ok && !compB.canaux.x.texte && compB.canaux.x.motifs.length > 0 && !/d['’]après [^()]*\(selon/i.test(JSON.stringify(compB.pilote?.x ?? '')), JSON.stringify([compB.canaux.x.motifs, compB.canaux.x.texte]));
   const ig = composerInstagram(c51, compo51(n0151)), sp = specPartagee(c51, compo51(n0151));
   const tard = new Date('2026-12-20T12:00:00Z'), igTard = composerInstagram(c51, compo51(tard)), spTard = specPartagee(c51, compo51(tard));
   verifie('I18. visuel partagé : même spécification qu’Instagram (même empreinte) ; une légende Instagram refusée pour une raison propre à la légende (source > 7 j) ne retire plus le visuel de X / Facebook',

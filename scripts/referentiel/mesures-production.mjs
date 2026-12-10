@@ -75,7 +75,8 @@ export async function mesurer(sql) {
       mises_a_jour: fluxVide('affaire', { refusees: null, incidents: null }),
       hubs: fluxVide('proposition', { unite_amont: 'diagnostic de territoire (detectees)', refusees: null, incidents: null }),
       social: fluxVide('post', { unite_amont: 'matière éditoriale (detectees, qualifiees, ecartees, par_classe)', unite_propositions: 'proposition Telegram (notifiees, expirees_non_notifiees, taux_notification)',
-        refusees: null, obsoletes: null, expirees: null, echecs: null, stock_propositions: null, par_classe: null, taux_qualification_explicable: null, notifiees: null, expirees_non_notifiees: null, taux_notification: null }),
+        refusees: null, obsoletes: null, expirees: null, echecs: null, stock_propositions: null, par_classe: null, taux_qualification_explicable: null, notifiees: null, expirees_non_notifiees: null, taux_notification: null,
+        unite_captation: 'approbation éditoriale de la fenêtre (affaire × origine) attendue dans la qualification sociale', captation_attendues: null, captation_manquantes: null, taux_capture: null, captation_par_origine: null, ids_non_captees: [] }),
     },
     go: { recus: null, enregistres: null, appliques: null, en_attente: null, echoues: null, abandonnes: null, non_verifies: null, obsoletes: null, autres: null, ids_echoues: [], ids_en_attente: [] },
     motifs: { par_code: {}, par_classe: {}, sources: [] },
@@ -292,7 +293,37 @@ export async function mesurer(sql) {
         taux_qualification_explicable: tot ? Math.round((1000 * expl) / tot) / 1000 : null });
     }
   }
-  trous.push('social.taux_capture : la matière approuvée non vue par le relais ne laisse aucune trace en base — mesurée par le rejeu hors ligne (scripts/rejeu-social.mjs), pas ici');
+  // Réconciliation de CAPTATION, indépendante du relais (mandat du 10/12) : les affaires dont la chaîne éditoriale a APPROUVÉ une nouveauté dans la fenêtre
+  // (Maintenance appliquée, mise à jour de fiche, publication, nouvelle affaire) doivent avoir une qualification sociale postérieure à cette approbation —
+  // quelle qu'en soit la classe (même « non pertinente »). Sans elle, le relais ne les a jamais vues (défaut de Soyaux : acte du 08/12 appliqué, jamais capté).
+  // Une seule lecture bornée par la fenêtre ; les approbations des 6 dernières heures attendent le passage suivant du relais (pas un défaut).
+  if (dispo('relais_social_qualifications', 'state_proposals', 'new_case_proposals', 'cases')) {
+    const rows = await lire(trous, 'social : réconciliation de captation', () => sql`/* m:social_captation */ with attendues as (
+        select p.case_id, 'maintenance' origine, p.decided_at from state_proposals p join cases c using (case_id)
+         where p.decision = 'ACCEPT' and p.applied_event_id is not null and c.publication_status::text = 'publiée'
+           and p.decided_at > now() - ${FENETRE}::interval and p.decided_at < now() - interval '6 hours'
+        union all
+        select p.payload->'page'->>'case_id', 'mise_a_jour_fiche', p.decided_at from new_case_proposals p
+         where p.dedup_key like 'fiche|%' and p.decision = 'ACCEPT' and (p.payload->'page'->'mise_a_jour') is not null
+           and p.decided_at > now() - ${FENETRE}::interval and p.decided_at < now() - interval '6 hours'
+        union all
+        select split_part(p.dedup_key, '|', 2), 'publication', p.decided_at from new_case_proposals p
+         where p.dedup_key like 'publication|%' and p.decision = 'ACCEPT' and p.applied_at is not null
+           and p.decided_at > now() - ${FENETRE}::interval and p.decided_at < now() - interval '6 hours'),
+      bilan as (select a.*, exists (select 1 from relais_social_qualifications q where q.case_id = a.case_id and greatest(q.capte_at, coalesce(q.maj_at, q.capte_at)) >= a.decided_at) vue
+        from attendues a)
+      select origine, count(*)::int attendues, count(*) filter (where not vue)::int manquantes,
+        (array_agg(distinct case_id) filter (where not vue))[1:10] ids
+      from bilan group by origine`);
+    if (rows) {
+      const att = rows.reduce((a, x) => a + n(x.attendues), 0), man = rows.reduce((a, x) => a + n(x.manquantes), 0);
+      Object.assign(F.social, { captation_attendues: att, captation_manquantes: man, taux_capture: att ? Math.round((1000 * (att - man)) / att) / 1000 : null,
+        captation_par_origine: Object.fromEntries(rows.map((x) => [x.origine, { attendues: n(x.attendues), manquantes: n(x.manquantes) }])),
+        ids_non_captees: idsSurs(rows.flatMap((x) => x.ids || [])) });
+      if (!att) trous.push('social.taux_capture : aucune approbation éditoriale dans la fenêtre — non calculable (pas 1)');
+    }
+  }
+  trous.push('social.taux_capture : unité = approbation éditoriale (affaire × origine) ; « captée » = au moins une qualification sociale de l’affaire après l’approbation, quelle qu’en soit la classe — une matière d’une affaire déjà qualifiée par ailleurs le même jour peut masquer une non-captation (borne basse du défaut)');
 
   // ---- GO TELEGRAM ---------------------------------------------------------------------------------------------------------------------------------------
   if (dispo('telegram_journal')) {

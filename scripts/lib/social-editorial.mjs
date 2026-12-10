@@ -625,8 +625,9 @@ export function composerPilote({ scenario, M, publiques, site, redirections = {}
   // Fait ou contexte du dossier qui ne nomme aucun média : si l'étape du dossier qui porte EXACTEMENT ce texte documente l'article lié, le média est nommé
   // (« … (selon tf1info). », forme de libelle_evenement). Sinon, phrase inchangée (le contrôleur juge).
   function phraseAttribuee(p, role, src) {
+    // Jamais sur une phrase qui porte déjà sa propre attribution (« D'après le quotidien, … » + « (selon un autre média) » : double attribution discordante).
     const documente = src && ['fait', 'contexte'].includes(role) && p.origine.startsWith('dossier') && /\.$/.test(p.texte)
-      && !sourcesNommees(p.texte, M.sources).length && (M.d?.deroule || []).some((x) => x.texte === p.texte) && sourcesDePhrase(p.texte, M).some((s) => s.url === src.url);
+      && !/\b(?:selon|d['’]après)\b/i.test(p.texte) && !sourcesNommees(p.texte, M.sources).length && (M.d?.deroule || []).some((x) => x.texte === p.texte) && sourcesDePhrase(p.texte, M).some((s) => s.url === src.url);
     return documente
       ? seg('phrase_selon', { phrase: champ(sansPointFinal(p.texte), p.origine), media: champ(src.media, 'source.media') }, role, preuve(p, src, validationDe(p.origine)))
       : phrase(p.texte, p.origine, role, preuve(p, src, validationDe(p.origine)));
@@ -695,8 +696,10 @@ export function composerPilote({ scenario, M, publiques, site, redirections = {}
       // de la même étape — détecté par le contrôleur indépendant).
       const lisibles = srcs.filter((s) => ACCES_CONSTATE.includes(s.acces) && !urlAnnonceActeNonEtabli(s.url, M));
       const nommes = sourcesNommees(t, new Map(lisibles.map((s) => [s.url, s])));
+      // Phrase qui ne nomme aucun média (« Selon le média, … ») : seul l'article déjà lié au fait principal peut la porter — une autre source, nommée nulle part
+      // dans le texte, ferait une ligne « Source » sans attribution lisible (défaut V4.1 constaté le 10/12 : contexte lié à lamontagne.fr sous un fait d'Ouest-France).
       const src = sourceALier(nommes.length ? nommes : lisibles);
-      if (!src) continue;
+      if (!src || (!nommes.length && src.url !== srcLien?.url)) continue;
       const autre = !mediasFait.has(plat(src.media));
       // Un autre média ne crédibilise que s'il (1) est NOMMÉ par sa phrase (« Selon Actu.fr, … » : le lecteur voit qui rapporte quoi), (2) rapporte les faits ou la procédure eux-mêmes
       // (CORROBORE : pas une mesure annexe), (3) est contemporain de la source du fait (≤ 14 jours : jamais un vieil article sans rapport de date avec l'étape annoncée).
@@ -783,6 +786,37 @@ export function composerPilote({ scenario, M, publiques, site, redirections = {}
     ajoutOption([seg('parole_x', { commune: champ(e.commune, 'entree.commune'), lieu: champ(lieuCourt(e), 'entree.etablissement (sans « de <commune> »)'), acteur: champ(acteurEnPhrase(principal[0].acteur), `${principal[0].origine}.acteur`), evocation: champ(evoc.evocation, 'data/evocations-paroles.json') }, 'fait',
       preuve(null, srcLien, `évocation approuvée par ${evoc.approuve_par} le ${evoc.le} (data/evocations-paroles.json) pour la citation exacte du dossier approuvé`))], srcLien, true);
   }
+  // X COURT — arbitrage d'Adrien (10/12/2026) : un post X peut se concentrer sur UN SEUL FAIT MAJEUR, contextualisé (lieu), avec la réserve indispensable, l'attribution
+  // et le lien ; il n'a pas à restituer la fiche. Options ajoutées APRÈS les précédentes (essayées seulement si elles ne tiennent pas), toutes contrôlées par verifierPost :
+  //   1. le fait principal réduit à sa PROPOSITION PRINCIPALE — début exact de la phrase approuvée, coupé seulement devant une relative explicative (« , dans le cadre de
+  //      laquelle… », « , dont… », « , où… ») : jamais au milieu d'une proposition, jamais une négation, une opposition ou une qualification retirée ;
+  //   2. l'étape du dossier qui ÉTABLIT le stade judiciaire actuel (même rang que le statut ; pour une enquête, aussi le signalement ou la plainte), entière ou réduite de
+  //      même — jamais une étape dépassée par le statut, jamais au conditionnel, jamais une anaphore, sources lues, adresse qui n'annonce pas une autre étape.
+  // Aucune affaire n'a de traitement propre ; rien ne tient ⇒ refus explicite inchangé.
+  const RE_COUPE_X = /, (?:dans le cadre (?:de laquelle|duquel|desquel(?:le)?s)|dont |où )/;
+  const reduire = (t) => { const m = RE_COUPE_X.exec(t); const deb = m ? t.slice(0, m.index).trim() : null; return deb && deb.length >= 40 && (deb.match(/«/g) || []).length === (deb.match(/»/g) || []).length ? `${deb}.` : null; };
+  const segCourt = (texte, origine) => {
+    const entier = segFait({ texte, origine });
+    const court = reduire(texte);
+    const res = [entier];
+    if (court && ['phrase', 'phrase_selon'].includes(entier.gabarit)) res.push(entier.gabarit === 'phrase_selon'
+      ? seg('phrase_selon', { phrase: champ(sansPointFinal(court), `extrait:${origine}`), media: entier.champs.media }, 'fait', entier.preuve)
+      : seg('phrase', { phrase: champ(court, `extrait:${origine}`) }, 'fait', entier.preuve));
+    return res.filter((s) => s.gabarit === 'phrase_selon' || RE_ATTRIBUEE.test(s.texte));
+  };
+  const ajoutCourt = (s) => { const src = s.preuve?.source ? M.sources.get(s.preuve.source.url) ?? s.preuve.source : null; if (src && !options.some((o) => o.segs.length === 1 && o.segs[0].texte === s.texte)) ajoutOption([s], src); };
+  if (principal[0] && !principal[0].parole && principal[0].texte && !principal[0].origine.startsWith('evenement')) for (const s of segCourt(principal[0].texte, principal[0].origine).slice(1)) ajoutCourt(s);
+  if (d && !scenario.famille.startsWith('declaration')) {
+    const RANG_E = { enquete: 1, garde_a_vue: 1, mise_en_examen: 2, renvoi: 3, audience: 3, decision: 4, appel: 5 };
+    const RANG_S = { 'enquête': 1, 'mise en examen': 2, 'procès': 3, 'condamnation non définitive': 4, 'condamnation définitive': 4 };
+    const rangS = RANG_S[statutQ];
+    const etablit = (x) => (rangS != null && RANG_E[x.type] === rangS) || (rangS === 1 && ['signalement', 'plainte'].includes(x.type));
+    const memeEvenement = (x) => scenario.famille !== 'evolution' || (evt && x.source?.url === evt.source?.url && x.date && x.date === evt.date);
+    const etapes = (d.deroule || []).map((x, i) => ({ x, i })).filter(({ x }) => x.texte && etablit(x) && memeEvenement(x) && x.texte !== principal[0]?.texte
+      && !RE_CONDITIONNEL.test(x.texte) && !RE_ANAPHORE.test(x.texte) && !RE_SEXE_ENFANT.test(x.texte) && !gardes(x.texte, e).bloquants.length
+      && sourcesDePhrase(x.texte, M).every((s) => ACCES_CONSTATE.includes(s.acces) && !urlAnnonceAutreEtape(s.url, e.statut_judiciaire)));
+    for (const { x, i } of etapes.sort((a, b) => a.x.texte.length - b.x.texte.length)) for (const s of segCourt(x.texte, `dossier.deroule[${i}]`)) ajoutCourt(s);
+  }
   let x = null; const essais = []; let tentative = null;
   // X (visuel partagé) — ORDRE DE PRÉFÉRENCE : phrase courte approuvée (A3), puis le fait QUALIFIÉ « <lieu> : <étape datée> pour <objet> (selon <média>). » (lieu + information essentielle ou
   // évolution datée, en une phrase : le détail est porté par le visuel), puis les phrases approuvées entières. Le tri est stable : l'ordre relatif des autres options est inchangé.
@@ -862,7 +896,7 @@ export function verifierPost(post, canal, M, site, redirections = {}) {
   // V4.1 (D3) : une phrase peut être le DÉBUT EXACT d'une phrase approuvée (contestation sans registre émotionnel), jamais un morceau pris au milieu.
   const admis = (k, v) => autorise.has(String(v.valeur)) || (String(v.origine || '').startsWith('extrait:') && (k === 'qualif'
     ? approuvees.some((t) => t.includes(String(v.valeur)))
-    : k === 'phrase' && sansPointFinal(String(v.valeur)).length >= 40 && approuvees.some((t) => phrasesDe(t).some((p) => p.startsWith(sansPointFinal(String(v.valeur)) + ' ')))));
+    : k === 'phrase' && sansPointFinal(String(v.valeur)).length >= 40 && approuvees.some((t) => phrasesDe(t).some((p) => [' ', ', '].some((sep) => p.startsWith(sansPointFinal(String(v.valeur)) + sep))))));
   const estSuite = (k, v) => k === 'phrase' && String(v.origine || '').startsWith('suite:');
   const admisSuite = (v) => approuvees.some((t) => decomposerAttribution(t)?.suite === String(v.valeur));
   const admisVal = (k, v) => admis(k, v) || (estSuite(k, v) && admisSuite(v));
@@ -874,7 +908,8 @@ export function verifierPost(post, canal, M, site, redirections = {}) {
     if (!estSuite('phrase', s.champs.phrase ?? {})) return [];
     const t = approuvees.find((x) => decomposerAttribution(x)?.suite === s.texte);
     const pref = t ? decomposerAttribution(t).prefixe : null;
-    return pref && para.slice(0, i).some((q) => String(q.texte).startsWith(`${pref}, `)) ? [] : [`« ${s.texte.slice(0, 50)}… »`];
+    // Même attribution au sens du composeur (factoriserAttribution compare les préfixes normalisés : « Selon ICI » = « Selon ici »).
+    return pref && para.slice(0, i).some((q) => { const d = decomposerAttribution(q.texte); return d && plat(d.prefixe) === plat(pref); }) ? [] : [`« ${s.texte.slice(0, 50)}… »`];
   }));
   ok('attribution factorisée : chaque phrase sans « Selon X » suit, dans le même paragraphe, une phrase qui l’attribue à X', !orphelines.length, orphelines.join(' | '));
   const g = gardes(post.texte.replace(/https?:\/\/\S+/g, ''), M.entree);

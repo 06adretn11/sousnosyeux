@@ -131,6 +131,20 @@ await test('3 bis. social par matière (033) : détectées / qualifiées / écar
   vrai(m2.trous.some((t) => /taux_capture/.test(t)) && !m2.trous.some((t) => /relais_social_qualifications/.test(t)), 'trous');
 });
 
+await test('3 ter. réconciliation de captation : un acte Maintenance appliqué SANS changement de statut et jamais qualifié (défaut de Soyaux) est compté non capté et listé', async () => {
+  const schema = [...LIGNES.schema, ...['event_key', 'case_id', 'classe', 'motif', 'capte_at', 'maj_at'].map((c) => ({ table_name: 'relais_social_qualifications', column_name: c }))];
+  const { sql: s3, vues: v3 } = fauxSql({ lignes: { ...LIGNES, schema,
+    social_captation: [{ origine: 'maintenance', attendues: 3, manquantes: 1, ids: ['FR-2026-0137'] }, { origine: 'mise_a_jour_fiche', attendues: 1, manquantes: 0, ids: null }] } });
+  const m3 = await mesurer(s3);
+  const so = m3.flux.social;
+  vrai(so.captation_attendues === 4 && so.captation_manquantes === 1 && so.taux_capture === 0.75, 'comptes de captation');
+  vrai(so.ids_non_captees.includes('FR-2026-0137') && so.captation_par_origine.maintenance.manquantes === 1, 'affaire non captée listée par origine');
+  // Indépendance : l'attendu ne reprend PAS la sélection du relais (aucun filtre sur le changement de statut ni sur le type d'acte) ; lecture bornée par la fenêtre.
+  const q = v3.find((t) => /m:social_captation/.test(t)) || '';
+  vrai(/state_proposals/.test(q) && /applied_event_id is not null/.test(q) && !/statut_propose/.test(q) && !/event_type/.test(q), 'attendu indépendant de la sélection du relais');
+  vrai((q.match(/decided_at > now\(\) - \$::interval/g) || []).length === 3 && /^\s*\/\* m:social_captation \*\/ with/.test(q) && !/\b(insert|update|delete)\b/i.test(q), 'lecture seule, bornée par la fenêtre');
+});
+
 await test('4. GO : échecs et abandons comptés ET listés, repris non comptés comme échec', () => {
   // 102 (échec non repris) + 104 (introuvable) + 106 (abandon) ; 103 repris ⇒ abouti
   vrai(m.go.echoues === 3, `echoues = ${m.go.echoues}, attendu 3`);

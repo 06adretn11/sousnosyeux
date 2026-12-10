@@ -112,7 +112,8 @@ export function rapport({ reg = vue(), ecarts = verifier({}).ecarts, b = banc(),
     const dos = m.dossiers; L.push(`| dossiers éditoriaux (proposition à examiner) | ${dos ? Object.entries(dos).map(([k, d]) => `${k} : ${d.semaine} cette semaine, ${d.total} au total, dernière rédaction ${d.derniere_redaction ?? 'n/m'}`).join(' ; ') || 'aucune proposition' : 'n/m'} |||||||| ${dos ? Object.values(dos).flatMap((d) => d.ids).slice(0, 5).join(', ') || '—' : '—'} |`);
     const so = m.flux?.social;
     if (so) L.push('', `- **Relais social — matières** (qualification par passage, migration 033) : ${so.par_classe ? liste(so.par_classe) : 'n/m'} · qualification explicable ${nm(so.taux_qualification_explicable)}`,
-      `- **Relais social — propositions** : notifiées ${nm(so.notifiees)} · expirées sans notification ${nm(so.expirees_non_notifiees)} · taux de notification ${nm(so.taux_notification)}`);
+      `- **Relais social — propositions** : notifiées ${nm(so.notifiees)} · expirées sans notification ${nm(so.expirees_non_notifiees)} · taux de notification ${nm(so.taux_notification)}`,
+      `- **Relais social — captation** (approbations éditoriales de la semaine vues par le relais) : ${nm(so.captation_attendues)} attendue(s) · **non captée(s) ${nm(so.captation_manquantes)}** · taux ${nm(so.taux_capture)}${so.captation_par_origine ? ` (${Object.entries(so.captation_par_origine).map(([k, v]) => `${k} ${v.manquantes}/${v.attendues}`).join(', ')})` : ''}${so.ids_non_captees?.length ? ` — à examiner : ${so.ids_non_captees.join(', ')}` : ''}`);
     L.push('', '« n/m » = non mesurable aujourd’hui (voir trous d’observabilité), jamais zéro. Les colonnes detectees/qualifiees/ecartees comptent l’unité amont quand elle est indiquée (signal, territoire) ; « publiees » discovery = candidates (stock compris) publiées sur GO dans la semaine.', '');
   }
 
