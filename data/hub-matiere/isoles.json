@@ -19840,7 +19840,36 @@
             "media": "France 24",
             "publie_le": "2026-04-30"
           },
-          "date_nature": "approximative"
+          "date_nature": "approximative",
+          "sources_complementaires": [
+            {
+              "url": "https://www.rtl.fr/actu/justice-faits-divers/34-victimes-suspect-mis-en-examen-mode-operatoire-ce-que-l-on-sait-de-l-affaire-de-viols-et-d-agressions-sexuelles-sur-mineurs-dans-le-rhone-7900629665",
+              "acces": "libre",
+              "media": "RTL",
+              "publie_le": "2026-04-30"
+            }
+          ]
+        },
+        {
+          "date": "2024-12",
+          "type": "garde_a_vue",
+          "texte": "Selon RTL, le suspect a été interpellé en décembre 2024 et placé en garde à vue.",
+          "acteur": null,
+          "source": {
+            "url": "https://www.rtl.fr/actu/justice-faits-divers/34-victimes-suspect-mis-en-examen-mode-operatoire-ce-que-l-on-sait-de-l-affaire-de-viols-et-d-agressions-sexuelles-sur-mineurs-dans-le-rhone-7900629665",
+            "acces": "libre",
+            "media": "RTL",
+            "publie_le": "2026-04-30"
+          },
+          "date_nature": "approximative",
+          "sources_complementaires": [
+            {
+              "url": "https://www.france24.com/fr/france/20260430-un-homme-mis-en-examen-pour-viols-et-agressions-sexuelles-sur-34-enfants-pr%C3%A8s-de-lyon",
+              "acces": "libre",
+              "media": "France 24",
+              "publie_le": "2026-04-30"
+            }
+          ]
         },
         {
           "date": "2025-01-27",
@@ -19894,6 +19923,12 @@
               "acces": "libre",
               "media": "France 24",
               "publie_le": "2026-04-30"
+            },
+            {
+              "url": "https://www.lefigaro.fr/lyon/la-majorite-des-garcons-de-la-classe-ont-ete-touches-colere-froide-a-lucenay-apres-les-revelations-d-abus-sur-34-enfants-20260430",
+              "acces": "libre",
+              "media": "Le Figaro",
+              "publie_le": "2026-04-30"
             }
           ]
         },
@@ -19913,7 +19948,7 @@
         {
           "date": null,
           "type": "communication_parquet",
-          "texte": "Selon les informations communiquées par le parquet, les victimes ne sont pas forcément toutes scolarisées à l'école primaire de Lucenay et les faits ne se sont pas déroulés dans le cadre de l'école mais à l'extérieur, dans le cadre privé.",
+          "texte": "Selon les informations communiquées par le parquet de Villefranche-sur-Saône, les victimes ne sont pas forcément toutes scolarisées à l'école primaire de Lucenay et les faits ne se sont pas déroulés dans le cadre de l'école mais à l'extérieur, dans le cadre privé.",
           "acteur": "parquet de Villefranche-sur-Saône",
           "source": {
             "url": "https://www.bfmtv.com/lyon/rhone-un-parent-d-eleve-en-detention-provisoire-pour-des-faits-de-viols-et-agressions-sexuelles-a-lucenay_AN-202503130373.html",
@@ -19998,9 +20033,35 @@
         },
         {
           "date": null,
+          "type": "mesure_collectivite",
+          "texte": "Mesure annoncée, sans confirmation de sa réalisation dans les sources lues : selon la procureure, une réunion d'informations sera organisée dans les prochaines semaines.",
+          "acteur": "parquet",
+          "source": {
+            "url": "https://www.rtl.fr/actu/justice-faits-divers/34-victimes-suspect-mis-en-examen-mode-operatoire-ce-que-l-on-sait-de-l-affaire-de-viols-et-d-agressions-sexuelles-sur-mineurs-dans-le-rhone-7900629665",
+            "acces": "libre",
+            "media": "RTL",
+            "publie_le": "2026-04-30"
+          },
+          "date_nature": "article"
+        },
+        {
+          "date": null,
           "type": "mesure_etat",
           "texte": "Mesure annoncée, sans confirmation de sa réalisation dans les sources lues : selon RTL, une cellule de soutien a été mise en place et l'ensemble des familles a été contacté.",
           "acteur": null,
+          "source": {
+            "url": "https://www.rtl.fr/actu/justice-faits-divers/34-victimes-suspect-mis-en-examen-mode-operatoire-ce-que-l-on-sait-de-l-affaire-de-viols-et-d-agressions-sexuelles-sur-mineurs-dans-le-rhone-7900629665",
+            "acces": "libre",
+            "media": "RTL",
+            "publie_le": "2026-04-30"
+          },
+          "date_nature": "article"
+        },
+        {
+          "date": null,
+          "type": "mesure_etat",
+          "texte": "Selon la procureure de la République, le père de famille a fait l'objet d'une hospitalisation sous contrainte avant l'ouverture d'une information judiciaire.",
+          "acteur": "parquet",
           "source": {
             "url": "https://www.rtl.fr/actu/justice-faits-divers/34-victimes-suspect-mis-en-examen-mode-operatoire-ce-que-l-on-sait-de-l-affaire-de-viols-et-d-agressions-sexuelles-sur-mineurs-dans-le-rhone-7900629665",
             "acces": "libre",
@@ -20018,6 +20079,19 @@
             "url": "https://www.rtl.fr/actu/justice-faits-divers/34-victimes-suspect-mis-en-examen-mode-operatoire-ce-que-l-on-sait-de-l-affaire-de-viols-et-d-agressions-sexuelles-sur-mineurs-dans-le-rhone-7900629665",
             "acces": "libre",
             "media": "RTL",
+            "publie_le": "2026-04-30"
+          },
+          "date_nature": "article"
+        },
+        {
+          "date": null,
+          "type": "communication_parquet",
+          "texte": "Selon Le Figaro, le parquet de Villefranche-sur-Saône a indiqué, le mercredi 29 avril 2026, que ce père de famille avait de nouveau été mis en examen le 10 avril, confirmant une information du Monde.",
+          "acteur": "parquet de Villefranche-sur-Saône",
+          "source": {
+            "url": "https://www.lefigaro.fr/lyon/la-majorite-des-garcons-de-la-classe-ont-ete-touches-colere-froide-a-lucenay-apres-les-revelations-d-abus-sur-34-enfants-20260430",
+            "acces": "libre",
+            "media": "Le Figaro",
             "publie_le": "2026-04-30"
           },
           "date_nature": "article"
@@ -20112,6 +20186,30 @@
             }
           ],
           "paraphrase": "Contexte dans l’article (France 24) : Ce père de famille avait déjà été mis en examen en janvier 2025 pour les mêmes chefs, et sa mise en examen supplétive d'avril \"vise des victimes supplémentaires\", a ajouté Laetitia Francart, précisant que, dans ce dossier, celles-ci sont désormais au nombre de 34.",
+          "validation": "POSITION_ATTRIBUEE",
+          "attribution": "POSITION_ATTRIBUEE",
+          "date_nature": "article"
+        },
+        {
+          "date": "2026-04-30",
+          "acteur": "le parquet",
+          "etabli": "Établi : propos rapportés par RTL. Une prise de parole n’établit pas son contenu.",
+          "portee": "affaire",
+          "source": {
+            "url": "https://www.rtl.fr/actu/justice-faits-divers/34-victimes-suspect-mis-en-examen-mode-operatoire-ce-que-l-on-sait-de-l-affaire-de-viols-et-d-agressions-sexuelles-sur-mineurs-dans-le-rhone-7900629665",
+            "acces": "libre",
+            "media": "RTL",
+            "publie_le": "2026-04-30"
+          },
+          "qualite": "propos rapportés par RTL",
+          "a_propos": "les investigations",
+          "citations": [
+            {
+              "pour": "les investigations",
+              "texte": "les investigations se concentraient rapidement sur l'exploitation du matériel informatique saisi"
+            }
+          ],
+          "paraphrase": "Contexte dans l’article (RTL) : Le parquet souligne que \"les investigations se concentraient rapidement sur l'exploitation du matériel informatique saisi\" afin d'identifier les mineurs \"apparaissant sur les images extraites\".",
           "validation": "POSITION_ATTRIBUEE",
           "attribution": "POSITION_ATTRIBUEE",
           "date_nature": "article"
