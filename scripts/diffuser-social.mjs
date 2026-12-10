@@ -9,7 +9,7 @@
 //   node scripts/diffuser-social.mjs                        PLAN (défaut) : événements éligibles et raisons de silence ; AUCUNE écriture, AUCUN Telegram, AUCUN Buffer
 //   node scripts/diffuser-social.mjs --ecrire               passage du relais : propositions Telegram → GO social recontrôlés → Buffer → suivi / retraits (idempotent, rejouable)
 //   node scripts/diffuser-social.mjs --etat                 synthèse : activation, T0, propositions, décisions, journal
-//   node scripts/diffuser-social.mjs --appliquer-migration  applique 025 + 026 (additives, idempotentes)
+//   node scripts/diffuser-social.mjs --appliquer-migration  applique 025, 026, 027 et 033 (additives, idempotentes)
 //   node scripts/diffuser-social.mjs --autotest-ecriture    exerce les requêtes d'écriture sur une ligne jetable (supprimée), sans Telegram ni Buffer
 //   node scripts/diffuser-social.mjs --controle-stock       LECTURE SEULE : l'historique de production, évalué avec un T0 = maintenant, ne produit AUCUNE proposition
 //   node scripts/diffuser-social.mjs --initialiser-t0 --confirmer   fixe T0 (horloge de la base, UNE fois, immuable) après avoir rejoué le contrôle du stock
@@ -68,9 +68,9 @@ const port = portNeon(sql);
 const ledger = ledgerNeon(sql);
 const tablePresente = async () => (await sql`select to_regclass('public.diffusions_sociales') is not null as ok`)[0].ok;
 
-// --- --appliquer-migration : 025 (journal) puis 026 (relais REVIEW). Additives, idempotentes ; toute instruction destructrice est REFUSÉE avant exécution. -------------
+// --- --appliquer-migration : 025 (journal), 026 (relais REVIEW), 027 (Instagram), 033 (qualifications par matière). Additives, idempotentes ; toute instruction destructrice est REFUSÉE avant exécution. -------------
 if (A.includes('--appliquer-migration')) {
-  for (const f of ['025_diffusions_sociales.sql', '026_relais_social_review.sql', '027_relais_social_instagram.sql']) {
+  for (const f of ['025_diffusions_sociales.sql', '026_relais_social_review.sql', '027_relais_social_instagram.sql', '033_relais_social_qualifications.sql']) {
     const instructions = decouperInstructions(readFileSync(new URL(`../supabase/migrations/${f}`, import.meta.url), 'utf8'));
     if (instructions.some(instructionDestructrice)) { console.error(`migration ${f} refusée : instruction destructrice`); process.exit(2); }
     for (const [i, ins] of instructions.entries()) { await sql.query(ins); log(`${f} : instruction ${i + 1}/${instructions.length} appliquée`); }
