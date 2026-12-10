@@ -14,7 +14,8 @@ import { appendFileSync } from 'node:fs';
 
 export const PASSAGE_COMPLET_H = Number(process.env.SNY_PASSAGE_COMPLET_H || 3);
 // Workflows qui n'écrivent pas une mémoire que sny-clics doit relire : lui-même, sa suite (ses propositions partent d'elles-mêmes ; un aperçu
-// déposé sur main est vu comme un commit) et le check de PR (aucune base).
+// déposé sur main est vu comme un commit) et le check de PR (aucune base). Une sny-maj-fiches en échec ou annulée compte comme écrivain (propositions
+// créées mais peut-être non envoyées).
 export const SANS_EFFET = new Set(['sny-clics', 'sny-maj-fiches', 'sny-qa-pr']);
 // Workflows planifiés dont la plupart des runs ne font RIEN (garde-fou quotidien : « déjà passé », « hors fenêtre ») : écrivains seulement si leur étape
 // de travail (« A. … ») a tourné. Sans cette distinction, chaque créneau à vide rendrait complet le passage suivant.
@@ -40,7 +41,7 @@ export function decider({ maintenant, force = null, dernier, headMain, runs, run
   const heures = (maintenant - depuis) / 3.6e6;
   if (!(heures < PASSAGE_COMPLET_H)) return { complet: true, motif: `dernier passage complet il y a ${heures.toFixed(1)} h (≥ ${PASSAGE_COMPLET_H} h)` };
   if (headMain !== dernier.head_sha) return { complet: true, motif: `main a avancé (${String(dernier.head_sha).slice(0, 7)} → ${String(headMain).slice(0, 7)})` };
-  const ecrivains = runs.filter((r) => !SANS_EFFET.has(r.name) && r.status === 'completed' && r.conclusion !== 'skipped' && r.sansTravail !== true && new Date(r.updated_at) > depuis);
+  const ecrivains = runs.filter((r) => !(SANS_EFFET.has(r.name) && (r.name !== 'sny-maj-fiches' || r.conclusion === 'success')) && r.status === 'completed' && r.conclusion !== 'skipped' && r.sansTravail !== true && new Date(r.updated_at) > depuis);
   if (ecrivains.length) return { complet: true, motif: `${ecrivains.length} workflow(s) terminé(s) depuis : ${[...new Set(ecrivains.map((r) => r.name))].join(', ')}` };
   if (!runsComplets) return { complet: true, motif: 'historique des workflows incomplet depuis le dernier passage complet' };
   return { complet: false, motif: `rien de nouveau depuis le passage complet du ${dernier.debut} (main ${String(headMain).slice(0, 7)})` };
@@ -52,7 +53,7 @@ export async function principal(argv = process.argv.slice(2), env = process.env,
   const REPO = env.GITHUB_REPOSITORY, MOI = Number(env.GITHUB_RUN_ID || 0);
   const entetes = { Authorization: `Bearer ${env.GH_TOKEN || env.GITHUB_TOKEN}`, Accept: 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28' };
   const api = async (chemin) => {
-    const r = await fetch(`https://api.github.com/repos/${REPO}/${chemin}`, { headers: entetes });
+    const r = await fetch(`https://api.github.com/repos/${REPO}/${chemin}`, { headers: entetes, signal: AbortSignal.timeout(15000) });
     if (!r.ok) throw new Error(`GitHub ${r.status}`);
     return r.json();
   };
@@ -74,7 +75,7 @@ export async function principal(argv = process.argv.slice(2), env = process.env,
       let dernier = null, telegram = { enAttente: false };
       if (!force) {
         // Clics que seul sny-clics lirait (webhook retiré : retour au polling getUpdates) ou pas encore livrés par Telegram : jamais sautés.
-        const tg = await fetch(`https://api.telegram.org/bot${env.TELEGRAM_BOT_TOKEN}/getWebhookInfo`).then((r) => r.json()).catch(() => null);
+        const tg = await fetch(`https://api.telegram.org/bot${env.TELEGRAM_BOT_TOKEN}/getWebhookInfo`, { signal: AbortSignal.timeout(15000) }).then((r) => r.json()).catch(() => null);
         if (!tg?.ok) telegram = { enAttente: true, motif: 'état du webhook Telegram illisible' };
         else if (!tg.result?.url) telegram = { enAttente: true, motif: 'webhook Telegram absent : les clics sont lus par ce passage' };
         else if ((tg.result.pending_update_count || 0) > 0) telegram = { enAttente: true, motif: `${tg.result.pending_update_count} clic(s) Telegram en attente de livraison` };
@@ -97,7 +98,7 @@ export async function principal(argv = process.argv.slice(2), env = process.env,
         if (!A_ETAPE_DE_TRAVAIL.has(r.name) || r.status !== 'completed' || r.conclusion === 'skipped' || !dernier || new Date(r.updated_at) <= new Date(dernier.debut)) continue;
         const etapes = ((await api(`actions/runs/${r.id}/jobs?filter=latest`)).jobs || []).flatMap((j) => j.steps || []);
         const travail = etapes.filter((s) => /^A\. /.test(s.name));
-        r.sansTravail = travail.length > 0 && travail.every((s) => s.conclusion === 'skipped');
+        r.sansTravail = r.conclusion === 'success' && travail.length > 0 && travail.every((s) => s.conclusion === 'skipped');
       }
       res = decider({ maintenant, force, dernier, headMain, runs, runsComplets, telegram });
     } else {

@@ -21,6 +21,9 @@ t('garde · passage sans changement (30 min après un passage complet réussi, m
   assert.equal(g({ runs: [run('sny-maj-fiches'), run('sny-clics'), run('sny-qa-pr'), run('sny-cycle', { conclusion: 'skipped' })] }).complet, false, 'suite, garde elle-même, check de PR, run sauté : sans effet');
   assert.equal(g({ runs: [run('sny-cycle', { sansTravail: true }), run('sny-discovery', { sansTravail: true })] }).complet, false, 'créneau planifié à vide (garde-fou quotidien) : sans effet (contre-audit S4)');
   assert.equal(g({ runs: [run('sny-cycle', { sansTravail: false })] }).complet, true, 'étape de travail exécutée : écrivain');
+  // Contre-audit de l'état final (m6) : une suite en échec ou annulée a pu créer des propositions non envoyées.
+  assert.equal(g({ runs: [run('sny-maj-fiches', { conclusion: 'failure' })] }).complet, true, 'sny-maj-fiches en échec : écrivain');
+  assert.equal(g({ runs: [run('sny-maj-fiches', { conclusion: 'cancelled' })] }).complet, true, 'sny-maj-fiches annulée : écrivain');
 });
 t('garde · travail resté en plan par un passage réussi (plafond d’envoi, étape non bloquante en échec) : le suivant est complet (contre-audit S2)', () => {
   assert.equal(g({ dernier: { ...ok, resteAFaire: true } }).complet, true);
@@ -69,6 +72,8 @@ t('garde · câblage : sny-clics et sny-maj-fiches ne touchent Neon qu\'après l
   assert.match(maj, /maj:[\s\S]*?needs: garde\r?\n(\s+#.*\r?\n)*\s+if: \$\{\{ !cancelled\(\) && needs\.garde\.outputs\.complet != 'false' && \(github\.event_name != 'workflow_run' \|\| contains/);
   assert.ok(clics.includes(`- name: ${MARQUEUR_RESTE}`), 'le marqueur lu par la garde existe sous ce nom exact');
   assert.match(clics, /steps\.notifier\.outputs\.reste == 'true'/);
+  assert.match(clics, /steps\.proposer\.outputs\.reste == 'true'/, 'plafond de propositions de publication atteint ⇒ marqueur');
+  assert.match(clics, /id: notifier\r?\n(\s+#.*\r?\n)*\s+shell: bash\r?\n/, 'pipefail : un échec de notifier-nouvelles n’est pas masqué par tee');
   assert.ok(/TELEGRAM_BOT_TOKEN/.test(clics.split(/\n  garde:/)[1]), 'la garde lit l’état du webhook Telegram');
   assert.match(clics, /cron: '7,37 \* \* \* \*'/, 'filet de sécurité de 30 min conservé');
   assert.ok(!/NEON_DATABASE_URL/.test(clics.split(/\n  garde:/)[1]), 'la garde ne reçoit pas les identifiants Neon');
@@ -77,7 +82,7 @@ t('garde · câblage : sny-clics et sny-maj-fiches ne touchent Neon qu\'après l
 
 // ---------------------------------------------------------------- 1 bis. collecte réelle (principal) sur une API GitHub/Telegram simulée (contre-audit M2)
 const MOI = 999;
-const simuler = ({ webhook = { url: 'https://w', pending_update_count: 0 }, marqueur = false, travailCycle = false, pleine = false, panne = false, jobsSuite = null } = {}) => async (url) => {
+const simuler = ({ webhook = { url: 'https://w', pending_update_count: 0 }, marqueur = false, travailCycle = false, pleine = false, panne = false, jobsSuite = null, cycleEchec = false } = {}) => async (url) => {
   const rep = (o) => ({ ok: true, status: 200, json: async () => o });
   if (panne && url.includes('api.github.com')) return { ok: false, status: 502, json: async () => ({}) };
   if (url.includes('getWebhookInfo')) return rep({ ok: true, result: webhook });
@@ -88,7 +93,7 @@ const simuler = ({ webhook = { url: 'https://w', pending_update_count: 0 }, marq
   if (url.includes('/runs/7/jobs')) return rep({ jobs: [{ name: 'cycle', steps: [{ name: '0. garde-fou quotidien', conclusion: 'success' }, { name: 'A. veille (Google News)', conclusion: travailCycle ? 'success' : 'skipped' }] }] });
   if (url.includes('/runs/42/jobs')) return rep({ jobs: jobsSuite });
   if (url.includes('actions/runs?per_page=100')) {
-    const base = [{ ...run('sny-clics', { id: MOI, status: 'in_progress', conclusion: null, created_at: a(30).toISOString() }) }, run('sny-cycle', { id: 7 }), run('sny-maj-fiches', { id: 8 })];
+    const base = [{ ...run('sny-clics', { id: MOI, status: 'in_progress', conclusion: null, created_at: a(30).toISOString() }) }, run('sny-cycle', { id: 7, ...(cycleEchec ? { conclusion: 'failure' } : {}) }), run('sny-maj-fiches', { id: 8 })];
     const remplissage = pleine ? Array.from({ length: 97 }, (_, i) => run('sny-maj-fiches', { id: 100 + i, created_at: a(1).toISOString() })) : [];
     return rep({ workflow_runs: [...base, ...remplissage] });
   }
@@ -103,10 +108,12 @@ const R = {
   suiteSautee: await p({ jobsSuite: [{ name: 'garde', conclusion: 'success' }, { name: 'clics', conclusion: 'skipped' }] }, ['suite', '42']),
   suiteGardeEnPanne: await p({ jobsSuite: [{ name: 'garde', conclusion: 'failure' }, { name: 'clics', conclusion: 'skipped' }] }, ['suite', '42']),
   suiteDirecte: await p({}, ['suite', '']),
+  cycleEchec: await p({ cycleEchec: true }),
 };
 console.log = sortieConsole;
 t('collecte · passage calme : dernier passage COMPLET retrouvé derrière un passage sauté, run courant exclu, créneau sny-cycle à vide ignoré ⇒ sauté', () => assert.equal(R.calme, false));
 t('collecte · marqueur « travail resté en plan », étape de travail de sny-cycle exécutée ⇒ complet', () => { assert.equal(R.marqueur, true); assert.equal(R.cycle, true); });
+t('collecte · sny-cycle en échec (étape A sautée mais C–F ont pu écrire) : jamais « sans travail » ⇒ complet (contre-audit m4)', () => assert.equal(R.cycleEchec, true));
 t('collecte · page d’historique pleine (100 runs, run courant compris) sans remonter au dernier passage complet ⇒ complet (contre-audit M1)', () => assert.equal(R.pleine, true));
 t('collecte · API GitHub en panne, webhook retiré, clics en attente de livraison ⇒ complet', () => { assert.equal(R.panne, true); assert.equal(R.polling, true); assert.equal(R.attente, true); });
 t('collecte · suite : sautée seulement si la garde du sny-clics a RÉUSSI et sauté le passage ; déclenchement direct ⇒ passage', () => { assert.equal(R.suiteSautee, false); assert.equal(R.suiteGardeEnPanne, true); assert.equal(R.suiteDirecte, true); });

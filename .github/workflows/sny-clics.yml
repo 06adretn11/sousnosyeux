@@ -96,12 +96,15 @@ jobs:
       # PROPOSITION de publication (jamais une publication) : seules les NOUVELLES candidates examinées (validées après l'activation),
       # plafond 3 par passage, une proposition par candidate ; l'arriéré n'est jamais proposé sans demande explicite (--ids).
       - name: Proposer la publication des nouvelles candidates examinées (aucune publication)
+        id: proposer
         env:
           SNY_PUBLICATION_DEPUIS: '2026-10-11T14:19:00Z'
         run: node scripts/proposer-publication.mjs --ecrire
       - name: Envoyer les propositions non encore envoyées (une seule fois chacune)
         id: notifier
         # Plafond de 3 par passage : s'il en reste, le passage est marqué « travail resté en plan » et le suivant (30 min) est complet.
+        # shell: bash ⇒ -o pipefail : un échec de notifier-nouvelles fait échouer l'étape malgré le tee.
+        shell: bash
         run: |
           node scripts/telegram-v0.mjs notifier-nouvelles 3 | tee "$RUNNER_TEMP/notifier.log"
           if grep -Eq ', [1-9][0-9]* en attente' "$RUNNER_TEMP/notifier.log"; then echo "reste=true" >> "$GITHUB_OUTPUT"; fi
@@ -221,7 +224,7 @@ jobs:
       # Lu par la garde du passage suivant (nom de l'étape = MARQUEUR_RESTE de scripts/garde-passage.mjs) : un passage réussi qui laisse du travail en plan
       # (plafond d'envoi atteint, publication abandonnée, étape non bloquante en échec) rend le suivant complet, comme avant la garde.
       - name: Travail resté en plan (le prochain passage sera complet)
-        if: ${{ !cancelled() && (steps.notifier.outputs.reste == 'true' || steps.publier.outputs.abandon == 'true' || steps.reprise_webhook.outcome == 'failure' || steps.hubs.outcome == 'failure' || steps.depot_hub.outcome == 'failure' || steps.annonce_hub.outcome == 'failure' || steps.diagnostic.outcome == 'failure' || steps.qa_social.outcome == 'failure' || steps.relais.outcome == 'failure') }}
+        if: ${{ !cancelled() && (steps.notifier.outputs.reste == 'true' || steps.proposer.outputs.reste == 'true' || steps.publier.outputs.abandon == 'true' || steps.reprise_webhook.outcome == 'failure' || steps.hubs.outcome == 'failure' || steps.depot_hub.outcome == 'failure' || steps.annonce_hub.outcome == 'failure' || steps.diagnostic.outcome == 'failure' || steps.qa_social.outcome == 'failure' || steps.relais.outcome == 'failure') }}
         run: echo "travail resté en plan — la garde rendra le prochain passage complet"
 
   # GARDE (incident Neon 10/12/2026) : ne lit que GitHub, jamais Neon. Saute le passage quand ni workflow écrivain, ni commit sur main, ni échec
