@@ -260,6 +260,11 @@ console.log('\nB. Activation : coupe-circuit, T0 verrouillé, mode REVIEW');
   const m25 = decouperInstructions(readFileSync(join(racine, 'supabase/migrations/025_diffusions_sociales.sql'), 'utf8'));
   verifie('migration 026 : corps de fonction et chaînes conservés, 10 instructions, aucune destructive', m26.length === 10 && m26.some((s) => /relais_social_config_immuable\(\)[\s\S]*raise exception[\s\S]*end \$\$/.test(s)) && !m26.some(instructionDestructrice), String(m26.length));
   verifie('migration 025 : toujours additive', m25.length >= 4 && !m25.some(instructionDestructrice));
+  { // garde : toute migration du relais social figure dans --appliquer-migration (033 avait été oubliée)
+    const src = readFileSync(join(racine, 'scripts/diffuser-social.mjs'), 'utf8');
+    const migs = readdirSync(join(racine, 'supabase/migrations')).filter((f) => /^\d{3}_(diffusions_sociales|relais_social)/.test(f));
+    verifie('--appliquer-migration couvre toutes les migrations du relais social', migs.length >= 4 && migs.every((f) => src.includes(`'${f}'`)), migs.filter((f) => !src.includes(`'${f}'`)).join(', '));
+  }
   verifie('un DROP / DELETE FROM / UPDATE est refusé', ['drop table x', 'DELETE FROM x', 'update x set a = 1', 'truncate x'].every(instructionDestructrice));
   verifie('trigger d’immuabilité : UPDATE, DELETE et TRUNCATE de la config refusés', /before update or delete on relais_social_config/.test(readFileSync(join(racine, 'supabase/migrations/026_relais_social_review.sql'), 'utf8')) && /before truncate on relais_social_config/.test(readFileSync(join(racine, 'supabase/migrations/026_relais_social_review.sql'), 'utf8')) && /check \(id = 1\)/.test(readFileSync(join(racine, 'supabase/migrations/026_relais_social_review.sql'), 'utf8')));
 }
