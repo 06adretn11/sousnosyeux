@@ -343,8 +343,10 @@ const ANCRES_QUALIF = {
   // V4.1 (S13, hors corpus) : « une enquête … a été ouverte … sur les soupçons d'agressions sexuelles » — l'objet commence à « soupçons » (jamais un chef retenu).
   'enquête': /(?:ouvert une enquête(?: préliminaire| judiciaire)? |enquête(?: préliminaire| judiciaire)? (?:a été )?ouverte )(?:du chef d['’]|pour )|en garde à vue pour |enquête(?: préliminaire| judiciaire)?[^.;]{0,90}? (?:a été )?ouverte[^.;]{0,40}? sur (?:les |des )?(?=soupçons d)/i,
   'mise en examen': /mise?s? en examen (?:du chef d['’]|pour )/i,
-  'condamnation non définitive': /condamn\w*\b[^.;«»]*? pour /i,
-  'condamnation définitive': /condamn\w*\b[^.;«»]*? pour /i,
+  // Audit du 10/12 : jamais un « pour » pris dans la ventilation de la peine (« 24 mois de prison, dont 18 avec sursis probatoire pour une durée de deux ans » donnait
+  // « condamnation prononcée pour une durée de deux ans » : la durée de la mise à l'épreuve lue comme la peine), jamais « pour une durée », « pour un an », « pour <nombre> ».
+  'condamnation non définitive': /condamn\w*\b(?:(?!, dont )[^.;«»])*? pour (?!une durée|un an\b|\d)/i,
+  'condamnation définitive': /condamn\w*\b(?:(?!, dont )[^.;«»])*? pour (?!une durée|un an\b|\d)/i,
 };
 /**
  * Objet de la procédure : EXTRAIT EXACT (sous-chaîne) de la première phrase approuvée qui énonce ce statut, coupé à la première ponctuation ou articulation.
@@ -618,8 +620,15 @@ export function composerPilote({ scenario, M, publiques, site, redirections = {}
   // V4.1 (S03) : la preuve d'une phrase est l'article d'un média qu'elle NOMME (« cité par franceinfo » → franceinfo), jamais une source plus récente de la
   // même étape (le JDD du 11/10 pour une phrase qui cite franceinfo). Concordance média cité ↔ passage ↔ adresse.
   const srcDe = (t) => { const s = sourcesDePhrase(t, M); const n = sourcesNommees(t, new Map(s.map((x) => [x.url, x]))); const dejaLiee = srcLien && s.find((x) => x.url === srcLien.url); /* phrase sans média nommé (« Selon le procureur… ») : si l'article déjà cité pour le fait principal figure parmi ses références, c'est CET article qui la prouve (texte et lien désignent la même source) ; sinon une autre source nommée nulle part dans le texte ferait échouer, à raison, le contrôle de concordance */ return sourceALier(n) ?? (dejaLiee ? srcLien : null) ?? sourceALier(s) ?? s[0] ?? null; };
+  // Phrase déjà attribuée à un MÉDIA (nommé : « Selon ICI » ; ou désigné : « D'après le quotidien ») : jamais une seconde attribution « (selon X) ». Une attribution à une
+  // personne (« Selon le procureur de Laon ») reste complétée par le média qui la rapporte.
+  // Nom propre après l'attribution (« Selon CNEWS », « Selon France 3 Régions », même absent des sources de l'affaire) : déjà attribuée — audit du 10/12.
+  const attribueAUnMedia = (t) => sourcesNommees(t, M.sources).length > 0 || /\b(?:selon|d['’]après)\s+(?:le|la|l['’])\s*(?:quotidien|journal|média|hebdomadaire|site|radio|chaîne|magazine)/i.test(t)
+    || /(?:^|[^\p{L}])(?:[Ss]elon|[Dd]['’]après)\s+\p{Lu}/u.test(t); // sans drapeau i : \p{Lu} sous /i accepte aussi les minuscules
   const segFait = (p, role = 'fait') => p.parole
     ? seg('parole', { acteur: champ(p.acteur, p.origine + '.acteur'), qualite: champ(p.qualite, p.origine + '.qualite'), date: champ(p.date, p.origine + '.date'), citation: champ(p.citation, p.origine + '.citations') }, role, preuve(p, srcLien, validationDe(p.origine)))
+    // Libellé qui porte déjà son attribution (« Selon ICI, … ») : jamais « (selon ici) » en plus (double attribution, audit du 10/12).
+    : p.origine.startsWith('evenement') && attribueAUnMedia(p.texte) ? phrase(p.texte, p.origine, role, preuve(p, srcLien, validationDe(p.origine)))
     : p.origine.startsWith('evenement') ? seg('libelle_evenement', { libelle: champ(sansPointFinal(p.texte), p.origine), media: champ(p.media, p.origine + '.source.media') }, role, preuve(p, srcLien, validationDe(p.origine)))
       : phraseAttribuee(p, role, p.origine.startsWith('site') ? (role === 'reserve' && srcLien ? srcLien : sourceDuSite(M)) : p.origine.startsWith('matiere') ? srcLien : srcDe(p.texte) ?? srcLien);
   // Fait ou contexte du dossier qui ne nomme aucun média : si l'étape du dossier qui porte EXACTEMENT ce texte documente l'article lié, le média est nommé
@@ -627,7 +636,7 @@ export function composerPilote({ scenario, M, publiques, site, redirections = {}
   function phraseAttribuee(p, role, src) {
     // Jamais sur une phrase qui porte déjà sa propre attribution (« D'après le quotidien, … » + « (selon un autre média) » : double attribution discordante).
     const documente = src && ['fait', 'contexte'].includes(role) && p.origine.startsWith('dossier') && /\.$/.test(p.texte)
-      && !/\b(?:selon|d['’]après)\b/i.test(p.texte) && !sourcesNommees(p.texte, M.sources).length && (M.d?.deroule || []).some((x) => x.texte === p.texte) && sourcesDePhrase(p.texte, M).some((s) => s.url === src.url);
+      && !attribueAUnMedia(p.texte) && (M.d?.deroule || []).some((x) => x.texte === p.texte) && sourcesDePhrase(p.texte, M).some((s) => s.url === src.url);
     return documente
       ? seg('phrase_selon', { phrase: champ(sansPointFinal(p.texte), p.origine), media: champ(src.media, 'source.media') }, role, preuve(p, src, validationDe(p.origine)))
       : phrase(p.texte, p.origine, role, preuve(p, src, validationDe(p.origine)));
@@ -774,7 +783,7 @@ export function composerPilote({ scenario, M, publiques, site, redirections = {}
     if (src) ajoutOption([segFait({ texte: ac, origine: 'dossier.accroche_courte' })], src);
   }
   // Évolution : PREMIÈRE PHRASE ENTIÈRE du libellé de l'événement validé, attribuée à sa source (plus précise que la phrase d'état du site ; ajout v3, S03).
-  if (scenario.famille === 'evolution' && evt?.libelle) { const p1 = phrasesDe(evt.libelle)[0]; if (p1 && p1 !== principal[0]?.texte && /\.$/.test(p1) && p1.length >= 40 && !gardes(p1, e).bloquants.length) ajoutOption([seg('libelle_evenement', { libelle: champ(sansPointFinal(p1), `evenement:${evt.event_id}#phrase1`), media: champ(evt.source?.media, `evenement:${evt.event_id}.source.media`) }, 'fait', preuve(null, srcLien, `événement validé (Neon, ${evt.event_id}) — première phrase entière du libellé`))], srcLien); }
+  if (scenario.famille === 'evolution' && evt?.libelle) { const p1 = phrasesDe(evt.libelle)[0]; if (p1 && p1 !== principal[0]?.texte && /\.$/.test(p1) && p1.length >= 40 && !gardes(p1, e).bloquants.length) { const pv = preuve(null, srcLien, `événement validé (Neon, ${evt.event_id}) — première phrase entière du libellé`); ajoutOption([attribueAUnMedia(p1) ? phrase(p1, `evenement:${evt.event_id}#phrase1`, 'fait', pv) : seg('libelle_evenement', { libelle: champ(sansPointFinal(p1), `evenement:${evt.event_id}#phrase1`), media: champ(evt.source?.media, `evenement:${evt.event_id}.source.media`) }, 'fait', pv)], srcLien); } }
   // V4 — fait qualifié : « <lieu> : <étape> pour <objet> (selon <média>). » ; l'objet est l'extrait exact déjà utilisé par l'accroche Facebook, le média celui
   // de la phrase d'où il est extrait. Remplace le repli V3 sur la seule phrase d'état du site (« Selon X, une enquête a été ouverte. ») : une formule qui ne
   // dit que l'étape, et qui créditait pour S01 un article (Ouest-France) jamais relu par SNY (arbitrage n°1 : pas de formule abstraite à la place du fait).
@@ -789,12 +798,16 @@ export function composerPilote({ scenario, M, publiques, site, redirections = {}
   // X COURT — arbitrage d'Adrien (10/12/2026) : un post X peut se concentrer sur UN SEUL FAIT MAJEUR, contextualisé (lieu), avec la réserve indispensable, l'attribution
   // et le lien ; il n'a pas à restituer la fiche. Options ajoutées APRÈS les précédentes (essayées seulement si elles ne tiennent pas), toutes contrôlées par verifierPost :
   //   1. le fait principal réduit à sa PROPOSITION PRINCIPALE — début exact de la phrase approuvée, coupé seulement devant une relative explicative (« , dans le cadre de
-  //      laquelle… », « , dont… », « , où… ») : jamais au milieu d'une proposition, jamais une négation, une opposition ou une qualification retirée ;
+  //      laquelle / duquel… », qui décrit le déroulement d'une procédure) : jamais au milieu d'une proposition. Jamais devant « dont » / « où » (audit du 10/12 :
+  //      « 36 mois de prison, dont la moitié avec incarcération immédiate » — la coupe faisait lire 36 mois fermes). La partie retirée ne doit porter aucune nuance
+  //      judiciaire, modalité, négation, opposition, attribution ni chiffre (sinon pas de coupe) ;
   //   2. l'étape du dossier qui ÉTABLIT le stade judiciaire actuel (même rang que le statut ; pour une enquête, aussi le signalement ou la plainte), entière ou réduite de
   //      même — jamais une étape dépassée par le statut, jamais au conditionnel, jamais une anaphore, sources lues, adresse qui n'annonce pas une autre étape.
   // Aucune affaire n'a de traitement propre ; rien ne tient ⇒ refus explicite inchangé.
-  const RE_COUPE_X = /, (?:dans le cadre (?:de laquelle|duquel|desquel(?:le)?s)|dont |où )/;
-  const reduire = (t) => { const m = RE_COUPE_X.exec(t); const deb = m ? t.slice(0, m.index).trim() : null; return deb && deb.length >= 40 && (deb.match(/«/g) || []).length === (deb.match(/»/g) || []).length ? `${deb}.` : null; };
+  const RE_COUPE_X = /, dans le cadre (?:de laquelle|duquel|desquel(?:le)?s) /;
+  const RE_NUANCE_RETIREE = /\d|sursis|ferme|moitié|partie|appel|définiti|présum|innocen|culpabilit|relax|acquitt|non-lieu|classement|condamn|aurai|serai|pourrai|devrai|\bne\b|\bn['’]|\bpas\b|\bplus\b|\bmais\b|cependant|toutefois|sauf|réserve|selon|d['’]après|«/i;
+  const reduire = (t) => { const m = RE_COUPE_X.exec(t); const deb = m ? t.slice(0, m.index).trim() : null;
+    return deb && deb.length >= 40 && !RE_NUANCE_RETIREE.test(t.slice(m.index)) && (deb.match(/«/g) || []).length === (deb.match(/»/g) || []).length ? `${deb}.` : null; };
   const segCourt = (texte, origine) => {
     const entier = segFait({ texte, origine });
     const court = reduire(texte);
@@ -810,7 +823,14 @@ export function composerPilote({ scenario, M, publiques, site, redirections = {}
     const RANG_E = { enquete: 1, garde_a_vue: 1, mise_en_examen: 2, renvoi: 3, audience: 3, decision: 4, appel: 5 };
     const RANG_S = { 'enquête': 1, 'mise en examen': 2, 'procès': 3, 'condamnation non définitive': 4, 'condamnation définitive': 4 };
     const rangS = RANG_S[statutQ];
-    const etablit = (x) => (rangS != null && RANG_E[x.type] === rangS) || (rangS === 1 && ['signalement', 'plainte'].includes(x.type));
+    // Audit du 10/12 : seul fait du post, l'étape doit NOMMER le stade actuel et n'annoncer aucune autre issue (« les enquêteurs vont désormais rechercher… » ne dit
+    // pas qu'une enquête est ouverte ; « trois plaintes … classées sans suite » ferait lire une affaire close sous un statut d'enquête).
+    const RE_STADE = { 1: /\benquête\b|\bplaintes?\b|signalement|garde à vue/i, 2: /mis\w* en examen/i, 3: /\bprocès\b|\baudience\b|\bjugé|comparaî|renvoy/i, 4: /condamn/i };
+    const etablit = (x) => ((rangS != null && RANG_E[x.type] === rangS) || (rangS === 1 && ['signalement', 'plainte'].includes(x.type)))
+      // (\w ne couvre pas les lettres accentuées : « classées » échappait à class\w* — classes de lettres explicites)
+      && RE_STADE[rangS]?.test(x.texte) && !/class[\p{L}]*\s+sans\s+suite|non-lieu|relax|acquitt/iu.test(x.texte)
+      // jamais une hypothèse comme fait unique (« des placements en garde à vue ne sont pas à exclure »)
+      && !/pas à exclure|\bpourr[\p{L}]*|envisag|éventuel|possibl/iu.test(x.texte);
     const memeEvenement = (x) => scenario.famille !== 'evolution' || (evt && x.source?.url === evt.source?.url && x.date && x.date === evt.date);
     const etapes = (d.deroule || []).map((x, i) => ({ x, i })).filter(({ x }) => x.texte && etablit(x) && memeEvenement(x) && x.texte !== principal[0]?.texte
       && !RE_CONDITIONNEL.test(x.texte) && !RE_ANAPHORE.test(x.texte) && !RE_SEXE_ENFANT.test(x.texte) && !gardes(x.texte, e).bloquants.length

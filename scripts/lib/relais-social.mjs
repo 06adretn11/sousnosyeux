@@ -57,8 +57,10 @@ const REGLES_CLASSES = [
   ['non_pertinente', /hors de la règle|non significative|non diffusable|antérieur\(e\) à T0|revue « retirer »|finalité non établie/],
   ['dedupliquee', /déjà proposé|déjà diffusé|déjà publié|exclusion|hors relance/],
   ['attente', /non publiée|HOLD|fiche individuelle approuvée|non servie|version servie|plus la version courante|version de fiche approuvée|artefact public|statut public n’est pas|événement non identifié/],
-  ['technique', /caractères|contrôle V4\.1|contrôle du visuel|visuel|composition impossible|canal non configuré|Telegram|légende|horodatage absent|scénario bloqué/],
-  ['documentaire', /dat|récente|non lu|source|réserve|fait ancien|incohérence|programmé|prévu|ambigu|inutilisable/],
+  // TECHNIQUE = incident réel seulement (envoi, configuration, donnée de contrôle manquante, erreur) — et tout motif inconnu (échec visible). Les refus de COMPOSITION
+  // (longueur, contrôle V4.1, visuel, légende) sont des limites éditoriales / documentaires : comptés en « documentaire » pour que la classe technique reste lisible (10/12).
+  ['technique', /canal non configuré|Telegram|horodatage absent|erreur|exception|indisponible|échec technique/i],
+  ['documentaire', /dat|récente|non lu|source|réserve|fait ancien|incohérence|programmé|prévu|ambigu|inutilisable|caractères|contrôle V4\.1|contrôle du visuel|visuel|composition impossible|légende|scénario bloqué/],
 ];
 const RANG = ['non_pertinente', 'dedupliquee', 'attente', 'documentaire', 'technique'];
 const classeDe = (m) => (REGLES_CLASSES.find(([, re]) => re.test(m)) ?? ['technique'])[0];
@@ -71,8 +73,10 @@ export const classerCanaux = (listes) => classerMotifs(listes.flat());
 /** Comptes du passage, par classe (journal RELAIS_BILAN). */
 export function bilanQualifications(q) {
   const parClasse = Object.fromEntries(CLASSES_RELAIS.map((k) => [k, 0]));
-  for (const l of q) parClasse[l.classe] = (parClasse[l.classe] ?? 0) + 1;
-  return { matieres: q.length, parClasse };
+  // Une matière = une clé : catégories EXHAUSTIVES et EXCLUSIVES (la dernière qualification d'une clé dans le passage l'emporte ; les doublons sont comptés à part).
+  const parCle = new Map(q.map((l) => [l.event_key, l]));
+  for (const l of parCle.values()) parClasse[l.classe] = (parClasse[l.classe] ?? 0) + 1;
+  return { matieres: parCle.size, parClasse, ...(q.length > parCle.size ? { qualifications_en_double: q.length - parCle.size } : {}) };
 }
 // Un âge qui avance chaque jour (« il y a 8 jours ») n'est pas un changement de qualification.
 const stable = (m) => String(m ?? '').replace(/\d+ jours/g, 'N jours');

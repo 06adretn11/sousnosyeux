@@ -13,7 +13,7 @@ import { ErreurBuffer, clientBuffer } from '../lib/buffer.mjs';
 import { composerInstagram, texteAlternatif, controlerImageDistante, specPartagee } from '../lib/relais-instagram.mjs';
 import { urlMedia } from '../lib/media-github.mjs';
 import { LARGEUR, HAUTEUR } from '../lib/instagram-visuel.mjs';
-import { poidsX } from '../lib/social-editorial.mjs';
+import { poidsX, qualification } from '../lib/social-editorial.mjs';
 import { signatureTexte } from '../lib/diffusion-sociale.mjs';
 import { decoderCallback } from '../lib/telegram-clics.mjs';
 import { DATA_RE } from '../../workers/telegram-webhook/worker.mjs';
@@ -903,9 +903,14 @@ console.log('\nI. Fiabilisation de bout en bout (10/12/2026) : notification, exp
   verifie('I12. classes : non pertinent > dédupliqué > attente > documentaire > technique ; motif inconnu ⇒ technique',
     classerMotifs(['évolution non significative (statut inchangé, en recul ou ambigu)', 'article publié il y a 9 jours (≥ 7) : information non récente']) === 'non_pertinente'
     && classerMotifs(['événement validé non daté : la nouvelle étape ne peut pas être située']) === 'documentaire'
-    && classerMotifs(['aucune version fidèle ne tient en 280 caractères avec la réserve indispensable et le lien de l’article']) === 'technique'
+    && classerMotifs(['aucune version fidèle ne tient en 280 caractères avec la réserve indispensable et le lien de l’article']) === 'documentaire'
+    && classerMotifs(['visuel : contrôle V4.1 « … » : France 3 Régions']) === 'documentaire'
     && classerMotifs(['affaire non publiée ou retirée']) === 'attente' && classerMotifs(['événement déjà diffusé (journal de diffusion)']) === 'dedupliquee'
+    && classerMotifs(['envoi Telegram en échec']) === 'technique' && classerMotifs(['canal non configuré']) === 'technique'
     && classerMotifs(['motif jamais vu']) === 'technique');
+  const bd = bilanQualifications([{ event_key: 'a', classe: 'attente' }, { event_key: 'a', classe: 'documentaire' }, { event_key: 'b', classe: 'technique' }]);
+  verifie('I12 bis. bilan EXHAUSTIF et EXCLUSIF : une matière = une clé = une classe (somme des classes = matières) ; une double qualification est comptée à part, visible',
+    bd.matieres === 2 && Object.values(bd.parClasse).reduce((a, x) => a + x, 0) === 2 && bd.parClasse.documentaire === 1 && bd.parClasse.attente === 0 && bd.qualifications_en_double === 1, JSON.stringify(bd));
   const ecrites = [];
   const connues = new Map([['k1', { classe: 'documentaire', motif: 'article publié il y a 8 jours (≥ 7) : information non récente' }], ['k2', { classe: 'attente', motif: 'x' }]]);
   const portQ = { qualificationsConnues: async (cles) => new Map([...connues].filter(([k]) => cles.includes(k))), enregistrerQualifications: async (l) => { ecrites.push(...l); return l.length; } };
@@ -944,13 +949,35 @@ console.log('\nI. Fiabilisation de bout en bout (10/12/2026) : notification, exp
   const sansCoupe = JSON.parse(JSON.stringify(F0151.dossier).replace(/, (dans le cadre (?:de laquelle|duquel|desquel(?:le)?s)|dont |où )/g, ' $1'));
   const ev51b = { ...ev51, fiches_approuvees: { ...ev51.fiches_approuvees, [id]: { hash: hashDossier(sansCoupe.d) } } };
   const compB = composerEvenement(c51, { ...compo51(n0151), ev: ev51b, dossierFiche: (x) => (x === id ? sansCoupe : dossierFiche(x)) });
-  verifie('I17 bis. aucune articulation où couper → refus EXPLICITE et motivé (longueur ou contrôleur indépendant), jamais un texte tronqué ni une double attribution « D’après … (selon …) »',
-    !compB.canaux.x.ok && !compB.canaux.x.texte && compB.canaux.x.motifs.length > 0 && !/d['’]après [^()]*\(selon/i.test(JSON.stringify(compB.pilote?.x ?? '')), JSON.stringify([compB.canaux.x.motifs, compB.canaux.x.texte]));
+  const approuveesB = []; (function tous(v) { if (typeof v === 'string') approuveesB.push(v); else if (v && typeof v === 'object') Object.values(v).forEach(tous); })(sansCoupe.d);
+  const faitB = (compB.canaux.x.texte || '').split('\n')[1] || '';
+  const entiereB = approuveesB.some((t) => t.length >= 40 && faitB.startsWith(t.replace(/\.$/, '')));
+  verifie('I17 bis. aucune articulation où couper → soit un AUTRE fait approuvé ENTIER (attribué, réservé), soit un refus explicite et motivé ; jamais un texte tronqué ni une double attribution',
+    (compB.canaux.x.ok ? entiereB : (!compB.canaux.x.texte && compB.canaux.x.motifs.length > 0)) && !/(?:selon|d['’]après) [^()\n]*\(selon/i.test(compB.canaux.x.texte || '') && !/d['’]après [^()]*\(selon/i.test(JSON.stringify(compB.pilote?.x ?? '')),
+    JSON.stringify([compB.canaux.x.motifs, faitB.slice(0, 120)]));
   const ig = composerInstagram(c51, compo51(n0151)), sp = specPartagee(c51, compo51(n0151));
   const tard = new Date('2026-12-20T12:00:00Z'), igTard = composerInstagram(c51, compo51(tard)), spTard = specPartagee(c51, compo51(tard));
   verifie('I18. visuel partagé : même spécification qu’Instagram (même empreinte) ; une légende Instagram refusée pour une raison propre à la légende (source > 7 j) ne retire plus le visuel de X / Facebook',
     ig.ok && sp.ok && sp.specHash === ig.specHash && !igTard.ok && igTard.motifs.some((m) => /information non récente/.test(m)) && spTard.ok && spTard.specHash === ig.specHash,
     JSON.stringify([ig.motifs, igTard.motifs, spTard.motifs]));
+  // Audit de fidélité des coupes (10/12) — génériques.
+  const variante = (f) => { const dos = JSON.parse(f(JSON.stringify(F0151.dossier))); const evv = { ...ev51, fiches_approuvees: { ...ev51.fiches_approuvees, [id]: { hash: hashDossier(dos.d) } } };
+    return composerEvenement(c51, { ...compo51(n0151), ev: evv, dossierFiche: (x) => (x === id ? dos : dossierFiche(x)) }); };
+  const RE_DEB = /La Ville de Paris a confié une enquête administrative à l'Inspection générale de la Ville de Paris(?: \(selon [^)]+\))?\./;
+  const nuance = variante((t) => t.replace('dans le cadre de laquelle les témoignages', 'dans le cadre de laquelle les témoignages ne'));
+  verifie('I19. la partie retirée porte une nuance (négation, chiffre, modalité, issue) → aucune coupe : le fait n’est jamais amputé de sa nuance',
+    !RE_DEB.test(nuance.canaux.x.texte || ''), JSON.stringify([nuance.canaux.x.ok, (nuance.canaux.x.texte || '').slice(0, 160)]));
+  const dont = variante((t) => t.replace(', dans le cadre de laquelle', ', dont'));
+  verifie('I19 bis. jamais de coupe devant « dont » (« 36 mois de prison, dont la moitié… » faisait lire 36 mois fermes)', !RE_DEB.test(dont.canaux.x.texte || ''), (dont.canaux.x.texte || '').slice(0, 160));
+  const T29 = 'Le prévenu a été condamné à 24 mois de prison, dont 18 avec sursis probatoire pour une durée de deux ans, pour agressions sexuelles.';
+  verifie('I20. objet de la condamnation : jamais un « pour » pris dans la ventilation de la peine (« pour une durée de deux ans » lu comme la peine)',
+    qualification('condamnation non définitive', [{ texte: T29, origine: 't' }], {})?.qualif !== 'une durée de deux ans'
+      && qualification('condamnation non définitive', [{ texte: "L'enseignant a été condamné à six mois de prison avec sursis, pour une agression sexuelle sur une élève.", origine: 't' }], {})?.qualif === 'une agression sexuelle sur une élève',
+    JSON.stringify(qualification('condamnation non définitive', [{ texte: T29, origine: 't' }], {})));
+  const deja = variante((t) => t.replace("La Ville de Paris a confié une enquête administrative", 'Selon tf1info, la Ville de Paris a confié une enquête administrative'));
+  const textes = [deja.canaux.x.texte, deja.canaux.facebook.texte, deja.pilote?.facebook?.texte].filter(Boolean).join('\n');
+  verifie('I21. phrase déjà attribuée à un média (« Selon tf1info, … ») : jamais « (selon tf1info) » en plus, sur aucun canal',
+    !/Selon tf1info,[^\n]*\(selon tf1info\)/i.test(textes), textes.slice(0, 200));
 }
 
 console.log(ko ? `\n❌ ${ko} vérification(s) en échec` : '\n✅ relais social REVIEW : anti-backfill, GO, retraits, coupe-circuit et absence de contournement démontrés');

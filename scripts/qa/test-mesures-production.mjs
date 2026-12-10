@@ -121,27 +121,34 @@ await test('3 bis. social par matière (033) : détectées / qualifiées / écar
   const schema = [...LIGNES.schema, ...['event_key', 'case_id', 'classe', 'motif', 'capte_at', 'maj_at'].map((c) => ({ table_name: 'relais_social_qualifications', column_name: c }))];
   const { sql: s2 } = fauxSql({ lignes: { ...LIGNES, schema,
     social_propositions: [{ ...LIGNES.social_propositions[0], creees: 4, notifiees: 3, expirees_non_notifiees: 1 }],
-    social_qualifications: [{ classe: 'proposee', n: 2, expliquees: 2 }, { classe: 'documentaire', n: 5, expliquees: 5 }, { classe: 'technique', n: 2, expliquees: 1 }, { classe: 'attente', n: 1, expliquees: 1 }] } });
+    social_qualifications: [{ classe: 'proposee', n: 2, expliquees: 2, non_datees: 4 }, { classe: 'documentaire', n: 5, expliquees: 5 }, { classe: 'technique', n: 2, expliquees: 1 }, { classe: 'attente', n: 1, expliquees: 1 }] } });
   const m2 = await mesurer(s2);
   const so = m2.flux.social;
   vrai(so.detectees === 10 && so.qualifiees === 2 && so.ecartees === 5 && so.par_classe.attente === 1 && so.par_classe.technique === 2, 'comptes par matière');
-  vrai(so.taux_qualification_explicable === 0.9, 'taux explicable');
+  vrai(so.taux_qualification_explicable === 0.9 && so.non_datees === 4, 'taux explicable ; stock non daté (arbitrage SOC-NON-DATE)');
   vrai(so.notifiees === 3 && so.expirees_non_notifiees === 1 && so.taux_notification === 0.75, 'notifications');
   vrai(/matière/.test(so.unite_amont) && /proposition/.test(so.unite_propositions) && so.unite === 'post', 'unités séparées');
   vrai(m2.trous.some((t) => /taux_capture/.test(t)) && !m2.trous.some((t) => /relais_social_qualifications/.test(t)), 'trous');
 });
 
 await test('3 ter. réconciliation de captation : un acte Maintenance appliqué SANS changement de statut et jamais qualifié (défaut de Soyaux) est compté non capté et listé', async () => {
-  const schema = [...LIGNES.schema, ...['event_key', 'case_id', 'classe', 'motif', 'capte_at', 'maj_at'].map((c) => ({ table_name: 'relais_social_qualifications', column_name: c }))];
-  const { sql: s3, vues: v3 } = fauxSql({ lignes: { ...LIGNES, schema,
-    social_captation: [{ origine: 'maintenance', attendues: 3, manquantes: 1, ids: ['FR-2026-0137'] }, { origine: 'mise_a_jour_fiche', attendues: 1, manquantes: 0, ids: null }] } });
+  const schema = [...LIGNES.schema, ...['event_key', 'case_id', 'classe', 'motif', 'capte_at', 'maj_at'].map((c) => ({ table_name: 'relais_social_qualifications', column_name: c })),
+    ...['event_id', 'event_type', 'libelle_public'].map((c) => ({ table_name: 'case_events', column_name: c }))];
+  const J = '2026-12-08T10:00:00Z', K = 'case_update|FR-2026-0137|';
+  const { sql: s3, vues: v3 } = fauxSql({ lignes: { ...LIGNES, schema, social_captation: [
+    // MÊME affaire, MÊME jour, deux matières approuvées : un changement de statut (qualifié) et un acte sans changement de statut (jamais qualifié — Soyaux).
+    { case_id: 'FR-2026-0137', origine: 'maintenance', decided_at: J, avant: 'enquête', apres: 'mise en examen', event_id: 'aaaa1111-x', type: 'mesure_procédurale', libelle: 'Mise en examen.', cles: [`${K}mise-en-examen`] },
+    { case_id: 'FR-2026-0137', origine: 'maintenance', decided_at: J, avant: 'mise en examen', apres: null, event_id: 'bd3c7a9e-a432', type: 'mesure_procédurale', libelle: 'Selon la presse, la personne mise en cause a été remise en liberté sous contrôle judiciaire.', cles: [`${K}mise-en-examen`] },
+    // acte mineur (hors règle maîtresse) : jamais attendu, compté à part
+    { case_id: 'FR-2026-0137', origine: 'maintenance', decided_at: J, avant: 'mise en examen', apres: null, event_id: 'cccc3333-x', type: 'mobilisation', libelle: 'Selon la presse, des parents ont tenu un rassemblement.', cles: [] },
+    { case_id: 'FR-2026-0144', origine: 'publication', decided_at: J, cles: ['new_case|FR-2026-0144'] }] } });
   const m3 = await mesurer(s3);
   const so = m3.flux.social;
-  vrai(so.captation_attendues === 4 && so.captation_manquantes === 1 && so.taux_capture === 0.75, 'comptes de captation');
-  vrai(so.ids_non_captees.includes('FR-2026-0137') && so.captation_par_origine.maintenance.manquantes === 1, 'affaire non captée listée par origine');
-  // Indépendance : l'attendu ne reprend PAS la sélection du relais (aucun filtre sur le changement de statut ni sur le type d'acte) ; lecture bornée par la fenêtre.
+  vrai(so.captation_attendues === 3 && so.captation_manquantes === 1 && so.taux_capture === 0.667 && so.captation_hors_doctrine === 1, `comptes de captation ${JSON.stringify(so.captation_par_origine)}`);
+  vrai(so.ids_non_captees.includes('FR-2026-0137') && so.captation_par_origine.maintenance.manquantes === 1 && so.captation_par_origine.maintenance.attendues === 2, 'la matière non captée est détectée malgré la matière captée de la même affaire le même jour');
+  // Indépendance : l'attendu n'est pas filtré comme la sélection du relais (aucun filtre SQL sur le changement de statut ni sur le type d'acte) ; lecture bornée par la fenêtre.
   const q = v3.find((t) => /m:social_captation/.test(t)) || '';
-  vrai(/state_proposals/.test(q) && /applied_event_id is not null/.test(q) && !/statut_propose/.test(q) && !/event_type/.test(q), 'attendu indépendant de la sélection du relais');
+  vrai(/state_proposals/.test(q) && /applied_event_id is not null/.test(q) && !/statut_avant is (not )?distinct/.test(q) && !/event_type\s*(=|in)/.test(q), 'attendu indépendant de la sélection du relais');
   vrai((q.match(/decided_at > now\(\) - \$::interval/g) || []).length === 3 && /^\s*\/\* m:social_captation \*\/ with/.test(q) && !/\b(insert|update|delete)\b/i.test(q), 'lecture seule, bornée par la fenêtre');
 });
 
