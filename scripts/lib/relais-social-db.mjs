@@ -96,7 +96,12 @@ export function portNeon(sql) {
       // MISES À JOUR DE FICHE approuvées après T0 (même circuit de validation : proposition « APPROUVER CETTE VERSION » acceptée par l'éditeur + revue d'empreinte) : étapes judiciaires nouvelles sans changement de statut
       // (audience / appel annoncés, renvoi) et paroles de parents nouvelles. Elles restent des « case_update » (aucune migration) ; la clé d'événement porte l'empreinte de la version et l'élément.
       const fiches = await sql`
-        select p.proposal_id::text pid, p.payload->'page'->>'case_id' case_id, p.payload->'page'->>'hash' hash, p.decided_at, p.payload->'page'->'mise_a_jour' maj, p.payload->'page'->'dossier' dossier,
+        select p.proposal_id::text pid, p.payload->'page'->>'case_id' case_id, p.payload->'page'->>'hash' hash, p.decided_at, jsonb_build_object('ajoutees', p.payload->'page'->'mise_a_jour'->'ajoutees', 'reactions_ajoutees', p.payload->'page'->'mise_a_jour'->'reactions_ajoutees') maj,
+               -- De la mise à jour, seuls « ajoutees » et « reactions_ajoutees » servent ci-dessous. Seules les paroles du dossier servent ici, et seulement quand la mise à jour en ajoute (reactions_ajoutees > 0, nombre écrit par le générateur) :
+               -- le dossier complet de chaque version acceptée pesait ~1,4 Mo par lecture (incident Neon 10/12/2026).
+               case when jsonb_typeof(p.payload->'page'->'mise_a_jour'->'reactions_ajoutees') = 'number'
+                    then case when (p.payload->'page'->'mise_a_jour'->'reactions_ajoutees')::numeric > 0
+                    then jsonb_build_object('reactions', p.payload->'page'->'dossier'->'reactions', 'paroles', p.payload->'page'->'dossier'->'paroles') end end dossier,
                c.publication_status::text ps, exists (select 1 from reviews r where r.case_id = c.case_id and r.decision = 'retirer') retire,
                (select min(r.reviewed_at) from reviews r where r.case_id = p.payload->'page'->>'case_id' and r.decision = 'validé' and r.reviewed_by ilike 'Adrien%'
                    and r.comment like '[Fiche approuvée %' and r.comment like '%hash=' || (p.payload->'page'->>'hash') || '%') approuvee_at
