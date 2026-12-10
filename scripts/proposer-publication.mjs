@@ -17,7 +17,7 @@ import { etatPublication, REVUE_VALIDATION, goPublication } from './lib/publicat
 import { geocoderCommune } from './lib/geocoder-commune.mjs';
 import { localisationDe, payloadPublication, cleDedup } from './lib/proposition-publication.mjs';
 import { messagePublication, boutons } from './lib/discovery-messages.mjs';
-import { readFileSync } from 'node:fs';
+import { readFileSync, appendFileSync } from 'node:fs';
 import { holdsPour } from './lib/holds.mjs';
 
 const A = process.argv.slice(2);
@@ -102,3 +102,5 @@ for (const { c, examen, cle, creation } of lot) {
   }
 }
 console.log(`propositions de publication : ${retenues.length} candidate(s) retenue(s), ${lot.length} traitée(s) (plafond ${MAX})${ECRIRE ? `, ${ecrites} créée(s), aucune envoyée` : ' — plan : aucune écriture, aucun envoi'}`);
+// Plafond atteint : le passage est marqué « travail resté en plan » (sny-clics) et le suivant est complet.
+if (process.env.GITHUB_OUTPUT && retenues.length > lot.length) appendFileSync(process.env.GITHUB_OUTPUT, 'reste=true\n');

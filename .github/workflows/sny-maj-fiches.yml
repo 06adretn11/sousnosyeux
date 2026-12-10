@@ -39,6 +39,7 @@ on:
 
 permissions:
   contents: write
+  actions: read   # garde : lire si le sny-clics déclencheur a fait un passage complet
 
 concurrency:
   group: sny-maj-fiches
@@ -48,7 +49,9 @@ jobs:
   maj:
     # T3 (02/12) : ce job PROPOSE, il ne publie rien. Un échec local de sny-clics (ex. une fiche en attente de déploiement au contrôle du site servi, 15:00)
     # ne doit pas priver toutes les affaires de leurs propositions de fiches : il part après un passage réussi OU en échec, jamais après un passage annulé.
-    if: ${{ github.event_name != 'workflow_run' || contains(fromJSON('["success","failure"]'), github.event.workflow_run.conclusion) }}
+    needs: garde
+    # Garde en panne (sortie absente) ⇒ passage : seul un « false » explicite le saute. La condition d'origine (jamais après un sny-clics annulé) est conservée.
+    if: ${{ !cancelled() && needs.garde.outputs.complet != 'false' && (github.event_name != 'workflow_run' || contains(fromJSON('["success","failure"]'), github.event.workflow_run.conclusion)) }}
     runs-on: ubuntu-latest
     timeout-minutes: 110  # premières fiches (2 × 25 min) + mises à jour (2 × 25 min) au pire, même délai de génération (DELAI_GENERATION_MS) dans les deux scripts
     env:
@@ -125,3 +128,23 @@ jobs:
       - name: Envoyer la proposition (une seule fois ; l'aperçu est sur main)
         if: ${{ steps.maj.outputs.change == 'true' || steps.premieres.outputs.change == 'true' || steps.enrichir.outputs.change == 'true' || steps.regenerer.outputs.change == 'true' }}
         run: node scripts/telegram-v0.mjs notifier-nouvelles 3
+
+  # GARDE (incident Neon 10/12/2026) : un sny-clics sauté par sa garde (mémoire inchangée) n'entraîne pas de passage ici ; ne lit que GitHub.
+  garde:
+    if: ${{ github.event_name != 'workflow_run' || contains(fromJSON('["success","failure"]'), github.event.workflow_run.conclusion) }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    outputs:
+      complet: ${{ steps.garde.outputs.complet }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+          sparse-checkout: scripts/garde-passage.mjs
+          sparse-checkout-cone-mode: false
+      - name: Le sny-clics déclencheur a-t-il fait un passage complet ? (GitHub seulement)
+        id: garde
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_CLICS: ${{ github.event.workflow_run.id }}
+        run: node scripts/garde-passage.mjs suite "$RUN_CLICS"

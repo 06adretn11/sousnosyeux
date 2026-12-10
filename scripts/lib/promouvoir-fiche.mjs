@@ -93,6 +93,19 @@ export function decider({ id, generee, revues, toutesRevues = null, isoles, hubs
 }
 
 /**
+ * SOBRIÉTÉ (incident Neon 10/12/2026) — affaires dont le dossier présent est, PARTOUT où il figure (isoles.json et Hubs), celui de la dernière approbation
+ * non ambiguë. Pour elles, `evaluerPromotions` ne peut rien planifier d'autre qu'une réécriture identique : leurs dossiers de proposition n'ont pas à être
+ * téléchargés. (Différence de journal seulement : ni ligne « conservé », ni alerte de chronologie sur une version déjà servie.)
+ */
+export function affairesAJour({ ids, revuesParAffaire, isoles, hubs = [] }) {
+  return new Set(ids.filter((id) => {
+    const der = derniereApprobation(revuesParAffaire.get(id) || [], id);
+    const presents = [isoles, ...hubs].map((m) => m?.dossiers?.[id]).filter(Boolean);
+    return !!der && !der.ambigu && presents.length > 0 && presents.every((d) => hashDossier(d) === der.hash);
+  }));
+}
+
+/**
  * SÉLECTION + DÉCISION pour des propositions ACCEPT portant un dossier (`--depuis-propositions`). Pur : mêmes entrées ⇒ même sortie, rejouable.
  * On détermine D'ABORD l'empreinte de la dernière approbation valide de chaque affaire, PUIS on cherche les propositions qui la portent — jamais « la
  * dernière ACCEPT par decided_at ». Le refus de chaque ancien candidat est consigné AVANT son exclusion (une sélection devenue vide ne l'efface pas).

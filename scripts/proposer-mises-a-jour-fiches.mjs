@@ -76,7 +76,7 @@ for (const g of groupesEnrichissement) console.log(`  · ${g.case_id} : ${g.sour
 // la candidate RÉCONCILIÉE (relecture complète sur la version servie, sans source nouvelle) repasse par sa propre proposition, donc un nouveau GO ; le GO de la version perdue
 // ne se transpose pas. Une réconciliation proposée (ou refusée) n'est jamais refaite ; un essai bloqué est retenté après 24 h.
 const accepts = await sql`select left(proposal_id::text, 8) id8, split_part(dedup_key, '|', 2) case_id, split_part(dedup_key, '|', 3) hash,
-  payload->'page'->'mise_a_jour'->>'precedent_hash' precedent, payload->'page'->'dossier' dossier
+  payload->'page'->'mise_a_jour'->>'precedent_hash' precedent, proposal_id::text pid
   from new_case_proposals where dedup_key like 'fiche|%' and decision = 'ACCEPT' and decided_at > now() - interval '60 days'`;
 const idsPerte = [...new Set(accepts.map((r) => r.case_id))].filter((id) => tousPublies.has(id) && !holds.has(id));
 const revuesPerte = idsPerte.length ? await sql`select case_id, reviewed_by, decision::text decision, comment from reviews where case_id = any(${idsPerte}) and comment like '[Fiche approuvée %'` : [];
@@ -86,6 +86,11 @@ for (const id of idsPerte) {
   const ok = empreintesApprouvees(revuesPerte.filter((r) => r.case_id === id), id);
   const perdues = versionsApprouveesPerdues({ servi: hashDossier(tousPublies.get(id).d), approuvees: accepts.filter((a) => a.case_id === id && ok.includes(a.hash)) });
   const aTraiter = reconciliationsATraiter({ perdues, essais: essaisPerte });
+  // Le dossier d'une version perdue n'est lu que pour la réconcilier (incident Neon 10/12/2026 : 60 jours de dossiers relus à chaque passage, ~1,5 Mo).
+  if (aTraiter.length) {
+    const dossiers = new Map((await sql`select proposal_id::text pid, payload->'page'->'dossier' dossier from new_case_proposals where proposal_id = any(${aTraiter.map((p) => p.pid)}::uuid[])`).map((r) => [r.pid, r.dossier]));
+    for (const p of aTraiter) p.dossier = dossiers.get(p.pid) ?? null;
+  }
   for (const p of perdues) console.log(`  · ${id} : version approuvée ${p.id8} (${p.hash}) NON SERVIE — même base que la version servie${aTraiter.includes(p) ? ' → candidate réconciliée' : ' (réconciliation déjà proposée ou décidée)'}`);
   if (aTraiter.length && !ecarts.groupes.some((g) => g.case_id === id)) { concurrentes.push({ case_id: id, sources: [], ks: aTraiter.map((p) => `concurrente:${p.hash}`), reconcilie: aTraiter }); if (!publie.has(id)) publie.set(id, tousPublies.get(id)); }
 }

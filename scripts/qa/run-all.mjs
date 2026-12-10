@@ -243,6 +243,11 @@ export const ETAPES = [
     bloquant: true,
   },
   {
+    nom: 'Sobriété Neon (10/12) — passage sauté seulement si rien n’a pu changer (doute ⇒ complet) ; lecture ciblée des dossiers sans changer aucun plan',
+    script: 'scripts/qa/test-sobriete-neon.mjs',
+    bloquant: true,
+  },
+  {
     nom: 'Avant envoi — ce qui ne peut pas aboutir n’est jamais soumis à décision (contrat d’application, parole sans date, création périmée, mises à jour concurrentes)',
     script: 'scripts/qa/test-preflight-envoi.mjs',
     bloquant: true,

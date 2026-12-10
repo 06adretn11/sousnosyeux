@@ -13,6 +13,11 @@ on:
         description: "Rang de la reprise automatique (publication abandonnée : main a avancé) — borné à 3"
         required: false
         default: "0"
+      complet:
+        description: "Forcer un passage complet (sinon la garde le saute quand rien n'a changé depuis le dernier passage complet de moins de 3 h)"
+        required: false
+        type: boolean
+        default: false
 
 # contents: write — seulement pour la projection publique d'une affaire DÉJÀ publiée, après QA (étapes finales ; sans effet si rien à projeter).
 permissions:
@@ -25,6 +30,9 @@ concurrency:
 
 jobs:
   clics:
+    needs: garde
+    # Garde en panne (sortie absente) ⇒ passage complet : seul un « false » explicite saute le passage.
+    if: ${{ !cancelled() && needs.garde.outputs.complet != 'false' }}
     runs-on: ubuntu-latest
     timeout-minutes: 20
     env:
@@ -52,6 +60,7 @@ jobs:
       # acceptation du déclenchement). Si son enregistrement a échoué (base indisponible après 3 tentatives), il est REJOUÉ ici (mêmes entrées),
       # 4 tentatives au plus en 24 h, sans nouveau clic d'Adrien. Idempotent : `traiter` ignore une mise à jour (update_id) déjà journalisée.
       - name: Reprendre les clics webhook non enregistrés (sans nouveau clic)
+        id: reprise_webhook
         continue-on-error: true
         env:
           GH_TOKEN: ${{ github.token }}
@@ -87,11 +96,18 @@ jobs:
       # PROPOSITION de publication (jamais une publication) : seules les NOUVELLES candidates examinées (validées après l'activation),
       # plafond 3 par passage, une proposition par candidate ; l'arriéré n'est jamais proposé sans demande explicite (--ids).
       - name: Proposer la publication des nouvelles candidates examinées (aucune publication)
+        id: proposer
         env:
           SNY_PUBLICATION_DEPUIS: '2026-10-11T14:19:00Z'
         run: node scripts/proposer-publication.mjs --ecrire
       - name: Envoyer les propositions non encore envoyées (une seule fois chacune)
-        run: node scripts/telegram-v0.mjs notifier-nouvelles 3
+        id: notifier
+        # Plafond de 3 par passage : s'il en reste, le passage est marqué « travail resté en plan » et le suivant (30 min) est complet.
+        # shell: bash ⇒ -o pipefail : un échec de notifier-nouvelles fait échouer l'étape malgré le tee.
+        shell: bash
+        run: |
+          node scripts/telegram-v0.mjs notifier-nouvelles 3 | tee "$RUNNER_TEMP/notifier.log"
+          if grep -Eq ', [1-9][0-9]* en attente' "$RUNNER_TEMP/notifier.log"; then echo "reste=true" >> "$GITHUB_OUTPUT"; fi
       # Même réconciliation que sny-telegram (filet de sécurité : rattrape ce qu'un passage interrompu aurait laissé en route).
       - name: Exécuter la suite d'une publication autorisée (projection ciblée)
         id: reconcile
@@ -158,6 +174,7 @@ jobs:
         continue-on-error: true
         run: node scripts/preparer-hub.mjs --ecrire --maj
       - name: Déposer l'aperçu de Hub sur main (dossier de revue + matière composée ; aucune page tant que PUBLIER LE HUB n'a pas son GO)
+        id: depot_hub
         if: ${{ !cancelled() && steps.hubs.outputs.change == 'true' }}
         continue-on-error: true
         run: |
@@ -176,12 +193,14 @@ jobs:
         env:
           HUB_SLUGS: ${{ steps.hubs.outputs.slugs }}
       - name: Annoncer les brouillons de Hub prêts (lien vérifié sur main)
+        id: annonce_hub
         if: ${{ !cancelled() }}
         continue-on-error: true
         run: node scripts/preparer-hub.mjs --annoncer --maj
       # Diagnostic territorial : la mémoire a changé → un Hub est-il à intégrer, enrichir ou proposer ? Notifie SEULEMENT si les compteurs ont bougé ;
       # ne publie jamais rien ; une panne du diagnostic ne bloque jamais la publication.
       - name: Diagnostic territorial (réévaluation des Hubs)
+        id: diagnostic
         if: ${{ !cancelled() }}
         continue-on-error: true
         run: node scripts/diagnostic-territoire.mjs --ecrire
@@ -195,9 +214,37 @@ jobs:
         continue-on-error: true
         run: node scripts/qa/run-all.mjs --composant social
       - name: Relais social factuel (réconciliation, diffusion, retraits) — inerte si désactivé
+        id: relais
         if: ${{ !cancelled() && steps.qa_social.outcome == 'success' }}
         continue-on-error: true
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           SNY_INSTAGRAM_AMORCAGE: ${{ vars.SNY_INSTAGRAM_AMORCAGE }}
         run: node scripts/diffuser-social.mjs --ecrire
+      # Lu par la garde du passage suivant (nom de l'étape = MARQUEUR_RESTE de scripts/garde-passage.mjs) : un passage réussi qui laisse du travail en plan
+      # (plafond d'envoi atteint, publication abandonnée, étape non bloquante en échec) rend le suivant complet, comme avant la garde.
+      - name: Travail resté en plan (le prochain passage sera complet)
+        if: ${{ !cancelled() && (steps.notifier.outputs.reste == 'true' || steps.proposer.outputs.reste == 'true' || steps.publier.outputs.abandon == 'true' || steps.reprise_webhook.outcome == 'failure' || steps.hubs.outcome == 'failure' || steps.depot_hub.outcome == 'failure' || steps.annonce_hub.outcome == 'failure' || steps.diagnostic.outcome == 'failure' || steps.qa_social.outcome == 'failure' || steps.relais.outcome == 'failure') }}
+        run: echo "travail resté en plan — la garde rendra le prochain passage complet"
+
+  # GARDE (incident Neon 10/12/2026) : ne lit que GitHub, jamais Neon. Saute le passage quand ni workflow écrivain, ni commit sur main, ni échec
+  # depuis le dernier passage complet réussi de moins de 3 h ; dans le doute, passage complet. Voir scripts/garde-passage.mjs.
+  garde:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    outputs:
+      complet: ${{ steps.garde.outputs.complet }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+          sparse-checkout: scripts/garde-passage.mjs
+          sparse-checkout-cone-mode: false
+      - name: Le passage a-t-il quelque chose à faire ? (GitHub seulement, Neon non sollicité)
+        id: garde
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPRISE: ${{ github.event.inputs.reprise || '0' }}
+          COMPLET: ${{ github.event.inputs.complet }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}   # getWebhookInfo seulement : webhook absent ou clics en attente ⇒ passage complet
+        run: node scripts/garde-passage.mjs clics
