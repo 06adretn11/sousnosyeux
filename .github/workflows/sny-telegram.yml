@@ -226,8 +226,16 @@ jobs:
         id: qa_social
         if: ${{ !cancelled() }}
         continue-on-error: true
-        run: node scripts/qa/run-all.mjs --composant social
+        run: |
+          set -o pipefail
+          node scripts/qa/run-all.mjs --composant social 2>&1 | tee "$RUNNER_TEMP/qa-social.log"
+      # Défaut A (10/12/2026) : la porte fermée n'est plus muette — l'éditeur est prévenu (une fois par cause et par 6 h). Jamais bloquant.
+      - name: Alerter si la porte sociale est fermée
+        if: ${{ !cancelled() && steps.qa_social.outcome == 'failure' }}
+        continue-on-error: true
+        run: node scripts/alerte-porte-sociale.mjs "$RUNNER_TEMP/qa-social.log"
       - name: Relais social factuel (réconciliation, diffusion, retraits) — inerte si désactivé
+        id: relais
         if: ${{ !cancelled() && steps.qa_social.outcome == 'success' }}
         continue-on-error: true
         env:

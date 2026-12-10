@@ -16,8 +16,22 @@ export const ledgerNeon = (sql) => ({
       permalien = coalesce(${p.permalien ?? null}, permalien), erreur = coalesce(${p.erreur ?? null}, erreur), updated_at = now() where event_key = ${k} and canal = ${c}`,
 });
 
+/**
+ * UNE matière, UN candidat : un acte validé par la Maintenance n'est pas candidat quand une mise à jour de fiche approuvée du même dossier rapporte déjà une étape
+ * du même type (même acte, chemin plus riche : le texte approuvé de la fiche). PURE, testée.
+ */
+export function dedoublonnerActes(candidats) {
+  const dejaFiche = new Set(candidats.filter((c) => c.sous_type === 'fiche_evolution').map((c) => `${c.case_id}|${c.etape?.type_relais ?? c.etape?.type}`));
+  return candidats.filter((c) => c.sous_type !== 'acte' || !dejaFiche.has(`${c.case_id}|${c.type_relais}`));
+}
+
 export function portNeon(sql) {
   const prop = (r) => (r ? { ...r, proposal_id: String(r.proposal_id) } : null);
+  // Migration 033 (additive) : présence lue UNE fois par processus. Absente ⇒ comportement d'avant, aucune erreur.
+  let m033;
+  const migration033 = async () => (m033 ??= (await sql`select to_regclass('public.relais_social_qualifications') is not null as q,
+      exists (select 1 from information_schema.columns where table_schema = 'public' and table_name = 'relais_social_propositions' and column_name = 'envoi_reclame_at') as r`)[0]);
+  const colonneReclamation = async () => !!(await migration033()).r;
   return {
     /** T0 : ligne unique, lue telle quelle (jamais recalculée). null si absente ou si la table n'existe pas encore. */
     async t0() {
@@ -93,6 +107,22 @@ export function portNeon(sql) {
            and p.decided_at >= ${T}::timestamptz and e.recorded_at >= ${T}::timestamptz
            and p.statut_propose is not null and p.statut_avant is distinct from p.statut_propose`;
       for (const m of maj) sortie.push({ type: 'case_update', case_id: m.case_id, event_id: m.event_id, statut_avant: m.avant, statut_apres: m.apres, propose_at: iso8(m.propose_at), decide_at: iso8(m.decided_at), evenement_enregistre_at: iso8(m.enregistre_at), ps: m.ps, retire: !!m.retire });
+      // ACTES SIGNIFICATIFS SANS CHANGEMENT DE STATUT validés par la Maintenance (10/12/2026, Soyaux FR-2026-0137 : remise en liberté du 08/12 jamais vue, faute de
+      // changement de statut et de mise à jour de fiche). Même circuit de validation (décision Telegram, événement enregistré ≥ T0) ; seuls les actes que la règle
+      // maîtresse du 03/12 reconnaît (typeEtapeRelayee : détention / liberté, procès, audience, appel, renvoi) deviennent candidats — jamais une mesure mineure.
+      const actes = await sql`
+        select p.proposal_id::text pid, p.case_id, p.statut_avant::text avant, p.created_at propose_at, p.decided_at, p.applied_event_id::text event_id, e.recorded_at enregistre_at,
+               e.event_type::text type, e.libelle_public libelle, c.publication_status::text ps,
+               exists (select 1 from reviews r where r.case_id = p.case_id and r.decision = 'retirer') retire
+          from state_proposals p join cases c using (case_id) join case_events e on e.event_id = p.applied_event_id
+         where p.decision = 'ACCEPT' and p.decided_by ilike '%Telegram%' and p.applied_event_id is not null
+           and p.decided_at >= ${T}::timestamptz and e.recorded_at >= ${T}::timestamptz
+           and (p.statut_propose is null or p.statut_avant is not distinct from p.statut_propose)`;
+      for (const a of actes) {
+        const t = typeEtapeRelayee({ type: a.type === 'appel' || a.type === 'renvoi' || a.type === 'audience' ? a.type : null, texte: a.libelle });
+        if (t) sortie.push({ type: 'case_update', sous_type: 'acte', case_id: a.case_id, event_id: a.event_id, statut_avant: a.avant, statut_apres: `acte-${String(a.event_id).slice(0, 8)}`, type_relais: t,
+          propose_at: iso8(a.propose_at), decide_at: iso8(a.decided_at), evenement_enregistre_at: iso8(a.enregistre_at), ps: a.ps, retire: !!a.retire });
+      }
       // MISES À JOUR DE FICHE approuvées après T0 (même circuit de validation : proposition « APPROUVER CETTE VERSION » acceptée par l'éditeur + revue d'empreinte) : étapes judiciaires nouvelles sans changement de statut
       // (audience / appel annoncés, renvoi) et paroles de parents nouvelles. Elles restent des « case_update » (aucune migration) ; la clé d'événement porte l'empreinte de la version et l'élément.
       const fiches = await sql`
@@ -115,7 +145,7 @@ export function portNeon(sql) {
         (f.maj?.ajoutees || []).map((e) => ({ e, t: typeEtapeRelayee(e) })).filter(({ e, t }) => t && t !== e.type).forEach(({ e, t }, k) => sortie.push({ ...base, sous_type: 'fiche_evolution', event_id: `fiche:${h8}:liberte${k}`, statut_apres: `liberte-${h8}-${k}`, etape: { ...e, type_relais: t } }));
         if ((f.maj?.reactions_ajoutees || 0) > 0) [...(f.dossier?.reactions || []), ...(f.dossier?.paroles || [])].forEach((r, i) => { if (/d’enfant concerné/.test(r.acteur || '')) sortie.push({ ...base, sous_type: 'fiche_temoignage', event_id: `fiche:${h8}:parole${i}`, statut_apres: `parole-${h8}-${i}`, reaction: i, parole: { acteur: r.acteur ?? null, citations: r.citations ?? null, paraphrase: r.paraphrase ?? null } }); });
       }
-      return sortie;
+      return dedoublonnerActes(sortie);
     },
 
     async propositionParEvenement(k) { return prop((await sql`select * from relais_social_propositions where event_key = ${k}`)[0]); },
@@ -128,10 +158,21 @@ export function portNeon(sql) {
         on conflict (event_key) do nothing returning *`;
       return prop(r[0]);
     },
-    /** Envoi Telegram une seule fois : réclamation atomique avant l'appel (-1), identifiant réel après. Une réclamation abandonnée depuis > 30 min est rendue. */
+    /**
+     * Envoi Telegram une seule fois : réclamation atomique avant l'appel (-1), identifiant réel après. Une réclamation abandonnée depuis > 30 min (passage interrompu
+     * entre la réclamation et l'enregistrement de l'identifiant) est REPRISE, mais son issue est INCERTAINE (Telegram a pu recevoir le message) : le renvoi le dit.
+     * L'âge se mesure à l'horodatage de la RÉCLAMATION (migration 033) ; sans la colonne, à la création (comportement d'avant).
+     * @returns {Promise<false|{incertain:boolean}>}
+     */
     async reclamerEnvoi(id) {
-      await sql`update relais_social_propositions set telegram_message_id = null where proposal_id = ${id}::uuid and telegram_message_id = -1 and created_at < now() - interval '30 minutes'`;
-      return (await sql`update relais_social_propositions set telegram_message_id = -1 where proposal_id = ${id}::uuid and telegram_message_id is null and decision is null returning 1 x`).length === 1;
+      const horo = await colonneReclamation();
+      const repris = horo
+        ? await sql`update relais_social_propositions set telegram_message_id = null where proposal_id = ${id}::uuid and telegram_message_id = -1 and coalesce(envoi_reclame_at, created_at) < now() - interval '30 minutes' returning 1 x`
+        : await sql`update relais_social_propositions set telegram_message_id = null where proposal_id = ${id}::uuid and telegram_message_id = -1 and created_at < now() - interval '30 minutes' returning 1 x`;
+      const ok = horo
+        ? await sql`update relais_social_propositions set telegram_message_id = -1, envoi_reclame_at = now() where proposal_id = ${id}::uuid and telegram_message_id is null and decision is null returning 1 x`
+        : await sql`update relais_social_propositions set telegram_message_id = -1 where proposal_id = ${id}::uuid and telegram_message_id is null and decision is null returning 1 x`;
+      return ok.length === 1 ? { incertain: repris.length === 1 } : false;
     },
     async noterEnvoi(id, mid) { await sql`update relais_social_propositions set telegram_message_id = ${mid ?? -2} where proposal_id = ${id}::uuid`; },
     async libererEnvoi(id) { await sql`update relais_social_propositions set telegram_message_id = null where proposal_id = ${id}::uuid and telegram_message_id = -1`; },
@@ -156,7 +197,25 @@ export function portNeon(sql) {
           and (p.resolution is null or p.resolution = 'publie') and not (${canaux}::text[] <@ coalesce(p.canaux_autorises, '{}'::text[]))
         returning 1 x`).length === 1;
     },
-    async propositionsExpirees(now) { return (await sql`select proposal_id::text proposal_id from relais_social_propositions where decision is null and expire_at < ${iso(now)}::timestamptz`); },
+    async propositionsExpirees(now) { return (await sql`select proposal_id::text proposal_id, case_id, telegram_message_id from relais_social_propositions where decision is null and expire_at < ${iso(now)}::timestamptz`); },
+    /**
+     * QUALIFICATION SOCIALE PAR MATIÈRE (migration 033) : une ligne par clé d'événement de BASE ; la première qualification est conservée, la dernière mise à jour.
+     * Écriture SEULEMENT des matières dont la qualification a changé (aucune réécriture d'un état inchangé) : une lecture + au plus une écriture groupée par passage.
+     */
+    async qualificationsConnues(cles) { // lecture ciblée : les seules matières du passage (aucun parcours de table)
+      if (!(await migration033()).q) return null;
+      if (!cles?.length) return new Map();
+      return new Map((await sql`select event_key, classe, motif from relais_social_qualifications where event_key = any(${cles}::text[])`).map((r) => [r.event_key, r]));
+    },
+    async enregistrerQualifications(lignes) {
+      if (!lignes.length || !(await migration033()).q) return 0;
+      const col = (k) => lignes.map((l) => l[k] ?? null);
+      await sql`insert into relais_social_qualifications (event_key, case_id, type_event, sous_type, premiere_classe, premier_motif, classe, motif, etape)
+        select * from unnest(${col('event_key')}::text[], ${col('case_id')}::text[], ${col('type_event')}::text[], ${col('sous_type')}::text[], ${col('classe')}::text[], ${col('motif')}::text[], ${col('classe')}::text[], ${col('motif')}::text[], ${col('etape')}::text[])
+        on conflict (event_key) do update set classe = excluded.classe, motif = excluded.motif, etape = excluded.etape, maj_at = now()
+        where relais_social_qualifications.classe is distinct from excluded.classe or relais_social_qualifications.motif is distinct from excluded.motif`;
+      return lignes.length;
+    },
     async propositionsAvecGo() { return (await sql`select * from relais_social_propositions where decision in ('GO_XF', 'GO_F', 'GO_X') and resolution is null order by decided_at`).map(prop); },
     async resoudre(id, resolution) { await sql`update relais_social_propositions set resolution = ${resolution}, resolved_at = now() where proposal_id = ${id}::uuid and resolution is null`; },
     async noterNotif(id, quoi) {

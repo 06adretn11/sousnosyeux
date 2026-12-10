@@ -40,6 +40,9 @@ export const GABARITS = Object.freeze({
   fait_x: '{commune} · {etablissement} : {libelle} pour {qualif} (selon {media}).',
   phrase: '{phrase}',
   libelle_evenement: '{libelle} (selon {media}).', // le point final du libellé est reporté après l'attribution (typographie seule)
+  // Même forme pour une phrase approuvée du dossier qui ne nomme AUCUN média mais dont l'étape du dossier documente l'article (10/12/2026, Paris 0151 :
+  // le lien « Source » doit être celui d'un média nommé — le texte le nomme désormais, sans rien rédiger).
+  phrase_selon: '{phrase} (selon {media}).',
   parole: '{acteur} ({qualite}, {date}) : « {citation} »',
   // X, prise de parole (format standard) : l'évocation est une phrase approuvée par l'éditeur pour la citation exacte (data/evocations-paroles.json) ; la citation elle-même est sur le visuel.
   parole_x: '{commune} · {lieu} : {acteur} évoque {evocation}.',
@@ -618,7 +621,16 @@ export function composerPilote({ scenario, M, publiques, site, redirections = {}
   const segFait = (p, role = 'fait') => p.parole
     ? seg('parole', { acteur: champ(p.acteur, p.origine + '.acteur'), qualite: champ(p.qualite, p.origine + '.qualite'), date: champ(p.date, p.origine + '.date'), citation: champ(p.citation, p.origine + '.citations') }, role, preuve(p, srcLien, validationDe(p.origine)))
     : p.origine.startsWith('evenement') ? seg('libelle_evenement', { libelle: champ(sansPointFinal(p.texte), p.origine), media: champ(p.media, p.origine + '.source.media') }, role, preuve(p, srcLien, validationDe(p.origine)))
-      : phrase(p.texte, p.origine, role, preuve(p, p.origine.startsWith('site') ? (role === 'reserve' && srcLien ? srcLien : sourceDuSite(M)) : p.origine.startsWith('matiere') ? srcLien : srcDe(p.texte) ?? srcLien, validationDe(p.origine)));
+      : phraseAttribuee(p, role, p.origine.startsWith('site') ? (role === 'reserve' && srcLien ? srcLien : sourceDuSite(M)) : p.origine.startsWith('matiere') ? srcLien : srcDe(p.texte) ?? srcLien);
+  // Fait ou contexte du dossier qui ne nomme aucun média : si l'étape du dossier qui porte EXACTEMENT ce texte documente l'article lié, le média est nommé
+  // (« … (selon tf1info). », forme de libelle_evenement). Sinon, phrase inchangée (le contrôleur juge).
+  function phraseAttribuee(p, role, src) {
+    const documente = src && ['fait', 'contexte'].includes(role) && p.origine.startsWith('dossier') && /\.$/.test(p.texte)
+      && !sourcesNommees(p.texte, M.sources).length && (M.d?.deroule || []).some((x) => x.texte === p.texte) && sourcesDePhrase(p.texte, M).some((s) => s.url === src.url);
+    return documente
+      ? seg('phrase_selon', { phrase: champ(sansPointFinal(p.texte), p.origine), media: champ(src.media, 'source.media') }, role, preuve(p, src, validationDe(p.origine)))
+      : phrase(p.texte, p.origine, role, preuve(p, src, validationDe(p.origine)));
+  }
   const segRes = (r) => segFait(r, 'reserve');
   const type = scenario.famille === 'evolution' ? 'case_update' : 'new_case';
   const fiche = !!M.empreinte;
@@ -810,7 +822,7 @@ export function valeursAutorisees(M, site) {
   if (M.d) {
     for (const t of M.d.etat_actuel || []) add(t);
     if (typeof M.d.accroche_courte === 'string') add(M.d.accroche_courte.trim());
-    for (const x of M.d.deroule || []) add(x.texte);
+    for (const x of M.d.deroule || []) { add(x.texte); add(sansPointFinal(x.texte)); } // sans point final : gabarit phrase_selon (point reporté après l'attribution)
     for (const p of phrasesDe(M.d.faits)) add(p);
     for (const r of [...(M.d.reactions || []), ...(M.d.paroles || [])]) { add(r.acteur); add(r.qualite); add(dateLongue(r.date)); for (const c of r.citations || []) add(c.texte); if (/Une prise de parole n’établit pas son contenu\./.test(r.etabli || '')) add('Une prise de parole n’établit pas son contenu.'); }
   }
@@ -881,7 +893,7 @@ export function verifierPost(post, canal, M, site, redirections = {}) {
   const parLigneSource = segs.some((s) => s.gabarit === 'parole_x');
   ok('le lien « Source » est celui d’un média nommé dans le texte (prise de parole X : la ligne « Source : média » fait l’attribution)', lies.length > 0 && lies.every((s) => parLigneSource || sourcesNommees(corps, new Map([[s.url, s]])).length === 1), lies.map((s) => s.media).join(', '));
   // V4.1 (S03) : concordance média cité ↔ passage ↔ adresse. Une affirmation qui nomme un média est prouvée par l'article de CE média.
-  const discord = segs.filter((s) => ['fait', 'contexte'].includes(s.role) && s.gabarit === 'phrase' && s.preuve?.source?.url).filter((s) => {
+  const discord = segs.filter((s) => ['fait', 'contexte'].includes(s.role) && ['phrase', 'phrase_selon'].includes(s.gabarit) && s.preuve?.source?.url).filter((s) => {
     const n = sourcesNommees(s.texte, M.sources);
     return n.length && !n.some((x) => x.url === s.preuve.source.url);
   });

@@ -23,7 +23,7 @@ const TABLES = {
   state_proposals: ['proposal_id', 'case_id', 'created_at', 'decision', 'decided_at', 'analysis_action', 'applied_event_id', 'payload'],
   telegram_journal: ['at', 'kind', 'update_id', 'cle', 'resultat', 'details'],
   cases: ['case_id', 'publication_status'],
-  relais_social_propositions: ['proposal_id', 'case_id', 'canaux_proposes', 'canaux_autorises', 'decision', 'decided_at', 'resolution', 'resolved_at', 'expire_at', 'created_at'],
+  relais_social_propositions: ['proposal_id', 'case_id', 'canaux_proposes', 'canaux_autorises', 'decision', 'decided_at', 'resolution', 'resolved_at', 'expire_at', 'created_at', 'telegram_message_id'],
   diffusions_sociales: ['case_id', 'etat', 'envoye_at', 'updated_at', 'created_at'],
 };
 const D = '2026-12-01T10:00:00Z';
@@ -112,8 +112,23 @@ await test('2. valeurs lues : discovery, maintenance, fiches, hubs, social', () 
 
 await test('3. étapes non mesurables : null (pas 0) avec un trou', () => {
   vrai(m.flux.premieres_fiches.publiees === null && m.flux.hubs.publiees === null && m.flux.social.detectees === null, 'étapes non mesurables ≠ null');
-  vrai(m.trous.some((t) => /premieres_fiches\.publiees/.test(t)) && m.trous.some((t) => /social\.detectees/.test(t)), 'trous manquants');
+  // social.detectees : table de qualification (033) absente de ce schéma ⇒ null + trou « absent en base » (jamais 0)
+  vrai(m.trous.some((t) => /premieres_fiches\.publiees/.test(t)) && m.trous.some((t) => /absent en base : .*relais_social_qualifications/.test(t)), 'trous manquants');
   vrai(m.qualite.recidives === null && m.trous.some((t) => /recidives/.test(t)), 'récidives : null + trou');
+});
+
+await test('3 bis. social par matière (033) : détectées / qualifiées / écartées par classe, taux explicable, notifications par proposition', async () => {
+  const schema = [...LIGNES.schema, ...['event_key', 'case_id', 'classe', 'motif', 'capte_at', 'maj_at'].map((c) => ({ table_name: 'relais_social_qualifications', column_name: c }))];
+  const { sql: s2 } = fauxSql({ lignes: { ...LIGNES, schema,
+    social_propositions: [{ ...LIGNES.social_propositions[0], creees: 4, notifiees: 3, expirees_non_notifiees: 1 }],
+    social_qualifications: [{ classe: 'proposee', n: 2, expliquees: 2 }, { classe: 'documentaire', n: 5, expliquees: 5 }, { classe: 'technique', n: 2, expliquees: 1 }, { classe: 'attente', n: 1, expliquees: 1 }] } });
+  const m2 = await mesurer(s2);
+  const so = m2.flux.social;
+  vrai(so.detectees === 10 && so.qualifiees === 2 && so.ecartees === 5 && so.par_classe.attente === 1 && so.par_classe.technique === 2, 'comptes par matière');
+  vrai(so.taux_qualification_explicable === 0.9, 'taux explicable');
+  vrai(so.notifiees === 3 && so.expirees_non_notifiees === 1 && so.taux_notification === 0.75, 'notifications');
+  vrai(/matière/.test(so.unite_amont) && /proposition/.test(so.unite_propositions) && so.unite === 'post', 'unités séparées');
+  vrai(m2.trous.some((t) => /taux_capture/.test(t)) && !m2.trous.some((t) => /relais_social_qualifications/.test(t)), 'trous');
 });
 
 await test('4. GO : échecs et abandons comptés ET listés, repris non comptés comme échec', () => {

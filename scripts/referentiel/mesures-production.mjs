@@ -56,8 +56,9 @@ const ATTENDU = {
   state_proposals: ['proposal_id', 'case_id', 'created_at', 'decision', 'decided_at', 'analysis_action', 'applied_event_id', 'payload'],
   telegram_journal: ['at', 'kind', 'update_id', 'cle', 'resultat', 'details'],
   cases: ['case_id', 'publication_status'],
-  relais_social_propositions: ['proposal_id', 'case_id', 'canaux_proposes', 'canaux_autorises', 'decision', 'decided_at', 'resolution', 'resolved_at', 'expire_at', 'created_at'],
+  relais_social_propositions: ['proposal_id', 'case_id', 'canaux_proposes', 'canaux_autorises', 'decision', 'decided_at', 'resolution', 'resolved_at', 'expire_at', 'created_at', 'telegram_message_id'],
   diffusions_sociales: ['case_id', 'etat', 'envoye_at', 'updated_at', 'created_at'],
+  relais_social_qualifications: ['event_key', 'case_id', 'classe', 'motif', 'capte_at', 'maj_at'], // 033
 };
 
 /** Le prédicat « proposition Discovery » : tout new_case_proposals qui n'est ni fiche, ni publication, ni Hub (clés : lib/fiche-page cleDedupFiche, proposer-publication, lib/hub-brouillon, lib/hub-publication). */
@@ -73,7 +74,8 @@ export async function mesurer(sql) {
       premieres_fiches: fluxVide('affaire', { refusees: null, incidents: null }),
       mises_a_jour: fluxVide('affaire', { refusees: null, incidents: null }),
       hubs: fluxVide('proposition', { unite_amont: 'diagnostic de territoire (detectees)', refusees: null, incidents: null }),
-      social: fluxVide('post', { refusees: null, obsoletes: null, expirees: null, echecs: null, stock_propositions: null }),
+      social: fluxVide('post', { unite_amont: 'matière éditoriale (detectees, qualifiees, ecartees, par_classe)', unite_propositions: 'proposition Telegram (notifiees, expirees_non_notifiees, taux_notification)',
+        refusees: null, obsoletes: null, expirees: null, echecs: null, stock_propositions: null, par_classe: null, taux_qualification_explicable: null, notifiees: null, expirees_non_notifiees: null, taux_notification: null }),
     },
     go: { recus: null, enregistres: null, appliques: null, en_attente: null, echoues: null, abandonnes: null, non_verifies: null, obsoletes: null, autres: null, ids_echoues: [], ids_en_attente: [] },
     motifs: { par_code: {}, par_classe: {}, sources: [] },
@@ -246,13 +248,18 @@ export async function mesurer(sql) {
         coalesce(sum(cardinality(coalesce(canaux_autorises, '{}'::text[]))) filter (where decided_at > now() - ${FENETRE}::interval and decision like 'GO%'), 0)::int approuvees,
         count(*) filter (where decided_at > now() - ${FENETRE}::interval and decision = 'REFUS')::int refusees,
         count(*) filter (where resolved_at > now() - ${FENETRE}::interval and (resolution like 'obsolete%' or resolution like 'bloque%'))::int obsoletes,
-        count(*) filter (where resolved_at > now() - ${FENETRE}::interval and resolution = 'expiree')::int expirees,
+        count(*) filter (where resolved_at > now() - ${FENETRE}::interval and resolution like 'expiree%')::int expirees,
+        count(*) filter (where resolved_at > now() - ${FENETRE}::interval and resolution like 'expiree: non notifi%')::int expirees_non_notifiees,
+        count(*) filter (where created_at > now() - ${FENETRE}::interval)::int creees,
+        count(*) filter (where created_at > now() - ${FENETRE}::interval and telegram_message_id > 0)::int notifiees,
         count(*) filter (where created_at <= now() - ${FENETRE}::interval and decision is null and resolution is null and expire_at > now())::int stock_propositions,
         (array_agg(distinct case_id) filter (where created_at > now() - ${FENETRE}::interval))[1:10] ids
       from relais_social_propositions`)) ?? [];
     if (r) {
       Object.assign(F.social, { proposees: n(r.proposees), approuvees: n(r.approuvees), refusees: n(r.refusees), obsoletes: n(r.obsoletes), expirees: n(r.expirees),
-        stock_propositions: n(r.stock_propositions), ids: idsSurs(r.ids) });
+        stock_propositions: n(r.stock_propositions), ids: idsSurs(r.ids), notifiees: n(r.notifiees), expirees_non_notifiees: n(r.expirees_non_notifiees),
+        taux_notification: r.creees ? Math.round((1000 * r.notifiees) / r.creees) / 1000 : null });
+      if (!r.creees) trous.push('social.taux_notification : aucune proposition créée dans la fenêtre — non calculable (pas 0)');
       if (r.refusees) ajouterMotif(sortie.motifs, 'REFUS_EDITEUR', r.refusees);
     }
   }
@@ -272,7 +279,20 @@ export async function mesurer(sql) {
       if (r.echecs) ajouterMotif(sortie.motifs, 'DIFFUSION_ECHEC', r.echecs);
     }
   }
-  trous.push('social.detectees / qualifiees / ecartees : les candidats du relais sont recalculés à chaque passage (portNeon.candidats), jamais stockés — non mesurables');
+  // Qualification par matière (033) : une ligne par matière vue par le relais, écrite seulement quand sa qualification change.
+  if (dispo('relais_social_qualifications')) {
+    const rows = await lire(trous, 'social : qualifications', () => sql`/* m:social_qualifications */ select classe, count(*)::int n,
+        count(*) filter (where motif is not null and motif <> '')::int expliquees
+      from relais_social_qualifications where capte_at > now() - ${FENETRE}::interval or maj_at > now() - ${FENETRE}::interval group by classe`);
+    if (rows) {
+      const par = Object.fromEntries(rows.map((x) => [x.classe, n(x.n)]));
+      const tot = rows.reduce((a, x) => a + x.n, 0), expl = rows.reduce((a, x) => a + x.expliquees, 0);
+      const somme = (...k) => k.reduce((a, x) => a + (par[x] ?? 0), 0);
+      Object.assign(F.social, { detectees: tot, qualifiees: somme('proposee', 'eligible'), ecartees: somme('non_pertinente', 'documentaire', 'dedupliquee'), par_classe: par,
+        taux_qualification_explicable: tot ? Math.round((1000 * expl) / tot) / 1000 : null });
+    }
+  }
+  trous.push('social.taux_capture : la matière approuvée non vue par le relais ne laisse aucune trace en base — mesurée par le rejeu hors ligne (scripts/rejeu-social.mjs), pas ici');
 
   // ---- GO TELEGRAM ---------------------------------------------------------------------------------------------------------------------------------------
   if (dispo('telegram_journal')) {

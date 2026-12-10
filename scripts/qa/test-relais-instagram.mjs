@@ -77,12 +77,12 @@ function monde({ t0, igT0 = undefined, candidats = [], ps = {}, retire = {} } = 
     propositionsInstagramAvecGo: async () => w.props.filter((p) => p.decision === 'GO_I' && !p.resolution).map(clone),
     propositionParCle: async (cle) => { const r = w.props.filter((p) => p.proposal_id.startsWith(cle)); return r.length === 1 ? clone(r[0]) : null; },
     creerProposition: async (p) => { if (w.props.some((x) => x.event_key === p.event_key)) return null; const row = { ...clone(p), proposal_id: sha256(p.event_key).slice(0, 8) + '-0000-4000-8000-000000000000', decision: null, canaux_autorises: null, resolution: null, telegram_message_id: null, notif_programme_at: null, notif_publie_at: null, created_at: new Date() }; w.props.push(row); return clone(row); },
-    reclamerEnvoi: async (id) => { const p = parId(id); if (p && p.telegram_message_id == null && !p.decision) { p.telegram_message_id = -1; return true; } return false; },
+    reclamerEnvoi: async (id) => { const p = parId(id); if (!p || p.decision) return false; let incertain = false; if (p.telegram_message_id === -1 && w.reclamationAbandonnee?.(p)) { p.telegram_message_id = null; incertain = true; } if (p.telegram_message_id == null) { p.telegram_message_id = -1; return { incertain }; } return false; },
     noterEnvoi: async (id, mid) => { parId(id).telegram_message_id = mid ?? -2; },
     libererEnvoi: async (id) => { const p = parId(id); if (p.telegram_message_id === -1) p.telegram_message_id = null; },
     decider: async (id, { decision, canaux, now, resolution }) => { const p = parId(id); if (!p || p.decision) return false; p.decision = decision; p.canaux_autorises = canaux; p.decided_at = now; p.resolution = resolution ?? null; return true; },
     ajouterGo: async (id, { canaux, now }) => { const p = parId(id); if (!p || ['REFUS', 'EXPIREE'].includes(p.decision) || (p.resolution && p.resolution !== 'publie') || canaux.every((k) => (p.canaux_autorises || []).includes(k))) return false; const u = [...new Set([...(p.canaux_autorises || []), ...canaux])].sort(); p.canaux_autorises = u; p.decision = u.includes('x') && u.includes('facebook') ? 'GO_XF' : u.includes('x') ? 'GO_X' : u.includes('facebook') ? 'GO_F' : 'GO_I'; p.decided_at = p.decided_at ?? now; p.resolution = null; p.notif_programme_at = null; p.notif_publie_at = null; return true; },
-    propositionsExpirees: async (now) => w.props.filter((p) => !p.decision && new Date(p.expire_at) < now).map((p) => ({ proposal_id: p.proposal_id })),
+    propositionsExpirees: async (now) => w.props.filter((p) => !p.decision && new Date(p.expire_at) < now).map((p) => ({ proposal_id: p.proposal_id, case_id: p.case_id, telegram_message_id: p.telegram_message_id ?? null })),
     propositionsAvecGo: async () => w.props.filter((p) => ['GO_XF', 'GO_F', 'GO_X'].includes(p.decision) && !p.resolution).map(clone),
     resoudre: async (id, r) => { const p = parId(id); if (!p.resolution) p.resolution = r; },
     noterNotif: async (id, q) => { const p = parId(id); if (q === 'programme') p.notif_programme_at = p.notif_programme_at ?? new Date(); else p.notif_publie_at = p.notif_publie_at ?? new Date(); },
@@ -309,6 +309,14 @@ console.log('\nE. Proposition Telegram, GO Instagram et décisions');
   verifie('16. envoi Telegram impossible → la proposition reste « à envoyer » (réclamation rendue)', igProps(wt).length === 1 && igProps(wt)[0].telegram_message_id === null);
   wt.pannes.telegram = false; await cycleInstagram(deps(wt, new Date(now.getTime() + 6e4)));
   verifie('16b. nouvel essai au passage suivant : UNE proposition, message envoyé', igProps(wt).length === 1 && propositionsTg(wt).length === 1 && igProps(wt)[0].telegram_message_id != null);
+  // 10/12/2026 : Telegram HS jusqu'à l'expiration → « non notifiée » (jamais vue : pas un refus), alerte, puis reprise sous une clé distincte au passage suivant.
+  const wn = prepare(); wn.pannes.telegram = true; await cycleInstagram(deps(wn, now));
+  await cycleInstagram(deps(wn, new Date(now.getTime() + 49 * H)));
+  wn.pannes.telegram = false; await cycleInstagram(deps(wn, new Date(now.getTime() + 50 * H)));
+  const [ig0, ig1] = igProps(wn);
+  verifie('16c. expirée SANS notification → « non notifiée », puis reproposée (clé distincte « -n »), notifiée une fois, aucune publication',
+    /^expiree: non notifi/.test(ig0?.resolution ?? '') && ig1 && /-n[0-9a-f]{4}$/.test(ig1.event_key) && ig1.telegram_message_id > 0 && propositionsTg(wn).length === 1 && wn.creations() === 0,
+    JSON.stringify(igProps(wn).map((p) => [p.event_key.slice(-14), p.resolution, p.telegram_message_id])));
   // Pannes de rendu / d'hébergement → silence
   const wh = prepare(); wh.pannes.hebergement = true; await cycleInstagram(deps(wh, now));
   verifie('17. hébergement du média impossible → silence, aucune proposition, aucun message', igProps(wh).length === 0 && wh.telegram.length === 0);

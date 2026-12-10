@@ -110,6 +110,9 @@ export function rapport({ reg = vue(), ecarts = verifier({}).ecarts, b = banc(),
     L.push(`| Flux (unité) | ${ETAPES.join(' | ')} | stock ouvert | identifiants |`, `|---|${ETAPES.map(() => '---').join('|')}|---|---|`);
     for (const [k, f] of Object.entries(m.flux || {})) L.push(`| ${k} (${f.unite_amont ? `${f.unite_amont.split(' ')[0]} → ` : ''}${f.unite}) | ${ETAPES.map((e) => nm(f[e])).join(' | ')} | ${nm(f.stock_ouvert)} | ${(f.ids || []).slice(0, 5).join(', ') || '—'} |`);
     const dos = m.dossiers; L.push(`| dossiers éditoriaux (proposition à examiner) | ${dos ? Object.entries(dos).map(([k, d]) => `${k} : ${d.semaine} cette semaine, ${d.total} au total, dernière rédaction ${d.derniere_redaction ?? 'n/m'}`).join(' ; ') || 'aucune proposition' : 'n/m'} |||||||| ${dos ? Object.values(dos).flatMap((d) => d.ids).slice(0, 5).join(', ') || '—' : '—'} |`);
+    const so = m.flux?.social;
+    if (so) L.push('', `- **Relais social — matières** (qualification par passage, migration 033) : ${so.par_classe ? liste(so.par_classe) : 'n/m'} · qualification explicable ${nm(so.taux_qualification_explicable)}`,
+      `- **Relais social — propositions** : notifiées ${nm(so.notifiees)} · expirées sans notification ${nm(so.expirees_non_notifiees)} · taux de notification ${nm(so.taux_notification)}`);
     L.push('', '« n/m » = non mesurable aujourd’hui (voir trous d’observabilité), jamais zéro. Les colonnes detectees/qualifiees/ecartees comptent l’unité amont quand elle est indiquée (signal, territoire) ; « publiees » discovery = candidates (stock compris) publiées sur GO dans la semaine.', '');
   }
 
