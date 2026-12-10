@@ -3057,9 +3057,9 @@
           "is_primary": false
         },
         {
-          "url": "https://www.ici.fr/nouvelle-aquitaine/charente-16/soyaux/un-instituteur-interpelle-a-soyaux-apres-des-accusations-d-agressions-sexuelles-sur-cinq-enfants-de-maternelle-5048456",
+          "url": "https://www.ici.fr/nouvelle-aquitaine/charente-16/soyaux/instituteur-interpelle-a-soyaux-nous-exigeons-de-la-transparence-parents-et-enseignants-rassembles-a-l-ecole-3444426",
           "media": "ici",
-          "publication_date": "2026-10-14",
+          "publication_date": "2026-10-15",
           "source_type": "presse",
           "is_primary": false
         },
@@ -3071,9 +3071,9 @@
           "is_primary": false
         },
         {
-          "url": "https://www.ici.fr/nouvelle-aquitaine/charente-16/soyaux/instituteur-interpelle-a-soyaux-nous-exigeons-de-la-transparence-parents-et-enseignants-rassembles-a-l-ecole-3444426",
+          "url": "https://www.ici.fr/nouvelle-aquitaine/charente-16/soyaux/un-instituteur-interpelle-a-soyaux-apres-des-accusations-d-agressions-sexuelles-sur-cinq-enfants-de-maternelle-5048456",
           "media": "ici",
-          "publication_date": "2026-10-15",
+          "publication_date": "2026-10-14",
           "source_type": "presse",
           "is_primary": false
         },
@@ -3081,6 +3081,13 @@
           "url": "https://www.ici.fr/nouvelle-aquitaine/charente-16/soyaux/soyaux-l-instituteur-poursuivi-pour-agressions-sexuelles-sur-des-mineurs-d-une-ecole-maternelle-remis-en-liberte-9373900",
           "media": "ici",
           "publication_date": "2026-12-02",
+          "source_type": "presse",
+          "is_primary": false
+        },
+        {
+          "url": "https://www.ici.fr/nouvelle-aquitaine/charente-16/soyaux",
+          "media": "ici",
+          "publication_date": "2026-12-01",
           "source_type": "presse",
           "is_primary": false
         }
@@ -3289,16 +3296,9 @@
           "is_primary": false
         },
         {
-          "url": "https://www.ouest-france.fr/faits-divers/agression-sexuelle/soupcons-dagressions-sexuelles-dans-le-periscolaire-en-anjou-un-agent-ecarte-un-elu-demissionne-fb5b92ea-d60c-11f1-84f3-5611f158a658",
+          "url": "https://www.ouest-france.fr/faits-divers/agression-sexuelle/soupcons-dagressions-sexuelles-sur-mineurs-en-anjou-garde-a-vue-levee-il-est-place-sous-le-statut-de-temoin-assiste-e3b394e4-dce7-11f1-a62b-776e3051b0df",
           "media": "Ouest-France",
-          "publication_date": "2026-11-01",
-          "source_type": "presse",
-          "is_primary": false
-        },
-        {
-          "url": "https://www.ouest-france.fr/faits-divers/agression-sexuelle/en-images-a-noyant-villages-une-centaine-de-personnes-dans-les-rues-contre-les-violences-sexuelles-faites-aux-enfants-b4b6590e-e437-11f1-9a72-32f9104dab1b",
-          "media": "Ouest-France",
-          "publication_date": "2026-11-19",
+          "publication_date": "2026-11-10",
           "source_type": "presse",
           "is_primary": false
         },
@@ -3310,9 +3310,16 @@
           "is_primary": false
         },
         {
-          "url": "https://www.ouest-france.fr/faits-divers/agression-sexuelle/soupcons-dagressions-sexuelles-sur-mineurs-en-anjou-garde-a-vue-levee-il-est-place-sous-le-statut-de-temoin-assiste-e3b394e4-dce7-11f1-a62b-776e3051b0df",
+          "url": "https://www.ouest-france.fr/faits-divers/agression-sexuelle/soupcons-dagressions-sexuelles-dans-le-periscolaire-en-anjou-un-agent-ecarte-un-elu-demissionne-fb5b92ea-d60c-11f1-84f3-5611f158a658",
           "media": "Ouest-France",
-          "publication_date": "2026-11-10",
+          "publication_date": "2026-11-01",
+          "source_type": "presse",
+          "is_primary": false
+        },
+        {
+          "url": "https://www.ouest-france.fr/faits-divers/agression-sexuelle/en-images-a-noyant-villages-une-centaine-de-personnes-dans-les-rues-contre-les-violences-sexuelles-faites-aux-enfants-b4b6590e-e437-11f1-9a72-32f9104dab1b",
+          "media": "Ouest-France",
+          "publication_date": "2026-11-19",
           "source_type": "presse",
           "is_primary": false
         },
