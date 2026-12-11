@@ -376,6 +376,12 @@ export const ETAPES = [
     bloquant: true,
   },
   {
+    nom: 'Relais social — doctrine du 11/12 (A–F) : 24 scénarios de recette, cohérence X / Facebook / Instagram, rejeu temporel SOC-NON-DATE (fixtures : aucune base, aucune publication)',
+    script: 'scripts/qa/test-doctrine-sociale.mjs',
+    composant: 'social',
+    bloquant: true,
+  },
+  {
     nom: 'Relais social REVIEW — format X standard des prises de parole : « lieu : acteur évoque … », Source / adresse / A suivre sur SNY, évocation approuvée pour la citation exacte (jamais de paraphrase machine), Facebook inchangé',
     script: 'scripts/qa/test-parole-x.mjs',
     composant: 'social',

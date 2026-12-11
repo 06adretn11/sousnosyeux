@@ -27,6 +27,38 @@ const MAX_CONTEXTE_AUTRE_MEDIA = 1;
 export const plat = (s) => String(s ?? '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
 const MOIS = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'];
 export const dateLongue = (iso) => { const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(iso || '')); return m ? `${Number(m[3]) === 1 ? '1er' : Number(m[3])} ${MOIS[Number(m[2]) - 1]} ${m[1]}` : null; };
+/**
+ * Repère temporel d'un FAIT (doctrine sociale du 11/12/2026, A) : jour connu → « le 8 décembre 2026 » ; mois seul (« AAAA-MM ») → « en décembre 2026 » ; sinon null.
+ * Jamais de jour inventé. (Limite : une date partielle déjà normalisée en AAAA-MM-01 par l'import n'est plus distinguable d'un 1er du mois.)
+ */
+export const quandFait = (d) => { const s = String(d ?? ''); if (/^\d{4}-\d{2}-\d{2}/.test(s)) return `le ${dateLongue(s)}`; const m = /^(\d{4})-(\d{2})$/.exec(s); return m ? `en ${MOIS[Number(m[2]) - 1]} ${m[1]}` : null; };
+/**
+ * Libellé d'évolution (table FIXE LIBELLES.evolution) situé dans le temps (A/E, 11/12) : fait daté → « remise en liberté le 8 décembre 2026 » ; fait NON daté mais source
+ * datée → « remise en liberté (information datée du 8 décembre 2026) » : la date dite est celle de l'INFORMATION, jamais un jour d'acte inventé ; jamais « le » vide.
+ */
+export function libelleEvolution(cle, evt) {
+  const g = LIBELLES.evolution[cle];
+  if (!g) return null;
+  const q = quandFait(evt?.date);
+  if (q) return g.replace('{quand}', q);
+  const di = dateLongue(evt?.source?.publie_le);
+  return di ? `${g.replace(/ ?\{quand\}/, '')} (information datée du ${di})` : null;
+}
+const JOURS = ['dimanche', 'lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi'];
+/**
+ * « ce jeudi » est RÉSOLU (E, 11/12) quand le post affiche, dans son libellé fixe, la date établie du fait (« audience le 19 février 2026 ») et que ce jour EST un jeudi :
+ * le lecteur lit la date. « hier », « demain », « jeudi dernier » ne sont jamais résolus ainsi (ils dépendent de la date de l'article).
+ */
+export function jourResolu(relative, segs) {
+  const j = /(?:ce|cette)\s+(lundi|mardi|mercredi|jeudi|vendredi|samedi|dimanche)/i.exec(String(relative));
+  if (!j) return false;
+  return (segs || []).some((s) => {
+    const m = new RegExp(`\\ble (\\d{1,2})(?:er)? (${MOIS.join('|')}) (\\d{4})`).exec(String(s.champs?.libelle?.valeur ?? ''));
+    return m && JOURS[new Date(Date.UTC(Number(m[3]), MOIS.indexOf(m[2]), Number(m[1]))).getUTCDay()] === j[1].toLowerCase();
+  });
+}
+/** Date relative non résolue (« ce mercredi », « hier », « jeudi dernier ») : lue après sa date de publication, elle situe mal le fait (E, 11/12). */
+export const RE_DATE_RELATIVE = /(?:^|[^\p{L}])(?:(?:ce|cette)\s+(?:lundi|mardi|mercredi|jeudi|vendredi|samedi|dimanche|matin|soir|week-end)|(?:avant-)?hier|aujourd['’]hui|(?:après-)?demain|(?:lundi|mardi|mercredi|jeudi|vendredi|samedi|dimanche)\s+(?:dernier|prochain))(?![\p{L}])/iu;
 
 // ---------------------------------------------------------------------
 // LISTES BLANCHES : seuls textes qui ne sont pas des phrases approuvées. Aucun ne contient d'affirmation factuelle sur une affaire.
@@ -37,6 +69,9 @@ export const GABARITS = Object.freeze({
   // (« mis en examen pour viol sur mineur » → « viol sur mineur ») ; le contrôleur vérifie qu'il en est une sous-chaîne.
   accroche_fb_qualif: '{commune} ({departement}) — {etablissement} : {libelle} pour {qualif}',
   accroche_x: '{commune} · {etablissement}',
+  // PREMIÈRE MISE EN LIGNE d'une affaire ancienne (doctrine sociale du 11/12/2026, D) : l'actualité est l'ajout sur SNY, jamais une « nouvelle affaire judiciaire » ;
+  // la date de l'information (celle de l'article lié) est visible en tête.
+  entete_ajout: 'Nouvelle affaire ajoutée sur Sous nos yeux (information publiée par la presse le {date}).',
   fait_x: '{commune} · {etablissement} : {libelle} pour {qualif} (selon {media}).',
   phrase: '{phrase}',
   libelle_evenement: '{libelle} (selon {media}).', // le point final du libellé est reporté après l'attribution (typographie seule)
@@ -68,15 +103,18 @@ export const BIO_INSTAGRAM_AVEC_LIEN = false;
  * Étapes de fiche relayées (règle maîtresse, arbitrage d'Adrien le 03/12 : une mesure de DÉTENTION ou de LIBERTÉ est une étape importante de la judiciarisation).
  * Audience, appel, renvoi : par leur type. Remise en liberté, placement en détention provisoire : par le texte approuvé de l'étape, quel que soit son type,
  * et seulement si la mesure est RAPPORTÉE comme prise (jamais requise, demandée, refusée, ni un état « depuis »).
- * PROCÈS (arbitrage d'Adrien le 03/12, Saint-Genès : « toute information sur un procès fait l'objet d'une proposition ») : une étape dont le texte rapporte une
- * audience de jugement (procès, cour criminelle ou d'assises, tribunal correctionnel, réquisitions, délibéré, verdict, témoignages à la barre) est relayée comme
- * « audience », quel que soit son type. Les autres règles (date du fait, source < 7 j, GO) s'appliquent inchangées. Rend le type relayé, ou null.
+ * PROCÈS — arbitrage du 11/12/2026 (doctrine sociale B), qui REMPLACE celui du 03/12 (« toute information sur un procès fait l'objet d'une proposition ») : toute
+ * matière SIGNIFICATIVE d'un procès est ÉVALUÉE ; ouverture confirmée et verdict sont prioritaires (P0) ; réquisitions, témoignages à la barre et autres apports
+ * d'audience sont sélectionnés selon leur apport (P1, prioriteMatiere de relais-social). Pas de proposition quotidienne automatique, pas de veto faute de changement
+ * de statut. Une étape dont le texte rapporte une audience de jugement est typée « audience », quel que soit son type ; une phrase qui ne fait que rappeler la peine
+ * ENCOURUE est du contexte, pas une étape (SOC-NON-DATE n° 29). Les autres règles (fraîcheur, GO) s'appliquent inchangées. Rend le type relayé, ou null.
  */
 export function typeEtapeRelayee(e) {
   if (['audience', 'appel', 'renvoi'].includes(e?.type)) return e.type;
   const t = String(e?.texte ?? '');
+  if (/\bencour(?:t|ent|ue?s?)\b|risqu\w*\s+jusqu/i.test(t) && !/requi|réquisit|condamn|verdict|délibéré|s['’]est ouvert|à la barre/i.test(t)) return null;
   if (!/requi|demand|refus|rejet|sollicit|réclam/i.test(t)) {
-    if (/(?:a|ont) été (?:remise?s? en liberté|libérée?s?)|(?:ordonné|obtenu|décidé) (?:la |sa )?remise en liberté|a remis \S+(?: \S+)? en liberté|a quitté la détention/i.test(t)) return 'remise_en_liberte';
+    if (/(?:a|ont) été (?:remise?s? en liberté|libérée?s?)|(?:ordonné|obtenu|décidé|confirmé) (?:en appel )?(?:la |sa )?remise en liberté|a remis \S+(?: \S+)? en liberté|a quitté la détention/i.test(t)) return 'remise_en_liberte';
     if (/(?:a|ont) été (?:mise?s? en examen (?:et|puis) )?(?:placée?s? en détention provisoire|écrouée?s?|incarcérée?s?)|(?:et|puis) (?:placée?s? en détention provisoire|écrouée?s?)|(?:ordonné|décidé) (?:la |le )?(?:mise en |placement en )?détention provisoire/i.test(t)) return 'placement_en_detention';
   }
   if (/\bproc[eè]s\b(?!-verbal)|cour criminelle|cour d['’]assises|tribunal correctionnel|à la barre|réquisitions?\b|réquisitoire|(?:ans|mois)[^.]{0,40}\brequis|délibéré|plaidoirie|verdict/i.test(t)) return 'audience';
@@ -88,7 +126,8 @@ export const RE_JUGEMENT = /\bproc[eè]s\b(?!-verbal)|cour criminelle|cour d['�
 export const LIBELLES = Object.freeze({
   // « enquête ouverte » et non « enquête en cours » : que l'enquête se poursuive aujourd'hui n'est établi par aucune source (V4, S01 : aucun développement après juillet).
   nouvelle_affaire: { 'enquête': 'enquête ouverte', 'mise en examen': 'mise en examen', 'procès': 'affaire au stade du procès', 'condamnation non définitive': 'condamnation prononcée', 'condamnation définitive': 'condamnation définitive' },
-  evolution: { remise_en_liberte: 'remise en liberté le {date}', placement_en_detention: 'placement en détention provisoire le {date}', mise_en_examen: 'mise en examen le {date}','décision|condamnation non définitive': 'condamnation prononcée le {date}', 'décision|condamnation définitive': 'condamnation définitive le {date}', enquête: 'enquête ouverte le {date}', audience: 'procès le {date}', audience_simple: 'audience le {date}', audience_appel: 'audience d’appel le {date}', appel: 'appel interjeté', renvoi: 'renvoi devant la juridiction le {date}' },
+  // {quand} : repère du fait (« le 8 décembre 2026 », « en décembre 2026 ») ; sans lui, libelleEvolution date l'INFORMATION — jamais « le » vide (A, 11/12).
+  evolution: { remise_en_liberte: 'remise en liberté {quand}', placement_en_detention: 'placement en détention provisoire {quand}', mise_en_examen: 'mise en examen {quand}','décision|condamnation non définitive': 'condamnation prononcée {quand}', 'décision|condamnation définitive': 'condamnation définitive {quand}', enquête: 'enquête ouverte {quand}', audience: 'procès {quand}', audience_simple: 'audience {quand}', audience_appel: 'audience d’appel {quand}', appel: 'appel interjeté', renvoi: 'renvoi devant la juridiction {quand}' },
   declaration_association: 'déclaration de {acteur}',
   declaration_victime: 'prise de parole de {acteur}',
 });
@@ -459,7 +498,7 @@ export function interetConcret(citation) {
  * @param {{scenario:object, M:object, publiques:Map, site:string}} a — M = matiereApprouvee(...)
  * @returns {{etat:string, motifs:string[], attention:string[], x:object, facebook:object, preuves:object[], sourcePrincipale:object|null}}
  */
-export function composerPilote({ scenario, M, publiques, site, redirections = {} }) {
+export function composerPilote({ scenario, M, publiques, site, redirections = {}, ajout = false }) {
   const bloque = [], attention = [], notes = [];
   const e = M.entree;
   const out = (extra = {}) => ({ etat: 'BLOQUE', motifs: bloque, attention, x: { etat: 'BLOQUE', motifs: ['scénario bloqué'] }, facebook: { etat: 'BLOQUE', motifs: ['scénario bloqué'] }, preuves: [], sourcePrincipale: null, ...extra });
@@ -495,11 +534,12 @@ export function composerPilote({ scenario, M, publiques, site, redirections = {}
     evt = (M.evenements || []).find((x) => x.event_id === scenario.event_id) ?? null;
     if (!evt) bloque.push('événement non rattaché à cette affaire (absent des événements validés de la fiche) : aucune attribution par ressemblance');
     else {
-      if (!evt.date) bloque.push('événement validé non daté : la nouvelle étape ne peut pas être située');
+      // A (11/12) : un fait non daté reste relayable si sa source est datée — le libellé dit alors la date de l'INFORMATION (libelleEvolution), jamais un jour d'acte.
+      if (!quandFait(evt.date) && !dateLongue(evt.source?.publie_le)) bloque.push('événement validé non daté et source non datée : la nouvelle étape ne peut pas être située');
       if (!evt.source?.url) bloque.push('événement validé sans lien de source conservé');
       if (evt.statut !== e.statut_judiciaire) bloque.push(`statut ambigu : l’événement validé porte « ${evt.statut} », la fiche publique « ${e.statut_judiciaire} »`);
       const cleLib = LIBELLES.evolution[evt.type] ? evt.type : `${evt.type}|${evt.statut}`;
-      libelle = LIBELLES.evolution[cleLib] ? LIBELLES.evolution[cleLib].replace('{date}', dateLongue(evt.date) ?? '') : null;
+      libelle = libelleEvolution(cleLib, evt);
       if (!libelle && STATUTS_DIFFUSABLES.has(evt.statut)) bloque.push(`type d’événement « ${evt.type} » : n’est pas une étape judiciaire qui fait avancer le statut (aucune nouvelle étape à annoncer)`);
       if (/inchang|ne change pas/i.test(evt.libelle || '')) bloque.push('l’événement validé précise lui-même que l’état de l’affaire ne change pas');
       // Phrase approuvée de la fiche qui décrit CET événement : même source, même date.
@@ -694,6 +734,8 @@ export function composerPilote({ scenario, M, publiques, site, redirections = {}
       if (RE_ANAPHORE.test(t)) continue;
       // V4.1 (S13) : un fait au conditionnel n'est pas établi par sa source (« des parents se seraient rassemblés ») : jamais en contexte.
       if (RE_CONDITIONNEL.test(t)) continue;
+      // E (11/12) : une date relative (« ce mercredi ») n'est jamais reprise en contexte : la phrase serait lue à une autre date que celle de l'article.
+      if (RE_DATE_RELATIVE.test(t)) continue;
       // Doublon de fond : seuil relevé pour l'article de l'événement, où une phrase courte partage forcément le vocabulaire du fait (« témoin assisté », S03).
       if (recouvrement(t, [...dits, ...choisis.map((x) => x.texte)]) >= (c.memeArticle ? 0.7 : 0.5)) continue;
       // Toutes les sources de la phrase doivent avoir été LUES par SNY (accès constaté, libre ou partiel), la source LIÉE en accès libre (défaut V4.0 : « Selon
@@ -740,7 +782,9 @@ export function composerPilote({ scenario, M, publiques, site, redirections = {}
   for (const c of contexte) if (!RE_RESERVE.test(c.texte) && !dejaDit.has(plat(c.texte))) { fbContexte.push(segFait(c, 'contexte')); dejaDit.add(plat(c.texte)); }
   for (const c of choisis) if (!dejaDit.has(plat(c.texte))) { fbContexte.push(phrase(c.texte, c.origine, 'contexte', preuve(c, c.src, validationDe(c.origine)))); dejaDit.add(plat(c.texte)); }
   const accrocheFb = qualifChamp ? seg('accroche_fb_qualif', { ...lieuChamps, ...qualifChamp }, 'accroche', preuve(Q, srcQ, `${validationDe(Q.origine)} — extrait exact`)) : seg('accroche_fb', lieuChamps, 'accroche');
-  const fbBase = [[accrocheFb], fbFaits];
+  // D (11/12) : affaire ancienne mise en ligne récemment — l'en-tête dit l'ajout sur SNY et la date de l'information (article lié), avant tout le reste, sur chaque canal.
+  const entete = ajout && scenario.famille === 'nouvelle_affaire' && dateLongue(srcLien?.publie_le) ? seg('entete_ajout', { date: champ(dateLongue(srcLien.publie_le), 'source.date') }, 'entete') : null; // rôle propre : l'accroche (lieu, libellé) reste celle que lit le visuel
+  const fbBase = [...(entete ? [[entete]] : []), [accrocheFb], fbFaits];
   // La situation d'une déclaration n'est jamais retirée (elle distingue la procédure) ; le reste du contexte l'est, du dernier au premier.
   const garde = situationDecl ? 1 : 0;
   let fbCtx = [...fbContexte];
@@ -853,7 +897,7 @@ export function composerPilote({ scenario, M, publiques, site, redirections = {}
       if (soeurs.length && !RE_DESIGNATION_ROLE.test(o.segs.map((s) => s.texte).join(' '))) { if (!compact && suivi === suiviLong) essais.push('option écartée : procédure non distinguée'); continue; }
       const porteReserve = o.segs.some((s) => RE_RESERVE.test(s.texte));
       const resX = porteReserve ? [] : [segRes(reserveIndisp)];
-      const tete = o.lieuInclus ? [] : [[xLieu]];
+      const tete = [...(entete ? [[entete]] : []), ...(o.lieuInclus ? [] : [[xLieu]])];
       const paras = [...tete, [...o.segs, ...resX], [seg(compact ? 'source_x_compact' : 'source_x', { media: champ(o.src.media, 'source.media'), url: champ(o.src.url, 'source.url') }, 'attribution')], ...(sansSuivi ? [] : [[seg(suivi, { lien: champ(lien('x'), 'lien') }, 'renvoi')]])];
       const t = rendreX(paras), n = poidsX(t); essais.push(`${n} car.${sansSuivi ? ' (pied compact, sans renvoi SNY)' : compact ? ' (pied compact)' : ''}${suivi === 'suivi_x_court' ? ' (renvoi court)' : ''}`);
       if (n <= LIMITE_X) { x = { paragraphes: paras, texte: t, repli: o !== options[0], compact, source: o.src, attention: [...new Set([...alerteAcces(o.src), ...revueTexte(t)])] }; break parOption; }
@@ -888,7 +932,8 @@ export function valeursAutorisees(M, site) {
   add('date non précisée');
   // Libellés fixes (avec date d'un événement validé de CETTE affaire) et liens SNY de CETTE affaire.
   for (const l of Object.values(LIBELLES.nouvelle_affaire)) add(l);
-  for (const l of Object.values(LIBELLES.evolution)) for (const x of M.evenements || []) add(l.replace('{date}', dateLongue(x.date) ?? ''));
+  // Chaque libellé situé par la date de CET événement, sinon par la date de son information ; jamais un « le » vide (A, 11/12 — l'ancienne liste admettait « … le »).
+  for (const k of Object.keys(LIBELLES.evolution)) for (const x of M.evenements || []) add(libelleEvolution(k, x));
   for (const x of M.matiere || []) add(LIBELLES.declaration_association.replace('{acteur}', x.acteur));
   if (M.d) for (const r of [...(M.d.reactions || []), ...(M.d.paroles || [])]) add(libelleParole(r.acteur));
   // Format X des prises de parole : lieu sans « de <commune> », acteur en milieu de phrase, évocations approuvées par l'éditeur.
@@ -944,6 +989,10 @@ export function verifierPost(post, canal, M, site, redirections = {}) {
   // Le média du lien « Source » doit être NOMMÉ par le texte qui affirme (hors ligne « Source : » elle-même). Défaut v1 non détecté : « Selon Ouest-France » + lien Le Figaro.
   const corps = segs.filter((s) => s.role !== 'attribution' && s.role !== 'renvoi').map((s) => s.texte).join(' ');
   const lies = segs.filter((s) => s.role === 'attribution').map((s) => M.sources.get(s.champs.url?.valeur)).filter(Boolean);
+  // E (11/12) : aucune date relative non résolue (« ce mercredi », « hier ») — la phrase approuvée n'est jamais réécrite ; sans reformulation approuvée, le canal est refusé (motif de composition).
+  // (Un mot entre « » est une citation attribuée de la source, pas une datation de SNY : hors contrôle.)
+  const relative = RE_DATE_RELATIVE.exec(corps.replace(/«[^»]*»/g, '«»'));
+  ok('aucune date relative non résolue (« ce mercredi », « hier »…) — « ce <jour> » est résolu par la date ÉTABLIE du libellé si le jour de la semaine concorde', !relative || jourResolu(relative[0], segs), relative ? `« ${relative[0].trim()} »` : '');
   // Prise de parole X (format standard) : la ligne « Source : <média> » EST l'attribution (le début du message n'est pas chargé) ; le lien reste celui de la source de la parole.
   const parLigneSource = segs.some((s) => s.gabarit === 'parole_x');
   ok('le lien « Source » est celui d’un média nommé dans le texte (prise de parole X : la ligne « Source : média » fait l’attribution)', lies.length > 0 && lies.every((s) => parLigneSource || sourcesNommees(corps, new Map([[s.url, s]])).length === 1), lies.map((s) => s.media).join(', '));

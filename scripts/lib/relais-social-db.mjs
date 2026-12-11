@@ -4,6 +4,7 @@
 // =====================================================================
 import { REVUE_FICHE } from './fiche-page.mjs';
 import { typeEtapeRelayee } from './social-editorial.mjs';
+import { evolutionSignificative } from './diffusion-sociale.mjs';
 
 const iso = (d) => (d instanceof Date ? d.toISOString() : d ?? null);
 const iso8 = (v) => (v == null ? null : v instanceof Date ? v : new Date(v));
@@ -23,6 +24,27 @@ export const ledgerNeon = (sql) => ({
 export function dedoublonnerActes(candidats) {
   const dejaFiche = new Set(candidats.filter((c) => c.sous_type === 'fiche_evolution').map((c) => `${c.case_id}|${c.etape?.type_relais ?? c.etape?.type}`));
   return candidats.filter((c) => c.sous_type !== 'acte' || !dejaFiche.has(`${c.case_id}|${c.type_relais}`));
+}
+
+/**
+ * Décisions d'état validées → candidats (PURE, testée). Clés historiques inchangées.
+ *   · changement de statut qui PROGRESSE (evolutionSignificative) : « case_update » de statut (clé par statut, comme avant) ;
+ *   · statut inchangé, absent, OU en recul (appel qui rend une condamnation non définitive…) : ACTE si typeEtapeRelayee le reconnaît (détention / liberté, procès, audience,
+ *     appel, renvoi) — doctrine sociale du 11/12, C : une décision significative se relaie même sans progression du rang du statut ; clé « acte-<événement> » ;
+ *   · autre changement de statut sans acte reconnu : « case_update » de statut, refusé ensuite comme non significatif (motif explicite, comme avant).
+ * Issues favorables (relaxe, non-lieu, classement) : toujours exclues par STATUTS_DIFFUSABLES à l'évaluation (doctrine POC-09 conservée).
+ */
+export function repartirEtats(lignes) {
+  const out = [];
+  for (const m of lignes || []) {
+    const change = m.apres != null && m.avant !== m.apres;
+    const base = { type: 'case_update', case_id: m.case_id, event_id: m.event_id, statut_avant: m.avant, propose_at: iso8(m.propose_at), decide_at: iso8(m.decided_at), evenement_enregistre_at: iso8(m.enregistre_at), ps: m.ps, retire: !!m.retire };
+    if (change && evolutionSignificative(m.avant, m.apres)) { out.push({ ...base, statut_apres: m.apres }); continue; }
+    const t = typeEtapeRelayee({ type: ['appel', 'renvoi', 'audience'].includes(m.type) ? m.type : null, texte: m.libelle });
+    if (t) out.push({ ...base, sous_type: 'acte', statut_apres: `acte-${String(m.event_id).slice(0, 8)}`, type_relais: t });
+    else if (change) out.push({ ...base, statut_apres: m.apres });
+  }
+  return out;
 }
 
 export function portNeon(sql) {
@@ -76,8 +98,11 @@ export function portNeon(sql) {
      */
     async candidats(t0) {
       const T = iso(t0);
+      // PREMIÈRE MISE EN LIGNE (doctrine sociale du 11/12, D) : horodatage d'APPLICATION de la décision de publication (new_case_proposals.applied_at) — borne basse prouvée :
+      // une affaire ne peut être servie avant que sa publication soit appliquée. Ce n'est PAS la preuve qu'elle est servie : celle-ci reste le contrôle HTTP 200 + empreinte de
+      // la fiche à chaque évaluation. L'heure exacte du premier service n'est enregistrée nulle part (manque documenté) ; null ⇒ attente explicable, jamais le GO ni la création.
       const nouvelles = await sql`
-        select c.case_id, c.created_at cree_at, c.publication_status::text ps, min(p.created_at) decouverte_at,
+        select c.case_id, c.created_at cree_at, c.publication_status::text ps, min(p.created_at) decouverte_at, min(p.applied_at) premiere_at,
                exists (select 1 from reviews r where r.case_id = c.case_id and r.decision = 'retirer') retire
           from cases c join new_case_proposals p on p.created_case_id = c.case_id and p.decision = 'ACCEPT'
          where c.created_at >= ${T}::timestamptz and p.created_at >= ${T}::timestamptz
@@ -85,7 +110,7 @@ export function portNeon(sql) {
       // Affaire déjà en base AVANT T0 mais PUBLIÉE après T0 par un GO « CRÉATION ET PUBLICATION » (création naturelle, PR 178 ; Saint-Genès FR-2026-0061, 03/12) :
       // nouvelle pour le public. Sa « création » est la publication décidée (horodatage du GO), sa découverte la proposition de publication. Rien d'antérieur à T0.
       const publiees = await sql`
-        select c.case_id, min(p.decided_at) cree_at, c.publication_status::text ps, min(p.created_at) decouverte_at,
+        select c.case_id, min(p.decided_at) cree_at, c.publication_status::text ps, min(p.created_at) decouverte_at, min(p.applied_at) premiere_at,
                exists (select 1 from reviews r where r.case_id = c.case_id and r.decision = 'retirer') retire
           from cases c join new_case_proposals p on p.dedup_key like 'publication|' || c.case_id || '|creation|%' and p.decision = 'ACCEPT' and p.applied_at is not null
          where c.created_at < ${T}::timestamptz and p.created_at >= ${T}::timestamptz and p.decided_at >= ${T}::timestamptz
@@ -96,33 +121,17 @@ export function portNeon(sql) {
       const sortie = nouvelles.map((n) => {
         const approbations = revues.filter((r) => r.case_id === n.case_id && /^Adrien/.test(r.reviewed_by || '') && REVUE_FICHE.test(r.comment || '') && REVUE_FICHE.exec(r.comment)[1] === n.case_id);
         const premiere = approbations[0] ?? null;
-        return { type: 'new_case', case_id: n.case_id, decouverte_at: iso8(n.decouverte_at), cree_at: iso8(n.cree_at), fiche_approuvee_at: iso8(premiere?.reviewed_at), fiche_hash: premiere ? REVUE_FICHE.exec(premiere.comment)[2] : null, ps: n.ps, retire: !!n.retire };
+        return { type: 'new_case', case_id: n.case_id, decouverte_at: iso8(n.decouverte_at), cree_at: iso8(n.cree_at), premiere_mise_en_ligne_at: iso8(n.premiere_at), fiche_approuvee_at: iso8(premiere?.reviewed_at), fiche_hash: premiere ? REVUE_FICHE.exec(premiere.comment)[2] : null, ps: n.ps, retire: !!n.retire };
       });
-      const maj = await sql`
+      // DÉCISIONS D'ÉTAT validées après T0 (une seule lecture, 11/12 : auparavant deux) : réparties par repartirEtats (pure, testée).
+      const etats = await sql`
         select p.proposal_id::text pid, p.case_id, p.statut_avant::text avant, p.statut_propose::text apres, p.created_at propose_at, p.decided_at,
-               p.applied_event_id::text event_id, e.recorded_at enregistre_at, c.publication_status::text ps,
+               p.applied_event_id::text event_id, e.recorded_at enregistre_at, e.event_type::text type, e.libelle_public libelle, c.publication_status::text ps,
                exists (select 1 from reviews r where r.case_id = p.case_id and r.decision = 'retirer') retire
           from state_proposals p join cases c using (case_id) join case_events e on e.event_id = p.applied_event_id
          where p.decision = 'ACCEPT' and p.decided_by ilike '%Telegram%' and p.applied_event_id is not null
-           and p.decided_at >= ${T}::timestamptz and e.recorded_at >= ${T}::timestamptz
-           and p.statut_propose is not null and p.statut_avant is distinct from p.statut_propose`;
-      for (const m of maj) sortie.push({ type: 'case_update', case_id: m.case_id, event_id: m.event_id, statut_avant: m.avant, statut_apres: m.apres, propose_at: iso8(m.propose_at), decide_at: iso8(m.decided_at), evenement_enregistre_at: iso8(m.enregistre_at), ps: m.ps, retire: !!m.retire });
-      // ACTES SIGNIFICATIFS SANS CHANGEMENT DE STATUT validés par la Maintenance (10/12/2026, Soyaux FR-2026-0137 : remise en liberté du 08/12 jamais vue, faute de
-      // changement de statut et de mise à jour de fiche). Même circuit de validation (décision Telegram, événement enregistré ≥ T0) ; seuls les actes que la règle
-      // maîtresse du 03/12 reconnaît (typeEtapeRelayee : détention / liberté, procès, audience, appel, renvoi) deviennent candidats — jamais une mesure mineure.
-      const actes = await sql`
-        select p.proposal_id::text pid, p.case_id, p.statut_avant::text avant, p.created_at propose_at, p.decided_at, p.applied_event_id::text event_id, e.recorded_at enregistre_at,
-               e.event_type::text type, e.libelle_public libelle, c.publication_status::text ps,
-               exists (select 1 from reviews r where r.case_id = p.case_id and r.decision = 'retirer') retire
-          from state_proposals p join cases c using (case_id) join case_events e on e.event_id = p.applied_event_id
-         where p.decision = 'ACCEPT' and p.decided_by ilike '%Telegram%' and p.applied_event_id is not null
-           and p.decided_at >= ${T}::timestamptz and e.recorded_at >= ${T}::timestamptz
-           and (p.statut_propose is null or p.statut_avant is not distinct from p.statut_propose)`;
-      for (const a of actes) {
-        const t = typeEtapeRelayee({ type: a.type === 'appel' || a.type === 'renvoi' || a.type === 'audience' ? a.type : null, texte: a.libelle });
-        if (t) sortie.push({ type: 'case_update', sous_type: 'acte', case_id: a.case_id, event_id: a.event_id, statut_avant: a.avant, statut_apres: `acte-${String(a.event_id).slice(0, 8)}`, type_relais: t,
-          propose_at: iso8(a.propose_at), decide_at: iso8(a.decided_at), evenement_enregistre_at: iso8(a.enregistre_at), ps: a.ps, retire: !!a.retire });
-      }
+           and p.decided_at >= ${T}::timestamptz and e.recorded_at >= ${T}::timestamptz`;
+      sortie.push(...repartirEtats(etats));
       // MISES À JOUR DE FICHE approuvées après T0 (même circuit de validation : proposition « APPROUVER CETTE VERSION » acceptée par l'éditeur + revue d'empreinte) : étapes judiciaires nouvelles sans changement de statut
       // (audience / appel annoncés, renvoi) et paroles de parents nouvelles. Elles restent des « case_update » (aucune migration) ; la clé d'événement porte l'empreinte de la version et l'élément.
       const fiches = await sql`

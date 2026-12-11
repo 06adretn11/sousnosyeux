@@ -27,6 +27,9 @@
 | E2/C,F,H,S | E2-ATTRIBUTION-ET-PORTEE | — | deterministe | fiche, hub, social | deployee | 3 script(s) | — |
 | E4/F | E4-ACQUIS-CONSERVES | — | deterministe | fiche | deployee | 2 script(s) | — |
 | E5/C | E5-ADRESSE-PERSONNELLE | — | deterministe | carte | deployee | 1 script(s) | — |
+| E3/S | E3-SOCIAL-DATES | SOC-NON-DATE (tranché) | redactionnel | social | testee_local | 3 script(s) | — |
+| E3/S | E3-SOCIAL-PROCES-ET-STATUTS | arbitrage du 03/12 (remplacé) | deterministe | social | testee_local | 2 script(s) | — |
+| E4/S | E4-SOCIAL-FRAICHEUR | — | deterministe | social | testee_local | 3 script(s) | — |
 
 ## Détail
 
@@ -271,4 +274,37 @@
 - **Instructions agent/LLM** : aucune concernée
 - **Tests** : `scripts/qa/test-publication-autonome.mjs`
 - **Cycle** : deployee · empreinte e565758028b5 (évaluée le 2026-12-05)
+
+### E3-SOCIAL-DATES (E3)
+
+- **Décision** (Doctrine sociale 11/12 A, E (remplace SOC-NON-DATE « silence », 10/12), 2026-12-11) : Un fait sans date propre ou à date partielle est relayé si l’information significative est établie, la source datée et la nouveauté démontrée ; la date de l’information est dite explicitement ; aucun jour inventé, aucun libellé « le » vide ; une date relative n’est jamais reprise sans être résolue ; libellés et dates cohérents entre X, Facebook et Instagram.
+- **Comportement attendu** : Jour connu → « le 8 décembre 2026 » ; mois seul → « en décembre 2026 » ; sans date du fait → « (information datée du <date de la source>) » ; ni date du fait ni date de source → bloqué ; « hier », « ce mardi » non résolus par une date écrite → bloqué.
+- **Mode** : redactionnel — écriture (wording, attribution) : gabarits testés + relecture
+- **Composants** : `scripts/lib/social-editorial.mjs`, `scripts/lib/relais-social.mjs`, `scripts/lib/relais-instagram.mjs`
+- **Contrôles** : libelleEvolution() ; composerPilote : « événement validé non daté et source non datée » ; verifierPost : « aucune date relative non résolue »
+- **Instructions agent/LLM** : aucune concernée
+- **Tests** : `scripts/qa/test-doctrine-sociale.mjs`, `scripts/qa/test-relais-social.mjs`, `scripts/qa/test-relais-instagram.mjs`
+- **Cycle** : testee_local · empreinte 97ec846c2702 (évaluée le 2026-12-11)
+
+### E3-SOCIAL-PROCES-ET-STATUTS (E3)
+
+- **Décision** (Doctrine sociale 11/12 B, C (B remplace l’arbitrage procès du 03/12), 2026-12-11) : Toute matière significative sur un procès est évaluée ; ouverture confirmée et verdict sont prioritaires ; réquisitions, dépositions et autres développements sont sélectionnés selon ce qu’ils apportent ; aucune proposition quotidienne automatique ; aucun veto parce que le statut n’a pas changé. Un changement de statut est relayé s’il progresse ; une étape reconnue suit la règle des actes ; une variation non significative est refusée et dite.
+- **Comportement attendu** : Ouverture / verdict → P0 ; réquisitions, audience → P1 « selon l’apport » ; « encourt jusqu’à… » sans réquisition ni verdict → non relayé ; statut régressif portant un acte reconnu → acte ; statut non significatif → refus nommé.
+- **Mode** : deterministe — contrôle pur, assertable par test
+- **Composants** : `scripts/lib/social-editorial.mjs`, `scripts/lib/relais-social.mjs`, `scripts/lib/relais-social-db.mjs`
+- **Contrôles** : typeEtapeRelayee() ; prioriteMatiere() ; repartirEtats() ; evaluerCandidat : « acte hors de la règle de relais »
+- **Instructions agent/LLM** : aucune concernée
+- **Tests** : `scripts/qa/test-doctrine-sociale.mjs`, `scripts/qa/test-relais-social.mjs`
+- **Cycle** : testee_local · empreinte 31e3b1941d74 (évaluée le 2026-12-11)
+
+### E4-SOCIAL-FRAICHEUR (E4)
+
+- **Décision** (Doctrine sociale 11/12 D, F ; arbitrage du 11/12 « première mise en ligne », 2026-12-11) : Trois horloges distinctes : actualité de la source, échéance judiciaire annoncée, première mise en ligne sur SNY ; une nouvelle fiche ancienne est annoncée comme ajout récent si sa première mise en ligne est prouvée, sinon attente explicable ; création, GO ou application ne valent pas publication servie ; un rappel d’un acte déjà connu n’est pas une nouveauté.
+- **Comportement attendu** : Source < 7 j ou échéance à venir → actuel ; nouvelle fiche à source ancienne → « Nouvelle affaire ajoutée sur Sous nos yeux (information publiée par la presse le …) » si applied_at < 7 j et fiche servie, sinon « première mise en ligne non datée » ; rappel (« avait », acte du même type déjà daté) → non relayé.
+- **Mode** : deterministe — contrôle pur, assertable par test
+- **Composants** : `scripts/lib/relais-social.mjs`, `scripts/lib/relais-social-db.mjs`, `scripts/lib/relais-instagram.mjs`, `scripts/lib/social-editorial.mjs`
+- **Contrôles** : controlerFraicheurMatiere() ; rappelNonDate() ; horlogeDe() ; reservesTemps()
+- **Instructions agent/LLM** : aucune concernée
+- **Tests** : `scripts/qa/test-doctrine-sociale.mjs`, `scripts/qa/test-relais-social.mjs`, `scripts/qa/test-relais-instagram.mjs`
+- **Cycle** : testee_local · empreinte de420fd3d826 (évaluée le 2026-12-11)
 
