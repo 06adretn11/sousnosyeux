@@ -128,6 +128,11 @@ export const ETAPES = [
     bloquant: true,
   },
   {
+    nom: 'Archive Muse (dépôt privé, lecture seule) — Markdown v1 fail-closed, commit/blob/sha256 consignés, original lu avant toute proposition, parole littérale rattachée à la fiche (ENRICHMENT, aucun statut), repartage = une source, compte non vérifié = piste, rejeu sans doublon, rendu avant/après GO ; jamais activé (fixtures SYNTHÉTIQUES)',
+    script: 'scripts/qa/test-muse-inbox.mjs',
+    bloquant: true,
+  },
+  {
     nom: 'Alias propre d’établissement (FR-2026-0115) — une structure, une affaire ; signal « rattachement à confirmer » examinable (jamais une affaire forcée) ; contre-exemples de faux rattachements ; hors périmètre erronés (légendes FICTIVES)',
     script: 'scripts/qa/test-alias-etablissements.mjs',
     bloquant: true,

@@ -137,6 +137,13 @@ export function etiquetteRealisation(f) {
   if (f.organisme) return ` (déclaration de ${esc(f.acteur_nomme || f.acteur || 'l’organisme')} : la démarche n’est pas constatée par une source indépendante)`;
   return f.realisation ? ` (${esc(f.realisation)})` : '';
 }
+/** Proposition issue d'une publication d'acteur (lot Muse, `p.muse`) : ce que le post apporte, ce que la presse documente déjà, le compte et son identité. Vide sinon. */
+export function blocMuse(p) {
+  const m = p?.muse;
+  if (!m) return [];
+  return ['', '<b>Ce que le post apporte</b>', esc(cut(m.apport || '', 480)), '', '<b>Ce que la presse documente</b>', esc(cut(m.presse || '', 480)),
+    '', `<b>Compte</b> : @${esc(m.compte)} · identité vérifiée au registre des acteurs${m.acteur_id ? ` (${esc(m.acteur_id)})` : ''} · post original lu (légende seule)`];
+}
 export function messageEnrichissement(p, neufs, territorial, pages = null, parFait = null) {
   // Faits de PORTÉES ou de TERRITOIRES différents dans une même proposition (anciennes propositions : les nouvelles sont séparées par portée) : un seul en-tête de
   // territoire et une seule liste de pages seraient faux pour l'un d'eux. Chaque fait est alors dit avec SA portée, SON territoire, SON acteur, SA date et SES pages.
@@ -173,6 +180,7 @@ export function messageEnrichissement(p, neufs, territorial, pages = null, parFa
     '',
     '<b>Source</b>',
     `${esc(p.media || 'source inconnue')} · ${jj(p.publication_date)}${lienArticle}`,
+    ...blocMuse(p),
     '',
     `<b>Portée</b> : ${territorial ? `territoire${f1.territoire ? ` « ${esc(f1.territoire)} »` : ''} (non propre à un établissement ni à une affaire)` : f1.lien === 'procédure' ? `affaire — fait lié à la procédure de cette affaire${f1.territoire ? ` · lieu : ${esc(f1.territoire)}` : ''}` : `établissement — réponse liée à cette affaire${f1.territoire ? ` · étendue de la mesure : ${esc(f1.territoire)} (non limitée à cet établissement)` : ''}`}`,
     ...(lienTexte(f1) ? [`<b>Lien avec l’affaire</b> : ${esc(lienTexte(f1))}`] : []),

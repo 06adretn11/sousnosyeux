@@ -80,6 +80,10 @@ const MEMOIRE_SOURCES = val('--memoire-sources');
 const SOURCES_FIXTURES = val('--sources-fixtures');
 // PILOTE Instagram (Business Discovery) : DÉSACTIVÉ par défaut, aucun workflow ne le passe. Nécessite `--sources-suivies`, META_GRAPH_TOKEN et `_meta.instagram` du registre.
 const INSTAGRAM_PILOTE = A.includes('--instagram-pilote');
+// LECTURE de l'archive Muse (dépôt privé sny-muse-inbox, lecture seule) : DÉSACTIVÉE par défaut, aucun workflow ne la passe (docs/industrialisation/MUSE_ENRICHISSEMENT_1.md).
+//   --muse-inbox  active l'étape · --muse-fichier <fichier.md>  rejeu depuis un fichier local (nom AAAA-MM-JJ.md) · --muse-commit <sha>  commit dont il provient
+//   --muse-originaux <fichier.json>  originaux des publications (rejeu : aucun appel Instagram) · --muse-budget <n>  appels Instagram de l'étape (défaut 6)
+const MUSE_INBOX = A.includes('--muse-inbox');
 // `rules` = déterministe local. Toute autre valeur = modèle OpenRouter.
 // Mesuré sur `docs/industrialisation/gold-set-v1.json` : rules 4/12,
 // gpt-5-nano 9/12. Le défaut reste `rules` tant que la décision n'est pas
@@ -775,6 +779,60 @@ if (INSTAGRAM_PILOTE && !SOURCES_SUIVIES) console.error('  ! --instagram-pilote 
 if (SOURCES_SUIVIES) {
   try { await etapeSourcesSuivies(); }
   catch (e) { F.sources_suivies = { erreur: String(e?.message || e).slice(0, 120) }; console.error(`  ! sources suivies : étape interrompue (${e?.name || 'erreur'}) — maintenance des affaires poursuivie`); }
+}
+
+// ARCHIVE MUSE : même règle — la panne de cette étape (fichier absent, en retard, invalide, dépôt inaccessible, original illisible) est DITE par un motif et le cycle continue.
+if (MUSE_INBOX) {
+  try { await etapeMuseInbox(); }
+  catch (e) { F.muse_inbox = { erreur: String(e?.name || 'Error').slice(0, 40) }; console.error(`  ! archive Muse : étape interrompue (${e?.name || 'erreur'}) — maintenance des affaires poursuivie`); }
+}
+
+async function etapeMuseInbox() {
+  const M = await import('./lib/muse-inbox.mjs');
+  const S = await import('./lib/sources-suivies.mjs');
+  const V = await import('./lib/veille-instagram.mjs');
+  const { chargerAlias, enrichirFiches } = await import('./lib/alias-etablissements.mjs');
+  const { dossierFiche } = await import('./lib/fiche-page.mjs');
+  const { holdsPour } = await import('./lib/holds.mjs');
+  const registreChemin = resolve(ROOT, val('--registre') || 'data/associations-watchlist.json');
+  const registre = S.chargerRegistre(registreChemin);
+  const memoire = MEMOIRE_SOURCES ? S.memoireFichier(resolve(ROOT, MEMOIRE_SOURCES)) : await S.memoireNeon(sql, { dry: DRY });
+  const maintenant = val('--maintenant') || new Date().toISOString();
+  const fichesMuse = enrichirFiches(fiches, chargerAlias(resolve(ROOT, val('--alias-etablissements') || 'data/alias-etablissements.json')));
+  const publiques = new Set(JSON.parse(readFileSync(resolve(ROOT, 'data/cases.json'), 'utf8')).cases.map((c) => c.case_id));
+  // Lecture du fichier : rejeu local (aucun accès au dépôt) ou dépôt privé, accès DÉDIÉ en lecture seule (SNY_MUSE_INBOX_TOKEN : jamais le jeton d'écriture, jamais journalisé).
+  const local = val('--muse-fichier');
+  let jours, lire;
+  if (local) {
+    const jourLocal = /(\d{4}-\d{2}-\d{2})\.md$/.exec(local)?.[1];
+    if (!jourLocal) throw new Error('--muse-fichier : nom AAAA-MM-JJ.md attendu');
+    jours = [jourLocal];
+    lire = async (j) => M.lireFichierLocal(readFileSync(resolve(ROOT, local), 'utf8'), `instagram/${j}.md`, val('--muse-commit'));
+  } else {
+    jours = M.joursALire(maintenant);
+    lire = (j) => M.lireDepotMuse({ jour: j, jeton: process.env.SNY_MUSE_INBOX_TOKEN });
+  }
+  const enregs = await M.lireFichiersMuse({ jours, lire, maintenant });
+  // Original d'un post : rejeu (fichier d'originaux, aucun appel) ou Business Discovery (budget propre à l'étape).
+  let lireOriginal;
+  if (val('--muse-originaux')) {
+    const orig = JSON.parse(readFileSync(resolve(ROOT, val('--muse-originaux')), 'utf8'));
+    lireOriginal = async ({ permalien }) => (orig[permalien] ? { ok: true, post: orig[permalien] } : { ok: false, motif: 'ORIGINAL_INTROUVABLE' });
+  } else {
+    let cfg = null; try { cfg = V.chargerConfigInstagram(registreChemin); } catch { cfg = null; }
+    lireOriginal = M.lecteurOriginalInstagram({ jeton: process.env.META_GRAPH_TOKEN, cfg, budget: Math.min(Number(val('--muse-budget') || 6), V.BUDGET_CYCLE_MAX), V });
+  }
+  const ports = M.portsNeon({ sql, publiques, holds: holdsPour('enrichissement'), fiches: fichesMuse, dossierDe: (id) => dossierFiche(id)?.d ?? null, memoire, lireOriginal, assurerArticle, enregistrerProposition, maintenant });
+  const ctx = { fiches: fichesMuse, parId: new Map(fichesMuse.map((f) => [f.case_id, f])), comptes: M.indexComptes(registre), dry: DRY, vusCycle: new Map(), maintenant };
+  const signaux = await M.traiterFichiers({ enregs, ctx, ports });
+  const R = M.rapportMuse({ enregs, signaux, dry: DRY });
+  if (!DRY) R.memoire_ecriture = await memoire.ecrire();
+  F.muse_inbox = { version: R.version, fichiers: R.fichiers.map((f) => ({ chemin: f.chemin, commit: f.commit, resultat: f.resultat, motif: f.motif })), signaux: R.signaux.length, par_destination: R.par_destination,
+    propositions_nouvelles: R.propositions_nouvelles, propositions_deja_presentes: R.propositions_deja_presentes, propositions_a_ecrire: R.propositions_a_ecrire };
+  detail.push({ muse_inbox: R });
+  if (val('--apercu-muse')) writeFileSync(resolve(ROOT, val('--apercu-muse')), JSON.stringify({ genere_le: new Date().toISOString(), ...R }, null, 1));
+  // Dépôt public ⇒ journaux CI publics : chemin, commit court, résultat et compteurs — jamais un résumé, une légende, un compte ni un motif par publication.
+  console.log(`\n  Archive Muse : ${R.fichiers.map((f) => `${f.chemin} @ ${String(f.commit ?? '—').slice(0, 8)} → ${f.resultat}${f.motif ? ` (${f.motif.split(':')[0]})` : ''}`).join(' · ') || 'aucun fichier'} · ${R.signaux.length} signal(aux) · ${R.propositions_nouvelles} proposition(s) nouvelle(s)${DRY ? ` (${R.propositions_a_ecrire} à écrire : dry-run)` : ''} · ${JSON.stringify(R.par_destination)}`);
 }
 
 async function etapeSourcesSuivies() {
