@@ -914,6 +914,7 @@ console.log('\nI. Fiabilisation de bout en bout (10/12/2026) : notification, exp
   verifie('I12. classes : non pertinent > dédupliqué > attente > documentaire > technique ; motif inconnu ⇒ technique',
     classerMotifs(['évolution non significative (statut inchangé, en recul ou ambigu)', 'article publié il y a 9 jours (≥ 7) : information non récente']) === 'non_pertinente'
     && classerMotifs(['événement validé non daté : la nouvelle étape ne peut pas être située']) === 'documentaire'
+    && classerMotifs(['affaire ancienne mise en ligne sur SNY il y a 9 jours (≥ 7) : ajout non récent']) === 'documentaire' // 1er passage réel du 11/12 : classé « technique » à tort (0072, 0077)
     && classerMotifs(['aucune version fidèle ne tient en 280 caractères avec la réserve indispensable et le lien de l’article']) === 'documentaire'
     && classerMotifs(['visuel : contrôle V4.1 « … » : France 3 Régions']) === 'documentaire'
     && classerMotifs(['affaire non publiée ou retirée']) === 'attente' && classerMotifs(['événement déjà diffusé (journal de diffusion)']) === 'dedupliquee'
