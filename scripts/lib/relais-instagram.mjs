@@ -78,7 +78,7 @@ export function composerInstagram(c, compo) {
   if ([...post.texte].length > LIMITE_LEGENDE) motifs.push(`légende de ${[...post.texte].length} caractères (> ${LIMITE_LEGENDE}, plafond Instagram)`);
   if (/\.\.\.|…\s*$/.test(post.texte)) motifs.push('légende tronquée');
   if (motifs.length) return { ok: false, motifs: [...new Set(motifs)], comp };
-  const reserves = [...attention.filter((a) => !/source liée/.test(a)), ...reservesTemps({ dateFait: comp.dateFait, ajout: comp.ajout ?? null })];
+  const reserves = [...attention.filter((a) => !/source liée/.test(a)), ...reservesTemps({ dateFait: comp.dateFait, ajout: comp.ajout ?? null, anteriorite: !!comp.anteriorite })];
   return { ok: true, motifs: [], texte: post.texte, post, spec, specHash: empreinteSpec(spec), source: { media: source.media, url: source.url, publie_le: source.publie_le ?? null }, reserves,
     controles: [...verif.controles, ...vv.controles], comp };
 }
@@ -204,7 +204,7 @@ export async function recontroleVisuel({ c, compo, stock, imageDeps }) {
 // ---------------------------------------------------------------------
 // TELEGRAM. PURE.
 // ---------------------------------------------------------------------
-const jourFr = (iso) => (iso ? new Date(`${String(iso).slice(0, 10)}T12:00:00Z`).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }) : 'date inconnue');
+const jourFr = (iso) => (iso ? new Date(`${String(iso).slice(0, 10)}${/^\d{4}-\d{2}$/.test(String(iso)) ? '-15' : ''}T12:00:00Z`).toLocaleDateString('fr-FR', { ...(/^\d{4}-\d{2}$/.test(String(iso)) ? {} : { day: 'numeric' }), month: 'long', year: 'numeric', timeZone: 'UTC' }) : 'date inconnue'); // mois seul : jamais un jour
 export function affichageDe(c, ig, site) {
   const e = ig.comp.entree, evt = ig.comp.evt;
   return { etablissement: e.etablissement, commune: e.commune, evenement: c.type === 'new_case' ? 'Nouvelle affaire' : `Évolution judiciaire : ${c.statut_avant ?? '?'} → ${c.statut_apres}${evt?.date ? ` (${jourFr(evt.date)})` : ''}`,

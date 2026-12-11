@@ -820,8 +820,8 @@ console.log('\nF. Aucun contournement : seuls les chemins protégés atteignent 
     const ph = (statut) => wording.phrasesEtat(statut, { statut, date: null, finalite: 'non_definitive', suites: [] }, { media: 'ici' }).join(' ');
     verifie('« Cette décision n’est pas définitive » seulement pour une condamnation ou une relaxe, jamais pour une mise en examen (Saint-Aubin 03/12)',
       !/décision n'est pas définitive/.test(ph('mise en examen')) && /décision n'est pas définitive/.test(ph('condamnation non définitive')) && /décision n'est pas définitive/.test(ph('relaxe / non-lieu / classement')));
-    verifie('relais : date dérivée seulement si l’étape n’en a pas ; « annonce » réservé aux audiences et renvois, transmis aussi à Instagram',
-      rs.includes('date: c.etape.date ?? dateEcriteDans(c.etape.texte, c.etape.publie_le)') && rs.includes("['audience_appel', 'audience', 'audience_simple', 'renvoi'].includes(evt?.type)")
+    verifie('relais : date dérivée seulement si l’étape n’en a pas (à sa précision réelle, PR 209) ; « annonce » réservé aux audiences et renvois, transmis aussi à Instagram',
+      rs.includes('date: dateEtape(c.etape, M.d) ?? dateEcriteDans(c.etape.texte, c.etape.publie_le)') && rs.includes("['audience_appel', 'audience', 'audience_simple', 'renvoi'].includes(evt?.type)")
       && readFileSync(join(racine, 'scripts/lib/relais-instagram.mjs'), 'utf8').includes('annonce: !!comp.annonce'));
   }
   verifie('clés propres « liberte- » ; les clés « etape- » déjà émises ne sont pas décalées', db.includes("event_id: `fiche:${h8}:etape${k}`") && db.includes("filter((e) => ['audience', 'appel', 'renvoi'].includes(e.type))") && db.includes("statut_apres: `liberte-${h8}-${k}`"));

@@ -299,8 +299,14 @@ export function prioriteMatiere(c, comp) {
 
 /** Distinction d'un acte (confirmation, appel, infirmation…) par rapport à une étape antérieure du même type : ce n'est pas une simple répétition. */
 const RE_ACTE_DISTINCT = /appel|confirm|infirm|chambre de l['’]instruction|cassation|prolong|révoqu|levée/i;
-/** Le texte présente lui-même le fait comme antérieur (plus-que-parfait, « depuis », « déjà », « pour rappel »). */
-const RE_RAPPEL_TEXTE = /\bavai(?:t|ent)\b|\bdepuis (?:plus d|près d|le |la |l['’]|\d)|\bdéjà\b|pour rappel/i;
+/** Le texte présente lui-même le fait comme antérieur (« depuis », « déjà », « pour rappel »). */
+const RE_RAPPEL_TEXTE = /\bdepuis (?:plus d|près d|le |la |l['’]|\d)|\bdéjà\b|pour rappel/i;
+/**
+ * Plus-que-parfait (PR 209) : un temps de récit, PAS une preuve d'ancienneté (« la procureure avait requis… » dans le compte rendu d'un jugement). Il n'est un rappel que si
+ * une source PLUS ANCIENNE du dossier rapporte déjà le même acte ; sinon la nouveauté reste à confirmer au GO (réserve explicite), jamais un faux verdict de rappel.
+ */
+export const RE_PLUS_QUE_PARFAIT = /\bavai(?:t|ent)\b/i;
+const RE_ACTE_VERBE = /requi|réquisit|condamn|relax|acquitt|plac\w* en détention|incarc|libér|liberté|renvo|appel|délibér|mis\w* en examen/i;
 const RE_FUTUR = /\bsera\b|\bseront\b|devrai|\bdoit\b|doivent|prévu|programm|s['’]ouvrira|aura lieu|à venir|prochain/i;
 const MOIS_NOMS = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'];
 /** Mois cité par le texte, antérieur au mois de la source (« lors du jugement rendu en janvier », article de juin) : le fait raconté est ancien. */
@@ -323,7 +329,15 @@ function moisAnterieur(texte, pub) {
 export function rappelNonDate({ texte, type, source, dossier, sources }) {
   const pub = String(source?.publie_le ?? '').slice(0, 10), t = String(texte ?? '');
   if (!/^\d{4}-\d{2}/.test(pub)) return null;
-  if (RE_RAPPEL_TEXTE.test(t)) return 'fait non daté présenté par sa source comme antérieur (« avait », « depuis », « déjà ») : aucune nouveauté démontrée (rappel)';
+  if (RE_RAPPEL_TEXTE.test(t)) return 'fait non daté présenté par sa source comme antérieur (« depuis », « déjà », « pour rappel ») : aucune nouveauté démontrée (rappel)';
+  if (RE_PLUS_QUE_PARFAIT.test(t) && dossier) {
+    const verbe = (RE_ACTE_VERBE.exec(t)?.[0] ?? '').toLowerCase().slice(0, 5);
+    for (const x of dossier.deroule || []) {
+      if (!verbe || x.texte === texte) continue;
+      const p = String(sources?.get(x.source?.url)?.publie_le ?? x.source?.publie_le ?? '').slice(0, 10);
+      if (p && p < pub && (typeEtapeRelayee(x) ?? x.type) === type && String(x.texte ?? '').toLowerCase().includes(verbe)) return `fait au plus-que-parfait déjà rapporté par une source du ${p} : aucune nouveauté démontrée (rappel)`;
+    }
+  }
   const mois = moisAnterieur(t, pub);
   if (mois) return `fait non daté situé par sa source en ${mois}, avant l’article du ${pub} : aucune nouveauté démontrée (rappel)`;
   if (!dossier || RE_ACTE_DISTINCT.test(t) || !['remise_en_liberte', 'placement_en_detention', 'appel', 'renvoi'].includes(type)) return null;
@@ -334,6 +348,28 @@ export function rappelNonDate({ texte, type, source, dossier, sources }) {
     if (tx === type && p && p < pub) return `fait non daté déjà rapporté par une source du ${p} : aucune nouveauté démontrée (rappel)`;
   }
   return null;
+}
+
+/**
+ * Date de fait à sa précision RÉELLE (PR 209, dates partielles). L'import normalise « AAAA-MM » en AAAA-MM-01 et « AAAA » en AAAA-01-01 (CLAUDE.md §3) : un 1er du mois
+ * n'est dit comme un jour que s'il est corroboré — étape du dossier de la même source portant la date d'origine (précision reprise telle quelle), ou date écrite dans le
+ * texte. Sinon : le mois (AAAA-MM → « en mars 2026 »), et aucune date pour un 1er janvier (année seule possible → « information datée du … »). Jamais un jour inventé.
+ */
+export function datePrecise(date, { texte = '', publie_le = null, url = null, dossier = null } = {}) {
+  const s = String(date ?? '');
+  if (!/^\d{4}-\d{2}-01$/.test(s)) return date ?? null;
+  const origine = (dossier?.deroule || []).find((x) => url && x.source?.url === url && x.date && !['article', 'inconnue'].includes(x.date_nature) && s.startsWith(String(x.date).slice(0, 7)));
+  if (origine) return /^\d{4}-\d{2}/.test(origine.date) ? origine.date : null; // année seule : pas de date de fait dite
+  if (dateEcriteDans(texte, publie_le) === s) return s;
+  return s.endsWith('-01-01') ? null : s.slice(0, 7);
+}
+/** Date d'une étape de fiche : une date d'ARTICLE (ou inconnue) n'est jamais la date du fait ; « approximative » au plus au mois ; sans nature : précision vérifiée. */
+export function dateEtape(e, dossier = null) {
+  if (e?.date && !/^\d{4}-\d{2}/.test(String(e.date))) return null; // année seule : « information datée du … »
+  if (['article', 'inconnue'].includes(e?.date_nature)) return null;
+  if (e?.date_nature === 'approximative') return /^\d{4}-\d{2}-\d{2}/.test(e.date ?? '') ? e.date.slice(0, 7) : e.date ?? null;
+  if (e?.date_nature === 'evenement') return e.date ?? null;
+  return datePrecise(e?.date, { texte: e?.texte, publie_le: e?.publie_le ?? e?.source?.publie_le, url: e?.url ?? e?.source?.url, dossier });
 }
 
 // ---------------------------------------------------------------------
@@ -357,14 +393,14 @@ export function composerEvenement(c, compo) {
     if (evt0) {
       const tx = evt0.libelle || '', t0 = c.type_relais;
       const type = t0 === 'audience' ? (/appel/i.test(tx) ? 'audience_appel' : RE_JUGEMENT.test(tx) ? 'audience' : 'audience_simple') : t0;
-      M.evenements = M.evenements.map((x) => (x === evt0 ? { ...x, type, statut: entree?.statut_judiciaire ?? x.statut ?? null, date: x.date ?? dateEcriteDans(tx, x.source?.publie_le) ?? null } : x));
+      M.evenements = M.evenements.map((x) => (x === evt0 ? { ...x, type, statut: entree?.statut_judiciaire ?? x.statut ?? null, date: datePrecise(x.date, { texte: tx, publie_le: x.source?.publie_le, url: x.source?.url, dossier: M.d }) ?? dateEcriteDans(tx, x.source?.publie_le) ?? null } : x));
     }
   }
   if (sous === 'fiche_evolution' && c.etape) {
     // « procès » n'est écrit que si l'étape parle d'un jugement (RE_JUGEMENT) ; « audience d’appel » pour toute audience liée à un appel (jamais « procès en appel » par défaut).
     const t0 = c.etape.type_relais ?? c.etape.type, tx = c.etape.texte || '';
     const type = t0 === 'audience' ? (/appel/i.test(tx) ? 'audience_appel' : RE_JUGEMENT.test(tx) ? 'audience' : 'audience_simple') : t0;
-    M.evenements = [...(M.evenements || []), { event_id: c.event_id, type, statut: entree?.statut_judiciaire ?? null, date: c.etape.date ?? dateEcriteDans(c.etape.texte, c.etape.publie_le), libelle: c.etape.texte, source: { media: c.etape.media, url: c.etape.url, publie_le: c.etape.publie_le } }];
+    M.evenements = [...(M.evenements || []), { event_id: c.event_id, type, statut: entree?.statut_judiciaire ?? null, date: dateEtape(c.etape, M.d) ?? dateEcriteDans(c.etape.texte, c.etape.publie_le), libelle: c.etape.texte, source: { media: c.etape.media, url: c.etape.url, publie_le: c.etape.publie_le } }];
   }
   let r = composerPilote({ scenario, M, publiques: compo.cases, site: compo.site, redirections: compo.redirections });
   const evt = c.type === 'case_update' ? (M.evenements || []).find((x) => x.event_id === c.event_id) ?? null : null;
@@ -373,7 +409,7 @@ export function composerEvenement(c, compo) {
   // Seule une phrase d'ANNONCE (« programmé », « prévu », « sera rejugé »…) dont la date est atteinte est périmée : une étape qui RAPPORTE un fait (« 8 ans requis le 18 novembre, délibéré au… ») ne l'est pas.
   const etapeOuActe = sous === 'fiche_evolution' || sous === 'acte';
   const perime = etapeOuActe && evt?.date && String(evt.date) <= aujourdhui && ['audience_appel', 'audience', 'audience_simple', 'renvoi'].includes(evt.type) && /programm|prévu|prevu|annonc|sera |seront |rejug\w+ le|à venir/i.test(String(c.etape?.texte ?? evt?.libelle ?? ''));
-  const dateFait = c.type === 'case_update' ? evt?.date : entree?.etat?.date ?? null;
+  const dateFait = c.type === 'case_update' ? evt?.date : datePrecise(entree?.etat?.date ?? null);
   const annonce = etapeOuActe && ['audience_appel', 'audience', 'audience_simple', 'renvoi'].includes(evt?.type);
   const exceptionFraicheur = (compo.exceptionsFraicheur || []).find((x) => x.case_id === c.case_id && c.type === 'case_update' && x.evenement === c.statut_apres) ?? null;
   // D (11/12) : nouvelle affaire dont la source est ANCIENNE — l'actualité possible est sa première mise en ligne sur SNY (horloge 3), jamais une « nouvelle affaire judiciaire ».
@@ -390,6 +426,8 @@ export function composerEvenement(c, compo) {
   const rappel = etapeOuActe && evt && !/^\d{4}-\d{2}/.test(String(dateFait ?? ''))
     ? rappelNonDate({ texte: c.etape?.texte ?? evt.libelle, type: c.type_relais ?? c.etape?.type_relais ?? c.etape?.type, source: evt.source ? M.sources.get(evt.source.url) ?? evt.source : null, dossier: M.d, sources: M.sources })
     : null;
+  // Plus-que-parfait sans source plus ancienne du même acte : nouveauté NON démontrée mais non réfutée — réserve explicite au GO, jamais un faux rappel (PR 209).
+  const anteriorite = !!(etapeOuActe && evt && !rappel && !/^\d{4}-\d{2}/.test(String(dateFait ?? '')) && RE_PLUS_QUE_PARFAIT.test(String(c.etape?.texte ?? evt.libelle ?? '')));
   const priorite = prioriteMatiere(c, { ajout, evt });
   const canaux = {};
   for (const canal of CANAUX_RELAIS) {
@@ -409,7 +447,7 @@ export function composerEvenement(c, compo) {
       if (!motifs.length) {
         const liens = (p.texte.match(/https?:\/\/\S+/g) || []);
         canaux[canal] = { ok: true, texte: p.texte, longueur: canal === 'x' ? poidsX(p.texte) : [...p.texte].length, urls: liens, source: { media: source.media, url: source.url, publie_le: source.publie_le ?? null },
-          reserves: [...attention.filter((a) => !/source liée/.test(a)), ...reservesTemps({ dateFait, ajout })], repli: !!p.repli };
+          reserves: [...attention.filter((a) => !/source liée/.test(a)), ...reservesTemps({ dateFait, ajout, anteriorite })], repli: !!p.repli };
         continue;
       }
     }
@@ -418,15 +456,16 @@ export function composerEvenement(c, compo) {
     canaux[canal] = { ok: false, motifs: [...new Set(motifs)], ...(tentative ? { tentative } : {}) };
   }
   const lienSny = (canal) => lienDiffusion({ site: compo.site, case_id: c.case_id, type: c.type, statut: evt?.statut ?? c.statut_apres ?? null, canal, fiche: !!M.empreinte });
-  return { famille, M, canaux, evt, entree, fiche_hash: M.empreinte, lien: { x: lienSny('x'), facebook: lienSny('facebook') }, pilote: r, dateFait, exceptionFraicheur, annonce, ajout, rappel, priorite, now: compo.now };
+  return { famille, M, canaux, evt, entree, fiche_hash: M.empreinte, lien: { x: lienSny('x'), facebook: lienSny('facebook') }, pilote: r, dateFait, exceptionFraicheur, annonce, ajout, rappel, anteriorite, priorite, now: compo.now };
 }
 /** Horloge de fraîcheur retenue (F, 11/12), en clair — même libellé dans la proposition X / Facebook et dans celle d'Instagram. */
 export const horlogeDe = (comp, now) => (comp?.ajout ? `première mise en ligne sur SNY (${String(comp.ajout.depuis instanceof Date ? comp.ajout.depuis.toISOString() : comp.ajout.depuis ?? '?').slice(0, 10)})`
   : comp?.exceptionFraicheur ? 'exception nominative (F5)' : comp?.annonce && /^\d{4}-\d{2}-\d{2}/.test(String(comp?.dateFait ?? '')) && String(comp.dateFait).slice(0, 10) > new Date(now).toISOString().slice(0, 10) ? 'échéance judiciaire annoncée' : 'source (< 7 j)');
 /** Réserves de temporalité montrées à l'éditeur (identiques sur les trois réseaux). */
-export function reservesTemps({ dateFait, ajout }) {
+export function reservesTemps({ dateFait, ajout, anteriorite = false }) {
   const r = [];
   if (!/^\d{4}-\d{2}-\d{2}/.test(String(dateFait ?? ''))) r.push(/^\d{4}-\d{2}/.test(String(dateFait ?? '')) ? 'date du fait connue au mois seulement : jour non inventé, l’information est datée' : 'date du fait non établie : seule la date de l’article fait foi — ancienneté à apprécier');
+  if (anteriorite) r.push('fait rapporté au plus-que-parfait sans source antérieure au dossier : nouveauté non démontrée, à confirmer au GO (sélection selon l’apport)');
   if (ajout) r.push('affaire ancienne : proposée comme « nouvelle affaire ajoutée sur Sous nos yeux », date de l’information visible en tête');
   return r;
 }
@@ -479,7 +518,7 @@ export function identiteDe(c, comp, visuel = null) {
 // MESSAGE TELEGRAM DE PROPOSITION. PURE. Contient les deux textes INTÉGRAUX, tels qu'ils partiront.
 // ---------------------------------------------------------------------
 export const esc = (s) => String(s ?? '').replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[c]);
-const jourFr = (iso) => (iso ? new Date(`${String(iso).slice(0, 10)}T12:00:00Z`).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }) : 'date inconnue');
+const jourFr = (iso) => (iso ? new Date(`${String(iso).slice(0, 10)}${/^\d{4}-\d{2}$/.test(String(iso)) ? '-15' : ''}T12:00:00Z`).toLocaleDateString('fr-FR', { ...(/^\d{4}-\d{2}$/.test(String(iso)) ? {} : { day: 'numeric' }), month: 'long', year: 'numeric', timeZone: 'UTC' }) : 'date inconnue'); // mois seul : jamais un jour
 export const TAILLE_MESSAGE = 4090; // l'API Telegram refuse plus de 4096 caractères (comptés après analyse du HTML : la longueur brute, balises comprises, est une borne sûre)
 /** Regroupe les blocs dans le moins de messages possible (un bloc n'est jamais coupé) ; le DERNIER message porte les boutons. */
 export function regrouper(blocs, taille = TAILLE_MESSAGE) {

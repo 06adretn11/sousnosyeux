@@ -1197,8 +1197,8 @@
    "hypotheses": [
     {
      "quoi": "date partielle en base",
-     "valeur": "AAAA-MM normalisé en AAAA-MM-01 par l’import : indiscernable du 1er du mois",
-     "effet": "un fait « en mars » stocké au 01/03 s’écrit « le 1er mars »",
+     "valeur": "AAAA-MM-01 (convention d’import) : précision d’origine reprise du dossier (même source), sinon jour gardé seulement s’il est écrit dans le texte, sinon mois ; AAAA-01-01 → aucune date ; date d’article d’une étape jamais date du fait (datePrecise, dateEtape — PR 209)",
+     "effet": "un vrai 1er du mois non corroboré s’écrit « en mars 2026 » (moins précis, jamais faux)",
      "nature": "hypothese"
     },
     {
@@ -1208,11 +1208,11 @@
      "nature": "hypothese"
     }
    ],
-   "empreinte": "97ec846c2702",
+   "empreinte": "449b9b627af6",
    "evalue": {
-    "empreinte": "97ec846c2702",
+    "empreinte": "449b9b627af6",
     "le": "2026-12-11",
-    "par": "doctrine sociale du 11/12 (A–F) : composants, tests et recette (24 scénarios, rejeux avant/après) revus — PR doctrine sociale"
+    "par": "recette ciblée avant fusion (dates partielles : datePrecise, dateEtape) ; doctrine sociale du 11/12 (A–F) : composants, tests et recette (24 scénarios, rejeux avant/après) revus — PR doctrine sociale"
    },
    "ouverte": true
   },
@@ -1281,7 +1281,7 @@
     "le": "2026-12-11",
     "texte": "Trois horloges distinctes : actualité de la source, échéance judiciaire annoncée, première mise en ligne sur SNY ; une nouvelle fiche ancienne est annoncée comme ajout récent si sa première mise en ligne est prouvée, sinon attente explicable ; création, GO ou application ne valent pas publication servie ; un rappel d’un acte déjà connu n’est pas une nouveauté."
    },
-   "attendu": "Source < 7 j ou échéance à venir → actuel ; nouvelle fiche à source ancienne → « Nouvelle affaire ajoutée sur Sous nos yeux (information publiée par la presse le …) » si applied_at < 7 j et fiche servie, sinon « première mise en ligne non datée » ; rappel (« avait », acte du même type déjà daté) → non relayé.",
+   "attendu": "Source < 7 j ou échéance à venir → actuel ; nouvelle fiche à source ancienne → « Nouvelle affaire ajoutée sur Sous nos yeux (information publiée par la presse le …) » si applied_at < 7 j et fiche servie, sinon « première mise en ligne non datée » ; rappel (« depuis », « déjà », acte du même type déjà daté ; plus-que-parfait seulement si une source plus ancienne rapporte le même acte) → non relayé ; plus-que-parfait sans source antérieure → réserve « nouveauté non démontrée » au GO.",
    "mode": "deterministe",
    "surfaces": [
     "social"
@@ -1311,22 +1311,22 @@
    "hypotheses": [
     {
      "quoi": "date de première mise en ligne",
-     "valeur": "min(new_case_proposals.applied_at) = borne inférieure ; la fiche doit en plus être servie (HTTP 200) au moment du contrôle",
+     "valeur": "min(new_case_proposals.applied_at) = borne inférieure, jamais rajeunie (révision et nouveau GO de fiche hors calcul ; republication après un GO de publication appliqué avant T0 exclue) ; la fiche doit en plus être servie (HTTP 200) au moment du contrôle",
      "effet": "l’instant exact de première diffusion n’est pas enregistré (aucune migration) : un ajout appliqué mais servi plus tard est daté trop tôt",
      "nature": "hypothese"
     },
     {
      "quoi": "rappel non daté",
-     "valeur": "marqueurs « avait / depuis / déjà / pour rappel », mois antérieur à la source, ou acte unique (liberté, détention, appel, renvoi) déjà daté plus tôt au dossier",
+     "valeur": "marqueurs « depuis / déjà / pour rappel » ; plus-que-parfait seulement avec une source plus ancienne du même acte (sinon réserve au GO) ; mois antérieur à la source, ou acte unique (liberté, détention, appel, renvoi) déjà daté plus tôt au dossier",
      "effet": "un développement distinct (« confirmé en appel », chambre de l’instruction) reste relayable",
      "nature": "hypothese"
     }
    ],
-   "empreinte": "de420fd3d826",
+   "empreinte": "52bc20186e9a",
    "evalue": {
-    "empreinte": "de420fd3d826",
+    "empreinte": "52bc20186e9a",
     "le": "2026-12-11",
-    "par": "doctrine sociale du 11/12 (A–F) : composants, tests et recette (24 scénarios, rejeux avant/après) revus — PR doctrine sociale"
+    "par": "recette ciblée avant fusion (plus-que-parfait, republication) ; doctrine sociale du 11/12 (A–F) : composants, tests et recette (24 scénarios, rejeux avant/après) revus — PR doctrine sociale"
    },
    "ouverte": true
   }

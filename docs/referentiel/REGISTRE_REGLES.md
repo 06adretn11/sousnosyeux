@@ -284,7 +284,7 @@
 - **Contrôles** : libelleEvolution() ; composerPilote : « événement validé non daté et source non datée » ; verifierPost : « aucune date relative non résolue »
 - **Instructions agent/LLM** : aucune concernée
 - **Tests** : `scripts/qa/test-doctrine-sociale.mjs`, `scripts/qa/test-relais-social.mjs`, `scripts/qa/test-relais-instagram.mjs`
-- **Cycle** : testee_local · empreinte 97ec846c2702 (évaluée le 2026-12-11)
+- **Cycle** : testee_local · empreinte 449b9b627af6 (évaluée le 2026-12-11)
 
 ### E3-SOCIAL-PROCES-ET-STATUTS (E3)
 
@@ -300,11 +300,11 @@
 ### E4-SOCIAL-FRAICHEUR (E4)
 
 - **Décision** (Doctrine sociale 11/12 D, F ; arbitrage du 11/12 « première mise en ligne », 2026-12-11) : Trois horloges distinctes : actualité de la source, échéance judiciaire annoncée, première mise en ligne sur SNY ; une nouvelle fiche ancienne est annoncée comme ajout récent si sa première mise en ligne est prouvée, sinon attente explicable ; création, GO ou application ne valent pas publication servie ; un rappel d’un acte déjà connu n’est pas une nouveauté.
-- **Comportement attendu** : Source < 7 j ou échéance à venir → actuel ; nouvelle fiche à source ancienne → « Nouvelle affaire ajoutée sur Sous nos yeux (information publiée par la presse le …) » si applied_at < 7 j et fiche servie, sinon « première mise en ligne non datée » ; rappel (« avait », acte du même type déjà daté) → non relayé.
+- **Comportement attendu** : Source < 7 j ou échéance à venir → actuel ; nouvelle fiche à source ancienne → « Nouvelle affaire ajoutée sur Sous nos yeux (information publiée par la presse le …) » si applied_at < 7 j et fiche servie, sinon « première mise en ligne non datée » ; rappel (« depuis », « déjà », acte du même type déjà daté ; plus-que-parfait seulement si une source plus ancienne rapporte le même acte) → non relayé ; plus-que-parfait sans source antérieure → réserve « nouveauté non démontrée » au GO.
 - **Mode** : deterministe — contrôle pur, assertable par test
 - **Composants** : `scripts/lib/relais-social.mjs`, `scripts/lib/relais-social-db.mjs`, `scripts/lib/relais-instagram.mjs`, `scripts/lib/social-editorial.mjs`
 - **Contrôles** : controlerFraicheurMatiere() ; rappelNonDate() ; horlogeDe() ; reservesTemps()
 - **Instructions agent/LLM** : aucune concernée
 - **Tests** : `scripts/qa/test-doctrine-sociale.mjs`, `scripts/qa/test-relais-social.mjs`, `scripts/qa/test-relais-instagram.mjs`
-- **Cycle** : testee_local · empreinte de420fd3d826 (évaluée le 2026-12-11)
+- **Cycle** : testee_local · empreinte 52bc20186e9a (évaluée le 2026-12-11)
 

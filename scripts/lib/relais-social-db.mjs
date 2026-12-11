@@ -114,7 +114,11 @@ export function portNeon(sql) {
                exists (select 1 from reviews r where r.case_id = c.case_id and r.decision = 'retirer') retire
           from cases c join new_case_proposals p on p.dedup_key like 'publication|' || c.case_id || '|creation|%' and p.decision = 'ACCEPT' and p.applied_at is not null
          where c.created_at < ${T}::timestamptz and p.created_at >= ${T}::timestamptz and p.decided_at >= ${T}::timestamptz
+           and not exists (select 1 from new_case_proposals q where (q.dedup_key = 'publication|' || c.case_id or q.dedup_key like 'publication|' || c.case_id || '|%')
+                             and q.decision = 'ACCEPT' and q.applied_at < ${T}::timestamptz)
          group by c.case_id, c.publication_status`;
+      // PR 209 : une REpublication (GO de publication appliqué avant T0, quelle que soit la clé) n'est jamais une première mise en ligne ; et min(applied_at) ne peut que
+      // vieillir la borne (une révision, un nouveau GO sur la fiche — table reviews — ou une proposition plus tardive ne la rajeunissent jamais).
       for (const n of publiees) if (!nouvelles.some((x) => x.case_id === n.case_id)) nouvelles.push(n);
       const ids = nouvelles.map((n) => n.case_id);
       const revues = ids.length ? await sql`select case_id, reviewed_by, decision::text decision, comment, reviewed_at from reviews where case_id = any(${ids}::text[]) and decision = 'validé' order by reviewed_at, review_id` : [];

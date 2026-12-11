@@ -17,8 +17,8 @@
 
 | | Implémentation | Recette (scripts/qa/test-doctrine-sociale.mjs) | Écart résiduel |
 |---|---|---|---|
-| **A** faits non datés | `libelleEvolution`, `quandFait` ; blocage seulement si ni date du fait ni date de source ; `controlerFraicheur` lit un fait au mois (référence = min(fin du mois, date de l'article)) | 01, 02, 13, 18 ; libellés sans « le » vide ; rejeu SOC-NON-DATE 56 → 55 refus de fraîcheur, 1 passage (source du 08/12) | date partielle stockée AAAA-MM-01 par l'import : indiscernable du 1er du mois (champ de nature de date non utilisé) |
-| **B** procès | `typeEtapeRelayee` (ouverture, verdict, réquisitions, audience ; « encourt » exclu) ; `prioriteMatiere` P0/P1/P2 affichée dans la proposition | 04, 05, 06, 07, 17, 23 | 2 réquisitions au plus-que-parfait (« avait requis ») classées rappel au rejeu (0142) alors que la doctrine les sélectionne : qualification humaine |
+| **A** faits non datés | `libelleEvolution`, `quandFait` ; blocage seulement si ni date du fait ni date de source ; `controlerFraicheur` lit un fait au mois (référence = min(fin du mois, date de l'article)) | 01, 02, 13, 18 ; libellés sans « le » vide ; rejeu SOC-NON-DATE 56 → 55 refus de fraîcheur, 1 passage (source du 08/12) | corrigé avant fusion (§5) : un 1er du mois non corroboré s'écrit au mois, jamais comme un jour |
+| **B** procès | `typeEtapeRelayee` (ouverture, verdict, réquisitions, audience ; « encourt » exclu) ; `prioriteMatiere` P0/P1/P2 affichée dans la proposition | 04, 05, 06, 07, 17, 23 | corrigé avant fusion (§5) : le plus-que-parfait seul n'est plus un rappel (0012, 0142) ; nouveauté non démontrée → réserve au GO |
 | **C** statuts | `repartirEtats` : statut qui progresse → case_update ; étape reconnue → acte ; sinon refus nommé ; une seule requête `state_proposals` | 08, 20, 03, 23 | une décision d'état régressive postérieure à T0 portant un acte reconnu devient un acte (clé nouvelle, toujours soumise à la fraîcheur) |
 | **D** première mise en ligne | `premiere_mise_en_ligne_at` = `min(new_case_proposals.applied_at)` (borne inférieure, mécanisme existant) + fiche servie (HTTP 200) ; en-tête « Nouvelle affaire ajoutée sur Sous nos yeux (information publiée par la presse le …) » | 09, 10, 10 bis, 11, 12 | l'instant exact de première diffusion n'est pas enregistré (aucune migration, sur instruction) : `applied_at` peut précéder le service réel ; sans `applied_at` : attente « première mise en ligne non datée » |
 | **E** dates relatives, cohérence des réseaux | `RE_DATE_RELATIVE` exclue du contexte ; contrôle `verifierPost` « aucune date relative non résolue » (citations « » ignorées, « ce <jour> » résolu par une date écrite du même jour de semaine) ; Instagram applique la même décision (`controlerFraicheurMatiere`, `reservesTemps`) | 13, 19, 10 ; cohérence des trois réseaux | aucune réécriture automatique d'une date relative : non résolue → canal bloqué ; X souvent bloqué par la longueur en mode ajout (Facebook / Instagram passent) |
@@ -32,26 +32,51 @@ Contradiction ouverte (non arbitrée, sur instruction) : `ACCES_VALIDE` refuse u
 
 | Classe | Intrinsèque avant | Intrinsèque après | Opérationnel avant (11/12 08:23Z) | Opérationnel après |
 |---|---|---|---|---|
-| publiable (au moins un réseau) | 49 | 91 | 1 | 1 |
-| documentaire (dont fraîcheur) | 82 | 30 | 130 | 120 |
-| non pertinente | 5 | 15 | 5 | 15 |
+| publiable (au moins un réseau) | 49 | 94 | 1 | 1 |
+| documentaire (dont fraîcheur) | 82 | 30 | 130 | 123 |
+| non pertinente | 5 | 12 | 5 | 12 |
 | technique | 1 | 1 | 1 | 1 |
 
-- **Intrinsèque** (temps neutralisé) : 49 → 91 matières composables, **0 régression** (aucune matière publiable avant ne l'est plus après).
-- **Opérationnel** (horloge réelle) : aucune matière nouvellement publiable — **aucun backfill** ; 10 matières reclassées « rappel » (aucune nouveauté démontrée).
+- **Intrinsèque** (temps neutralisé) : 49 → 94 matières composables (91 avant la recette ciblée ; +3 : réquisitions et audience au plus-que-parfait 0012, 0142, 0133), **0 régression** (aucune matière publiable avant ne l'est plus après).
+- **Opérationnel** (horloge réelle) : aucune matière nouvellement publiable — **aucun backfill** ; 7 matières reclassées « rappel » (aucune nouveauté démontrée : « depuis », mois antérieur, acte unique déjà daté).
 - Exemples de libellés nouveaux : « procès (information datée du 25 mars 2026) », « remise en liberté (information datée du 25 novembre 2026) », « audience en janvier 2026 ».
 
 ## 4. Écarts résiduels (récapitulatif)
 
 1. Révélation d'un fait ancien par une source nouvelle : pas de chemin automatique (qualification humaine).
-2. Dates partielles normalisées au 1er du mois par l'import.
+2. Dates partielles : un 1er du mois non corroboré est dit au mois (moins précis, jamais faux) ; un 1er janvier non corroboré n'est pas dit.
 3. Instant exact de première diffusion non enregistré : `applied_at` = borne inférieure, + contrôle HTTP 200 au moment du passage.
 4. `ACCES_VALIDE` / D2 : contradiction ouverte (§7 S1).
 5. F3 J/J+1/J+7 : non implémenté (Maintenance, hors lot).
 6. Dates relatives : blocage, jamais réécriture.
-7. Réquisitions au plus-que-parfait classées rappel.
+7. Plus-que-parfait sans source antérieure : nouveauté non démontrée, réserve au GO (jamais un rappel automatique).
 8. X bloqué par la longueur en mode ajout.
-9. Le décompte « non datées » de `mesures-production.mjs` garde son libellé d'avant A (mesure inchangée : aucune lecture Neon nouvelle).
+9. Soyaux 0137 (08/12) : la matière approuvée par la Maintenance ne distingue pas la confirmation en appel de la remise du 02/12 → rappel ; **transféré au prochain chantier Maintenance** (§5.1).
+10. Banc social non bloquant : 5 échecs **antérieurs** (identiques sur main 64d840c et en CI officielle), §5.5.
+11. `applied_at` est aussi posé sur une publication refusée par les contrôles (`appliquer-nouvelles-affaires`) ou sur un rapprochement accepté vers la même affaire : la borne peut être trop ancienne (prudent : la fenêtre se ferme plus tôt, elle ne se rouvre jamais).
+12. Le décompte « non datées » de `mesures-production.mjs` garde son libellé d'avant A (mesure inchangée : aucune lecture Neon nouvelle).
+
+## 5. Recette ciblée avant fusion (PR 209, 11/12)
+
+Cas exécutés par `test-doctrine-sociale` (section « Recette ciblée avant fusion », données réelles du dépôt).
+
+**5.1 Soyaux 0137 — matière `acte:FR-2026-0137:acte-bd3c7a9e` (Charente Libre, 08/12).** Elle n'appartient pas au rejeu des 137 (c'est un **acte** de la Maintenance, pas une étape de fiche) : elle a été composée à part, au 11/12 08:23:36Z, avec le code de la branche.
+- Contrôle temporel SOC-NON-DATE : **franchi** (source de 3 jours, aucun motif de temps).
+- Premier blocage, **identique sur X, Facebook et Instagram** : « fait non daté déjà rapporté par une source du 2026-12-02 : aucune nouveauté démontrée (rappel) ».
+- Cause : le libellé approuvé est « remise en liberté sous contrôle judiciaire », sans marqueur de confirmation en appel, alors que le dossier porte déjà la remise du 02/12 (ici) et l'appel du parquet. L'article du 08/12 (« reste libre ») relate vraisemblablement la confirmation en appel, mais la matière approuvée ne le dit pas.
+- Décision : **aucune modification de la matière** pour débloquer le relais. Sujet transféré au prochain chantier Maintenance : distinguer remise initiale et confirmation en appel dans la qualification des actes. La fenêtre de fraîcheur de cette source expire le 15/12.
+
+**5.2 Dates partielles.** `datePrecise` / `dateEtape` (relais-social) : un AAAA-MM-01 reprend la précision d'origine d'une étape du dossier de même source, sinon garde le jour seulement s'il est écrit dans le texte, sinon devient le mois ; un AAAA-01-01 non corroboré n'est pas dit (« information datée du … ») ; une date d'**article** portée par une étape n'est jamais la date du fait ; « approximative » au plus au mois. Message Telegram : un mois s'affiche « mai 2026 ». Aucune migration.
+
+**5.3 Rappels et plus-que-parfait.** « avait / avaient » n'est plus un marqueur de rappel à lui seul. C'est un rappel seulement si une source **plus ancienne** du dossier rapporte le même acte. Sinon la matière est évaluée normalement, avec la réserve « fait rapporté au plus-que-parfait sans source antérieure au dossier : nouveauté non démontrée, à confirmer au GO ». 0012 (« la procureure avait requis… ») et 0142 (« le procureur avait requis… ») : plus de verdict de rappel, réserve présente, priorité P1.
+
+**5.4 Première publication.** `premiere_mise_en_ligne_at` = `min(applied_at)` des décisions de **publication** (`new_case_proposals`). Une révision ou un nouveau GO de fiche (table `reviews`) n'entre pas dans le calcul ; `applied_at` n'est posé qu'une fois (`where applied_at is null`) ; le minimum ne peut que vieillir la borne. Ajouté : une affaire dont une décision de publication a été **appliquée avant T0** (toute clé `publication|<id>…`) n'est jamais une première mise en ligne (republication exclue).
+
+**5.5 Corpus, scénarios, CI.**
+- Les **137** matières du rejeu sont exactement la part `fiche_evolution` du corpus de **235** du rejeu A (PR 207) : 235 = 137 étapes de fiche + 73 new_case + 22 paroles (fiche_temoignage) + 2 actes + 1 changement de statut. Les 98 autres ne sont pas rejouées par ce script : new_case → scénarios 09 à 12 ; actes → 0137 (§5.1) et 0005 (source du 25/11, refusée par la fraîcheur) ; paroles → inchangées par la doctrine (tests `test-parole-x`) ; statut 0144 → scénarios C.
+- Les **24 scénarios** : automatisés (01–14, 16–24 : décision de la machine assertée) ; **qualification humaine** : 15 (fait ancien révélé), sélection P1 « selon l'apport » (07, réserve plus-que-parfait) ; **limites** : 16 (accès partiel, S1 ouvert), 19 (X par longueur).
+- **CI officielle** (run 48775132483, commit de la PR) : `qa` vert ; porte sociale « QA_SOCIAL_PASSED » ; `test-diffuser-script` **PASSED** (son échec local venait de l'absence de `node_modules` dans le worktree).
+- **Banc social (non bloquant), 5 échecs antérieurs** — identiques sur main 64d840c, en local et en CI : S11 ×2 (X désormais composé et conforme, là où le banc attend un X bloqué faute de version courte distinguant « un professeur ») ; V4 (X de S01 crédite encore Ouest-France, non relu) ; S01/S02 X (objet de la procédure « pour … ») ; D1 (X de S01, qualification complète). Banc écrit le 05/12 sur données réelles, les fiches ont évolué depuis ; cause exacte non établie, hors du périmètre de ce lot. À traiter avec le banc social, pas dans la doctrine.
 
 ---
 

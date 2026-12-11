@@ -11,7 +11,7 @@ import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { join } from 'node:path';
 import { dossierFiche as dossierFicheVivant, hashDossier } from '../lib/fiche-page.mjs';
-import { composerEvenement, controlerFraicheurMatiere, evaluerCandidat, prioriteMatiere, classerMotifs, controlerPareFeu, identiteDe, rappelNonDate, CANAUX_RELAIS } from '../lib/relais-social.mjs';
+import { composerEvenement, controlerFraicheurMatiere, evaluerCandidat, prioriteMatiere, classerMotifs, controlerPareFeu, identiteDe, rappelNonDate, CANAUX_RELAIS, datePrecise, dateEtape, RE_MOTIF_TEMPS } from '../lib/relais-social.mjs';
 import { composerInstagram } from '../lib/relais-instagram.mjs';
 import { repartirEtats, dedoublonnerActes } from '../lib/relais-social-db.mjs';
 import { typeEtapeRelayee, quandFait, libelleEvolution, LIBELLES } from '../lib/social-editorial.mjs';
@@ -235,6 +235,59 @@ verifie('17 mise en liberté requise / demandée puis refusée → jamais « rem
 {
   const v = evaluerCandidat(cand0146({ case_id: 'FR-2026-9999', decouverte_at: new Date(N0.getTime() - H), cree_at: new Date(N0.getTime() - H), fiche_approuvee_at: new Date(N0.getTime() - H) }), { t0: new Date(N0.getTime() - J), now: N0, holds: new Set(), entree: null, ficheHash: null, servi: true, ficheServie: null });
   verifie('24 affaire absente de la projection et sans fiche approuvée (cas Jeanne-d’Arc) → aucun post social', !v.ok && v.raisons.some((m) => /absente de l’artefact public/.test(m)) && v.raisons.some((m) => /aucune fiche individuelle approuvée/.test(m)), JSON.stringify(v.raisons));
+}
+
+console.log('\nRecette ciblée avant fusion (PR 209) — données RÉELLES du dépôt');
+{
+  // 1. Soyaux 0137, acte du 08/12 (Charente Libre) : le contrôle temporel passe ; le PREMIER blocage, identique sur les trois réseaux, est le rappel — la matière approuvée
+  //    par la Maintenance dit « remise en liberté sous contrôle judiciaire » sans distinguer la confirmation en appel de la remise du 02/12 (sujet transféré à la Maintenance).
+  const ev0 = lire('data/evenements.json');
+  const E = (ev0.affaires['FR-2026-0137'] || []).find((x) => x.event_id.startsWith('bd3c7a9e'));
+  if (E) {
+    const c = { type: 'case_update', sous_type: 'acte', case_id: 'FR-2026-0137', event_id: E.event_id, statut_avant: 'mise en examen', statut_apres: 'acte-bd3c7a9e', type_relais: 'remise_en_liberte', ps: 'publiée', retire: false };
+    const cv = { cases: new Map(lire('data/cases.json').cases.map((x) => [x.case_id, x])), ev: ev0, redirections, wording, dossierFiche: dossierFicheVivant, site: SITE, now: new Date('2026-12-11T08:23:36Z') };
+    const comp = composerEvenement(c, cv), ig = composerInstagram(c, cv);
+    const premier = [comp.canaux.x?.motifs?.[0], comp.canaux.facebook?.motifs?.[0], ig.motifs?.[0] ?? ig.raisons?.[0]];
+    verifie('Soyaux 0137 (08/12) : fraîcheur franchie ; premier blocage X / Facebook / Instagram = rappel de la remise du 02/12 (matière Maintenance non distinctive), aucune modification de la matière',
+      comp.rappel && premier.every((m) => /déjà rapporté par une source du 2026-12-02/.test(m ?? '')) && !CANAUX_RELAIS.some((k) => (comp.canaux[k]?.motifs || []).some((m) => RE_MOTIF_TEMPS.test(m))), JSON.stringify(premier));
+  } else verifie('Soyaux 0137 : acte bd3c7a9e présent dans data/evenements.json', false);
+  // 2. Dates partielles : un 1er du mois issu de l'import n'est jamais dit comme un jour sans corroboration ; précision d'origine reprise quand le dossier la porte.
+  const dos = { deroule: [{ date: '2026-03', date_nature: 'approximative', texte: 'x', source: { url: 'https://a/1' } }] };
+  verifie('dates partielles : AAAA-MM-01 → précision d’origine du dossier (même source) ; sinon mois ; AAAA-01-01 → aucune date ; 1er écrit dans le texte → jour conservé',
+    datePrecise('2026-03-01', { url: 'https://a/1', dossier: dos }) === '2026-03' && datePrecise('2026-05-01', {}) === '2026-05' && datePrecise('2026-01-01', {}) === null
+    && datePrecise('2026-05-01', { texte: 'le 1er mai 2026, le juge a…', publie_le: '2026-05-03' }) === '2026-05-01' && datePrecise('2026-05-14', {}) === '2026-05-14'
+    && libelleEvolution('remise_en_liberte', { date: datePrecise('2026-05-01', {}), source: { publie_le: '2026-05-20' } }) === 'remise en liberté en mai 2026'
+    && libelleEvolution('remise_en_liberte', { date: datePrecise('2026-01-01', {}), source: { publie_le: '2026-05-20' } }) === 'remise en liberté (information datée du 20 mai 2026)');
+  verifie('dates d’étape : une date d’ARTICLE n’est jamais la date du fait ; « approximative » au plus au mois ; année seule → information datée',
+    dateEtape({ date: '2026-05-20', date_nature: 'article' }) === null && dateEtape({ date: '2026-05-14', date_nature: 'approximative' }) === '2026-05' && dateEtape({ date: '2024', date_nature: 'approximative' }) === null
+    && dateEtape({ date: '2026-05-01', date_nature: 'evenement' }) === '2026-05-01');
+  {
+    const c = acte(7, 'remise_en_liberte');
+    const comp = composerEvenement(c, compo({ evts: [evt(c, 'Selon Charente Libre, la personne mise en cause a été remise en liberté sous contrôle judiciaire.', { date: '2026-05-01' })] }));
+    verifie('dates partielles, post composé : acte au 2026-05-01 non corroboré → « en mai 2026 », jamais « le 1er mai »', !/1er mai/.test(textes(comp)) && /remise en liberté en mai 2026/.test(textes(comp)), textes(comp).slice(0, 300));
+  }
+  // 3. Plus-que-parfait : les réquisitions 0012 et 0142 ne sont plus un faux rappel ; nouveauté non démontrée → réserve explicite au GO.
+  for (const [id, i] of [['FR-2026-0012', 0], ['FR-2026-0142', 3]]) {
+    const x = dossierFicheVivant(id)?.d?.deroule?.[i];
+    if (!x) { verifie(`${id} étape ${i} présente`, false); continue; }
+    const t = typeEtapeRelayee(x);
+    const c = { type: 'case_update', sous_type: 'fiche_evolution', case_id: id, event_id: `recette:${id}:${i}`, statut_avant: null, statut_apres: `etape-recette-${i}`, ps: 'publiee',
+      etape: { ...x, ...(t !== x.type ? { type_relais: t } : {}), url: x.source.url, media: x.source.media, publie_le: x.source.publie_le } };
+    const now = new Date(`${x.source.publie_le}T12:00:00Z`); now.setUTCDate(now.getUTCDate() + 1);
+    const comp = composerEvenement(c, { cases: new Map(lire('data/cases.json').cases.map((y) => [y.case_id, y])), ev: lire('data/evenements.json'), redirections, wording, dossierFiche: dossierFicheVivant, site: SITE, now });
+    const reserves = CANAUX_RELAIS.flatMap((k) => comp.canaux[k]?.reserves || []);
+    verifie(`plus-que-parfait ${id} (« avait requis ») : pas de verdict de rappel ; réserve « nouveauté non démontrée, à confirmer au GO » ; priorité P1 sélection`,
+      !comp.rappel && comp.anteriorite && !motifsDe(comp).some((m) => /rappel/.test(m)) && reserves.some((r) => /plus-que-parfait/.test(r)) && comp.priorite.rang === 'P1', JSON.stringify([comp.rappel, motifsDe(comp).slice(0, 2)]));
+  }
+  verifie('plus-que-parfait AVEC source plus ancienne du même acte → rappel daté (le temps du verbe seul ne suffit jamais)',
+    /plus-que-parfait déjà rapporté par une source du 2026-05-02/.test(rappelNonDate({ texte: 'Selon X, le procureur avait requis deux ans.', type: 'audience', source: { publie_le: '2026-05-20' },
+      dossier: { deroule: [{ type: 'audience', texte: 'Selon Y, le procureur a requis deux ans de prison.', source: { url: 'u0', publie_le: '2026-05-02' } }] }, sources: new Map() }) ?? '')
+    && rappelNonDate({ texte: 'Selon X, le procureur avait requis deux ans.', type: 'audience', source: { publie_le: '2026-05-20' }, dossier: { deroule: [] }, sources: new Map() }) === null);
+  // 4. Première publication : borne = min(applied_at) des décisions de PUBLICATION ; une republication (GO appliqué avant T0) est exclue ; reviews (révision, nouveau GO de fiche) n'y entrent pas.
+  const db = readFileSync(join(racine, 'scripts/lib/relais-social-db.mjs'), 'utf8');
+  verifie('première publication : min(applied_at) seulement (jamais max ni reviewed_at) ; republication exclue ; la fenêtre ne se rajeunit jamais',
+    (db.match(/min\(p\.applied_at\) premiere_at/g) || []).length === 2 && !/max\(p\.applied_at\)|reviewed_at\) premiere/.test(db)
+    && /not exists \(select 1 from new_case_proposals q where \(q\.dedup_key = 'publication\|' \|\| c\.case_id or q\.dedup_key like 'publication\|' \|\| c\.case_id \|\| '\|%'\)\s+and q\.decision = 'ACCEPT' and q\.applied_at < \$\{T\}::timestamptz\)/.test(db));
 }
 
 console.log('\nCohérence des trois réseaux et libellés');

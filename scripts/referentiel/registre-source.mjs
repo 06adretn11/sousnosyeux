@@ -184,7 +184,7 @@ export const REGLES = [
     controles: ['libelleEvolution()', 'composerPilote : « événement validé non daté et source non datée »', 'verifierPost : « aucune date relative non résolue »'], instructions: [],
     tests: { scripts: [T('test-doctrine-sociale'), T('test-relais-social'), T('test-relais-instagram')], banc: [] }, cycle: 'testee_local',
     hypotheses: [
-      { quoi: 'date partielle en base', valeur: 'AAAA-MM normalisé en AAAA-MM-01 par l’import : indiscernable du 1er du mois', effet: 'un fait « en mars » stocké au 01/03 s’écrit « le 1er mars »', nature: 'hypothese' },
+      { quoi: 'date partielle en base', valeur: 'AAAA-MM-01 (convention d’import) : précision d’origine reprise du dossier (même source), sinon jour gardé seulement s’il est écrit dans le texte, sinon mois ; AAAA-01-01 → aucune date ; date d’article d’une étape jamais date du fait (datePrecise, dateEtape — PR 209)', effet: 'un vrai 1er du mois non corroboré s’écrit « en mars 2026 » (moins précis, jamais faux)', nature: 'hypothese' },
       { quoi: 'date relative résolue', valeur: '« ce <jour> » résolu si un segment du post porte « le J mois AAAA » de ce jour de semaine ; citation entre « » ignorée', effet: 'aucune réécriture automatique : une date relative non résolue bloque le canal', nature: 'hypothese' },
     ] },
   { id: 'E3-SOCIAL-PROCES-ET-STATUTS', regle: 'E3', profils: ['S'], divergence: 'arbitrage du 03/12 (remplacé)',
@@ -198,13 +198,13 @@ export const REGLES = [
     ] },
   { id: 'E4-SOCIAL-FRAICHEUR', regle: 'E4', profils: ['S'], divergence: null,
     decision: { ref: 'Doctrine sociale 11/12 D, F ; arbitrage du 11/12 « première mise en ligne »', le: '2026-12-11', texte: 'Trois horloges distinctes : actualité de la source, échéance judiciaire annoncée, première mise en ligne sur SNY ; une nouvelle fiche ancienne est annoncée comme ajout récent si sa première mise en ligne est prouvée, sinon attente explicable ; création, GO ou application ne valent pas publication servie ; un rappel d’un acte déjà connu n’est pas une nouveauté.' },
-    attendu: 'Source < 7 j ou échéance à venir → actuel ; nouvelle fiche à source ancienne → « Nouvelle affaire ajoutée sur Sous nos yeux (information publiée par la presse le …) » si applied_at < 7 j et fiche servie, sinon « première mise en ligne non datée » ; rappel (« avait », acte du même type déjà daté) → non relayé.',
+    attendu: 'Source < 7 j ou échéance à venir → actuel ; nouvelle fiche à source ancienne → « Nouvelle affaire ajoutée sur Sous nos yeux (information publiée par la presse le …) » si applied_at < 7 j et fiche servie, sinon « première mise en ligne non datée » ; rappel (« depuis », « déjà », acte du même type déjà daté ; plus-que-parfait seulement si une source plus ancienne rapporte le même acte) → non relayé ; plus-que-parfait sans source antérieure → réserve « nouveauté non démontrée » au GO.',
     mode: 'deterministe', surfaces: ['social'], composants: ['scripts/lib/relais-social.mjs', 'scripts/lib/relais-social-db.mjs', 'scripts/lib/relais-instagram.mjs', 'scripts/lib/social-editorial.mjs'],
     controles: ['controlerFraicheurMatiere()', 'rappelNonDate()', 'horlogeDe()', 'reservesTemps()'], instructions: [],
     tests: { scripts: [T('test-doctrine-sociale'), T('test-relais-social'), T('test-relais-instagram')], banc: [] }, cycle: 'testee_local',
     hypotheses: [
-      { quoi: 'date de première mise en ligne', valeur: 'min(new_case_proposals.applied_at) = borne inférieure ; la fiche doit en plus être servie (HTTP 200) au moment du contrôle', effet: 'l’instant exact de première diffusion n’est pas enregistré (aucune migration) : un ajout appliqué mais servi plus tard est daté trop tôt', nature: 'hypothese' },
-      { quoi: 'rappel non daté', valeur: 'marqueurs « avait / depuis / déjà / pour rappel », mois antérieur à la source, ou acte unique (liberté, détention, appel, renvoi) déjà daté plus tôt au dossier', effet: 'un développement distinct (« confirmé en appel », chambre de l’instruction) reste relayable', nature: 'hypothese' },
+      { quoi: 'date de première mise en ligne', valeur: 'min(new_case_proposals.applied_at) = borne inférieure, jamais rajeunie (révision et nouveau GO de fiche hors calcul ; republication après un GO de publication appliqué avant T0 exclue) ; la fiche doit en plus être servie (HTTP 200) au moment du contrôle', effet: 'l’instant exact de première diffusion n’est pas enregistré (aucune migration) : un ajout appliqué mais servi plus tard est daté trop tôt', nature: 'hypothese' },
+      { quoi: 'rappel non daté', valeur: 'marqueurs « depuis / déjà / pour rappel » ; plus-que-parfait seulement avec une source plus ancienne du même acte (sinon réserve au GO) ; mois antérieur à la source, ou acte unique (liberté, détention, appel, renvoi) déjà daté plus tôt au dossier', effet: 'un développement distinct (« confirmé en appel », chambre de l’instruction) reste relayable', nature: 'hypothese' },
     ] },
 ];
 

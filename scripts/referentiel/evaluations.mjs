@@ -23,7 +23,7 @@ export const EVALUATIONS = {
   'E2-ATTRIBUTION-ET-PORTEE': { empreinte: 'e37b067cd58e', le: '2026-12-05', par: 'décisions exécutées enregistrées au registre (couverture des 96 + ultérieures)' },
   'E4-ACQUIS-CONSERVES': { empreinte: '5e8c99a901b1', le: '2026-12-05', par: 'décisions exécutées enregistrées au registre (couverture des 96 + ultérieures)' },
   'E5-ADRESSE-PERSONNELLE': { empreinte: 'e565758028b5', le: '2026-12-05', par: 'décisions exécutées enregistrées au registre (couverture des 96 + ultérieures)' },
-  'E3-SOCIAL-DATES': { empreinte: '97ec846c2702', le: '2026-12-11', par: 'doctrine sociale du 11/12 (A–F) : composants, tests et recette (24 scénarios, rejeux avant/après) revus — PR doctrine sociale' },
+  'E3-SOCIAL-DATES': { empreinte: '449b9b627af6', le: '2026-12-11', par: 'recette ciblée avant fusion (dates partielles : datePrecise, dateEtape) ; doctrine sociale du 11/12 (A–F) : composants, tests et recette (24 scénarios, rejeux avant/après) revus — PR doctrine sociale' },
   'E3-SOCIAL-PROCES-ET-STATUTS': { empreinte: '31e3b1941d74', le: '2026-12-11', par: 'doctrine sociale du 11/12 (A–F) : composants, tests et recette (24 scénarios, rejeux avant/après) revus — PR doctrine sociale' },
-  'E4-SOCIAL-FRAICHEUR': { empreinte: 'de420fd3d826', le: '2026-12-11', par: 'doctrine sociale du 11/12 (A–F) : composants, tests et recette (24 scénarios, rejeux avant/après) revus — PR doctrine sociale' },
+  'E4-SOCIAL-FRAICHEUR': { empreinte: '52bc20186e9a', le: '2026-12-11', par: 'recette ciblée avant fusion (plus-que-parfait, republication) ; doctrine sociale du 11/12 (A–F) : composants, tests et recette (24 scénarios, rejeux avant/après) revus — PR doctrine sociale' },
 };
