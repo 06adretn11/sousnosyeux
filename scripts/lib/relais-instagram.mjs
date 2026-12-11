@@ -16,7 +16,7 @@
 //   · un événement n'est diffusé qu'UNE fois sur Instagram : le journal est tenu sur la clé de l'événement (pas sur celle de la proposition) ;
 //   · silence, refus, expiration, clic rejoué, image altérée ou injoignable ⇒ zéro publication.
 // =====================================================================
-import { composerEvenement, evaluerCandidat, controlerFraicheur, controlerPareFeu, esc, sha256, jsonCanonique, motifsPublics, cleBase, VALIDITE_PROPOSITION_H, RE_NON_NOTIFIEE, refermerExpirees } from './relais-social.mjs';
+import { composerEvenement, evaluerCandidat, controlerFraicheurMatiere, reservesTemps, horlogeDe, controlerPareFeu, esc, sha256, jsonCanonique, motifsPublics, cleBase, VALIDITE_PROPOSITION_H, RE_NON_NOTIFIEE, refermerExpirees } from './relais-social.mjs';
 import { verifierPost, rendre } from './social-editorial.mjs';
 import { versInstagram } from './social-editorial.mjs';
 import { cleEvenement, ageJours, FENETRE_SOURCE_JOURS } from './diffusion-sociale.mjs';
@@ -73,11 +73,12 @@ export function composerInstagram(c, compo) {
   // Contenu du visuel (commun à X / Facebook) d'abord, puis contrôles propres à la LÉGENDE.
   const motifs = [...sp.motifs];
   const source = r.sourcePrincipale ? M.sources.get(r.sourcePrincipale.url) ?? r.sourcePrincipale : null;
-  motifs.push(...controlerFraicheur({ source, dateFait: comp.dateFait, now: compo.now, exception: comp.exceptionFraicheur ?? null, annonce: !!comp.annonce }));
+  // F (11/12) : la MÊME décision de fraîcheur que X / Facebook (trois horloges, première mise en ligne, rappel non daté) — aucune divergence Instagram.
+  motifs.push(...controlerFraicheurMatiere({ source, dateFait: comp.dateFait, now: compo.now, exception: comp.exceptionFraicheur ?? null, annonce: !!comp.annonce, ajout: comp.ajout ?? null, rappel: comp.rappel ?? null }));
   if ([...post.texte].length > LIMITE_LEGENDE) motifs.push(`légende de ${[...post.texte].length} caractères (> ${LIMITE_LEGENDE}, plafond Instagram)`);
   if (/\.\.\.|…\s*$/.test(post.texte)) motifs.push('légende tronquée');
   if (motifs.length) return { ok: false, motifs: [...new Set(motifs)], comp };
-  const reserves = [...attention.filter((a) => !/source liée/.test(a)), ...(comp.dateFait ? [] : ['date du fait non établie : seule la date de l’article fait foi — ancienneté à apprécier'])];
+  const reserves = [...attention.filter((a) => !/source liée/.test(a)), ...reservesTemps({ dateFait: comp.dateFait, ajout: comp.ajout ?? null, anteriorite: !!comp.anteriorite })];
   return { ok: true, motifs: [], texte: post.texte, post, spec, specHash: empreinteSpec(spec), source: { media: source.media, url: source.url, publie_le: source.publie_le ?? null }, reserves,
     controles: [...verif.controles, ...vv.controles], comp };
 }
@@ -203,11 +204,12 @@ export async function recontroleVisuel({ c, compo, stock, imageDeps }) {
 // ---------------------------------------------------------------------
 // TELEGRAM. PURE.
 // ---------------------------------------------------------------------
-const jourFr = (iso) => (iso ? new Date(`${String(iso).slice(0, 10)}T12:00:00Z`).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }) : 'date inconnue');
+const jourFr = (iso) => (iso ? new Date(`${String(iso).slice(0, 10)}${/^\d{4}-\d{2}$/.test(String(iso)) ? '-15' : ''}T12:00:00Z`).toLocaleDateString('fr-FR', { ...(/^\d{4}-\d{2}$/.test(String(iso)) ? {} : { day: 'numeric' }), month: 'long', year: 'numeric', timeZone: 'UTC' }) : 'date inconnue'); // mois seul : jamais un jour
 export function affichageDe(c, ig, site) {
   const e = ig.comp.entree, evt = ig.comp.evt;
   return { etablissement: e.etablissement, commune: e.commune, evenement: c.type === 'new_case' ? 'Nouvelle affaire' : `Évolution judiciaire : ${c.statut_avant ?? '?'} → ${c.statut_apres}${evt?.date ? ` (${jourFr(evt.date)})` : ''}`,
-    fiche: `${site}/affaires/${c.case_id.toLowerCase()}/`, reserves: ig.reserves, controles: ig.controles.length, exception: ig.comp.exceptionFraicheur ?? null };
+    fiche: `${site}/affaires/${c.case_id.toLowerCase()}/`, reserves: ig.reserves, controles: ig.controles.length, exception: ig.comp.exceptionFraicheur ?? null,
+    ajout: !!ig.comp.ajout, priorite: ig.comp.priorite ? `${ig.comp.priorite.rang} — ${ig.comp.priorite.motif} · fraîcheur : ${horlogeDe(ig.comp, ig.comp.now ?? Date.now())}` : null };
 }
 export function messagePropositionInstagram({ id8, ident, affichage, expire_at, now, amorcage }) {
   const ig = ident.canaux.instagram, a = affichage, src = ig.source;
@@ -216,8 +218,9 @@ export function messagePropositionInstagram({ id8, ident, affichage, expire_at, 
   let t = `📸 <b>RELAIS SOCIAL — proposition INSTAGRAM</b> (${id8})\n<b>${esc(a.etablissement)} — ${esc(a.commune)}</b>\n${esc(a.evenement)}\n`
     + (amorcage ? '🧪 <b>Première publication contrôlée</b> : exception d’amorçage, limitée à CET événement et au canal Instagram — ce n’est pas une réouverture de l’historique.\n' : '')
     + `Source : ${esc(src.media)}, ${jourFr(src.publie_le)}${age != null ? ` (il y a ${Math.max(0, Math.floor(age))} j)` : ''} — ${esc(src.url)}\n`
+    + (a.priorite ? `Priorité : ${esc(a.priorite)}\n` : '')
     + `Fiche SNY : ${esc(a.fiche)}\n`
-    + `Contrôles : T0 global ✓ · ${amorcage ? 'amorçage nommé' : 'point de départ Instagram'} ✓ · fiche approuvée et servie (empreinte ${esc(ident.fiche_hash)}) ✓ · légende V4.1 + vérificateur ✓ · contrôleur du visuel ✓ · ${a.exception ? `source lue ✓ · ⚠️ EXCEPTION à la règle des ${FENETRE_SOURCE_JOURS} jours décidée par ${esc(a.exception.decide_par)} le ${esc(a.exception.le)}` : `source &lt; ${FENETRE_SOURCE_JOURS} j lue ✓`} · image hébergée et relue (${ig.image.largeur}×${ig.image.hauteur}, ${o(ig.image.octets)}, empreinte ${esc(ig.image.sha256.slice(0, 12))}) ✓`
+    + `Contrôles : T0 global ✓ · ${amorcage ? 'amorçage nommé' : 'point de départ Instagram'} ✓ · fiche approuvée et servie (empreinte ${esc(ident.fiche_hash)}) ✓ · légende V4.1 + vérificateur ✓ · contrôleur du visuel ✓ · ${a.ajout ? `source lue ✓ · affaire ancienne : mise en ligne sur SNY depuis moins de ${FENETRE_SOURCE_JOURS} j ✓` : a.exception ? `source lue ✓ · ⚠️ EXCEPTION à la règle des ${FENETRE_SOURCE_JOURS} jours décidée par ${esc(a.exception.decide_par)} le ${esc(a.exception.le)}` : `source &lt; ${FENETRE_SOURCE_JOURS} j lue ✓`} · image hébergée et relue (${ig.image.largeur}×${ig.image.hauteur}, ${o(ig.image.octets)}, empreinte ${esc(ig.image.sha256.slice(0, 12))}) ✓`
     + (a.reserves?.length ? `\n⚠️ Réserves : ${esc(a.reserves.join(' ; ').slice(0, 500))}` : '')
     + `\n\n<b>Visuel</b> (envoyé dans le message précédent) : ${esc(ig.image.url)}\n<b>Légende Instagram</b> (${[...ig.texte].length} car.)\n<pre>${esc(ig.texte)}</pre>\n`
     + `\nValable jusqu’au ${new Date(expire_at).toLocaleString('fr-FR', { timeZone: 'Europe/Paris', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' })}. Le GO porte sur CE visuel et CETTE légende, exactement : si l’un d’eux, la fiche, une source ou l’URL de l’image change, il ne vaut plus. Sans GO, rien n’est publié : la proposition expire. La publication est programmée avec un délai d’annulation.`;

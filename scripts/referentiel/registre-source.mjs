@@ -175,6 +175,37 @@ export const REGLES = [
     mode: 'deterministe', surfaces: ["carte"], composants: ["scripts/lib/publication-gates.mjs"],
     controles: ["evaluerPublication"], instructions: [], tests: { scripts: [T('test-publication-autonome')], banc: [] }, cycle: 'deployee',
     preuve_ci: 'run-all exécuté en CI à chaque passage sny-telegram / sny-clics sur main (étape « QA avant toute publication »)', preuve_deploiement: 'en production avant le 05/12 (exécutée, enregistrée au registre le 05/12)' },
+  // 11/12 : doctrine sociale A–F (GO d'Adrien, docs/referentiel/DOCTRINE_SOCIALE_11_12.md). A remplace SOC-NON-DATE « silence » (revue PR 207, 10/12) ;
+  // B remplace l'arbitrage du 03/12 « toute information sur un procès fait l'objet d'une proposition ». ACCES_VALIDE (D2) : contradiction OUVERTE, non arbitrée ici.
+  { id: 'E3-SOCIAL-DATES', regle: 'E3', profils: ['S'], divergence: 'SOC-NON-DATE (tranché)',
+    decision: { ref: 'Doctrine sociale 11/12 A, E (remplace SOC-NON-DATE « silence », 10/12)', le: '2026-12-11', texte: 'Un fait sans date propre ou à date partielle est relayé si l’information significative est établie, la source datée et la nouveauté démontrée ; la date de l’information est dite explicitement ; aucun jour inventé, aucun libellé « le » vide ; une date relative n’est jamais reprise sans être résolue ; libellés et dates cohérents entre X, Facebook et Instagram.' },
+    attendu: 'Jour connu → « le 8 décembre 2026 » ; mois seul → « en décembre 2026 » ; sans date du fait → « (information datée du <date de la source>) » ; ni date du fait ni date de source → bloqué ; « hier », « ce mardi » non résolus par une date écrite → bloqué.',
+    mode: 'redactionnel', surfaces: ['social'], composants: ['scripts/lib/social-editorial.mjs', 'scripts/lib/relais-social.mjs', 'scripts/lib/relais-instagram.mjs'],
+    controles: ['libelleEvolution()', 'composerPilote : « événement validé non daté et source non datée »', 'verifierPost : « aucune date relative non résolue »'], instructions: [],
+    tests: { scripts: [T('test-doctrine-sociale'), T('test-relais-social'), T('test-relais-instagram')], banc: [] }, cycle: 'testee_local',
+    hypotheses: [
+      { quoi: 'date partielle en base', valeur: 'AAAA-MM-01 (convention d’import) : précision d’origine reprise du dossier (même source), sinon jour gardé seulement s’il est écrit dans le texte, sinon mois ; AAAA-01-01 → aucune date ; date d’article d’une étape jamais date du fait (datePrecise, dateEtape — PR 209)', effet: 'un vrai 1er du mois non corroboré s’écrit « en mars 2026 » (moins précis, jamais faux)', nature: 'hypothese' },
+      { quoi: 'date relative résolue', valeur: '« ce <jour> » résolu si un segment du post porte « le J mois AAAA » de ce jour de semaine ; citation entre « » ignorée', effet: 'aucune réécriture automatique : une date relative non résolue bloque le canal', nature: 'hypothese' },
+    ] },
+  { id: 'E3-SOCIAL-PROCES-ET-STATUTS', regle: 'E3', profils: ['S'], divergence: 'arbitrage du 03/12 (remplacé)',
+    decision: { ref: 'Doctrine sociale 11/12 B, C (B remplace l’arbitrage procès du 03/12)', le: '2026-12-11', texte: 'Toute matière significative sur un procès est évaluée ; ouverture confirmée et verdict sont prioritaires ; réquisitions, dépositions et autres développements sont sélectionnés selon ce qu’ils apportent ; aucune proposition quotidienne automatique ; aucun veto parce que le statut n’a pas changé. Un changement de statut est relayé s’il progresse ; une étape reconnue suit la règle des actes ; une variation non significative est refusée et dite.' },
+    attendu: 'Ouverture / verdict → P0 ; réquisitions, audience → P1 « selon l’apport » ; « encourt jusqu’à… » sans réquisition ni verdict → non relayé ; statut régressif portant un acte reconnu → acte ; statut non significatif → refus nommé.',
+    mode: 'deterministe', surfaces: ['social'], composants: ['scripts/lib/social-editorial.mjs', 'scripts/lib/relais-social.mjs', 'scripts/lib/relais-social-db.mjs'],
+    controles: ['typeEtapeRelayee()', 'prioriteMatiere()', 'repartirEtats()', 'evaluerCandidat : « acte hors de la règle de relais »'], instructions: [],
+    tests: { scripts: [T('test-doctrine-sociale'), T('test-relais-social')], banc: [] }, cycle: 'testee_local',
+    hypotheses: [
+      { quoi: 'priorité', valeur: 'P0 = verdict ou ouverture reconnus par motif ; P1 = autre développement d’audience ; affichée dans la proposition, sans tri automatique', effet: 'le choix « selon l’apport » reste au GO humain', nature: 'hypothese' },
+    ] },
+  { id: 'E4-SOCIAL-FRAICHEUR', regle: 'E4', profils: ['S'], divergence: null,
+    decision: { ref: 'Doctrine sociale 11/12 D, F ; arbitrage du 11/12 « première mise en ligne »', le: '2026-12-11', texte: 'Trois horloges distinctes : actualité de la source, échéance judiciaire annoncée, première mise en ligne sur SNY ; une nouvelle fiche ancienne est annoncée comme ajout récent si sa première mise en ligne est prouvée, sinon attente explicable ; création, GO ou application ne valent pas publication servie ; un rappel d’un acte déjà connu n’est pas une nouveauté.' },
+    attendu: 'Source < 7 j ou échéance à venir → actuel ; nouvelle fiche à source ancienne → « Nouvelle affaire ajoutée sur Sous nos yeux (information publiée par la presse le …) » si applied_at < 7 j et fiche servie, sinon « première mise en ligne non datée » ; rappel (« depuis », « déjà », acte du même type déjà daté ; plus-que-parfait seulement si une source plus ancienne rapporte le même acte) → non relayé ; plus-que-parfait sans source antérieure → réserve « nouveauté non démontrée » au GO.',
+    mode: 'deterministe', surfaces: ['social'], composants: ['scripts/lib/relais-social.mjs', 'scripts/lib/relais-social-db.mjs', 'scripts/lib/relais-instagram.mjs', 'scripts/lib/social-editorial.mjs'],
+    controles: ['controlerFraicheurMatiere()', 'rappelNonDate()', 'horlogeDe()', 'reservesTemps()'], instructions: [],
+    tests: { scripts: [T('test-doctrine-sociale'), T('test-relais-social'), T('test-relais-instagram')], banc: [] }, cycle: 'testee_local',
+    hypotheses: [
+      { quoi: 'date de première mise en ligne', valeur: 'min(new_case_proposals.applied_at) = borne inférieure, jamais rajeunie (révision et nouveau GO de fiche hors calcul ; republication après un GO de publication appliqué avant T0 exclue) ; la fiche doit en plus être servie (HTTP 200) au moment du contrôle', effet: 'l’instant exact de première diffusion n’est pas enregistré (aucune migration) : un ajout appliqué mais servi plus tard est daté trop tôt', nature: 'hypothese' },
+      { quoi: 'rappel non daté', valeur: 'marqueurs « depuis / déjà / pour rappel » ; plus-que-parfait seulement avec une source plus ancienne du même acte (sinon réserve au GO) ; mois antérieur à la source, ou acte unique (liberté, détention, appel, renvoi) déjà daté plus tôt au dossier', effet: 'un développement distinct (« confirmé en appel », chambre de l’instruction) reste relayable', nature: 'hypothese' },
+    ] },
 ];
 
 /**
@@ -204,10 +235,11 @@ export const DECISIONS_ATTENDUES = [
   { id: 'HYPOTHESES', priorite: 2, question: 'Hypothèses d’implémentation à effet éditorial : à confirmer UNE PAR UNE, sur exemples (jamais en bloc) ?',
     recommandation: 'Les garder au registre (champ « hypotheses ») avec leur impact ; en présenter une ou deux par revue, en commençant par le seuil de lecture partielle (250 caractères) et l’exception GO-07 limitée à la fiche.',
     consequences: 'Non validées : elles restent des hypothèses, réévaluées si leur valeur change ; aucune ne devient paramètre sans décision explicite.', exemples: ['FR-2026-0005 (Le Figaro, accès partiel)'] },
-  { id: 'SOC-NON-DATE', priorite: 2, question: 'Relais social — faits sans date propre (« événement validé non daté ») : rester silencieux, ou situer le fait par la date de publication de l’article ?',
-    recommandation: 'DOCTRINE INCHANGÉE (revue PR 207, 10/12) : silence. 56 matières concernées au rejeu A du 10/12 (sur 235) ; le décompte courant figure au rapport (Relais social — matières, « non datées »). À arbitrer sur exemples réels.',
-    consequences: 'Tant que non tranché : ces matières ne sont jamais proposées (ex. remise en liberté de Soyaux, FR-2026-0137, 08/12). Si la date d’article est admise : règle à écrire dans le composeur + banc dédié ; la date de l’article ne doit jamais se lire comme la date du fait.',
-    exemples: ['FR-2026-0137 (remise en liberté sous contrôle judiciaire, Charente Libre 08/12)', 'FR-2026-0046', 'FR-2026-0048'] },
+  // SOC-NON-DATE tranché le 11/12 (doctrine sociale A) et retiré : registre E3-SOCIAL-DATES.
+  { id: 'S1-ACCES-SOCIAL', priorite: 2, question: 'Relais social : ACCES_VALIDE refuse toute source « partielle » alors que D2 / A2 admet une lecture partielle probante — aligner le social sur D2, ou décider d’une exigence propre au social ?',
+    recommandation: 'À TRAITER SÉPARÉMENT (instruction du 11/12) : comportement actuel conservé dans le lot doctrine sociale, mais il N’EST PAS un arbitrage validé.',
+    consequences: 'Tant que non tranché : une source partielle probante ne déclenche aucune proposition sociale (motif « article non lu en entier par SNY »). Si D2 s’applique : ACCES_VALIDE à élargir, lien payant toujours exclu du social.',
+    exemples: ['FR-2026-0005 (Le Figaro, accès partiel)'] },
   { id: 'A-INSTRUIRE', priorite: 3, question: 'GO-03, GO-09, VER-01 (décisions du 01/12 prises « à expliciter ») : les confirmer une fois présentées sur exemple ?',
     recommandation: 'À présenter sur un exemple réel lors d’une revue du lundi ; le code garde le comportement actuel.',
     consequences: 'Sans confirmation, rien n’est supprimé sur une décision non éclairée.', exemples: [] },

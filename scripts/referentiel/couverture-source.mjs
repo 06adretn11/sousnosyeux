@@ -473,4 +473,8 @@ export const DECISIONS = [
   { id: 'ULT-17', famille: 'Priorité des documents (référentiel, intro)', decision: 'Décidée 05/12', regle: 'T3', profils: ['C', 'F', 'H', 'S'], surfaces: ['carte', 'fiche', 'hub', 'social'], mode: 'semantique', statut: 'jugement',
     registre: [], code: [], tests: [], remplacee_par: null,
     note: 'Décision la plus récente > référentiel > mandat > historiques (CLAUDE.md, methodologie.astro) : règle de lecture, aucun code ; CLAUDE.md §3/§4 restent périmés.' },
+  { id: 'ULT-18', famille: 'Doctrine sociale (11/12, A–F)', decision: 'Décidée 11/12 (GO intégration)', regle: 'E3', profils: ['S'], surfaces: ['social'], mode: 'deterministe', statut: 'couverte',
+    registre: ['E3-SOCIAL-DATES', 'E3-SOCIAL-PROCES-ET-STATUTS', 'E4-SOCIAL-FRAICHEUR'], code: ['scripts/lib/social-editorial.mjs:39', 'scripts/lib/social-editorial.mjs:112', 'scripts/lib/relais-social.mjs:266', 'scripts/lib/relais-social.mjs:323', 'scripts/lib/relais-social-db.mjs:37'],
+    tests: [Q('test-doctrine-sociale'), Q('test-relais-social'), Q('test-relais-instagram')], remplacee_par: null,
+    note: 'A remplace SOC-NON-DATE « silence » ; B remplace l’arbitrage procès du 03/12. Résiduels : docs/referentiel/DOCTRINE_SOCIALE_11_12.md §4 ; ACCES_VALIDE / D2 ouvert (référentiel §7 S1).' },
 ];

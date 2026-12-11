@@ -771,7 +771,7 @@ console.log('\nF. Aucun contournement : seuls les chemins protégés atteignent 
       N2('Soyaux (Charente) — école maternelle : audience d’appel le 8 décembre 2026') === '' && N2('Selon Charente Libre, le mis en cause sera déféré') === 'Charente Libre'
       && N2('Selon La Dépêche, le maire a réagi') === 'La Dépêche du Midi' && N2('Le maire a réagi (selon La Dépêche).') === 'La Dépêche du Midi');
     verifie('libellés (Soyaux 03/12) : « procès » seulement pour un jugement ; une audience liée à un appel = « audience d’appel », jamais « procès en appel annoncé »',
-      !Object.values(LIBELLES.evolution).some((l) => /procès en appel/.test(l)) && LIBELLES.evolution.audience_appel === 'audience d’appel le {date}' && LIBELLES.evolution.audience_simple === 'audience le {date}'
+      !Object.values(LIBELLES.evolution).some((l) => /procès en appel/.test(l)) && LIBELLES.evolution.audience_appel === 'audience d’appel {quand}' && LIBELLES.evolution.audience_simple === 'audience {quand}'
       && !RE_JUGEMENT.test("Selon ici, une audience est annoncée pour le 8 décembre afin d'étudier l'appel du parquet.") && RE_JUGEMENT.test('l’animateur sera jugé le 7 décembre')
       && !RE_JUGEMENT.test('le juge d’instruction a ordonné') && rsrc.includes("RE_JUGEMENT.test(tx) ? 'audience' : 'audience_simple'"));
   }
@@ -820,8 +820,8 @@ console.log('\nF. Aucun contournement : seuls les chemins protégés atteignent 
     const ph = (statut) => wording.phrasesEtat(statut, { statut, date: null, finalite: 'non_definitive', suites: [] }, { media: 'ici' }).join(' ');
     verifie('« Cette décision n’est pas définitive » seulement pour une condamnation ou une relaxe, jamais pour une mise en examen (Saint-Aubin 03/12)',
       !/décision n'est pas définitive/.test(ph('mise en examen')) && /décision n'est pas définitive/.test(ph('condamnation non définitive')) && /décision n'est pas définitive/.test(ph('relaxe / non-lieu / classement')));
-    verifie('relais : date dérivée seulement si l’étape n’en a pas ; « annonce » réservé aux audiences et renvois, transmis aussi à Instagram',
-      rs.includes('date: c.etape.date ?? dateEcriteDans(c.etape.texte, c.etape.publie_le)') && rs.includes("['audience_appel', 'audience', 'audience_simple', 'renvoi'].includes(evt?.type)")
+    verifie('relais : date dérivée seulement si l’étape n’en a pas (à sa précision réelle, PR 209) ; « annonce » réservé aux audiences et renvois, transmis aussi à Instagram',
+      rs.includes('date: dateEtape(c.etape, M.d) ?? dateEcriteDans(c.etape.texte, c.etape.publie_le)') && rs.includes("['audience_appel', 'audience', 'audience_simple', 'renvoi'].includes(evt?.type)")
       && readFileSync(join(racine, 'scripts/lib/relais-instagram.mjs'), 'utf8').includes('annonce: !!comp.annonce'));
   }
   verifie('clés propres « liberte- » ; les clés « etape- » déjà émises ne sont pas décalées', db.includes("event_id: `fiche:${h8}:etape${k}`") && db.includes("filter((e) => ['audience', 'appel', 'renvoi'].includes(e.type))") && db.includes("statut_apres: `liberte-${h8}-${k}`"));
@@ -891,17 +891,23 @@ console.log('\nI. Fiabilisation de bout en bout (10/12/2026) : notification, exp
     ficheServie: { status: 200, hash: ev.fiches_approuvees[EVOLUTION.id]?.hash }, proposition: false, ledger: false, exclusions: new Set() };
   const v1 = evaluerCandidat(acte, ctx), v2 = evaluerCandidat({ ...acte, type_relais: null }, ctx);
   verifie('I8. acte typé (liberté) sans changement de statut : pas écarté comme « évolution non significative » ; acte hors règle maîtresse : écarté avec motif',
-    !v1.raisons.some((m) => /non significative|hors de la règle/.test(m)) && v2.raisons.some((m) => /hors de la règle maîtresse/.test(m)), JSON.stringify([v1.raisons, v2.raisons]));
+    !v1.raisons.some((m) => /non significative|hors de la règle/.test(m)) && v2.raisons.some((m) => /hors de la règle de relais/.test(m)), JSON.stringify([v1.raisons, v2.raisons]));
   const evt = { event_id: acte.event_id, statut: 'mise en examen', type: 'mesure_procédurale', date: null, libelle: 'Selon la presse, la personne mise en cause a été remise en liberté sous contrôle judiciaire.',
     source: { media: 'Charente Libre', url: 'https://www.charentelibre.fr/exemple-acte', publie_le: '2026-05-22', acces: 'libre' } };
-  const comp = composerEvenement(acte, { cases: casesPubliques, ev: { ...ev, affaires: { ...ev.affaires, [EVOLUTION.id]: [...(ev.affaires[EVOLUTION.id] || []), evt] } }, redirections, wording, dossierFiche, site: SITE, now });
+  const comp = composerEvenement({ ...acte, type_relais: 'remise_en_liberte' }, { cases: casesPubliques, ev: { ...ev, affaires: { ...ev.affaires, [EVOLUTION.id]: [...(ev.affaires[EVOLUTION.id] || []), evt] } }, redirections, wording, dossierFiche, site: SITE, now });
   const motifsActe = CANAUX_RELAIS.flatMap((k) => comp.canaux[k]?.motifs || []);
-  verifie('I9. acte sans date du fait ni date écrite dans le libellé → silence « non daté », jamais la date de l’article (22/05) à la place', !comp.evt?.date && motifsActe.some((m) => /non daté/.test(m)), JSON.stringify(motifsActe).slice(0, 300));
+  // Doctrine du 11/12 (A) — REMPLACE l'ancien attendu « silence non daté » : un acte non daté à source datée est situé par la date de son INFORMATION, jamais par un jour d'acte
+  // inventé ; le reste des contrôles (fraîcheur de la source, GO) s'applique inchangé.
+  const textes9 = JSON.stringify([comp.pilote?.facebook?.texte ?? '', comp.pilote?.x?.texte ?? '', comp.pilote?.x?.tentative?.texte ?? '']);
+  verifie('I9. acte sans date du fait (A, 11/12) : « remise en liberté (information datée du 22 mai 2026) », jamais un jour d’acte inventé (« le 22 mai ») ni un « le » vide ; plus de veto « non daté »',
+    !comp.evt?.date && textes9.includes('remise en liberté (information datée du 22 mai 2026)') && !/ le 22 mai| le \(/.test(textes9) && !motifsActe.some((m) => /non daté/.test(m)), JSON.stringify([motifsActe, textes9]).slice(0, 400));
   const fiche = { type: 'case_update', sous_type: 'fiche_evolution', case_id: 'X', statut_apres: 'liberte-12345678-0', etape: { type: 'liberte' } };
   const dd = dedoublonnerActes([{ ...acte, case_id: 'X' }, fiche, { ...acte, case_id: 'X', event_id: 'b', type_relais: 'audience' }]);
   verifie('I10. acte et mise à jour de fiche de même type sur la même affaire → une seule matière (celle de la fiche) ; un acte d’un autre type reste',
     dd.length === 2 && dd.includes(fiche) && dd.some((c) => c.type_relais === 'audience'));
-  verifie('I11. requête des actes : ACCEPT Telegram appliqués, statut INCHANGÉ, décidés après T0, typés par typeEtapeRelayee', /statut_avant is not distinct from p\.statut_propose/.test(dbTexte) && /typeEtapeRelayee/.test(dbTexte) && /sous_type: 'acte'/.test(dbTexte));
+  // Doctrine du 11/12 (C) : une seule lecture des décisions d'état ; acte = statut inchangé, absent OU en recul, typé par typeEtapeRelayee ; progression = case_update de statut.
+  verifie('I11. requête des décisions d’état : ACCEPT Telegram appliqués, décidés après T0, une seule lecture, répartis par repartirEtats (typeEtapeRelayee)',
+    /repartirEtats\(etats\)/.test(dbTexte) && /typeEtapeRelayee/.test(dbTexte) && /sous_type: 'acte'/.test(dbTexte) && (dbTexte.match(/from state_proposals/g) || []).length === 1);
 }
 {
   // I12–I14. Qualification : classes explicables, persistance compacte (aucune réécriture d'un état inchangé).

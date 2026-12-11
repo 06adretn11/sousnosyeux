@@ -147,9 +147,20 @@ Les « contrôles » renvoient à la cartographie ; ⚠ D*n* = divergence ouvert
 | **C** carte | 1re admission au score 8/10 (5 critères × 2 : qualité de source, récence, établissement nommé, état clair, seconde publication) ; point précis ou approximatif signalé ; état et couleur cohérents | nom d'établissement absent ; ancien état opposé à une preuve récente ; score réimposé | `publication-gates`, `project-public` | D1, D4, D7 |
 | **F** fiche | état, déroulé, paroles, sources, inconnues cohérents ; précision réelle ; acquis conservés | score répété ; relecture systématique des anciens articles | `fiche-composer`, `fiche-acquis`, `promouvoir-fiche` | D4, D9 |
 | **H** Hub — dossier éditorial ou accès territorial | dossier : lien transversal documenté (E1), GO consigné ; accès territorial : neutralité, aucune lecture commune ; dossier d'affaire ≠ contexte territorial | absence de bloc préexistant ; réécriture hors matière validée ; une affaire publique du périmètre listée sans nouveau GO dans un accès territorial | `qualification-hubs`, `destinations`, `hub-application`, `preparer-hub` | D6 |
-| **S** social | texte et visuel adaptés au canal ; faits concordants avec le site ; validation propre de la variante diffusée ; un GO web n'est pas un GO social | veto sur lecture partielle probante ; test social qui immobilise le site | `relais-social`, `social-editorial`, `diffusion-sociale` | D2, D8, D10 |
+| **S** social | texte et visuel adaptés au canal ; faits concordants avec le site ; validation propre de la variante diffusée ; un GO web n'est pas un GO social | veto sur lecture partielle probante ; test social qui immobilise le site ; silence sur un fait sans jour propre mais établi et récent (A, 11/12) ; veto « statut inchangé » sur un développement de procès (B, 11/12) | `relais-social`, `social-editorial`, `diffusion-sociale`, `relais-instagram` | D2 (contradiction ouverte, §7 S1), D8, D10 |
 
 Le score ne remplace ni la preuve, ni le rattachement, ni le GO (PER-01, SRC-01).
+
+**Profil S — doctrine sociale du 11/12/2026 (A–F, GO d’Adrien)** — détail, preuves de recette et écarts résiduels : [DOCTRINE_SOCIALE_11_12.md](DOCTRINE_SOCIALE_11_12.md) ; registre : `E3-SOCIAL-DATES`, `E3-SOCIAL-PROCES-ET-STATUTS`, `E4-SOCIAL-FRAICHEUR`.
+
+| | Règle (profil S) | Remplace |
+|---|---|---|
+| A | Fait sans jour propre admis si l’information est établie, la source datée et la nouveauté démontrée : « (information datée du …) » ou « en <mois> » ; jamais de jour inventé ni de « le » vide | SOC-NON-DATE « silence » (revue PR 207, 10/12) |
+| B | Procès : toute matière significative est évaluée ; ouverture confirmée et verdict prioritaires (P0) ; réquisitions, dépositions et autres développements sélectionnés selon l’apport (P1) ; aucune proposition quotidienne automatique, aucun veto « statut inchangé » | arbitrage du 03/12 « toute information sur un procès fait l’objet d’une proposition » |
+| C | Changement de statut : relayé s’il progresse ; une étape reconnue (détention, liberté, procès, audience, appel, renvoi) passe par la règle des actes ; une variation non significative est refusée et dite | — |
+| D | Nouvelle fiche ancienne : « Nouvelle affaire ajoutée sur Sous nos yeux (information publiée par la presse le …) » si la première mise en ligne est récente et prouvée ; sinon attente explicable | — |
+| E | Date relative (« hier », « ce mardi ») jamais reprise sans être résolue par une date écrite ; cohérence des libellés et des dates entre X, Facebook, Instagram | — |
+| F | Trois horloges distinctes : source < 7 j ; échéance judiciaire annoncée ; première mise en ligne SNY (ajout) ; un rappel d’un acte déjà relayé n’est pas une nouveauté | — |
 
 ## 4. Fonctionnement (F1–F6) et garanties techniques (T1–T4)
 
@@ -208,6 +219,8 @@ Observation → diagnostic → rattachement à une règle → correction → tes
 | ~~A2~~ | **Tranché** par décision explicite (SRC-04/05/06, HUB-01) : paywall ≠ veto, lecture partielle légitime. Exécuté (D2, PR 194) ; seuils de lecture déclarés comme hypothèses d'implémentation au registre | D2 | — | — |
 | ~~A3~~ | **Tranché** (ID-01, PER-02, PER-05) : établissement non obligatoire, REVIEW si flou. Exécuté (D1, PR 194) : une affaire anonyme n'est jamais rattachée automatiquement, le rattachement DOUTEUX est arbitré par l'humain (test de faux rattachement au banc, B09–B10) | D1 | — | — |
 | ~~A4~~ | **Tranché** (GO-07) : un HOLD ne suspend que la matière soumise à approbation. Exécuté (D3 + exception « approuvé avant le HOLD », PR 194) ; FR-0004 : toutes surfaces, FR-0049 : carte | D3 | — | — |
+| S1 *(OUVERT 11/12)* | Relais social : `ACCES_VALIDE` (`relais-social.mjs`) refuse toute source « partielle » (« article non lu en entier »), alors que D2 / A2 admet une lecture partielle probante. Le comportement actuel **n’est pas un arbitrage validé** ; non modifié dans le lot du 11/12 sur instruction d’Adrien | D2 | décision d’Adrien du 01/12 contredite par le code du profil S | À traiter séparément : aligner sur D2 (lecture partielle probante admise, lien payant toujours exclu du social) ou décider explicitement d’une exigence propre au social |
+| ~~SOC-NON-DATE~~ | **Tranché 11/12** (doctrine sociale A) : un fait sans jour propre est situé par la date de l’information, jamais par un jour inventé | — | — | — |
 | ~~A5~~ | **Tranché 07/12** : pas de digest quotidien, intégré au rapport hebdomadaire. Question d'origine : digest quotidien F6 (18 h) ? | — | nouvelle notification | Non : les matières écartées potentiellement intéressantes et les faux rejets sont dans le rapport du lundi (section C) ; pas de notification supplémentaire |
 
 **Arbitrages du 07/12** (GO PR 194) : TXT-05 conservé — recalcul temporel sans jamais déduire la tenue ou l'issue d'une étape judiciaire ; TXT-07 conservé — candidates avec points d'attention présentées avant GO ; DST-04 conservé — libellé public écrit et relu exigé. Les « supprimer » du 01/12 sur ces trois règles sont **historiques et non applicables**. Hypothèses d'implémentation : **non validées en bloc**, gardées au registre avec impact et exemples, à confirmer une par une. ULT-03 remplace DST-05/07 (05/12) ; la décision la plus récente l'emporte (ULT-17).
@@ -221,5 +234,6 @@ D4, D6, D7, D8, D9 et D10 relèvent de l'exécution d'une décision déjà prise
 |---|---|---|---|
 | 1.0 | 05/12/2026 | Première consolidation : cadre E/F/T du 01/12, cartographie du code, 10 divergences, table des motifs, registre des remontées, format Dot | à valider par Adrien (fusion de la PR) |
 | 1.1 | 05/12/2026 | E1 : règle du dossier éditorial (mandat « Requalification des hubs ») et sa mise en œuvre minimale ; profil H scindé dossier / accès territorial | à valider par Adrien (fusion de la PR) |
+| 1.2 | 11/12/2026 | Profil S : doctrine sociale A–F ; B remplace l’arbitrage procès du 03/12 ; SOC-NON-DATE tranché ; contradiction `ACCES_VALIDE` / D2 ouverte (§7 S1) | GO d’Adrien du 11/12 (intégration) ; fusion après GO |
 
 Toute évolution : nouvelle ligne ici, et ligne de décision dans l'annexe ou le registre. Une règle change par décision d'Adrien, jamais par un test ou un commit.
