@@ -791,14 +791,14 @@ async function etapeMuseInbox() {
   const M = await import('./lib/muse-inbox.mjs');
   const S = await import('./lib/sources-suivies.mjs');
   const V = await import('./lib/veille-instagram.mjs');
-  const { chargerAlias, enrichirFiches } = await import('./lib/alias-etablissements.mjs');
   const { dossierFiche } = await import('./lib/fiche-page.mjs');
   const { holdsPour } = await import('./lib/holds.mjs');
   const registreChemin = resolve(ROOT, val('--registre') || 'data/associations-watchlist.json');
   const registre = S.chargerRegistre(registreChemin);
   const memoire = MEMOIRE_SOURCES ? S.memoireFichier(resolve(ROOT, MEMOIRE_SOURCES)) : await S.memoireNeon(sql, { dry: DRY });
   const maintenant = val('--maintenant') || new Date().toISOString();
-  const fichesMuse = enrichirFiches(fiches, chargerAlias(resolve(ROOT, val('--alias-etablissements') || 'data/alias-etablissements.json')));
+  // Alias propres d'établissement : réservés à l'étape « sources suivies » (contrat testé) ; ici les fiches sont prises telles quelles.
+  const fichesMuse = fiches;
   const publiques = new Set(JSON.parse(readFileSync(resolve(ROOT, 'data/cases.json'), 'utf8')).cases.map((c) => c.case_id));
   // Lecture du fichier : rejeu local (aucun accès au dépôt) ou dépôt privé, accès DÉDIÉ en lecture seule (SNY_MUSE_INBOX_TOKEN : jamais le jeton d'écriture, jamais journalisé).
   const local = val('--muse-fichier');

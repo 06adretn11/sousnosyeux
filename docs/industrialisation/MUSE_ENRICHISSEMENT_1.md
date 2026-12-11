@@ -142,6 +142,7 @@ Rejeu local d'une copie du fichier : `node scripts/maintenance-cycle.mjs --dry-r
 - `parole.qualite` reste vide (le compte n'est pas une fonction publique) ; la structuration des prises de parole est un lot ultérieur.
 - **Hubs** : une publication d'acteur va à la **fiche seule** — le texte des Hubs (`hub-matiere.ts`) dit « propos rapportés par le média » : à adapter avant d'ouvrir ce canal aux Hubs.
 - La lecture de l'original dépend de Business Discovery (comptes professionnels, jeton Meta) : un compte personnel ou un jeton absent ⇒ `ORIGINAL_INACCESSIBLE` (aucune proposition, jamais d'exception).
+- Les **alias propres d'établissement** (`data/alias-etablissements.json`) restent réservés à l'étape « sources suivies » (contrat testé) : une légende qui ne nomme la structure que par son alias n'est pas rattachée ici (`RATTACHEMENT_NON_CONFIRME`). Les étendre à ce canal est une décision à part.
 - La légende seule est lue (pas la vidéo ni les sous-titres d'un reel).
 - Le fichier de la veille absent est un `EN_RETARD` consigné à chaque cycle tant qu'il manque (bruit voulu : un trou de collecte doit se voir).
 
