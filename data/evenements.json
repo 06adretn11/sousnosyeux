@@ -229,6 +229,20 @@
         }
       }
     ],
+    "FR-2026-0061": [
+      {
+        "event_id": "ba44079f-b449-4860-ae81-7c0fbda09f39",
+        "date": "2026-12-10",
+        "type": "décision",
+        "statut": "condamnation non définitive",
+        "libelle": "Une source publique rapporte une condamnation non définitive, susceptible d’appel.",
+        "source": {
+          "media": "La Croix",
+          "url": "https://www.la-croix.com/societe/ecole-catholique-de-bordeaux-un-ex-instituteur-condamne-a-20-ans-de-reclusion-pour-viols-20261210",
+          "publie_le": "2026-12-10"
+        }
+      }
+    ],
     "FR-2026-0114": [
       {
         "event_id": "7b09ffe8-67e9-40a0-8b72-fdfbd0f1118d",
