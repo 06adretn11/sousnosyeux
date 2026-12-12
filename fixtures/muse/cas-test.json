@@ -1,0 +1,40 @@
+{
+  "_avertissement": "CAS DE TEST SYNTHÉTIQUE. Affaire, établissement, commune, journal, collectifs et publications sont FICTIFS. Aucune déclaration n'est attribuée à une organisation réelle. La validation éditoriale RÉELLE d'un premier cas positif reste à faire (voir docs/industrialisation/MUSE_ENRICHISSEMENT_1.md).",
+  "fiche": {
+    "case_id": "TEST-MUSE-0001",
+    "etablissement": "École maternelle Les Glycines",
+    "commune": "Ville-Exemple",
+    "departement": "Exemple",
+    "type_structure": "école maternelle",
+    "role_mis_en_cause": "animateur périscolaire",
+    "type_affaire": "agression",
+    "statut_judiciaire": "mise en examen",
+    "sources": [
+      { "media": "Journal Exemple", "publication_date": "2026-12-06", "url": "https://journal-exemple.test/glycines-animateur-mis-en-examen" }
+    ]
+  },
+  "dossier": {
+    "deroule": [
+      {
+        "date": "2026-12-05",
+        "type": "mise_en_examen",
+        "texte": "Un animateur périscolaire de l'école maternelle Les Glycines, à Ville-Exemple, a été mis en examen.",
+        "source": { "media": "Journal Exemple", "url": "https://journal-exemple.test/glycines-animateur-mis-en-examen", "publie_le": "2026-12-06", "categorie": "presse" }
+      }
+    ],
+    "reactions": [],
+    "paroles": []
+  },
+  "registre": {
+    "organismes": [
+      {
+        "id": "collectif-test-muse", "nom": "Collectif Test Muse", "alias": ["Collectif Test Muse"], "role": "organisme", "portee": "locale", "implication_verifiee": true, "verifie_le": "2026-12-01",
+        "suivi": { "domaines": ["instagram.com"], "pages": [ { "url": "https://www.instagram.com/collectif_test_muse/", "type": "instagram", "compte": "collectif_test_muse", "emetteur": "Collectif Test Muse (Instagram)", "cadence": "quotidienne" } ] }
+      },
+      {
+        "id": "collectif-non-verifie", "nom": "Collectif Non Vérifié", "alias": ["Collectif Non Vérifié"], "role": "identite_a_confirmer", "portee": "inconnue",
+        "suivi": { "domaines": ["instagram.com"], "pages": [ { "url": "https://www.instagram.com/collectif_non_verifie/", "type": "instagram", "compte": "collectif_non_verifie", "emetteur": "Collectif Non Vérifié (Instagram)", "cadence": "quotidienne" } ] }
+      }
+    ]
+  }
+}

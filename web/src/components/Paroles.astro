@@ -48,7 +48,7 @@ const pour = (c: any) => c.pour ?? (c.point ? points[c.point] : null);
 ---
 
 <div class={`paroles ${mis_en_avant ? 'avant' : ''} ${compact ? 'compact' : ''}`}>
-  {precisionUnique && <p class="precision tete">Chaque propos est attribué à son auteur et rapporté par le média cité : une prise de parole n’établit ni les faits ni le contenu d’une décision.</p>}
+  {precisionUnique && <p class="precision tete">{items.some((r) => /publiée? par son auteur/.test(r.precision ?? '')) ? 'Chaque propos est attribué à son auteur, publié par lui ou rapporté par le média cité' : 'Chaque propos est attribué à son auteur et rapporté par le média cité'} : une prise de parole n’établit ni les faits ni le contenu d’une décision.</p>}
   {compact && items.map((r) => (
     <article class="parole c" data-repere={repere(r, { parole: true }).nature} data-cle={repere(r, { parole: true }).cle ?? ''}>
       <p class="qui"><strong>{r.acteur}</strong>{r.qualite ? <span class="qualite"> — {r.qualite}</span> : null} <span class="quand">· {quand(r)}</span></p>

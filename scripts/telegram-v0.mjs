@@ -76,7 +76,7 @@ async function charger(cle) {
   const r = await sql`
     select p.proposal_id, p.case_id, p.statut_avant::text avant, p.statut_propose::text apres,
            p.event_date::text ed, c.statut_judiciaire::text courant,
-           p.analysis_action, p.facts, p.decision::text decision, p.payload->>'rattachement' rat, p.payload->>'note_limite' limite, p.payload->'declaration' decl, p.payload->>'_claim' claim,
+           p.analysis_action, p.facts, p.decision::text decision, p.payload->>'rattachement' rat, p.payload->>'note_limite' limite, p.payload->'declaration' decl, p.payload->>'_claim' claim, p.payload->'muse' muse,
            c.etablissement, c.commune, a.media, a.publication_date, a.publication_date::text pd, a.url
       from state_proposals p
       join cases c using (case_id)

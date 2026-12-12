@@ -63,7 +63,7 @@ export const carteReponse = (m: any) => m.nature === 'parole' && m.parole ? ({
 export const carteReaction = (m: any) => m.nature === 'parole' && m.parole ? ({
   // PAROLE attribuée (contrat Paroles compact) : acteur et qualité conservés, citations exactes, niveau « position attribuée » — elle n'établit ni les faits ni le contenu d'une décision.
   ...periodeOuDate(m), acteur: m.parole.acteur, qualite: m.parole.qualite ?? '', acte: 'declaration', attribution: 'POSITION_ATTRIBUEE', portee: 'affaire', rappel_territorial: m.portee === 'territoire',
-  citations: m.parole.citations, contexte: m.parole.contexte, precision: 'Position de son auteur, rapportée par le média : elle n’établit ni les faits ni le contenu de la décision.',
+  citations: m.parole.citations, contexte: m.parole.contexte, precision: m.canal === 'publication_acteur' ? 'Position publiée par son auteur sur son propre compte : elle n’établit ni les faits ni le contenu de la décision.' : 'Position de son auteur, rapportée par le média : elle n’établit ni les faits ni le contenu de la décision.',
   source: m.source ? { ...m.source, acces: 'libre' } : null,
 }) : ({
   ...periodeOuDate(m), acteur: acteurLisible(m), qualite: m.nature === 'mobilisation' ? 'Mobilisation' : 'Mesure annoncée ou conduite',
