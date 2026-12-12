@@ -7,7 +7,7 @@
     "source": "neon",
     "note": "Artefact COMPILÉ depuis Neon par scripts/project-public.mjs. Ne pas éditer à la main.",
     "projection": "public-whitelist-v0",
-    "generated_at": "2026-12-10"
+    "generated_at": "2026-12-12"
   },
   "cases": [
     {
@@ -1851,11 +1851,25 @@
       "type_structure": "élémentaire",
       "role_mis_en_cause": "enseignant",
       "type_affaire": "mixte",
-      "statut_judiciaire": "procès",
+      "statut_judiciaire": "condamnation non définitive",
       "statut_des_faits": "allégué",
       "enfants_concernes_public": "plusieurs enfants",
       "lat": 44.827018,
       "lng": -0.580298,
+      "etat": {
+        "statut": "condamnation non définitive",
+        "date": "2026-12-10",
+        "type_evenement": "décision",
+        "finalite": "inconnue",
+        "suites": [],
+        "sources": [
+          {
+            "media": "La Croix",
+            "date": "2026-12-10",
+            "url": "https://www.la-croix.com/societe/ecole-catholique-de-bordeaux-un-ex-instituteur-condamne-a-20-ans-de-reclusion-pour-viols-20261210"
+          }
+        ]
+      },
       "sources": [
         {
           "url": "https://www.ici.fr/infos/faits-divers-justice/un-ex-enseignant-d-une-ecole-privee-de-bordeaux-mis-en-examen-pour-13-viols-sur-des-eleves-8315657",
@@ -1886,16 +1900,16 @@
           "is_primary": false
         },
         {
-          "url": "https://www.franceinfo.fr/societe/pedocriminalite/temoignages-j-apprehende-de-le-revoir-la-derniere-fois-j-avais-des-yeux-d-enfant-a-bordeaux-d-anciennes-eleves-se-preparent-au-proces-de-leur-instituteur-juge-pour-viols-et-agressions-sexuelles_8304687.html",
+          "url": "https://www.franceinfo.fr/faits-divers/justice-proces/il-cachait-bien-son-jeu-gilles-delignac-ex-instituteur-juge-pour-viols-et-agressions-sexuelles-sur-36-anciennes-eleves-a-bordeaux_8306718.html",
           "media": "France Info",
-          "publication_date": "2026-11-29",
+          "publication_date": "2026-11-30",
           "source_type": "presse",
           "is_primary": false
         },
         {
-          "url": "https://www.franceinfo.fr/faits-divers/justice-proces/il-cachait-bien-son-jeu-gilles-delignac-ex-instituteur-juge-pour-viols-et-agressions-sexuelles-sur-36-anciennes-eleves-a-bordeaux_8306718.html",
+          "url": "https://www.franceinfo.fr/societe/pedocriminalite/temoignages-j-apprehende-de-le-revoir-la-derniere-fois-j-avais-des-yeux-d-enfant-a-bordeaux-d-anciennes-eleves-se-preparent-au-proces-de-leur-instituteur-juge-pour-viols-et-agressions-sexuelles_8304687.html",
           "media": "France Info",
-          "publication_date": "2026-11-30",
+          "publication_date": "2026-11-29",
           "source_type": "presse",
           "is_primary": false
         },
