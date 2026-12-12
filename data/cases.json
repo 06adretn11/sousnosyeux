@@ -1900,6 +1900,13 @@
           "is_primary": false
         },
         {
+          "url": "https://www.franceinfo.fr/societe/pedocriminalite/temoignages-j-apprehende-de-le-revoir-la-derniere-fois-j-avais-des-yeux-d-enfant-a-bordeaux-d-anciennes-eleves-se-preparent-au-proces-de-leur-instituteur-juge-pour-viols-et-agressions-sexuelles_8304687.html",
+          "media": "France Info",
+          "publication_date": "2026-11-29",
+          "source_type": "presse",
+          "is_primary": false
+        },
+        {
           "url": "https://www.franceinfo.fr/faits-divers/justice-proces/il-cachait-bien-son-jeu-gilles-delignac-ex-instituteur-juge-pour-viols-et-agressions-sexuelles-sur-36-anciennes-eleves-a-bordeaux_8306718.html",
           "media": "France Info",
           "publication_date": "2026-11-30",
@@ -1907,9 +1914,9 @@
           "is_primary": false
         },
         {
-          "url": "https://www.franceinfo.fr/societe/pedocriminalite/temoignages-j-apprehende-de-le-revoir-la-derniere-fois-j-avais-des-yeux-d-enfant-a-bordeaux-d-anciennes-eleves-se-preparent-au-proces-de-leur-instituteur-juge-pour-viols-et-agressions-sexuelles_8304687.html",
-          "media": "France Info",
-          "publication_date": "2026-11-29",
+          "url": "https://www.la-croix.com/societe/ecole-catholique-de-bordeaux-un-ex-instituteur-condamne-a-20-ans-de-reclusion-pour-viols-20261210",
+          "media": "La Croix",
+          "publication_date": "2026-12-10",
           "source_type": "presse",
           "is_primary": false
         },
@@ -3078,13 +3085,6 @@
           "is_primary": false
         },
         {
-          "url": "https://www.ici.fr/nouvelle-aquitaine/charente-16/soyaux/a-soyaux-les-parents-traumatises-apres-l-arrestation-d-un-enseignant-pour-agressions-sexuelles-et-viol-sur-enfants-3216307",
-          "media": "ici",
-          "publication_date": "2026-10-15",
-          "source_type": "presse",
-          "is_primary": false
-        },
-        {
           "url": "https://www.ici.fr/nouvelle-aquitaine/charente-16/soyaux/un-instituteur-interpelle-a-soyaux-apres-des-accusations-d-agressions-sexuelles-sur-cinq-enfants-de-maternelle-5048456",
           "media": "ici",
           "publication_date": "2026-10-14",
@@ -3102,6 +3102,13 @@
           "url": "https://www.ici.fr/nouvelle-aquitaine/charente-16/soyaux",
           "media": "ici",
           "publication_date": "2026-12-01",
+          "source_type": "presse",
+          "is_primary": false
+        },
+        {
+          "url": "https://www.ici.fr/nouvelle-aquitaine/charente-16/soyaux/a-soyaux-les-parents-traumatises-apres-l-arrestation-d-un-enseignant-pour-agressions-sexuelles-et-viol-sur-enfants-3216307",
+          "media": "ici",
+          "publication_date": "2026-10-15",
           "source_type": "presse",
           "is_primary": false
         }
@@ -3310,16 +3317,16 @@
           "is_primary": false
         },
         {
-          "url": "https://www.ouest-france.fr/faits-divers/agression-sexuelle/soupcons-dagressions-sexuelles-sur-mineurs-en-anjou-garde-a-vue-levee-il-est-place-sous-le-statut-de-temoin-assiste-e3b394e4-dce7-11f1-a62b-776e3051b0df",
+          "url": "https://www.ouest-france.fr/faits-divers/agression-sexuelle/soupcon-dagressions-sexuelles-dans-le-periscolaire-un-elu-de-noyant-villages-demande-une-mission-denquete-administrative-independante-7edb82f0-f3be-11f1-af69-3079f260c458",
           "media": "Ouest-France",
-          "publication_date": "2026-11-10",
+          "publication_date": "2026-12-09",
           "source_type": "presse",
           "is_primary": false
         },
         {
-          "url": "https://www.ouest-france.fr/faits-divers/agression-sexuelle/soupcon-dagressions-sexuelles-dans-le-periscolaire-un-elu-de-noyant-villages-demande-une-mission-denquete-administrative-independante-7edb82f0-f3be-11f1-af69-3079f260c458",
+          "url": "https://www.ouest-france.fr/faits-divers/agression-sexuelle/soupcons-dagressions-sexuelles-sur-mineurs-en-anjou-garde-a-vue-levee-il-est-place-sous-le-statut-de-temoin-assiste-e3b394e4-dce7-11f1-a62b-776e3051b0df",
           "media": "Ouest-France",
-          "publication_date": "2026-12-09",
+          "publication_date": "2026-11-10",
           "source_type": "presse",
           "is_primary": false
         },
