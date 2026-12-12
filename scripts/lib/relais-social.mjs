@@ -60,7 +60,7 @@ const REGLES_CLASSES = [
   // TECHNIQUE = incident réel seulement (envoi, configuration, donnée de contrôle manquante, erreur) — et tout motif inconnu (échec visible). Les refus de COMPOSITION
   // (longueur, contrôle V4.1, visuel, légende) sont des limites éditoriales / documentaires : comptés en « documentaire » pour que la classe technique reste lisible (10/12).
   ['technique', /canal non configuré|Telegram|horodatage absent|erreur|exception|indisponible|échec technique/i],
-  ['documentaire', /dat|récente|non lu|source|réserve|fait ancien|incohérence|programmé|prévu|ambigu|inutilisable|caractères|contrôle V4\.1|contrôle du visuel|visuel|composition impossible|légende|scénario bloqué/],
+  ['documentaire', /dat|récente|non récent|non lu|source|réserve|fait ancien|incohérence|programmé|prévu|ambigu|inutilisable|caractères|contrôle V4\.1|contrôle du visuel|visuel|composition impossible|légende|scénario bloqué/],
 ];
 const RANG = ['non_pertinente', 'dedupliquee', 'attente', 'documentaire', 'technique'];
 const classeDe = (m) => (REGLES_CLASSES.find(([, re]) => re.test(m)) ?? ['technique'])[0];
