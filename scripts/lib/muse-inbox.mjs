@@ -36,6 +36,8 @@ export const DEPOT_MUSE = '06adretn11/sny-muse-inbox';
 export const CANAL = 'publication_acteur';          // porté par le fait : la parole est la PUBLICATION de son auteur, pas un propos rapporté par un média
 export const HEURE_ATTENDUE = 17;                   // heure de Paris à partir de laquelle le fichier du jour est dû (la collecte de Muse se fait en milieu d'après-midi)
 const MAX_FICHIER = 2_000_000, MAX_PUBLICATIONS = 500;
+/** Convention de correction (schéma v1 strict) : même permalien dans un dépôt ultérieur, `synthese` commençant par ce préfixe. */
+export const PREFIXE_CORRECTION = 'Correction : ';
 
 const sha256 = (b) => createHash('sha256').update(b).digest('hex');
 const blobGit = (buf) => createHash('sha1').update(`blob ${buf.length}\0`).update(buf).digest('hex');
@@ -94,29 +96,21 @@ export function parserFichierMuse(texte) {
   const statut = typeof j.statut === 'string' ? j.statut.slice(0, 20) : '';
   if (!['ok', 'partiel'].includes(statut)) return { ok: false, motif: `COLLECTE_NON_OK:${/^[a-z_]{1,20}$/.test(statut) ? statut : 'inconnu'}` };
   const publications = [], rejetees = [], corrections = [], vus = new Set();
-  const corriger = (cible, via, rang, compte = null) => {
-    if (typeof cible !== 'string' || !RE_PERMALIEN.test(cible.trim())) { rejetees.push({ rang, motif: 'CORRECTION_PERMALIEN_INVALIDE' }); return; }
-    const c = permalienCanonique(cible.trim());
-    if (!corrections.some((x) => x.cible === c)) corrections.push({ cible: c, via, rang, compte });
-  };
   j.publications.forEach((p, i) => {
-    // Correction EXPLICITE signalée par Muse sur un permalien : jamais traitée comme une publication nouvelle (aucune proposition) — elle est consignée pour réexamen manuel.
-    if (p && typeof p === 'object' && !Array.isArray(p) && (p.correction === true || p.correction_de != null)) {
-      let compte = null; try { compte = validerPseudo(p.compte_auteur).toLowerCase(); } catch { compte = null; }
-      corriger(p.correction === true ? p.permalien : p.correction_de, 'publication', i + 1, compte);
-      return;
-    }
     const v = validerPublication(p);
     if (v.motif) { rejetees.push({ rang: i + 1, motif: v.motif }); return; }
+    // Convention de correction (schéma v1 inchangé) : MÊME permalien, dépôt ultérieur, `synthese` commençant par « Correction : ».
+    // Jamais traitée comme une publication nouvelle : consignée pour réexamen manuel (aucune proposition).
+    if (v.pub.synthese.startsWith(PREFIXE_CORRECTION)) {
+      if (!corrections.some((x) => x.cible === v.pub.permalien)) corrections.push({ cible: v.pub.permalien, rang: i + 1, compte: v.pub.compte_auteur });
+      return;
+    }
     if (vus.has(v.pub.permalien)) { rejetees.push({ rang: i + 1, motif: 'PERMALIEN_EN_DOUBLE_DANS_LE_FICHIER' }); return; }
     vus.add(v.pub.permalien); publications.push(v.pub);
   });
-  (Array.isArray(j.erreurs) ? j.erreurs : []).forEach((x, i) => {
-    if (x && typeof x === 'object' && !Array.isArray(x) && /^(?:correction|rectification)$/i.test(String(x.type ?? ''))) corriger(x.permalien, 'erreurs', i + 1);
-  });
   // Collecte « partiel » : motifs DISPONIBLES du fichier conservés tels quels pour le rapport (comptes inaccessibles = pseudos validés ; erreurs = codes courts, jamais de texte libre).
   const comptesInaccessibles = (Array.isArray(j.comptes_inaccessibles) ? j.comptes_inaccessibles : []).slice(0, 100).map((c) => { try { return validerPseudo(typeof c === 'object' && c ? c.compte ?? c.pseudo : c).toLowerCase(); } catch { return null; } }).filter(Boolean);
-  const erreursCollecte = (Array.isArray(j.erreurs) ? j.erreurs : []).filter((x) => !(x && typeof x === 'object' && /^(?:correction|rectification)$/i.test(String(x.type ?? '')))).slice(0, 50).map((x) => (typeof x === 'string' ? x : x && typeof x === 'object' ? x.code ?? x.motif ?? x.type : null))
+  const erreursCollecte = (Array.isArray(j.erreurs) ? j.erreurs : []).slice(0, 50).map((x) => (typeof x === 'string' ? x : x && typeof x === 'object' ? x.code ?? x.motif ?? x.type : null))
     .map((m) => (typeof m === 'string' && /^[A-Za-z0-9_:. -]{1,60}$/.test(m.trim()) ? m.trim() : 'ERREUR_NON_CODEE')).filter((m, i, a) => a.indexOf(m) === i);
   return { ok: true, fichier: { version: 1, collecte_le: j.collecte_le, statut, comptes_consultes: Array.isArray(j.comptes_consultes) ? j.comptes_consultes.length : 0,
     comptes_inaccessibles: Array.isArray(j.comptes_inaccessibles) ? j.comptes_inaccessibles.length : 0, comptes_inaccessibles_liste: comptesInaccessibles, erreurs_collecte: erreursCollecte, publications, corrections }, rejetees };
@@ -414,14 +408,14 @@ export async function traiterFichiers({ enregs, ctx, ports }) {
       if (s.memoire && !ctx.dry) await ports.noter(pub.permalien, { destination: s.destination, case_ids: s.memoire.case_ids, empreinte: s.memoire.empreinte, titre: `Publication de @${pub.compte_auteur} du ${pub.jour_publication}` });
       signaux.push(s);
     }
-    // Corrections explicites de Muse (dépôt ultérieur) : consignées pour RÉEXAMEN MANUEL — jamais de proposition, jamais d'écriture en mémoire, jamais de nouvelle version de la proposition d'origine.
+    // Corrections de Muse (même permalien, dépôt ultérieur, synthese « Correction : … ») : consignées pour RÉEXAMEN MANUEL — jamais de proposition, jamais d'écriture en mémoire, jamais de réécriture de l'archive ni de la proposition d'origine.
     for (const c of e.fichier.corrections || []) {
       let connu = null; try { connu = ctx.vusCycle.has(c.cible) || Boolean(await ports.connu(c.cible)); } catch { connu = null; }
       signaux.push({ fichier: { chemin: e.chemin, commit: e.commit, sha256: e.sha256 }, permalien: c.cible, compte: c.compte ?? null, acteur_id: null, identite_compte: null, provenance: null,
         destination: connu === false ? 'CORRECTION_PERMALIEN_NON_TRAITE' : 'CORRECTION_A_REEXAMINER',
         motif: connu === false ? 'Muse signale une correction sur un permalien jamais traité : consignée, rien n’est proposé'
           : `Muse signale une correction sur un permalien ${connu ? 'déjà traité' : 'dont le traitement n’a pu être vérifié'} : réexamen manuel de l’original, aucune proposition ni changement automatique`,
-        correction: { via: c.via, rang: c.rang, permalien_deja_traite: connu }, rattachement: { case_id: null, statut: 'AUCUN', motif: null }, verification: {}, proposition: null });
+        correction: { rang: c.rang, permalien_deja_traite: connu }, rattachement: { case_id: null, statut: 'AUCUN', motif: null }, verification: {}, proposition: null });
     }
   }
   return signaux;
