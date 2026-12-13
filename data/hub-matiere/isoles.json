@@ -21197,7 +21197,27 @@
             "publie_le": "2026-11-29",
             "url_nomme": true
           },
-          "date_nature": "approximative"
+          "date_nature": "approximative",
+          "sources_complementaires": [
+            {
+              "url": "https://www.lemonde.fr/societe/article/2026/01/08/accuse-de-pedocriminalite-un-ex-instituteur-d-une-ecole-privee-bordelaise-sera-juge-pour-avoir-viole-17-eleves_6661063_3224.html",
+              "acces": "libre",
+              "media": "Le Monde",
+              "publie_le": "2026-01-08"
+            },
+            {
+              "url": "https://www.franceinfo.fr/societe/pedocriminalite/temoignages-j-apprehende-de-le-revoir-la-derniere-fois-j-avais-des-yeux-d-enfant-a-bordeaux-d-anciennes-eleves-se-preparent-au-proces-de-leur-instituteur-juge-pour-viols-et-agressions-sexuelles_8304687.html",
+              "acces": "libre",
+              "media": "France Info",
+              "publie_le": "2026-11-29"
+            },
+            {
+              "url": "https://www.la-croix.com/societe/ecole-catholique-de-bordeaux-un-ex-instituteur-condamne-a-20-ans-de-reclusion-pour-viols-20261210",
+              "acces": "libre",
+              "media": "La Croix",
+              "publie_le": "2026-12-10"
+            }
+          ]
         },
         {
           "date": "2023-06",
@@ -21210,7 +21230,15 @@
             "media": "Charente Libre",
             "publie_le": "2026-11-26"
           },
-          "date_nature": "approximative"
+          "date_nature": "approximative",
+          "sources_complementaires": [
+            {
+              "url": "https://www.rcf.fr/articles/actualite/proces-de-linstituteur-de-saintgenes-a-bordeaux-comprendre-les-enjeux-dune",
+              "acces": "libre",
+              "media": "RCF",
+              "publie_le": "2026-11-23"
+            }
+          ]
         },
         {
           "date": "2023-06",
@@ -21224,6 +21252,78 @@
             "publie_le": "2026-03-14"
           },
           "date_nature": "approximative"
+        },
+        {
+          "date": "2023-06",
+          "type": "garde_a_vue",
+          "texte": "Selon ICI, en juin 2023, l'enseignant avait été interpellé pour agression sexuelle, voyeurisme et détention d'image pédopornographique.",
+          "acteur": null,
+          "source": {
+            "url": "https://www.ici.fr/infos/faits-divers-justice/un-ex-enseignant-d-une-ecole-privee-de-bordeaux-mis-en-examen-pour-13-viols-sur-des-eleves-8315657",
+            "acces": "libre",
+            "media": "ICI",
+            "publie_le": "2025-04-14"
+          },
+          "date_nature": "approximative",
+          "sources_complementaires": [
+            {
+              "url": "https://www.charentelibre.fr/societe/justice/jeu-du-gout-36-fillettes-et-quinze-ans-de-faits-presumes-un-ancien-instituteur-juge-pour-18-viols-et-six-agressions-sexuelles-a-bordeaux-31676964.php",
+              "acces": "libre",
+              "media": "Charente Libre",
+              "publie_le": "2026-11-26"
+            },
+            {
+              "url": "https://actu.fr/nouvelle-aquitaine/bordeaux_33063/proces-pour-viols-sur-enfants-a-bordeaux-le-professeur-delignac-face-a-ses-anciennes-eleves-de-l-ecole-saint-genes_65105530.html",
+              "acces": "libre",
+              "media": "Actu.fr",
+              "publie_le": "2026-11-27",
+              "url_nomme": true
+            },
+            {
+              "url": "https://francebleu.fr/infos/faits-divers-justice/enseignant-accuse-de-viols-a-bordeaux-vers-un-proces-en-2026-17-victimes-de-viols-desormais-recensees-3139900",
+              "acces": "libre",
+              "media": "France Bleu",
+              "publie_le": "2026-01-08"
+            },
+            {
+              "url": "https://www.franceinfo.fr/faits-divers/justice-proces/il-cachait-bien-son-jeu-gilles-delignac-ex-instituteur-juge-pour-viols-et-agressions-sexuelles-sur-36-anciennes-eleves-a-bordeaux_8306718.html",
+              "acces": "libre",
+              "media": "France Info",
+              "publie_le": "2026-11-30",
+              "url_nomme": true
+            },
+            {
+              "url": "https://france3-regions.franceinfo.fr/nouvelle-aquitaine/gironde/bordeaux/affaire-delignac-j-ai-beaucoup-de-haine-contre-lui-le-proces-de-l-ex-instituteur-de-saint-genes-juge-pour-viols-et-agressions-sexuelles-s-ouvre-ce-lundi-3457982.html",
+              "acces": "libre",
+              "media": "france3-regions.franceinfo",
+              "publie_le": "2026-11-29",
+              "url_nomme": true
+            },
+            {
+              "url": "https://www.sudouest.fr/faits-divers/violences-sexuelles-au-sein-de-l-ecole-catholique-saint-genes-a-bordeaux-l-ex-enseignant-suspecte-est-aussi-mis-en-examen-pour-viol-23957471.php",
+              "acces": "libre",
+              "media": "Sud Ouest",
+              "publie_le": "2025-04-09"
+            },
+            {
+              "url": "https://www.lefigaro.fr/bordeaux/bordeaux-accuse-de-17-viols-l-ex-enseignant-d-un-etablissement-catholique-renvoye-devant-la-cour-criminelle-20260108",
+              "acces": "libre",
+              "media": "Le Figaro",
+              "publie_le": "2026-01-08"
+            },
+            {
+              "url": "https://www.franceinfo.fr/societe/pedocriminalite/temoignages-j-apprehende-de-le-revoir-la-derniere-fois-j-avais-des-yeux-d-enfant-a-bordeaux-d-anciennes-eleves-se-preparent-au-proces-de-leur-instituteur-juge-pour-viols-et-agressions-sexuelles_8304687.html",
+              "acces": "libre",
+              "media": "France Info",
+              "publie_le": "2026-11-29"
+            },
+            {
+              "url": "https://www.la-croix.com/societe/ecole-catholique-de-bordeaux-un-ex-instituteur-condamne-a-20-ans-de-reclusion-pour-viols-20261210",
+              "acces": "libre",
+              "media": "La Croix",
+              "publie_le": "2026-12-10"
+            }
+          ]
         },
         {
           "date": "2023-06",
@@ -21264,7 +21364,21 @@
             "publie_le": "2026-11-27",
             "url_nomme": true
           },
-          "date_nature": "evenement"
+          "date_nature": "evenement",
+          "sources_complementaires": [
+            {
+              "url": "https://www.lefigaro.fr/bordeaux/bordeaux-accuse-de-17-viols-l-ex-enseignant-d-un-etablissement-catholique-renvoye-devant-la-cour-criminelle-20260108",
+              "acces": "libre",
+              "media": "Le Figaro",
+              "publie_le": "2026-01-08"
+            },
+            {
+              "url": "https://www.ici.fr/infos/faits-divers-justice/un-ex-enseignant-d-une-ecole-privee-de-bordeaux-mis-en-examen-pour-13-viols-sur-des-eleves-8315657",
+              "acces": "libre",
+              "media": "ICI",
+              "publie_le": "2025-04-14"
+            }
+          ]
         },
         {
           "date": "2023-06-20",
@@ -21356,6 +21470,12 @@
               "acces": "libre",
               "media": "Charente Libre",
               "publie_le": "2026-11-26"
+            },
+            {
+              "url": "https://www.lemonde.fr/societe/article/2026/01/08/accuse-de-pedocriminalite-un-ex-instituteur-d-une-ecole-privee-bordelaise-sera-juge-pour-avoir-viole-17-eleves_6661063_3224.html",
+              "acces": "libre",
+              "media": "Le Monde",
+              "publie_le": "2026-01-08"
             }
           ]
         },
@@ -21422,6 +21542,32 @@
         },
         {
           "date": null,
+          "type": "signalement",
+          "texte": "Selon Sud Ouest, plusieurs fillettes d'une classe accompagnée par l'enseignant lors d'un séjour sur le bassin d'Arcachon l'ont dénoncé.",
+          "acteur": null,
+          "source": {
+            "url": "https://www.sudouest.fr/faits-divers/violences-sexuelles-au-sein-de-l-ecole-catholique-saint-genes-a-bordeaux-l-ex-enseignant-suspecte-est-aussi-mis-en-examen-pour-viol-23957471.php",
+            "acces": "libre",
+            "media": "Sud Ouest",
+            "publie_le": "2025-04-09"
+          },
+          "date_nature": "article"
+        },
+        {
+          "date": null,
+          "type": "mesure_etat",
+          "texte": "Selon Sud Ouest, le mis en examen est toujours en détention provisoire malgré plusieurs demandes de remise en liberté.",
+          "acteur": "justice",
+          "source": {
+            "url": "https://www.sudouest.fr/faits-divers/violences-sexuelles-au-sein-de-l-ecole-catholique-saint-genes-a-bordeaux-l-ex-enseignant-suspecte-est-aussi-mis-en-examen-pour-viol-23957471.php",
+            "acces": "libre",
+            "media": "Sud Ouest",
+            "publie_le": "2025-04-09"
+          },
+          "date_nature": "article"
+        },
+        {
+          "date": null,
           "type": "fait_rapporte",
           "texte": "L'établissement a demandé à se porter partie civile dans la procédure à l'encontre de l'ancien enseignant.",
           "acteur": "groupe scolaire Saint-Genès La Salle",
@@ -21439,6 +21585,72 @@
               "media": "Actu.fr",
               "publie_le": "2026-11-27",
               "url_nomme": true
+            }
+          ]
+        },
+        {
+          "date": null,
+          "type": "mesure_etablissement",
+          "texte": "Mesure annoncée, sans confirmation de sa réalisation dans les sources lues : selon ICI, l'établissement a demandé à se porter partie civile dans la procédure à l'encontre de l'ancien enseignant.",
+          "acteur": "groupe scolaire Saint-Genès La Salle",
+          "source": {
+            "url": "https://www.ici.fr/infos/faits-divers-justice/un-ex-enseignant-d-une-ecole-privee-de-bordeaux-mis-en-examen-pour-13-viols-sur-des-eleves-8315657",
+            "acces": "libre",
+            "media": "ICI",
+            "publie_le": "2025-04-14"
+          },
+          "date_nature": "article",
+          "sources_complementaires": [
+            {
+              "url": "https://www.charentelibre.fr/societe/justice/jeu-du-gout-36-fillettes-et-quinze-ans-de-faits-presumes-un-ancien-instituteur-juge-pour-18-viols-et-six-agressions-sexuelles-a-bordeaux-31676964.php",
+              "acces": "libre",
+              "media": "Charente Libre",
+              "publie_le": "2026-11-26"
+            }
+          ]
+        },
+        {
+          "date": "2025-11-25",
+          "type": "plainte",
+          "texte": "Selon Le Figaro, une plainte visant l'ancienne direction de Saint-Genès, enregistrée le 25 novembre, émane de parents de victimes et de victimes, qui estiment que la direction de l'école n'aurait pas réagi de manière appropriée et l'accusent notamment de non-dénonciation de crime et de non-empêchement d'infractions.",
+          "acteur": "parents de victimes et victimes",
+          "source": {
+            "url": "https://www.lefigaro.fr/bordeaux/bordeaux-accuse-de-17-viols-l-ex-enseignant-d-un-etablissement-catholique-renvoye-devant-la-cour-criminelle-20260108",
+            "acces": "libre",
+            "media": "Le Figaro",
+            "publie_le": "2026-01-08"
+          },
+          "date_nature": "evenement",
+          "sources_complementaires": [
+            {
+              "url": "https://www.charentelibre.fr/societe/justice/jeu-du-gout-36-fillettes-et-quinze-ans-de-faits-presumes-un-ancien-instituteur-juge-pour-18-viols-et-six-agressions-sexuelles-a-bordeaux-31676964.php",
+              "acces": "libre",
+              "media": "Charente Libre",
+              "publie_le": "2026-11-26"
+            },
+            {
+              "url": "https://www.lemonde.fr/societe/article/2026/01/08/accuse-de-pedocriminalite-un-ex-instituteur-d-une-ecole-privee-bordelaise-sera-juge-pour-avoir-viole-17-eleves_6661063_3224.html",
+              "acces": "libre",
+              "media": "Le Monde",
+              "publie_le": "2026-01-08"
+            },
+            {
+              "url": "https://francebleu.fr/infos/faits-divers-justice/enseignant-accuse-de-viols-a-bordeaux-vers-un-proces-en-2026-17-victimes-de-viols-desormais-recensees-3139900",
+              "acces": "libre",
+              "media": "France Bleu",
+              "publie_le": "2026-01-08"
+            },
+            {
+              "url": "https://www.la-croix.com/societe/ecole-catholique-de-bordeaux-un-ex-instituteur-condamne-a-20-ans-de-reclusion-pour-viols-20261210",
+              "acces": "libre",
+              "media": "La Croix",
+              "publie_le": "2026-12-10"
+            },
+            {
+              "url": "https://www.franceinfo.fr/societe/pedocriminalite/temoignages-j-apprehende-de-le-revoir-la-derniere-fois-j-avais-des-yeux-d-enfant-a-bordeaux-d-anciennes-eleves-se-preparent-au-proces-de-leur-instituteur-juge-pour-viols-et-agressions-sexuelles_8304687.html",
+              "acces": "libre",
+              "media": "France Info",
+              "publie_le": "2026-11-29"
             }
           ]
         },
@@ -21467,6 +21679,93 @@
               "acces": "libre",
               "media": "France Bleu",
               "publie_le": "2026-01-08"
+            },
+            {
+              "url": "https://www.lemonde.fr/societe/article/2026/01/08/accuse-de-pedocriminalite-un-ex-instituteur-d-une-ecole-privee-bordelaise-sera-juge-pour-avoir-viole-17-eleves_6661063_3224.html",
+              "acces": "libre",
+              "media": "Le Monde",
+              "publie_le": "2026-01-08"
+            }
+          ]
+        },
+        {
+          "date": null,
+          "type": "mesure_etablissement",
+          "texte": "Selon Le Monde, en 2011, la direction de l'établissement, alertée par une mère d'élève, avait convoqué l'enseignant, qui avait été rappelé à l'ordre sans autre procédure ni investigations.",
+          "acteur": "direction de l'établissement",
+          "source": {
+            "url": "https://www.lemonde.fr/societe/article/2026/01/08/accuse-de-pedocriminalite-un-ex-instituteur-d-une-ecole-privee-bordelaise-sera-juge-pour-avoir-viole-17-eleves_6661063_3224.html",
+            "acces": "libre",
+            "media": "Le Monde",
+            "publie_le": "2026-01-08"
+          },
+          "date_nature": "article",
+          "sources_complementaires": [
+            {
+              "url": "https://france3-regions.franceinfo.fr/nouvelle-aquitaine/gironde/bordeaux/affaire-delignac-j-ai-beaucoup-de-haine-contre-lui-le-proces-de-l-ex-instituteur-de-saint-genes-juge-pour-viols-et-agressions-sexuelles-s-ouvre-ce-lundi-3457982.html",
+              "acces": "libre",
+              "media": "france3-regions.franceinfo",
+              "publie_le": "2026-11-29",
+              "url_nomme": true
+            },
+            {
+              "url": "https://www.franceinfo.fr/societe/pedocriminalite/temoignages-j-apprehende-de-le-revoir-la-derniere-fois-j-avais-des-yeux-d-enfant-a-bordeaux-d-anciennes-eleves-se-preparent-au-proces-de-leur-instituteur-juge-pour-viols-et-agressions-sexuelles_8304687.html",
+              "acces": "libre",
+              "media": "France Info",
+              "publie_le": "2026-11-29"
+            },
+            {
+              "url": "https://www.la-croix.com/societe/ecole-catholique-de-bordeaux-un-ex-instituteur-condamne-a-20-ans-de-reclusion-pour-viols-20261210",
+              "acces": "libre",
+              "media": "La Croix",
+              "publie_le": "2026-12-10"
+            }
+          ]
+        },
+        {
+          "date": null,
+          "type": "mesure_etablissement",
+          "texte": "Selon France Bleu, le directeur de l'époque a envoyé un courrier à la direction du diocèse et l'enseignant s'en est sorti avec une simple mise en garde.",
+          "acteur": "le directeur de l'époque",
+          "source": {
+            "url": "https://francebleu.fr/infos/faits-divers-justice/enseignant-accuse-de-viols-a-bordeaux-vers-un-proces-en-2026-17-victimes-de-viols-desormais-recensees-3139900",
+            "acces": "libre",
+            "media": "France Bleu",
+            "publie_le": "2026-01-08"
+          },
+          "date_nature": "article"
+        },
+        {
+          "date": null,
+          "type": "communication_parquet",
+          "texte": "Le parquet de Bordeaux a confirmé au Figaro le renvoi de l'ancien professeur devant la cour criminelle.",
+          "acteur": "parquet de Bordeaux",
+          "source": {
+            "url": "https://www.lefigaro.fr/bordeaux/bordeaux-accuse-de-17-viols-l-ex-enseignant-d-un-etablissement-catholique-renvoye-devant-la-cour-criminelle-20260108",
+            "acces": "libre",
+            "media": "Le Figaro",
+            "publie_le": "2026-01-08"
+          },
+          "date_nature": "article"
+        },
+        {
+          "date": null,
+          "type": "appel",
+          "texte": "Selon France Bleu, l'ancien enseignant a annoncé qu'il allait faire appel.",
+          "acteur": null,
+          "source": {
+            "url": "https://francebleu.fr/infos/faits-divers-justice/enseignant-accuse-de-viols-a-bordeaux-vers-un-proces-en-2026-17-victimes-de-viols-desormais-recensees-3139900",
+            "acces": "libre",
+            "media": "France Bleu",
+            "publie_le": "2026-01-08"
+          },
+          "date_nature": "article",
+          "sources_complementaires": [
+            {
+              "url": "https://www.ici.fr/infos/faits-divers-justice/un-ex-enseignant-d-une-ecole-privee-de-bordeaux-mis-en-examen-pour-13-viols-sur-des-eleves-8315657",
+              "acces": "libre",
+              "media": "ICI",
+              "publie_le": "2025-04-14"
             }
           ]
         },
@@ -21514,6 +21813,40 @@
         },
         {
           "date": null,
+          "type": "signalement",
+          "texte": "Selon Charente Libre, en 2011, une mère d'élève a alerté la direction de l'école sur un « jeu du goût » organisé avec des élèves exclusivement féminines durant la pause méridienne.",
+          "acteur": "une mère d'élève",
+          "source": {
+            "url": "https://www.charentelibre.fr/societe/justice/jeu-du-gout-36-fillettes-et-quinze-ans-de-faits-presumes-un-ancien-instituteur-juge-pour-18-viols-et-six-agressions-sexuelles-a-bordeaux-31676964.php",
+            "acces": "libre",
+            "media": "Charente Libre",
+            "publie_le": "2026-11-26"
+          },
+          "date_nature": "article",
+          "sources_complementaires": [
+            {
+              "url": "https://www.franceinfo.fr/societe/pedocriminalite/temoignages-j-apprehende-de-le-revoir-la-derniere-fois-j-avais-des-yeux-d-enfant-a-bordeaux-d-anciennes-eleves-se-preparent-au-proces-de-leur-instituteur-juge-pour-viols-et-agressions-sexuelles_8304687.html",
+              "acces": "libre",
+              "media": "France Info",
+              "publie_le": "2026-11-29"
+            },
+            {
+              "url": "https://france3-regions.franceinfo.fr/nouvelle-aquitaine/gironde/bordeaux/affaire-delignac-j-ai-beaucoup-de-haine-contre-lui-le-proces-de-l-ex-instituteur-de-saint-genes-juge-pour-viols-et-agressions-sexuelles-s-ouvre-ce-lundi-3457982.html",
+              "acces": "libre",
+              "media": "france3-regions.franceinfo",
+              "publie_le": "2026-11-29",
+              "url_nomme": true
+            },
+            {
+              "url": "https://francebleu.fr/infos/faits-divers-justice/enseignant-accuse-de-viols-a-bordeaux-vers-un-proces-en-2026-17-victimes-de-viols-desormais-recensees-3139900",
+              "acces": "libre",
+              "media": "France Bleu",
+              "publie_le": "2026-01-08"
+            }
+          ]
+        },
+        {
+          "date": null,
           "type": "plainte",
           "texte": "Selon Charente Libre, la médiatisation de l'affaire a déclenché une avalanche de témoignages d'ex-élèves, qui ont porté plainte pour avoir subi ce stratagème entre 2008 et 2012.",
           "acteur": "des ex-élèves",
@@ -21534,7 +21867,7 @@
           ]
         },
         {
-          "date": null,
+          "date": "2025-11-25",
           "type": "plainte",
           "texte": "Selon Charente Libre, Fin 2025, des victimes ont déposé plainte pour non-dénonciation de crime, visant notamment un ancien directeur de l'ensemble scolaire Saint-Genès.",
           "acteur": "des victimes",
@@ -21544,13 +21877,37 @@
             "media": "Charente Libre",
             "publie_le": "2026-11-26"
           },
-          "date_nature": "article",
+          "date_nature": "evenement",
           "sources_complementaires": [
             {
               "url": "https://francebleu.fr/infos/faits-divers-justice/enseignant-accuse-de-viols-a-bordeaux-vers-un-proces-en-2026-17-victimes-de-viols-desormais-recensees-3139900",
               "acces": "libre",
               "media": "France Bleu",
               "publie_le": "2026-01-08"
+            },
+            {
+              "url": "https://www.lefigaro.fr/bordeaux/bordeaux-accuse-de-17-viols-l-ex-enseignant-d-un-etablissement-catholique-renvoye-devant-la-cour-criminelle-20260108",
+              "acces": "libre",
+              "media": "Le Figaro",
+              "publie_le": "2026-01-08"
+            },
+            {
+              "url": "https://www.lemonde.fr/societe/article/2026/01/08/accuse-de-pedocriminalite-un-ex-instituteur-d-une-ecole-privee-bordelaise-sera-juge-pour-avoir-viole-17-eleves_6661063_3224.html",
+              "acces": "libre",
+              "media": "Le Monde",
+              "publie_le": "2026-01-08"
+            },
+            {
+              "url": "https://www.la-croix.com/societe/ecole-catholique-de-bordeaux-un-ex-instituteur-condamne-a-20-ans-de-reclusion-pour-viols-20261210",
+              "acces": "libre",
+              "media": "La Croix",
+              "publie_le": "2026-12-10"
+            },
+            {
+              "url": "https://www.franceinfo.fr/societe/pedocriminalite/temoignages-j-apprehende-de-le-revoir-la-derniere-fois-j-avais-des-yeux-d-enfant-a-bordeaux-d-anciennes-eleves-se-preparent-au-proces-de-leur-instituteur-juge-pour-viols-et-agressions-sexuelles_8304687.html",
+              "acces": "libre",
+              "media": "France Info",
+              "publie_le": "2026-11-29"
             }
           ]
         },
@@ -21578,7 +21935,67 @@
             "media": "Charente Libre",
             "publie_le": "2026-11-26"
           },
-          "date_nature": "article"
+          "date_nature": "article",
+          "sources_complementaires": [
+            {
+              "url": "https://www.ici.fr/infos/faits-divers-justice/un-ex-enseignant-d-une-ecole-privee-de-bordeaux-mis-en-examen-pour-13-viols-sur-des-eleves-8315657",
+              "acces": "libre",
+              "media": "ICI",
+              "publie_le": "2025-04-14"
+            }
+          ]
+        },
+        {
+          "date": null,
+          "type": "communication_parquet",
+          "texte": "Selon Charente Libre, trois jours après la mise en examen et le placement en détention provisoire du suspect, le directeur de l'école primaire Saint-Genès La Salle s'est suicidé en se jetant sous un train.",
+          "acteur": null,
+          "source": {
+            "url": "https://www.charentelibre.fr/societe/justice/jeu-du-gout-36-fillettes-et-quinze-ans-de-faits-presumes-un-ancien-instituteur-juge-pour-18-viols-et-six-agressions-sexuelles-a-bordeaux-31676964.php",
+            "acces": "libre",
+            "media": "Charente Libre",
+            "publie_le": "2026-11-26"
+          },
+          "date_nature": "article",
+          "sources_complementaires": [
+            {
+              "url": "https://www.sudouest.fr/faits-divers/violences-sexuelles-au-sein-de-l-ecole-catholique-saint-genes-a-bordeaux-l-ex-enseignant-suspecte-est-aussi-mis-en-examen-pour-viol-23957471.php",
+              "acces": "libre",
+              "media": "Sud Ouest",
+              "publie_le": "2025-04-09"
+            },
+            {
+              "url": "https://www.rcf.fr/articles/actualite/proces-de-linstituteur-de-saintgenes-a-bordeaux-comprendre-les-enjeux-dune",
+              "acces": "libre",
+              "media": "RCF",
+              "publie_le": "2026-11-23"
+            },
+            {
+              "url": "https://france3-regions.franceinfo.fr/nouvelle-aquitaine/gironde/bordeaux/affaire-delignac-j-ai-beaucoup-de-haine-contre-lui-le-proces-de-l-ex-instituteur-de-saint-genes-juge-pour-viols-et-agressions-sexuelles-s-ouvre-ce-lundi-3457982.html",
+              "acces": "libre",
+              "media": "france3-regions.franceinfo",
+              "publie_le": "2026-11-29",
+              "url_nomme": true
+            },
+            {
+              "url": "https://www.franceinfo.fr/societe/pedocriminalite/temoignages-j-apprehende-de-le-revoir-la-derniere-fois-j-avais-des-yeux-d-enfant-a-bordeaux-d-anciennes-eleves-se-preparent-au-proces-de-leur-instituteur-juge-pour-viols-et-agressions-sexuelles_8304687.html",
+              "acces": "libre",
+              "media": "France Info",
+              "publie_le": "2026-11-29"
+            },
+            {
+              "url": "https://francebleu.fr/infos/faits-divers-justice/enseignant-accuse-de-viols-a-bordeaux-vers-un-proces-en-2026-17-victimes-de-viols-desormais-recensees-3139900",
+              "acces": "libre",
+              "media": "France Bleu",
+              "publie_le": "2026-01-08"
+            },
+            {
+              "url": "https://www.ici.fr/infos/faits-divers-justice/un-ex-enseignant-d-une-ecole-privee-de-bordeaux-mis-en-examen-pour-13-viols-sur-des-eleves-8315657",
+              "acces": "libre",
+              "media": "ICI",
+              "publie_le": "2025-04-14"
+            }
+          ]
         },
         {
           "date": null,
@@ -21591,7 +22008,15 @@
             "media": "Charente Libre",
             "publie_le": "2026-11-26"
           },
-          "date_nature": "article"
+          "date_nature": "article",
+          "sources_complementaires": [
+            {
+              "url": "https://www.ici.fr/nouvelle-aquitaine/gironde-33/bordeaux/le-proces-pour-abus-sexuels-d-un-enseignant-de-saint-genes-s-est-ouvert-a-bordeaux-9209550",
+              "acces": "libre",
+              "media": "ici",
+              "publie_le": "2026-11-30"
+            }
+          ]
         },
         {
           "date": null,
@@ -21612,6 +22037,56 @@
               "acces": "libre",
               "media": "ICI",
               "publie_le": "2025-04-14"
+            },
+            {
+              "url": "https://www.sudouest.fr/faits-divers/violences-sexuelles-au-sein-de-l-ecole-catholique-saint-genes-a-bordeaux-l-ex-enseignant-suspecte-est-aussi-mis-en-examen-pour-viol-23957471.php",
+              "acces": "libre",
+              "media": "Sud Ouest",
+              "publie_le": "2025-04-09"
+            },
+            {
+              "url": "https://france3-regions.franceinfo.fr/nouvelle-aquitaine/gironde/bordeaux/affaire-delignac-j-ai-beaucoup-de-haine-contre-lui-le-proces-de-l-ex-instituteur-de-saint-genes-juge-pour-viols-et-agressions-sexuelles-s-ouvre-ce-lundi-3457982.html",
+              "acces": "libre",
+              "media": "france3-regions.franceinfo",
+              "publie_le": "2026-11-29",
+              "url_nomme": true
+            },
+            {
+              "url": "https://www.lefigaro.fr/bordeaux/bordeaux-accuse-de-17-viols-l-ex-enseignant-d-un-etablissement-catholique-renvoye-devant-la-cour-criminelle-20260108",
+              "acces": "libre",
+              "media": "Le Figaro",
+              "publie_le": "2026-01-08"
+            },
+            {
+              "url": "https://francebleu.fr/infos/faits-divers-justice/enseignant-accuse-de-viols-a-bordeaux-vers-un-proces-en-2026-17-victimes-de-viols-desormais-recensees-3139900",
+              "acces": "libre",
+              "media": "France Bleu",
+              "publie_le": "2026-01-08"
+            },
+            {
+              "url": "https://www.franceinfo.fr/faits-divers/justice-proces/il-cachait-bien-son-jeu-gilles-delignac-ex-instituteur-juge-pour-viols-et-agressions-sexuelles-sur-36-anciennes-eleves-a-bordeaux_8306718.html",
+              "acces": "libre",
+              "media": "France Info",
+              "publie_le": "2026-11-30",
+              "url_nomme": true
+            },
+            {
+              "url": "https://www.franceinfo.fr/societe/pedocriminalite/temoignages-j-apprehende-de-le-revoir-la-derniere-fois-j-avais-des-yeux-d-enfant-a-bordeaux-d-anciennes-eleves-se-preparent-au-proces-de-leur-instituteur-juge-pour-viols-et-agressions-sexuelles_8304687.html",
+              "acces": "libre",
+              "media": "France Info",
+              "publie_le": "2026-11-29"
+            },
+            {
+              "url": "https://www.lemonde.fr/societe/article/2026/01/08/accuse-de-pedocriminalite-un-ex-instituteur-d-une-ecole-privee-bordelaise-sera-juge-pour-avoir-viole-17-eleves_6661063_3224.html",
+              "acces": "libre",
+              "media": "Le Monde",
+              "publie_le": "2026-01-08"
+            },
+            {
+              "url": "https://www.charentelibre.fr/societe/justice/jeu-du-gout-36-fillettes-et-quinze-ans-de-faits-presumes-un-ancien-instituteur-juge-pour-18-viols-et-six-agressions-sexuelles-a-bordeaux-31676964.php",
+              "acces": "libre",
+              "media": "Charente Libre",
+              "publie_le": "2026-11-26"
             }
           ]
         },
@@ -21668,7 +22143,7 @@
         {
           "date": null,
           "type": "audience",
-          "texte": "Selon franceinfo, l'accusé encourt 20 ans de réclusion criminelle s'il est reconnu coupable.",
+          "texte": "Selon France 3, l'ancien professeur encourt 20 ans de réclusion criminelle s'il est reconnu coupable.",
           "acteur": null,
           "source": {
             "url": "https://france3-regions.franceinfo.fr/nouvelle-aquitaine/gironde/bordeaux/affaire-delignac-j-ai-beaucoup-de-haine-contre-lui-le-proces-de-l-ex-instituteur-de-saint-genes-juge-pour-viols-et-agressions-sexuelles-s-ouvre-ce-lundi-3457982.html",
@@ -21703,6 +22178,12 @@
               "url": "https://francebleu.fr/infos/faits-divers-justice/enseignant-accuse-de-viols-a-bordeaux-vers-un-proces-en-2026-17-victimes-de-viols-desormais-recensees-3139900",
               "acces": "libre",
               "media": "France Bleu",
+              "publie_le": "2026-01-08"
+            },
+            {
+              "url": "https://www.lemonde.fr/societe/article/2026/01/08/accuse-de-pedocriminalite-un-ex-instituteur-d-une-ecole-privee-bordelaise-sera-juge-pour-avoir-viole-17-eleves_6661063_3224.html",
+              "acces": "libre",
+              "media": "Le Monde",
               "publie_le": "2026-01-08"
             }
           ]
@@ -21758,7 +22239,7 @@
           ]
         },
         {
-          "date": null,
+          "date": "2023-06",
           "type": "garde_a_vue",
           "texte": "Selon France Info, l'enseignant a été placé en garde à vue deux jours après avoir été surpris lors d'une sortie scolaire en 2023 à Andernos-les-Bains.",
           "acteur": null,
@@ -21769,7 +22250,7 @@
             "publie_le": "2026-11-30",
             "url_nomme": true
           },
-          "date_nature": "article",
+          "date_nature": "approximative",
           "sources_complementaires": [
             {
               "url": "https://www.franceinfo.fr/societe/pedocriminalite/temoignages-j-apprehende-de-le-revoir-la-derniere-fois-j-avais-des-yeux-d-enfant-a-bordeaux-d-anciennes-eleves-se-preparent-au-proces-de-leur-instituteur-juge-pour-viols-et-agressions-sexuelles_8304687.html",
@@ -21802,6 +22283,30 @@
               "media": "france3-regions.franceinfo",
               "publie_le": "2026-11-29",
               "url_nomme": true
+            },
+            {
+              "url": "https://www.ici.fr/infos/faits-divers-justice/un-ex-enseignant-d-une-ecole-privee-de-bordeaux-mis-en-examen-pour-13-viols-sur-des-eleves-8315657",
+              "acces": "libre",
+              "media": "ICI",
+              "publie_le": "2025-04-14"
+            },
+            {
+              "url": "https://www.charentelibre.fr/societe/justice/jeu-du-gout-36-fillettes-et-quinze-ans-de-faits-presumes-un-ancien-instituteur-juge-pour-18-viols-et-six-agressions-sexuelles-a-bordeaux-31676964.php",
+              "acces": "libre",
+              "media": "Charente Libre",
+              "publie_le": "2026-11-26"
+            },
+            {
+              "url": "https://www.sudouest.fr/faits-divers/violences-sexuelles-au-sein-de-l-ecole-catholique-saint-genes-a-bordeaux-l-ex-enseignant-suspecte-est-aussi-mis-en-examen-pour-viol-23957471.php",
+              "acces": "libre",
+              "media": "Sud Ouest",
+              "publie_le": "2025-04-09"
+            },
+            {
+              "url": "https://www.la-croix.com/societe/ecole-catholique-de-bordeaux-un-ex-instituteur-condamne-a-20-ans-de-reclusion-pour-viols-20261210",
+              "acces": "libre",
+              "media": "La Croix",
+              "publie_le": "2026-12-10"
             }
           ]
         },
@@ -21881,6 +22386,12 @@
               "acces": "libre",
               "media": "ICI",
               "publie_le": "2025-04-14"
+            },
+            {
+              "url": "https://www.la-croix.com/societe/ecole-catholique-de-bordeaux-un-ex-instituteur-condamne-a-20-ans-de-reclusion-pour-viols-20261210",
+              "acces": "libre",
+              "media": "La Croix",
+              "publie_le": "2026-12-10"
             }
           ]
         },
@@ -21923,15 +22434,76 @@
             "publie_le": "2026-11-30"
           },
           "date_nature": "article"
+        },
+        {
+          "date": null,
+          "type": "audience",
+          "texte": "Selon ici, au cinquième jour du procès, l'accusé a été confronté aux témoignages de plusieurs victimes présumées devant la cour criminelle de Gironde.",
+          "acteur": "cour criminelle de Gironde",
+          "source": {
+            "url": "https://www.ici.fr/nouvelle-aquitaine/gironde-33/bordeaux/le-proces-pour-abus-sexuels-d-un-enseignant-de-saint-genes-s-est-ouvert-a-bordeaux-9209550",
+            "acces": "libre",
+            "media": "ici",
+            "publie_le": "2026-11-30"
+          },
+          "date_nature": "article"
+        },
+        {
+          "date": null,
+          "type": "mesure_etablissement",
+          "texte": "Selon La Croix, Avant le procès, l'établissement bordelais avait retiré sa constitution de partie civile, reconnaissant avoir traité « de manière très insuffisante » l'alerte de 2011.",
+          "acteur": "l'établissement Saint-Genès La Salle",
+          "source": {
+            "url": "https://www.la-croix.com/societe/ecole-catholique-de-bordeaux-un-ex-instituteur-condamne-a-20-ans-de-reclusion-pour-viols-20261210",
+            "acces": "libre",
+            "media": "La Croix",
+            "publie_le": "2026-12-10"
+          },
+          "date_nature": "article",
+          "sources_complementaires": [
+            {
+              "url": "https://www.ici.fr/infos/faits-divers-justice/un-ex-enseignant-d-une-ecole-privee-de-bordeaux-mis-en-examen-pour-13-viols-sur-des-eleves-8315657",
+              "acces": "libre",
+              "media": "ICI",
+              "publie_le": "2025-04-14"
+            }
+          ]
+        },
+        {
+          "date": "2026-12-10",
+          "type": "decision",
+          "texte": "Selon La Croix, la cour criminelle de Gironde a condamné l'ex-instituteur à 20 ans de réclusion criminelle, le maximum prévu par la loi, assortie d'une période de sûreté des deux tiers.",
+          "acteur": "cour criminelle de Gironde",
+          "source": {
+            "url": "https://www.la-croix.com/societe/ecole-catholique-de-bordeaux-un-ex-instituteur-condamne-a-20-ans-de-reclusion-pour-viols-20261210",
+            "acces": "libre",
+            "media": "La Croix",
+            "publie_le": "2026-12-10"
+          },
+          "date_nature": "evenement",
+          "sources_complementaires": [
+            {
+              "url": "https://www.ici.fr/infos/faits-divers-justice/un-ex-enseignant-d-une-ecole-privee-de-bordeaux-mis-en-examen-pour-13-viols-sur-des-eleves-8315657",
+              "acces": "libre",
+              "media": "ICI",
+              "publie_le": "2025-04-14"
+            },
+            {
+              "url": "https://francebleu.fr/infos/faits-divers-justice/enseignant-accuse-de-viols-a-bordeaux-vers-un-proces-en-2026-17-victimes-de-viols-desormais-recensees-3139900",
+              "acces": "libre",
+              "media": "France Bleu",
+              "publie_le": "2026-01-08"
+            }
+          ]
         }
       ],
       "synthese": {
-        "ouvert": "Évolution rapportée : Selon ici, au deuxième jour du procès, d'anciens collègues enseignants sont venus témoigner à la barre de la cour criminelle de la Gironde.",
-        "decision": "Selon ici, le procès se tient en partie à huis clos, seule la presse accréditée étant autorisée à assister aux débats, et la personnalité de l'accusé doit être examinée au premier jour."
+        "ouvert": "Un appel est annoncé (France Bleu) : son dépôt effectif n’est pas confirmé dans les sources lues ; appel formé et caractère définitif non documentés.",
+        "decision": "Selon La Croix, la cour criminelle de Gironde a condamné l'ex-instituteur à 20 ans de réclusion criminelle, le maximum prévu par la loi, assortie d'une période de sûreté des deux tiers."
       },
       "inconnues": [
-        "Aucun jugement sur le fond n’est rapporté par les sources lues : la suite de la procédure est inconnue.",
-        "Le dossier ne repose que sur 12 articles lus (ICI, Actu.fr, Charente Libre, France Bleu, France Info, Le Figaro, Le Monde, RCF, Sud Ouest, france3-regions.franceinfo, ici)."
+        "Le dossier ne repose que sur 12 articles lus (ICI, Actu.fr, Charente Libre, France Bleu, France Info, Le Figaro, Le Monde, RCF, Sud Ouest, france3-regions.franceinfo, ici).",
+        "Appel : annoncé (France Bleu) ; dépôt effectif et suites non confirmés dans les sources lues."
       ],
       "reactions": [
         {
@@ -22122,34 +22694,57 @@
           "validation": "POSITION_ATTRIBUEE",
           "attribution": "POSITION_ATTRIBUEE",
           "date_nature": "article"
+        },
+        {
+          "date": "2026-11-26",
+          "acteur": "Me Éric Grosselle, avocat de la défense",
+          "etabli": "Établi : propos rapportés par Charente Libre. Une prise de parole n’établit pas son contenu.",
+          "portee": "affaire",
+          "source": {
+            "url": "https://www.charentelibre.fr/societe/justice/jeu-du-gout-36-fillettes-et-quinze-ans-de-faits-presumes-un-ancien-instituteur-juge-pour-18-viols-et-six-agressions-sexuelles-a-bordeaux-31676964.php",
+            "acces": "libre",
+            "media": "Charente Libre",
+            "publie_le": "2026-11-26"
+          },
+          "qualite": "propos rapportés par Charente Libre",
+          "a_propos": "l'absence de preuves selon la défense",
+          "citations": [
+            {
+              "pour": "l'absence de preuves selon la défense",
+              "texte": "l'ombre de commencement de preuves"
+            }
+          ],
+          "paraphrase": "Contexte dans l’article (Charente Libre) : Son avocat, Me Éric Grosselle, ne voit pas « l'ombre de commencement de preuves », malgré la multitude de témoignages.",
+          "validation": "POSITION_ATTRIBUEE",
+          "attribution": "POSITION_ATTRIBUEE",
+          "date_nature": "article"
         }
       ],
       "situation": {
         "suite": {
-          "cat": "blue",
-          "meta": "dans les sources consultées",
-          "label": "Suite",
-          "titre": "Issue de la procédure à documenter",
+          "cat": "orange",
+          "meta": "selon France Bleu",
+          "label": "Suite · recours",
+          "titre": "Appel annoncé",
           "lignes": [
-            "Évolution rapportée : Selon ici, au deuxième jour du procès, d'anciens collègues enseignants sont venus témoigner à la barre de la cour criminelle de la Gironde.",
-            "La personne mise en cause est présumée innocente.",
-            "Mesure institutionnelle (distincte de la décision judiciaire) : selon franceinfo, la direction de l'établissement a remis à l'époque un courrier de rappel à l'ordre à l'enseignant, sans l'écarter de ses fonctions.",
-            "Mesure institutionnelle (distincte de la décision judiciaire) : selon France Info, en mars 2011, la direction de Saint-Genès a remis un courrier à l'enseignant l'invitant à réfléchir à ses méthodes et rappelant que ces agissements sont formellement interdits."
+            "Un appel est annoncé (France Bleu) : son dépôt effectif n’est pas confirmé dans les sources lues ; appel formé et caractère définitif non documentés.",
+            "Mesure institutionnelle (distincte de la décision judiciaire) : selon ICI, le groupe scolaire Saint-Genès La Salle indique qu'un accompagnement psychologique a été proposé dans l'établissement dès la connaissance des faits en juin 2023.",
+            "Mesure institutionnelle (distincte de la décision judiciaire) : selon Sud Ouest, le mis en examen est toujours en détention provisoire malgré plusieurs demandes de remise en liberté."
           ]
         },
         "decision": {
-          "cat": "blue",
+          "cat": "red",
           "meta": "Cour criminelle de Gironde",
-          "label": "Situation judiciaire",
-          "texte": "Selon ici, le procès se tient en partie à huis clos, seule la presse accréditée étant autorisée à assister aux débats, et la personnalité de l'accusé doit être examinée au premier jour.",
-          "titre": "Audience tenue"
+          "label": "Décision",
+          "texte": "Selon La Croix, la cour criminelle de Gironde a condamné l'ex-instituteur à 20 ans de réclusion criminelle, le maximum prévu par la loi, assortie d'une période de sûreté des deux tiers.",
+          "titre": "Condamnation"
         }
       },
       "etat_actuel": [
-        "Selon ici, le procès se tient en partie à huis clos, seule la presse accréditée étant autorisée à assister aux débats, et la personnalité de l'accusé doit être examinée au premier jour.",
-        "Évolution rapportée : Selon ici, au deuxième jour du procès, d'anciens collègues enseignants sont venus témoigner à la barre de la cour criminelle de la Gironde."
+        "Selon La Croix, la cour criminelle de Gironde a condamné l'ex-instituteur à 20 ans de réclusion criminelle, le maximum prévu par la loi, assortie d'une période de sûreté des deux tiers.",
+        "Un appel est annoncé (France Bleu) : son dépôt effectif n’est pas confirmé dans les sources lues ; appel formé et caractère définitif non documentés."
       ],
-      "statut_affiche": "procès"
+      "statut_affiche": "condamnation non définitive"
     },
     "FR-2026-0072": {
       "appel": false,
