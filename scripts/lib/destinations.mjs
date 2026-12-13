@@ -19,17 +19,20 @@ import { accueilleAutomatiquement, DOSSIERS_EDITORIAUX } from './qualification-h
 import { designerLocuteur, RE_FONCTION_PUBLIQUE, RE_ROLE_AFFAIRE } from './paroles-attribuees.mjs';
 import { neutraliserDecomptes } from './garde-publique.mjs';
 
+/** Canal d'un fait qui est la PUBLICATION de son auteur (compte d'un acteur vérifié), non un propos rapporté par un média (lot Muse). */
+export const CANAL_PUBLICATION = 'publication_acteur';
+
 /**
  * Parole PUBLIÉE : même règle de désignation que l'extraction (04/12), appliquée aussi aux paroles validées avant elle (« l'édile à l'AFP », « -t-on », nom complet d'un
  * particulier). Contexte = la phrase de l'article conservée avec la parole ; le nom d'un particulier est retiré de la désignation ET des citations.
  */
 function paroleProjetee(f) {
   const p = f.parole, ctx = p.phrase ?? '';
-  const d = designerLocuteur({ acteur: p.acteur, qualite: p.qualite ?? '', paragraphe: ctx, avant: ctx, tout: ctx });
+  const d = designerLocuteur({ acteur: p.acteur, qualite: p.qualite ?? '', paragraphe: ctx, avant: ctx, tout: ctx, verifie: Boolean(p.acteur_id) });
   const sansNom = (t) => (d.retire ? String(t).split(d.retire).join(`[${d.acteur}]`) : t);
   const citations = (p.citations || []).map((c) => ({ ...c, texte: neutraliserDecomptes(sansNom(c.texte), { citation: true }) }));   // phrase portant un décompte : « […] »
   const libelle = d.acteur === p.acteur && !d.retire ? f.libelle : `Parole attribuée — ${d.acteur}${d.qualite ? `, ${d.qualite}` : ''} : « ${citations.map((c) => c.texte).join(' […] ')} »`;
-  return { libelle, acteur: d.acteur, parole: { acteur: d.acteur, qualite: d.qualite || null, citations, extrait_partiel: !!p.extrait_partiel, contexte: p.contexte } };
+  return { libelle, acteur: d.acteur, parole: { acteur: d.acteur, qualite: d.qualite || null, citations, extrait_partiel: !!p.extrait_partiel, contexte: p.contexte, ...(p.acteur_id ? { acteur_id: p.acteur_id } : {}) } };
 }
 
 const norm = (s) => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
@@ -85,6 +88,8 @@ export function destinationsDe(fait, ctx) {
   // Un acte procédural (garde à vue, appel, détention…) vit dans la CHRONOLOGIE de la fiche (case_events), jamais dans un Hub : aucun bloc de Hub n'a ce sens
   // (le bloc « mesures » est celui des collectivités) et matiere-validee.mjs ne le projette pas. Le message n'annonce donc aucun Hub.
   if (fait.nature === 'acte_procédural') return out;
+  // Publication d'un acteur (lot Muse) : la FICHE seulement. Les Hubs la présentent comme un propos rapporté par un média (hub-matiere.ts) : faux pour ce canal — lot ultérieur.
+  if (fait.canal === CANAL_PUBLICATION) return out;
   for (const [hub, p] of Object.entries(HUBS_PERIMETRES)) {
     if (!ctx.hubs[hub]?.publie) continue;
     // Statut éditorial (qualification-hubs.mjs) : une navigation territoriale ne reçoit rien d'elle-même ; un dossier éditorial ne reçoit qu'une information
@@ -143,7 +148,7 @@ const temoignage = (f) => { const qui = `${f.parole?.acteur ?? f.acteur ?? ''} $
 export function dossiersAExaminer(f, ctx) {
   const out = [];
   const c = ctx.cases.get(f.case_id);
-  const rattachable = f.portee !== 'territoire' && c && ctx.publiques.has(f.case_id) && !ctx.holds.has(f.case_id) && !temoignage(f);
+  const rattachable = f.portee !== 'territoire' && c && ctx.publiques.has(f.case_id) && !ctx.holds.has(f.case_id) && !temoignage(f) && f.canal !== CANAL_PUBLICATION;
   for (const [slug, x] of Object.entries(ctx.dossiers ?? {})) {
     const q = DOSSIERS_EDITORIAUX[slug] ?? {};
     const territorial = f.portee === 'territoire' && q.zone && territoireDansHub(f.territoire, q.zone, new Map());
@@ -190,7 +195,7 @@ export function construireMatiere(faits, ctx) {
     const pp = f.nature === 'parole' && f.parole ? paroleProjetee(f) : null;
     matiere.push({
       id: f.id, nature: f.nature, libelle: pp?.libelle ?? f.libelle, realisation: f.realisation, portee: f.portee, acteur: pp?.acteur ?? f.acteur, territoire: f.territoire ?? null,
-      date: f.date ?? null, periode: f.periode ?? null, source: f.source, ...(pp ? { parole: pp.parole } : {}), ...(f.ajustements?.length ? { ajustements: f.ajustements } : {}), ...(f.portee === 'territoire' ? {} : { etablissement: ctx.cases.get(f.case_id)?.etablissement ?? null }), case_id: terr && ctx.holds.has(f.case_id) ? null : f.case_id, event_id: f.event_id ?? null, destinations: { fiche: d.fiche, hubs: d.hubs },
+      date: f.date ?? null, periode: f.periode ?? null, source: f.source, ...(f.canal ? { canal: f.canal } : {}), ...(pp ? { parole: pp.parole } : {}), ...(f.ajustements?.length ? { ajustements: f.ajustements } : {}), ...(f.portee === 'territoire' ? {} : { etablissement: ctx.cases.get(f.case_id)?.etablissement ?? null }), case_id: terr && ctx.holds.has(f.case_id) ? null : f.case_id, event_id: f.event_id ?? null, destinations: { fiche: d.fiche, hubs: d.hubs },
     });
   }
   matiere.sort((a, b) => a.id.localeCompare(b.id));

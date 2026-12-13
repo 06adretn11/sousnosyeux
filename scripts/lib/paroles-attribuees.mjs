@@ -19,10 +19,10 @@ const VERBES = '(?:r[ée]clame|esp[èe]re|craint|s’étonne|souhaite|redoute|in
 // [1] pronom collé au verbe (« prononce-t-elle ») · [2] le reste jusqu'au point : le locuteur (« …, dénoncent les avocates Me X et Y »)
 const CUE = new RegExp(`^[\\s,;:–—-]*${VERBES}(?:nt)?(-t-(?:il|elle|ils|elles)|-(?:il|elle|ils|elles))?\\s*(?:de son c[ôo]t[ée]\\s+|à son tour\\s+|également\\s+|encore\\s+)?(.{0,320}?)(?:\\.(?=\\s|$)|$)`, 'i');
 // Une personne mise en cause est désignée par un prénom et une initiale (« Paul X. ») : jamais reprise.
-const NOM_INITIALE = /\b[A-ZÉÈ][a-zéèëï-]+\s+[A-ZÉÈ]\.(?![a-zA-Z])/;
+export const NOM_INITIALE = /\b[A-ZÉÈ][a-zéèëï-]+\s+[A-ZÉÈ]\.(?![a-zA-Z])/;   // exporté : le lot Muse applique la MÊME règle à la légende d'un compte
 // La phrase d'une déclaration qui porte le NOMBRE D'ENFANTS (« ces neuf enfants », « 12 enfants ») : écartée de l'extrait.
 // (« un enfant », générique, n'est pas un compte ; « ces neuf enfants », « 12 enfants », « trois des enfants » en sont un)
-const NOMBRE_ENFANTS = /\b(?:deux|trois|quatre|cinq|six|sept|huit|neuf|dix|onze|douze|treize|quinze|vingt|\d+)\s+(?:des\s+|d['’]entre\s+eux\s+)?(?:enfants|élèves|fillettes|garçons|petites|petits)\b/i;
+export const NOMBRE_ENFANTS = /\b(?:deux|trois|quatre|cinq|six|sept|huit|neuf|dix|onze|douze|treize|quinze|vingt|\d+)\s+(?:des\s+|d['’]entre\s+eux\s+)?(?:enfants|élèves|fillettes|garçons|petites|petits)\b/i;
 const MOTS = (s) => (String(s).match(/[\p{L}\p{N}'’-]+/gu) || []).length;
 
 // ---------------------------------------------------------------------
@@ -116,9 +116,11 @@ function fonctionDansArticle(nom, tout) {
 /**
  * @returns {{ acteur:string, qualite:string, retire:string|null, motif:string|null }}  `retire` : nom de particulier à ne jamais publier (à remplacer dans le contexte)
  */
-export function designerLocuteur({ acteur, qualite = '', paragraphe = '', avant = '', tout = '', titre = '' }) {
+export function designerLocuteur({ acteur, qualite = '', paragraphe = '', avant = '', tout = '', titre = '', verifie = false }) {
   const a = nettoyerLocuteur(acteur);
   let q = String(qualite ?? '').trim();
+  // Acteur dont l'IDENTITÉ est vérifiée au registre (compte d'une organisation, lot Muse) : son nom est celui d'une organisation, pas d'un particulier cité par un média — jamais anonymisé.
+  if (verifie) return { acteur: a, qualite: q, retire: null, motif: null };
   if (/\*|prénom d['’]emprunt|prénom modifié/i.test(`${a} ${q}`) || /^[A-ZÉÈÀÎ][\p{L}'’-]+\*?$/u.test(a)) return { acteur: a, qualite: q, retire: null, motif: null }; // prénom seul ou d'emprunt : anonymat du média
   // Nom complet d'un particulier dans la qualité (« un élève de terminale, Hugo X, secrétaire… ») : retiré.
   const nomQ = /^([A-ZÉÈÀÎ][\p{L}'’-]+(?:\s+[A-ZÉÈÀÎ][\p{L}'’-]+)+)(?:,\s*|\s+|$)/u.exec(q);
@@ -143,9 +145,10 @@ export function designerLocuteur({ acteur, qualite = '', paragraphe = '', avant 
 }
 
 /** Contrôle (routine) : une désignation publique déjà produite respecte-t-elle la règle ? [] = conforme. */
-export function defautsLocuteur(acteur, qualite = '') {
+export function defautsLocuteur(acteur, qualite = '', { verifie = false } = {}) {
   const a = String(acteur ?? '').trim(), d = [];
   if (!a) return ['locuteur absent'];
+  if (verifie) return [];   // identité vérifiée au registre des acteurs (organisation) : la règle « particulier » ne s'applique pas
   if (a !== nettoyerLocuteur(a)) d.push('média, incise ou relative dans la désignation');
   const nc = /^(?:Me|M e|Ma[iî]tre|Dr|Docteur)\s/.test(a) ? null : RE_NOM_COMPLET.exec(a);
   if (nc && !RE_FONCTION_PUBLIQUE.test(`${nc[2] ?? ''} ${qualite ?? ''}`)) d.push('nom complet sans fonction publique (particulier ?)');

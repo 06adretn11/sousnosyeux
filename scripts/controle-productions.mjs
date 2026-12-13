@@ -44,8 +44,8 @@ export function controlerTexte(texte, { caseId = null, social = false } = {}) {
   return r;
 }
 /** Règles appliquées à une DÉSIGNATION de locuteur. Le nom d'un particulier n'est jamais recopié dans le constat. */
-export function controlerLocuteur(acteur, qualite) {
-  return defautsLocuteur(acteur, qualite).map((d) => /nom complet/.test(d)
+export function controlerLocuteur(acteur, qualite, verifie = false) {
+  return defautsLocuteur(acteur, qualite, { verifie }).map((d) => /nom complet/.test(d)
     ? { niveau: 'sûreté', regle: `locuteur : ${d}`, extrait: null }
     : { niveau: 'édito', regle: `locuteur : ${d}`, extrait: String(acteur).slice(0, 60) });
 }
@@ -61,7 +61,7 @@ for (const p of await sql`select proposal_id, case_id, facts from state_proposal
   for (const f of (Array.isArray(p.facts) ? p.facts : []).flat()) {
     if (!f) continue;
     ajouter('maintenance', p.proposal_id.slice(0, 8), p.case_id, controlerTexte(f.libelle_public, { caseId: p.case_id }));
-    if (f.mesure === 'parole_attribuee') ajouter('maintenance', p.proposal_id.slice(0, 8), p.case_id, controlerLocuteur(f.acteur, f.parole?.qualite));
+    if (f.mesure === 'parole_attribuee') ajouter('maintenance', p.proposal_id.slice(0, 8), p.case_id, controlerLocuteur(f.acteur, f.parole?.qualite, Boolean(f.parole?.acteur_id)));
   }
 }
 // 2. Social : propositions et diffusions récentes.
@@ -74,7 +74,7 @@ for (const d of await sql`select event_key, canal, case_id, texte from diffusion
 }
 // 3. Site servi : paroles publiées et pages des fiches.
 const ev = lire('data/evenements.json');
-for (const m of (ev.matiere || []).filter((x) => x.parole)) ajouter('site (parole publiée)', m.id, m.case_id, [...controlerLocuteur(m.parole.acteur, m.parole.qualite), ...controlerTexte(m.parole.citations?.map((c) => c.texte).join(' '), { caseId: m.case_id })]);
+for (const m of (ev.matiere || []).filter((x) => x.parole)) ajouter('site (parole publiée)', m.id, m.case_id, [...controlerLocuteur(m.parole.acteur, m.parole.qualite, Boolean(m.parole.acteur_id)), ...controlerTexte(m.parole.citations?.map((c) => c.texte).join(' '), { caseId: m.case_id })]);
 let pagesLues = 0;
 for (const id of Object.keys(ev.fiches_approuvees || {})) {
   try {
