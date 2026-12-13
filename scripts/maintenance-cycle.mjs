@@ -827,12 +827,12 @@ async function etapeMuseInbox() {
   const signaux = await M.traiterFichiers({ enregs, ctx, ports });
   const R = M.rapportMuse({ enregs, signaux, dry: DRY });
   if (!DRY) R.memoire_ecriture = await memoire.ecrire();
-  F.muse_inbox = { version: R.version, fichiers: R.fichiers.map((f) => ({ chemin: f.chemin, commit: f.commit, resultat: f.resultat, motif: f.motif })), signaux: R.signaux.length, par_destination: R.par_destination,
-    propositions_nouvelles: R.propositions_nouvelles, propositions_deja_presentes: R.propositions_deja_presentes, propositions_a_ecrire: R.propositions_a_ecrire };
+  F.muse_inbox = { version: R.version, fichiers: R.fichiers.map((f) => ({ chemin: f.chemin, commit: f.commit, sha256: f.sha256, resultat: f.resultat, motif: f.motif, statut_collecte: f.statut_collecte, comptes_inaccessibles: f.comptes_inaccessibles, corrections: f.corrections })), signaux: R.signaux.length, par_destination: R.par_destination,
+    corrections_a_reexaminer: R.corrections_a_reexaminer, propositions_nouvelles: R.propositions_nouvelles, propositions_deja_presentes: R.propositions_deja_presentes, propositions_a_ecrire: R.propositions_a_ecrire };
   detail.push({ muse_inbox: R });
   if (val('--apercu-muse')) writeFileSync(resolve(ROOT, val('--apercu-muse')), JSON.stringify({ genere_le: new Date().toISOString(), ...R }, null, 1));
   // Dépôt public ⇒ journaux CI publics : chemin, commit court, résultat et compteurs — jamais un résumé, une légende, un compte ni un motif par publication.
-  console.log(`\n  Archive Muse : ${R.fichiers.map((f) => `${f.chemin} @ ${String(f.commit ?? '—').slice(0, 8)} → ${f.resultat}${f.motif ? ` (${f.motif.split(':')[0]})` : ''}`).join(' · ') || 'aucun fichier'} · ${R.signaux.length} signal(aux) · ${R.propositions_nouvelles} proposition(s) nouvelle(s)${DRY ? ` (${R.propositions_a_ecrire} à écrire : dry-run)` : ''} · ${JSON.stringify(R.par_destination)}`);
+  console.log(`\n  Archive Muse : ${R.fichiers.map((f) => `${f.chemin} @ ${String(f.commit ?? '—').slice(0, 8)} → ${f.resultat}${f.statut_collecte === 'partiel' ? ' [collecte partielle]' : ''}${f.motif ? ` (${f.motif.split(':')[0]})` : ''}`).join(' · ') || 'aucun fichier'} · ${R.signaux.length} signal(aux) · ${R.corrections_a_reexaminer} correction(s) à réexaminer · ${R.propositions_nouvelles} proposition(s) nouvelle(s)${DRY ? ` (${R.propositions_a_ecrire} à écrire : dry-run)` : ''} · ${JSON.stringify(R.par_destination)}`);
 }
 
 async function etapeSourcesSuivies() {

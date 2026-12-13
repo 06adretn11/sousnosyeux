@@ -41,13 +41,17 @@ copie locale (--muse-fichier) ────────────────�
 | `scripts/lib/paroles-attribuees.mjs`, `destinations.mjs`, `matiere-validee.mjs`, `controle-productions.mjs` | acteur **vérifié** non anonymisé ; canal `publication_acteur` conservé ; **fiche seule** (pas de Hub) |
 | `web/src/lib/hub-matiere.ts`, `web/src/components/Paroles.astro` | la précision dit « publiée par son auteur » (et non « rapportée par le média ») pour ce canal |
 | `fixtures/muse/` | fichier Muse, affaire, registre et originaux **synthétiques** |
-| `scripts/qa/test-muse-inbox.mjs` | 74 vérifications (étape bloquante de `run-all`) |
+| `scripts/qa/test-muse-inbox.mjs` | 95 vérifications (étape bloquante de `run-all`) |
 
 **Aucune migration de schéma.** La mémoire documentaire réutilise `source_resolutions` (migration 012), clé `suivie|<permalien>` — la même que le pilote Instagram : un permalien n'est jamais traité deux fois, quel que soit le canal. Méthode : `SOURCE_SUIVIE/MUSE:<issue>`. Le titre mémorisé est « Publication de @compte du jour » : le résumé de Muse n'est jamais stocké.
 
 ## 3. Traçabilité (ce qui est conservé, et où)
 
 **Rapport existant** (`entonnoir.muse_inbox`, `detail[].muse_inbox`) — par fichier : **chemin, SHA du commit lu, blob, sha256, résultat** (`LU` / `ABSENT→EN_RETARD` / `PAS_ENCORE_ATTENDU` / `INACCESSIBLE` / `INVALIDE`) et motif ; par signal : **permalien, compte, identité du compte, provenance, vérification, rattachement, destination, motif**, proposition. **Jamais** : résumé de Muse, légende, jeton. En CI, la console n'affiche que chemin, commit court, résultat et compteurs.
+
+**Collecte partielle** : un fichier valide de statut `partiel` est lu comme un fichier `ok` (mêmes contrôles par publication). Le rapport garde `statut_collecte`, le nombre de comptes consultés, les comptes inaccessibles (pseudos validés) et les motifs d'erreur **sous forme de codes courts** (un texte libre devient `ERREUR_NON_CODEE`, jamais recopié). En CI : `[collecte partielle]` à côté du résultat. Un fichier malformé reste `INVALIDE:<code>` et ne bloque pas les autres jours ni le cycle.
+
+**Corrections** : le dépôt est en ajout seul (« jamais réécrit après création »), une correction ne peut donc venir que d'un **fichier ultérieur**. Convention retenue (le README du dépôt n'en définit pas ; **à confirmer avec Muse**) : une entrée `publications[]` avec `correction_de: <permalien>` (ou `correction: true` sur le permalien lui-même), ou une entrée `erreurs[]` d'objet `{type: "correction", permalien}`. Si le permalien est déjà traité : signal **`CORRECTION_A_REEXAMINER`** dans le rapport existant (fichier, commit, sha256, permalien ciblé) ; jamais traitée comme une publication nouvelle ; **aucune proposition, aucune écriture en mémoire, aucune modification ni version de la proposition d'origine**. Permalien jamais traité : `CORRECTION_PERMALIEN_NON_TRAITE`. Un résumé reformulé sur le même permalien, sans signalement explicite, n'est **pas** une correction (`DEJA_TRAITE`). Le texte libre du motif de Muse n'est jamais recopié.
 
 **Proposition** (`state_proposals.payload.muse`) : fichier, commit, sha256, **permalien de la publication à l'origine du signal**, compte, `acteur_id`, vérification (original lu, portée, permalien retrouvé, auteur et jour confirmés, citation littérale), rattachement et son motif, apport, presse. Le fait porte aussi `parole.acteur_id` et `canal: publication_acteur`.
 
@@ -110,6 +114,8 @@ Collectif Test Muse · 10 décembre 2026
 | 8 | **Fichier invalide** (vide, sans bloc, deux blocs, JSON illisible, version inconnue, collecte non « ok »…) | `INVALIDE:<code>` | échec fermé ; rien n'est traité ; le cycle continue |
 | 9 | **Dépôt inaccessible** (jeton absent, 401/403/404, 429, réseau, contenu incohérent) | `INACCESSIBLE` + motif distinct | aucun contenu ; le cycle continue |
 | 10 | Une publication invalide dans un fichier valide | rejetée **seule** (`PERMALIEN_INVALIDE`…) | les autres sont traitées |
+| 12 | **Collecte `partiel`** avec une publication valide, une invalide, comptes inaccessibles et erreurs | `PROPOSITION_ENRICHISSEMENT` (1) ; rapport `statut_collecte: partiel` | mêmes contrôles et même issue qu'en `ok` ; rejeu (mémoire conservée ou perdue) : `DEJA_TRAITE` / `DEJA_CONNU`, **toujours 1 proposition** ; partiel malformé : `INVALIDE`, jour suivant lu (§J du test) |
+| 13 | **Correction explicite** de Muse sur un permalien déjà traité (3 formes) · résumé reformulé seul · permalien jamais traité · permalien invalide | `CORRECTION_A_REEXAMINER` · `DEJA_TRAITE` · `CORRECTION_PERMALIEN_NON_TRAITE` · rejetée | visible au rapport, **sans** proposition, écriture ni version ; rejeu identique (§K du test) |
 | 11 | Garde-fous : HOLD, fiche non publique, original d'un autre jour ou auteur, témoignage anonyme, légende qui ne rattache pas l'affaire, nom/décompte dans la phrase, relais de presse, doublon dans le cycle, déjà proposé par la veille des sources suivies, erreur sur une publication | refus motivés, aucune proposition | un test par garde (§H du test) |
 
 ### Fichier réel du 11/12/2026 (`instagram/2026-12-11.md`)
@@ -125,6 +131,18 @@ Lu **dans le dépôt privé** par le lecteur du lot (jeton du poste, lecture seu
 | `intouchables2027` · `689ed28b` | mixte | `POSITION_GENERALE` | le questionnaire est une **position générale** : aucune affaire, aucun territoire (compte inconnu du registre) |
 
 Aucun cas positif réel n'existe dans ce fichier : **aucun enrichissement réel n'a été fabriqué**.
+
+### Recherche d'un cas réel (13/12/2026, fenêtre des 7 derniers jours : 07 → 13/12)
+
+7 jours examinés : 3 fichiers lus dans le dépôt privé (11, 12, 13/12), 4 absents (07–10/12 : le dépôt n'existe que depuis le 11/12). 4 publications, 3 comptes. **Aucune n'est recevable** : aucune ne désigne une fiche publiée (repérage : position générale ou annonce transversale) et aucun des 3 comptes n'est au registre des acteurs (identité non vérifiable) ; aucun original n'a donc été lu. Rejeu à blanc de chaque fichier : 0 proposition, rejeu à l'identique et à mémoire perdue sans effet.
+
+| Fichier | Commit lu | Publications | Issues |
+|---|---|---|---|
+| `instagram/2026-12-11.md` | `e1f387f292f6c98f25abe37d7bcc0715efbced62` | 2 | `ANNONCE_TRANSVERSALE_A_EXAMINER`, `POSITION_GENERALE` |
+| `instagram/2026-12-12.md` | `eafe263c360eebd837fd18dc6a4b0067d94817c8` | 2 (`colosseauxpiedsdargile`, `intouchables2027`) | 2 × `POSITION_GENERALE` |
+| `instagram/2026-12-13.md` | `67ec85d53384997a6ee5d275093b33b6e5de3ea0` | 0 | — |
+
+Conséquence : **l'activation reste en attente** (pas de cas réel recevable) ; ni le registre ni les contrôles ne sont modifiés.
 
 ## 7. Activation (non faite)
 
@@ -144,6 +162,7 @@ Rejeu local d'une copie du fichier : `node scripts/maintenance-cycle.mjs --dry-r
 - La lecture de l'original dépend de Business Discovery (comptes professionnels, jeton Meta) : un compte personnel ou un jeton absent ⇒ `ORIGINAL_INACCESSIBLE` (aucune proposition, jamais d'exception).
 - Les **alias propres d'établissement** (`data/alias-etablissements.json`) restent réservés à l'étape « sources suivies » (contrat testé) : une légende qui ne nomme la structure que par son alias n'est pas rattachée ici (`RATTACHEMENT_NON_CONFIRME`). Les étendre à ce canal est une décision à part.
 - La légende seule est lue (pas la vidéo ni les sous-titres d'un reel).
+- **Corrections** : la convention de signalement (`correction_de`, `correction: true`, `erreurs[].type = "correction"`) est celle retenue par ce lot, pas une spécification de Muse — à confirmer. Une correction reste visible tant que son fichier est dans la fenêtre lue (aujourd'hui et la veille) et dans le rapport du cycle ; il n'y a volontairement ni table ni versionnement pour la conserver au-delà.
 - Le fichier de la veille absent est un `EN_RETARD` consigné à chaque cycle tant qu'il manque (bruit voulu : un trou de collecte doit se voir).
 
 ## 9. Note de sécurité
