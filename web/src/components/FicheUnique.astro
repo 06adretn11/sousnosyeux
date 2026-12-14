@@ -3,8 +3,8 @@
 //
 //   1. Situation judiciaire et décision   (dossier.synthese, sinon les phrases d'état du dossier)
 //   2. Repères essentiels                 (seulement ceux que la situation ne dit pas déjà)
-//   3. Paroles et réactions               (mêmes cartes <Paroles> pour toutes les affaires ; absent si aucune)
-//   4. Déroulé                            (chronologie sourcée — c'est ici qu'une info de la synthèse est développée)
+//   3. Déroulé                            (chronologie sourcée — c'est ici qu'une info de la synthèse est développée ; lu avant les réactions)
+//   4. Paroles et réactions               (mêmes cartes <Paroles> pour toutes les affaires ; absent si aucune)
 //   4 bis. Acteur de terrain              (optionnel : ce qu'un collectif dit et demande, attribué à ses documents, jamais présenté comme des faits)
 //   5. Sources et inconnues
 //
@@ -68,7 +68,7 @@ const inconnues: string[] = d.inconnues ?? [];
 const portes = new Set((d.deroule ?? []).map((e: any) => e.event_id).filter(Boolean));
 const cartes = new Set(matiereFiche(id).map((m: any) => m.event_id).filter(Boolean)); // déjà restitués dans « Paroles et réactions » : pas annoncés comme absents du déroulé
 const nouveaux = d.suivre_neon ? evenementsDe(id).filter((e: any) => !portes.has(e.event_id) && !cartes.has(e.event_id)).length : 0;
-const blocs = ['situation', reperes.length ? 'reperes' : null, paroles.length ? 'paroles' : null, deroule.length ? 'deroule' : null, acteurs.length ? 'acteurs' : null, 'sources'].filter(Boolean).join(' ');
+const blocs = ['situation', reperes.length ? 'reperes' : null, deroule.length ? 'deroule' : null, paroles.length ? 'paroles' : null, acteurs.length ? 'acteurs' : null, 'sources'].filter(Boolean).join(' ');
 ---
 
 <article class={`fiche ${cat}`} data-fiche={id} data-blocs={blocs} data-evenements={evenementsDe(id).length} data-matiere={matiere} data-dossier={empreinte}>
@@ -115,18 +115,18 @@ const blocs = ['situation', reperes.length ? 'reperes' : null, paroles.length ? 
     </section>
   )}
 
+  {deroule.length > 0 && (
+    <section aria-label="Déroulé">
+      <h2>Déroulé</h2>
+      <Chronologie items={deroule} />
+    </section>
+  )}
+
   {paroles.length > 0 && (
     <section aria-label="Paroles et réactions">
       <h2>Paroles et réactions</h2>
       <p class="note">Ce que chacun a dit, attribué et sourcé. Une prise de parole n’établit pas son contenu.</p>
       <Paroles items={paroles} {points} compact />
-    </section>
-  )}
-
-  {deroule.length > 0 && (
-    <section aria-label="Déroulé">
-      <h2>Déroulé</h2>
-      <Chronologie items={deroule} />
     </section>
   )}
 

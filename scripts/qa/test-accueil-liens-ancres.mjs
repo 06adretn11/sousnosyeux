@@ -30,4 +30,26 @@ t('arrivée sur une ancre : défilement de la liste + surlignage ; aucune ouvert
   assert.ok(/is-target/.test(corps) && /hashchange/.test(src) && /decodeURIComponent/.test(corps));
   assert.ok(/catch \{ return; \}/.test(corps) && /if \(!el \|\| !el\.classList\.contains\('case-item'\)\) return;/.test(corps), 'fragment inconnu ou mal encodé : sans effet');
 });
-console.log(`\n${n} contrôles accueil (liens, ancres) : OK`);
+t('ancre masquée : la recherche est levée avec les filtres, le masquage reste style.display (une seule fonction de rendu)', () => {
+  const i = src.indexOf('function allerAUneAffaire'), j = src.indexOf("window.addEventListener('load', allerAUneAffaire");
+  const corps = src.slice(i, j);
+  assert.ok(/el\.style\.display === 'none'/.test(corps) && /champRecherche\.value = ''/.test(corps) && /data-filter="all"\]'\)\?\.click\(\)/.test(corps));
+  assert.equal((src.match(/item\.style\.display = /g) || []).length, 1, 'filtre judiciaire et recherche : un seul rendu de la liste');
+});
+t('recherche : champ type=search étiqueté dans .sidebar-head, message « Aucune affaire trouvée », aucune donnée sérialisée en plus', () => {
+  assert.ok(/<label for="recherche-affaire">Rechercher une affaire<\/label>/.test(src) && /<input type="search" id="recherche-affaire"/.test(src));
+  assert.ok(src.includes('Aucune affaire trouvée') && src.includes('href="#recherche-affaire"'));
+  assert.equal((src.match(/set:html=\{jsonPourScript\(/g) || []).length, 3, 'cases-data, redirections et fiches : aucun index de recherche sérialisé');
+});
+const layout = readFileSync(new URL('../../web/src/layouts/Layout.astro', import.meta.url), 'utf8').replace(/\r\n/g, '\n');
+t('menu mobile : bouton natif aria-expanded / aria-controls, panneau fermé = hidden, même tableau nav, Échap rend le focus', () => {
+  assert.ok(/<button type="button" class="menu-toggle" id="menu-toggle" aria-expanded="false" aria-controls="menu-mobile">Menu<\/button>/.test(layout));
+  assert.ok(/id="menu-mobile" hidden>/.test(layout) && (layout.match(/nav\.map\(/g) || []).length === 2, 'en-tête et panneau lisent le même tableau');
+  assert.ok(/e\.key === 'Escape'/.test(layout) && /bouton\.focus\(\)/.test(layout));
+});
+const fiche = readFileSync(new URL('../../web/src/components/FicheUnique.astro', import.meta.url), 'utf8').replace(/\r\n/g, '\n');
+t('fiche : le Déroulé précède « Paroles et réactions » (DOM et data-blocs)', () => {
+  assert.ok(fiche.indexOf('aria-label="Déroulé"') < fiche.indexOf('aria-label="Paroles et réactions"'));
+  assert.ok(fiche.indexOf("'deroule'") < fiche.indexOf("'paroles'"));
+});
+console.log(`\n${n} contrôles accueil (liens, ancres, recherche, menu, ordre des blocs) : OK`);
