@@ -16,6 +16,38 @@ const page = (chemin, { canonical = urlDePage(chemin), robots = null, extra = ''
   html: `<!doctype html><html><head><title>x</title>${robots ? `<meta name="robots" content="${robots}" />` : ''}${canonical === null ? '' : `<link rel="canonical" href="${canonical}">`}${extra}</head><body></body></html>`,
 });
 
+// JSON-LD « WebPage » par défaut (Layout) : décrit seulement ce que la page affiche déjà. Nom = <title>, description = meta description,
+// url = canonical (page indexable : une canonical existe), isPartOf = le site. Aucune autre propriété.
+const decoder = (s) => s.replace(/&quot;/g, '"').replace(/&#39;|&#x27;/g, "'").replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&');
+function verifierWebPage(j, html, qui) {
+  const lire = (re) => { const x = html.match(re)?.[1]; return x === undefined ? undefined : decoder(x); };
+  const titre = lire(/<title>([\s\S]*?)<\/title>/);
+  const description = lire(/<meta name="description" content="([^"]*)"/);
+  const canonical = lire(/<link rel="canonical" href="([^"]*)"/);
+  assert.ok(canonical, `${qui} : WebPage sans canonical (page noindex ?)`);
+  assert.deepEqual(Object.keys(j).sort(), ['@context', '@type', 'description', 'inLanguage', 'isPartOf', 'name', 'url'], `${qui} : propriétés WebPage`);
+  assert.equal(j['@context'], 'https://schema.org');
+  assert.equal(j.name, titre, `${qui} : name = <title>`);
+  assert.equal(j.description, description, `${qui} : description = meta description`);
+  assert.equal(j.url, canonical, `${qui} : url = canonical`);
+  assert.equal(j.inLanguage, 'fr-FR');
+  assert.deepEqual(j.isPartOf, { '@type': 'WebSite', name: 'sousnosyeux', url: `${SITE}/` }, `${qui} : isPartOf = le site`);
+}
+
+t('WebPage JSON-LD : titre, description, url et isPartOf concordent avec la page ; toute discordance est refusée', () => {
+  const ld = { '@context': 'https://schema.org', '@type': 'WebPage', name: 'Le projet — sousnosyeux', description: 'Qu’est-ce & pourquoi', url: `${SITE}/le-projet/`, inLanguage: 'fr-FR', isPartOf: { '@type': 'WebSite', name: 'sousnosyeux', url: `${SITE}/` } };
+  const html = `<title>Le projet — sousnosyeux</title><meta name="description" content="Qu’est-ce &amp; pourquoi" /><link rel="canonical" href="${SITE}/le-projet/">`;
+  verifierWebPage(ld, html, 'le-projet/');
+  const refuse = (j, h = html) => assert.throws(() => verifierWebPage(j, h, 'x'), assert.AssertionError);
+  refuse({ ...ld, name: 'Autre titre' });
+  refuse({ ...ld, description: 'Autre description' });
+  refuse({ ...ld, url: `${SITE}/autre/` });
+  refuse({ ...ld, isPartOf: { '@type': 'WebSite', name: 'sousnosyeux', url: 'https://exemple.org/' } });
+  refuse({ ...ld, isPartOf: { '@type': 'Organization', name: 'sousnosyeux', url: `${SITE}/` } });
+  refuse({ ...ld, author: 'x' });
+  refuse(ld, html.replace(/<link[^>]*>/, ''));
+});
+
 t('URL finale : origine publique, barre finale, accueil = racine', () => {
   assert.equal(urlDePage(''), `${SITE}/`);
   assert.equal(urlDePage('affaires/fr-2026-0001/'), `${SITE}/affaires/fr-2026-0001/`);
@@ -168,7 +200,8 @@ if (!existsSync(join(dist, 'sitemap.xml'))) {
       assert.equal(og('image'), `${SITE}/og-sousnosyeux.png`);
       for (const m of p.html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)) {
         const j = JSON.parse(m[1]);
-        assert.ok(['WebSite', 'BreadcrumbList'].includes(j['@type']), `${qui} : type ${j['@type']} hors périmètre`);
+        assert.ok(['WebSite', 'BreadcrumbList', 'WebPage'].includes(j['@type']), `${qui} : type ${j['@type']} hors périmètre`);
+        if (j['@type'] === 'WebPage') { verifierWebPage(j, p.html, qui); continue; }
         const cles = JSON.stringify(j).match(/"([^"]+)":/g).map((k) => k.slice(1, -2));
         assert.ok(cles.every((k) => ['@context', '@type', 'name', 'url', 'inLanguage', 'itemListElement', 'position', 'item'].includes(k)), `${qui} : propriété inattendue`);
         if (j['@type'] === 'BreadcrumbList') {
