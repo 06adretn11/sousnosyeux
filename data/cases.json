@@ -3,7 +3,7 @@
     "project": "sousnosyeux",
     "version": "projection",
     "seuil_publication": 8,
-    "total_cases": 87,
+    "total_cases": 89,
     "source": "neon",
     "note": "Artefact COMPILÉ depuis Neon par scripts/project-public.mjs. Ne pas éditer à la main.",
     "projection": "public-whitelist-v0",
@@ -2048,6 +2048,36 @@
       ]
     },
     {
+      "case_id": "FR-2026-0068",
+      "etablissement": "Notre-Dame du Sacré-Cœur",
+      "commune": "Dax",
+      "departement": "Landes",
+      "type_structure": "collège",
+      "role_mis_en_cause": "autre",
+      "type_affaire": "mixte",
+      "statut_judiciaire": "plainte",
+      "statut_des_faits": "allégué",
+      "enfants_concernes_public": "plusieurs enfants",
+      "lat": 43.700723,
+      "lng": -1.06016,
+      "sources": [
+        {
+          "url": "https://www.leparisien.fr/faits-divers/violences-sexuelles-apres-betharram-des-temoignages-ciblent-un-college-catholique-de-dax-27-02-2025-HF5KGU4R3JDMZM4M6GIFDLSEYY.php",
+          "media": "Le Parisien",
+          "publication_date": "2025-02-27",
+          "source_type": "presse",
+          "is_primary": true
+        },
+        {
+          "url": "https://apres-la-ciase.fr/tags/notre-dame-du-sacr%C3%A9-c%C5%93ur-%C3%A0-dax-dit-cendrillon/",
+          "media": "Après la CIASE",
+          "publication_date": "2025-03-01",
+          "source_type": "presse",
+          "is_primary": false
+        }
+      ]
+    },
+    {
       "case_id": "FR-2026-0069",
       "etablissement": "Collège Saint-François-Xavier",
       "commune": "Ustaritz",
@@ -3629,6 +3659,73 @@
           "url": "https://www.tf1info.fr/justice-faits-divers/paris-des-animateurs-d-une-ecole-maternelle-du-13-arrondissement-accuses-de-viol-agression-sexuelle-et-exhibition-2480677.html",
           "media": "tf1info",
           "publication_date": "2026-12-08",
+          "source_type": "presse",
+          "is_primary": false
+        }
+      ]
+    },
+    {
+      "case_id": "FR-2026-0153",
+      "etablissement": "école Lamarck",
+      "commune": "Paris",
+      "departement": "Paris",
+      "type_structure": "maternelle",
+      "role_mis_en_cause": "animateur périscolaire",
+      "type_affaire": "violences sexuelles",
+      "statut_judiciaire": "enquête",
+      "statut_des_faits": "allégué",
+      "enfants_concernes_public": "1 enfant",
+      "lat": 48.859,
+      "lng": 2.347,
+      "geocode_source": "ban-commune",
+      "etat": {
+        "statut": "enquête",
+        "date": null,
+        "type_evenement": "enquête",
+        "finalite": null,
+        "suites": [],
+        "sources": []
+      },
+      "sources": [
+        {
+          "url": "https://www.lefigaro.fr/actualite-france/periscolaire-a-paris-deux-animateurs-de-l-ecole-lamarck-suspendus-une-plainte-deposee-pour-violences-physiques-et-sexuelles-20261209",
+          "media": "Le Figaro",
+          "publication_date": "2026-12-09",
+          "source_type": "presse",
+          "is_primary": true
+        },
+        {
+          "url": "https://www.bfmtv.com/police-justice/une-enquete-pour-agressions-sexuelles-en-cours-dans-une-ecole-maternelle-du-nord-de-paris_AD-202612110767.html",
+          "media": "BFMTV",
+          "publication_date": "2026-12-11",
+          "source_type": "presse",
+          "is_primary": false
+        },
+        {
+          "url": "https://www.lanouvellerepublique.fr/a-la-une/violences-sexuelles-dans-le-periscolaire-nouvelle-enquete-dans-une-ecole-maternelle-du-18e-arrondissement-a-paris-1797007368",
+          "media": "La Nouvelle République",
+          "publication_date": "2026-12-11",
+          "source_type": "presse",
+          "is_primary": false
+        },
+        {
+          "url": "https://www.ledauphine.com/faits-divers-justice/2026/12/10/violences-sexuelles-dans-le-periscolaire-deux-agents-d-une-ecole-maternelle-suspendus",
+          "media": "Le Dauphiné Libéré",
+          "publication_date": "2026-12-10",
+          "source_type": "presse",
+          "is_primary": false
+        },
+        {
+          "url": "https://www.lefigaro.fr/actualite-france/soupcons-de-violences-sexuelles-a-l-ecole-lamarck-a-paris-la-totalite-de-l-equipe-periscolaire-a-ete-remplacee-20261210",
+          "media": "Le Figaro",
+          "publication_date": "2026-12-10",
+          "source_type": "presse",
+          "is_primary": false
+        },
+        {
+          "url": "https://www.sudouest.fr/faits-divers/paris-enquete-pour-agressions-sexuelles-presumees-dans-une-ecole-maternelle-du-18e-arrondissement-31882027.php",
+          "media": "Sud Ouest",
+          "publication_date": "2026-12-11",
           "source_type": "presse",
           "is_primary": false
         }

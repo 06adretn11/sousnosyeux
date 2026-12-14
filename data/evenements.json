@@ -518,6 +518,25 @@
         }
       }
     ],
+    "FR-2026-0153": [
+      {
+        "event_id": "42f2091d-53f6-4571-84cb-1def7beeb89b",
+        "date": null,
+        "type": "suspension",
+        "statut": null,
+        "libelle": "Selon la presse, l’agent concerné a été suspendu de ses fonctions.",
+        "realisation": "réalisée",
+        "source": null
+      },
+      {
+        "event_id": "3285575b-1cbc-43d6-8852-a9f63ef2f62a",
+        "date": null,
+        "type": "enquête",
+        "statut": "enquête",
+        "libelle": "Une source publique rapporte qu’une enquête a été ouverte. L’ouverture d’une enquête ne préjuge pas de la culpabilité.",
+        "source": null
+      }
+    ],
     "POC-05": [
       {
         "event_id": "bf3e73ae-05f3-422a-ad50-246e164a3cff",
