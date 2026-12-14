@@ -37,6 +37,7 @@ Légende : `n.d.` = indisponible (accès manquant) ; `~` = estimation.
 | 2026-S49 (baseline, 04/12) | n.d. | n.d. | n.d. | n.d. | n.d. (~0 visible sur le web) | 82 (72 fiches, 6 Hubs, 3 pages, accueil) | 0 identifié | 0 bloquant ; 58 titres > 65 car. ; 9 pages sans JSON-LD |
 | 2026-S49 (1re lecture GSC, 05/12 ; 26/11 → 02/12) | 3 (préc. 0) | 40 (préc. 4) | 7,5 % | 16,7 | 48/82 (59 %) : 26 inconnues de Google, 8 découvertes non indexées | 82 | 0 identifié | idem |
 | 2026-S50 (07/12 ; 28/11 → 04/12, run 47776454511) | 4 (préc. 0) | 47 (préc. 10) | 8,5 % | 15,6 | 60/82 (73 %) : 17 inconnues de Google, 5 découvertes non indexées | 82 | 0 identifié | 0 bloquant ; 58 titres > 65 car. ; 9 pages sans JSON-LD (inchangé) |
+| 2026-S51 (14/12 ; 05/12 → 11/12, run 49243919477) | 7 (préc. 4) | 154 (préc. 47) | 4,5 % | 21,3 | 78/83 (94 %) : 4 inconnues de Google (pages territoriales), 1 découverte non indexée | 83 | 1 (wikidata.org, référence non éditoriale) | 0 bloquant ; 59 titres > 65 car. ; 9 pages sans JSON-LD (PR #212) |
 
 ## Accès
 
