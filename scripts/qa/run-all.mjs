@@ -461,6 +461,11 @@ export const ETAPES = [
     bloquant: true,
   },
   {
+    nom: 'Pages éditoriales (ressources parents, hub Paris) — servies seulement après GO daté, affirmations non vérifiées retirées du public, périmètre Paris intra-muros, aucun lien vers une page non servie',
+    script: 'scripts/qa/test-pages-editoriales.mjs',
+    bloquant: true,
+  },
+  {
     nom: 'Corpus réel (data/cases.json)',
     script: 'scripts/qa/check-corpus.mjs',
     bloquant: STRICT,

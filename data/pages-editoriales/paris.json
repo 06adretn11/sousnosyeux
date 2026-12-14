@@ -1,0 +1,709 @@
+{
+  "_meta": {
+    "role": "Page éditoriale pérenne /territoires/paris/ (scripts/lib/pages-editoriales.mjs) — hub transversal Paris intra-muros. Texte : dossier d'exécution Growth du 14/12/2026, §2. Ne remplace ni /territoires/paris-11e/ ni le dossier Paris 7e/15e. La liste des affaires est CALCULÉE depuis data/cases.json (jamais recopiée).",
+    "go": "Passer `statut` à 'publie' et renseigner `verifie_le` et `coordonnees_verifiees_le` — la fusion de la PR vaut GO. Un élément `a_verifier: true` reste hors du rendu public.",
+    "statuts_ville": "Termes fermés : fait_selon_ville · en_cours_selon_ville · a_venir_selon_ville (tableau municipal : Fait / En cours / À venir) · recommandation · non_documente. Le statut municipal n’est pas un verdict SNY."
+  },
+  "statut": "a_valider",
+  "redige_le": "2026-12-14",
+  "verifie_le": null,
+  "coordonnees_verifiees_le": null,
+  "titre": "Périscolaire à Paris : mesures, collectifs et suivi des affaires | SousNosYeux",
+  "description": "Après les affaires du périscolaire parisien : les mesures annoncées par la Ville, ce qu’en disent les collectifs de parents, les travaux institutionnels et les affaires documentées, chacune avec ses sources.",
+  "h1": "Périscolaire à Paris : après les affaires, qu’est-ce qui change ?",
+  "chapo": "Les révélations concernant des violences dans les lieux d’accueil des enfants à Paris ont conduit à de nombreuses annonces, mobilisations et interrogations. Où en sont les procédures ? Quelles mesures ont été décidées ? Que disent les familles de leur mise en œuvre ? SousNosYeux rassemble les informations publiques disponibles et souhaite en suivre les évolutions dans la durée.",
+  "acces_rapide": {
+    "texte": "En cas de danger immédiat : 17 ou 112. Enfant en danger ou susceptible de l’être : 119. Pour le périscolaire municipal parisien : ligne dédiée de la Ville.",
+    "numeros": [
+      {
+        "numero": "17",
+        "tel": "17"
+      },
+      {
+        "numero": "112",
+        "tel": "112"
+      },
+      {
+        "numero": "119",
+        "tel": "119"
+      },
+      {
+        "numero": "06 17 52 66 21",
+        "tel": "+33617526621",
+        "libelle": "Ville de Paris — périscolaire"
+      }
+    ]
+  },
+  "ville": {
+    "titre": "Ce que fait la Ville de Paris",
+    "texte": "La Ville de Paris a adopté le 14 avril 2026 un plan d’action contre les violences faites aux enfants. Il porte notamment sur les contrôles, l’information des familles, la prévention, la professionnalisation des équipes et l’évaluation de l’organisation du périscolaire. La municipalité publie un tableau de bord indiquant l’état d’avancement qu’elle attribue aux mesures. Ces informations ne constituent pas une vérification indépendante de leur application dans chaque établissement.",
+    "jalons": [
+      {
+        "date": "2026-04-14",
+        "texte": "Adoption en Conseil de Paris du plan d’action contre les violences faites aux enfants, en six axes : transparence et information des familles, culture du signalement, professionnalisation et formation, sécurisation du recrutement, de l’encadrement et du contrôle, prise en charge des victimes, convention citoyenne.",
+        "sources": [
+          {
+            "media": "paris.fr",
+            "publie_le": "2026-04-14",
+            "url": "https://www.paris.fr/pages/un-nouveau-plan-d-action-contre-les-violences-faites-aux-enfants-34461"
+          }
+        ]
+      },
+      {
+        "date": "2026-07-01",
+        "date_libelle": "Juillet 2026",
+        "texte": "Installation de la commission indépendante présidée par Antoine Garapon, ancien juge des enfants, chargée d’analyser la gestion du périscolaire. Aucun rapport de la commission n’est publié au moment de cette rédaction.",
+        "sources": [
+          {
+            "media": "Ouest-France",
+            "publie_le": "2026-07-01",
+            "url": "https://www.ouest-france.fr/faits-divers/violence-sexuelle/periscolaire-a-paris-la-commission-denquete-presidee-par-lex-juge-des-enfants-antoine-garapon-installee-4c048212-7521-11f1-9172-187ee382b87f"
+          }
+        ]
+      },
+      {
+        "date": "2026-07-17",
+        "date_libelle": "Juillet 2026",
+        "texte": "La convention citoyenne sur la protection et les temps de l’enfant à l’école, composée de 80 parents d’élèves tirés au sort, présente ses recommandations au Conseil de Paris de juillet.",
+        "sources": [
+          {
+            "media": "paris.fr",
+            "publie_le": "2026-07-17",
+            "url": "https://www.paris.fr/pages/convention-citoyenne-sur-la-protection-et-les-temps-de-l-enfant-a-l-ecole-ce-qu-il-faut-savoir-35107"
+          }
+        ]
+      },
+      {
+        "date": "2026-10-14",
+        "date_libelle": "14 octobre 2026",
+        "texte": "Dépôt du rapport d’information du Sénat sur les violences dans le périscolaire, avec un volet parisien : 25 recommandations nationales. Une recommandation n’est pas une règle en vigueur.",
+        "sources": [
+          {
+            "media": "Sénat — rapport",
+            "publie_le": "2026-10-14",
+            "url": "https://www.senat.fr/rap/r26-073/r26-0733.html"
+          },
+          {
+            "media": "Sénat — L’essentiel du rapport",
+            "publie_le": "2026-10-15",
+            "url": "https://www.senat.fr/fileadmin/cru-1796113076/Commissions/Culture_Education_Communication/2025-2026/Essentiel_MI_Violences_periscolaires.pdf"
+          }
+        ]
+      },
+      {
+        "date": "2026-10-16",
+        "texte": "Mise à jour du tableau de bord municipal des mesures pour renforcer l’encadrement du périscolaire.",
+        "sources": [
+          {
+            "media": "paris.fr — tableau de bord",
+            "publie_le": "2026-10-16",
+            "url": "https://www.paris.fr/pages/violences-faites-aux-enfants-le-tableau-de-bord-des-mesures-pour-renforcer-l-encadrement-du-periscolaire-35928"
+          }
+        ]
+      },
+      {
+        "date": "2026-11-28",
+        "texte": "La FCPE Paris adopte une motion demandant notamment des effectifs stables, une formation qualifiante, la prévention et la transparence.",
+        "sources": [
+          {
+            "media": "FCPE Paris",
+            "publie_le": "2026-11-28",
+            "url": "https://www.fcpe75.org/our-un-periscolaire-protecteur-professionnel-et-transparent-au-service-de-linteret-superieur-de-lenfant/"
+          }
+        ],
+        "a_verifier": true,
+        "a_verifier_motif": "Site fcpe75.org non lu dans la session du 14/12 (accès bloqué à l’outil ou HTTP 503) : relire l’extrait exact avant GO."
+      },
+      {
+        "date": "2026-12-04",
+        "texte": "Point d’étape du maire de Paris sur les suspensions d’agents, les contrôles et l’information des familles, rapporté par la presse.",
+        "sources": [
+          {
+            "media": "Le Parisien",
+            "publie_le": "2026-12-04",
+            "acces": "partiel",
+            "url": "https://www.leparisien.fr/paris-75/scandale-du-periscolaire-a-paris-281-agents-suspendus-depuis-le-debut-de-lannee-annonce-emmanuel-gregoire-04-12-2026-QLO3SC6XDZE6VNQNB6OIVE3ITE.php"
+          }
+        ],
+        "a_verifier": true,
+        "a_verifier_motif": "Le Parisien du 04/12 non lu dans la session du 14/12 (accès bloqué à l’outil ou HTTP 503) : relire l’extrait exact avant GO."
+      },
+      {
+        "date": "2026-12-04",
+        "texte": "Selon Le Parisien, 36 contrôles ont été lancés depuis juillet.",
+        "sources": [
+          {
+            "media": "Le Parisien",
+            "publie_le": "2026-12-04",
+            "acces": "partiel",
+            "url": "https://www.leparisien.fr/paris-75/scandale-du-periscolaire-a-paris-281-agents-suspendus-depuis-le-debut-de-lannee-annonce-emmanuel-gregoire-04-12-2026-QLO3SC6XDZE6VNQNB6OIVE3ITE.php"
+          }
+        ],
+        "a_verifier": true,
+        "a_verifier_motif": "Chiffre non lu dans Le Parisien (seulement dans des reprises secondaires) ; « 35 contrôles » attribué au Monde introuvable : ne rien publier sans lecture."
+      },
+      {
+        "date": "2026-12-12",
+        "texte": "Le Monde rapporte des retours de parents et de l’association MeTooEcole sur l’application des mesures et la transparence des contrôles. Il s’agit d’une enquête de presse, pas d’un audit global.",
+        "sources": [
+          {
+            "media": "Le Monde",
+            "publie_le": "2026-12-12",
+            "acces": "partiel",
+            "url": "https://www.lemonde.fr/societe/article/2026/12/12/pourquoi-la-ville-de-paris-n-en-finit-pas-avec-le-scandale-des-violences-dans-le-periscolaire_6821114_3224.html"
+          }
+        ],
+        "a_verifier": true,
+        "a_verifier_motif": "Le Monde du 12/12 non lu dans la session du 14/12 (accès bloqué à l’outil ou HTTP 503) : relire l’extrait exact avant GO."
+      },
+      {
+        "date": "2026-12-15",
+        "date_libelle": "Décembre 2026 (à suivre)",
+        "texte": "Conseil de Paris de décembre : un projet relatif à des postes de la direction des affaires scolaires est inscrit, non voté au moment de cette rédaction.",
+        "sources": [
+          {
+            "media": "Conseil de Paris — ordre du jour",
+            "url": "https://a06-v7.apps.paris.fr/a06/jsp/site/plugins/odjcp/DoDownload.jsp?id_entite=68140&id_type_entite=6"
+          }
+        ],
+        "a_verifier": true,
+        "a_verifier_motif": "Vérifier l’intitulé, le vote et ses modalités après la séance (15–18/12)."
+      }
+    ]
+  },
+  "tableau": {
+    "titre": "Engagements, mise en œuvre et retours du terrain",
+    "intro": "Pour chaque thème : ce qu’indique la Ville (tableau de bord du 16 octobre 2026, sauf mention), ce que rapportent des collectifs ou la presse, et la question qui reste ouverte. Le statut affiché est celui que la Ville attribue à ses mesures, pas une appréciation de SousNosYeux. Un retour de parents ne mesure pas l’application d’une mesure dans toutes les écoles ; l’absence d’information publique ne prouve pas l’absence d’action.",
+    "themes": [
+      {
+        "theme": "Contrôle des structures",
+        "ville": {
+          "statut": "fait_selon_ville",
+          "texte": "Création d’un service de contrôle des écoles publiques parisiennes déclarée faite. Le tableau de bord ne donne pas de nombre de contrôles.",
+          "sources": [
+            {
+              "media": "paris.fr — tableau de bord",
+              "publie_le": "2026-10-16",
+              "url": "https://www.paris.fr/pages/violences-faites-aux-enfants-le-tableau-de-bord-des-mesures-pour-renforcer-l-encadrement-du-periscolaire-35928"
+            }
+          ]
+        },
+        "retours": {
+          "texte": "Selon Le Monde, MeTooEcole demande à connaître le périmètre et les résultats des inspections.",
+          "sources": [
+            {
+              "media": "Le Monde",
+              "publie_le": "2026-12-12",
+              "acces": "partiel",
+              "url": "https://www.lemonde.fr/societe/article/2026/12/12/pourquoi-la-ville-de-paris-n-en-finit-pas-avec-le-scandale-des-violences-dans-le-periscolaire_6821114_3224.html"
+            }
+          ],
+          "a_verifier": true,
+          "a_verifier_motif": "Le Monde du 12/12 non lu dans la session du 14/12 (accès bloqué à l’outil ou HTTP 503) : relire l’extrait exact avant GO."
+        },
+        "question": "Combien d’écoles effectivement contrôlées ? Quels constats, corrections et délais ?"
+      },
+      {
+        "theme": "Contrôles au recrutement",
+        "ville": {
+          "statut": "fait_selon_ville",
+          "texte": "Contrôle préalable à tout recrutement (casier judiciaire, fichiers spécialisés, signalements) déclaré fait.",
+          "sources": [
+            {
+              "media": "paris.fr — tableau de bord",
+              "publie_le": "2026-10-16",
+              "url": "https://www.paris.fr/pages/violences-faites-aux-enfants-le-tableau-de-bord-des-mesures-pour-renforcer-l-encadrement-du-periscolaire-35928"
+            }
+          ]
+        },
+        "retours": {
+          "texte": "La motion de la FCPE Paris demande une vérification systématique de l’honorabilité et un suivi des signalements.",
+          "sources": [
+            {
+              "media": "FCPE Paris",
+              "publie_le": "2026-11-28",
+              "url": "https://www.fcpe75.org/our-un-periscolaire-protecteur-professionnel-et-transparent-au-service-de-linteret-superieur-de-lenfant/"
+            }
+          ],
+          "a_verifier": true,
+          "a_verifier_motif": "Site fcpe75.org non lu dans la session du 14/12 (accès bloqué à l’outil ou HTTP 503) : relire l’extrait exact avant GO."
+        },
+        "question": "Quelle couverture, quelle fréquence, quels intervenants concernés ?"
+      },
+      {
+        "theme": "Badge et trombinoscope",
+        "ville": {
+          "statut": "fait_selon_ville",
+          "texte": "Port du badge et affichage des équipes (trombinoscope) déclarés mis en place.",
+          "sources": [
+            {
+              "media": "paris.fr — tableau de bord",
+              "publie_le": "2026-10-16",
+              "url": "https://www.paris.fr/pages/violences-faites-aux-enfants-le-tableau-de-bord-des-mesures-pour-renforcer-l-encadrement-du-periscolaire-35928"
+            }
+          ]
+        },
+        "retours": {
+          "texte": "Le Monde rapporte une alerte de parents dans le 14e arrondissement sur l’application de ces mesures, et l’interpellation de la direction des affaires scolaires par l’association Les Petits Parisiens en septembre.",
+          "sources": [
+            {
+              "media": "Le Monde",
+              "publie_le": "2026-12-12",
+              "acces": "partiel",
+              "url": "https://www.lemonde.fr/societe/article/2026/12/12/pourquoi-la-ville-de-paris-n-en-finit-pas-avec-le-scandale-des-violences-dans-le-periscolaire_6821114_3224.html"
+            }
+          ],
+          "a_verifier": true,
+          "a_verifier_motif": "Le Monde du 12/12 non lu dans la session du 14/12 (accès bloqué à l’outil ou HTTP 503) : relire l’extrait exact avant GO."
+        },
+        "question": "Application effective dans chaque école et corrections locales ? Ces retours ne valent pas pour toutes les écoles."
+      },
+      {
+        "theme": "Information et restitution aux familles",
+        "ville": {
+          "statut": "fait_selon_ville",
+          "texte": "Information très rapide des familles en cas de signalement et restitution systématique des enquêtes administratives déclarées faites.",
+          "sources": [
+            {
+              "media": "paris.fr — tableau de bord",
+              "publie_le": "2026-10-16",
+              "url": "https://www.paris.fr/pages/violences-faites-aux-enfants-le-tableau-de-bord-des-mesures-pour-renforcer-l-encadrement-du-periscolaire-35928"
+            }
+          ]
+        },
+        "retours": {
+          "texte": "La presse rapporte des délais de restitution et des difficultés d’accès aux plannings dans l’affaire de l’école Saint-Dominique.",
+          "sources": [
+            {
+              "media": "Le Parisien",
+              "publie_le": "2026-11-13",
+              "acces": "partiel",
+              "url": "https://www.leparisien.fr/faits-divers/affaire-du-periscolaire-a-lecole-saint-dominique-la-mairie-de-paris-refuse-de-transmettre-les-plannings-des-animateurs-13-11-2026-DOC54IKDRJGKHHYUU427UVNUU4.php"
+            }
+          ],
+          "a_verifier": true,
+          "a_verifier_motif": "Le Parisien du 13/11 non lu dans la session du 14/12 (accès bloqué à l’outil ou HTTP 503) : relire l’extrait exact avant GO."
+        },
+        "question": "Quels délais, quel accès aux pièces, quelles corrections effectivement mises en place ?"
+      },
+      {
+        "theme": "Formation et effectifs",
+        "ville": {
+          "statut": "en_cours_selon_ville",
+          "texte": "Formation des nouveaux animateurs déclarée faite ; formation continue et renfort sur les temps du midi et de la sieste indiqués en cours.",
+          "sources": [
+            {
+              "media": "paris.fr — tableau de bord",
+              "publie_le": "2026-10-16",
+              "url": "https://www.paris.fr/pages/violences-faites-aux-enfants-le-tableau-de-bord-des-mesures-pour-renforcer-l-encadrement-du-periscolaire-35928"
+            }
+          ]
+        },
+        "retours": {
+          "texte": "La FCPE Paris demande stabilité des équipes, tutorat, formation qualifiante et moyens humains.",
+          "sources": [
+            {
+              "media": "FCPE Paris",
+              "publie_le": "2026-11-28",
+              "url": "https://www.fcpe75.org/our-un-periscolaire-protecteur-professionnel-et-transparent-au-service-de-linteret-superieur-de-lenfant/"
+            }
+          ],
+          "a_verifier": true,
+          "a_verifier_motif": "Site fcpe75.org non lu dans la session du 14/12 (accès bloqué à l’outil ou HTTP 503) : relire l’extrait exact avant GO."
+        },
+        "question": "Combien de professionnels formés, combien de postes effectivement pourvus ?"
+      },
+      {
+        "theme": "Signalement et accompagnement",
+        "ville": {
+          "statut": "fait_selon_ville",
+          "texte": "Ligne d’écoute portée par l’OSE déclarée faite ; numéro unique de signalement et adresse dédiée publiés par la Ville.",
+          "sources": [
+            {
+              "media": "paris.fr — tableau de bord",
+              "publie_le": "2026-10-16",
+              "url": "https://www.paris.fr/pages/violences-faites-aux-enfants-le-tableau-de-bord-des-mesures-pour-renforcer-l-encadrement-du-periscolaire-35928"
+            }
+          ]
+        },
+        "retours": {
+          "texte": "Selon Le Monde, MeTooEcole formule des demandes de transparence.",
+          "sources": [
+            {
+              "media": "Le Monde",
+              "publie_le": "2026-12-12",
+              "acces": "partiel",
+              "url": "https://www.lemonde.fr/societe/article/2026/12/12/pourquoi-la-ville-de-paris-n-en-finit-pas-avec-le-scandale-des-violences-dans-le-periscolaire_6821114_3224.html"
+            }
+          ],
+          "a_verifier": true,
+          "a_verifier_motif": "Le Monde du 12/12 non lu dans la session du 14/12 (accès bloqué à l’outil ou HTTP 503) : relire l’extrait exact avant GO."
+        },
+        "question": "Quels délais de réponse, quel bilan agrégé des signalements ?"
+      },
+      {
+        "theme": "Prévention et organisation",
+        "ville": {
+          "statut": "recommandation",
+          "texte": "Recommandations de la convention citoyenne, présentées au Conseil de Paris de juillet.",
+          "sources": [
+            {
+              "media": "paris.fr",
+              "publie_le": "2026-07-17",
+              "url": "https://www.paris.fr/pages/convention-citoyenne-sur-la-protection-et-les-temps-de-l-enfant-a-l-ecole-ce-qu-il-faut-savoir-35107"
+            }
+          ]
+        },
+        "retours": {
+          "texte": "Non documenté dans les sources consultées : les retours de parents ne constituent pas une mesure représentative de l’application.",
+          "sources": []
+        },
+        "question": "Quelles recommandations adoptées, mises en œuvre, évaluées ?"
+      },
+      {
+        "theme": "Évaluation",
+        "ville": {
+          "statut": "en_cours_selon_ville",
+          "texte": "Commission indépendante présidée par Antoine Garapon installée en juillet 2026.",
+          "sources": [
+            {
+              "media": "Ouest-France",
+              "publie_le": "2026-07-01",
+              "url": "https://www.ouest-france.fr/faits-divers/violence-sexuelle/periscolaire-a-paris-la-commission-denquete-presidee-par-lex-juge-des-enfants-antoine-garapon-installee-4c048212-7521-11f1-9172-187ee382b87f"
+            }
+          ]
+        },
+        "retours": {
+          "texte": "Aucune conclusion publiée de la commission n’a été trouvée dans les sources consultées.",
+          "sources": []
+        },
+        "question": "Publication des conclusions, puis décisions et réalisation."
+      }
+    ]
+  },
+  "collectifs": {
+    "titre": "Ce que constatent et demandent les collectifs",
+    "texte": "Les collectifs de parents et les associations contribuent à rendre publiques des questions, des difficultés et des propositions. Nous souhaitons documenter leurs prises de parole et leurs actions, notamment lorsqu’elles permettent de suivre l’application des mesures annoncées. Les déclarations sont attribuées et ne valent pas constat indépendant. La sélection suit l’apport documentaire, pas la taille de l’audience.",
+    "acteurs": [
+      {
+        "nom": "MeTooEcole",
+        "type": "Association",
+        "portee": "Scolaire et périscolaire",
+        "presentation": "Selon Le Monde, l’association demande de la visibilité sur les contrôles menés et les corrections apportées.",
+        "apport": {
+          "date": "2026-12-12",
+          "sources": [
+            {
+              "media": "Le Monde",
+              "publie_le": "2026-12-12",
+              "acces": "partiel",
+              "url": "https://www.lemonde.fr/societe/article/2026/12/12/pourquoi-la-ville-de-paris-n-en-finit-pas-avec-le-scandale-des-violences-dans-le-periscolaire_6821114_3224.html"
+            }
+          ]
+        },
+        "liens": [
+          {
+            "libelle": "metooecole.org",
+            "url": "https://www.metooecole.org/"
+          }
+        ],
+        "a_verifier": true,
+        "a_verifier_motif": "Le Monde du 12/12 et metooecole.org non lu dans la session du 14/12 (accès bloqué à l’outil ou HTTP 503) : relire l’extrait exact avant GO."
+      },
+      {
+        "nom": "FCPE Paris",
+        "type": "Association de parents d’élèves",
+        "portee": "Paris",
+        "presentation": "Motion du 28 novembre 2026 sur les moyens humains, la formation, la prévention et l’information des familles.",
+        "apport": {
+          "date": "2026-11-28",
+          "sources": [
+            {
+              "media": "FCPE Paris",
+              "publie_le": "2026-11-28",
+              "url": "https://www.fcpe75.org/our-un-periscolaire-protecteur-professionnel-et-transparent-au-service-de-linteret-superieur-de-lenfant/"
+            }
+          ]
+        },
+        "liens": [
+          {
+            "libelle": "fcpe75.org",
+            "url": "https://www.fcpe75.org/"
+          }
+        ],
+        "a_verifier": true,
+        "a_verifier_motif": "Site fcpe75.org non lu dans la session du 14/12 (accès bloqué à l’outil ou HTTP 503) : relire l’extrait exact avant GO."
+      },
+      {
+        "nom": "Les Petits Héros de Saint-Do",
+        "type": "Collectif local",
+        "portee": "Paris 7e",
+        "presentation": "Collectif de parents mobilisé autour de l’école Saint-Dominique ; son communiqué a été repris par la presse.",
+        "apport": {
+          "sources": [
+            {
+              "media": "TF1 Info",
+              "url": "https://www.tf1info.fr/justice-faits-divers/scandale-du-periscolaire-a-paris-deux-animateurs-ecroues-soupconnes-de-violences-sexuelles-a-l-ecole-saint-dominique-2443107.html"
+            }
+          ]
+        },
+        "liens": [
+          {
+            "libelle": "Instagram",
+            "url": "https://www.instagram.com/lespetitsherosdesaintdo/"
+          }
+        ],
+        "case_id": "FR-2026-0005",
+        "a_verifier": true,
+        "a_verifier_motif": "TF1 Info non lu dans la session du 14/12 (accès bloqué à l’outil ou HTTP 503) : relire l’extrait exact avant GO."
+      },
+      {
+        "nom": "SOS Périscolaire",
+        "type": "Collectif",
+        "portee": "Périscolaire",
+        "presentation": "Collectif mobilisé sur les conditions d’accueil des enfants pendant les temps périscolaires.",
+        "apport": {
+          "sources": [
+            {
+              "media": "SOS Périscolaire",
+              "url": "https://www.sosperiscolaire.fr/"
+            }
+          ]
+        },
+        "liens": [
+          {
+            "libelle": "sosperiscolaire.fr",
+            "url": "https://www.sosperiscolaire.fr/"
+          }
+        ],
+        "a_verifier": true,
+        "a_verifier_motif": "Retrouver une source originale ou une presse attribuée effectivement lue (site non lisible au contrôle du 14/12)."
+      },
+      {
+        "nom": "Innocence en Danger",
+        "type": "Association nationale",
+        "portee": "France",
+        "presentation": "Dossier thématique sur le périscolaire et permanence juridique gratuite pour les familles de victimes. Ses chiffres et mises en cause ne sont pas repris ici sans recoupement.",
+        "apport": {
+          "sources": [
+            {
+              "media": "Innocence en Danger — dossier périscolaire",
+              "url": "https://www.innocenceendanger.org/dossier-periscolaire"
+            }
+          ]
+        },
+        "liens": [
+          {
+            "libelle": "innocenceendanger.org",
+            "url": "https://www.innocenceendanger.org/"
+          },
+          {
+            "libelle": "Instagram",
+            "url": "https://www.instagram.com/innocenceendangerofficial/"
+          },
+          {
+            "libelle": "Facebook",
+            "url": "https://www.facebook.com/ied.fr"
+          }
+        ]
+      },
+      {
+        "nom": "Les Petits Parisiens",
+        "type": "Association citoyenne",
+        "portee": "Paris",
+        "presentation": "Selon Le Monde, association issue de la convention citoyenne, qui a interpellé la direction des affaires scolaires en septembre sur les badges, les trombinoscopes et les situations d’isolement.",
+        "apport": {
+          "date": "2026-12-12",
+          "sources": [
+            {
+              "media": "Le Monde",
+              "publie_le": "2026-12-12",
+              "acces": "partiel",
+              "url": "https://www.lemonde.fr/societe/article/2026/12/12/pourquoi-la-ville-de-paris-n-en-finit-pas-avec-le-scandale-des-violences-dans-le-periscolaire_6821114_3224.html"
+            }
+          ]
+        },
+        "liens": [],
+        "secondaire": true,
+        "a_verifier": true,
+        "a_verifier_motif": "Le Monde du 12/12 (aucun site ni compte de l’association trouvé) non lu dans la session du 14/12 (accès bloqué à l’outil ou HTTP 503) : relire l’extrait exact avant GO."
+      },
+      {
+        "nom": "OSE",
+        "type": "Accompagnement spécialisé",
+        "portee": "Dispositif présenté par la Ville",
+        "presentation": "Dispositif d’écoute et d’orientation présenté par la Ville de Paris pour les familles.",
+        "apport": {
+          "sources": [
+            {
+              "media": "paris.fr — tableau de bord",
+              "publie_le": "2026-10-16",
+              "url": "https://www.paris.fr/pages/violences-faites-aux-enfants-le-tableau-de-bord-des-mesures-pour-renforcer-l-encadrement-du-periscolaire-35928"
+            }
+          ]
+        },
+        "liens": [
+          {
+            "libelle": "ose-france.org",
+            "url": "https://www.ose-france.org/"
+          }
+        ],
+        "secondaire": true
+      }
+    ]
+  },
+  "debats": {
+    "titre": "Débats publics et travaux institutionnels",
+    "texte": "Des élus de différentes sensibilités politiques interviennent sur la protection des enfants. SousNosYeux souhaite documenter les prises de parole, propositions et travaux qui éclairent les mesures envisagées, les décisions prises ou les difficultés soulevées. Cette sélection est évolutive et non exhaustive. Elle ne constitue ni un soutien politique ni une appréciation de l’action des élus concernés. Les propositions restent distinguées des décisions adoptées et des mesures mises en œuvre.",
+    "a_verifier": true,
+    "a_verifier_motif": "Fonctions relues sur paris.fr et assemblee-nationale.fr le 14/12 ; interventions (Le Monde, Conseil de Paris) non relues et pluralité à arbitrer : section retirée du rendu public d’ici là.",
+    "personnes": [
+      {
+        "nom": "Emmanuel Grégoire",
+        "fonction": "Maire de Paris",
+        "angle": "Exécutif municipal : point d’étape du 4 décembre et engagements.",
+        "sources": [
+          {
+            "media": "Le Parisien",
+            "publie_le": "2026-12-04",
+            "acces": "partiel",
+            "url": "https://www.leparisien.fr/paris-75/scandale-du-periscolaire-a-paris-281-agents-suspendus-depuis-le-debut-de-lannee-annonce-emmanuel-gregoire-04-12-2026-QLO3SC6XDZE6VNQNB6OIVE3ITE.php"
+          }
+        ]
+      },
+      {
+        "nom": "Anne-Claire Boux",
+        "fonction": "Adjointe au maire de Paris chargée des affaires scolaires et de la petite enfance",
+        "angle": "Interventions à vérifier au jour de publication.",
+        "sources": []
+      },
+      {
+        "nom": "Inès de Raguenel",
+        "fonction": "Conseillère de Paris (15e), groupe Paris Liberté",
+        "angle": "Contrôles, plannings, transparence ; interventions au Conseil de Paris des 9 octobre et 18 novembre rapportées par Le Monde.",
+        "sources": [
+          {
+            "media": "Le Monde",
+            "publie_le": "2026-12-12",
+            "acces": "partiel",
+            "url": "https://www.lemonde.fr/societe/article/2026/12/12/pourquoi-la-ville-de-paris-n-en-finit-pas-avec-le-scandale-des-violences-dans-le-periscolaire_6821114_3224.html"
+          }
+        ]
+      },
+      {
+        "nom": "Sabrina Nouri",
+        "fonction": "Conseillère de Paris (11e), élue sur la liste « Le nouveau Paris populaire »",
+        "angle": "Effectifs, formation, contrôle, responsabilités (intervention exacte à retrouver).",
+        "sources": []
+      },
+      {
+        "nom": "Violette Spillebout",
+        "fonction": "Députée du Nord, groupe Ensemble pour la République",
+        "angle": "Travaux législatifs nationaux sur la protection des enfants, distincts du périmètre municipal. Une proposition de loi n’est pas du droit en vigueur.",
+        "sources": [
+          {
+            "media": "Assemblée nationale",
+            "url": "https://www.assemblee-nationale.fr/dyn/deputes/PA794486"
+          }
+        ]
+      },
+      {
+        "nom": "Sénat — mission d’information",
+        "fonction": "Parlement",
+        "angle": "Rapport et recommandations nationales (octobre 2026).",
+        "sources": [
+          {
+            "media": "Sénat — rapport",
+            "publie_le": "2026-10-15",
+            "url": "https://www.senat.fr/rap/r26-073/r26-0733.html"
+          }
+        ]
+      }
+    ]
+  },
+  "affaires": {
+    "titre": "Affaires et évolutions judiciaires",
+    "texte": "Retrouvez les affaires distinctes documentées à Paris. Chaque fiche présente des informations issues de sources publiques et l’état judiciaire connu. Le recensement est évolutif et non exhaustif ; il ne permet pas de mesurer la fréquence réelle des violences ni le niveau de sécurité d’un établissement.",
+    "note": "État affiché : celui de la fiche de chaque affaire. Les personnes mises en cause bénéficient de la présomption d’innocence ; une relaxe, un non-lieu ou un classement sont présentés avec la même attention. Deux procédures distinctes dans une même école restent deux entrées."
+  },
+  "contacts": {
+    "titre": "Contacts et orientation",
+    "items": [
+      {
+        "libelle": "Danger immédiat",
+        "valeurs": [
+          {
+            "texte": "17",
+            "href": "tel:17"
+          },
+          {
+            "texte": "112",
+            "href": "tel:112"
+          }
+        ]
+      },
+      {
+        "libelle": "Enfant en danger ou susceptible de l’être — gratuit, 24 h/24, 7 j/7",
+        "valeurs": [
+          {
+            "texte": "119",
+            "href": "tel:119"
+          }
+        ],
+        "sources": [
+          {
+            "media": "Allô 119",
+            "url": "https://www.allo119.gouv.fr/"
+          }
+        ]
+      },
+      {
+        "libelle": "Ville de Paris — périscolaire municipal",
+        "valeurs": [
+          {
+            "texte": "06 17 52 66 21",
+            "href": "tel:+33617526621"
+          },
+          {
+            "texte": "signalement-violence-periscolaire@paris.fr",
+            "href": "mailto:signalement-violence-periscolaire@paris.fr"
+          }
+        ],
+        "sources": [
+          {
+            "media": "paris.fr — tableau de bord",
+            "publie_le": "2026-10-16",
+            "url": "https://www.paris.fr/pages/violences-faites-aux-enfants-le-tableau-de-bord-des-mesures-pour-renforcer-l-encadrement-du-periscolaire-35928"
+          }
+        ]
+      },
+      {
+        "libelle": "Ligne d’écoute portée par l’OSE — du lundi au vendredi, 9 h 30 à 17 h (hors jours fériés)",
+        "valeurs": [
+          {
+            "texte": "01 87 66 36 42",
+            "href": "tel:+33187663642"
+          }
+        ],
+        "sources": [
+          {
+            "media": "paris.fr — à qui s’adresser",
+            "publie_le": "2026-07-03",
+            "url": "https://www.paris.fr/pages/violences-sexuelles-en-milieu-scolaire-a-qui-s-adresser-33352"
+          }
+        ],
+        "a_verifier": false
+      },
+      {
+        "libelle": "Autres dispositifs à Paris",
+        "valeurs": [
+          {
+            "texte": "Violences sexuelles en milieu scolaire : à qui s’adresser (paris.fr)",
+            "href": "https://www.paris.fr/pages/violences-sexuelles-en-milieu-scolaire-a-qui-s-adresser-33352"
+          }
+        ]
+      }
+    ],
+    "note": "SousNosYeux ne recueille pas de témoignages et ne propose pas de service de prise en charge. Le numéro municipal ne remplace pas les numéros d’urgence."
+  }
+}

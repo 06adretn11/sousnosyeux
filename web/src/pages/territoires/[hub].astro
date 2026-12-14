@@ -14,6 +14,9 @@ import { casesParIds, dossierDepasse, qualification, idsAffichables } from '../.
 import { fichePubliee } from '../../lib/fiche';
 import { DOSSIERS_EDITORIAUX } from '../../../../scripts/lib/qualification-hubs.mjs';
 import evenementsDoc from '../../../../data/evenements.json';
+import ParisTransversal from '../../components/pages-editoriales/ParisTransversal.astro';
+import { pageServie } from '../../../../scripts/lib/pages-editoriales.mjs';
+import paris from '../../../../data/pages-editoriales/paris.json';
 
 export function getStaticPaths() {
   const REDIGES: Record<string, string> = { 'paris-11e': 'Paris 11e', 'bordeaux-gironde': 'Bordeaux / Gironde', 'hautes-alpes': 'Hautes-Alpes', 'landes': 'Landes' };
@@ -32,7 +35,10 @@ export function getStaticPaths() {
   const composes = Object.entries((evenementsDoc as any).hubs_approuves ?? {}).filter(([s]) => !REDIGES[s]).map(([s, a]: [string, any]) => nav(s, a.titre));
   // Dossiers éditoriaux sans territoire (ex. paris-7e-15e) : une page seulement après GO.
   const dossiersSeuls = Object.keys(DOSSIERS_EDITORIAUX).filter((s) => !REDIGES[s] && publie(s)).map(dossier);
+  // Hub transversal Paris (page éditoriale, scripts/lib/pages-editoriales.mjs) : servi seulement après GO consigné dans data/pages-editoriales/paris.json.
+  const transversal = pageServie('paris', paris) ? [{ params: { hub: 'paris' }, props: { hub: 'paris', titre: paris.titre, vue: 'paris-transversal', description: paris.description } }] : [];
   return [
+    ...transversal,
     ...composes,
     ...dossiersSeuls,
     publie('paris-11e') ? dossier('paris-11e')
@@ -40,12 +46,13 @@ export function getStaticPaths() {
     ...['bordeaux-gironde', 'hautes-alpes', 'landes'].filter((s) => qualification(s) === 'navigation').map((s) => nav(s, REDIGES[s])),
   ];
 }
-const { hub, titre, description, vue } = Astro.props as { hub: string; titre: string; description: string; vue: 'dossier' | 'navigation' | 'paris-11e' };
-const nMatiere = matiereHub(hub).length;
+const { hub, titre, description, vue } = Astro.props as { hub: string; titre: string; description: string; vue: 'dossier' | 'navigation' | 'paris-11e' | 'paris-transversal' };
+const transversal = vue === 'paris-transversal';
+const nMatiere = transversal ? 0 : matiereHub(hub).length;
 // Affaires dont la fiche a changé d'état depuis la rédaction : les repères de la page peuvent ne pas en tenir compte (dit, jamais masqué).
-const { matiere } = chargerHub(hub);
+const { matiere } = transversal ? { matiere: {} as any } : chargerHub(hub);
 const depassees = vue === 'paris-11e' ? casesParIds(matiere.ordre ?? []).filter((c) => dossierDepasse(c, matiere.dossiers?.[c.case_id])) : [];
-const titrePage = vue === 'navigation' ? `${titre} : affaires publiées — sousnosyeux` : vue === 'dossier' ? `${titre} — dossier — sousnosyeux` : `${titre} — territoires — sousnosyeux`;
+const titrePage = transversal ? titre : vue === 'navigation' ? `${titre} : affaires publiées — sousnosyeux` : vue === 'dossier' ? `${titre} — dossier — sousnosyeux` : `${titre} — territoires — sousnosyeux`;
 ---
 
 <Layout title={titrePage} {description}>
@@ -62,5 +69,6 @@ const titrePage = vue === 'navigation' ? `${titre} : affaires publiées — sous
     {vue === 'paris-11e' && <Paris11e />}
     {vue === 'dossier' && <DossierEditorial slug={hub} />}
     {vue === 'navigation' && <Navigation hub={hub} titre={titre} />}
+    {transversal && <ParisTransversal page={paris} />}
   </div>
 </Layout>

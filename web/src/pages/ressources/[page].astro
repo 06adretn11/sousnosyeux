@@ -1,0 +1,18 @@
+---
+// /ressources/<page>/ — pages éditoriales pérennes (scripts/lib/pages-editoriales.mjs). Servie SEULEMENT après GO consigné (`statut: 'publie'`
+// et `verifie_le` dans data/pages-editoriales/<slug>.json) ; avant GO, aucune page n'est générée (relecture : /brouillons/ressources/parents/).
+import Layout from '../../layouts/Layout.astro';
+import Habillage from '../../components/territoires/Habillage.astro';
+import RessourcesParents from '../../components/pages-editoriales/RessourcesParents.astro';
+import { pageServie } from '../../../../scripts/lib/pages-editoriales.mjs';
+import parents from '../../../../data/pages-editoriales/ressources-parents.json';
+
+export function getStaticPaths() {
+  return pageServie('ressources-parents', parents) ? [{ params: { page: 'parents' } }] : [];
+}
+---
+
+<Layout title={parents.titre} description={parents.description}>
+  <Habillage />
+  <RessourcesParents page={parents} />
+</Layout>

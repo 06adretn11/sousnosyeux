@@ -1,0 +1,126 @@
+---
+// Page éditoriale « Ressources pour les parents » (scripts/lib/pages-editoriales.mjs). Rédaction : data/pages-editoriales/ressources-parents.json.
+// Public : éléments `a_verifier` retirés. Brouillon : montrés avec leur marqueur et leur motif.
+// Le guide original est en vedette : bouton vers SA grille, jamais une copie ; aucun formulaire, score ou reproduction de la grille.
+import AVerifier from './AVerifier.astro';
+import { publiable, lienPage } from '../../../../scripts/lib/pages-editoriales.mjs';
+import { dateLongue } from '../../lib/etat-wording';
+import paris from '../../../../data/pages-editoriales/paris.json';
+
+interface Props { page: any; brouillon?: boolean }
+const { page: brut, brouillon = false } = Astro.props;
+const p = brouillon ? brut : publiable(brut);
+const v = p.vedette;
+const lienParis = lienPage('paris', paris, { brouillon });
+const ext = { target: '_blank', rel: 'noopener noreferrer' };
+---
+
+<div class="terr ressources" data-page="ressources-parents" data-statut={p.statut}>
+  {p.statut !== 'publie' && <p class="encart limites" role="note">Version de revue : cette page n’est pas publiée. Elle attend un GO éditorial.</p>}
+  <p class="eyebrow">Ressources</p>
+  <h1>{p.h1}</h1>
+  <p class="lede sous-titre">{p.sous_titre}</p>
+
+  <aside class="urgence" aria-label="Contacts urgents">
+    <p class="urgence-numeros">
+      {p.urgence.numeros.map((n: any) => <a class="num" href={`tel:${n.tel}`} aria-label={`Appeler le ${n.numero} — ${n.libelle}`}>{n.numero}</a>)}
+    </p>
+    <p class="urgence-texte">{p.urgence.texte} <span class="src">{p.urgence.sources.map((s: any, i: number) => <>{i > 0 && ' · '}<a href={s.url} {...ext}>{s.media}</a></>)}</span>
+      {p.urgence.source_17_112?.a_verifier && <AVerifier motif={p.urgence.source_17_112.a_verifier_motif} />}</p>
+  </aside>
+
+  {p.intro.map((t: string) => <p class="intro">{t}</p>)}
+
+  <section aria-labelledby="vedette-titre">
+    <h2>{v.rubrique}</h2>
+    <article class="vedette">
+      <p class="type">{v.type} · <a href={`https://${v.site}/`} {...ext}>{v.site}</a></p>
+      <h3 id="vedette-titre">{v.titre}</h3>
+      <p>{v.presentation}</p>
+      {v.grilles && <p class={v.grilles.a_verifier ? 'a-verif' : ''}>{v.grilles.texte}{v.grilles.a_verifier && <AVerifier motif={v.grilles.a_verifier_motif} />}</p>}
+      <p class="actions">
+        <a class="bouton" href={v.bouton_principal.url} {...ext}>{v.bouton_principal.libelle} ↗</a>
+        {v.liens.map((l: any) => <a href={l.url} {...ext}>{l.libelle} ↗</a>)}
+      </p>
+      <p class="credit">{v.credit}</p>
+    </article>
+
+    <h3 class="sous">{p.themes.titre}</h3>
+    <ol class="themes">
+      {p.themes.items.map((t: any, i: number) => (
+        <li class="theme"><span class="n">{i + 1}</span><strong>{t.titre}.</strong> {t.texte}</li>
+      ))}
+    </ol>
+    <p class="note">{p.themes.limite}</p>
+  </section>
+
+  <section aria-label={p.complementaires.titre}>
+    <h2>{p.complementaires.titre}</h2>
+    <div class="cartes">
+      {p.complementaires.items.map((c: any) => (
+        <article class={`carte${c.a_verifier ? ' a-verif' : ''}`}>
+          <p class="type">{c.type}</p>
+          <h3>{c.nom}</h3>
+          <p>{c.texte}</p>
+          <p class="actions">{c.liens.map((l: any) => <a href={l.url} {...ext}>{l.libelle} ↗</a>)}</p>
+          {c.a_verifier && <AVerifier motif={c.a_verifier_motif} />}
+        </article>
+      ))}
+    </div>
+  </section>
+
+  <section aria-label={p.proximite.titre}>
+    <h2>{p.proximite.titre}</h2>
+    <p class="intro">{p.proximite.texte}</p>
+    {lienParis
+      ? <p><a class="lien-fort" href={lienParis}>{p.proximite.lien_paris} →</a></p>
+      : <p><a class="lien-fort" href="/territoires/">Dossiers et territoires →</a></p>}
+  </section>
+
+  <section aria-label={p.pourquoi.titre}>
+    <h2>{p.pourquoi.titre}</h2>
+    {p.pourquoi.paragraphes.map((t: string) => <p class="intro">{t}</p>)}
+    <p class="note">
+      {p.verifie_le ? `Sources et liens vérifiés le ${dateLongue(p.verifie_le)}.` : 'Sources et liens : vérification à consigner avant publication.'}
+      {' '}Rédaction du {dateLongue(p.redige_le)}.
+    </p>
+  </section>
+</div>
+
+<style>
+  .ressources { max-width: 860px; }
+  .sous-titre { font-size: 1.08rem; }
+  .intro { max-width: 760px; line-height: 1.6; }
+  .urgence { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; margin: 0 0 1.4rem; padding: 0.8rem 1rem;
+    border: 1px solid var(--red); border-left-width: 4px; background: #fff; }
+  .urgence p { margin: 0; }
+  .urgence-numeros { display: flex; gap: 8px; }
+  .num { display: inline-block; min-width: 3rem; padding: 0.35rem 0.6rem; text-align: center; background: var(--red); color: #fff;
+    font: 700 1.05rem var(--mono); text-decoration: none; }
+  .num:focus-visible, .bouton:focus-visible { outline: 3px solid #111; outline-offset: 2px; }
+  .urgence-texte { flex: 1 1 20rem; font-size: 0.9rem; line-height: 1.5; }
+  .src { color: var(--muted); font-size: 0.8rem; }
+  .vedette { padding: 1.2rem 1.3rem; background: var(--bg-card); border: 1px solid var(--border); border-top: 4px solid var(--red); }
+  .vedette h3 { font: 700 clamp(1.25rem, 3.5vw, 1.6rem)/1.15 var(--display); margin: 0.2rem 0 0.6rem; }
+  .vedette p { line-height: 1.6; }
+  .type { margin: 0; font: 0.7rem var(--mono); text-transform: uppercase; letter-spacing: 0.1em; color: var(--muted); }
+  .actions { display: flex; flex-wrap: wrap; gap: 10px 18px; align-items: center; }
+  .bouton { display: inline-block; padding: 0.65rem 1rem; background: var(--red); color: #fff; font-weight: 700; text-decoration: none; }
+  .bouton:hover { background: #b81d2b; }
+  .credit { margin: 0.6rem 0 0; font-size: 0.82rem; color: #55555b; }
+  .sous { font: 700 1.1rem var(--display); margin: 1.4rem 0 0.6rem; }
+  .themes { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr)); }
+  .theme { padding: 0.8rem 0.9rem; background: var(--bg-card); border: 1px solid var(--border); font-size: 0.9rem; line-height: 1.5; }
+  .theme .n { display: inline-block; margin-right: 6px; font: 700 0.8rem var(--mono); color: var(--red); }
+  .note { max-width: 760px; color: var(--muted); font-size: 0.84rem; line-height: 1.5; }
+  .cartes { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); }
+  .carte { padding: 1rem 1.1rem; background: var(--bg-card); border: 1px solid var(--border); border-top: 3px solid var(--blue); }
+  .carte h3 { font: 700 1.1rem var(--display); margin: 0.2rem 0 0.4rem; }
+  .carte p { font-size: 0.9rem; line-height: 1.5; }
+  .lien-fort { font-weight: 700; }
+  .a-verif { outline: 2px dashed var(--orange); outline-offset: 3px; }
+  @media (max-width: 600px) {
+    .vedette { padding: 1rem; }
+    .bouton { display: block; text-align: center; width: 100%; }
+  }
+</style>

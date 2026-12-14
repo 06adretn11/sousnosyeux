@@ -1,0 +1,24 @@
+---
+// Prévisualisation des pages éditoriales « ressources » — même garde que les brouillons de hub : aucune page dans le build par défaut (déployé),
+// seulement via `npm run build:drafts` (SNY_DRAFTS=1), en noindex. Les éléments `a_verifier` y sont montrés avec leur marqueur.
+import Layout from '../../../layouts/Layout.astro';
+import Habillage from '../../../components/territoires/Habillage.astro';
+import RessourcesParents from '../../../components/pages-editoriales/RessourcesParents.astro';
+import parents from '../../../../../data/pages-editoriales/ressources-parents.json';
+
+export function getStaticPaths() {
+  const enabled = import.meta.env.SNY_DRAFTS === '1' || process.env.SNY_DRAFTS === '1';
+  return enabled ? [{ params: { p: 'parents' } }] : [];
+}
+---
+
+<Layout title={`[PRÉVISUALISATION] ${parents.titre}`} description="Prévisualisation non publiée." noindex>
+  <Habillage />
+  <div class="apercu-ress"><strong>PRÉVISUALISATION — NON PUBLIÉE</strong> · noindex · hors build public · rédaction : data/pages-editoriales/ressources-parents.json · <a href="/brouillons/territoires/paris/">Hub Paris (brouillon)</a></div>
+  <RessourcesParents page={parents} brouillon />
+</Layout>
+
+<style>
+  .apercu-ress { padding: 8px 20px; background: #2b0a10; color: #ffd9e0; border-bottom: 3px solid var(--red); font: 0.72rem/1.5 var(--mono); }
+  .apercu-ress strong { color: #fff; } .apercu-ress a { color: #ffd9e0; }
+</style>

@@ -18,6 +18,8 @@ import DossierEditorial from '../../../components/territoires/DossierEditorial.a
 import Somme from '../../../components/territoires/Somme.astro';
 import Habillage from '../../../components/territoires/Habillage.astro';
 import { chargerHub } from '../../../lib/hub-matiere';
+import ParisTransversal from '../../../components/pages-editoriales/ParisTransversal.astro';
+import paris from '../../../../../data/pages-editoriales/paris.json';
 
 export function getStaticPaths() {
   const enabled = import.meta.env.SNY_DRAFTS === '1' || process.env.SNY_DRAFTS === '1';
@@ -31,6 +33,8 @@ export function getStaticPaths() {
     // Dossiers éditoriaux EN ATTENTE DE GO (rédaction `dossier_editorial`, statut ≠ 'publie') : relus ici avant toute publication.
     { params: { vue: 'dossier-paris-11e' }, props: { vue: 'dossier-paris-11e' } },
     { params: { vue: 'dossier-paris-7e-15e' }, props: { vue: 'dossier-paris-7e-15e' } },
+    // Hub transversal Paris (page éditoriale, data/pages-editoriales/paris.json) : relu ici avant GO.
+    { params: { vue: 'paris' }, props: { vue: 'paris' } },
     { params: { vue: 'somme' }, props: { vue: 'somme' } },
     // Versions « publique » : ce qui est publiable aujourd'hui, sans la matière de revue.
     { params: { vue: 'somme-public' }, props: { vue: 'somme-public' } },
@@ -44,6 +48,7 @@ const base = '/brouillons/territoires';
 const titres: Record<string, string> = {
   'index': 'Dossiers et territoires',
   'landes': 'Landes',
+  'paris': 'Périscolaire à Paris (hub transversal)',
   'dossier-paris-11e': 'Dossier — périscolaire parisien',
   'dossier-paris-7e-15e': 'Dossier — Saint-Dominique et Volontaires',
   'paris-11e': 'Paris 11e',
@@ -71,6 +76,8 @@ const titres: Record<string, string> = {
     <span class="apercu-detail">noindex · hors build public · fiches : data/cases.json · matière : data/hub-matiere/</span>
     <nav>
       <a href={base}>Index</a>
+      <a href={`${base}/paris`}>Hub Paris</a>
+      <a href="/brouillons/ressources/parents/">Ressources parents</a>
       <a href={`${base}/dossier-paris-11e`}>Dossier Paris</a>
       <a href={`${base}/dossier-paris-7e-15e`}>Dossier 7e/15e</a>
       <a href={`${base}/paris-11e`}>Paris 11e</a>
@@ -87,6 +94,7 @@ const titres: Record<string, string> = {
   {vue === 'hautes-alpes' && <Navigation hub="hautes-alpes" titre="Hautes-Alpes" />}
   {vue === 'landes' && <Navigation hub="landes" titre="Landes" />}
   {vue.startsWith('dossier-') && <DossierEditorial slug={vue.slice('dossier-'.length)} />}
+  {vue === 'paris' && <ParisTransversal page={paris} brouillon />}
   {vue === 'somme' && <Somme />}
   {vue === 'somme-public' && <Somme publicOnly />}
 </Layout>

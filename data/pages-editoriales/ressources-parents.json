@@ -1,0 +1,176 @@
+{
+  "_meta": {
+    "role": "Page éditoriale pérenne /ressources/parents/ (scripts/lib/pages-editoriales.mjs). Texte : dossier d'exécution Growth du 14/12/2026, §1.2. Un élément `a_verifier: true` est montré en brouillon et retiré du rendu public.",
+    "go": "Passer `statut` à 'publie' et renseigner `verifie_le` (date de recette effective) — la fusion de la PR vaut GO."
+  },
+  "statut": "a_valider",
+  "redige_le": "2026-12-14",
+  "verifie_le": null,
+  "titre": "Protection des enfants : ressources et questions pour les parents | SousNosYeux",
+  "description": "Des initiatives à découvrir pour s’informer et dialoguer avec les lieux d’accueil des enfants : le guide Protéger nos enfants, d’autres ressources, et les contacts utiles en cas d’inquiétude.",
+  "h1": "Protection des enfants : des ressources pour les parents",
+  "sous_titre": "Des initiatives à découvrir pour s’informer et dialoguer avec les lieux d’accueil de nos enfants.",
+  "intro": [
+    "Comment les adultes qui encadrent nos enfants sont-ils recrutés ? Quels dispositifs de prévention existent ? À qui s’adresser en cas d’inquiétude ?",
+    "Ces questions sont légitimes. Pourtant, il n’est pas toujours facile de savoir comment les aborder ou auprès de qui trouver des réponses.",
+    "SousNosYeux rassemble ici des ressources publiques et des initiatives indépendantes pour aider les familles à s’informer et à ouvrir le dialogue avec les structures qui accueillent leurs enfants."
+  ],
+  "urgence": {
+    "texte": "En cas de danger immédiat, appelez le 17 ou le 112. Si vous êtes préoccupé par la situation d’un enfant en danger ou susceptible de l’être, le 119 est accessible gratuitement, 24 heures sur 24 et 7 jours sur 7.",
+    "numeros": [
+      {
+        "numero": "17",
+        "tel": "17",
+        "libelle": "Police secours"
+      },
+      {
+        "numero": "112",
+        "tel": "112",
+        "libelle": "Urgences (numéro européen)"
+      },
+      {
+        "numero": "119",
+        "tel": "119",
+        "libelle": "Allô 119 — enfance en danger, gratuit, 24 h/24, 7 j/7"
+      }
+    ],
+    "sources": [
+      {
+        "media": "Service-Public.fr",
+        "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F781"
+      },
+      {
+        "media": "Allô 119",
+        "url": "https://www.allo119.gouv.fr/"
+      }
+    ],
+    "source_17_112": {
+      "a_verifier": true,
+      "a_verifier_motif": "F781 et allo119 ne citent ni le 17 ni le 112 : ajouter une source officielle pour ces deux numéros."
+    }
+  },
+  "vedette": {
+    "rubrique": "Préparer un rendez-vous avec l’école de son enfant",
+    "titre": "À découvrir : le guide Protéger nos enfants",
+    "type": "Initiative d’une mère",
+    "nom": "Protéger nos enfants",
+    "site": "protegernosenfants.fr",
+    "presentation": "Né des questions d’une mère sur les lieux où elle confie ses enfants, ce projet propose un guide pratique pour mieux comprendre les violences sexuelles et contribuer à leur prévention. Son auteure précise ne pas être une professionnelle de la protection de l’enfance.",
+    "grilles": {
+      "texte": "Sa grille dédiée aux écoles comporte 26 critères, que le guide classe en « obligatoires », « recommandés » ou « à envisager ». D’autres grilles sont proposées pour les crèches et les activités extrascolaires."
+    },
+    "credit": "Guide, grilles et critères : travail de l’auteure de Protéger nos enfants. SousNosYeux n’en reproduit pas le contenu et renvoie vers le site original.",
+    "bouton_principal": {
+      "libelle": "Consulter la grille complète pour les écoles",
+      "url": "https://protegernosenfants.fr/choisir/ecole"
+    },
+    "liens": [
+      {
+        "libelle": "Découvrir toutes les grilles",
+        "url": "https://protegernosenfants.fr/choisir"
+      },
+      {
+        "libelle": "Découvrir le projet",
+        "url": "https://protegernosenfants.fr/"
+      }
+    ],
+    "sources": [
+      {
+        "media": "Protéger nos enfants",
+        "url": "https://protegernosenfants.fr/"
+      },
+      {
+        "media": "Protéger nos enfants — grille écoles",
+        "url": "https://protegernosenfants.fr/choisir/ecole"
+      },
+      {
+        "media": "Protéger nos enfants — grilles",
+        "url": "https://protegernosenfants.fr/choisir"
+      }
+    ]
+  },
+  "themes": {
+    "titre": "Cinq sujets pour engager le dialogue avec son établissement",
+    "items": [
+      {
+        "titre": "Les vérifications des adultes",
+        "texte": "Qui recrute les enseignants, animateurs, remplaçants et intervenants ? Quelles vérifications sont réalisées et par qui ?"
+      },
+      {
+        "titre": "La prévention au quotidien",
+        "texte": "Quelles règles d’encadrement, de visibilité des espaces et de prévention s’appliquent aux temps d’accueil ?"
+      },
+      {
+        "titre": "La formation et la sensibilisation",
+        "texte": "Comment les équipes sont-elles formées et les enfants sensibilisés à leur protection et aux adultes de confiance ?"
+      },
+      {
+        "titre": "Le signalement et l’écoute",
+        "texte": "À qui un enfant, un parent ou un professionnel peut-il faire part d’une inquiétude ? Quel protocole est prévu ?"
+      },
+      {
+        "titre": "L’information des familles",
+        "texte": "Comment les parents sont-ils informés des incidents et des mesures prises, dans le respect de la confidentialité et des procédures en cours ?"
+      }
+    ],
+    "limite": "Ces cinq thèmes sont une synthèse éditoriale non exhaustive de SousNosYeux, inspirée du travail de Protéger nos enfants. Ils ne constituent ni un audit de sécurité ni une garantie d’absence de risque. Les règles applicables varient selon les structures."
+  },
+  "complementaires": {
+    "titre": "D’autres initiatives à découvrir",
+    "items": [
+      {
+        "nom": "SOS Périscolaire",
+        "type": "Collectif",
+        "texte": "Un collectif mobilisé sur les conditions d’accueil des enfants pendant les temps périscolaires. Il documente des alertes et porte des demandes d’amélioration auprès des institutions.",
+        "liens": [
+          {
+            "libelle": "Découvrir SOS Périscolaire",
+            "url": "https://www.sosperiscolaire.fr/"
+          }
+        ],
+        "sources": [
+          {
+            "media": "SOS Périscolaire",
+            "url": "https://www.sosperiscolaire.fr/"
+          }
+        ],
+        "a_verifier": true,
+        "a_verifier_motif": "Lecture du site bloquée au contrôle du 14/12 (dossier §1.3) : description à confirmer sur la source originale."
+      },
+      {
+        "nom": "Innocence en Danger",
+        "type": "Association",
+        "texte": "L’association propose notamment une permanence juridique gratuite aux familles de victimes. Elle publie également des ressources sur la protection des enfants.",
+        "liens": [
+          {
+            "libelle": "Découvrir l’association",
+            "url": "https://www.innocenceendanger.org/"
+          },
+          {
+            "libelle": "Dossier périscolaire",
+            "url": "https://www.innocenceendanger.org/dossier-periscolaire"
+          }
+        ],
+        "sources": [
+          {
+            "media": "Innocence en Danger",
+            "url": "https://www.innocenceendanger.org/"
+          }
+        ]
+      }
+    ]
+  },
+  "proximite": {
+    "titre": "Des ressources proches de chez vous",
+    "texte": "Les dispositifs de prévention, d’écoute et d’accompagnement peuvent varier selon les territoires. Retrouvez les affaires documentées, les réponses publiques et les acteurs locaux dans nos dossiers territoriaux.",
+    "lien_paris": "Paris : qu’est-ce qui change après les affaires du périscolaire ?"
+  },
+  "pourquoi": {
+    "titre": "Pourquoi cette page ?",
+    "paragraphes": [
+      "Notre ambition est de ne pas limiter SousNosYeux au recensement des affaires rapportées par la presse. Nous souhaitons également documenter leurs suites, rendre plus visibles les initiatives de protection des enfants et faciliter l’accès à des informations utiles aux familles.",
+      "Vous connaissez une initiative qui mériterait d’être présentée ici ? Transmettez-nous le lien public à contact@sousnosyeux.org. Merci de ne pas nous transmettre de témoignages nominatifs, de documents sensibles ou d’informations permettant d’identifier des enfants.",
+      "SousNosYeux est un projet documentaire indépendant. Il ne se substitue ni aux services de protection de l’enfance, ni aux professionnels de santé, ni aux autorités judiciaires. Cette sélection est évolutive et non exhaustive. Elle ne constitue pas un partenariat avec les acteurs cités."
+    ]
+  }
+}

@@ -1,0 +1,103 @@
+// Pages éditoriales pérennes (lot Growth du 14/12/2026) : /ressources/parents/ et /territoires/paris/.
+// Circuit brouillon/GO, retrait public des affirmations non vérifiées, périmètre Paris intra-muros, liens jamais générés vers une page non servie.
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import { defautsPage, pageServie, publiable, toutesSources, lienPage, estParisIntraMuros, arrondissement, MARQUEUR, PAGES_EDITORIALES } from '../lib/pages-editoriales.mjs';
+
+const lireJson = (p) => JSON.parse(fs.readFileSync(p, 'utf8'));
+const src = (p) => fs.readFileSync(p, 'utf8');
+let n = 0; const t = (nom, f) => { f(); n++; console.log(`  ✓ ${nom}`); };
+const PAGES = Object.fromEntries(Object.keys(PAGES_EDITORIALES).map((s) => [s, lireJson(`data/pages-editoriales/${s}.json`)]));
+const go = (p) => ({ ...structuredClone(p), statut: 'publie', verifie_le: '2026-12-15' });
+
+for (const [slug, page] of Object.entries(PAGES)) {
+  t(`${slug} : rédaction conforme (statut, titre, date, sources https, aucun décompte d’enfants, aucun média exclu)`, () => assert.deepEqual(defautsPage(page), []));
+  t(`${slug} : aucun marqueur de travail dans ce qui serait servi`, () => assert.ok(!MARQUEUR.test(JSON.stringify(publiable(page)))));
+  t(`${slug} : chaque élément « à vérifier » porte son motif`, () => {
+    const visiter = (x) => { if (Array.isArray(x)) return x.forEach(visiter); if (!x || typeof x !== 'object') return;
+      if (x.a_verifier === true) assert.ok(x.a_verifier_motif?.length > 10, JSON.stringify(x).slice(0, 80)); Object.values(x).forEach(visiter); };
+    visiter(page);
+  });
+}
+
+t('circuit : a_valider → non servi ; GO avec date → servi ; GO sans date de vérification → erreur (échec fermé)', () => {
+  for (const [slug, page] of Object.entries(PAGES)) {
+    assert.equal(pageServie(slug, { ...page, statut: 'a_valider' }), false);
+    assert.equal(pageServie(slug, go(page)), true);
+    assert.throws(() => pageServie(slug, { ...go(page), verifie_le: null }), /verifie_le/);
+  }
+});
+t('GO avec un marqueur de travail dans le contenu servi → erreur ; le même marqueur dans un élément « à vérifier » ne bloque pas', () => {
+  const p = go(PAGES['ressources-parents']);
+  assert.throws(() => pageServie('ressources-parents', { ...p, h1: 'Guide de @{PROTEGER_NOS_ENFANTS_IG}' }), /marqueur/);
+  assert.throws(() => pageServie('ressources-parents', { ...p, note: 'Sources et liens vérifiés le [date de recette effective].' }), /marqueur/);
+  assert.equal(pageServie('ressources-parents', { ...p, x: { a_verifier: true, a_verifier_motif: 'motif assez long', t: '{HANDLE_IG}' } }), true);
+});
+t('publiable : retire les éléments « à vérifier » (tableaux et objets), conserve le reste', () => {
+  const r = publiable({ a: [{ k: 1 }, { k: 2, a_verifier: true }], b: { a_verifier: true, t: 'x' }, c: { d: 'ok' } });
+  assert.deepEqual(r, { a: [{ k: 1 }], c: { d: 'ok' } });
+  const paris = publiable(PAGES.paris);
+  assert.equal(paris.debats, undefined, 'section élus retirée tant que fonctions et interventions ne sont pas validées');
+  assert.ok(!JSON.stringify(paris).includes('36 contrôles'), 'décompte de contrôles non réconcilié jamais servi');
+  assert.ok(!JSON.stringify(publiable(PAGES['ressources-parents'])).includes('25 critères'), 'chiffre infirmé (26 relevés le 14/12)');
+});
+t('liens internes : jamais de lien public vers une page non servie ; brouillon → URL de brouillon', () => {
+  assert.equal(lienPage('paris', { ...PAGES.paris, statut: 'a_valider' }), null);
+  assert.equal(lienPage('paris', go(PAGES.paris)), '/territoires/paris/');
+  assert.equal(lienPage('paris', PAGES.paris, { brouillon: true }), '/brouillons/territoires/paris/');
+  assert.equal(lienPage('ressources-parents', { ...go(PAGES['ressources-parents']), verifie_le: null }), null, 'GO non conforme : pas de lien');
+});
+
+const cases = lireJson('data/cases.json').cases;
+t('périmètre Paris : département Paris seulement (Neuilly Saint-Dominique exclu), « Paris » sans arrondissement conservé, arrondissements lus', () => {
+  assert.equal(estParisIntraMuros({ departement: 'Hauts-de-Seine', commune: 'Neuilly-sur-Seine' }), false);
+  assert.equal(estParisIntraMuros({ departement: 'Paris', commune: 'Paris' }), true);
+  assert.equal(estParisIntraMuros({ departement: 'Paris', commune: 'Paris 7e' }), true);
+  assert.equal(estParisIntraMuros({ departement: 'Seine-Saint-Denis', commune: 'Paris' }), false);
+  assert.equal(arrondissement({ commune: 'Paris 1er' }), 1); assert.equal(arrondissement({ commune: 'Paris' }), null);
+  const ids = cases.filter(estParisIntraMuros).map((c) => c.case_id);
+  assert.ok(!ids.includes('FR-2026-0022'), 'Saint-Dominique Neuilly ≠ Saint-Dominique Paris 7e');
+  assert.ok(ids.includes('FR-2026-0005'));
+  assert.ok(ids.includes('FR-2026-0001') && ids.includes('FR-2026-0002'), 'Aqueduc : deux procédures, deux entrées');
+});
+t('contacts : liens tel: au format international ou court, adresse mailto valide', () => {
+  const hrefs = JSON.stringify(PAGES).match(/"(tel|mailto):[^"]+"/g) ?? [];
+  assert.ok(hrefs.length >= 5);
+  for (const h of hrefs) assert.match(h, /^"(tel:(\+33\d{9}|1[17]|112|119)|mailto:[\w.-]+@[\w.-]+\.[a-z]{2,})"$/, h);
+  const tels = JSON.stringify(PAGES).match(/"tel":"[^"]+"/g) ?? [];
+  for (const h of tels) assert.match(h, /^"tel":"(\+33\d{9}|17|112|119)"$/, h);
+});
+t('sources : tout média de presse payant cité est marqué « accès partiel »', () => {
+  for (const s of toutesSources(PAGES.paris)) if (/Le Monde|Le Parisien|Le Figaro/.test(s.media)) assert.equal(s.acces, 'partiel', s.media);
+});
+t('rendu : statuts municipaux en termes attribués (« selon la Ville »), aucun ratio affaires / enquêtes, affaires calculées depuis l’artefact public', () => {
+  const r = src('web/src/components/pages-editoriales/ParisTransversal.astro');
+  assert.ok(r.includes("'Fait selon la Ville'") && r.includes("'En cours selon la Ville'"));
+  assert.ok(r.includes('idsAffichables(') && r.includes('estParisIntraMuros'), 'liste calculée, HOLD écartés');
+  assert.ok(!/235|179|203/.test(r), 'aucun chiffre d’enquêtes mis en rapport avec la liste');
+  assert.ok(r.includes('Relaxe frappée d’appel') && r.includes('APPEL_EN_COURS'), 'une relaxe sous appel n’est jamais affichée comme acquise (POC-09 Titon)');
+});
+t('routes : pages publiques générées seulement si pageServie ; brouillons seulement sous SNY_DRAFTS', () => {
+  assert.ok(src('web/src/pages/ressources/[page].astro').includes("pageServie('ressources-parents'"));
+  assert.ok(src('web/src/pages/territoires/[hub].astro').includes("pageServie('paris'"));
+  assert.ok(src('web/src/pages/brouillons/ressources/[...p].astro').includes("SNY_DRAFTS === '1'"));
+  assert.ok(src('web/src/layouts/Layout.astro').includes("lienPage('ressources-parents'"), 'menu : lien seulement si servie');
+});
+// Build public présent (après `npm run build`) : avant GO, aucune page ni lien public vers les deux pages.
+if (fs.existsSync('web/dist/index.html') && !fs.existsSync('web/dist/brouillons')) {
+  t('build public (web/dist) : avant GO, ni page ni lien vers /ressources/parents/ ou /territoires/paris/', () => {
+    const avantGo = Object.entries(PAGES).filter(([, p]) => p.statut !== 'publie').map(([s]) => PAGES_EDITORIALES[s].chemin);
+    for (const c of avantGo) assert.ok(!fs.existsSync(`web/dist${c}index.html`), c);
+    const html = ['index.html', 'territoires/index.html', 'territoires/paris-11e/index.html'].map((f) => src(`web/dist/${f}`)).join('');
+    for (const c of avantGo) assert.ok(!html.includes(`href="${c}"`), `lien public vers ${c}`);
+  });
+}
+// Build de revue présent : le hub Paris dit l'appel de Titon.
+if (fs.existsSync('web/dist/brouillons/territoires/paris/index.html')) {
+  t('brouillon Paris : Titon (POC-09) affiché « Relaxe frappée d’appel »', () => {
+    const h = src('web/dist/brouillons/territoires/paris/index.html');
+    const ligne = h.slice(h.indexOf('data-case="POC-09"'), h.indexOf('data-case="POC-09"') + 600);
+    assert.ok(ligne.includes('Relaxe frappée d’appel'), ligne.slice(0, 200));
+  });
+}
+console.log(`\n${n} contrôles — pages éditoriales OK`);

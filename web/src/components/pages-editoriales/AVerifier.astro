@@ -1,0 +1,10 @@
+---
+// Marqueur de revue (brouillon seulement) : affirmation retirée du rendu public tant qu'elle n'est pas vérifiée.
+interface Props { motif?: string }
+const { motif } = Astro.props;
+---
+<span class="a-verifier" data-a-verifier>À VÉRIFIER — retiré du rendu public{motif ? ` : ${motif}` : ''}</span>
+
+<style>
+  .a-verifier { display: block; margin-top: 6px; padding: 3px 8px; background: #fff4e0; color: #7a4300; font: 0.7rem/1.4 var(--mono); }
+</style>
