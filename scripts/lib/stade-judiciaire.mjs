@@ -4,6 +4,9 @@
 // DOCTRINE (15/10/2026). Une suspension (même « à titre conservatoire ») ou une enquête ADMINISTRATIVE ne prouve aucune procédure policière
 // ou judiciaire ; une plainte seule ne prouve pas l'ouverture d'une enquête. Une affaire n'est publiable qu'avec une procédure policière ou
 // judiciaire DOCUMENTÉE. Le nombre d'articles ne compense jamais l'absence de preuve du stade : seules comptent les citations.
+// EXCEPTION (règle P, 14/12/2026, décision d'Adrien) : une PLAINTE relayée par la presse de qualité (≥ 2 éditeurs dont un titre de référence)
+// est publiable — elle reste affichée comme plainte, jamais promue. Évaluée avec les sources : lib/recoupement-reprise.stadePubliableSelonSources.
+// `stadePubliable` ci-dessous reste le test SANS sources (procédure établie), utilisé pour juger une progression d'état.
 //
 //   plainte < enquête < mise en examen < procès < condamnation                (relaxe : issue distincte, exige son marqueur)
 //   enquête établie = un acte concret (garde à vue, interpellation, perquisition, information judiciaire, saisine d'un juge d'instruction)

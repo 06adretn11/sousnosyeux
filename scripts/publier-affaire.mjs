@@ -18,7 +18,7 @@
 // =====================================================================
 import { readFileSync } from 'node:fs';
 import { connecter } from './lib/neon.mjs';
-import { stadePubliable } from './lib/stade-judiciaire.mjs';
+import { stadePubliableSelonSources } from './lib/recoupement-reprise.mjs';
 import { holdsPour } from './lib/holds.mjs';
 
 const A = process.argv.slice(2);
@@ -40,8 +40,10 @@ if (!c) { console.error(`${id} introuvable`); process.exit(1); }
 if (c.ps === 'publiée') { console.log(`${id} — déjà publiée en base → NO_PUBLIC_CHANGE (rien à écrire)`); process.exit(0); }
 if (c.ps !== 'candidate') refus.push(`statut « ${c.ps} » (attendu : candidate)`);
 if (!(c.f >= 8)) refus.push(`fiabilité ${c.f} < 8`);
-// Doctrine : publier exige une procédure policière ou judiciaire documentée (ni suspension seule, ni plainte seule).
-if (!stadePubliable(c.statut)) refus.push(`procédure policière ou judiciaire non établie (stade « ${c.statut} »)`);
+// Doctrine : publier exige une procédure policière ou judiciaire documentée (jamais une suspension seule) — ou une plainte relayée par la presse
+// de qualité (règle P du 14/12/2026 : ≥ 2 éditeurs dont un titre de référence parmi les sources rattachées).
+const stade = stadePubliableSelonSources(c.statut, await sql`select url from sources where case_id = ${id}`);
+if (!stade.ok) refus.push(`procédure policière ou judiciaire non établie (stade « ${c.statut} »${c.statut === 'plainte' ? ` : ${stade.motif.replace(/^procédure policière ou judiciaire non établie \((.*)\)$/, '$1')}` : ''})`);
 const revues = await sql`select reviewed_by, decision::text d, comment from reviews where case_id = ${id}`;
 if (!revues.some((r) => r.d === 'validé' && /^Adrien/.test(r.reviewed_by))) refus.push('aucune revue « validé » d’Adrien');
 if (revues.some((r) => r.d === 'retirer')) refus.push('une revue « retirer » existe');

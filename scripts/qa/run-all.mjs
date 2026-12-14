@@ -228,6 +228,11 @@ export const ETAPES = [
     bloquant: true,
   },
   {
+    nom: 'Une affaire, un rapprochement · RAPPROCHER ET PUBLIER (état cité + GO en un clic) · doublon : deux établissements nommés différents ne se bloquent pas ; rejeu Lamarck',
+    script: 'scripts/qa/test-rapprocher-publier.mjs',
+    bloquant: true,
+  },
+  {
     nom: 'Recherche complémentaire — une affaire repérée par un seul article est corroborée par une recherche par établissement et commune (sans fenêtre de dates) ; rejeu Saint-Genès',
     script: 'scripts/qa/test-recherche-complementaire.mjs',
     bloquant: true,

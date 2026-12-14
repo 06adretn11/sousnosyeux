@@ -56,6 +56,8 @@ const faux = (etat = {}) => async (strings, ...vals) => {
   const cas = (etat.cas || F.cas);
   if (/from cases c where c\.case_id/.test(q)) { const k = cas[vals[0]]; if (!k) return []; const { sources, ...c } = k; return [c]; }
   if (/from sources where case_id/.test(q)) return (cas[vals[0]]?.sources || []).map(({ page, ...s }) => s);
+  // Examen « RAPPROCHER ET PUBLIER » (lib/rapprocher-publier) : hors du sujet de ce banc (couvert par test-rapprocher-publier) — affaire non lue.
+  if (/from cases where case_id = /.test(q)) return [];
   throw new Error('requête non prévue : ' + q.slice(0, 100));
 };
 const lancer = (ordre, { index = F.index, etat = {}, contexte = { analyses: [], dry: false } } = {}) => (async () => {

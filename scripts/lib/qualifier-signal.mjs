@@ -27,6 +27,8 @@ import { evaluerPublication } from './publication-gates.mjs';
 import { recoupementParReprise } from './recoupement-reprise.mjs';
 import { geocoderCommune } from './geocoder-commune.mjs';
 import { localisationDe } from './proposition-publication.mjs';
+import { dossierRapprocherPublier, poserPublier } from './rapprocher-publier.mjs';
+import { holdsPour } from './holds.mjs';
 
 export const ENUMS = {
   type_structure: ['crèche', 'maternelle', 'élémentaire', 'collège', 'lycée', 'périscolaire', 'centre de loisirs', 'internat', 'autre'],
@@ -488,6 +490,55 @@ export function decisionJumelle(row, casConnus, nouveau = null) {
   return { action: 'attente', motif: 'même affaire qu’une proposition validée dont la fiche n’existe pas encore' };
 }
 
+/**
+ * Rapprochement OUVERT vers une affaire : sans décision (envoyé ou non) ou mis de côté (REVIEW), non remplacé par une décision machine, < 45 jours.
+ * Le plus récent sans décision l'emporte ; à défaut, le plus récent mis de côté.
+ * @returns {Promise<null|{pid:string, dedup_key:string, recommendation:string, attach_case_id:string, payload:object, decision:string|null, applied_at:any, envoye:boolean}>}
+ */
+export async function chercherRapprochementOuvert(sql, case_id) {
+  const rows = await sql`select proposal_id::text pid, dedup_key, recommendation, attach_case_id, payload, decision::text decision, applied_at, decided_by,
+                                exists (select 1 from telegram_envois t where t.cle = proposal_id::text) as envoye
+                           from new_case_proposals
+                          where attach_case_id = ${case_id} and payload ? 'attach' and created_at > now() - interval '45 days'
+                            and (decision is null or decision = 'REVIEW_REQUIRED')
+                          order by created_at desc`;
+  const vivants = rows.filter((r) => r.attach_case_id === case_id && r.payload?.attach && !MACHINE_RE.test(r.decided_by || ''));
+  return vivants.find((r) => !r.decision && !r.applied_at) || vivants.find((r) => r.decision === 'REVIEW_REQUIRED') || null;
+}
+
+/**
+ * Que faire d'un rapprochement NOUVEAU vers une affaire qui a déjà un rapprochement ouvert ? Même doctrine que decisionJumelle :
+ * jamais modifié en place une fois envoyé ; une mise de côté de l'éditeur n'est pas rejouée (la consolidation explicite passe par
+ * scripts/consolider-rapprochement.mjs).
+ * @returns {{action:'fusion'|'remplacer'|'ecarte', motif:string}}
+ */
+export function decisionRapprochementJumeau(row, nouveau) {
+  if (row.decision === 'REVIEW_REQUIRED') return { action: 'ecarte', motif: 'même affaire qu’un rapprochement mis de côté par l’éditeur : sa décision n’est pas rejouée' };
+  if (!row.envoye) return { action: 'fusion', motif: 'même affaire qu’un rapprochement ouvert : articles ajoutés' };
+  const m = changementMateriel(row.payload, nouveau);
+  return m.materiel
+    ? { action: 'remplacer', motif: `même affaire qu’un rapprochement déjà envoyé : ${m.raison}` }
+    : { action: 'ecarte', motif: 'même affaire qu’un rapprochement déjà envoyé : rien de nouveau à décider' };
+}
+
+/** Deux rapprochements vers la MÊME affaire → un seul : articles, preuves, mesures réunis (fusionner) ; articles nouveaux et analyse réunis (attach). */
+export function fusionnerRapprochement(base, ajout) {
+  const out = fusionner(base, ajout);
+  const a = { ...(base.attach || {}) }, b = ajout.attach || {};
+  const vu = new Set((a.nouvelles || []).map((x) => canonique(x.url)));
+  a.nouvelles = [...(a.nouvelles || []), ...(b.nouvelles || []).filter((x) => !vu.has(canonique(x.url)) && vu.add(canonique(x.url)))];
+  a.pourquoi = [...new Set([...(a.pourquoi || []), ...(b.pourquoi || [])])].slice(0, 6);
+  a.contre = [...new Set([...(a.contre || []), ...(b.contre || [])])]
+    // un manque levé par l'autre jeu d'articles (« un seul article nomme l'établissement ») n'est plus un manque quand l'établissement est concordant
+    // (`\S*`, pas `\w*` : en JavaScript `\w` ne reconnaît pas « é » — « mentionné » échappait au filtre)
+    .filter((x) => !(/n.est mentionn\S* que par un seul/i.test(x) && (a.pourquoi || []).some((p) => /établissement concordant/.test(p))))
+    .slice(0, 5);
+  a.divergence = a.contre.join(' · ') || null;
+  if (a.incertitude !== b.incertitude) a.incertitude = [a.incertitude, b.incertitude].includes('élevée') ? 'élevée' : a.incertitude || b.incertitude;
+  out.attach = a;
+  return out;
+}
+
 // Décideur MACHINE (lib/decision-machine.mjs) : une proposition ainsi décidée a été REMPLACÉE, elle n'est ni un refus ni une validation humaine.
 export { MACHINE_RE, DECIDEUR_MACHINE };
 
@@ -868,16 +919,33 @@ async function evaluerInterne({ sql, index, signal, modele, cle, cache = new Map
     // Rapprochement FORT (ATTACH proposé d'emblée) seulement si une preuve d'identité existe : « même commune » ou « même rôle »
     // ne suffisent jamais. Sinon REVIEW : l'humain compare les deux jeux de sources et tranche (RAPPROCHER / CRÉER / REVIEW).
     const { bloc, force } = await construireAttach({ k, c, lues, nouvelles, res, geo: geoDe(cible), cache, partiel });
+    const nouveauP = {
+      ...base, fiche, etablissement_nomme: nomme, attach: bloc, rapprochement_ecarte: ecartes[0] || null,
+      possible_matches_sny: [{ case_id: k.case_id, etablissement: k.etablissement, role: k.role, statut: k.statut }],
+      avertissement: force === 'forte' ? c.ambiguite : 'rapprochement non démontré : ' + (bloc.contre[0] || 'identification incomplète').slice(0, 150),
+    };
+    // « RAPPROCHER ET PUBLIER » (lib/rapprocher-publier) : examiné sur le dossier tel qu'il serait APRÈS le clic, jamais hérité d'une version antérieure.
+    const finaliser = async (pl) => poserPublier(pl, await dossierRapprocherPublier({ sql, case_id: k.case_id, payload: pl, geocoder, holds: holdsPour('carte') }));
+    // UNE AFFAIRE, UN RAPPROCHEMENT OUVERT (14/12/2026, Lamarck : deux messages RAPPROCHER vers FR-2026-0153 à deux minutes d'intervalle, l'un
+    // contenant l'autre). La clé `attach|<affaire>|<url>` change avec chaque article : elle ne protège de rien. Le rapprochement ouvert sur la même
+    // affaire est ENRICHI (non envoyé), REMPLACÉ par une version consolidée (envoyé, fait nouveau matériel), ou le signal se tait.
+    const jr = await chercherRapprochementOuvert(sql, k.case_id);
+    if (jr) {
+      const d = decisionRapprochementJumeau(jr, nouveauP);
+      if (d.action === 'fusion') return { statut: 'fusion', motif: d.motif, cout: ext.cout, fusion: { proposal_id: jr.pid, payload: await finaliser(fusionnerRapprochement(jr.payload, nouveauP)) } };
+      if (d.action === 'remplacer') {
+        const pl = await finaliser(fusionnerRapprochement(jr.payload, nouveauP));
+        return { statut: 'remplace', motif: d.motif, cout: ext.cout, remplace: { proposal_id: jr.pid, dedup_key: cleVersion(jr.dedup_key), recommendation: jr.recommendation, attach_case_id: jr.attach_case_id,
+          payload: { ...pl, remplace: { pid8: jr.pid.slice(0, 8), motif: d.motif } } } };
+      }
+      return { statut: 'ecarte', motif: d.motif, cout: ext.cout, proposition_jumelle: jr.pid };
+    }
     return {
       statut: 'propose', motif: force === 'forte' ? 'rattachement proposé' : 'rattachement à arbitrer', cout: ext.cout,
       proposition: {
         dedup_key: `attach|${k.case_id}|${aplatir(canonique(nouvelles[0].url)).slice(-60)}`,
         recommendation: force === 'forte' ? 'ATTACH_EXISTING' : 'REVIEW', attach_case_id: k.case_id,
-        payload: {
-          ...base, fiche, etablissement_nomme: nomme, attach: bloc, rapprochement_ecarte: ecartes[0] || null,
-          possible_matches_sny: [{ case_id: k.case_id, etablissement: k.etablissement, role: k.role, statut: k.statut }],
-          avertissement: force === 'forte' ? c.ambiguite : 'rapprochement non démontré : ' + (bloc.contre[0] || 'identification incomplète').slice(0, 150),
-        },
+        payload: await finaliser(nouveauP),
       },
     };
   }
@@ -954,7 +1022,9 @@ export async function dossierPublication({ c, fiche, nomme, evidence, indep, rec
     sources: evidence.map((e) => ({ url: e.url, media: e.media })), holds: new Set(), autres: [] });
   const non = [...g.raisons];
   // Doublon / identité : une affaire voisine de même rôle, ou un établissement non nommé avec des voisines, n'est pas résolue.
-  const memeRole = voisins.filter((v) => v.role === c.role_mis_en_cause || v.role === 'autre' || c.role_mis_en_cause === 'autre');
+  // Une voisine dont l'établissement NOMMÉ diffère de celui, nommé, du signal n'est pas un doublon (Lamarck / Vandrezanne, 14/12/2026).
+  const memeRole = voisins.filter((v) => (v.role === c.role_mis_en_cause || v.role === 'autre' || c.role_mis_en_cause === 'autre')
+    && !(nomme && comparerEtablissements({ nom: c.etablissement, nomme: true }, { nom: v.etablissement }).etat === 'contradiction'));
   if (memeRole.length) non.push(`doublon possible avec ${memeRole.map((v) => v.case_id).join(', ')}`);
   else if (!nomme && voisins.length) non.push('identité non résolue (établissement non nommé, affaires voisines dans la commune)');
   let loc = null;
