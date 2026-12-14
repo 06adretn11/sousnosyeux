@@ -928,6 +928,40 @@
       }
     },
     {
+      "id": "0cfab5504386",
+      "nature": "parole",
+      "libelle": "Parole attribuée — cette mère : « Depuis qu'il a commencé à parler, il ne s'arrête plus de me parler »",
+      "realisation": "inconnue",
+      "portee": "établissement",
+      "acteur": "cette mère",
+      "territoire": null,
+      "date": null,
+      "periode": "2026-09",
+      "source": {
+        "media": "France Info",
+        "url": "https://www.franceinfo.fr/societe/education/violences-dans-le-periscolaire/temoignages-realiser-que-quelqu-un-a-brise-ton-enfant-c-est-impardonnable-la-colere-des-parents-apres-de-nouvelles-accusations-de-violences-sexuelles-dans-le-periscolaire-a-paris_8327787.html",
+        "publie_le": "2026-12-13"
+      },
+      "parole": {
+        "acteur": "cette mère",
+        "qualite": null,
+        "citations": [
+          {
+            "texte": "Depuis qu'il a commencé à parler, il ne s'arrête plus de me parler"
+          }
+        ],
+        "extrait_partiel": false,
+        "contexte": "propos rapportés par le média, locuteur et qualité tels qu’écrits."
+      },
+      "etablissement": "école maternelle Vandrezanne",
+      "case_id": "FR-2026-0151",
+      "event_id": null,
+      "destinations": {
+        "fiche": "FR-2026-0151",
+        "hubs": []
+      }
+    },
+    {
       "id": "0d05a28a6d70",
       "nature": "parole",
       "libelle": "Parole attribuée — une personne citée par l’article : « A l'issue, le mis en cause a été déféré et jugé en comparution immédiate pour acquisition, détention d'images pédopornographiques, consultation habituelle d'un service de communication au public en ligne mettant à disposition l'image ou la représentation pornographique de mineurs, voyeurisme commis sur un mineur, utilisation d'un moyen pour apercevoir à son insu et sans son consentement ses parties intimes »",
@@ -2932,6 +2966,40 @@
       }
     },
     {
+      "id": "9ac743bf3b00",
+      "nature": "parole",
+      "libelle": "Parole attribuée — cette maman : « J'essaie de préserver son discours pour la brigade des mineurs. J'ai donc décidé de ne pas l'emmener voir un psychologue pour éviter qu'il raconte à nouveau cette histoire à une autre personne »",
+      "realisation": "inconnue",
+      "portee": "établissement",
+      "acteur": "cette maman",
+      "territoire": null,
+      "date": null,
+      "periode": null,
+      "source": {
+        "media": "France Info",
+        "url": "https://www.franceinfo.fr/societe/education/violences-dans-le-periscolaire/temoignages-realiser-que-quelqu-un-a-brise-ton-enfant-c-est-impardonnable-la-colere-des-parents-apres-de-nouvelles-accusations-de-violences-sexuelles-dans-le-periscolaire-a-paris_8327787.html",
+        "publie_le": "2026-12-13"
+      },
+      "parole": {
+        "acteur": "cette maman",
+        "qualite": null,
+        "citations": [
+          {
+            "texte": "J'essaie de préserver son discours pour la brigade des mineurs. J'ai donc décidé de ne pas l'emmener voir un psychologue pour éviter qu'il raconte à nouveau cette histoire à une autre personne"
+          }
+        ],
+        "extrait_partiel": false,
+        "contexte": "propos rapportés par le média, locuteur et qualité tels qu’écrits."
+      },
+      "etablissement": "école maternelle Vandrezanne",
+      "case_id": "FR-2026-0151",
+      "event_id": null,
+      "destinations": {
+        "fiche": "FR-2026-0151",
+        "hubs": []
+      }
+    },
+    {
       "id": "9b7f73883c60",
       "nature": "parole",
       "libelle": "Parole attribuée — le maire de Tarnos, Marc Mabillet : « Je ne suis pas forcément au courant de ce qui a été entrepris à Bayonne, à l'époque, nous avons appris de manière indirecte, par un usager du centre de loisirs de Tarnos, des agissements reprochés à cette personne dans son précédent poste »",
@@ -3118,6 +3186,40 @@
       "event_id": null,
       "destinations": {
         "fiche": "POC-05",
+        "hubs": []
+      }
+    },
+    {
+      "id": "a36318a513ff",
+      "nature": "parole",
+      "libelle": "Parole attribuée — Cassandre : « Il va me raconter d'autres scènes mettant en cause d'autres personnes »",
+      "realisation": "inconnue",
+      "portee": "établissement",
+      "acteur": "Cassandre",
+      "territoire": null,
+      "date": null,
+      "periode": "2026-09",
+      "source": {
+        "media": "France Info",
+        "url": "https://www.franceinfo.fr/societe/education/violences-dans-le-periscolaire/temoignages-realiser-que-quelqu-un-a-brise-ton-enfant-c-est-impardonnable-la-colere-des-parents-apres-de-nouvelles-accusations-de-violences-sexuelles-dans-le-periscolaire-a-paris_8327787.html",
+        "publie_le": "2026-12-13"
+      },
+      "parole": {
+        "acteur": "Cassandre",
+        "qualite": null,
+        "citations": [
+          {
+            "texte": "Il va me raconter d'autres scènes mettant en cause d'autres personnes"
+          }
+        ],
+        "extrait_partiel": false,
+        "contexte": "propos rapportés par le média, locuteur et qualité tels qu’écrits."
+      },
+      "etablissement": "école maternelle Vandrezanne",
+      "case_id": "FR-2026-0151",
+      "event_id": null,
+      "destinations": {
+        "fiche": "FR-2026-0151",
         "hubs": []
       }
     },
@@ -3402,6 +3504,40 @@
       }
     },
     {
+      "id": "bb68c329fa12",
+      "nature": "parole",
+      "libelle": "Parole attribuée — Annabelle : « Il nous a confirmé : 'Oui maman, moi aussi j'ai été embêté.' Mais au moment de donner des détails, il nous dit qu'il ne veut plus en parler »",
+      "realisation": "inconnue",
+      "portee": "établissement",
+      "acteur": "Annabelle",
+      "territoire": null,
+      "date": null,
+      "periode": null,
+      "source": {
+        "media": "France Info",
+        "url": "https://www.franceinfo.fr/societe/education/violences-dans-le-periscolaire/temoignages-realiser-que-quelqu-un-a-brise-ton-enfant-c-est-impardonnable-la-colere-des-parents-apres-de-nouvelles-accusations-de-violences-sexuelles-dans-le-periscolaire-a-paris_8327787.html",
+        "publie_le": "2026-12-13"
+      },
+      "parole": {
+        "acteur": "Annabelle",
+        "qualite": null,
+        "citations": [
+          {
+            "texte": "Il nous a confirmé : 'Oui maman, moi aussi j'ai été embêté.' Mais au moment de donner des détails, il nous dit qu'il ne veut plus en parler"
+          }
+        ],
+        "extrait_partiel": false,
+        "contexte": "propos rapportés par le média, locuteur et qualité tels qu’écrits."
+      },
+      "etablissement": "école maternelle Vandrezanne",
+      "case_id": "FR-2026-0151",
+      "event_id": null,
+      "destinations": {
+        "fiche": "FR-2026-0151",
+        "hubs": []
+      }
+    },
+    {
       "id": "bd3aa2b9e72a",
       "nature": "parole",
       "libelle": "Parole attribuée — Philippe*, père d'une enfant ayant porté plainte : « On est heureux qu'il y ait un appel, mais à ce stade, l'appel ne concerne pas notre enfant »",
@@ -3658,6 +3794,40 @@
       "event_id": null,
       "destinations": {
         "fiche": "FR-2026-0030",
+        "hubs": []
+      }
+    },
+    {
+      "id": "c9b2a716ede3",
+      "nature": "parole",
+      "libelle": "Parole attribuée — Cassandre : « comme une chute libre sauf que vous ne touchez jamais le sol »",
+      "realisation": "inconnue",
+      "portee": "établissement",
+      "acteur": "Cassandre",
+      "territoire": null,
+      "date": null,
+      "periode": "2026-09",
+      "source": {
+        "media": "France Info",
+        "url": "https://www.franceinfo.fr/societe/education/violences-dans-le-periscolaire/temoignages-realiser-que-quelqu-un-a-brise-ton-enfant-c-est-impardonnable-la-colere-des-parents-apres-de-nouvelles-accusations-de-violences-sexuelles-dans-le-periscolaire-a-paris_8327787.html",
+        "publie_le": "2026-12-13"
+      },
+      "parole": {
+        "acteur": "Cassandre",
+        "qualite": null,
+        "citations": [
+          {
+            "texte": "comme une chute libre sauf que vous ne touchez jamais le sol"
+          }
+        ],
+        "extrait_partiel": false,
+        "contexte": "propos rapportés par le média, locuteur et qualité tels qu’écrits."
+      },
+      "etablissement": "école maternelle Vandrezanne",
+      "case_id": "FR-2026-0151",
+      "event_id": null,
+      "destinations": {
+        "fiche": "FR-2026-0151",
         "hubs": []
       }
     },
@@ -3975,6 +4145,29 @@
       "event_id": null,
       "destinations": {
         "fiche": "FR-2026-0137",
+        "hubs": []
+      }
+    },
+    {
+      "id": "e8852ce92d97",
+      "nature": "mesure",
+      "libelle": "Selon la presse, des mesures d’information et d’accompagnement des familles ont été annoncées.",
+      "realisation": "annoncée",
+      "portee": "établissement",
+      "acteur": "mairie",
+      "territoire": "Le Perreux-sur-Marne",
+      "date": null,
+      "periode": null,
+      "source": {
+        "media": "Ouest-France",
+        "url": "https://www.ouest-france.fr/faits-divers/agression-sexuelle/val-de-marne-un-animateur-periscolaire-vise-par-plusieurs-plaintes-pour-agressions-sexuelles-sur-des-enfants-4c3b8aac-df78-11f1-8a68-1e9f9f2c4ff6",
+        "publie_le": "2026-11-13"
+      },
+      "etablissement": "Germaine-Sablon",
+      "case_id": "FR-2026-0148",
+      "event_id": null,
+      "destinations": {
+        "fiche": "FR-2026-0148",
         "hubs": []
       }
     },
