@@ -15,7 +15,8 @@
 // Propriété : GSC_PROPERTY si fournie ; sinon celle à laquelle le compte a accès (préférence sc-domain:, puis https://sousnosyeux.org/).
 // =====================================================================
 import { createSign, createPrivateKey } from 'node:crypto';
-import { appendFileSync } from 'node:fs';
+import { appendFileSync, readFileSync } from 'node:fs';
+import { construireReferentiel, carteDemande, formaterCarte } from './lib/carte-demande.mjs';
 
 const SITEMAP = 'https://sousnosyeux.org/sitemap.xml';
 const CANDIDATES = ['sc-domain:sousnosyeux.org', 'https://sousnosyeux.org/'];
@@ -104,6 +105,13 @@ try {
   dire(`- Pages avec impressions (28 j) : ${pages.length}`);
   for (const p of pages.slice(0, 10)) dire(`  - ${p.keys[0].replace('https://sousnosyeux.org', '')} — ${p.impressions} imp. · ${p.clicks} clics · pos. ${p.position.toFixed(1)}`);
 } catch (e) { erreurs++; dire(`- **Performances en erreur (GSC_ERREUR_API)** : ${e.message}`); }
+
+// Carte de la demande (décision du 14/12/2026) : segments et décomptes seulement, jamais une requête (lib/carte-demande.mjs).
+// Informative : son échec n'invalide pas la lecture GSC (avertissement, pas d'erreur bloquante).
+try {
+  const cases = JSON.parse(readFileSync(new URL('../../data/cases.json', import.meta.url), 'utf8')).cases;
+  for (const ligne of formaterCarte(carteDemande(await periode(FIN, 28, ['query', 'page']), construireReferentiel(cases)))) dire(ligne);
+} catch (e) { dire(`- Carte de la demande indisponible : ${String(e.message).slice(0, 120)}`); console.log('::warning title=CARTE_DEMANDE::carte de la demande non calculée'); }
 
 try {
   const sm = (await api(`${site}/sitemaps`)).sitemap || [];

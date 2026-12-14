@@ -28,6 +28,13 @@ Budget : moins de 10 minutes de pilotage par semaine pour Adrien, en plus des 30
    - Ajouter une ligne au journal des KPI ci-dessous.
    - Le rapport QGMC ne contient qu'un renvoi d'une ligne vers ce rapport.
 
+## Stratégie d'impressions (décisions d'Adrien du 14/12/2026)
+
+1. **Moteur principal : l'offre.** Les impressions suivent les fiches indexées. Le rythme de publication reste éditorial, pas SEO.
+2. **Carte de la demande anonymisée (étape 1, décidée).** Chaque lundi, le job `mesure-seo` classe les requêtes en 5 segments : générique, territoire, établissement, marque, non classée (`scripts/seo/lib/carte-demande.mjs`). Il publie seulement des décomptes, les pages concernées et des termes du vocabulaire fixe ou des lieux tirés des fiches publiques. Une requête n'est jamais écrite, et le test `test-carte-demande.mjs` le garde. Usage : choisir les pages territoriales à ouvrir et les sujets génériques de l'étape 3.
+3. **Pages de demande générique (étape 3, retenue dans la stratégie de développement du site).** Il s'agit de pages sans nom ni lieu, qui répondent aux recherches génériques : quoi faire face à un soupçon, comment signaler, comment se déroule une affaire (plainte, enquête, jugement). Elles s'appuient sur des sources officielles et peuvent **citer des acteurs de terrain** (associations, collectifs), sur le modèle du bloc « acteurs de terrain » des fiches, dans l'espoir de relais. Chaque page passe par le circuit éditorial habituel (proposition, GO, projection, vérification) et respecte CLAUDE.md §4. Volumes : uniquement les requêtes de la GSC (segment générique) tant que SNY n'a pas son propre accès à un outil de mots-clés. L'accès Google Ads de QGMC ne sert jamais à SNY.
+4. **Autorité.** Le 14/12, Adrien confirme que la référence Wikidata vers une fiche SNY **n'a pas été posée par le projet** : c'est un signal extérieur. Aucune démarche de lien n'est engagée sans GO éditorial.
+
 ## Journal des KPI
 
 Légende : `n.d.` = indisponible (accès manquant) ; `~` = estimation.

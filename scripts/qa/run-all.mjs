@@ -293,6 +293,11 @@ export const ETAPES = [
     bloquant: true,
   },
   {
+    nom: 'Carte de la demande SEO — segments et décomptes seulement ; aucune requête de recherche ne sort dans le résumé public',
+    script: 'scripts/qa/test-carte-demande.mjs',
+    bloquant: true,
+  },
+  {
     nom: 'Première fiche d’une affaire DÉSIGNÉE — hors périmètre du relais seulement ; HOLD, retrait, fiche approuvée, proposition en attente toujours contrôlés ; aucune publication',
     script: 'scripts/qa/test-premiere-fiche-designee.mjs',
     bloquant: true,
