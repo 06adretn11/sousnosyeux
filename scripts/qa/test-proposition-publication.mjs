@@ -149,9 +149,12 @@ console.log(`\n  ${n} contrôles : OK\n`);
   t('création naturelle : candidate jamais validée, critères de publication satisfaits ⇒ AWAITING_CREATION (un rattachement n’est PAS une validation)', () => {
     assert.equal(ex()?.etat, 'AWAITING_CREATION');
   });
-  t('création naturelle : critère non satisfait (fiabilité 6 < 8, ou plainte seule) ⇒ rien proposé (aucune création sur le seul nombre de sources)', () => {
+  t('création naturelle : critère non satisfait (fiabilité 6 < 8, ou plainte rapportée par un seul éditeur) ⇒ rien proposé (aucune création sur le seul nombre de sources)', () => {
     assert.equal(ex({ fiabilite_info_10: 6 }), null);
-    assert.equal(ex({ statut_judiciaire: 'plainte' }), null);
+    assert.equal(etatPublication({ ...cand, statut_judiciaire: 'plainte' }, { revues: [rattachement], sources: srcs.slice(0, 1), holds: new Set(), autres: [], artefact: new Map() }), null);
+  });
+  t('règle P (14/12/2026) : plainte relayée par Le Monde ET Sud Ouest ⇒ proposable comme toute affaire publiable', () => {
+    assert.equal(ex({ statut_judiciaire: 'plainte' })?.etat, 'AWAITING_CREATION');
   });
   t('création naturelle : une décision « à corriger » d’Adrien reste décisive (BLOCKED, jamais une proposition de création)', () => {
     assert.equal(ex({}, [rattachement, { reviewed_by: 'Adrien (Decision Pack)', decision: 'à corriger', comment: 'REVIEW — chercher la structure' }])?.etat, 'BLOCKED');

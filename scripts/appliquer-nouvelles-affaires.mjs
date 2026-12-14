@@ -36,6 +36,8 @@ import { prevenir, prevenirUneFois, phrasePublication, esc } from './lib/preveni
 import { argsPublierAffaire, motifRefus } from './lib/proposition-publication.mjs';
 import { verifierCreation, candidatsPertinents } from './lib/garde-creation.mjs';
 import { execFileSync } from 'node:child_process';
+import { TYPE_EVENEMENT_ETAT } from './lib/rapprocher-publier.mjs';
+import { libellePublic } from './lib/etat-affaire.mjs';
 
 const ECRIRE = process.argv.includes('--ecrire');
 const CI = !!process.env.CI;
@@ -232,7 +234,8 @@ Autorisation de la PAGE enregistrée en base ; l’affaire n’est pas modifiée
       }
       const sources = p.attach.nouvelles.map((s) => ({ url: s.url, media: s.media, d: s.d || p.date_source || null }));
       const inst = p.institutionnel && p.institutionnel.libelle_public ? p.institutionnel : null;
-      if (!ECRIRE) { console.log(`  rattacherait ${sources.length} source(s) à ${cible}${inst ? ` + événement institutionnel (${inst.mesure}, ${inst.realisation})` : ''}`); continue; }
+      const pb = p.attach.publier || null;   // RAPPROCHER ET PUBLIER : le même clic porte l'état cité et le GO de publication
+      if (!ECRIRE) { console.log(`  rattacherait ${sources.length} source(s) à ${cible}${inst ? ` + événement institutionnel (${inst.mesure}, ${inst.realisation})` : ''}${pb ? `${pb.etat ? ` + état « ${pb.etat.de} » → « ${pb.etat.vers} »` : ''} + GO publication (RAPPROCHER ET PUBLIER)` : ''}`); continue; }
       const o = await rattacherSources(sql, {
         case_id: cible, sources, par: 'Adrien (Telegram, Discovery)', balise,
         commentaire: `RAPPROCHER — ${sources.length} article(s) rattaché(s) à cette affaire sur décision de l'éditeur. Aucun changement d'état ni d'établissement.`,
@@ -253,10 +256,54 @@ Autorisation de la PAGE enregistrée en base ; l’affaire n’est pas modifiée
           console.log(`  + événement institutionnel (${inst.mesure}, ${inst.realisation}) — état judiciaire inchangé`);
         }
       }
-      await sql`update new_case_proposals set applied_at = now() where proposal_id = ${r.pid}::uuid and applied_at is null`;
-      console.log(`  ${cible} : ${o.ajoutees} source(s) ajoutée(s)`);
-      await prevenir(`📌 <b>Appliqué en base</b> — rapprochement\n${esc(cible)} : ${o.ajoutees} source(s) ajoutée(s)${evInst ? `\nÉvénement institutionnel consigné : ${esc(inst.libelle_public)} (${inst.realisation})` : ''}\nÉtat judiciaire inchangé. ${phrasePublication(kc.pub)}`);
+      if (!pb) {
+        await sql`update new_case_proposals set applied_at = now() where proposal_id = ${r.pid}::uuid and applied_at is null`;
+        console.log(`  ${cible} : ${o.ajoutees} source(s) ajoutée(s)`);
+        await prevenir(`📌 <b>Appliqué en base</b> — rapprochement\n${esc(cible)} : ${o.ajoutees} source(s) ajoutée(s)${evInst ? `\nÉvénement institutionnel consigné : ${esc(inst.libelle_public)} (${inst.realisation})` : ''}\nÉtat judiciaire inchangé. ${phrasePublication(kc.pub)}`);
+        rattachees++;
+        continue;
+      }
+      // --- RAPPROCHER ET PUBLIER : état cité puis GO de publication (lib/rapprocher-publier). Rejouable : chaque écriture est gardée.
       rattachees++;
+      const clore = (note) => sql`update new_case_proposals set applied_at = now(), decision_comment = left(coalesce(decision_comment, '') || ${note}, 500)
+                                where proposal_id = ${r.pid}::uuid and applied_at is null`;
+      const refuser = async (motif) => {
+        await clore(' · publication non effectuée : ' + motif);
+        console.log(`  REFUS : ${motif}`);
+        await prevenirUneFois(sql, { cle: id8, resultat: 'refus_publication', texte: `⚠️ <b>Rapprochement appliqué, publication NON effectuée</b> — ${esc(cible)} (${id8})\n${o.ajoutees} source(s) ajoutée(s).\n${esc(motif)}\nRien n’a été publié ; l’affaire reste candidate. Ton GO est conservé : une correction factuelle est nécessaire, pas un nouveau GO.` });
+        notees++;
+      };
+      const [kn] = await sql`select publication_status::text ps, statut_judiciaire::text st from cases where case_id = ${cible}`;
+      if (kn.ps !== 'candidate') { await refuser(`l’affaire n’est plus candidate (« ${kn.ps} »)`); continue; }
+      let etatChange = false;
+      if (pb.etat && kn.st !== pb.etat.vers) {
+        if (kn.st !== pb.etat.de) { await refuser(`état en base « ${kn.st} », attendu « ${pb.etat.de} » : l’état n’a pas été modifié`); continue; }
+        const [src] = await sql`select source_id from sources where case_id = ${cible} and url = ${pb.etat.citation.url} limit 1`;
+        if (!src) { await refuser('l’article qui établit le nouvel état n’est pas rattaché à l’affaire'); continue; }
+        // Un seul énoncé : l'événement (append-only) et l'état courant changent ensemble, seulement si l'état est toujours celui que le message montrait.
+        const [ok] = await sql`
+          with maj as (
+            update cases set statut_judiciaire = ${pb.etat.vers}::statut_judiciaire, crit_statut_clair = true, updated_at = now()
+             where case_id = ${cible} and statut_judiciaire = ${pb.etat.de}::statut_judiciaire returning case_id),
+          ev as (
+            insert into case_events (case_id, event_date, event_type, statut_apres, libelle_public, source_id)
+            select ${cible}, null::date, ${TYPE_EVENEMENT_ETAT[pb.etat.vers]}::case_event_type, ${pb.etat.vers}::statut_judiciaire, ${libellePublic(pb.etat.vers)}, ${src.source_id}::uuid
+             where exists (select 1 from maj) returning event_id)
+          select (select count(*)::int from maj) n`;
+        if (!ok?.n) { await refuser('l’état de l’affaire a changé pendant l’application : rien modifié'); continue; }
+        etatChange = true;
+        console.log(`  état « ${pb.etat.de} » → « ${pb.etat.vers} » (citation rattachée)`);
+      }
+      // Une seule fois : un échec technique de la publication rejoue ce bloc au passage suivant (écritures gardées, message non répété).
+      await prevenirUneFois(sql, { cle: id8, resultat: 'rapprocher_publier', texte: `📌 <b>Appliqué en base</b> — rapprochement\n${esc(cible)} : ${o.ajoutees} source(s) ajoutée(s)${evInst ? `\nÉvénement institutionnel consigné : ${esc(inst.libelle_public)} (${inst.realisation})` : ''}${etatChange ? `\nÉtat judiciaire : « ${esc(pb.etat.de)} » → « ${esc(pb.etat.vers)} » (${esc(pb.etat.citation.media || 'média')}).` : ''}\nGO publication enregistré par ce même clic (RAPPROCHER ET PUBLIER) : exécution en cours.` });
+      const g = await publierGo({ cid: cible, id8, loc: pb.localisation, go: `Telegram RAPPROCHER ET PUBLIER ${id8}` });
+      if (g.etat === 'ok') {
+        await clore(' · GO publication appliqué (RAPPROCHER ET PUBLIER)');
+        console.log('  GO publication appliqué (RAPPROCHER ET PUBLIER)');
+        await prevenir(`🗳 <b>GO publication appliqué</b> — ${esc(cible)} (${id8})\nAutorisation enregistrée en base : l’affaire n’est PAS encore visible. Projection, QA, déploiement et vérification du site suivent ; « Publié et vérifié » ne sera annoncé qu’après lecture du site servi.`);
+        publiees++;
+      } else if (g.etat === 'refus') await refuser(g.motif);
+      else { console.log(`  échec technique de la publication, réessayé au prochain passage : ${g.motif}`); refusees++; }
     } else {
       if (ECRIRE) await sql`update new_case_proposals set applied_at = now() where proposal_id = ${r.pid}::uuid and applied_at is null`;
       notees++;

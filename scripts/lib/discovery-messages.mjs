@@ -475,8 +475,17 @@ export function messageRapprochement(p, recommendation) {
   const masquees = sources.length - montrees.length;
   const pour = (a.pourquoi || []).map((x) => `• ${esc(cut(x, 160))}`);
   const contre = a.contre?.length ? a.contre : (a.divergence ? [a.divergence] : []);
+  const pub = a.publier;
+  // RAPPROCHER ET PUBLIER (lib/rapprocher-publier) : le contrat du bouton est écrit en entier — ce qui est rattaché, l'état qui change et la
+  // citation qui l'établit, la publication autorisée (pas le relais social), la localisation acceptée et les réserves.
+  const lignePublier = pub ? [
+    `🔗📢 RAPPROCHER ET PUBLIER : j’ajoute ces ${(a.nouvelles || []).length} article(s) aux sources de ${esc(a.case_id)}`
+      + (pub.etat ? `, son état passe de « ${esc(pub.etat.de)} » à « ${esc(pub.etat.vers)} » (« ${esc(cut(pub.etat.citation.quote, 150))} », ${esc(pub.etat.citation.media || 'média')})` : ', son état judiciaire est inchangé')
+      + `${p.institutionnel ? ', l’événement institutionnel est consigné' : ''}, et j’autorise la publication de l’affaire sur SNY (pas son relais social : proposition distincte), localisation ${pub.localisation?.type === 'documentee' ? 'documentée' : 'approximative (centre de commune)'} acceptée.`,
+    `Réserves : ${esc((pub.reserves || []).join(' ; ') || 'aucune')}. Les contrôles de publication sont rejoués au clic : si l’un bloque, rien n’est publié et tu reçois le motif.`,
+  ] : [];
   return [
-    `🆕 <b>DISCOVERY</b> · 🔗 ${fort ? 'RAPPROCHEMENT PROPOSÉ' : 'RAPPROCHEMENT À ARBITRER'}`,
+    `🆕 <b>DISCOVERY</b> · 🔗 ${pub ? 'RAPPROCHEMENT ET PUBLICATION PROPOSÉS' : fort ? 'RAPPROCHEMENT PROPOSÉ' : 'RAPPROCHEMENT À ARBITRER'}`,
     ligneRemplace(p),
     '',
     '<b>NOUVEAU SIGNAL</b>',
@@ -501,7 +510,8 @@ export function messageRapprochement(p, recommendation) {
     `\nIncertitude : ${a.incertitude || (fort ? 'modérée' : 'élevée')}`,
     '',
     '<b>DÉCISION</b>',
-    `🔗 RAPPROCHER : ajouter ces articles aux sources de l’affaire existante (son état judiciaire n’est pas modifié)${p.institutionnel ? ' et consigner l’événement institutionnel signalé' : ''}.`,
+    ...(pub ? lignePublier : [`🔗 RAPPROCHER : ajouter ces articles aux sources de l’affaire existante (son état judiciaire n’est pas modifié)${p.institutionnel ? ' et consigner l’événement institutionnel signalé' : ''}.`]),
+    !pub && a.publication_non?.length ? `🚫 Publication non proposée avec ce rapprochement : ${esc(cut(a.publication_non.join(' ; '), 220))}.` : '',
     modeCreation(recommendation, p) === 'PENDING'
       ? `⏳ CRÉER (preuves à compléter) : nouvelle affaire distincte, candidate NON publiable — manque : ${preuvesDe(p, recommendation).manques.join(' ; ') || 'à confirmer'}.`
       : '🆕 CRÉER : nouvelle affaire distincte (candidate, non publiée).',
@@ -542,7 +552,8 @@ export function boutons(recommendation, cle, payload = null) {
     ? { text: '⏳ CRÉER (preuves à compléter)', callback_data: `sny:NC:PENDING:${cle}` }
     : { text: payload?.attach ? '🆕 CRÉER' : payload?.publication_directe ? '📢 VALIDER ET PUBLIER' : '✅ VALIDATE', callback_data: `sny:NC:VALIDATE:${cle}` };
   if (payload ? !!payload.attach : recommendation === 'ATTACH_EXISTING') {
-    return { inline_keyboard: [[{ text: '🔗 RAPPROCHER', callback_data: `sny:NC:ATTACH:${cle}` }, creer], r2] };
+    // RAPPROCHER ET PUBLIER : même callback ATTACH (le Worker n'est pas modifié) ; c'est le payload (`attach.publier`) qui porte le GO, relu à l'application.
+    return { inline_keyboard: [[{ text: payload?.attach?.publier ? '🔗📢 RAPPROCHER ET PUBLIER' : '🔗 RAPPROCHER', callback_data: `sny:NC:ATTACH:${cle}` }, creer], r2] };
   }
   return { inline_keyboard: [[creer, ...r2]] };
 }
