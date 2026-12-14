@@ -102,7 +102,8 @@ function caseYear(c: typeof allCases[0]): string {
       </span>
       <span class="info-sep" aria-hidden="true">·</span>
       <span class="info-tagline">Sources presse publiques · présomption d'innocence respectée</span>
-      <a href="/methodologie/" class="info-link">Méthodologie →</a>
+      <a href="/methodologie/" class="info-link info-link--methodo">Méthodologie →</a>
+      <a href="#recherche-affaire" class="info-link info-link--recherche" id="lien-recherche">Rechercher</a>
     </div>
   </div>
 
@@ -151,10 +152,17 @@ function caseYear(c: typeof allCases[0]): string {
     <!-- Sidebar liste des affaires -->
     <aside class="sidebar" aria-label="Liste des affaires">
       <div class="sidebar-head">
-        <span class="sidebar-title">Affaires</span>
-        <span class="sidebar-count" id="sidebar-count">{geocodedCount} résultats</span>
+        <div class="sidebar-head-row">
+          <span class="sidebar-title">Affaires</span>
+          <span class="sidebar-count" id="sidebar-count" role="status">{geocodedCount} résultats</span>
+        </div>
+        <div class="sidebar-search">
+          <label for="recherche-affaire">Rechercher une affaire</label>
+          <input type="search" id="recherche-affaire" placeholder="Établissement ou commune" autocomplete="off" enterkeyhint="search" />
+        </div>
       </div>
       <div class="sidebar-list" id="sidebar-list">
+        <p class="sidebar-vide" id="sidebar-vide" hidden>Aucune affaire trouvée</p>
         {sortedCases.map((c) => (
           <div
             id={`affaire-${c.case_id.toLowerCase()}`}
@@ -594,16 +602,42 @@ function caseYear(c: typeof allCases[0]): string {
         // Filtrer la couche carte (sans effet si la carte n'existe pas ou n'est pas encore chargée)
         filtrerCarte();
 
-        // Filtrer la sidebar
-        let visibleCount = 0;
-        document.querySelectorAll<HTMLElement>('.case-item').forEach((item) => {
-          const show = activeFilter === 'all' || item.dataset.cat === activeFilter;
-          item.style.display = show ? '' : 'none';
-          if (show) visibleCount++;
-        });
-        const countEl = document.getElementById('sidebar-count');
-        if (countEl) countEl.textContent = `${visibleCount} résultat${visibleCount > 1 ? 's' : ''}`;
+        // Filtrer la liste (avec la recherche en cours)
+        afficherListe();
       });
+    });
+
+    // ── Recherche : filtre la LISTE (pas la carte) ──
+    // Comparaison sans casse, sans accents ni séparateurs (« saint genes » trouve « Saint-Genès », « rochefoucauld » trouve « La Roche-Foucauld ») ; correspondance partielle.
+    // Champs : commune, établissement (le titre de l'entrée) et, pour une affaire qui touche plusieurs écoles, le nom de chacune (déjà affichés dans la popup).
+    const compacte = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/œ/g, 'oe').replace(/æ/g, 'ae').replace(/[^a-z0-9]+/g, '');
+    const champsRecherche = new Map<string, string[]>(cases.map((c) => [
+      c.case_id,
+      [c.commune, c.etablissement, ...(c.etablissements ?? []).map((e) => e.etablissement)].map(compacte).filter(Boolean),
+    ]));
+    const champRecherche = document.getElementById('recherche-affaire') as HTMLInputElement | null;
+    // Un seul rendu de la liste : filtre judiciaire actif ET recherche. Compteur et message « Aucune affaire trouvée » suivent.
+    function afficherListe() {
+      const q = compacte(champRecherche?.value ?? '');
+      let visibleCount = 0;
+      document.querySelectorAll<HTMLElement>('.case-item').forEach((item) => {
+        const show = (activeFilter === 'all' || item.dataset.cat === activeFilter)
+          && (!q || (champsRecherche.get(item.dataset.id!) ?? []).some((t) => t.includes(q)));
+        item.style.display = show ? '' : 'none';
+        if (show) visibleCount++;
+      });
+      const countEl = document.getElementById('sidebar-count');
+      if (countEl) countEl.textContent = `${visibleCount} résultat${visibleCount > 1 ? 's' : ''}`;
+      const vide = document.getElementById('sidebar-vide');
+      if (vide) vide.hidden = visibleCount > 0;
+    }
+    champRecherche?.addEventListener('input', afficherListe);
+    // Mobile : « Rechercher » (bande d'info) mène au champ, qui prend le focus. Sans script, le lien d'ancre garde son rôle.
+    document.getElementById('lien-recherche')?.addEventListener('click', (e) => {
+      if (!champRecherche) return;
+      e.preventDefault();
+      champRecherche.scrollIntoView({ block: 'center' });
+      champRecherche.focus({ preventScroll: true });
     });
 
     // ── Ancres stables /#affaire-<identifiant> ──
@@ -623,8 +657,11 @@ function caseYear(c: typeof allCases[0]): string {
       const el = document.getElementById(`affaire-${id.toLowerCase()}`);
       if (!el || !el.classList.contains('case-item')) return;
       // Forme canonique : minuscules (/#affaire-fr-2026-0143, comme /affaires/fr-2026-0143/) ; une majuscule dans le fragment est tolérée (comparaison en minuscules).
-      // Un filtre actif qui masquerait l'entrée est levé : sinon l'ancre ne mènerait nulle part.
-      if (el.style.display === 'none') document.querySelector<HTMLElement>('.tb-btn[data-filter="all"]')?.click();
+      // Un filtre actif ou une recherche qui masquerait l'entrée est levé : sinon l'ancre ne mènerait nulle part.
+      if (el.style.display === 'none') {
+        if (champRecherche) champRecherche.value = '';
+        document.querySelector<HTMLElement>('.tb-btn[data-filter="all"]')?.click();
+      }
       el.classList.add('is-target');
       // Mobile : la liste fait partie de la page, on amène l'entrée au centre de l'écran. ≥ 720 px : on fait défiler la colonne de la liste seulement (pas la page) : l'entrée est amenée au centre de la colonne.
       const colonne = document.querySelector<HTMLElement>('.sidebar');
@@ -687,6 +724,9 @@ function caseYear(c: typeof allCases[0]): string {
       flex-shrink: 0;
     }
     .info-link:hover { text-decoration: underline; }
+    /* Mobile : « Rechercher » (vers le champ de la liste) ; ≥ 720 px : « Méthodologie » (la recherche est alors dans la colonne, à côté de la carte). */
+    .info-link--methodo { display: none; }
+    .info-link--recherche { padding: 0.5rem 0; }
 
     /* ── TOOLBAR ── */
     .toolbar {
@@ -818,11 +858,34 @@ function caseYear(c: typeof allCases[0]): string {
       padding: 0.75rem 1rem;
       border-bottom: 1px solid var(--border);
       display: flex;
-      align-items: center;
-      justify-content: space-between;
+      flex-direction: column;
+      gap: 0.6rem;
       background: var(--bg-card);
       z-index: 1;
     }
+    .sidebar-head-row { display: flex; align-items: center; justify-content: space-between; }
+    .sidebar-search label {
+      display: block;
+      margin: 0 0 0.25rem;
+      font: 500 0.68rem var(--mono);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+    }
+    /* 16 px : iOS ne zoome pas la page au focus du champ. */
+    .sidebar-search input {
+      display: block;
+      width: 100%;
+      min-height: 44px;
+      padding: 0.5rem 0.75rem;
+      font: 1rem var(--sans);
+      color: var(--text);
+      background: var(--bg);
+      border: 1.5px solid var(--border);
+      border-radius: 3px;
+    }
+    .sidebar-search input:focus-visible { outline: 2px solid var(--blue); outline-offset: 1px; }
+    .sidebar-vide { margin: 0; padding: 1.25rem 1rem; font-size: 0.85rem; color: var(--muted); }
     .sidebar-title {
       font-family: var(--mono);
       font-size: 0.72rem;
@@ -1081,6 +1144,8 @@ function caseYear(c: typeof allCases[0]): string {
       .map-wrap { height: auto; }
       #map { min-height: 300px; }
       .info-tagline { display: inline; }
+      .info-link--methodo { display: inline; }
+      .info-link--recherche { display: none; }
       .sidebar {
         border-top: none;
         border-left: 1px solid var(--border);
@@ -1089,6 +1154,7 @@ function caseYear(c: typeof allCases[0]): string {
         -webkit-overflow-scrolling: touch;
       }
       .sidebar-head { position: sticky; top: 0; }
+      .sidebar-search input { min-height: 40px; }
       .map-legend {
         font-size: 0.75rem;
         padding: 0.5rem 0.7rem;
