@@ -127,6 +127,24 @@ const isActive = (href: string) => {
           </ul>
         </nav>
         <Social variante="header" />
+        {/* Étroit (< 720 px) : la navigation complète s'ouvre dans un panneau sous l'en-tête (même tableau `nav`, même ordre). Masqué dès 720 px. */}
+        <button type="button" class="menu-toggle" id="menu-toggle" aria-expanded="false" aria-controls="menu-mobile">Menu</button>
+      </div>
+      {/* `hidden` : fermé, le panneau est hors de l'ordre de tabulation et de l'arbre d'accessibilité. Superposé (position absolue) : l'ouvrir ne change pas la hauteur de l'en-tête. */}
+      <div class="menu-mobile" id="menu-mobile" hidden>
+        <ul>
+          {nav.map((n) => (
+            <li>
+              <a
+                href={n.href}
+                aria-current={(!n.cta && isActive(n.href)) ? 'page' : undefined}
+                class={n.cta ? 'menu-cta' : undefined}
+              >
+                {n.label}
+              </a>
+            </li>
+          ))}
+        </ul>
       </div>
     </header>
     {/* Étroit (< 800 px) : l'en-tête n'a pas la place (cibles tactiles) → même bloc, juste sous l'en-tête. Un seul des deux est affiché (display:none = hors arbre d'accessibilité). */}
@@ -152,6 +170,25 @@ const isActive = (href: string) => {
         </div>
       </div>
     </footer>
+
+    <script>
+      // Menu mobile : bouton natif (aria-expanded / aria-controls). Échap ferme et rend le focus au bouton.
+      const bouton = document.getElementById('menu-toggle');
+      const panneau = document.getElementById('menu-mobile');
+      if (bouton && panneau) {
+        const regler = (ouvert: boolean) => { panneau.hidden = !ouvert; bouton.setAttribute('aria-expanded', String(ouvert)); };
+        bouton.addEventListener('click', () => regler(panneau.hidden));
+        document.addEventListener('keydown', (e) => {
+          if (e.key === 'Escape' && !panneau.hidden) { regler(false); bouton.focus(); }
+        });
+        // Toucher en dehors du panneau le referme.
+        document.addEventListener('click', (e) => {
+          if (!panneau.hidden && e.target instanceof Node && !panneau.contains(e.target) && !bouton.contains(e.target)) regler(false);
+        });
+        // Passage au gabarit large (≥ 720 px) : la navigation de l'en-tête reprend, le panneau est remis à l'état fermé.
+        window.matchMedia('(min-width: 720px)').addEventListener('change', (e) => { if (e.matches) regler(false); });
+      }
+    </script>
 
     <style is:global>
       /* ──────────────────────────────────────────────────
@@ -294,6 +331,48 @@ const isActive = (href: string) => {
         background: #CC2936;
         color: white;
       }
+
+      /* ── MENU MOBILE (< 720 px) ── */
+      .menu-toggle {
+        flex-shrink: 0;
+        min-height: 44px;
+        padding: 0 0.85rem;
+        font: 600 0.8rem var(--sans);
+        color: var(--text);
+        background: var(--bg-card);
+        border: 1.5px solid var(--border);
+        border-radius: 4px;
+        cursor: pointer;
+      }
+      .menu-toggle[aria-expanded="true"] { border-color: var(--text); }
+      /* Logo + « Nous contacter » + « Menu » tiennent dès 360 px avec des marges et un écart resserrés ; plus étroit, « Nous contacter » reste dans le panneau. */
+      @media (max-width: 719px) { .header-inner { gap: 0.5rem; padding: 0 1rem; } }
+      @media (max-width: 359px) { .site-header nav { display: none; } .menu-toggle { margin-left: auto; } }
+      .menu-toggle:focus-visible, .menu-mobile a:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+      .menu-mobile {
+        position: absolute;
+        top: 100%;
+        left: 0;
+        right: 0;
+        background: var(--bg-card);
+        border-bottom: 1px solid var(--border);
+        box-shadow: 0 10px 18px rgba(0, 0, 0, 0.14);
+        padding: 0.25rem calc(1rem + var(--safe-r)) 0.5rem calc(1rem + var(--safe-l));
+      }
+      .menu-mobile ul { list-style: none; margin: 0; padding: 0; }
+      .menu-mobile li + li { border-top: 1px solid var(--border); }
+      .menu-mobile a {
+        display: flex;
+        align-items: center;
+        min-height: 48px;
+        padding: 0 0.25rem;
+        font-size: 1rem;
+        font-weight: 500;
+        color: var(--text);
+        text-decoration: none;
+      }
+      .menu-mobile a[aria-current="page"] { font-weight: 700; box-shadow: inset 3px 0 0 var(--red); padding-left: 0.75rem; }
+      .menu-mobile a.menu-cta { color: var(--red); font-weight: 700; }
 
       /* ── RÉSEAUX SOCIAUX (header) ── */
       .site-header nav { margin-left: auto; }
@@ -451,6 +530,7 @@ const isActive = (href: string) => {
 
       @media (min-width: 720px) {
         :root { --header-h: 60px; }
+        .menu-toggle, .menu-mobile { display: none; }
         .site-header nav li.nav-mentions,
         .site-header nav li.nav-carte,
         .site-header nav li.nav-methodo { display: list-item; }
