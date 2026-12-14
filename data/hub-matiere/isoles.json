@@ -23330,6 +23330,381 @@
         "La Ville de Paris a confié une enquête administrative à l'Inspection générale de la Ville de Paris, dans le cadre de laquelle les témoignages des familles et des équipes enseignantes et périscolaires seront recueillis et examinés."
       ],
       "statut_affiche": "enquête"
+    },
+    "FR-2026-0153": {
+      "appel": false,
+      "faits": "Selon La Nouvelle République, une nouvelle enquête portant sur des soupçons de violences sexuelles a été ouverte dans une école maternelle du 18e arrondissement de Paris, à l'école Lamarck, après plusieurs plaintes. Selon La Nouvelle République, deux agents du périscolaire de l'école Lamarck ont été suspendus.",
+      "deroule": [
+        {
+          "date": "2025-10",
+          "type": "fait_rapporte",
+          "texte": "Selon Le Figaro, en octobre 2025, une enfant scolarisée à l'école Lamarck a fait part à ses parents de sévices dont elle aurait été victime de la part d'un animateur périscolaire.",
+          "acteur": null,
+          "source": {
+            "url": "https://www.lefigaro.fr/actualite-france/periscolaire-a-paris-deux-animateurs-de-l-ecole-lamarck-suspendus-une-plainte-deposee-pour-violences-physiques-et-sexuelles-20261209",
+            "acces": "libre",
+            "media": "Le Figaro",
+            "publie_le": "2026-12-09"
+          },
+          "date_nature": "approximative"
+        },
+        {
+          "date": "2026-11-19",
+          "type": "fait_rapporte",
+          "texte": "Selon la Ville de Paris, les premiers éléments permettant d'identifier l'adulte ont émergé à partir du 19 novembre 2026.",
+          "acteur": "Ville de Paris",
+          "source": {
+            "url": "https://www.lanouvellerepublique.fr/a-la-une/violences-sexuelles-dans-le-periscolaire-nouvelle-enquete-dans-une-ecole-maternelle-du-18e-arrondissement-a-paris-1797007368",
+            "acces": "libre",
+            "media": "La Nouvelle République",
+            "publie_le": "2026-12-11"
+          },
+          "date_nature": "evenement"
+        },
+        {
+          "date": "2026-11-23",
+          "type": "fait_rapporte",
+          "texte": "Selon la Ville de Paris, le second agent a été identifié le 23 novembre 2026 à partir d'un trombinoscope transmis à un enfant.",
+          "acteur": "Ville de Paris",
+          "source": {
+            "url": "https://www.lanouvellerepublique.fr/a-la-une/violences-sexuelles-dans-le-periscolaire-nouvelle-enquete-dans-une-ecole-maternelle-du-18e-arrondissement-a-paris-1797007368",
+            "acces": "libre",
+            "media": "La Nouvelle République",
+            "publie_le": "2026-12-11"
+          },
+          "date_nature": "evenement"
+        },
+        {
+          "date": null,
+          "type": "fait_rapporte",
+          "texte": "Selon Le Figaro, la mère de l'enfant se rapproche de la directrice de l'école pour lui faire part des confidences de sa fille.",
+          "acteur": null,
+          "source": {
+            "url": "https://www.lefigaro.fr/actualite-france/periscolaire-a-paris-deux-animateurs-de-l-ecole-lamarck-suspendus-une-plainte-deposee-pour-violences-physiques-et-sexuelles-20261209",
+            "acces": "libre",
+            "media": "Le Figaro",
+            "publie_le": "2026-12-09"
+          },
+          "date_nature": "article"
+        },
+        {
+          "date": "2026-12-09",
+          "type": "mesure_etablissement",
+          "texte": "Selon Le Figaro, l'équipe périscolaire de l'école Lamarck a été totalement remplacée et une nouvelle équipe de sept animateurs a été déployée dès ce mercredi en fin de matinée.",
+          "acteur": null,
+          "source": {
+            "url": "https://www.lefigaro.fr/actualite-france/soupcons-de-violences-sexuelles-a-l-ecole-lamarck-a-paris-la-totalite-de-l-equipe-periscolaire-a-ete-remplacee-20261210",
+            "acces": "libre",
+            "media": "Le Figaro",
+            "publie_le": "2026-12-10"
+          },
+          "date_nature": "evenement"
+        },
+        {
+          "date": null,
+          "type": "mesure_collectivite",
+          "texte": "Mesure annoncée, sans confirmation de sa réalisation dans les sources lues : selon Le Figaro, le chef de la circonscription des affaires scolaires et de la petite enfance (Caspe) du 18e arrondissement a informé les parents que l'équipe d'animation du périscolaire était absente ce jour-là et que cette absence pourrait se prolonger jusqu'au 18 décembre.",
+          "acteur": "chef de la circonscription des affaires scolaires et de la petite enfance (Caspe) du 18e arrondissement",
+          "source": {
+            "url": "https://www.lefigaro.fr/actualite-france/soupcons-de-violences-sexuelles-a-l-ecole-lamarck-a-paris-la-totalite-de-l-equipe-periscolaire-a-ete-remplacee-20261210",
+            "acces": "libre",
+            "media": "Le Figaro",
+            "publie_le": "2026-12-10"
+          },
+          "date_nature": "article"
+        },
+        {
+          "date": null,
+          "type": "signalement",
+          "texte": "La Ville de Paris indique avoir saisi la procureure de la République et lui avoir adressé plusieurs signalements complémentaires au fur et à mesure de l'arrivée de nouveaux éléments.",
+          "acteur": "Ville de Paris",
+          "source": {
+            "url": "https://www.bfmtv.com/police-justice/une-enquete-pour-agressions-sexuelles-en-cours-dans-une-ecole-maternelle-du-nord-de-paris_AD-202612110767.html",
+            "acces": "libre",
+            "media": "BFMTV",
+            "publie_le": "2026-12-11"
+          },
+          "date_nature": "article",
+          "sources_complementaires": [
+            {
+              "url": "https://www.lanouvellerepublique.fr/a-la-une/violences-sexuelles-dans-le-periscolaire-nouvelle-enquete-dans-une-ecole-maternelle-du-18e-arrondissement-a-paris-1797007368",
+              "acces": "libre",
+              "media": "La Nouvelle République",
+              "publie_le": "2026-12-11"
+            }
+          ]
+        },
+        {
+          "date": null,
+          "type": "signalement",
+          "texte": "Selon la Ville de Paris, les services municipaux ont été alertés dès avril par une famille de faits de violences entre enfants.",
+          "acteur": "Ville de Paris",
+          "source": {
+            "url": "https://www.lanouvellerepublique.fr/a-la-une/violences-sexuelles-dans-le-periscolaire-nouvelle-enquete-dans-une-ecole-maternelle-du-18e-arrondissement-a-paris-1797007368",
+            "acces": "libre",
+            "media": "La Nouvelle République",
+            "publie_le": "2026-12-11"
+          },
+          "date_nature": "article"
+        },
+        {
+          "date": null,
+          "type": "plainte",
+          "texte": "Selon la cofondatrice du collectif SOS périscolaire, une autre plainte a été déposée le mercredi 9 décembre 2026.",
+          "acteur": null,
+          "source": {
+            "url": "https://www.lanouvellerepublique.fr/a-la-une/violences-sexuelles-dans-le-periscolaire-nouvelle-enquete-dans-une-ecole-maternelle-du-18e-arrondissement-a-paris-1797007368",
+            "acces": "libre",
+            "media": "La Nouvelle République",
+            "publie_le": "2026-12-11"
+          },
+          "date_nature": "article",
+          "sources_complementaires": [
+            {
+              "url": "https://www.bfmtv.com/police-justice/une-enquete-pour-agressions-sexuelles-en-cours-dans-une-ecole-maternelle-du-nord-de-paris_AD-202612110767.html",
+              "acces": "libre",
+              "media": "BFMTV",
+              "publie_le": "2026-12-11"
+            }
+          ]
+        },
+        {
+          "date": null,
+          "type": "plainte",
+          "texte": "Selon le collectif SOS périscolaire, une plainte contre X a été déposée par des parents le 12 juin 2026 pour des faits de viol et agression sexuelle.",
+          "acteur": null,
+          "source": {
+            "url": "https://www.lanouvellerepublique.fr/a-la-une/violences-sexuelles-dans-le-periscolaire-nouvelle-enquete-dans-une-ecole-maternelle-du-18e-arrondissement-a-paris-1797007368",
+            "acces": "libre",
+            "media": "La Nouvelle République",
+            "publie_le": "2026-12-11"
+          },
+          "date_nature": "article"
+        },
+        {
+          "date": "2026-12-11",
+          "type": "enquete",
+          "texte": "Selon le parquet de Paris, la brigade de protection des mineurs enquête sur des agressions sexuelles présumées à l'école maternelle Lamarck, dans le 18e arrondissement de Paris.",
+          "acteur": "parquet de Paris",
+          "source": {
+            "url": "https://www.lanouvellerepublique.fr/a-la-une/violences-sexuelles-dans-le-periscolaire-nouvelle-enquete-dans-une-ecole-maternelle-du-18e-arrondissement-a-paris-1797007368",
+            "acces": "libre",
+            "media": "La Nouvelle République",
+            "publie_le": "2026-12-11"
+          },
+          "date_nature": "evenement",
+          "sources_complementaires": [
+            {
+              "url": "https://www.bfmtv.com/police-justice/une-enquete-pour-agressions-sexuelles-en-cours-dans-une-ecole-maternelle-du-nord-de-paris_AD-202612110767.html",
+              "acces": "libre",
+              "media": "BFMTV",
+              "publie_le": "2026-12-11"
+            }
+          ]
+        },
+        {
+          "date": null,
+          "type": "mesure_collectivite",
+          "texte": "Selon la Ville de Paris, deux agents du périscolaire de l'école maternelle Lamarck ont été suspendus pour suspicion de violences sexuelles envers des enfants.",
+          "acteur": "Ville de Paris",
+          "source": {
+            "url": "https://www.bfmtv.com/police-justice/une-enquete-pour-agressions-sexuelles-en-cours-dans-une-ecole-maternelle-du-nord-de-paris_AD-202612110767.html",
+            "acces": "libre",
+            "media": "BFMTV",
+            "publie_le": "2026-12-11"
+          },
+          "date_nature": "article",
+          "sources_complementaires": [
+            {
+              "url": "https://www.lefigaro.fr/actualite-france/soupcons-de-violences-sexuelles-a-l-ecole-lamarck-a-paris-la-totalite-de-l-equipe-periscolaire-a-ete-remplacee-20261210",
+              "acces": "libre",
+              "media": "Le Figaro",
+              "publie_le": "2026-12-10"
+            },
+            {
+              "url": "https://www.lanouvellerepublique.fr/a-la-une/violences-sexuelles-dans-le-periscolaire-nouvelle-enquete-dans-une-ecole-maternelle-du-18e-arrondissement-a-paris-1797007368",
+              "acces": "libre",
+              "media": "La Nouvelle République",
+              "publie_le": "2026-12-11"
+            }
+          ]
+        },
+        {
+          "date": "2026-12-11",
+          "type": "communication_parquet",
+          "texte": "Selon BFMTV, le parquet de Paris a indiqué le vendredi 11 décembre 2026 qu'une enquête pour agressions sexuelles présumées était en cours dans une école maternelle du 18e arrondissement de Paris.",
+          "acteur": "parquet de Paris",
+          "source": {
+            "url": "https://www.bfmtv.com/police-justice/une-enquete-pour-agressions-sexuelles-en-cours-dans-une-ecole-maternelle-du-nord-de-paris_AD-202612110767.html",
+            "acces": "libre",
+            "media": "BFMTV",
+            "publie_le": "2026-12-11"
+          },
+          "date_nature": "evenement"
+        },
+        {
+          "date": "2026-12-11",
+          "type": "communication_parquet",
+          "texte": "Le parquet de Paris a transmis ces informations le vendredi 11 décembre 2026.",
+          "acteur": "parquet de Paris",
+          "source": {
+            "url": "https://www.lanouvellerepublique.fr/a-la-une/violences-sexuelles-dans-le-periscolaire-nouvelle-enquete-dans-une-ecole-maternelle-du-18e-arrondissement-a-paris-1797007368",
+            "acces": "libre",
+            "media": "La Nouvelle République",
+            "publie_le": "2026-12-11"
+          },
+          "date_nature": "evenement"
+        }
+      ],
+      "synthese": {
+        "decision": "Selon le parquet de Paris, la brigade de protection des mineurs enquête sur des agressions sexuelles présumées à l'école maternelle Lamarck, dans le 18e arrondissement de Paris."
+      },
+      "inconnues": [
+        "Le dossier ne repose que sur 4 articles lus (Le Figaro, BFMTV, La Nouvelle République)."
+      ],
+      "reactions": [
+        {
+          "date": "2026-12-09",
+          "acteur": "Une mère d’enfant concerné",
+          "etabli": "Établi : propos rapportés par Le Figaro. Une prise de parole n’établit pas son contenu.",
+          "portee": "affaire",
+          "source": {
+            "url": "https://www.lefigaro.fr/actualite-france/periscolaire-a-paris-deux-animateurs-de-l-ecole-lamarck-suspendus-une-plainte-deposee-pour-violences-physiques-et-sexuelles-20261209",
+            "acces": "libre",
+            "media": "Le Figaro",
+            "publie_le": "2026-12-09"
+          },
+          "qualite": "propos rapportés par Le Figaro",
+          "a_propos": "la réaction de la directrice de l'école aux confidences de sa fille",
+          "citations": [
+            {
+              "pour": "la réaction de la directrice de l'école aux confidences de sa fille",
+              "texte": "Elle n’avait pas l’air étonnée, elle avait constaté que cet enfant avait l’air agité. L’histoire en est restée là"
+            }
+          ],
+          "validation": "POSITION_ATTRIBUEE",
+          "attribution": "POSITION_ATTRIBUEE",
+          "date_nature": "article"
+        },
+        {
+          "date": "2026-12-11",
+          "acteur": "Anne, cofondatrice du collectif SOS périscolaire",
+          "etabli": "Établi : propos rapportés par BFMTV. Une prise de parole n’établit pas son contenu.",
+          "portee": "affaire",
+          "source": {
+            "url": "https://www.bfmtv.com/police-justice/une-enquete-pour-agressions-sexuelles-en-cours-dans-une-ecole-maternelle-du-nord-de-paris_AD-202612110767.html",
+            "acces": "libre",
+            "media": "BFMTV",
+            "publie_le": "2026-12-11"
+          },
+          "qualite": "propos rapportés par BFMTV",
+          "a_propos": "dépôt de nouvelles plaintes",
+          "citations": [
+            {
+              "pour": "dépôt de nouvelles plaintes",
+              "texte": "Une autre plainte a été déposée (mercredi), et une troisième sera bientôt déposée"
+            }
+          ],
+          "validation": "POSITION_ATTRIBUEE",
+          "attribution": "POSITION_ATTRIBUEE",
+          "date_nature": "article"
+        },
+        {
+          "date": "2026-12-11",
+          "acteur": "la Ville de Paris",
+          "etabli": "Établi : propos rapportés par BFMTV. Une prise de parole n’établit pas son contenu.",
+          "portee": "affaire",
+          "source": {
+            "url": "https://www.bfmtv.com/police-justice/une-enquete-pour-agressions-sexuelles-en-cours-dans-une-ecole-maternelle-du-nord-de-paris_AD-202612110767.html",
+            "acces": "libre",
+            "media": "BFMTV",
+            "publie_le": "2026-12-11"
+          },
+          "qualite": "propos rapportés par BFMTV",
+          "a_propos": "signalements adressés à la procureure de la République",
+          "citations": [
+            {
+              "pour": "signalements adressés à la procureure de la République",
+              "texte": "au fur et à mesure de l'arrivée de nouveaux éléments"
+            }
+          ],
+          "paraphrase": "Contexte dans l’article (BFMTV) : Scandale du périscolaire: comment reconnaître et signaler les violences contre les enfants? 14:28 La Ville révélait également avoir saisi la procureure de la République et lui avoir adressé plusieurs signalements complémentaires \"au fur et à mesure de l'arrivée de nouveaux éléments\".",
+          "validation": "POSITION_ATTRIBUEE",
+          "attribution": "POSITION_ATTRIBUEE",
+          "date_nature": "article"
+        },
+        {
+          "date": "2026-12-11",
+          "acteur": "Ville de Paris",
+          "etabli": "Établi : propos rapportés par La Nouvelle République. Une prise de parole n’établit pas son contenu.",
+          "portee": "affaire",
+          "source": {
+            "url": "https://www.lanouvellerepublique.fr/a-la-une/violences-sexuelles-dans-le-periscolaire-nouvelle-enquete-dans-une-ecole-maternelle-du-18e-arrondissement-a-paris-1797007368",
+            "acces": "libre",
+            "media": "La Nouvelle République",
+            "publie_le": "2026-12-11"
+          },
+          "qualite": "propos rapportés par La Nouvelle République",
+          "a_propos": "l'alerte des services municipaux et l'identification de l'adulte",
+          "citations": [
+            {
+              "pour": "l'alerte des services municipaux et l'identification de l'adulte",
+              "texte": "Les services municipaux ont été alertés dès avril par une famille de faits de violences entre enfants. Au cours des échanges avec les parents, un enfant avait également évoqué des faits impliquant un adulte, sans toutefois permettre de l’identifier à ce stade"
+            }
+          ],
+          "validation": "POSITION_ATTRIBUEE",
+          "attribution": "POSITION_ATTRIBUEE",
+          "date_nature": "article"
+        },
+        {
+          "date": "2026-12-10",
+          "acteur": "le chef de la circonscription des affaires scolaires et de la petite enfance (Caspe) du 18e arrondissement",
+          "etabli": "Établi : propos rapportés par Le Figaro. Une prise de parole n’établit pas son contenu.",
+          "portee": "affaire",
+          "source": {
+            "url": "https://www.lefigaro.fr/actualite-france/soupcons-de-violences-sexuelles-a-l-ecole-lamarck-a-paris-la-totalite-de-l-equipe-periscolaire-a-ete-remplacee-20261210",
+            "acces": "libre",
+            "media": "Le Figaro",
+            "publie_le": "2026-12-10"
+          },
+          "qualite": "propos rapportés par Le Figaro",
+          "a_propos": "l'absence de l'équipe d'animation du périscolaire et sa possible prolongation",
+          "citations": [
+            {
+              "pour": "l'absence de l'équipe d'animation du périscolaire et sa possible prolongation",
+              "texte": "ce jour, l’équipe d’animation du périscolaire était absente"
+            }
+          ],
+          "paraphrase": "Contexte dans l’article (Le Figaro) : Dans un mail adressé aux parents d’élèves, le chef de la circonscription des affaires scolaires et de la petite enfance (Caspe) du 18 e arrondissement indique que « ce jour, l’équipe d’animation du périscolaire était absente » , et que cette dernière « pourrait se prolonger jusqu’au 18 décembre » prochain, jour des vacances scolaires.",
+          "validation": "POSITION_ATTRIBUEE",
+          "attribution": "POSITION_ATTRIBUEE",
+          "date_nature": "article"
+        }
+      ],
+      "situation": {
+        "suite": {
+          "cat": "blue",
+          "meta": "dans les sources consultées",
+          "label": "Suite",
+          "titre": "Issue de la procédure à documenter",
+          "lignes": [
+            "La personne mise en cause est présumée innocente.",
+            "Mesure institutionnelle (distincte de la décision judiciaire) : selon Le Figaro, l'équipe périscolaire de l'école Lamarck a été totalement remplacée et une nouvelle équipe de sept animateurs a été déployée dès ce mercredi en fin de matinée.",
+            "Mesure annoncée, sans confirmation de sa réalisation dans les sources lues : selon Le Figaro, le chef de la circonscription des affaires scolaires et de la petite enfance (Caspe) du 18e arrondissement a informé les parents que l'équipe d'animation du périscolaire était absente ce jour-là et que cette absence pourrait se prolonger jusqu'au 18 décembre."
+          ]
+        },
+        "decision": {
+          "cat": "blue",
+          "meta": "11 décembre 2026 · Parquet de Paris",
+          "label": "Situation judiciaire",
+          "texte": "Selon le parquet de Paris, la brigade de protection des mineurs enquête sur des agressions sexuelles présumées à l'école maternelle Lamarck, dans le 18e arrondissement de Paris.",
+          "titre": "Enquête"
+        }
+      },
+      "etat_actuel": [
+        "Selon le parquet de Paris, la brigade de protection des mineurs enquête sur des agressions sexuelles présumées à l'école maternelle Lamarck, dans le 18e arrondissement de Paris."
+      ],
+      "statut_affiche": "enquête"
     }
   }
 }
