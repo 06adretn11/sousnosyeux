@@ -39,7 +39,18 @@ const canonical = new URL(path === '/' ? '/' : path + '/', SITE).href;
 // Aperçu de partage : image GÉNÉRIQUE de marque (aucun contenu d'affaire), mêmes titre et description que la page.
 const ogImage = new URL('/og-sousnosyeux.png', SITE).href;
 // JSON-LD sérialisé sans possibilité de fermer la balise <script>.
-const ld = jsonld ? jsonPourScript(jsonld) : null;
+// Sans données structurées propres, une page indexable reçoit un WebPage minimal, fait des seuls titre, description et canonical
+// déjà servis (aucun texte nouveau, aucune affirmation éditoriale). Les pages noindex (aperçus, 404, revue) n'en reçoivent pas.
+const ldDefaut = noindex ? null : {
+  '@context': 'https://schema.org',
+  '@type': 'WebPage',
+  name: title,
+  description,
+  url: canonical,
+  inLanguage: 'fr-FR',
+  isPartOf: { '@type': 'WebSite', name: 'sousnosyeux', url: new URL('/', SITE).href },
+};
+const ld = jsonld ? jsonPourScript(jsonld) : ldDefaut ? jsonPourScript(ldDefaut) : null;
 
 // Liens internes sous leur forme canonique (barre finale) : aucune redirection 307 depuis le menu.
 const nav = [
