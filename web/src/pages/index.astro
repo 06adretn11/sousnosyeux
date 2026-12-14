@@ -346,6 +346,14 @@ function caseYear(c: typeof allCases[0]): string {
       touchPitch: false,
       attributionControl: false,
     }); } catch (e) { console.warn('Carte non initialisée ; la liste reste utilisable.', e); return null; } })();
+    // La hauteur de la carte (et, sur mobile, celle de la page) dépend de cette mesure, avec ou sans carte : le H1 qui passe à la ligne, la bande sociale qui apparaît
+    // ou disparaît la font varier.
+    if (bandeInfo && barreFiltres && 'ResizeObserver' in window) {
+      const observateur = new ResizeObserver(() => { mesurerAuDessus(); if (map) map.resize(); });
+      observateur.observe(bandeInfo);
+      observateur.observe(barreFiltres);
+      if (bandeSociale) observateur.observe(bandeSociale);
+    }
     // Hors du `if (map)` : openPopupForCase (portée du script) s'en sert.
     const popupMaxWidth = () => Math.min(320, window.innerWidth - 32) + 'px';
 
@@ -365,10 +373,6 @@ function caseYear(c: typeof allCases[0]): string {
         'green',  '#2D6A4F',
         '#8B9BAD',
       ];
-
-      if (bandeInfo && barreFiltres && 'ResizeObserver' in window) {
-        new ResizeObserver(() => { mesurerAuDessus(); map.resize(); }).observe(bandeInfo);
-      }
 
       map.on('load', () => {
         map.addSource('cases', {
@@ -535,9 +539,14 @@ function caseYear(c: typeof allCases[0]): string {
       const el = document.querySelector<HTMLElement>(`.case-item[data-id="${caseId}"]`);
       if (el) {
         el.classList.add('active');
-        el.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+        // Colonne de liste à côté de la carte (≥ 720 px) seulement : sur mobile la liste est dans la page, sous la carte — la faire défiler éloignerait le lecteur de la popup qu'il vient d'ouvrir.
+        if (colonneAcote()) el.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
       }
     }
+
+    // ≥ 720 px : carte et liste côte à côte, la liste défile dans sa colonne. En dessous : la liste suit la carte dans le flux de la page.
+    const ecranLarge = window.matchMedia('(min-width: 720px)');
+    const colonneAcote = () => ecranLarge.matches;
 
     // ── Sidebar : clic → zoomer ET ouvrir la popup ──
     document.querySelectorAll<HTMLElement>('.case-item').forEach((el) => {
@@ -545,6 +554,8 @@ function caseYear(c: typeof allCases[0]): string {
         const caseId = el.dataset.id!;
         const c = cases.find((row) => row.case_id === caseId);
         if (!c || !map) return;
+        // Mobile : la carte est au-dessus de la liste ; on la ramène à l'écran pour que le lecteur voie le zoom et la popup.
+        if (!colonneAcote()) document.querySelector('.map-wrap')?.scrollIntoView({ block: 'start', behavior: 'smooth' });
 
         // Si le zoom est trop faible, on zoome d'abord, puis on ouvre la popup
         const targetZoom = Math.max(map.getZoom(), 14);
@@ -615,9 +626,10 @@ function caseYear(c: typeof allCases[0]): string {
       // Un filtre actif qui masquerait l'entrée est levé : sinon l'ancre ne mènerait nulle part.
       if (el.style.display === 'none') document.querySelector<HTMLElement>('.tb-btn[data-filter="all"]')?.click();
       el.classList.add('is-target');
-      // On fait défiler la colonne de la liste seulement (pas la page) : l'entrée est amenée au centre de la colonne.
+      // Mobile : la liste fait partie de la page, on amène l'entrée au centre de l'écran. ≥ 720 px : on fait défiler la colonne de la liste seulement (pas la page) : l'entrée est amenée au centre de la colonne.
       const colonne = document.querySelector<HTMLElement>('.sidebar');
-      if (colonne) {
+      if (!colonneAcote()) { el.scrollIntoView({ block: 'center' }); }
+      else if (colonne) {
         const haut = el.getBoundingClientRect().top - colonne.getBoundingClientRect().top + colonne.scrollTop;
         colonne.scrollTo({ top: Math.max(0, haut - (colonne.clientHeight - el.offsetHeight) / 2) });
       }
@@ -738,22 +750,20 @@ function caseYear(c: typeof allCases[0]): string {
        Le script la remplace par la hauteur MESURÉE (ResizeObserver) : le H1 peut occuper 1 à 3 lignes selon la largeur. */
     :root { --above-map-h: calc(var(--header-h) + 41px + 47px + 49px); }
 
-    .map-layout {
-      display: grid;
-      grid-template-columns: 1fr;
-      /* Mobile : carte occupe ~65% de l'espace dispo, sidebar strip en bas */
-      height: calc(100dvh - var(--above-map-h));
-      grid-template-rows: 1fr 220px;
-    }
+    /* Mobile : la carte prend toute la hauteur restante sous l'en-tête, la bande sociale, la bande d'info et les filtres (plancher 320 px sur les écrans bas) ;
+       la liste suit dans le flux normal de la page. */
+    .map-layout { display: block; }
     .map-wrap {
       position: relative;
       background: #DDE2EA;
       overflow: hidden;
+      height: max(320px, calc(100dvh - var(--above-map-h)));
+      /* « Situer sur la carte » ramène la carte juste sous l'en-tête et les filtres collants. */
+      scroll-margin-top: calc(var(--header-h) + 49px);
     }
     #map {
       width: 100%;
       height: 100%;
-      min-height: 300px;
     }
 
     /* ── LÉGENDE CARTE ── */
@@ -769,8 +779,15 @@ function caseYear(c: typeof allCases[0]): string {
       box-shadow: 0 1px 4px rgba(0,0,0,0.1);
       z-index: 1;
     }
-    /* Titre et compteur masqués sur mobile */
-    .legend-title { display: none; }
+    /* Titre visible sur mobile (légende compacte) ; compteur masqué */
+    .legend-title {
+      margin: 0 0 0.25rem;
+      font-weight: 700;
+      font-size: 0.6rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+    }
     .legend-count { display: none; }
     .map-legend ul { list-style: none; margin: 0; padding: 0; }
     .map-legend li {
@@ -792,11 +809,10 @@ function caseYear(c: typeof allCases[0]): string {
     }
 
     /* ── SIDEBAR ── */
+    /* Mobile : la liste est dans le flux de la page (pas de défilement interne). */
     .sidebar {
       background: var(--bg-card);
       border-top: 1px solid var(--border);
-      overflow-y: auto;
-      -webkit-overflow-scrolling: touch;
     }
     .sidebar-head {
       padding: 0.75rem 1rem;
@@ -804,8 +820,6 @@ function caseYear(c: typeof allCases[0]): string {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      position: sticky;
-      top: 0;
       background: var(--bg-card);
       z-index: 1;
     }
@@ -950,6 +964,8 @@ function caseYear(c: typeof allCases[0]): string {
 
     /* ── POPUP ── */
     .maplibregl-popup-content { padding: 0; border-radius: 6px; overflow: hidden; }
+    /* La légende (z-index 1) ne recouvre jamais la popup. */
+    .maplibregl-popup { z-index: 2; }
 
     .popup-b2 { padding: 0.9rem 1rem; font-family: var(--sans); max-width: 300px; overflow-y: auto; overscroll-behavior: contain; box-sizing: border-box; }
     @media (max-width: 480px) {
@@ -1056,18 +1072,23 @@ function caseYear(c: typeof allCases[0]): string {
 
       /* Map + sidebar côte à côte — pleine hauteur disponible */
       .map-layout {
+        display: grid;
         grid-template-columns: 1fr 340px;
         height: calc(100dvh - var(--above-map-h));
         min-height: 420px;
         grid-template-rows: 1fr;
       }
+      .map-wrap { height: auto; }
+      #map { min-height: 300px; }
       .info-tagline { display: inline; }
       .sidebar {
         border-top: none;
         border-left: 1px solid var(--border);
         height: 100%;
         overflow-y: auto;
+        -webkit-overflow-scrolling: touch;
       }
+      .sidebar-head { position: sticky; top: 0; }
       .map-legend {
         font-size: 0.75rem;
         padding: 0.5rem 0.7rem;
