@@ -163,10 +163,26 @@ fois. Jamais de fiche créée directement ; Grands Champs jamais fusionné avec 
 
 ## 6. Plan de la migration 034 en CI (lecture seule)
 
-Voir §7 (journal du plan, ajouté après exécution). Commande : workflow `sny-correction-donnees`, `fichier=034_paris_arrondissements_0151_0153.sql`,
-`affaire=FR-2026-0151` puis `FR-2026-0153`, `ecrire=false`.
+Exécuté le 15/12 sur la branche de cette PR (`ecrire=false`, aucune écriture) — runs
+[49547183279](https://github.com/06adretn11/sousnosyeux/actions/runs/49547183279) (FR-2026-0151) et
+[49547192080](https://github.com/06adretn11/sousnosyeux/actions/runs/49547192080) (FR-2026-0153) :
+
+```
+034_paris_arrondissements_0151_0153.sql : 4 instruction(s) — 2 insert, 2 update, 0 schéma, 0 lecture
+AVANT : {"commune":"Paris","role":"animateur périscolaire","type_affaire":"mixte","statut":"enquête","faits":"allégué","enfants":"plusieurs enfants","publication":"publiée","fiabilite":10,"sources":6,"sources_principales":1,"sources_verifiees":0,"go_publication":1}
+plan seulement (aucune écriture)
+
+034_paris_arrondissements_0151_0153.sql : 4 instruction(s) — 2 insert, 2 update, 0 schéma, 0 lecture
+AVANT : {"commune":"Paris","role":"animateur périscolaire","type_affaire":"violences sexuelles","statut":"enquête","faits":"allégué","enfants":"1 enfant","publication":"publiée","fiabilite":10,"sources":6,"sources_principales":1,"sources_verifiees":0,"go_publication":1}
+plan seulement (aucune écriture)
+```
+
+Base et artefact public concordent (`commune=Paris` pour les deux). **APRÈS attendu** : seul `commune` change. Application, après fusion :
+`sny-correction-donnees` sur `main`, `ecrire=true`, `confirmation=GO-034` (une exécution suffit ; `affaire` au choix), puis relecture des pages
+servies et de `data/cases.json` après le passage suivant de `sny-clics`.
 
 ## 7. Journal
 
 - 15/12 : worktree depuis `origin/main` (00f789b) ; lecture des remontées (PR 218 non modifiée) ; vérification E2 de FR-0153 (§3.2) ;
   migration 034 et requête Discovery préparées ; aucune écriture en base, aucune proposition envoyée.
+- 15/12 : QA complète `QA_PASSED` (5 ❌ du banc social non bloquant S01/S11/V4/D1, périmètre non touché) ; plan CI de 034 en lecture seule (§6).
