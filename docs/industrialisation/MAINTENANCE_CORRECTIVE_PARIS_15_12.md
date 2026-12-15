@@ -10,7 +10,7 @@
 - Relecture intégrale de : BFMTV/AFP du 11/12 (Lamarck), franceinfo du 10/12 (Lamarck), ICI du 08/12 et franceinfo du 08/12 (Vandrezanne),
   franceinfo/AFP du 14/11 (Saint-Dominique). Fiches servies relues : FR-0151 `cbfe9165`, FR-0153 `a44f7a48`.
 - Migrations 034 et 035 passées aux garde-fous de `scripts/lib/correction-donnees.mjs` (conformes). Plan CI de la 034 exécuté en lecture seule
-  (état AVANT en base relevé) ; plan CI de la 035 : §4.2.
+  (état AVANT en base relevé) ; plan CI de la 035 en lecture seule également (§4.2).
 - Schéma Discovery vérifié dans les migrations 016, 017, 019 et 020. Requête rédigée, **non exécutée**.
 - QA complète : `QA_PASSED`. Les 5 ❌ viennent du banc social non bloquant, que cette PR ne touche pas.
 
@@ -170,7 +170,8 @@ Effet public après GO-034 :
 |---|---|---|---|
 | FR-2026-0153 | enfants_concernes_public | `1 enfant` | `non précisé` |
 
-Plan CI de la 035 : voir §7.
+Plan CI de la 035 en lecture seule, exécuté le 15/12 : run [49592201457](https://github.com/06adretn11/sousnosyeux/actions/runs/49592201457).
+Résultat : 2 instructions (1 UPDATE, 1 INSERT), AVANT `enfants=1 enfant`, autres champs identiques à ceux du plan 034, « plan seulement (aucune écriture) ».
 
 **Ordre d'application** : 034 puis 035, chacune avec son GO, depuis `main` (workflow `sny-correction-donnees`, `ecrire=true`).
 
