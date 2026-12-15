@@ -697,7 +697,9 @@ export function composerPilote({ scenario, M, publiques, site, redirections = {}
   const type = scenario.famille === 'evolution' ? 'case_update' : 'new_case';
   const fiche = !!M.empreinte;
   const lien = (canal) => lienDiffusion({ site, case_id: e.case_id, type, statut: scenario.famille === 'evolution' ? evt?.statut : null, canal, fiche });
-  const sourceSeg = (s) => seg('source_fb', { media: champ(s.media, 'source.media'), date: champ(dateLongue(s.publie_le) ?? 'date non précisée', 'source.date'), url: champ(s.url, 'source.url') }, 'attribution');
+  // Format « abonnement » (15/12) : la ligne « Source » nomme et date le média SANS l'adresse — le lien direct de l'article va dans le premier commentaire. Même gabarit
+  // qu'Instagram (source_ig) : l'adresse reste dans le champ `url`, qui prouve le rattachement et que le contrôleur vérifie, mais n'est pas rendue.
+  const sourceSeg = (s) => seg(abonnement ? 'source_ig' : 'source_fb', { media: champ(s.media, 'source.media'), date: champ(dateLongue(s.publie_le) ?? 'date non précisée', 'source.date'), url: champ(s.url, 'source.url') }, 'attribution');
 
   // V4 — OBJET DE LA PROCÉDURE (accroche) : extrait exact d'une phrase approuvée qui énonce CE statut. Pour une évolution, seulement dans le fait de CET événement.
   const statutQ = evt?.statut ?? e.statut_judiciaire;
@@ -798,7 +800,8 @@ export function composerPilote({ scenario, M, publiques, site, redirections = {}
   const entete = ajout && scenario.famille === 'nouvelle_affaire' && dateLongue(srcLien?.publie_le) ? seg('entete_ajout', { date: champ(dateLongue(srcLien.publie_le), 'source.date') }, 'entete') : null; // rôle propre : l'accroche (lieu, libellé) reste celle que lit le visuel
   // Format « abonnement » : le titre éditorial avant le lieu ; « nouvelle affaire recensée » (sauf ajout, déjà dit par l'en-tête) ; le contexte réduit à une phrase.
   const titreAbo = abonnement ? [seg('titre_abo', { titre: champ(abonnement, 'table:titre_editorial(entree)'), libelle: lieuChamps.libelle }, 'titre'), ...(!entete && scenario.famille === 'nouvelle_affaire' ? [seg('recensee_abo', {}, 'entete')] : [])] : null;
-  const fbBase = [...(entete ? [[entete]] : []), ...(titreAbo ? [titreAbo] : []), [titreAbo ? seg(e.departement ? 'accroche_abo' : 'accroche_abo_sans_dep', lieuChamps, 'accroche') : accrocheFb], fbFaits];
+  // Format « abonnement » : l'appel à s'abonner juste après la localisation (15/12, Adrien), avant les faits.
+  const fbBase = [...(entete ? [[entete]] : []), ...(titreAbo ? [titreAbo, [seg(e.departement ? 'accroche_abo' : 'accroche_abo_sans_dep', lieuChamps, 'accroche')], [seg('cta_abo', {}, 'cta')]] : [[accrocheFb]]), fbFaits];
   // La situation d'une déclaration n'est jamais retirée (elle distingue la procédure) ; le reste du contexte l'est, du dernier au premier.
   const garde = situationDecl ? 1 : 0;
   let fbCtx = abonnement ? fbContexte.slice(0, Math.max(1, garde)) : [...fbContexte];
@@ -815,11 +818,11 @@ export function composerPilote({ scenario, M, publiques, site, redirections = {}
     }
     return l;
   };
-  const assembler = () => [...factoriserAttribution([...fbBase, ...fbCtx.map((x) => [x])]), [...fbReserves], ...(abonnement ? [[seg('cta_abo', {}, 'cta')]] : []), ...sourcesFb(), [seg('suivi_fb', { lien: champ(lien('facebook'), 'lien') }, 'renvoi')]];
+  const assembler = () => [...factoriserAttribution([...fbBase, ...fbCtx.map((x) => [x])]), [...fbReserves], ...sourcesFb(), [seg('suivi_fb', { lien: champ(lien('facebook'), 'lien') }, 'renvoi')]];
   let fbParas = assembler();
   while (longueurX(rendre(fbParas)) > LIMITE_FB_LISIBLE && fbCtx.length > garde) { fbCtx = fbCtx.slice(0, -1); fbParas = assembler(); }
   // V4.1 : CHAQUE article lié est contrôlé (pas seulement le premier) — un article lu en partie reste lié s'il est nommé, mais part en revue humaine.
-  const liesFb = fbParas.flat().filter((s) => s.gabarit === 'source_fb').map((s) => M.sources.get(s.champs.url.valeur)).filter(Boolean);
+  const liesFb = fbParas.flat().filter((s) => s.gabarit === 'source_fb' || s.gabarit === 'source_ig').map((s) => M.sources.get(s.champs.url.valeur)).filter(Boolean);
   // D8 : les points de revue des gardes (fonction unique…) sont recalculés sur le TEXTE FINAL du canal — toute phrase reprise, même par un chemin qui ne relaie pas l'attention.
   const revueTexte = (t) => gardes(String(t).replace(/https?:\/\/\S+/g, ''), e).attention;
   const fbTexte = rendre(fbParas);
