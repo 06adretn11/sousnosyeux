@@ -27,10 +27,14 @@ export const ACTION_NC = Object.freeze({ VALIDATE: 'CREATE', CREATE: 'CREATE', A
  *   · rapprochement : ce n'est pas une nouvelle affaire, aucune phrase sur la publication.
  * @param {{action:string|null, directe:boolean, webhook:boolean}} o  action = `ACTION_NC[bouton]`
  */
-export function suiteClicNouvelle({ action, directe, webhook }) {
+export function suiteClicNouvelle({ action, directe, webhook, publier = false }) {
   const application = webhook
     ? '\nApplication en base en cours : tu recevras « Appliqué » ou « Non appliqué » avec le motif.'
     : '\nÉtape suivante : application en base (au prochain passage).';
+  // RAPPROCHER ET PUBLIER : le clic porte le GO de publication de l'affaire rapprochée (lib/rapprocher-publier).
+  if (action === 'ATTACH' && publier) {
+    return `${application}\nAutorisation de publication reçue (RAPPROCHER ET PUBLIER) : les articles sont rattachés et l’état mis à jour s’il y a lieu, puis l’affaire est publiée après les contrôles habituels. « Publié et vérifié » ne t’est annoncé qu’après lecture du site servi ; si un contrôle bloque, tu en reçois le motif.`;
+  }
   if (action === 'ATTACH') return application;
   if (action === 'CREATE' && directe) {
     return `${application}\nAutorisation de publication reçue (VALIDER ET PUBLIER) : l’affaire est créée, puis publiée après les contrôles habituels (doublon, preuves, localisation). « Publié et vérifié » ne t’est annoncé qu’après lecture du site servi ; si un contrôle bloque, tu en reçois le motif.`;

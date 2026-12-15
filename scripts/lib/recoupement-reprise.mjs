@@ -29,6 +29,32 @@ export const MIN_EDITEURS_REPRISE = 3;
 const aplat = (s) => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
 const AUTORITE = /\b(procureur|procureure|parquet|magistrat\w*|juge d'instruction|juge des libertes|gendarmerie|gendarmes?|police|commissariat|maire|mairie|la ville|rectorat|prefecture)\b/;
 const estReference = (d) => TITRES_DE_REFERENCE.some((r) => d === r || d.endsWith('.' + r));
+const domaineDe = (u) => { try { return new URL(u).hostname.toLowerCase().replace(/^www\./, ''); } catch { return null; } };
+
+// ---------------------------------------------------------------------
+// RÈGLE P (14/12/2026, décision d'Adrien, cas Lamarck) : une PLAINTE relayée par la presse de qualité est publiable.
+// « Presse de qualité » = au moins 2 éditeurs distincts parmi les sources rattachées, dont au moins un titre de référence (liste fermée ci-dessus).
+// Une plainte rapportée par un seul éditeur, ou par des titres hors de la liste, reste non publiable (doctrine du 15/10 inchangée pour elle).
+// Le stade affiché reste « plainte » (formulation et mention « le dépôt d'une plainte ne vaut pas culpabilité » : lib/etat-affaire).
+// ---------------------------------------------------------------------
+export const MIN_EDITEURS_PLAINTE = 2;
+/** @param {{url:string}[]} sources  @returns {{ok:boolean, motif:string}} */
+export function plainteRelayee(sources = []) {
+  const d = [...new Set(sources.map((s) => domaineDe(s?.url)).filter(Boolean))];
+  if (d.length < MIN_EDITEURS_PLAINTE) return { ok: false, motif: `plainte rapportée par ${d.length} éditeur(s) : au moins ${MIN_EDITEURS_PLAINTE} requis` };
+  if (!d.some(estReference)) return { ok: false, motif: 'plainte non relayée par un titre de référence' };
+  return { ok: true, motif: `plainte relayée par ${d.length} éditeurs dont un titre de référence (règle P)` };
+}
+
+/** Le stade est-il publiable, compte tenu des sources ? Procédure établie (stadePubliable), ou plainte relayée par la presse de qualité (règle P). */
+export function stadePubliableSelonSources(statut, sources = []) {
+  if (stadePubliable(statut)) return { ok: true, motif: null };
+  if (statut === 'plainte') {
+    const p = plainteRelayee(sources);
+    return p.ok ? p : { ok: false, motif: `procédure policière ou judiciaire non établie (${p.motif})` };
+  }
+  return { ok: false, motif: 'procédure policière ou judiciaire non établie' };
+}
 
 /**
  * @param {{domaines:string[], pages:{corps?:string}[], statut:string}} o

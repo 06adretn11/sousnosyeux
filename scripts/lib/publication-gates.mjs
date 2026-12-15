@@ -9,7 +9,14 @@
 // Les `raisons` ne contiennent jamais de nom ni de lieu (les logs CI d'un dépôt public sont publics).
 // =====================================================================
 
-import { stadePubliable } from './stade-judiciaire.mjs';
+import { stadePubliableSelonSources } from './recoupement-reprise.mjs';
+import { comparerEtablissements } from './rapprochement-garde.mjs';
+
+/** Deux fiches dont les établissements sont NOMMÉS des deux côtés et différents (rapprochement-garde : « contradiction »). */
+export const etablissementsDistincts = (a, b) => comparerEtablissements(
+  { nom: a.etablissement, nomme: a.crit_etablissement_nomme !== false },
+  { nom: b.etablissement, nomme: b.crit_etablissement_nomme !== false },
+).etat === 'contradiction';
 
 // Revue qui vaut DÉCISION DE CRÉER/VALIDER l'affaire : Decision Pack (« VALIDATED — … ») ou clic Telegram (« [Discovery-auto:…] VALIDATE|CREATE »).
 // Un rattachement de sources (« RAPPROCHER », « ATTACH », « RATTACHER ») ne décide PAS de la publication de la fiche.
@@ -37,8 +44,12 @@ export function evaluerPublication(c, ctx) {
   if (ctx.holds?.has(c.case_id)) raisons.push('sous HOLD de publication');
   if (!(c.fiabilite_info_10 >= 8)) raisons.push(`fiabilité ${c.fiabilite_info_10} < 8`);
   if (!c.statut_judiciaire || c.statut_judiciaire === 'à qualifier' || c.crit_statut_clair === false) raisons.push('statut judiciaire non établi');
-  // Doctrine : une plainte seule n'est pas une procédure policière ou judiciaire établie (ni une suspension, qui n'est pas un stade).
-  else if (!stadePubliable(c.statut_judiciaire)) raisons.push('procédure policière ou judiciaire non établie (plainte seule)');
+  // Doctrine : procédure policière ou judiciaire établie (une suspension n'est pas un stade) — ou, depuis le 14/12/2026, plainte relayée par la presse
+  // de qualité (règle P, lib/recoupement-reprise : ≥ 2 éditeurs dont un titre de référence, parmi les sources rattachées).
+  else {
+    const s = stadePubliableSelonSources(c.statut_judiciaire, ctx.sources || []);
+    if (!s.ok) raisons.push(s.motif);
+  }
   if (!c.etablissement) raisons.push('établissement absent');
   // PER-04 (décision d'Adrien, 01/12 ; cas Camaret-sur-Mer) : « faire entrer d'autres types d'affaires est une décision éditoriale structurante = conserver ces
   // affaires en base sans publier à ce stade ». Décidée, jamais implémentée avant le 05/12 : le bouton « VALIDER ET PUBLIER » restait proposé.
@@ -46,8 +57,11 @@ export function evaluerPublication(c, ctx) {
   if (!c.enfants_concernes_public) raisons.push('mention « enfants concernés » absente');
   const srcs = (ctx.sources || []).filter((s) => /^https?:\/\/[^\s.]+\.[^\s]+$/.test(s.url || '') && !/\.\.\.$|…$/.test(s.url) && s.media);
   if (!srcs.length) raisons.push('aucune source exploitable rattachée');
+  // Deux établissements NOMMÉS et différents ne sont jamais un doublon (14/12/2026 : Lamarck, 18e, bloquée par Vandrezanne, 13e — même commune
+  // « Paris », même type, même rôle). Un établissement non nommé d'un côté reste un doublon possible : l'identité n'est pas résolue.
   const dup = (ctx.autres || []).filter((o) => o.case_id !== c.case_id && o.commune === c.commune
-    && o.type_structure === c.type_structure && o.role_mis_en_cause === c.role_mis_en_cause);
+    && o.type_structure === c.type_structure && o.role_mis_en_cause === c.role_mis_en_cause
+    && !etablissementsDistincts(c, o));
   if (dup.length) raisons.push(`doublon possible avec ${dup.map((d) => d.case_id).join(', ')}`);
   return raisons.length ? { etat: 'BLOCKED', raisons } : { etat: 'READY', raisons: [] };
 }

@@ -467,7 +467,7 @@ async function clicNouvelle(cb, d, cle) {
     // Page d'une affaire DÉJÀ publique (fiche, mise à jour) ou mise à jour d'un Hub déjà publié : accusé propre (ce clic est le GO de cette version, jamais « nouvelle affaire »).
     const ver = accuseVersion(pr.payload, d);
     if (ver) { await accuser(cb, `✅ <b>Décision enregistrée : ${ver.libelle}</b>\n${quoi} (${cle})${NC_VERS_DB[d] === 'ACCEPT' ? ver.suite : ver.ecriture}`); return 'enregistree'; }
-    await accuser(cb, `✅ <b>Décision enregistrée : ${(hubPub ? LIBELLE_HUB_PUB : hub ? LIBELLE_HUB : pub ? LIBELLE_PUBLICATION : LIBELLE_ACTION)[d]}</b>\n${quoi} (${cle})` + (NC_VERS_DB[d] === 'ACCEPT' ? (hubPub ? SUITE_HUB_PUB : hub ? SUITE_HUB : pub ? SUITE_PUBLICATION : suiteClicNouvelle({ action, directe: !!pr.payload?.publication_directe, webhook: WEBHOOK })) : '\nAucune écriture sur les fiches.'));
+    await accuser(cb, `✅ <b>Décision enregistrée : ${(hubPub ? LIBELLE_HUB_PUB : hub ? LIBELLE_HUB : pub ? LIBELLE_PUBLICATION : LIBELLE_ACTION)[d]}</b>\n${quoi} (${cle})` + (NC_VERS_DB[d] === 'ACCEPT' ? (hubPub ? SUITE_HUB_PUB : hub ? SUITE_HUB : pub ? SUITE_PUBLICATION : suiteClicNouvelle({ action, directe: !!pr.payload?.publication_directe, webhook: WEBHOOK, publier: !!pr.payload?.attach?.publier })) : '\nAucune écriture sur les fiches.'));
     return 'enregistree';
   }
   const [cur] = await sql`select decision::text d from new_case_proposals where proposal_id = ${pr.pid}::uuid`;

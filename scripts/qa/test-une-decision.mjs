@@ -65,8 +65,9 @@ await t('plainte seule → BLOCKED (procédure non établie), jamais AWAITING_GO
 await t('enquête et mise en examen → éligibles sous les conditions habituelles', () => {
   assert.equal(evaluerPublication(base, ctx()).etat, 'READY'); assert.equal(evaluerPublication({ ...base, statut_judiciaire: 'mise en examen' }, ctx()).etat, 'READY');
 });
-await t('publier-affaire refuse un stade non établi (même garde, même source de vérité)', () => {
-  const s = src('scripts/publier-affaire.mjs'); assert.ok(s.includes("import { stadePubliable } from './lib/stade-judiciaire.mjs'") && s.includes('procédure policière ou judiciaire non établie'));
+await t('publier-affaire refuse un stade non établi (même garde, même source de vérité — règle P incluse depuis le 14/12/2026)', () => {
+  const s = src('scripts/publier-affaire.mjs'); assert.ok(s.includes("import { stadePubliableSelonSources } from './lib/recoupement-reprise.mjs'") && s.includes('procédure policière ou judiciaire non établie'));
+  const g = src('scripts/lib/publication-gates.mjs'); assert.ok(g.includes("import { stadePubliableSelonSources } from './recoupement-reprise.mjs'"));
 });
 
 console.log('\n  UN CLIC : « VALIDER ET PUBLIER »');
