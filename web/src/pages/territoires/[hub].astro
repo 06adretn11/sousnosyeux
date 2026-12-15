@@ -1,7 +1,8 @@
 ---
 // Pages /territoires/<slug>/ — deux statuts (doctrine « dossier éditorial », scripts/lib/qualification-hubs.mjs) :
 //   DOSSIER ÉDITORIAL : lien transversal documenté entre plusieurs affaires ; servi seulement quand sa rédaction porte `dossier_editorial.statut === 'publie'`
-//                       (GO consigné dans le fichier versionné). Tant que ce GO manque, Paris 11e garde sa page actuelle.
+//                       (GO consigné dans le fichier versionné). Un dossier à route dédiée (`chemin`) est servi par sa route (territoires/paris/[dossier].astro) ;
+//                       Paris 11e garde sa page dans tous les cas.
 //   ACCÈS TERRITORIAL : navigation neutre (Navigation.astro) — les affaires publiques du périmètre, sans angle ni lecture commune.
 // Les URL existantes sont conservées. Elles ne lisent que data/cases.json (artefact public) et la matière versionnée data/hub-matiere/.
 import Layout from '../../layouts/Layout.astro';
@@ -12,7 +13,8 @@ import DossierEditorial from '../../components/territoires/DossierEditorial.astr
 import { matiereHub, chargerHub } from '../../lib/hub-matiere';
 import { casesParIds, dossierDepasse, qualification, idsAffichables } from '../../lib/territoires';
 import { fichePubliee } from '../../lib/fiche';
-import { DOSSIERS_EDITORIAUX } from '../../../../scripts/lib/qualification-hubs.mjs';
+import { DOSSIERS_EDITORIAUX, dossierARouteDediee } from '../../../../scripts/lib/qualification-hubs.mjs';
+import { dossierPublie, gardeDossierPublie } from '../../lib/dossiers';
 import evenementsDoc from '../../../../data/evenements.json';
 import ParisTransversal from '../../components/pages-editoriales/ParisTransversal.astro';
 import { pageServie } from '../../../../scripts/lib/pages-editoriales.mjs';
@@ -20,29 +22,28 @@ import paris from '../../../../data/pages-editoriales/paris.json';
 
 export function getStaticPaths() {
   const REDIGES: Record<string, string> = { 'paris-11e': 'Paris 11e', 'bordeaux-gironde': 'Bordeaux / Gironde', 'hautes-alpes': 'Hautes-Alpes', 'landes': 'Landes' };
-  const publie = (s: string) => { try { return chargerHub(s).matiere.dossier_editorial?.statut === 'publie'; } catch { return false; } };
+  const publie = dossierPublie;
   const nav = (slug: string, titre: string) => ({ params: { hub: slug }, props: { hub: slug, titre, vue: 'navigation',
     description: `Accès territorial — ${titre} : les affaires publiées par sousnosyeux dans ce territoire, chacune avec sa fiche et ses sources. Affaires distinctes, sans lien établi entre elles.` } });
   const dossier = (slug: string) => {
-    const de = chargerHub(slug).matiere.dossier_editorial;
-    // Aucune disparition silencieuse : une affaire « hors périmètre » qui n'était lisible que sur l'ancienne page (sans fiche approuvée) bloque le build
-    // tant que sa fiche n'est pas publique — publier le dossier sans elle retirerait sa matière du site (échec fermé, message explicite).
-    const orphelines = (de.hors_perimetre ?? []).map((h: any) => h.case_id).filter((id: string) => idsAffichables([id]).length && !fichePubliee(id));
-    if (orphelines.length) throw new Error(`[territoires] dossier « ${slug} » publié alors que ${orphelines.join(', ')} (hors périmètre) n'a pas de fiche publique : approuver d'abord sa fiche (scripts/proposer-fiche.mjs), sinon sa matière disparaîtrait du site`);
+    const de = gardeDossierPublie(slug);   // garde « aucune disparition silencieuse » (lib/dossiers.ts) : orphelines hors périmètre → échec du build
     return { params: { hub: slug }, props: { hub: slug, titre: de.titre, vue: 'dossier', description: `${de.chapo.split('. ')[0]}.` } };
   };
   // Regroupements composés puis approuvés (« PUBLIER LE HUB ») : toujours des accès territoriaux — une composition automatique ne fait jamais un dossier.
   const composes = Object.entries((evenementsDoc as any).hubs_approuves ?? {}).filter(([s]) => !REDIGES[s]).map(([s, a]: [string, any]) => nav(s, a.titre));
   // Dossiers éditoriaux sans territoire (ex. paris-7e-15e) : une page seulement après GO.
-  const dossiersSeuls = Object.keys(DOSSIERS_EDITORIAUX).filter((s) => !REDIGES[s] && publie(s)).map(dossier);
+  // Un dossier à route dédiée (`chemin`, ex. périscolaire parisien → /territoires/paris/periscolaire/) n'est jamais servi ici.
+  const dossiersSeuls = Object.keys(DOSSIERS_EDITORIAUX).filter((s) => !REDIGES[s] && !dossierARouteDediee(s) && publie(s)).map(dossier);
   // Hub transversal Paris (page éditoriale, scripts/lib/pages-editoriales.mjs) : servi seulement après GO consigné dans data/pages-editoriales/paris.json.
   const transversal = pageServie('paris', paris) ? [{ params: { hub: 'paris' }, props: { hub: 'paris', titre: paris.titre, vue: 'paris-transversal', description: paris.description } }] : [];
   return [
     ...transversal,
     ...composes,
     ...dossiersSeuls,
-    publie('paris-11e') ? dossier('paris-11e')
-      : { params: { hub: 'paris-11e' }, props: { hub: 'paris-11e', titre: 'Paris 11e', vue: 'paris-11e', description: 'Huit affaires rapportées par la presse dans le 11e arrondissement de Paris : déroulés, décisions, et réponses publiques parisiennes.' } },
+    // Paris 11e garde TOUJOURS sa page (arbitrage du 15/12/2026) : le dossier périscolaire parisien, même publié, est servi sous /territoires/paris/periscolaire/.
+    dossierARouteDediee('paris-11e') || !publie('paris-11e')
+      ? { params: { hub: 'paris-11e' }, props: { hub: 'paris-11e', titre: 'Paris 11e', vue: 'paris-11e', description: 'Huit affaires rapportées par la presse dans le 11e arrondissement de Paris : déroulés, décisions, et réponses publiques parisiennes.' } }
+      : dossier('paris-11e'),
     ...['bordeaux-gironde', 'hautes-alpes', 'landes'].filter((s) => qualification(s) === 'navigation').map((s) => nav(s, REDIGES[s])),
   ];
 }

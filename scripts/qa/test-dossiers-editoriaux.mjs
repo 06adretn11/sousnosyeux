@@ -55,7 +55,9 @@ t('rendu : aucune liste brute de matière projetée dans un dossier ; pas de for
   assert.ok(!r.includes('suit sa propre procédure'));
 });
 t('aucune disparition silencieuse : publier un dossier dont une affaire hors périmètre n’a pas de fiche publique fait échouer le build', () => {
-  const p = src('web/src/pages/territoires/[hub].astro'); assert.ok(p.includes('orphelines') && p.includes('throw new Error') && p.includes('fichePubliee(id)'));
+  // Garde commune (lib/dossiers.ts, 15/12) : appelée par TOUTE route qui sert un dossier publié — /territoires/<slug>/ et les routes dédiées (`chemin`).
+  const g = src('web/src/lib/dossiers.ts'); assert.ok(g.includes('orphelines') && g.includes('throw new Error') && g.includes('fichePubliee(id)'));
+  for (const r of ['web/src/pages/territoires/[hub].astro', 'web/src/pages/territoires/paris/[dossier].astro']) assert.ok(src(r).includes('gardeDossierPublie('), `${r} sans garde`);
 });
 t('pages : un dossier n’est servi qu’après GO ; les accès territoriaux n’affichent ni repères agrégés ni libellés techniques', () => {
   const page = src('web/src/pages/territoires/[hub].astro');

@@ -14,7 +14,7 @@ import evenementsDoc from '../../../data/evenements.json';
 import holdsDoc from '../../../data/publication-holds.json';
 import { chargerHub, chargerHubBrut, carteReaction } from './hub-matiere';
 import { hashDossier } from '../../../scripts/lib/fiche-page.mjs';
-import { PERIMETRES_REDIGES, dossiersPublies } from '../../../scripts/lib/qualification-hubs.mjs';
+import { PERIMETRES_REDIGES, dossiersPublies, cheminDossier } from '../../../scripts/lib/qualification-hubs.mjs';
 
 export const HUBS: Record<string, { titre: string; url: string }> = {
   'paris-11e': { titre: 'Paris 11e', url: '/territoires/paris-11e/' },
@@ -110,7 +110,7 @@ function accesTerritorialDe(c: any): { id: string; titre: string; url: string } 
 /** Dossiers éditoriaux PUBLIÉS (GO consigné) qui rattachent cette affaire : lien « Dossier lié » de la fiche. */
 export function dossiersLies(id: string): { slug: string; titre: string; url: string }[] {
   const lire = (p: string) => { try { return chargerHubBrut(p.split('/').pop()!.replace('.json', '')).matiere; } catch { return null; } };
-  return Object.entries(dossiersPublies(lire)).filter(([, d]: [string, any]) => d.ids.includes(id)).map(([slug, d]: [string, any]) => ({ slug, titre: d.titre, url: `/territoires/${slug}/` }));
+  return Object.entries(dossiersPublies(lire)).filter(([, d]: [string, any]) => d.ids.includes(id)).map(([slug, d]: [string, any]) => ({ slug, titre: d.titre, url: cheminDossier(slug) }));
 }
 
 export function ficheDe(id: string) {

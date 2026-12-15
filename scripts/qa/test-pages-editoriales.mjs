@@ -3,6 +3,8 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { defautsPage, pageServie, publiable, toutesSources, lienPage, estParisIntraMuros, arrondissement, MARQUEUR, PAGES_EDITORIALES } from '../lib/pages-editoriales.mjs';
+import { cheminDossier, dossierARouteDediee } from '../lib/qualification-hubs.mjs';
+import { pagesSiValide } from '../lib/destinations.mjs';
 
 const lireJson = (p) => JSON.parse(fs.readFileSync(p, 'utf8'));
 const src = (p) => fs.readFileSync(p, 'utf8');
@@ -82,6 +84,70 @@ t('routes : pages publiques générées seulement si pageServie ; brouillons seu
   assert.ok(src('web/src/pages/territoires/[hub].astro').includes("pageServie('paris'"));
   assert.ok(src('web/src/pages/brouillons/ressources/[...p].astro').includes("SNY_DRAFTS === '1'"));
   assert.ok(src('web/src/layouts/Layout.astro').includes("lienPage('ressources-parents'"), 'menu : lien seulement si servie');
+});
+// ── Architecture Paris (arbitrage du 15/12/2026) : hub /territoires/paris/ + dossier /territoires/paris/periscolaire/ ; Paris 11e conservé ─────────
+t('URL des dossiers : périscolaire parisien → /territoires/paris/periscolaire/ ; Saint-Dominique/Volontaires inchangé ; une seule fonction la calcule', () => {
+  assert.equal(cheminDossier('paris-11e'), '/territoires/paris/periscolaire/');
+  assert.equal(cheminDossier('paris-7e-15e'), '/territoires/paris-7e-15e/');
+  assert.equal(dossierARouteDediee('paris-11e'), true); assert.equal(dossierARouteDediee('paris-7e-15e'), false);
+  for (const f of ['scripts/lib/destinations.mjs', 'web/src/lib/fiche.ts', 'web/src/components/territoires/DossierEditorial.astro', 'web/src/components/territoires/Index.astro']) {
+    assert.ok(src(f).includes('cheminDossier('), `${f} : URL de dossier hors de cheminDossier`);
+  }
+  assert.ok(!src('scripts/lib/destinations.mjs').includes('/territoires/${x.slug}/'), 'message de Maintenance : URL de dossier recalculée à la main');
+});
+t('continuité : /territoires/paris-11e/ reste l’accès Paris 11e même après GO du dossier ; route dédiée gardée et conditionnée au GO', () => {
+  const h = src('web/src/pages/territoires/[hub].astro');
+  assert.ok(h.includes("dossierARouteDediee('paris-11e') || !publie('paris-11e')"), 'Paris 11e ne doit jamais être remplacé par un dossier à route dédiée');
+  assert.ok(h.includes('!dossierARouteDediee(s)'), 'un dossier à route dédiée ne doit pas être servi aussi sous /territoires/<slug>/');
+  const r = src('web/src/pages/territoires/paris/[dossier].astro');
+  assert.ok(r.includes('dossierPublie(s)') && r.includes('gardeDossierPublie(s)'));
+  const g = src('web/src/lib/dossiers.ts');
+  assert.ok(g.includes('if (dossierARouteDediee(slug)) return de;'), 'garde : levée seulement quand la page du territoire reste servie');
+});
+t('projection (PR 196) : le message de Maintenance d’un dossier publié pointe vers son URL réelle', () => {
+  // Vrai constructeur du message (pagesSiValide → lignesDeFait → dossiersAExaminer), contexte minimal : une affaire rattachée aux deux dossiers.
+  const ctx = {
+    cases: new Map([['POC-05', { case_id: 'POC-05', commune: 'Paris 11e', departement: 'Paris', etablissement: 'École X' }]]),
+    publiques: new Set(['POC-05']), holds: new Set(), approuvees: new Set(), fichesApprouvees: new Set(), hubs: {},
+    dossiers: { 'paris-11e': { titre: 'Dossier Paris', ids: ['POC-05'] }, 'paris-7e-15e': { titre: 'Dossier 7e/15e', ids: ['POC-05'] } },
+  };
+  const lignes = pagesSiValide([{ id: 'f1', case_id: 'POC-05', nature: 'mesure', portee: 'affaire', libelle: 'x' }], ctx);
+  assert.ok(lignes.some((l) => l.includes('« Dossier Paris » (https://sousnosyeux.org/territoires/paris/periscolaire/)')), lignes.join('\n'));
+  assert.ok(lignes.some((l) => l.includes('« Dossier 7e/15e » (https://sousnosyeux.org/territoires/paris-7e-15e/)')), lignes.join('\n'));
+  assert.ok(!lignes.some((l) => l.includes('/territoires/paris-11e/') && l.includes('Dossier Paris')), 'dossier annoncé sous l’URL de Paris 11e');
+});
+t('non-duplication : aucune réponse institutionnelle du dossier n’est recopiée dans le hub ; le hub la LIT depuis le dossier', () => {
+  const de = lireJson('data/hub-matiere/paris-11e.json').dossier_editorial;
+  const urlsDossier = new Set(de.reponses.flatMap((g) => g.items.flatMap((i) => i.sources.map((s) => s.url))));
+  const recopiees = PAGES.paris.ville.jalons.filter((j) => j.sources.some((s) => urlsDossier.has(s.url)));
+  assert.deepEqual(recopiees.map((j) => j.date), [], 'jalon du hub déjà porté par dossier_editorial.reponses');
+  const r = src('web/src/components/pages-editoriales/ParisTransversal.astro');
+  assert.ok(r.includes("chargerHub('paris-11e').matiere.dossier_editorial") && r.includes('jalonsDossier'));
+  // Acteurs : le dossier décrit des RÔLES (sans chronologie) ; le hub date des APPORTS. Pas de champ « actions » dans le dossier (déjà testé), pas de « role » dans le hub.
+  for (const a of PAGES.paris.collectifs.acteurs) assert.ok(!('role' in a), `${a.nom} : rôle déjà décrit par le dossier`);
+});
+t('retours des acteurs : liste attribuée, sourcée, sans syndicat ni témoignage anonyme ; GO bloqué si la colonne est presque vide', () => {
+  for (const th of PAGES.paris.tableau.themes) {
+    assert.ok(Array.isArray(th.retours), `${th.theme} : retours doit être une liste`);
+    for (const r of th.retours) {
+      assert.ok(r.acteur, `${th.theme} : retour sans acteur`);
+      if (!r.a_verifier) assert.ok(r.sources?.length, `${th.theme} / ${r.acteur} : retour publiable sans source`);
+      assert.ok(!/SUPAP|SNADEM|syndicat|\bun père\b|\bune mère\b/i.test(`${r.acteur} ${r.texte}`), `${th.theme} : syndicat ou témoignage anonyme`);
+    }
+  }
+  const vide = structuredClone(PAGES.paris);
+  Object.assign(vide, { statut: 'publie', verifie_le: '2026-12-15' });
+  for (const th of vide.tableau.themes) th.retours = th.retours.map((r) => ({ ...r, a_verifier: true }));
+  assert.ok(defautsPage(vide).some((d) => d.startsWith('retours des acteurs trop rares')), 'GO accepté avec une colonne de retours vide');
+});
+t('GO indépendants : la page parents se publie sans le hub, et le hub sans la page parents', () => {
+  const go = (p) => ({ ...structuredClone(p), statut: 'publie', verifie_le: '2026-12-15' });
+  const parentsGo = go(PAGES['ressources-parents']);
+  assert.equal(pageServie('ressources-parents', parentsGo), true);
+  assert.equal(pageServie('paris', PAGES.paris), PAGES.paris.statut === 'publie');
+  assert.equal(lienPage('paris', PAGES.paris.statut === 'publie' ? PAGES.paris : { ...PAGES.paris, statut: 'a_valider' }), null, 'hub non servi : aucun lien');
+  assert.equal(pageServie('paris', go(PAGES.paris)), true);
+  assert.equal(pageServie('ressources-parents', { ...PAGES['ressources-parents'], statut: 'a_valider' }), false);
 });
 // Build public présent (après `npm run build`) : avant GO, aucune page ni lien public vers les deux pages.
 if (fs.existsSync('web/dist/index.html') && !fs.existsSync('web/dist/brouillons')) {

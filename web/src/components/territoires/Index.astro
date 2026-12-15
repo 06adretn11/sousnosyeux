@@ -5,7 +5,7 @@
 // Aucun libellé technique (densité, composition) : le lecteur voit ce qu'est la page, pas comment elle a été produite.
 import { affairesDuPerimetre } from '../../lib/territoires';
 import { chargerHub } from '../../lib/hub-matiere';
-import { DOSSIERS_EDITORIAUX } from '../../../../scripts/lib/qualification-hubs.mjs';
+import { DOSSIERS_EDITORIAUX, cheminDossier } from '../../../../scripts/lib/qualification-hubs.mjs';
 import evenementsDoc from '../../../../data/evenements.json';
 import { lienPage } from '../../../../scripts/lib/pages-editoriales.mjs';
 import paris from '../../../../data/pages-editoriales/paris.json';
@@ -18,7 +18,7 @@ const pluriel = (n: number) => `${n} affaire${n > 1 ? 's' : ''} publiée${n > 1 
 
 // Dossiers : publiés (public) ; en prévisualisation, aussi ceux en attente de GO, marqués comme tels.
 const dossiers = Object.keys(DOSSIERS_EDITORIAUX).map((s) => ({ s, de: chargerHub(s).matiere.dossier_editorial })).filter((x) => x.de && (x.de.statut === 'publie' || !publique))
-  .map(({ s, de }) => ({ href: publique ? `${base}/${s}/` : `${base}/dossier-${s}/`, t: de.titre, k: de.statut === 'publie' ? 'Dossier éditorial' : 'Dossier · en attente de GO',
+  .map(({ s, de }) => ({ href: publique ? cheminDossier(s) : `${base}/dossier-${s}/`, t: de.titre, k: de.statut === 'publie' ? 'Dossier éditorial' : 'Dossier · en attente de GO',
     d: `${de.affaires.length} affaires rattachées par un lien documenté. ${de.chapo.split('. ')[0]}.` }));
 // Hub transversal Paris (page éditoriale, pas un dossier d'affaires) : carte publique seulement si la page est servie ; en prévisualisation, « en attente de GO ».
 const hubParis = lienPage('paris', paris, { brouillon: !publique });

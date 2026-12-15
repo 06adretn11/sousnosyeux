@@ -15,7 +15,7 @@
 // visible dans le message), jamais une insertion forcée dans un bloc d'un autre sens. Seule raison de rejet : l'absence de sens éditorial — décision humaine.
 // =====================================================================
 import { HUBS_PERIMETRES } from './diagnostic-territoire.mjs';
-import { accueilleAutomatiquement, DOSSIERS_EDITORIAUX } from './qualification-hubs.mjs';
+import { accueilleAutomatiquement, DOSSIERS_EDITORIAUX, cheminDossier } from './qualification-hubs.mjs';
 import { designerLocuteur, RE_FONCTION_PUBLIQUE, RE_ROLE_AFFAIRE } from './paroles-attribuees.mjs';
 import { neutraliserDecomptes } from './garde-publique.mjs';
 
@@ -131,7 +131,7 @@ function lignesDeFait(f, ctx, site) {
   }
   if (d.fiche) out.push(`fiche ${d.fiche} — ${site}/affaires/${d.fiche.toLowerCase()}/`);
   for (const b of d.bloques) out.push(`non intégrable : ${b}`);
-  for (const x of dossiersAExaminer(f, ctx)) out.push(`proposition de mise à jour du dossier « ${x.titre} » (${site}/territoires/${x.slug}/) : ${x.motif} — à qualifier et rédiger dans sa section après validation ; rien n’est ajouté automatiquement`);
+  for (const x of dossiersAExaminer(f, ctx)) out.push(`proposition de mise à jour du dossier « ${x.titre} » (${site}${cheminDossier(x.slug)}) : ${x.motif} — à qualifier et rédiger dans sa section après validation ; rien n’est ajouté automatiquement`);
   return out;
 }
 

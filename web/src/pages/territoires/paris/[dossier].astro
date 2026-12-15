@@ -1,0 +1,29 @@
+---
+// /territoires/paris/<dossier>/ — dossiers éditoriaux parisiens à route dédiée (`chemin` dans scripts/lib/qualification-hubs.mjs ; arbitrage du 15/12/2026).
+// Aujourd'hui : le dossier « périscolaire parisien » (matière data/hub-matiere/paris-11e.json → dossier_editorial) à /territoires/paris/periscolaire/.
+// Servi SEULEMENT après GO consigné (`statut === 'publie'`), avec la même garde « aucune disparition silencieuse » que territoires/[hub].astro.
+// Il ne remplace plus /territoires/paris-11e/ : l'accès Paris 11e et ses liens entrants sont conservés.
+import Layout from '../../../layouts/Layout.astro';
+import Habillage from '../../../components/territoires/Habillage.astro';
+import DossierEditorial from '../../../components/territoires/DossierEditorial.astro';
+import { DOSSIERS_EDITORIAUX, cheminDossier } from '../../../../../scripts/lib/qualification-hubs.mjs';
+import { dossierPublie, gardeDossierPublie } from '../../../lib/dossiers';
+
+export function getStaticPaths() {
+  const PREFIXE = '/territoires/paris/';
+  return Object.keys(DOSSIERS_EDITORIAUX)
+    .filter((s) => cheminDossier(s).startsWith(PREFIXE) && cheminDossier(s) !== PREFIXE && dossierPublie(s))
+    .map((s) => {
+      const de = gardeDossierPublie(s);
+      return { params: { dossier: cheminDossier(s).slice(PREFIXE.length).replace(/\/$/, '') }, props: { slug: s, titre: de.titre, description: `${de.chapo.split('. ')[0]}.` } };
+    });
+}
+const { slug, titre, description } = Astro.props as { slug: string; titre: string; description: string };
+---
+
+<Layout title={`${titre} — dossier — sousnosyeux`} {description}>
+  <Habillage />
+  <div data-hub={slug} data-vue="dossier" style="display: contents">
+    <DossierEditorial slug={slug} />
+  </div>
+</Layout>

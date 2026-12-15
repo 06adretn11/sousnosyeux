@@ -12,6 +12,9 @@ import { casesParIds, libelleStatut, statutCat, statutCourant, idsAffichables } 
 import { chargerHub, libelleDate } from '../../lib/hub-matiere';
 import { fichePubliee, dossierDe } from '../../lib/fiche';
 import { dateLongue } from '../../lib/etat-wording';
+import { cheminDossier } from '../../../../scripts/lib/qualification-hubs.mjs';
+import { lienPage } from '../../../../scripts/lib/pages-editoriales.mjs';
+import pageParis from '../../../../data/pages-editoriales/paris.json';
 
 interface Props { slug: string }
 const { slug } = Astro.props;
@@ -33,7 +36,9 @@ const etat = (c: any) => {
   return `${libelleStatut(s, c.etat)}${appel ? ' — appel en cours' : ''}`;
 };
 const dateEvo = (d: string) => (/^\d{4}-\d{2}-\d{2}$/.test(d) ? dateLongue(d) : libelleDate(d, 'evenement'));
-const lienDossier = (s: string) => (brouillon ? `/brouillons/territoires/dossier-${s}/` : `/territoires/${s}/`);
+const lienDossier = (s: string) => (brouillon ? `/brouillons/territoires/dossier-${s}/` : cheminDossier(s));
+// Dossier périscolaire parisien ↔ hub Paris (arbitrage du 15/12) : le suivi des mesures et des retours des collectifs vit sur le hub ; lien seulement si servi.
+const lienHubParis = slug === 'paris-11e' ? lienPage('paris', pageParis, { brouillon }) : null;
 const autres = (de.voir_aussi ?? []).map((s: string) => { try { const x = chargerHub(s).matiere.dossier_editorial; return x && (x.statut === 'publie' || brouillon) ? { s, titre: x.titre } : null; } catch { return null; } }).filter(Boolean);
 // Toutes les sources citées par la rédaction, dédupliquées, par date de publication.
 const toutes = new Map<string, any>();
@@ -120,7 +125,9 @@ const sources = [...toutes.values()].sort((a, b) => String(a.publie_le ?? '9').l
 
   <section aria-label="Sources et dossiers liés">
     <h2>Sources et dossiers liés</h2>
-    {autres.length > 0 && <ul class="liste">{autres.map((x: any) => <li>Dossier lié : <a href={lienDossier(x.s)}>{x.titre}</a></li>)}</ul>}
+    {(autres.length > 0 || lienHubParis) && <ul class="liste">
+      {lienHubParis && <li>Suivi des mesures et des retours des collectifs : <a href={lienHubParis}>Périscolaire à Paris : après les affaires, qu’est-ce qui change ?</a></li>}
+      {autres.map((x: any) => <li>Dossier lié : <a href={lienDossier(x.s)}>{x.titre}</a></li>)}</ul>}
     <ul class="sources">{sources.map((s: any) => <li><a href={s.url} target="_blank" rel="noopener noreferrer">{s.media}{s.publie_le ? `, ${libelleDate(s.publie_le, 'evenement')}` : ''} ↗</a></li>)}</ul>
     <p class="note">Rédaction arrêtée le {dateLongue(de.redige_le)}, sur les sources ci-dessus.</p>
   </section>

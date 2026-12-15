@@ -35,6 +35,12 @@ export function defautsPage(page) {
     if (!DATE.test(page.verifie_le ?? '')) d.push('GO sans date de vérification des sources (verifie_le)');
     // Un marqueur dans un élément `a_verifier` sera retiré du rendu : seul celui qui serait servi bloque.
     if (MARQUEUR.test(JSON.stringify(publiable(page)))) d.push('marqueur de travail restant dans le contenu servi');
+    // Arbitrage du 15/12 : le hub n'est pas publiable tant que la colonne des retours des acteurs reste presque vide.
+    const themes = publiable(page).tableau?.themes;
+    if (Array.isArray(themes) && themes.length) {
+      const nourris = themes.filter((t) => Array.isArray(t.retours) && t.retours.some((r) => r.acteur && r.sources?.length)).length;
+      if (nourris * 2 < themes.length) d.push(`retours des acteurs trop rares dans le contenu servi (${nourris}/${themes.length} thèmes)`);
+    }
   }
   return d;
 }
