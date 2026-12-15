@@ -80,6 +80,20 @@ Ce type ne crée aucun événement, ne change aucun état judiciaire et n'ajoute
 
 La lecture Instagram s'est limitée au titre de chaque page. Aucun contenu de compte n'a été lu.
 
+### Mise à jour du 15/12 : rapprochement avec le registre Dot v36
+
+Détail : `docs/growth/RECONCILIATION_PARIS_DOT_15_12.md` §E.
+
+| Acteur | Registre Dot v36 | Brouillons SNY | Décision pour les légendes |
+|---|---|---|---|
+| Innocence en Danger | IG @innocenceendanger (11/12) | IG @innocenceendangerofficial, FB facebook.com/ied.fr (liens du site) | **Mention @innocenceendangerofficial** (IG) et **facebook.com/ied.fr** (FB). Le registre Dot n'est pas corrigé : à faire par Adrien. |
+| Sabrina Nouri | IG @sabrina.nouri.paris | X x.com/sabrinanouri75 (index seulement) | Aucune mention. Les élus ne sont pas valorisés dans les légendes. |
+| SOS Périscolaire | IG candidat | IG @sosperiscolaire (preuve moyenne) ; Facebook vu seulement dans un extrait de moteur | Nom seul. Mention IG si Adrien confirme le lien depuis sosperiscolaire.fr. |
+| MeTooEcole | identifiants identiques | X / IG / FB @metooecole (preuve moyenne : pétition) | Nom seul. Mention si le lien officiel est confirmé. |
+| Les petits héros de Saint-Do | IG transmis par Adrien (14/12) | lien retiré du rendu public tant que le rattachement n'est pas prouvé | Nom seul. |
+| OSE | compte attribué, DM envoyé le 27/11 | absent des brouillons (ressource secondaire) | Hors légendes (non valorisé dans Test A/B). |
+| Protéger nos enfants | — | aucun compte | **Exception admise** : nom et URL directe. |
+
 ## 5. Légendes (non publiées)
 
 ### Test A : une ressource à découvrir. État : **EXCEPTION_MENTION à valider**
@@ -105,7 +119,24 @@ Le lien en bio Instagram : `…/ressources/parents/?utm_source=instagram&utm_med
 
 Aucune mention d'IED ou de SOS Périscolaire : ce post ne valorise pas leur travail.
 
-### Test B : Paris, qu'est-ce qui change ? État : **BLOQUÉ_MENTION + BLOQUÉ_SOURCE**
+### Test B, version du 15/12 : **PRÊT (relecture d'Adrien), mentions par nom**
+
+Le passage du Monde a été transmis par Adrien le 15/12, ce qui lève le blocage de source. Aucun des acteurs valorisés n'a de compte confirmé : ils sont nommés sans @. Si Adrien confirme un compte, la mention s'ajoute à la place du nom, sur la seule plateforme confirmée.
+
+**Instagram / Facebook**
+> Badges, trombinoscopes, contrôles : où en est Paris ?
+>
+> Dans son tableau du 16 octobre, la Ville indique que le port du badge et l'affichage du trombinoscope sont faits. Le 4 décembre, elle dit avoir lancé 36 contrôles inopinés depuis juillet ; Le Monde parle de 35 contrôles qui auraient été menés. Le nombre de contrôles achevés et leurs constats restent à documenter.
+>
+> Du côté des familles, MeTooEcole demande à savoir combien d'écoles ont été contrôlées et ce qui a été corrigé, l'association Les Petits Parisiens a signalé des écarts entre engagements et application, et SOS Périscolaire note des signalements mieux remontés mais des mesures inégalement appliquées.
+>
+> Nous documentons les engagements, leur mise en œuvre et les retours des collectifs, sans les confondre. Notre page Paris : lien en bio.
+>
+> Sources : Ville de Paris (16/10) ; Le Parisien (04/12) ; Le Monde (12/12).
+
+Facebook : même texte, lien `https://sousnosyeux.org/territoires/paris/?utm_source=facebook&utm_medium=social&utm_campaign=test_b_paris`, à publier seulement **après le GO du hub**.
+
+### Test B, version du 14/12 (archivée) : BLOQUÉ_MENTION + BLOQUÉ_SOURCE
 
 - MeTooEcole : compte non confirmé. On bloque plutôt que deviner.
 - Le Monde du 12/12 : non relu. Le Reel (6–11 s) et la légende reposent sur cet article.

@@ -5,7 +5,9 @@
     "statuts_ville": "Termes fermés : fait_selon_ville · en_cours_selon_ville · a_venir_selon_ville (tableau municipal : Fait / En cours / À venir) · recommandation · non_documente. Le statut municipal n’est pas un verdict SNY.",
     "referentiel": "Réponses institutionnelles déjà rédigées dans le dossier périscolaire parisien (data/hub-matiere/paris-11e.json → dossier_editorial.reponses) : LUES par le hub au rendu, jamais recopiées ici. Ce fichier ne porte que la matière propre au hub.",
     "retours": "tableau.themes[].retours : LISTE de prises de parole attribuées (acteur nommé : collectif, association, élu). Paraphrase, aucun extrait entre guillemets non relu mot à mot. Exclus : témoignages anonymes, positions syndicales (CLAUDE.md §3). Source tierce, index seul ou média d’opinion → a_verifier.",
-    "sources_15_12": "docs/growth/SOURCES_HUB_PARIS_15_12.md"
+    "sources_15_12": "docs/growth/SOURCES_HUB_PARIS_15_12.md",
+    "provenance": "Source portant `lecture: \"transmise\"` : passage consulté par ChatGPT et transmis par Adrien le 15/12 (Le Parisien 04/12, Le Monde 12/12, motion FCPE 28/11), non lu directement par SNY. Mention visible en brouillon ; en public, la source est citée normalement (accès partiel si payant).",
+    "natures_debats": "debats.personnes[].interventions[].nature : declaration · proposition · decision · mise_en_oeuvre · recommandation."
   },
   "statut": "a_valider",
   "redige_le": "2026-12-14",
@@ -111,16 +113,16 @@
       },
       {
         "date": "2026-11-28",
-        "texte": "La FCPE Paris adopte une motion demandant notamment des effectifs stables, une formation qualifiante, la prévention et la transparence.",
+        "texte": "La FCPE Paris adopte à l’unanimité une motion sur la stabilité et la professionnalisation des équipes, la prévention, la coopération avec l’Éducation nationale, la participation des parents et la transparence du suivi.",
         "sources": [
           {
-            "media": "FCPE Paris",
+            "media": "FCPE Paris — motion du 28 novembre 2026",
             "publie_le": "2026-11-28",
+            "lecture": "transmise",
+            "transmis_par": "Adrien — passage consulté par ChatGPT le 15/12/2026, non lu directement par SNY",
             "url": "https://www.fcpe75.org/our-un-periscolaire-protecteur-professionnel-et-transparent-au-service-de-linteret-superieur-de-lenfant/"
           }
-        ],
-        "a_verifier": true,
-        "a_verifier_motif": "Site fcpe75.org non lu dans la session du 14/12 (accès bloqué à l’outil ou HTTP 503) : relire l’extrait exact avant GO."
+        ]
       },
       {
         "date": "2026-12-04",
@@ -135,36 +137,16 @@
             "media": "ICI Paris Île-de-France",
             "publie_le": "2026-12-04",
             "url": "https://www.ici.fr/ile-de-france/paris-75/paris/periscolaire-a-paris-108-animateurs-suspendus-cette-annee-pour-suspicions-de-violences-sexuelles-9689690"
+          },
+          {
+            "media": "Le Parisien",
+            "publie_le": "2026-12-04",
+            "acces": "partiel",
+            "lecture": "transmise",
+            "transmis_par": "Adrien — passage consulté par ChatGPT le 15/12/2026, non lu directement par SNY",
+            "url": "https://www.leparisien.fr/paris-75/scandale-du-periscolaire-a-paris-281-agents-suspendus-depuis-le-debut-de-lannee-annonce-emmanuel-gregoire-04-12-2026-QLO3SC6XDZE6VNQNB6OIVE3ITE.php"
           }
         ]
-      },
-      {
-        "date": "2026-12-04",
-        "texte": "Point d’étape du maire de Paris sur les suspensions d’agents, les contrôles et l’information des familles, rapporté par la presse.",
-        "sources": [
-          {
-            "media": "Le Parisien",
-            "publie_le": "2026-12-04",
-            "acces": "partiel",
-            "url": "https://www.leparisien.fr/paris-75/scandale-du-periscolaire-a-paris-281-agents-suspendus-depuis-le-debut-de-lannee-annonce-emmanuel-gregoire-04-12-2026-QLO3SC6XDZE6VNQNB6OIVE3ITE.php"
-          }
-        ],
-        "a_verifier": true,
-        "a_verifier_motif": "Le Parisien du 04/12 non lu dans la session du 14/12 (accès bloqué à l’outil ou HTTP 503) : relire l’extrait exact avant GO."
-      },
-      {
-        "date": "2026-12-04",
-        "texte": "Selon Le Parisien, 36 contrôles ont été lancés depuis juillet.",
-        "sources": [
-          {
-            "media": "Le Parisien",
-            "publie_le": "2026-12-04",
-            "acces": "partiel",
-            "url": "https://www.leparisien.fr/paris-75/scandale-du-periscolaire-a-paris-281-agents-suspendus-depuis-le-debut-de-lannee-annonce-emmanuel-gregoire-04-12-2026-QLO3SC6XDZE6VNQNB6OIVE3ITE.php"
-          }
-        ],
-        "a_verifier": true,
-        "a_verifier_motif": "Chiffre non lu dans Le Parisien (seulement dans des reprises secondaires) ; « 35 contrôles » attribué au Monde introuvable : ne rien publier sans lecture."
       },
       {
         "date": "2026-12-09",
@@ -176,20 +158,6 @@
             "url": "https://www.maire-info.com/petite-enfance/projet-de-loi-de-protection-des-enfants-ce-que-contient-le-texte-de-la-cmp-pour-les-communes-art26-31374"
           }
         ]
-      },
-      {
-        "date": "2026-12-12",
-        "texte": "Le Monde rapporte des retours de parents et de l’association MeTooEcole sur l’application des mesures et la transparence des contrôles. Il s’agit d’une enquête de presse, pas d’un audit global.",
-        "sources": [
-          {
-            "media": "Le Monde",
-            "publie_le": "2026-12-12",
-            "acces": "partiel",
-            "url": "https://www.lemonde.fr/societe/article/2026/12/12/pourquoi-la-ville-de-paris-n-en-finit-pas-avec-le-scandale-des-violences-dans-le-periscolaire_6821114_3224.html"
-          }
-        ],
-        "a_verifier": true,
-        "a_verifier_motif": "Le Monde du 12/12 non lu dans la session du 14/12 (accès bloqué à l’outil ou HTTP 503) : relire l’extrait exact avant GO."
       },
       {
         "date": "2026-12-15",
@@ -231,16 +199,39 @@
               "url": "https://www.paris.fr/pages/violences-faites-aux-enfants-le-tableau-de-bord-des-mesures-pour-renforcer-l-encadrement-du-periscolaire-35928"
             }
           ],
-          "complement": {
-            "texte": "Projet de délibération sur les emplois soumis au Conseil de Paris des 15–18 décembre, non voté au 15 décembre : 15 agents pour le nouveau service de contrôle et d’agrément des accueils, 4 auditeurs et 4 inspecteurs à l’Inspection générale.",
-            "sources": [
-              {
-                "media": "Conseil de Paris — projet de délibération 2026 DFA–DRH 55",
-                "publie_le": "2026-12-15",
-                "url": "https://a06-v7.apps.paris.fr/a06/jsp/site/plugins/odjcp/DoDownload.jsp?id_entite=68140&id_type_entite=6"
-              }
-            ]
-          }
+          "complements": [
+            {
+              "texte": "Selon Le Parisien, la Ville a indiqué lors du point d’étape du 4 décembre avoir lancé 36 contrôles inopinés depuis juillet. Le Monde fait état, de son côté, de 35 contrôles qui auraient été menés entre juillet et décembre. Le nombre de contrôles achevés, leurs constats et leurs suites restent à documenter.",
+              "sources": [
+                {
+                  "media": "Le Parisien",
+                  "publie_le": "2026-12-04",
+                  "acces": "partiel",
+                  "lecture": "transmise",
+                  "transmis_par": "Adrien — passage consulté par ChatGPT le 15/12/2026, non lu directement par SNY",
+                  "url": "https://www.leparisien.fr/paris-75/scandale-du-periscolaire-a-paris-281-agents-suspendus-depuis-le-debut-de-lannee-annonce-emmanuel-gregoire-04-12-2026-QLO3SC6XDZE6VNQNB6OIVE3ITE.php"
+                },
+                {
+                  "media": "Le Monde",
+                  "publie_le": "2026-12-12",
+                  "acces": "partiel",
+                  "lecture": "transmise",
+                  "transmis_par": "Adrien — passage consulté par ChatGPT le 15/12/2026, non lu directement par SNY",
+                  "url": "https://www.lemonde.fr/societe/article/2026/12/12/pourquoi-la-ville-de-paris-n-en-finit-pas-avec-le-scandale-des-violences-dans-le-periscolaire_6821114_3224.html"
+                }
+              ]
+            },
+            {
+              "texte": "Projet de délibération sur les emplois soumis au Conseil de Paris des 15–18 décembre, non voté au 15 décembre : 15 agents pour le nouveau service de contrôle et d’agrément des accueils, 4 auditeurs et 4 inspecteurs à l’Inspection générale.",
+              "sources": [
+                {
+                  "media": "Conseil de Paris — projet de délibération 2026 DFA–DRH 55",
+                  "publie_le": "2026-12-15",
+                  "url": "https://a06-v7.apps.paris.fr/a06/jsp/site/plugins/odjcp/DoDownload.jsp?id_entite=68140&id_type_entite=6"
+                }
+              ]
+            }
+          ]
         },
         "retours": [
           {
@@ -279,18 +270,18 @@
             ]
           },
           {
-            "acteur": "Presse",
-            "texte": "Selon Le Monde, MeTooEcole demande à connaître le périmètre et les résultats des inspections.",
+            "acteur": "MeTooEcole",
+            "texte": "Selon Le Monde, la porte-parole du collectif souligne le manque de visibilité sur le nombre d’écoles contrôlées, les problèmes identifiés et les corrections apportées.",
             "sources": [
               {
                 "media": "Le Monde",
                 "publie_le": "2026-12-12",
                 "acces": "partiel",
+                "lecture": "transmise",
+                "transmis_par": "Adrien — passage consulté par ChatGPT le 15/12/2026, non lu directement par SNY",
                 "url": "https://www.lemonde.fr/societe/article/2026/12/12/pourquoi-la-ville-de-paris-n-en-finit-pas-avec-le-scandale-des-violences-dans-le-periscolaire_6821114_3224.html"
               }
-            ],
-            "a_verifier": true,
-            "a_verifier_motif": "Le Monde du 12/12 non lu dans la session du 14/12 (accès bloqué à l’outil ou HTTP 503) : relire l’extrait exact avant GO."
+            ]
           }
         ],
         "question": "Combien d’écoles effectivement contrôlées ? Quels constats, corrections et délais ?"
@@ -306,7 +297,8 @@
               "publie_le": "2026-10-16",
               "url": "https://www.paris.fr/pages/violences-faites-aux-enfants-le-tableau-de-bord-des-mesures-pour-renforcer-l-encadrement-du-periscolaire-35928"
             }
-          ]
+          ],
+          "complements": []
         },
         "retours": [
           {
@@ -341,19 +333,6 @@
                 "url": "https://france3-regions.franceinfo.fr/paris-ile-de-france/paris/traquer-les-agresseurs-le-projet-d-une-carte-pro-enfance-a-l-ecole-pour-verifier-les-habilitations-professionnelles-contre-les-violences-sexuelles-3452535.html"
               }
             ]
-          },
-          {
-            "acteur": "Presse",
-            "texte": "La motion de la FCPE Paris demande une vérification systématique de l’honorabilité et un suivi des signalements.",
-            "sources": [
-              {
-                "media": "FCPE Paris",
-                "publie_le": "2026-11-28",
-                "url": "https://www.fcpe75.org/our-un-periscolaire-protecteur-professionnel-et-transparent-au-service-de-linteret-superieur-de-lenfant/"
-              }
-            ],
-            "a_verifier": true,
-            "a_verifier_motif": "Site fcpe75.org non lu dans la session du 14/12 (accès bloqué à l’outil ou HTTP 503) : relire l’extrait exact avant GO."
           }
         ],
         "question": "Quelle couverture, quelle fréquence, quels intervenants concernés ?"
@@ -369,7 +348,8 @@
               "publie_le": "2026-10-16",
               "url": "https://www.paris.fr/pages/violences-faites-aux-enfants-le-tableau-de-bord-des-mesures-pour-renforcer-l-encadrement-du-periscolaire-35928"
             }
-          ]
+          ],
+          "complements": []
         },
         "retours": [
           {
@@ -395,18 +375,18 @@
             ]
           },
           {
-            "acteur": "Presse",
-            "texte": "Le Monde rapporte une alerte de parents dans le 14e arrondissement sur l’application de ces mesures, et l’interpellation de la direction des affaires scolaires par l’association Les Petits Parisiens en septembre.",
+            "acteur": "Les Petits Parisiens",
+            "texte": "Selon Le Monde, le vice-président de cette association issue de la convention citoyenne a interpellé le 18 septembre la direction des affaires scolaires sur des écarts rapportés entre les engagements, dont le badge et le trombinoscope, et leur application.",
             "sources": [
               {
                 "media": "Le Monde",
                 "publie_le": "2026-12-12",
                 "acces": "partiel",
+                "lecture": "transmise",
+                "transmis_par": "Adrien — passage consulté par ChatGPT le 15/12/2026, non lu directement par SNY",
                 "url": "https://www.lemonde.fr/societe/article/2026/12/12/pourquoi-la-ville-de-paris-n-en-finit-pas-avec-le-scandale-des-violences-dans-le-periscolaire_6821114_3224.html"
               }
-            ],
-            "a_verifier": true,
-            "a_verifier_motif": "Le Monde du 12/12 non lu dans la session du 14/12 (accès bloqué à l’outil ou HTTP 503) : relire l’extrait exact avant GO."
+            ]
           }
         ],
         "question": "Application effective dans chaque école et corrections locales ? Ces retours ne valent pas pour toutes les écoles."
@@ -421,6 +401,21 @@
               "media": "paris.fr — tableau de bord",
               "publie_le": "2026-10-16",
               "url": "https://www.paris.fr/pages/violences-faites-aux-enfants-le-tableau-de-bord-des-mesures-pour-renforcer-l-encadrement-du-periscolaire-35928"
+            }
+          ],
+          "complements": [
+            {
+              "texte": "Le 4 décembre, la Ville a annoncé l’ouverture prochaine d’une plateforme sécurisée pour communiquer aux familles concernées les résultats des enquêtes administratives. Il s’agit d’une annonce : sa mise en service n’est pas documentée à cette date.",
+              "sources": [
+                {
+                  "media": "Le Parisien",
+                  "publie_le": "2026-12-04",
+                  "acces": "partiel",
+                  "lecture": "transmise",
+                  "transmis_par": "Adrien — passage consulté par ChatGPT le 15/12/2026, non lu directement par SNY",
+                  "url": "https://www.leparisien.fr/paris-75/scandale-du-periscolaire-a-paris-281-agents-suspendus-depuis-le-debut-de-lannee-annonce-emmanuel-gregoire-04-12-2026-QLO3SC6XDZE6VNQNB6OIVE3ITE.php"
+                }
+              ]
             }
           ]
         },
@@ -482,20 +477,6 @@
             ],
             "a_verifier": true,
             "a_verifier_motif": "Article inaccessible (HTTP 403), vu seulement dans un index : lecture manuelle requise."
-          },
-          {
-            "acteur": "Presse",
-            "texte": "La presse rapporte des délais de restitution et des difficultés d’accès aux plannings dans l’affaire de l’école Saint-Dominique.",
-            "sources": [
-              {
-                "media": "Le Parisien",
-                "publie_le": "2026-11-13",
-                "acces": "partiel",
-                "url": "https://www.leparisien.fr/faits-divers/affaire-du-periscolaire-a-lecole-saint-dominique-la-mairie-de-paris-refuse-de-transmettre-les-plannings-des-animateurs-13-11-2026-DOC54IKDRJGKHHYUU427UVNUU4.php"
-              }
-            ],
-            "a_verifier": true,
-            "a_verifier_motif": "Le Parisien du 13/11 non lu dans la session du 14/12 (accès bloqué à l’outil ou HTTP 503) : relire l’extrait exact avant GO."
           }
         ],
         "question": "Quels délais, quel accès aux pièces, quelles corrections effectivement mises en place ?"
@@ -512,16 +493,18 @@
               "url": "https://www.paris.fr/pages/violences-faites-aux-enfants-le-tableau-de-bord-des-mesures-pour-renforcer-l-encadrement-du-periscolaire-35928"
             }
           ],
-          "complement": {
-            "texte": "Projet soumis au Conseil de Paris des 15–18 décembre, non voté au 15 décembre : 600 postes pour contractualiser des vacataires, 82 recrutements sur des postes existants, 35 éducateurs de jeunes enfants en maternelle et 11 agents pour l’école du périscolaire.",
-            "sources": [
-              {
-                "media": "Conseil de Paris — projet de délibération 2026 DFA–DRH 55",
-                "publie_le": "2026-12-15",
-                "url": "https://a06-v7.apps.paris.fr/a06/jsp/site/plugins/odjcp/DoDownload.jsp?id_entite=68140&id_type_entite=6"
-              }
-            ]
-          }
+          "complements": [
+            {
+              "texte": "Projet soumis au Conseil de Paris des 15–18 décembre, non voté au 15 décembre : 600 postes pour contractualiser des vacataires, 82 recrutements sur des postes existants, 35 éducateurs de jeunes enfants en maternelle et 11 agents pour l’école du périscolaire.",
+              "sources": [
+                {
+                  "media": "Conseil de Paris — projet de délibération 2026 DFA–DRH 55",
+                  "publie_le": "2026-12-15",
+                  "url": "https://a06-v7.apps.paris.fr/a06/jsp/site/plugins/odjcp/DoDownload.jsp?id_entite=68140&id_type_entite=6"
+                }
+              ]
+            }
+          ]
         },
         "retours": [
           {
@@ -534,19 +517,6 @@
                 "url": "https://france3-regions.franceinfo.fr/paris-ile-de-france/periscolaire-parisien-controles-renforces-transparence-vis-a-vis-des-familles-face-a-l-ampleur-du-scandale-emmanuel-gregoire-defend-son-plan-de-refondation-3461180.html"
               }
             ]
-          },
-          {
-            "acteur": "Presse",
-            "texte": "La FCPE Paris demande stabilité des équipes, tutorat, formation qualifiante et moyens humains.",
-            "sources": [
-              {
-                "media": "FCPE Paris",
-                "publie_le": "2026-11-28",
-                "url": "https://www.fcpe75.org/our-un-periscolaire-protecteur-professionnel-et-transparent-au-service-de-linteret-superieur-de-lenfant/"
-              }
-            ],
-            "a_verifier": true,
-            "a_verifier_motif": "Site fcpe75.org non lu dans la session du 14/12 (accès bloqué à l’outil ou HTTP 503) : relire l’extrait exact avant GO."
           }
         ],
         "question": "Combien de professionnels formés, combien de postes effectivement pourvus ?"
@@ -562,9 +532,24 @@
               "publie_le": "2026-10-16",
               "url": "https://www.paris.fr/pages/violences-faites-aux-enfants-le-tableau-de-bord-des-mesures-pour-renforcer-l-encadrement-du-periscolaire-35928"
             }
-          ]
+          ],
+          "complements": []
         },
         "retours": [
+          {
+            "acteur": "SOS Périscolaire",
+            "texte": "Selon Le Parisien, le collectif reconnaît une amélioration dans la remontée des signalements, mais souligne des difficultés dans la mise en œuvre des mesures.",
+            "sources": [
+              {
+                "media": "Le Parisien",
+                "publie_le": "2026-12-04",
+                "acces": "partiel",
+                "lecture": "transmise",
+                "transmis_par": "Adrien — passage consulté par ChatGPT le 15/12/2026, non lu directement par SNY",
+                "url": "https://www.leparisien.fr/paris-75/scandale-du-periscolaire-a-paris-281-agents-suspendus-depuis-le-debut-de-lannee-annonce-emmanuel-gregoire-04-12-2026-QLO3SC6XDZE6VNQNB6OIVE3ITE.php"
+              }
+            ]
+          },
           {
             "acteur": "MeTooEcole",
             "texte": "La cofondatrice du collectif réclame la publication du nombre d’alertes reçues par la mairie et une chaîne de signalement claire.",
@@ -600,20 +585,6 @@
             ],
             "a_verifier": true,
             "a_verifier_motif": "Article inaccessible (HTTP 403), vu seulement dans un index : lecture manuelle requise."
-          },
-          {
-            "acteur": "Presse",
-            "texte": "Selon Le Monde, MeTooEcole formule des demandes de transparence.",
-            "sources": [
-              {
-                "media": "Le Monde",
-                "publie_le": "2026-12-12",
-                "acces": "partiel",
-                "url": "https://www.lemonde.fr/societe/article/2026/12/12/pourquoi-la-ville-de-paris-n-en-finit-pas-avec-le-scandale-des-violences-dans-le-periscolaire_6821114_3224.html"
-              }
-            ],
-            "a_verifier": true,
-            "a_verifier_motif": "Le Monde du 12/12 non lu dans la session du 14/12 (accès bloqué à l’outil ou HTTP 503) : relire l’extrait exact avant GO."
           }
         ],
         "question": "Quels délais de réponse, quel bilan agrégé des signalements ?"
@@ -630,18 +601,33 @@
               "url": "https://www.paris.fr/pages/convention-citoyenne-sur-la-protection-et-les-temps-de-l-enfant-a-l-ecole-ce-qu-il-faut-savoir-35107"
             }
           ],
-          "complement": {
-            "texte": "Lors du point d’étape du 4 décembre, le maire a indiqué étudier des binômes mixtes d’animateurs, en relevant les questions juridiques que cela pose.",
-            "sources": [
-              {
-                "media": "France 3 Paris Île-de-France",
-                "publie_le": "2026-12-04",
-                "url": "https://france3-regions.franceinfo.fr/paris-ile-de-france/periscolaire-parisien-controles-renforces-transparence-vis-a-vis-des-familles-face-a-l-ampleur-du-scandale-emmanuel-gregoire-defend-son-plan-de-refondation-3461180.html"
-              }
-            ]
-          }
+          "complements": [
+            {
+              "texte": "Lors du point d’étape du 4 décembre, le maire a indiqué étudier des binômes mixtes d’animateurs, en relevant les questions juridiques que cela pose.",
+              "sources": [
+                {
+                  "media": "France 3 Paris Île-de-France",
+                  "publie_le": "2026-12-04",
+                  "url": "https://france3-regions.franceinfo.fr/paris-ile-de-france/periscolaire-parisien-controles-renforces-transparence-vis-a-vis-des-familles-face-a-l-ampleur-du-scandale-emmanuel-gregoire-defend-son-plan-de-refondation-3461180.html"
+                }
+              ]
+            }
+          ]
         },
         "retours": [
+          {
+            "acteur": "FCPE Paris",
+            "texte": "La motion adoptée à l’unanimité le 28 novembre demande notamment la stabilité et la professionnalisation des équipes, un tutorat des nouveaux agents, des psychologues pour le périscolaire, une coopération entre la Ville et l’Éducation nationale, la participation des parents et la publication d’indicateurs de suivi. Ce sont des demandes, pas des décisions municipales.",
+            "sources": [
+              {
+                "media": "FCPE Paris — motion du 28 novembre 2026",
+                "publie_le": "2026-11-28",
+                "lecture": "transmise",
+                "transmis_par": "Adrien — passage consulté par ChatGPT le 15/12/2026, non lu directement par SNY",
+                "url": "https://www.fcpe75.org/our-un-periscolaire-protecteur-professionnel-et-transparent-au-service-de-linteret-superieur-de-lenfant/"
+              }
+            ]
+          },
           {
             "acteur": "Inès de Raguenel (Conseil de Paris)",
             "texte": "L’élue critique un plan qu’elle juge insuffisant, dit ne pas retrouver au budget les moyens annoncés et lie la question à celle des rythmes scolaires.",
@@ -668,6 +654,21 @@
               "media": "Ouest-France",
               "publie_le": "2026-07-01",
               "url": "https://www.ouest-france.fr/faits-divers/violence-sexuelle/periscolaire-a-paris-la-commission-denquete-presidee-par-lex-juge-des-enfants-antoine-garapon-installee-4c048212-7521-11f1-9172-187ee382b87f"
+            }
+          ],
+          "complements": [
+            {
+              "texte": "Le 4 décembre, la Ville a lancé un observatoire du périscolaire associant des collectifs et des associations.",
+              "sources": [
+                {
+                  "media": "Le Parisien",
+                  "publie_le": "2026-12-04",
+                  "acces": "partiel",
+                  "lecture": "transmise",
+                  "transmis_par": "Adrien — passage consulté par ChatGPT le 15/12/2026, non lu directement par SNY",
+                  "url": "https://www.leparisien.fr/paris-75/scandale-du-periscolaire-a-paris-281-agents-suspendus-depuis-le-debut-de-lannee-annonce-emmanuel-gregoire-04-12-2026-QLO3SC6XDZE6VNQNB6OIVE3ITE.php"
+                }
+              ]
             }
           ]
         },
@@ -709,8 +710,16 @@
         "portee": "Scolaire et périscolaire",
         "presentation": "Collectif de parents. Au Sénat, il a demandé un état des lieux des écoles et l’information des familles ; il propose une « Carte Pro Enfance » pour vérifier les habilitations tout au long de la carrière.",
         "apport": {
-          "date": "2026-12-08",
+          "date": "2026-12-12",
           "sources": [
+            {
+              "media": "Le Monde",
+              "publie_le": "2026-12-12",
+              "acces": "partiel",
+              "lecture": "transmise",
+              "transmis_par": "Adrien — passage consulté par ChatGPT le 15/12/2026, non lu directement par SNY",
+              "url": "https://www.lemonde.fr/societe/article/2026/12/12/pourquoi-la-ville-de-paris-n-en-finit-pas-avec-le-scandale-des-violences-dans-le-periscolaire_6821114_3224.html"
+            },
             {
               "media": "France 3 Paris Île-de-France",
               "publie_le": "2026-12-08",
@@ -740,13 +749,15 @@
         "nom": "FCPE Paris",
         "type": "Association de parents d’élèves",
         "portee": "Paris",
-        "presentation": "Motion du 28 novembre 2026 sur les moyens humains, la formation, la prévention et l’information des familles.",
+        "presentation": "Fédération de parents d’élèves. Motion adoptée à l’unanimité le 28 novembre : stabilité et professionnalisation des équipes, tutorat, psychologues, coopération Ville–Éducation nationale, participation des parents, indicateurs de suivi publiés.",
         "apport": {
           "date": "2026-11-28",
           "sources": [
             {
-              "media": "FCPE Paris",
+              "media": "FCPE Paris — motion du 28 novembre 2026",
               "publie_le": "2026-11-28",
+              "lecture": "transmise",
+              "transmis_par": "Adrien — passage consulté par ChatGPT le 15/12/2026, non lu directement par SNY",
               "url": "https://www.fcpe75.org/our-un-periscolaire-protecteur-professionnel-et-transparent-au-service-de-linteret-superieur-de-lenfant/"
             }
           ]
@@ -756,9 +767,7 @@
             "libelle": "fcpe75.org",
             "url": "https://www.fcpe75.org/"
           }
-        ],
-        "a_verifier": true,
-        "a_verifier_motif": "Site fcpe75.org non lu dans la session du 14/12 (accès bloqué à l’outil ou HTTP 503) : relire l’extrait exact avant GO."
+        ]
       },
       {
         "nom": "Les petits héros de Saint-Do",
@@ -787,21 +796,30 @@
         "liens": [
           {
             "libelle": "Instagram",
-            "url": "https://www.instagram.com/lespetitsherosdesaintdo/"
+            "url": "https://www.instagram.com/lespetitsherosdesaintdo/",
+            "verifie": "compte transmis par Adrien (registre Dot, 14/12/2026) ; publications non lues",
+            "a_verifier": true,
+            "a_verifier_motif": "Compte transmis par Adrien (registre Dot, 14/12) ; aucune page lue ne le relie au collectif : confirmer le rattachement avant de le rendre public."
           }
         ],
-        "case_id": "FR-2026-0005",
-        "a_verifier": true,
-        "a_verifier_motif": "Compte Instagram non confirmé comme officiel (aucune page lue ne le lie) : retirer le lien ou le confirmer avant GO. Le contenu de la fiche est sourcé par des articles lus."
+        "case_id": "FR-2026-0005"
       },
       {
         "nom": "SOS Périscolaire",
         "type": "Collectif",
         "portee": "Périscolaire",
-        "presentation": "Collectif créé en 2021. Il salue l’affichage des trombinoscopes et la restitution des enquêtes, et dénonce des réponses inégales selon les arrondissements.",
+        "presentation": "Collectif créé en 2021. Il reconnaît une amélioration dans la remontée des signalements et salue l’affichage des trombinoscopes, mais relève des difficultés de mise en œuvre et des réponses inégales selon les arrondissements.",
         "apport": {
           "date": "2026-12-04",
           "sources": [
+            {
+              "media": "Le Parisien",
+              "publie_le": "2026-12-04",
+              "acces": "partiel",
+              "lecture": "transmise",
+              "transmis_par": "Adrien — passage consulté par ChatGPT le 15/12/2026, non lu directement par SNY",
+              "url": "https://www.leparisien.fr/paris-75/scandale-du-periscolaire-a-paris-281-agents-suspendus-depuis-le-debut-de-lannee-annonce-emmanuel-gregoire-04-12-2026-QLO3SC6XDZE6VNQNB6OIVE3ITE.php"
+            },
             {
               "media": "France 3 Paris Île-de-France",
               "publie_le": "2026-12-04",
@@ -858,9 +876,9 @@
       },
       {
         "nom": "Les Petits Parisiens",
-        "type": "Association citoyenne",
+        "type": "Association",
         "portee": "Paris",
-        "presentation": "Selon Le Monde, association issue de la convention citoyenne, qui a interpellé la direction des affaires scolaires en septembre sur les badges, les trombinoscopes et les situations d’isolement.",
+        "presentation": "Association issue de la convention citoyenne. Selon Le Monde, son vice-président a interpellé la direction des affaires scolaires le 18 septembre sur l’application de mesures déclarées faites. Aucun site ni compte officiel identifié.",
         "apport": {
           "date": "2026-12-12",
           "sources": [
@@ -868,14 +886,13 @@
               "media": "Le Monde",
               "publie_le": "2026-12-12",
               "acces": "partiel",
+              "lecture": "transmise",
+              "transmis_par": "Adrien — passage consulté par ChatGPT le 15/12/2026, non lu directement par SNY",
               "url": "https://www.lemonde.fr/societe/article/2026/12/12/pourquoi-la-ville-de-paris-n-en-finit-pas-avec-le-scandale-des-violences-dans-le-periscolaire_6821114_3224.html"
             }
           ]
         },
-        "liens": [],
-        "secondaire": true,
-        "a_verifier": true,
-        "a_verifier_motif": "Introuvable après deux jours de recherche hors Le Monde (non lu) : ne pas publier sans lecture."
+        "liens": []
       },
       {
         "nom": "OSE",
@@ -903,97 +920,199 @@
   },
   "debats": {
     "titre": "Débats publics et travaux institutionnels",
-    "texte": "Des élus de différentes sensibilités politiques interviennent sur la protection des enfants. SousNosYeux souhaite documenter les prises de parole, propositions et travaux qui éclairent les mesures envisagées, les décisions prises ou les difficultés soulevées. Cette sélection est évolutive et non exhaustive. Elle ne constitue ni un soutien politique ni une appréciation de l’action des élus concernés. Les propositions restent distinguées des décisions adoptées et des mesures mises en œuvre.",
-    "a_verifier": true,
-    "a_verifier_motif": "Interventions désormais sourcées (France 3, franceinfo, ICI lus ; Polyfact à confirmer). Reste à arbitrer : la pluralité de la sélection (exécutif, Paris Liberté, Nouveau Paris populaire, une députée) et la confirmation des extraits du 18/11. Section retirée du rendu public d’ici là.",
+    "texte": "Des élus et des institutions interviennent sur la protection des enfants dans le périscolaire. Les interventions sont retenues pour leur apport documentaire, sans préférence partisane ni quota politique, et chacune est qualifiée : déclaration, proposition, décision adoptée ou mise en œuvre. Une proposition ou un vœu n’est pas une décision ; une décision n’est pas une mesure appliquée. Cette sélection est évolutive et non exhaustive.",
     "personnes": [
       {
         "nom": "Emmanuel Grégoire",
         "fonction": "Maire de Paris",
-        "angle": "Point d’étape du 4 décembre : 281 suspensions depuis janvier, dont 108 pour soupçons de violences sexuelles ; observatoire du périscolaire ; binômes mixtes à l’étude.",
-        "sources": [
+        "interventions": [
           {
-            "media": "France 3 Paris Île-de-France",
-            "publie_le": "2026-12-04",
-            "url": "https://france3-regions.franceinfo.fr/paris-ile-de-france/periscolaire-parisien-controles-renforces-transparence-vis-a-vis-des-familles-face-a-l-ampleur-du-scandale-emmanuel-gregoire-defend-son-plan-de-refondation-3461180.html"
+            "date": "2026-12-04",
+            "nature": "declaration",
+            "texte": "Point d’étape : 281 agents suspendus depuis janvier, dont 108 pour des soupçons de violences sexuelles ; lancement d’un observatoire du périscolaire.",
+            "sources": [
+              {
+                "media": "France 3 Paris Île-de-France",
+                "publie_le": "2026-12-04",
+                "url": "https://france3-regions.franceinfo.fr/paris-ile-de-france/periscolaire-parisien-controles-renforces-transparence-vis-a-vis-des-familles-face-a-l-ampleur-du-scandale-emmanuel-gregoire-defend-son-plan-de-refondation-3461180.html"
+              },
+              {
+                "media": "ICI Paris Île-de-France",
+                "publie_le": "2026-12-04",
+                "url": "https://www.ici.fr/ile-de-france/paris-75/paris/periscolaire-a-paris-108-animateurs-suspendus-cette-annee-pour-suspicions-de-violences-sexuelles-9689690"
+              }
+            ]
           },
           {
-            "media": "ICI Paris Île-de-France",
-            "publie_le": "2026-12-04",
-            "url": "https://www.ici.fr/ile-de-france/paris-75/paris/periscolaire-a-paris-108-animateurs-suspendus-cette-annee-pour-suspicions-de-violences-sexuelles-9689690"
+            "date": "2026-12-04",
+            "nature": "proposition",
+            "texte": "Des binômes mixtes d’animateurs sont à l’étude, avec les questions juridiques qu’ils posent.",
+            "sources": [
+              {
+                "media": "France 3 Paris Île-de-France",
+                "publie_le": "2026-12-04",
+                "url": "https://france3-regions.franceinfo.fr/paris-ile-de-france/periscolaire-parisien-controles-renforces-transparence-vis-a-vis-des-familles-face-a-l-ampleur-du-scandale-emmanuel-gregoire-defend-son-plan-de-refondation-3461180.html"
+              }
+            ]
           }
         ]
       },
       {
         "nom": "Anne-Claire Boux",
         "fonction": "Adjointe au maire de Paris chargée des affaires scolaires et de la petite enfance",
-        "angle": "Au Conseil de Paris du 18 novembre, réponses aux vœux sur les plannings et l’audit ; transmission anonymisée des rapports aux familles annoncée (transcription tierce à confirmer).",
-        "sources": [
+        "interventions": [
           {
-            "media": "Polyfact — transcription de la séance",
-            "publie_le": "2026-11-18",
-            "url": "https://www.polyfact.com/videos/_yCoEuXgKh8-vod"
+            "date": "2026-12-04",
+            "nature": "declaration",
+            "texte": "L’adjointe affirme que la Ville a immédiatement pris en charge les situations signalées et suspendu les personnes concernées.",
+            "sources": [
+              {
+                "media": "ICI Paris Île-de-France",
+                "publie_le": "2026-12-04",
+                "url": "https://www.ici.fr/ile-de-france/paris-75/paris/periscolaire-a-paris-108-animateurs-suspendus-cette-annee-pour-suspicions-de-violences-sexuelles-9689690"
+              }
+            ]
+          },
+          {
+            "date": "2026-11-18",
+            "nature": "declaration",
+            "texte": "Réponse aux vœux sur les plannings et l’audit : erreurs de plannings reconnues, transmission anonymisée des rapports aux familles annoncée.",
+            "sources": [
+              {
+                "media": "Polyfact — transcription de la séance",
+                "publie_le": "2026-11-18",
+                "url": "https://www.polyfact.com/videos/_yCoEuXgKh8-vod"
+              }
+            ],
+            "a_verifier": true,
+            "a_verifier_motif": "Transcription tierce (Polyfact) : confirmer sur la vidéo officielle du Conseil de Paris du 18/11 avant de la rendre publique."
           }
         ]
       },
       {
         "nom": "Inès de Raguenel",
         "fonction": "Conseillère de Paris (15e), groupe Paris Liberté ; présidente de la mission d’information sur le périscolaire",
-        "angle": "Accès aux rapports d’enquête administrative et aux plannings ; vœu rejeté le 18 novembre.",
-        "sources": [
+        "interventions": [
           {
-            "media": "franceinfo (AFP)",
-            "publie_le": "2026-11-14",
-            "url": "https://www.franceinfo.fr/societe/education/violences-dans-le-periscolaire/periscolaire-a-paris-une-famille-de-l-ecole-saint-dominique-somme-la-mairie-de-fournir-les-plannings-des-animateurs_8282189.html"
+            "date": "2026-11-19",
+            "nature": "declaration",
+            "texte": "Elle participe au Sénat à la présentation de la « Carte Pro Enfance » par MeTooEcole.",
+            "sources": [
+              {
+                "media": "France 3 Paris Île-de-France",
+                "publie_le": "2026-11-19",
+                "url": "https://france3-regions.franceinfo.fr/paris-ile-de-france/paris/traquer-les-agresseurs-le-projet-d-une-carte-pro-enfance-a-l-ecole-pour-verifier-les-habilitations-professionnelles-contre-les-violences-sexuelles-3452535.html"
+              }
+            ]
           },
           {
-            "media": "Polyfact — transcription de la séance",
-            "publie_le": "2026-11-18",
-            "url": "https://www.polyfact.com/videos/_yCoEuXgKh8-vod"
+            "date": "2026-11-18",
+            "nature": "proposition",
+            "texte": "Vœu sur les plannings, un audit externe et l’accès aux rapports d’enquête, rejeté par le Conseil de Paris.",
+            "sources": [
+              {
+                "media": "Polyfact — transcription de la séance",
+                "publie_le": "2026-11-18",
+                "url": "https://www.polyfact.com/videos/_yCoEuXgKh8-vod"
+              }
+            ],
+            "a_verifier": true,
+            "a_verifier_motif": "Transcription tierce (Polyfact) : confirmer sur la vidéo officielle du Conseil de Paris du 18/11 avant de la rendre publique."
+          },
+          {
+            "date": "2026-11-14",
+            "nature": "declaration",
+            "texte": "Elle déplore des difficultés à obtenir les rapports d’enquête administrative.",
+            "sources": [
+              {
+                "media": "franceinfo (AFP)",
+                "publie_le": "2026-11-14",
+                "url": "https://www.franceinfo.fr/societe/education/violences-dans-le-periscolaire/periscolaire-a-paris-une-famille-de-l-ecole-saint-dominique-somme-la-mairie-de-fournir-les-plannings-des-animateurs_8282189.html"
+              }
+            ]
           }
         ]
       },
       {
         "nom": "Sabrina Nouri",
         "fonction": "Conseillère de Paris (11e), élue sur la liste « Le nouveau Paris populaire »",
-        "angle": "Signalements mal remontés et plannings erronés ; vœu rejeté le 18 novembre ; vœu de son groupe pour un contrôle extérieur de l’État.",
-        "sources": [
+        "interventions": [
           {
-            "media": "France 3 Paris Île-de-France",
-            "publie_le": "2026-12-08",
-            "url": "https://france3-regions.franceinfo.fr/paris-ile-de-france/paris/la-ville-de-paris-a-perdu-le-controle-des-elus-lfi-demandent-la-mise-sous-tutelle-du-periscolaire-parisien-est-ce-possible-3463064.html"
+            "date": "2026-12-04",
+            "nature": "declaration",
+            "texte": "Elle dénonce des signalements mal remontés et des plannings erronés.",
+            "sources": [
+              {
+                "media": "France 3 Paris Île-de-France",
+                "publie_le": "2026-12-08",
+                "url": "https://france3-regions.franceinfo.fr/paris-ile-de-france/paris/la-ville-de-paris-a-perdu-le-controle-des-elus-lfi-demandent-la-mise-sous-tutelle-du-periscolaire-parisien-est-ce-possible-3463064.html"
+              }
+            ]
           },
           {
-            "media": "Polyfact — transcription de la séance",
-            "publie_le": "2026-11-18",
-            "url": "https://www.polyfact.com/videos/_yCoEuXgKh8-vod"
+            "date": "2026-12-04",
+            "nature": "proposition",
+            "texte": "Son groupe dépose un vœu demandant un contrôle extérieur renforcé de l’État sur le périscolaire parisien.",
+            "sources": [
+              {
+                "media": "France 3 Paris Île-de-France",
+                "publie_le": "2026-12-08",
+                "url": "https://france3-regions.franceinfo.fr/paris-ile-de-france/paris/la-ville-de-paris-a-perdu-le-controle-des-elus-lfi-demandent-la-mise-sous-tutelle-du-periscolaire-parisien-est-ce-possible-3463064.html"
+              }
+            ]
+          },
+          {
+            "date": "2026-11-18",
+            "nature": "proposition",
+            "texte": "Vœu sur les plannings et une contre-expertise, rejeté par le Conseil de Paris.",
+            "sources": [
+              {
+                "media": "Polyfact — transcription de la séance",
+                "publie_le": "2026-11-18",
+                "url": "https://www.polyfact.com/videos/_yCoEuXgKh8-vod"
+              }
+            ],
+            "a_verifier": true,
+            "a_verifier_motif": "Transcription tierce (Polyfact) : confirmer sur la vidéo officielle du Conseil de Paris du 18/11 avant de la rendre publique."
           }
         ]
       },
       {
         "nom": "Violette Spillebout",
         "fonction": "Députée du Nord, groupe Ensemble pour la République",
-        "angle": "Proposition de loi contre les violences en milieu scolaire, adoptée par l’Assemblée le 1er juin 2026 et transmise au Sénat, sans étape depuis. Une proposition de loi n’est pas du droit en vigueur. Périmètre national, distinct du municipal.",
-        "sources": [
+        "interventions": [
           {
-            "media": "Assemblée nationale",
-            "url": "https://www.assemblee-nationale.fr/dyn/deputes/PA794486"
-          },
-          {
-            "media": "Sénat — dossier législatif ppl25-675",
-            "url": "https://www.senat.fr/dossier-legislatif/ppl25-675.html"
+            "date": "2026-06-01",
+            "nature": "proposition",
+            "texte": "Sa proposition de loi contre les violences en milieu scolaire est adoptée par l’Assemblée nationale puis transmise au Sénat, sans étape depuis. Ce n’est pas du droit en vigueur.",
+            "sources": [
+              {
+                "media": "Sénat — dossier législatif ppl25-675",
+                "url": "https://www.senat.fr/dossier-legislatif/ppl25-675.html"
+              },
+              {
+                "media": "Assemblée nationale",
+                "url": "https://www.assemblee-nationale.fr/dyn/deputes/PA794486"
+              }
+            ]
           }
         ]
       },
       {
         "nom": "Sénat — mission d’information",
         "fonction": "Parlement",
-        "angle": "Rapport et recommandations nationales (octobre 2026).",
-        "sources": [
+        "interventions": [
           {
-            "media": "Sénat — rapport",
-            "publie_le": "2026-10-15",
-            "url": "https://www.senat.fr/rap/r26-073/r26-0733.html"
+            "date": "2026-10-14",
+            "nature": "recommandation",
+            "texte": "Rapport n° 73 : 25 recommandations nationales. Des recommandations, pas des décisions.",
+            "sources": [
+              {
+                "media": "Sénat — rapport n° 73",
+                "publie_le": "2026-10-14",
+                "url": "https://www.senat.fr/rap/r26-073/r26-0733.html"
+              }
+            ]
           }
         ]
       }

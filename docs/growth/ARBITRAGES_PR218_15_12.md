@@ -174,3 +174,47 @@ Voir la section « Recette du 15/12 » de la description de la PR : résultats Q
 2. **FR-0004 sous HOLD :** une condamnation validée reste invisible depuis le 21/09.
 3. **Correctifs FR-0151, 0153 et 0005 (audit §4) :** les passer par le circuit habituel de propositions ? Aucun n'est appliqué automatiquement.
 4. **Registre de Dot v36 :** à déposer sur le poste pour le rapprochement.
+
+*Décisions 1, 3 et 4 tranchées par Adrien l'après-midi du 15/12 (voir §9). La décision 2 est restée ouverte.*
+
+---
+
+## 9. Dernière passe du 15/12 (après-midi)
+
+Détail :
+- `RECONCILIATION_PARIS_DOT_15_12.md` : registre Dot v36, statuts, FR-0004, anomalies, couverture ;
+- `SNY_remontees_2026-12-15_paris.md` : transmission des remontées.
+
+### Hub Paris
+- **Débats.** La section est préparée pour publication. Les interventions sont retenues pour leur apport documentaire, sans quota politique. Chacune est typée : déclaration, proposition, décision adoptée, mise en œuvre ou recommandation. Les extraits Polyfact restent hors rendu.
+- **Passages transmis** (Le Parisien 04/12, Le Monde 12/12, motion FCPE) :
+  - leur provenance est consignée (`lecture: "transmise"`) et signalée en revue, sans jamais les présenter comme une lecture SNY ;
+  - les « 36 contrôles lancés » et les « 35 qui auraient été menés » sont présentés séparément, avec la réserve sur les contrôles achevés ;
+  - la plateforme de restitution est présentée comme une annonce ;
+  - la FCPE n'a qu'une entrée, dans Prévention et organisation.
+- **Retours :** 20 publiables sur 24, au moins un dans chacun des 8 thèmes. Le seuil de 50 % est consigné comme garde expérimentale propre au hub Paris.
+- **Projection indirecte.** Tant que le dossier périscolaire n'a pas son GO, le hub ne sert jamais ses réponses. Simulation du GO du hub et de la page parents, avec le dossier en brouillon :
+  - 0 jalon du dossier dans le hub ;
+  - 0 lien vers le dossier ;
+  - dossier absent du sitemap ;
+  - Paris 11e relie bien le hub ;
+  - le menu affiche « Ressources parents ».
+
+### Corrections et pistes, dans le circuit des remontées
+Les remontées RM-20261215-01 à 11 sont entrées au registre (`docs/referentiel/REMONTEES.md`).
+
+- **Sources versionnées** dans `data/fiches-sources-extra.json` :
+  - FR-0151 : ICI et franceinfo du 08/12 ;
+  - FR-0005 : franceinfo du 14/11.
+
+  Aucun effet avant une reprise ciblée (`sny-maj-fiches`) puis le GO Telegram. Les fiches publiques restent inchangées jusque-là.
+- **Commune sans arrondissement (FR-0151, FR-0153) :** migration à préparer dans `sny-correction-donnees` (GO-NNN). Les points de carte sont déjà corrigés (PR 219).
+- **Lamarck :** l'attribution nominative au parquet est à vérifier (règle E2).
+- **Pistes Discovery** (Sarrette, Gutenberg, Alleray, second dossier Grands Champs) : vérification par alias dans la file, puis revue. Aucune fiche créée.
+- **FR-0004 :** HOLD maintenu. Aucun élément nouveau depuis le 28/11. Les options A, B et C sont dans `REMISE_A_NIVEAU_MAINTENANCE_28_11.md`. Ce HOLD est absent des décisions attendues du rapport du lundi.
+
+### Lever l'incertitude interne (lecture seule)
+- `scripts/etat-decisions.mjs` : propositions Telegram.
+- `scripts/rejeu-ecartees.mjs` : propositions écartées par la Maintenance.
+- `scripts/referentiel/rapport-hebdo.mjs --depuis-ci` : rapport du lundi, que le tableau de couverture doit alimenter.
+- Aucun script existant ne cherche un établissement dans la file Discovery : une requête de lecture ad hoc est à valider par Adrien avant exécution.

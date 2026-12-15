@@ -24,6 +24,9 @@ const STATUT_VILLE: Record<string, string> = {
 // Retour retiré du rendu public (non relu) : la cellule le dit, sans rien affirmer.
 const SANS_RETOUR = { texte: 'Non documenté dans les sources consultées.', sources: [] };
 const dateSrc = (s: any) => (s.publie_le ? `, ${libelleDate(s.publie_le, 'evenement')}` : '');
+// Provenance d'une lecture transmise (passage consulté par un tiers, pas par SNY) : dite en revue, jamais masquée dans les données.
+const prov = (s: any) => (brouillon && s.lecture === 'transmise' ? ' [passage transmis, non lu directement]' : '');
+const NATURE: Record<string, string> = { declaration: 'Déclaration', proposition: 'Proposition', decision: 'Décision adoptée', mise_en_oeuvre: 'Mise en œuvre', recommandation: 'Recommandation' };
 const dateJalon = (j: any) => j.date_libelle ?? (/^\d{4}-\d{2}-\d{2}$/.test(j.date) ? dateLongue(j.date) : libelleDate(j.date, 'evenement'));
 
 // RÉFÉRENTIEL UNIQUE des réponses institutionnelles (arbitrage du 15/12) : celles déjà rédigées dans le dossier périscolaire parisien
@@ -31,7 +34,10 @@ const dateJalon = (j: any) => j.date_libelle ?? (/^\d{4}-\d{2}-\d{2}$/.test(j.da
 // jamais recopiées. Le hub n'écrit que ce que le dossier n'a pas : tableau de bord, convention, collectifs, point d'étape, contacts.
 const NIVEAU: Record<string, string> = { annonce: 'Annoncé', decision: 'Décidé', mise_en_oeuvre: 'Mis en œuvre', resultat: 'Résultat rapporté', recommandation: 'Recommandation' };
 const dossierParis = (() => { try { return chargerHub('paris-11e').matiere.dossier_editorial; } catch { return null; } })();
-const jalonsDossier = (dossierParis?.reponses ?? []).flatMap((g: any) => (g.items ?? []).map((i: any) => ({
+// Garde de projection (arbitrage du 15/12) : tant que le dossier n'a pas son GO, ses réponses ne passent JAMAIS au public via le hub,
+// même si le hub est publié. En revue, elles restent visibles (data-origine="dossier") pour juger l'ensemble.
+const dossierLisible = !!dossierParis && (brouillon || dossierParis.statut === 'publie');
+const jalonsDossier = (dossierLisible ? dossierParis.reponses ?? [] : []).flatMap((g: any) => (g.items ?? []).map((i: any) => ({
   date: i.date, texte: `${i.acteur} — ${i.texte}`, sources: i.sources ?? [], niveau: NIVEAU[i.niveau] ?? null, origine: 'dossier',
 })));
 const jalons = [...jalonsDossier, ...p.ville.jalons].sort((a: any, b: any) => String(a.date).localeCompare(String(b.date)));
@@ -107,13 +113,13 @@ const acteursAutres = p.collectifs.acteurs.filter((a: any) => a.secondaire);
               <p class="k">Ce qu’indique la Ville</p>
               <p><span class="statut-ville">{STATUT_VILLE[t.ville.statut] ?? STATUT_VILLE.non_documente}</span> {t.ville.texte}</p>
               <p class="src">{t.ville.sources.map((s: any) => <a href={s.url} {...ext}>{s.media}{dateSrc(s)}</a>)}</p>
-              {t.ville.complement && (
-                <div class={t.ville.complement.a_verifier ? 'a-verif' : ''}>
-                  {t.ville.complement.a_verifier && <AVerifier motif={t.ville.complement.a_verifier_motif} />}
-                  <p>{t.ville.complement.texte}</p>
-                  <p class="src">{t.ville.complement.sources.map((s: any) => <a href={s.url} {...ext}>{s.media}{dateSrc(s)}</a>)}</p>
+              {(t.ville.complements ?? []).map((c: any) => (
+                <div class={c.a_verifier ? 'a-verif' : ''}>
+                  {c.a_verifier && <AVerifier motif={c.a_verifier_motif} />}
+                  <p>{c.texte}</p>
+                  <p class="src">{c.sources.map((s: any) => <><a href={s.url} {...ext}>{s.media}{dateSrc(s)}</a>{prov(s) && <span class="prov">{prov(s)}</span>}</>)}</p>
                 </div>
-              )}
+              ))}
             </div>
             <div class="col">
               <p class="k">Retours des collectifs, des familles et des élus</p>
@@ -122,7 +128,7 @@ const acteursAutres = p.collectifs.acteurs.filter((a: any) => a.secondaire);
                   <li class={r.a_verifier ? 'a-verif' : ''}>
                     {r.a_verifier && <AVerifier motif={r.a_verifier_motif} />}
                     <p>{r.acteur && <strong>{r.acteur}. </strong>}{r.texte}</p>
-                    {r.sources.length > 0 && <p class="src">{r.sources.map((s: any) => <><a href={s.url} {...ext}>{s.media}{dateSrc(s)}</a>{s.acces === 'partiel' && ' — accès partiel'}</>)}</p>}
+                    {r.sources.length > 0 && <p class="src">{r.sources.map((s: any) => <><a href={s.url} {...ext}>{s.media}{dateSrc(s)}</a>{s.acces === 'partiel' && ' — accès partiel'}{prov(s) && <span class="prov">{prov(s)}</span>}</>)}</p>}
                   </li>
                 ))}
               </ul>
@@ -171,9 +177,15 @@ const acteursAutres = p.collectifs.acteurs.filter((a: any) => a.secondaire);
       {p.debats.a_verifier && <AVerifier motif={p.debats.a_verifier_motif} />}
       <p class="texte">{p.debats.texte}</p>
       <dl class="personnes">
-        {p.debats.personnes.map((x: any) => (
+        {p.debats.personnes.filter((x: any) => (x.interventions ?? []).length > 0).map((x: any) => (
           <div><dt>{x.nom} <span class="cat">{x.fonction}</span></dt>
-            <dd>{x.angle} {x.sources.length > 0 && <span class="src">({x.sources.map((s: any) => <a href={s.url} {...ext}>{s.media}{dateSrc(s)}</a>)})</span>}</dd></div>
+            {x.interventions.map((i: any) => (
+              <dd class={i.a_verifier ? 'a-verif' : ''} data-nature={i.nature}>
+                {i.a_verifier && <AVerifier motif={i.a_verifier_motif} />}
+                <span class="statut-ville">{NATURE[i.nature] ?? i.nature}</span> <span class="date">{dateLongue(i.date)}</span> — {i.texte}
+                {i.sources.length > 0 && <span class="src"> ({i.sources.map((s: any) => <a href={s.url} {...ext}>{s.media}{dateSrc(s)}</a>)})</span>}
+              </dd>
+            ))}</div>
         ))}
       </dl>
     </section>
@@ -238,6 +250,10 @@ const acteursAutres = p.collectifs.acteurs.filter((a: any) => a.secondaire);
   .theme h3 { font: 700 1.05rem var(--display); margin: 0 0 0.5rem; }
   .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 22px; }
   .col p { margin: 0 0 4px; font-size: 0.88rem; line-height: 1.5; }
+  .src .prov + a::before { content: ' · '; color: var(--muted); }
+  .prov { color: var(--orange); font-family: var(--mono); font-size: 0.72rem; }
+  .personnes dd { margin: 4px 0 6px; font-size: 0.88rem; line-height: 1.5; }
+  .personnes .date { color: var(--muted); font-size: 0.8rem; }
   .col .retours { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
   .col .retours li { border-left: 2px solid var(--border, #ddd); padding-left: 10px; }
   .col > div { margin-top: 8px; }

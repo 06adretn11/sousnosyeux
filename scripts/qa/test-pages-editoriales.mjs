@@ -39,8 +39,14 @@ t('publiable : retire les éléments « à vérifier » (tableaux et objets), co
   const r = publiable({ a: [{ k: 1 }, { k: 2, a_verifier: true }], b: { a_verifier: true, t: 'x' }, c: { d: 'ok' } });
   assert.deepEqual(r, { a: [{ k: 1 }], c: { d: 'ok' } });
   const paris = publiable(PAGES.paris);
-  assert.equal(paris.debats, undefined, 'section élus retirée tant que fonctions et interventions ne sont pas validées');
-  assert.ok(!JSON.stringify(paris).includes('36 contrôles'), 'décompte de contrôles non réconcilié jamais servi');
+  // Arbitrage du 15/12 : section débats publiable ; les extraits de transcription tierce (Polyfact) restent hors rendu.
+  assert.ok(paris.debats?.personnes?.length, 'section débats préparée pour publication');
+  assert.ok(!JSON.stringify(paris).includes('polyfact.com'), 'transcription tierce jamais servie');
+  // Contrôles : « 36 lancés » et « 35 auraient été menés » jamais fusionnés ; l'un ne sort jamais sans l'autre ni sans la réserve.
+  const servi = JSON.stringify(paris);
+  for (const m of servi.match(/[^"]*\b3[56] contrôles[^"]*/g) ?? []) {
+    assert.ok(/36 contrôles inopinés depuis juillet/.test(m) && /35 contrôles qui auraient été menés/.test(m) && /restent à documenter/.test(m), `décompte de contrôles fusionné ou sans réserve : ${m}`);
+  }
   assert.ok(!JSON.stringify(publiable(PAGES['ressources-parents'])).includes('25 critères'), 'chiffre infirmé (26 relevés le 14/12)');
 });
 t('liens internes : jamais de lien public vers une page non servie ; brouillon → URL de brouillon', () => {
@@ -139,6 +145,23 @@ t('retours des acteurs : liste attribuée, sourcée, sans syndicat ni témoignag
   Object.assign(vide, { statut: 'publie', verifie_le: '2026-12-15' });
   for (const th of vide.tableau.themes) th.retours = th.retours.map((r) => ({ ...r, a_verifier: true }));
   assert.ok(defautsPage(vide).some((d) => d.startsWith('retours des acteurs trop rares')), 'GO accepté avec une colonne de retours vide');
+});
+t('projection indirecte : hub publié + dossier en brouillon → aucune réponse du dossier dans le rendu public du hub', () => {
+  const r = src('web/src/components/pages-editoriales/ParisTransversal.astro');
+  assert.ok(/const dossierLisible = !!dossierParis && \(brouillon \|\| dossierParis\.statut === 'publie'\);/.test(r), 'garde dossierLisible absente');
+  assert.ok(r.includes('(dossierLisible ? dossierParis.reponses ?? [] : [])'), 'les réponses du dossier doivent passer par la garde');
+  assert.ok(!/dossierParis\??\.reponses(?![^\n]*dossierLisible)/.test(r.replace('(dossierLisible ? dossierParis.reponses ?? [] : [])', '')), 'autre lecture non gardée des réponses du dossier');
+  assert.ok(r.includes("dossierParis.statut === 'publie' ? cheminDossier('paris-11e') : null"), 'lien public vers le dossier seulement après son GO');
+});
+t('provenance : toute source « transmise » le dit (transmis_par) ; débats typés par nature, aucune intervention publiable sans source', () => {
+  const NATURES = new Set(['declaration', 'proposition', 'decision', 'mise_en_oeuvre', 'recommandation']);
+  for (const s of toutesSources(PAGES.paris)) if (s.lecture) { assert.equal(s.lecture, 'transmise'); assert.ok(s.transmis_par, s.url); }
+  for (const x of PAGES.paris.debats.personnes) for (const i of x.interventions) {
+    assert.ok(NATURES.has(i.nature), `${x.nom} : nature ${i.nature}`);
+    if (!i.a_verifier) assert.ok(i.sources.length, `${x.nom} : intervention publiable sans source`);
+    assert.ok(!(i.nature === 'decision' && /vœu|proposition de loi|rejeté/i.test(i.texte)), `${x.nom} : une proposition présentée comme décision`);
+  }
+  assert.ok(src('web/src/components/pages-editoriales/ParisTransversal.astro').includes("brouillon && s.lecture === 'transmise'"), 'mention de provenance en revue');
 });
 t('GO indépendants : la page parents se publie sans le hub, et le hub sans la page parents', () => {
   const go = (p) => ({ ...structuredClone(p), statut: 'publie', verifie_le: '2026-12-15' });
