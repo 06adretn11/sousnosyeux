@@ -34,7 +34,8 @@ const { sql } = connecter();
 
 async function etat() {
   if (!AFFAIRE) return null;
-  const [c] = await sql`select role_mis_en_cause::text role, type_affaire::text type_affaire, statut_judiciaire::text statut, statut_des_faits::text faits,
+  // commune : champ public (carte, fiche) — relevé pour les corrections d'arrondissement (migration 034).
+  const [c] = await sql`select commune, role_mis_en_cause::text role, type_affaire::text type_affaire, statut_judiciaire::text statut, statut_des_faits::text faits,
                                enfants_concernes_public::text enfants, publication_status::text publication, fiabilite_info_10 fiabilite from cases where case_id = ${AFFAIRE}`;
   if (!c) return { absente: true };
   const [s] = await sql`select count(*)::int n, count(*) filter (where is_primary)::int principales, count(*) filter (where access_checked_at is not null)::int verifiees from sources where case_id = ${AFFAIRE}`;

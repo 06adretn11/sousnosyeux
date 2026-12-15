@@ -20,5 +20,12 @@
     { "url": "https://www.ledauphine.com/faits-divers-justice/2026/11/27/je-n-ai-jamais-vu-ca-fortes-tensions-apres-des-soupcons-d-agressions-sexuelles-dans-le-periscolaire", "media": "Le Dauphiné Libéré", "publication_date": "2026-11-27" },
     { "url": "https://www.lefigaro.fr/actualite-france/je-n-ai-jamais-vu-ca-vives-tensions-au-perreux-sur-marne-apres-des-soupcons-d-agressions-sexuelles-dans-le-periscolaire-20261127", "media": "Le Figaro", "publication_date": "2026-11-27" },
     { "url": "https://citoyens.com/2026/agressions-sexuelles-dans-des-ecoles-du-perreux-sur-marne-deux-agents-suspendus-et-droit-de-retrait-collectif-dans-le-periscolaire,19-11-2026.html", "media": "Citoyens.com", "publication_date": "2026-11-19" }
+  ],
+  "FR-2026-0151": [
+    { "url": "https://www.ici.fr/ile-de-france/paris-75/paris/violences-dans-le-periscolaire-parisien-de-nouvelles-plaintes-dans-une-ecole-maternelle-du-13e-arrondissement-6315799", "media": "ICI Paris Île-de-France", "publication_date": "2026-12-08" },
+    { "url": "https://www.franceinfo.fr/societe/education/violences-dans-le-periscolaire/une-quinzaine-de-plaintes-deposees-dans-une-ecole-parisienne-pour-des-faits-de-violence-sexuelle-dans-le-cadre-du-periscolaire_8320071.html", "media": "franceinfo", "publication_date": "2026-12-08" }
+  ],
+  "FR-2026-0005": [
+    { "url": "https://www.franceinfo.fr/societe/education/violences-dans-le-periscolaire/periscolaire-a-paris-une-famille-de-l-ecole-saint-dominique-somme-la-mairie-de-fournir-les-plannings-des-animateurs_8282189.html", "media": "franceinfo", "publication_date": "2026-11-14" }
   ]
 }
