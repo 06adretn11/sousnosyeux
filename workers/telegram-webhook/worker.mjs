@@ -22,6 +22,9 @@
 
 export const DATA_RE = /^sny:(?:NC:(?:VALIDATE|CREATE|ATTACH|PENDING|REVIEW|REJECT)|SG:(?:XF|F|X|I|R)|(?:VALIDATE|REVIEW|REJECT)|TEST):[0-9a-f]{8}$/;
 const TAILLE_MAX = 8192;
+/** Créneau du rapport du lundi (UTC), même heure que le cron GitHub de sny-controle.yml ; chaîne IDENTIQUE à wrangler.jsonc (event.cron la restitue telle quelle).
+ *  « MON » et non « 1 » : dans la syntaxe cron de Cloudflare, 1 = dimanche. */
+export const CRON_RAPPORT = '17 6 * * MON';
 
 /** Comparaison en temps constant (longueurs égales exigées). */
 export function egal(a, b) {
@@ -39,11 +42,15 @@ export default {
    * une décision enregistrée mais non publiée attendaient des heures. Le Worker relance le passage de sécurité sny-clics à intervalle fixe (wrangler.jsonc · triggers.crons).
    * Idempotent : sny-clics relit l’état des décisions, n'applique que ce qui est décidé et non appliqué, et GitHub ne garde qu'une exécution en attente par groupe.
    */
-  async scheduled(_event, env, ctx, fetchImpl = fetch) {
-    const requete = fetchImpl(`https://api.github.com/repos/${env.GITHUB_REPO}/actions/workflows/sny-clics.yml/dispatches`, {
+  // RAPPORT DU LUNDI (15/12) : le 14/12, le cron GitHub de sny-controle n'a démarré que le mardi à 02:23 UTC. Le créneau CRON_RAPPORT du Worker déclenche
+  // le passage du lundi (transmettre=true) ; sny-controle ne transmet qu'une fois par semaine, même si le cron GitHub tourne aussi.
+  async scheduled(event, env, ctx, fetchImpl = fetch) {
+    const rapport = event?.cron === CRON_RAPPORT;
+    const [wf, inputs] = rapport ? ['sny-controle.yml', { transmettre: 'true' }] : ['sny-clics.yml', { reprise: '0' }];
+    const requete = fetchImpl(`https://api.github.com/repos/${env.GITHUB_REPO}/actions/workflows/${wf}/dispatches`, {
       method: 'POST',
       headers: { Authorization: `Bearer ${env.GITHUB_TOKEN}`, Accept: 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28', 'User-Agent': 'sny-telegram-webhook', 'content-type': 'application/json' },
-      body: JSON.stringify({ ref: 'main', inputs: { reprise: '0' } }),
+      body: JSON.stringify({ ref: 'main', inputs }),
     }).then((r) => r.status === 204).catch(() => false);
     ctx?.waitUntil?.(requete);
     return requete;

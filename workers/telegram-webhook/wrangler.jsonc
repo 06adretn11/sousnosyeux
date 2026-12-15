@@ -8,5 +8,6 @@
   "workers_dev": true,
   "vars": { "GITHUB_REPO": "06adretn11/sousnosyeux" },
   // Cœur de rythme : relance le passage de sécurité sny-clics toutes les 30 min (le cron `schedule` de GitHub est très irrégulier).
-  "triggers": { "crons": ["*/30 * * * *"] }
+  // + rapport du lundi : déclenche sny-controle (transmettre=true) le lundi 06:17 UTC (worker.mjs · CRON_RAPPORT ; « MON » : chez Cloudflare, 1 = dimanche).
+  "triggers": { "crons": ["*/30 * * * *", "17 6 * * MON"] }
 }
