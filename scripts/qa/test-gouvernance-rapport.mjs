@@ -67,6 +67,7 @@ await t('déduplication : un passage précédent qui a transmis → aucun renvoi
 await t('workflow : étape du rapport qui échoue avec lui (plus de `| tee` sans pipefail), transmission au planifié ou sur demande, permission actions: read', () => {
   const y = src('.github/workflows/sny-controle.yml');
   assert.doesNotMatch(y, /rapport-hebdo\.mjs \| tee/); assert.match(y, /\|\| s=\$\?/); assert.match(y, /exit \$s/);
+  assert.match(y, /^\s+cat rapport-hebdo\.md\s+#/m, 'le rapport (bloc MESURES) doit rester dans le journal du job : --depuis-ci le relit');
   assert.match(y, /github\.event_name == 'schedule' \|\| inputs\.transmettre/); assert.match(y, /actions: read/); assert.match(y, /cron: '17 6 \* \* 1'/);
   assert.match(y, /--etape-rapport "\$\{\{ steps\.rapport\.outcome \}\}"/);
 });
