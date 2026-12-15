@@ -199,5 +199,24 @@ if (fs.existsSync('web/dist/brouillons/territoires/paris/index.html')) {
     const ligne = h.slice(h.indexOf('data-case="POC-09"'), h.indexOf('data-case="POC-09"') + 600);
     assert.ok(ligne.includes('Relaxe frappée d’appel'), ligne.slice(0, 200));
   });
+  // Passe UX/UI du 15/12 : replier n'est pas retirer. Toute la matière rédigée (textes et URL de sources) du hub et du dossier est dans le HTML de revue.
+  t('passe UX/UI : aucune perte de matière (chaque texte et chaque source du hub et du dossier présents dans le rendu de revue)', () => {
+    const ent = (s) => s.replace(/&#39;/g, "'").replace(/&quot;/g, '"').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/\s+/g, ' ');
+    const verifier = (obj, html, nom) => {
+      const h = ent(html); const manques = [];
+      const visiter = (x, cle) => {
+        if (Array.isArray(x)) return x.forEach((e) => visiter(e, cle));
+        if (x && typeof x === 'object') { if (x._meta) { const { _meta, ...r } = x; return visiter(r, cle); } return Object.entries(x).forEach(([k, v]) => k !== '_meta' && visiter(v, k)); }
+        if (typeof x !== 'string') return;
+        if (cle === 'url' && !h.includes(x)) manques.push(`url ${x}`);
+        if (['texte', 'presentation', 'question', 'role'].includes(cle) && x.length > 20 && !h.includes(ent(x).slice(0, 60))) manques.push(`${cle} « ${x.slice(0, 50)} »`);
+      };
+      visiter(obj, '');
+      assert.deepEqual(manques, [], `${nom} : matière absente du rendu`);
+    };
+    verifier(PAGES.paris, src('web/dist/brouillons/territoires/paris/index.html'), 'hub');
+    const de = JSON.parse(src('data/hub-matiere/paris-11e.json')).dossier_editorial;
+    verifier({ lien: de.lien, acteurs: de.acteurs, reponses: de.reponses }, src('web/dist/brouillons/territoires/dossier-paris-11e/index.html'), 'dossier');
+  });
 }
 console.log(`\n${n} contrôles — pages éditoriales OK`);
