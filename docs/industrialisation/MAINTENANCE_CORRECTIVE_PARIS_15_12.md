@@ -99,6 +99,42 @@ Ce que disent les sources (relecture du 15/12) :
 5. La plainte pour non-dénonciation n'est pas rattachée à une fonction unique (D-6).
 6. Aucun acquis perdu sans motif ; état de la carte inchangé (« enquête ») ; aucun nombre d'enfants.
 
+### 3.1 bis Candidate FR-0151 `c03834868adfe6ba` (15/12, run 49605697417) — contrôle : **REVIEW, ne pas APPROUVER**
+
+| Contrôle | Résultat |
+|---|---|
+| 1. Situation judiciaire = procédure du parquet | ❌ toujours « Enquête (Ville de Paris) : enquête administrative de l'IGVP » |
+| 2. IGVP en mesure institutionnelle seulement | ❌ (même étape) |
+| 3. Tolbiac nommé (ICI) | ❌ absent |
+| 4. Neuf agents sur les deux structures | ❌ « de l'école Vandrezanne » (Le Dauphiné, franceinfo) |
+| 5. Pas de fonction unique (D6) | ❌ « la responsable » et « l'ancienne directrice du périscolaire » (garde `FONCTION_IDENTIFIANTE` majeur, non retirée) |
+| 6. Acquis, état, aucun nombre | ✅ état « enquête » ; ICI ajoutée et utilisée (procédure du 25/09 au commissariat) |
+
+**Cause (structurelle)** : `scripts/lib/fiche-acquis.mjs` reconduit toute étape de la version approuvée que la relecture ne reproduit pas ; seule la
+garde de sensibilité (`GARDE_SENSIBILITE`) en retire. L'étape approuvée « Enquête (Ville de Paris) » reste donc la situation judiciaire, et une fonction
+signalée `FONCTION_IDENTIFIANTE` n'est pas retirée. **La reprise ciblée ne peut pas corriger une étape approuvée mal classée.** Le corriger
+demande un circuit qui n'existe pas (retrait ou reclassement motivé d'une étape approuvée, décidé par l'éditeur) : c'est un élargissement fonctionnel,
+non engagé (consigne d'Adrien). Décision attendue : ouvrir ce correctif dans une PR dédiée après clôture des réceptions, ou accepter le défaut d'ici là.
+
+> **⚠ Constat du 15/12, 17:55** : cette candidate a été **approuvée sur Telegram** (commit dda8f618, `evenements.json` → `c03834868adfe6ba`), avant la
+> transmission de ce contrôle. Elle est servie. Écart avec D6 : elle **ajoute** « l'ancienne directrice du périscolaire de l'établissement » (en plus
+> de « la responsable »). Décision demandée à Adrien : HOLD de surface de la fiche (`data/publication-holds.json`) jusqu'au correctif, ou défaut accepté.
+> RM-01 et RM-02 restent ouvertes : publication faite, mais résolution non effective.
+
+### 3.3 bis Candidate FR-0005 `1ce9bf5c9d046d9f` (15/12, run 49607379180) — contrôle : **APPROUVER recommandé**
+
+| Contrôle | Résultat |
+|---|---|
+| 1. Sommation datée du 13/11 | ✅ « vendredi 13 novembre », selon franceinfo |
+| 2. Plainte pour entrave au conditionnel | ➖ absente (rien d'affirmé : pas d'écart) |
+| 3. Réponse de la Ville attribuée | ✅ engagement de transmettre des plannings vérifiés (« mesure annoncée ») ; Dasco reconnaît des erreurs dans les premiers plannings |
+| 4. IGVP restituée début novembre | ✅ « début novembre, la Ville a rendu compte aux parents d'une enquête diligentée par l'IGVP » |
+| 5. Aucune date tirée du Monde | ✅ |
+| 6. Pas de confusion avec la procédure pénale ; état inchangé | ✅ état « mise en examen » ; les étapes de la procédure (24/11, cour d'appel) sont distinctes |
+| 7. Aucun nouveau nombre d'enfants | ✅ ; les nombres d'agents (neuf suspendus, seize gardes à vue) sont des acquis déjà servis |
+
+23 étapes approuvées sont conservées et rien n'est retiré. Le point majeur signalé (dates divergentes 7 mai 2025 / 29 janvier 2026 pour une mesure de la Ville) existait déjà.
+
 ### 3.2 FR-2026-0153 — Lamarck (RM-05) : passage BFMTV et recommandation
 
 Source : BFMTV avec AFP, 11/12/2026 ([article](https://www.bfmtv.com/police-justice/une-enquete-pour-agressions-sexuelles-en-cours-dans-une-ecole-maternelle-du-nord-de-paris_AD-202612110767.html)),
