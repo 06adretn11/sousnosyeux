@@ -185,6 +185,20 @@ Une page éditoriale pérenne est une page de fond, rédigée à la main, qui ne
 - **Ce qui ne change jamais sans GO.** Le statut, l'ajout d'un acteur, la levée d'un `a_verifier`, un compte social.
 - **Ce qui est exclu.** Aucun branchement au relais social, à Telegram, à Buffer ou au Reel automatique. La publication d'une page ne déclenche aucune proposition. Les légendes restent des brouillons dans `docs/growth/`.
 
+**Backlog P-VEILLE : détecter la matière nouvelle des pages pérennes** *(demande d'Adrien du 15/12/2026, non développé)*
+
+La mise à jour manuelle par PR et le GO humain sont acceptés. Le besoin à terme est différent : les dispositifs existants de veille et de Maintenance doivent signaler la matière nouvelle pertinente. Ce sont la veille Google News et Bing, la veille associative `--sources-suivies`, Business Discovery et les remontées Dot. Le signal arrive ensuite au circuit P1 : PR puis GO. Rien n'est jamais écrit dans une page automatiquement.
+
+| Matière à détecter | Page concernée | Exemple |
+|---|---|---|
+| Nouvelles mesures institutionnelles | Hub Paris, dossier | délibération du Conseil de Paris, plan, rapport |
+| Évolution de leur mise en œuvre | Hub Paris (tableau), dossier | point d'étape d'une mesure, contrôles achevés |
+| Prises de parole des collectifs | Hub Paris (collectifs, retours) | déclaration datée de MeTooEcole, SOS Périscolaire, FCPE… |
+| Nouvelles ressources associatives | Ressources parents | guide, outil ou permanence d'une association |
+| Actualisation des coordonnées et liens | toutes | numéro, site ou compte modifié ou mort |
+
+Ce backlog n'est développé dans aucune PR. Il faudra un mandat séparé, après clôture des réceptions des PR 218, 220 et 221.
+
 ## 4. Fonctionnement (F1–F6) et garanties techniques (T1–T4)
 
 | ID | Contrat | Accepter / rejeter | Contrôles et messages | Tests | Écart |
