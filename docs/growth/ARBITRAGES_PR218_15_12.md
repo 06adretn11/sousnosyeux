@@ -61,7 +61,7 @@ Chaque lien n'apparaît que si sa cible est servie : aucun lien public vers une 
 | Tableau de bord municipal (16/10), convention citoyenne | — | jalons | Propres au hub. |
 | Point d'étape du 04/12 (281 dont 108) | — | jalon, non lu | **Complété** : sourcé par France 3 et ICI, lus intégralement. |
 | Projet budgétaire 2026 DFA–DRH 55 | — | jalon, non lu | **Complété** : projet lu, chiffres ajoutés, mention « non voté », à mettre à jour après la séance. |
-| Retours des collectifs par mesure | — (le dossier décrit des rôles) | 6 retours sur 8, tous non relus | **Cœur du hub** : 22 retours attribués, dont 16 publiables (§4). |
+| Retours des collectifs par mesure | — (le dossier décrit des rôles) | 6 retours sur 8, tous non relus | **Cœur du hub** : 26 retours attribués, dont 16 publiables (§4). |
 | Acteurs | rôles, sans chronologie | apports datés | Complémentaires. Test : aucun champ `role` dans le hub. |
 | Affaires | rattachées au dossier | toutes les affaires de Paris, calculées | Complémentaires : le hub ne recopie rien, il calcule depuis `cases.json`. |
 | Prises de parole d'élus | — | section débats | Propres au hub. Section toujours retirée du rendu public (§4). |
