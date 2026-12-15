@@ -450,6 +450,12 @@ export const ETAPES = [
     composant: 'commun',
   },
   {
+    nom: 'Gouvernance du rapport du lundi (15/12) — chaque HOLD actif a sa décision, couverture documentaire « n/m » jamais 0, transmission unique ou alerte d’échec, créneau du Worker',
+    script: 'scripts/qa/test-gouvernance-rapport.mjs',
+    bloquant: true,
+    composant: 'commun',
+  },
+  {
     nom: 'Mesures de production du rapport du lundi — lecture seule, indisponible ≠ zéro, identifiants assainis, trous déclarés',
     script: 'scripts/qa/test-mesures-production.mjs',
     bloquant: true,

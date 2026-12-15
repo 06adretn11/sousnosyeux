@@ -1,21 +1,29 @@
 # SNY — CONTRÔLE HEBDOMADAIRE des productions contre les règles de sûreté et éditoriales (04/12/2026).
 # LECTURE SEULE : propositions de maintenance en attente, propositions et diffusions sociales récentes, fiches servies par le site, paroles publiées.
-# Les corrections sont faites là où le texte public se fabrique (projection, rendu) ; ce job vérifie qu'elles tiennent. Aucun message Telegram, sauf un défaut de
-# sûreté encore visible sur le site servi. Résumé chiffré dans le résumé du job, jamais d'extrait (dépôt public).
+# Les corrections sont faites là où le texte public se fabrique (projection, rendu) ; ce job vérifie qu'elles tiennent. Messages Telegram : un défaut de
+# sûreté encore visible sur le site servi, et (depuis le 15/12) la transmission hebdomadaire du rapport ou l'alerte de son échec. Résumé chiffré dans le résumé du job, jamais d'extrait (dépôt public).
 name: sny-controle
 
 on:
   schedule:
-    - cron: '30 6 * * 1'   # chaque lundi
+    # Chaque lundi, 06:17 UTC (07:17 à Paris l'hiver). Le cron GitHub n'est PAS fiable : le 14/12, aucun workflow planifié du dépôt n'a tourné de la journée
+    # et ce passage n'a démarré que le mardi 15/12 à 02:23 UTC (docs/referentiel/INCIDENT_RAPPORT_14_12.md). Le cœur de rythme du Worker sny-telegram
+    # déclenche donc AUSSI ce passage le lundi à la même heure (transmettre=true) ; la transmission ne part qu'une fois par semaine.
+    - cron: '17 6 * * 1'
   workflow_dispatch:
     inputs:
       rapport_seul:
         description: 'Rapport d’exécution éditoriale seul (aucun contrôle, donc aucune alerte Telegram possible)'
         type: boolean
         default: false
+      transmettre:
+        description: 'Transmettre le rapport à Adrien (1 message Telegram, une fois par semaine) ou alerter de son échec — demandé par le Worker le lundi'
+        type: boolean
+        default: false
 
 permissions:
   contents: read
+  actions: read   # transmission : vérifier qu'aucun autre passage n'a déjà transmis le rapport de la semaine
 
 concurrency:
   group: sny-controle
@@ -41,11 +49,24 @@ jobs:
       - name: Contrôler les productions (aucune écriture hors journal des signalements)
         if: ${{ !inputs.rapport_seul }}
         run: node scripts/controle-productions.mjs | tee .cache-controle.txt   # état du jour, repris par le rapport (section E)
-      # Rapport hebdomadaire UNIQUE de l'exécution éditoriale (registre des règles, banc, remontées, GO non aboutis, motifs tracés) : résumé du job,
-      # lu avec la mesure SEO par la routine de pilotage du lundi. Comptes et identifiants seulement ; aucun message Telegram.
+      # Rapport hebdomadaire UNIQUE de l'exécution éditoriale (registre des règles, banc, remontées, GO non aboutis, motifs tracés, HOLD, couverture) :
+      # résumé du job ET fichier transmis à l'étape suivante. Comptes et identifiants seulement.
+      # Avant le 15/12 : `node … | tee` sous `bash -e` sans pipefail → un plantage du rapport laissait l'étape VERTE. Désormais l'étape échoue avec lui.
       - name: Rapport d'exécution éditoriale (lecture seule)
+        id: rapport
         if: always()
-        run: node scripts/referentiel/rapport-hebdo.mjs | tee -a "$GITHUB_STEP_SUMMARY"
+        shell: bash
+        run: |
+          s=0; node scripts/referentiel/rapport-hebdo.mjs > rapport-hebdo.md || s=$?
+          cat rapport-hebdo.md >> "$GITHUB_STEP_SUMMARY"
+          exit $s
+      # Transmission à Adrien (1 message Telegram par semaine, extrait du rapport ci-dessus, pas un second rapport) ; rapport absent ou en échec → alerte
+      # explicite ; message non parti → job ROUGE (GitHub prévient par courriel). Seulement au passage planifié ou sur demande (transmettre).
+      - name: Transmettre le rapport à Adrien (ou alerter de son échec)
+        if: ${{ always() && (github.event_name == 'schedule' || inputs.transmettre) }}
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: node scripts/referentiel/transmettre-rapport.mjs --rapport rapport-hebdo.md --etape-rapport "${{ steps.rapport.outcome }}"
 
   # Mesure SEO hebdomadaire (docs/seo/PILOTAGE_SEO.md), lue par la sous-routine Growth & SEO du lundi.
   # Job SÉPARÉ, au moindre privilège : seule la clé GSC propre à SNY (portée webmasters.readonly), ni Neon ni Telegram.

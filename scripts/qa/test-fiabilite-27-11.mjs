@@ -15,7 +15,7 @@ await t('cœur de rythme : le Worker relance sny-clics (main, reprise 0) à chaq
   assert.match(appels[0].url, /repos\/o\/r\/actions\/workflows\/sny-clics\.yml\/dispatches$/);
   assert.deepEqual(JSON.parse(appels[0].o.body), { ref: 'main', inputs: { reprise: '0' } });
   assert.equal(await worker.scheduled({}, { GITHUB_REPO: 'o/r', GITHUB_TOKEN: 'x' }, null, async () => { throw new Error('réseau'); }), false);
-  assert.match(src('workers/telegram-webhook/wrangler.jsonc'), /"crons": \["\*\/30 \* \* \* \*"\]/);
+  assert.match(src('workers/telegram-webhook/wrangler.jsonc'), /"crons": \["\*\/30 \* \* \* \*"[,\]]/); // + créneau du rapport du lundi (15/12)
 });
 await t('reprise automatique : une publication abandonnée relance sny-clics, bornée à 3 (compteur transmis), permission actions: write', async () => {
   for (const w of ['sny-clics', 'sny-telegram']) {
