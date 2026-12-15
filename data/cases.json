@@ -7,7 +7,7 @@
     "source": "neon",
     "note": "Artefact COMPILÉ depuis Neon par scripts/project-public.mjs. Ne pas éditer à la main.",
     "projection": "public-whitelist-v0",
-    "generated_at": "2026-12-14"
+    "generated_at": "2026-12-15"
   },
   "cases": [
     {
@@ -3675,9 +3675,8 @@
       "statut_judiciaire": "enquête",
       "statut_des_faits": "allégué",
       "enfants_concernes_public": "1 enfant",
-      "lat": 48.859,
-      "lng": 2.347,
-      "geocode_source": "ban-commune",
+      "lat": 48.890872,
+      "lng": 2.335815,
       "etat": {
         "statut": "enquête",
         "date": null,
