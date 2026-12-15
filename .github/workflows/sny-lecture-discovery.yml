@@ -1,0 +1,38 @@
+# SNY — LECTURE SEULE de la file Discovery par alias de lieux (scripts/lire-discovery-alias.mjs), avant toute nouvelle recherche sur une piste remontée.
+# Déclenchement MANUEL uniquement, après accord d'Adrien sur la requête exacte. Transaction READ ONLY ; requêtes fixes et versionnées ;
+# le seul choix est un jeu d'alias NOMMÉ, revalidé par le script. Dépôt public ⇒ journaux publics : aucun titre, URL, payload complet ni commentaire.
+name: sny-lecture-discovery
+
+on:
+  workflow_dispatch:
+    inputs:
+      jeu:
+        description: "Jeu d'alias versionné dans scripts/lire-discovery-alias.mjs (ex. paris-15-12)"
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+# Lecture seule : ne partage pas le groupe des écrivains, n'attend personne et ne bloque personne.
+concurrency:
+  group: sny-lecture-discovery
+  cancel-in-progress: false
+
+jobs:
+  lire:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      NEON_DATABASE_URL: ${{ secrets.NEON_DATABASE_URL }}
+      JEU: ${{ inputs.jeu }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci --ignore-scripts
+      # La saisie n'est jamais interpolée dans une commande : variable d'environnement passée comme argument ; le script la compare à une liste fermée.
+      - name: Lire la file Discovery (lecture seule)
+        run: node scripts/lire-discovery-alias.mjs "$JEU"
