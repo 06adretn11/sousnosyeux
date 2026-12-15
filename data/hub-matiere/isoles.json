@@ -23938,6 +23938,275 @@
         "Selon le parquet de Paris, la brigade de protection des mineurs enquête sur des agressions sexuelles présumées à l'école maternelle Lamarck, dans le 18e arrondissement de Paris."
       ],
       "statut_affiche": "enquête"
+    },
+    "FR-2026-0154": {
+      "appel": false,
+      "faits": "Selon Actu.fr, un adolescent est mis en cause pour atteinte sexuelle et exhibition sexuelle sur une fillette ; les faits se seraient déroulés l'après-midi du 23 novembre 2026 au sein de l'école maternelle Maryse Bastié à Chambray-lès-Tours. Selon Actu.fr, la fillette se serait rapidement confiée à deux adultes de l'établissement, et l'affaire est remontée à la gendarmerie de Tours.",
+      "deroule": [
+        {
+          "date": "2026-11-23",
+          "type": "signalement",
+          "texte": "Selon la procureure de la République de Tours, le parquet a été saisi d'un signalement émanant de la Direction académique des services de l'Éducation nationale d'Indre-et-Loire le 23 novembre 2026.",
+          "acteur": "Direction académique des services de l'Éducation nationale d'Indre-et-Loire",
+          "source": {
+            "url": "https://actu.fr/centre-val-de-loire/chambray-les-tours_37050/pres-de-tours-un-mineur-de-16-ans-mis-en-examen-pour-atteinte-sexuelle-et-exhibition-sur-une-fillette-de-5-ans_65171670.html",
+            "acces": "libre",
+            "media": "Actu.fr",
+            "publie_le": "2026-12-11"
+          },
+          "date_nature": "evenement"
+        },
+        {
+          "date": "2026-11-23",
+          "type": "signalement",
+          "texte": "Selon La Nouvelle République, les faits dénoncés par la fillette de l'école Maryse-Bastié remontent au 23 novembre 2026 ; ils ont été signalés le jour même et la procureure de la République a été saisie.",
+          "acteur": null,
+          "source": {
+            "url": "https://www.lanouvellerepublique.fr/indre-et-loire/commune/chambray-les-tours/un-adolescent-de-16-ans-mis-en-examen-pour-suspicion-d-agression-sexuelle-sur-une-fillette-de-5-ans-dans-une-ecole-de-chambray-les-tours-1797008659",
+            "acces": "libre",
+            "media": "La Nouvelle République",
+            "publie_le": "2026-12-11"
+          },
+          "date_nature": "evenement"
+        },
+        {
+          "date": "2026-11-23",
+          "type": "garde_a_vue",
+          "texte": "Selon la procureure de Tours, le suspect a été placé en garde à vue dès le 23 novembre ; entendu par les enquêteurs, il a nié les faits qui lui sont reprochés.",
+          "acteur": "gendarmerie de Tours",
+          "source": {
+            "url": "https://actu.fr/centre-val-de-loire/chambray-les-tours_37050/pres-de-tours-un-mineur-de-16-ans-mis-en-examen-pour-atteinte-sexuelle-et-exhibition-sur-une-fillette-de-5-ans_65171670.html",
+            "acces": "libre",
+            "media": "Actu.fr",
+            "publie_le": "2026-12-11"
+          },
+          "date_nature": "evenement",
+          "sources_complementaires": [
+            {
+              "url": "https://www.lanouvellerepublique.fr/indre-et-loire/commune/chambray-les-tours/un-adolescent-de-16-ans-mis-en-examen-pour-suspicion-d-agression-sexuelle-sur-une-fillette-de-5-ans-dans-une-ecole-de-chambray-les-tours-1797008659",
+              "acces": "libre",
+              "media": "La Nouvelle République",
+              "publie_le": "2026-12-11"
+            }
+          ]
+        },
+        {
+          "date": "2026-11-25",
+          "type": "mise_en_examen",
+          "texte": "Selon La Nouvelle République, le mis en cause a été déféré au parquet le 25 novembre 2026 et présenté à un juge d'instruction ; il a été mis en examen des chefs d'atteinte sexuelle sur mineure de moins de 15 ans et d'exhibition sexuelle au préjudice d'une mineure de moins de 15 ans.",
+          "acteur": "juge d'instruction",
+          "source": {
+            "url": "https://www.lanouvellerepublique.fr/indre-et-loire/commune/chambray-les-tours/un-adolescent-de-16-ans-mis-en-examen-pour-suspicion-d-agression-sexuelle-sur-une-fillette-de-5-ans-dans-une-ecole-de-chambray-les-tours-1797008659",
+            "acces": "libre",
+            "media": "La Nouvelle République",
+            "publie_le": "2026-12-11"
+          },
+          "date_nature": "evenement"
+        },
+        {
+          "date": null,
+          "type": "enquete",
+          "texte": "Selon La Nouvelle République, la gendarmerie de Tours a diligenté une enquête sous l'autorité du parquet.",
+          "acteur": "gendarmerie de Tours, sous l'autorité du parquet",
+          "source": {
+            "url": "https://www.lanouvellerepublique.fr/indre-et-loire/commune/chambray-les-tours/un-adolescent-de-16-ans-mis-en-examen-pour-suspicion-d-agression-sexuelle-sur-une-fillette-de-5-ans-dans-une-ecole-de-chambray-les-tours-1797008659",
+            "acces": "libre",
+            "media": "La Nouvelle République",
+            "publie_le": "2026-12-11"
+          },
+          "date_nature": "article",
+          "sources_complementaires": [
+            {
+              "url": "https://actu.fr/centre-val-de-loire/chambray-les-tours_37050/pres-de-tours-un-mineur-de-16-ans-mis-en-examen-pour-atteinte-sexuelle-et-exhibition-sur-une-fillette-de-5-ans_65171670.html",
+              "acces": "libre",
+              "media": "Actu.fr",
+              "publie_le": "2026-12-11"
+            }
+          ]
+        },
+        {
+          "date": "2026-12-11",
+          "type": "communication_parquet",
+          "texte": "Selon Actu.fr, la procureure de la République de Tours a annoncé, ce vendredi 11 décembre, la mise en examen d'un adolescent pour atteinte sexuelle et exhibition sexuelle sur une fillette.",
+          "acteur": "procureure de la République de Tours",
+          "source": {
+            "url": "https://actu.fr/centre-val-de-loire/chambray-les-tours_37050/pres-de-tours-un-mineur-de-16-ans-mis-en-examen-pour-atteinte-sexuelle-et-exhibition-sur-une-fillette-de-5-ans_65171670.html",
+            "acces": "libre",
+            "media": "Actu.fr",
+            "publie_le": "2026-12-11"
+          },
+          "date_nature": "evenement",
+          "sources_complementaires": [
+            {
+              "url": "https://www.lanouvellerepublique.fr/indre-et-loire/commune/chambray-les-tours/un-adolescent-de-16-ans-mis-en-examen-pour-suspicion-d-agression-sexuelle-sur-une-fillette-de-5-ans-dans-une-ecole-de-chambray-les-tours-1797008659",
+              "acces": "libre",
+              "media": "La Nouvelle République",
+              "publie_le": "2026-12-11"
+            }
+          ]
+        },
+        {
+          "date": null,
+          "type": "decision",
+          "texte": "Selon Actu.fr, le mis en cause a été placé sous contrôle judiciaire, avec interdiction de se rendre dans les écoles maternelles, les garderies et les centres de loisirs, interdiction d'exercer une activité impliquant un contact habituel avec des mineurs et obligation de se soumettre à des soins.",
+          "acteur": "juge d'instruction",
+          "source": {
+            "url": "https://actu.fr/centre-val-de-loire/chambray-les-tours_37050/pres-de-tours-un-mineur-de-16-ans-mis-en-examen-pour-atteinte-sexuelle-et-exhibition-sur-une-fillette-de-5-ans_65171670.html",
+            "acces": "libre",
+            "media": "Actu.fr",
+            "publie_le": "2026-12-11"
+          },
+          "date_nature": "article"
+        },
+        {
+          "date": null,
+          "type": "decision",
+          "texte": "Selon La Nouvelle République, le mis en cause a été placé sous contrôle judiciaire avec interdiction de se rendre dans des lieux fréquentés par des mineurs et soumis à une mesure éducative judiciaire provisoire avec suivi par la Protection judiciaire de la jeunesse et orientation vers une prise en charge sanitaire.",
+          "acteur": "juge d'instruction",
+          "source": {
+            "url": "https://www.lanouvellerepublique.fr/indre-et-loire/commune/chambray-les-tours/un-adolescent-de-16-ans-mis-en-examen-pour-suspicion-d-agression-sexuelle-sur-une-fillette-de-5-ans-dans-une-ecole-de-chambray-les-tours-1797008659",
+            "acces": "libre",
+            "media": "La Nouvelle République",
+            "publie_le": "2026-12-11"
+          },
+          "date_nature": "article",
+          "sources_complementaires": [
+            {
+              "url": "https://actu.fr/centre-val-de-loire/chambray-les-tours_37050/pres-de-tours-un-mineur-de-16-ans-mis-en-examen-pour-atteinte-sexuelle-et-exhibition-sur-une-fillette-de-5-ans_65171670.html",
+              "acces": "libre",
+              "media": "Actu.fr",
+              "publie_le": "2026-12-11"
+            }
+          ]
+        }
+      ],
+      "synthese": {
+        "ouvert": "Évolution rapportée : Selon La Nouvelle République, le mis en cause a été placé sous contrôle judiciaire avec interdiction de se rendre dans des lieux fréquentés par des mineurs et soumis à une mesure éducative judiciaire provisoire avec suivi par la Protection judiciaire de la jeunesse et orientation vers une prise en charge sanitaire.",
+        "decision": "Selon La Nouvelle République, le mis en cause a été déféré au parquet le 25 novembre 2026 et présenté à un juge d'instruction ; il a été mis en examen des chefs d'atteinte sexuelle sur mineure de moins de 15 ans et d'exhibition sexuelle au préjudice d'une mineure de moins de 15 ans."
+      },
+      "inconnues": [
+        "Aucun jugement sur le fond n’est rapporté par les sources lues : la suite de la procédure est inconnue.",
+        "Mesures prises par l’établissement ou les autorités (suspension, procédure disciplinaire, accompagnement des familles) : non documentées dans les sources lues.",
+        "Le dossier ne repose que sur 2 articles lus (Actu.fr, La Nouvelle République)."
+      ],
+      "reactions": [
+        {
+          "date": "2026-12-11",
+          "acteur": "Catherine Sorita-Minard, procureure de la République de Tours",
+          "etabli": "Établi : propos rapportés par Actu.fr. Une prise de parole n’établit pas son contenu.",
+          "portee": "affaire",
+          "source": {
+            "url": "https://actu.fr/centre-val-de-loire/chambray-les-tours_37050/pres-de-tours-un-mineur-de-16-ans-mis-en-examen-pour-atteinte-sexuelle-et-exhibition-sur-une-fillette-de-5-ans_65171670.html",
+            "acces": "libre",
+            "media": "Actu.fr",
+            "publie_le": "2026-12-11"
+          },
+          "qualite": "propos rapportés par Actu.fr",
+          "a_propos": "le lieu et le moment des faits signalés",
+          "citations": [
+            {
+              "pour": "le lieu et le moment des faits signalés",
+              "texte": "se seraient déroulés l'après-midi même au sein de l'école maternelle Maryse Bastié , située à Chambray-lès-Tours"
+            }
+          ],
+          "validation": "POSITION_ATTRIBUEE",
+          "attribution": "POSITION_ATTRIBUEE",
+          "date_nature": "article"
+        },
+        {
+          "date": "2026-12-11",
+          "acteur": "Catherine Sorita-Minard, procureure de la République de Tours",
+          "etabli": "Établi : propos rapportés par Actu.fr. Une prise de parole n’établit pas son contenu.",
+          "portee": "affaire",
+          "source": {
+            "url": "https://actu.fr/centre-val-de-loire/chambray-les-tours_37050/pres-de-tours-un-mineur-de-16-ans-mis-en-examen-pour-atteinte-sexuelle-et-exhibition-sur-une-fillette-de-5-ans_65171670.html",
+            "acces": "libre",
+            "media": "Actu.fr",
+            "publie_le": "2026-12-11"
+          },
+          "qualite": "propos rapportés par Actu.fr",
+          "a_propos": "la mesure éducative judiciaire provisoire",
+          "citations": [
+            {
+              "pour": "la mesure éducative judiciaire provisoire",
+              "texte": "En raison de sa minorité , il fait également l'objet d'une mesure éducative judiciaire provisoire, incluant un suivi par la Protection judiciaire de la jeunesse (PJJ) et une orientation vers une prise en charge sanitaire"
+            }
+          ],
+          "validation": "POSITION_ATTRIBUEE",
+          "attribution": "POSITION_ATTRIBUEE",
+          "date_nature": "article"
+        },
+        {
+          "date": "2026-12-11",
+          "acteur": "Catherine Sorita-Minard, procureure de Tours",
+          "etabli": "Établi : propos rapportés par La Nouvelle République. Une prise de parole n’établit pas son contenu.",
+          "portee": "affaire",
+          "source": {
+            "url": "https://www.lanouvellerepublique.fr/indre-et-loire/commune/chambray-les-tours/un-adolescent-de-16-ans-mis-en-examen-pour-suspicion-d-agression-sexuelle-sur-une-fillette-de-5-ans-dans-une-ecole-de-chambray-les-tours-1797008659",
+            "acces": "libre",
+            "media": "La Nouvelle République",
+            "publie_le": "2026-12-11"
+          },
+          "qualite": "propos rapportés par La Nouvelle République",
+          "a_propos": "les déclarations de la fillette",
+          "citations": [
+            {
+              "pour": "les déclarations de la fillette",
+              "texte": "La fillette s’était confiée à deux adultes différents de l’école"
+            }
+          ],
+          "validation": "POSITION_ATTRIBUEE",
+          "attribution": "POSITION_ATTRIBUEE",
+          "date_nature": "article"
+        },
+        {
+          "date": "2026-12-11",
+          "acteur": "Catherine Sorita-Minard, procureure de Tours",
+          "etabli": "Établi : propos rapportés par La Nouvelle République. Une prise de parole n’établit pas son contenu.",
+          "portee": "affaire",
+          "source": {
+            "url": "https://www.lanouvellerepublique.fr/indre-et-loire/commune/chambray-les-tours/un-adolescent-de-16-ans-mis-en-examen-pour-suspicion-d-agression-sexuelle-sur-une-fillette-de-5-ans-dans-une-ecole-de-chambray-les-tours-1797008659",
+            "acces": "libre",
+            "media": "La Nouvelle République",
+            "publie_le": "2026-12-11"
+          },
+          "qualite": "propos rapportés par La Nouvelle République",
+          "a_propos": "la garde à vue du suspect et les actes d'enquête",
+          "citations": [
+            {
+              "pour": "la garde à vue du suspect et les actes d'enquête",
+              "texte": "Le suspect a été placé en garde à vue le jour même, 23 novembre , précise la procureure. Il a été interrogé, a nié les faits. Différents témoins ont été entendus par les enquêteurs, qui ont également procédé à une perquisition et des saisies."
+            }
+          ],
+          "validation": "POSITION_ATTRIBUEE",
+          "attribution": "POSITION_ATTRIBUEE",
+          "date_nature": "article"
+        }
+      ],
+      "situation": {
+        "suite": {
+          "cat": "blue",
+          "meta": "dans les sources consultées",
+          "label": "Suite",
+          "titre": "Issue de la procédure à documenter",
+          "lignes": [
+            "Évolution rapportée : Selon La Nouvelle République, le mis en cause a été placé sous contrôle judiciaire avec interdiction de se rendre dans des lieux fréquentés par des mineurs et soumis à une mesure éducative judiciaire provisoire avec suivi par la Protection judiciaire de la jeunesse et orientation vers une prise en charge sanitaire.",
+            "La personne mise en cause est présumée innocente."
+          ]
+        },
+        "decision": {
+          "cat": "blue",
+          "meta": "25 novembre 2026 · Juge d'instruction",
+          "label": "Situation judiciaire",
+          "texte": "Selon La Nouvelle République, le mis en cause a été déféré au parquet le 25 novembre 2026 et présenté à un juge d'instruction ; il a été mis en examen des chefs d'atteinte sexuelle sur mineure de moins de 15 ans et d'exhibition sexuelle au préjudice d'une mineure de moins de 15 ans.",
+          "titre": "Mise en examen"
+        }
+      },
+      "etat_actuel": [
+        "Selon La Nouvelle République, le mis en cause a été déféré au parquet le 25 novembre 2026 et présenté à un juge d'instruction ; il a été mis en examen des chefs d'atteinte sexuelle sur mineure de moins de 15 ans et d'exhibition sexuelle au préjudice d'une mineure de moins de 15 ans.",
+        "Évolution rapportée : Selon La Nouvelle République, le mis en cause a été placé sous contrôle judiciaire avec interdiction de se rendre dans des lieux fréquentés par des mineurs et soumis à une mesure éducative judiciaire provisoire avec suivi par la Protection judiciaire de la jeunesse et orientation vers une prise en charge sanitaire."
+      ],
+      "statut_affiche": "mise en examen"
     }
   }
 }
