@@ -42,12 +42,13 @@
       {
         "media": "Allô 119",
         "url": "https://www.allo119.gouv.fr/"
+      },
+      {
+        "media": "Service-Public.fr — contacter la police ou la gendarmerie en cas d’urgence",
+        "verifie_par_l_editeur": "2026-04-10",
+        "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F33953"
       }
-    ],
-    "source_17_112": {
-      "a_verifier": true,
-      "a_verifier_motif": "F781 et allo119 ne citent ni le 17 ni le 112 : ajouter une source officielle pour ces deux numéros."
-    }
+    ]
   },
   "vedette": {
     "rubrique": "Préparer un rendez-vous avec l’école de son enfant",
@@ -121,21 +122,25 @@
       {
         "nom": "SOS Périscolaire",
         "type": "Collectif",
-        "texte": "Un collectif mobilisé sur les conditions d’accueil des enfants pendant les temps périscolaires. Il documente des alertes et porte des demandes d’amélioration auprès des institutions.",
+        "texte": "Un collectif né d’un compte Instagram, qui relaie des alertes de parents sur ce qui se passe pendant les temps périscolaires, après la classe.",
         "liens": [
           {
             "libelle": "Découvrir SOS Périscolaire",
             "url": "https://www.sosperiscolaire.fr/"
+          },
+          {
+            "libelle": "Instagram",
+            "url": "https://www.instagram.com/sosperiscolaire/",
+            "verifie": "compte lu par Business Discovery le 23/11/2026 (data/associations-watchlist.json) ; corroboré par observatoireduperiscolaire.org (28/02/2026), lu le 15/12"
           }
         ],
         "sources": [
           {
-            "media": "SOS Périscolaire",
-            "url": "https://www.sosperiscolaire.fr/"
+            "media": "Observatoire du périscolaire (initiative citoyenne indépendante)",
+            "publie_le": "2026-02-28",
+            "url": "https://observatoireduperiscolaire.org/articles/sos-periscolaire-alerte-citoyenne-sur-ce-qui-se-passe-apres-la-classe"
           }
-        ],
-        "a_verifier": true,
-        "a_verifier_motif": "Lecture du site bloquée au contrôle du 14/12 (dossier §1.3) : description à confirmer sur la source originale."
+        ]
       },
       {
         "nom": "Innocence en Danger",

@@ -181,6 +181,17 @@ if (fs.existsSync('web/dist/index.html') && !fs.existsSync('web/dist/brouillons'
     for (const c of avantGo) assert.ok(!html.includes(`href="${c}"`), `lien public vers ${c}`);
   });
 }
+// Profil P (référentiel 1.3) : aucun moteur social ne lit les pages éditoriales pérennes ; leur publication ne déclenche aucune proposition.
+t('pages pérennes non branchées au social : relais, diffusion, Instagram, Telegram et workflows sociaux ignorent ces pages', () => {
+  const moteurs = ['scripts/diffuser-social.mjs', 'scripts/banc-social.mjs', 'scripts/alerte-porte-sociale.mjs', 'scripts/telegram-v0.mjs',
+    ...fs.readdirSync('scripts/lib').filter((f) => /social|relais|diffusion|instagram|buffer|reel/i.test(f)).map((f) => `scripts/lib/${f}`),
+    ...fs.readdirSync('.github/workflows').filter((f) => /social|diffusion|instagram|relais/i.test(f)).map((f) => `.github/workflows/${f}`)];
+  assert.ok(moteurs.length >= 6, `moteurs trouvés : ${moteurs.length}`);
+  for (const f of moteurs.filter((x) => fs.existsSync(x))) {
+    const s = src(f);
+    for (const motif of ['pages-editoriales', '/ressources/parents', '/territoires/paris/', 'territoires/paris"']) assert.ok(!s.includes(motif), `${f} lit ${motif}`);
+  }
+});
 // Build de revue présent : le hub Paris dit l'appel de Titon.
 if (fs.existsSync('web/dist/brouillons/territoires/paris/index.html')) {
   t('brouillon Paris : Titon (POC-09) affiché « Relaxe frappée d’appel »', () => {

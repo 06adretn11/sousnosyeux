@@ -7,7 +7,8 @@
     "retours": "tableau.themes[].retours : LISTE de prises de parole attribuées (acteur nommé : collectif, association, élu). Paraphrase, aucun extrait entre guillemets non relu mot à mot. Exclus : témoignages anonymes, positions syndicales (CLAUDE.md §3). Source tierce, index seul ou média d’opinion → a_verifier.",
     "sources_15_12": "docs/growth/SOURCES_HUB_PARIS_15_12.md",
     "provenance": "Source portant `lecture: \"transmise\"` : passage consulté par ChatGPT et transmis par Adrien le 15/12 (Le Parisien 04/12, Le Monde 12/12, motion FCPE 28/11), non lu directement par SNY. Mention visible en brouillon ; en public, la source est citée normalement (accès partiel si payant).",
-    "natures_debats": "debats.personnes[].interventions[].nature : declaration · proposition · decision · mise_en_oeuvre · recommandation."
+    "natures_debats": "debats.personnes[].interventions[].nature : declaration · proposition · decision · mise_en_oeuvre · recommandation.",
+    "comptes": "Lien social affiché seulement si l’identifiant est confirmé pour la plateforme : lien depuis le site de l’acteur, déclaration de l’acteur à SNY (associations-watchlist), ou lecture Business Discovery corroborée par une source tierce. Champ `verifie` = preuve. Jamais d’identifiant deviné."
   },
   "statut": "a_valider",
   "redige_le": "2026-12-14",
@@ -741,9 +742,50 @@
           {
             "libelle": "metooecole.org",
             "url": "https://www.metooecole.org/"
+          },
+          {
+            "libelle": "Instagram",
+            "url": "https://www.instagram.com/metooecole/",
+            "verifie": "canal déclaré par le collectif à SNY le 23/11/2026 (data/associations-watchlist.json)"
+          },
+          {
+            "libelle": "Facebook",
+            "url": "https://www.facebook.com/metooecole",
+            "verifie": "canal déclaré par le collectif à SNY le 23/11/2026 (data/associations-watchlist.json)"
+          },
+          {
+            "libelle": "X",
+            "url": "https://x.com/MeTooEcole",
+            "verifie": "canal déclaré par le collectif à SNY le 23/11/2026 (data/associations-watchlist.json)"
           }
         ],
-        "a_verifier_motif": "Comptes sociaux (X, Instagram, Facebook) vus via la pétition Change.org dans un index seulement, metooecole.org en 503 : confirmer le lien officiel avant d’ajouter un réseau. Le contenu de la fiche est sourcé par des articles lus."
+        "actions": [
+          {
+            "date": "2026-12-10",
+            "texte": "Le collectif et des familles engagent une démarche judiciaire, à laquelle Innocence en Danger annonce se joindre. Sa nature exacte n’est pas précisée dans le texte lu.",
+            "sources": [
+              {
+                "media": "Innocence en Danger",
+                "publie_le": "2026-12-10",
+                "url": "https://www.innocenceendanger.org/innocence-en-danger-se-joint-a-la-demarche-judiciaire-de-metooecole-et-des-familles"
+              }
+            ]
+          },
+          {
+            "date": "2026-12-10",
+            "texte": "Page de présentation de la plainte collective du collectif.",
+            "sources": [
+              {
+                "media": "MeTooEcole — plainte collective",
+                "url": "https://www.metooecole.org/plainte-collective/",
+                "lecture": "transmise",
+                "transmis_par": "Adrien — adresse fournie par ChatGPT le 15/12/2026 ; page en HTTP 503 au contrôle SNY, contenu non lu"
+              }
+            ],
+            "a_verifier": true,
+            "a_verifier_motif": "Page en HTTP 503 au contrôle du 15/12 : objet, stade et date de la plainte non lus. Ne rien en dire avant lecture."
+          }
+        ]
       },
       {
         "nom": "FCPE Paris",
@@ -808,7 +850,7 @@
         "nom": "SOS Périscolaire",
         "type": "Collectif",
         "portee": "Périscolaire",
-        "presentation": "Collectif créé en 2021. Il reconnaît une amélioration dans la remontée des signalements et salue l’affichage des trombinoscopes, mais relève des difficultés de mise en œuvre et des réponses inégales selon les arrondissements.",
+        "presentation": "Collectif né en 2021 d’un compte Instagram qui relaie des alertes de parents sur ce qui se passe après la classe. Il reconnaît une amélioration dans la remontée des signalements et salue l’affichage des trombinoscopes, mais relève des difficultés de mise en œuvre et des réponses inégales selon les arrondissements.",
         "apport": {
           "date": "2026-12-04",
           "sources": [
@@ -829,6 +871,11 @@
               "media": "Public Sénat",
               "publie_le": "2026-07-01",
               "url": "https://www.publicsenat.fr/actualites/politique/violences-dans-le-periscolaire-il-y-a-des-predateurs-dans-nos-ecoles-sur-tout-le-territoire-alertent-les-collectifs-de-victimes-devant-la-commission-denquete-du-senat"
+            },
+            {
+              "media": "Observatoire du périscolaire (initiative citoyenne indépendante)",
+              "publie_le": "2026-02-28",
+              "url": "https://observatoireduperiscolaire.org/articles/sos-periscolaire-alerte-citoyenne-sur-ce-qui-se-passe-apres-la-classe"
             }
           ]
         },
@@ -836,9 +883,13 @@
           {
             "libelle": "sosperiscolaire.fr",
             "url": "https://www.sosperiscolaire.fr/"
+          },
+          {
+            "libelle": "Instagram",
+            "url": "https://www.instagram.com/sosperiscolaire/",
+            "verifie": "compte lu par Business Discovery le 23/11/2026 (data/associations-watchlist.json) ; corroboré par observatoireduperiscolaire.org (28/02/2026), lu le 15/12"
           }
-        ],
-        "a_verifier_motif": "Comptes Instagram et Facebook vus via les métadonnées du site (index seulement), site rendu en JavaScript : confirmer avant d’ajouter un réseau. Le contenu de la fiche est sourcé par des articles lus."
+        ]
       },
       {
         "nom": "Innocence en Danger",
@@ -871,6 +922,19 @@
           {
             "libelle": "Facebook",
             "url": "https://www.facebook.com/ied.fr"
+          }
+        ],
+        "actions": [
+          {
+            "date": "2026-12-10",
+            "texte": "Annonce se joindre à la démarche judiciaire engagée par MeTooEcole et des familles (nature non précisée dans le texte lu : communiqué publié en image).",
+            "sources": [
+              {
+                "media": "Innocence en Danger",
+                "publie_le": "2026-12-10",
+                "url": "https://www.innocenceendanger.org/innocence-en-danger-se-joint-a-la-demarche-judiciaire-de-metooecole-et-des-familles"
+              }
+            ]
           }
         ]
       },
@@ -1136,6 +1200,13 @@
           {
             "texte": "112",
             "href": "tel:112"
+          }
+        ],
+        "sources": [
+          {
+            "media": "Service-Public.fr — contacter la police ou la gendarmerie en cas d’urgence",
+            "verifie_par_l_editeur": "2026-04-10",
+            "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F33953"
           }
         ]
       },

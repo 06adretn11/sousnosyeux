@@ -150,6 +150,15 @@ const acteursAutres = p.collectifs.acteurs.filter((a: any) => a.secondaire);
           <h3>{a.nom}</h3>
           <p>{a.presentation}</p>
           {a.apport?.sources?.length > 0 && <p class="src">Dernier apport : {a.apport.sources.map((s: any) => <a href={s.url} {...ext}>{s.media}{dateSrc(s)}</a>)}</p>}
+          {a.actions?.length > 0 && (
+            <ul class="actions">
+              {a.actions.map((x: any) => (
+                <li class={x.a_verifier ? 'a-verif' : ''}><span class="date">{dateLongue(x.date)}</span> — {x.texte}
+                  {x.sources?.length > 0 && <span class="src"> ({x.sources.map((s: any) => <>{prov(s) && <span class="prov">{prov(s)}</span>}<a href={s.url} {...ext}>{s.media}</a></>)})</span>}
+                  {x.a_verifier && <AVerifier motif={x.a_verifier_motif} />}</li>
+              ))}
+            </ul>
+          )}
           <p class="liens">
             {a.liens.map((l: any) => <a href={l.url} {...ext}>{l.libelle} ↗</a>)}
             {a.case_id && fichePubliee(a.case_id) && <a href={`/affaires/${a.case_id.toLowerCase()}/`}>Fiche de l’affaire →</a>}
@@ -256,6 +265,9 @@ const acteursAutres = p.collectifs.acteurs.filter((a: any) => a.secondaire);
   .personnes .date { color: var(--muted); font-size: 0.8rem; }
   .col .retours { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
   .col .retours li { border-left: 2px solid var(--border, #ddd); padding-left: 10px; }
+  .acteur .actions { list-style: none; margin: 6px 0; padding: 0; display: grid; gap: 6px; font-size: 0.88rem; }
+  .acteur .actions li { border-left: 2px solid var(--border, #ddd); padding-left: 8px; }
+  .acteur .actions .date { font-family: 'DM Mono', monospace; font-size: 0.8rem; }
   .col > div { margin-top: 8px; }
   .k { font: 0.66rem var(--mono); text-transform: uppercase; letter-spacing: 0.1em; color: var(--muted); }
   .statut-ville { display: inline-block; margin-right: 4px; padding: 0 6px; border: 1px solid #6b6b72; font: 600 0.7rem var(--mono); color: #3d3d42; background: #fff; }

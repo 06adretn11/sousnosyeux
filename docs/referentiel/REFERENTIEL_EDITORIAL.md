@@ -147,6 +147,7 @@ Les « contrôles » renvoient à la cartographie ; ⚠ D*n* = divergence ouvert
 | **C** carte | 1re admission au score 8/10 (5 critères × 2 : qualité de source, récence, établissement nommé, état clair, seconde publication) ; point précis ou approximatif signalé ; état et couleur cohérents | nom d'établissement absent ; ancien état opposé à une preuve récente ; score réimposé | `publication-gates`, `project-public` | D1, D4, D7 |
 | **F** fiche | état, déroulé, paroles, sources, inconnues cohérents ; précision réelle ; acquis conservés | score répété ; relecture systématique des anciens articles | `fiche-composer`, `fiche-acquis`, `promouvoir-fiche` | D4, D9 |
 | **H** Hub — dossier éditorial ou accès territorial | dossier : lien transversal documenté (E1), GO consigné ; accès territorial : neutralité, aucune lecture commune ; dossier d'affaire ≠ contexte territorial | absence de bloc préexistant ; réécriture hors matière validée ; une affaire publique du périmètre listée sans nouveau GO dans un accès territorial | `qualification-hubs`, `destinations`, `hub-application`, `preparer-hub` | D6 |
+| **P** page éditoriale pérenne *(15/12, à valider)* | chaque élément sourcé et attribué ; date de vérification consignée ; provenance « transmise » dite ; aucune réponse institutionnelle recopiée hors de son dossier ; un GO par page | une page sans affaire rattachée ; un élément `a_verifier` (retiré du rendu public, pas bloquant) ; un acteur sans compte social | `pages-editoriales`, `test-pages-editoriales`, `qualification-hubs` (`cheminDossier`) | — |
 | **S** social | texte et visuel adaptés au canal ; faits concordants avec le site ; validation propre de la variante diffusée ; un GO web n'est pas un GO social | veto sur lecture partielle probante ; test social qui immobilise le site ; silence sur un fait sans jour propre mais établi et récent (A, 11/12) ; veto « statut inchangé » sur un développement de procès (B, 11/12) | `relais-social`, `social-editorial`, `diffusion-sociale`, `relais-instagram` | D2 (contradiction ouverte, §7 S1), D8, D10 |
 
 Le score ne remplace ni la preuve, ni le rattachement, ni le GO (PER-01, SRC-01).
@@ -161,6 +162,28 @@ Le score ne remplace ni la preuve, ni le rattachement, ni le GO (PER-01, SRC-01)
 | D | Nouvelle fiche ancienne : « Nouvelle affaire ajoutée sur Sous nos yeux (information publiée par la presse le …) » si la première mise en ligne est récente et prouvée ; sinon attente explicable | — |
 | E | Date relative (« hier », « ce mardi ») jamais reprise sans être résolue par une date écrite ; cohérence des libellés et des dates entre X, Facebook, Instagram | — |
 | F | Trois horloges distinctes : source < 7 j ; échéance judiciaire annoncée ; première mise en ligne SNY (ajout) ; un rappel d’un acte déjà relayé n’est pas une nouveauté | — |
+
+**Profil P — page éditoriale pérenne (PR 218, 15/12/2026, à valider par Adrien à la fusion).**
+
+Une page éditoriale pérenne est une page de fond, rédigée à la main, qui ne raconte pas une affaire. Elle dure plusieurs mois et se met à jour par petites touches. Pages concernées : Ressources parents (`/ressources/parents/`), Hub Paris (`/territoires/paris/`). Le dossier périscolaire parisien (`/territoires/paris/periscolaire/`) est un dossier éditorial (profil H). Il suit les mêmes modalités de GO et de mise à jour.
+
+| | Règle | Où c'est exécuté |
+|---|---|---|
+| P1 | **Statut et GO.** `statut: a_valider` tant qu'Adrien n'a pas donné son GO. Le GO consiste à passer `statut: publie` avec `verifie_le` renseigné, dans une PR qu'Adrien fusionne. Une page publiée sans date de vérification, avec un marqueur restant (`{VAR}`, `[date…]`) ou avec une source non https n'est pas servie : le build échoue. | `pageServie`, `defautsPage` (`scripts/lib/pages-editoriales.mjs`) |
+| P2 | **GO indépendants.** Chaque page a son propre GO. Le GO d'une page ne publie ni une autre page ni son dossier. Il ne vaut jamais GO d'une publication sociale associée. | `test-pages-editoriales` (GO indépendants, projection indirecte) |
+| P3 | **Élément à vérifier.** `a_verifier: true` + `a_verifier_motif`. L'élément est visible en brouillon avec son motif. Il est retiré du rendu public par `publiable()`. Il ne bloque pas le GO du reste de la page. | `publiable()`, composant `AVerifier` |
+| P4 | **Provenance.** Une source dont le texte n'a pas été lu directement porte `lecture: 'transmise'` et `transmis_par` (qui, quand, par quel canal). Cette mention est affichée en brouillon. On ne dit rien de plus que le passage transmis. Une page en erreur (503, rendu en image) reste à vérifier. | `prov()` (`ParisTransversal.astro`), test « provenance » |
+| P5 | **Référentiel unique.** Le hub ne recopie pas les réponses institutionnelles : il les lit dans `data/hub-matiere/<hub>.json → dossier_editorial.reponses`. Garde de projection : si le dossier n'est pas publié, aucune de ses réponses n'apparaît dans le rendu public du hub. | `dossierLisible` (`ParisTransversal.astro`), test « non-duplication » |
+| P6 | **Garde expérimentale du Hub Paris.** Le GO est refusé si moins de la moitié des thèmes du tableau a un retour d'acteur publiable (acteur nommé + source). Aucun syndicat, aucun témoignage anonyme. Cette garde est propre à ce hub et sera réévaluée après le premier mois. | `defautsPage`, test « retours des acteurs » |
+| P7 | **Comptes des acteurs.** Un lien social n'est affiché que si l'identifiant est confirmé pour cette plateforme : lien depuis le site de l'acteur, déclaration de l'acteur à SNY (`data/associations-watchlist.json`), ou lecture Business Discovery corroborée par une source tierce. La preuve est écrite dans le champ `verifie`. On n'invente aucun identifiant. Aucun compte d'élu n'est affiché. | `_meta.comptes` (`paris.json`) |
+| P8 | **Débats.** Les interventions sont typées par nature : déclaration, proposition, décision, mise en œuvre, recommandation. Une intervention sans source n'est jamais publiable. Pas de quota partisan. | test « provenance / natures » |
+
+**Modalités de mise à jour (aucun moteur de Maintenance dédié).**
+- **Qui et comment.** Une modification se fait à la main dans le JSON de la page (`data/pages-editoriales/*.json`, ou `data/hub-matiere/paris-11e.json` pour les réponses du dossier). Elle passe par une PR qui fait tourner la QA. Le GO est donné par la fusion d'Adrien. Toute modification d'une page publiée met à jour `verifie_le`.
+- **Ce qui alimente.** Les remontées Dot (`docs/referentiel/REMONTEES.md`), les signaux de la veille et de la Maintenance, et les sources transmises par Adrien. La Maintenance ne modifie pas ces pages : elle met à jour les fiches et leurs états, que le hub et le dossier lisent déjà. Un fait nouveau lié au dossier passe par `preparer-hub.mjs <hub> --maj` → réponse du dossier → GO.
+- **Fréquence.** Relecture à chaque événement daté (conseil, audition, décision, rapport). Sinon, relecture des liens et comptes au plus tard tous les trois mois, consignée dans `verifie_le`.
+- **Ce qui ne change jamais sans GO.** Le statut, l'ajout d'un acteur, la levée d'un `a_verifier`, un compte social.
+- **Ce qui est exclu.** Aucun branchement au relais social, à Telegram, à Buffer ou au Reel automatique. La publication d'une page ne déclenche aucune proposition. Les légendes restent des brouillons dans `docs/growth/`.
 
 ## 4. Fonctionnement (F1–F6) et garanties techniques (T1–T4)
 
@@ -235,5 +258,6 @@ D4, D6, D7, D8, D9 et D10 relèvent de l'exécution d'une décision déjà prise
 | 1.0 | 05/12/2026 | Première consolidation : cadre E/F/T du 01/12, cartographie du code, 10 divergences, table des motifs, registre des remontées, format Dot | à valider par Adrien (fusion de la PR) |
 | 1.1 | 05/12/2026 | E1 : règle du dossier éditorial (mandat « Requalification des hubs ») et sa mise en œuvre minimale ; profil H scindé dossier / accès territorial | à valider par Adrien (fusion de la PR) |
 | 1.2 | 11/12/2026 | Profil S : doctrine sociale A–F ; B remplace l’arbitrage procès du 03/12 ; SOC-NON-DATE tranché ; contradiction `ACCES_VALIDE` / D2 ouverte (§7 S1) | GO d’Adrien du 11/12 (intégration) ; fusion après GO |
+| 1.3 | 15/12/2026 | Profil P « page éditoriale pérenne » (P1–P8) et ses modalités de mise à jour, sans moteur de Maintenance | demande d’Adrien du 15/12 (consigner) ; à valider à la fusion de la PR 218 |
 
 Toute évolution : nouvelle ligne ici, et ligne de décision dans l'annexe ou le registre. Une règle change par décision d'Adrien, jamais par un test ou un commit.

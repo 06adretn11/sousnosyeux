@@ -88,8 +88,8 @@ Détail : `docs/growth/RECONCILIATION_PARIS_DOT_15_12.md` §E.
 |---|---|---|---|
 | Innocence en Danger | IG @innocenceendanger (11/12) | IG @innocenceendangerofficial, FB facebook.com/ied.fr (liens du site) | **Mention @innocenceendangerofficial** (IG) et **facebook.com/ied.fr** (FB). Le registre Dot n'est pas corrigé : à faire par Adrien. |
 | Sabrina Nouri | IG @sabrina.nouri.paris | X x.com/sabrinanouri75 (index seulement) | Aucune mention. Les élus ne sont pas valorisés dans les légendes. |
-| SOS Périscolaire | IG candidat | IG @sosperiscolaire (preuve moyenne) ; Facebook vu seulement dans un extrait de moteur | Nom seul. Mention IG si Adrien confirme le lien depuis sosperiscolaire.fr. |
-| MeTooEcole | identifiants identiques | X / IG / FB @metooecole (preuve moyenne : pétition) | Nom seul. Mention si le lien officiel est confirmé. |
+| SOS Périscolaire | IG candidat | **IG @sosperiscolaire confirmé (15/12 soir)** : lu par Business Discovery le 23/11 (`data/associations-watchlist.json`) et cité comme compte d'origine du collectif par observatoireduperiscolaire.org (28/02/2026, lu). Facebook : aucune preuve. | **Mention @sosperiscolaire sur Instagram seulement.** Facebook : nom seul. |
+| MeTooEcole | identifiants identiques | **X @MeTooEcole, IG @metooecole, FB facebook.com/metooecole confirmés (15/12 soir)** : canaux déclarés par le collectif à SNY le 23/11 (`data/associations-watchlist.json`). | **Mention autorisée sur les trois plateformes**, une par plateforme. |
 | Les petits héros de Saint-Do | IG transmis par Adrien (14/12) | lien retiré du rendu public tant que le rattachement n'est pas prouvé | Nom seul. |
 | OSE | compte attribué, DM envoyé le 27/11 | absent des brouillons (ressource secondaire) | Hors légendes (non valorisé dans Test A/B). |
 | Protéger nos enfants | — | aucun compte | **Exception admise** : nom et URL directe. |
@@ -121,7 +121,10 @@ Aucune mention d'IED ou de SOS Périscolaire : ce post ne valorise pas leur trav
 
 ### Test B, version du 15/12 : **PRÊT (relecture d'Adrien), mentions par nom**
 
-Le passage du Monde a été transmis par Adrien le 15/12, ce qui lève le blocage de source. Aucun des acteurs valorisés n'a de compte confirmé : ils sont nommés sans @. Si Adrien confirme un compte, la mention s'ajoute à la place du nom, sur la seule plateforme confirmée.
+Le passage du Monde a été transmis par Adrien le 15/12, ce qui lève le blocage de source. Mise à jour du 15/12 au soir : MeTooEcole (X, IG, FB) et SOS Périscolaire (IG seulement) ont désormais un compte confirmé (§4). Variante Instagram ci-dessous ; Facebook garde « SOS Périscolaire » sans @ et prend facebook.com/metooecole. Les Petits Parisiens restent nommés sans @ (aucun compte trouvé). La légende reste un brouillon : le GO du hub ne vaut pas GO de ce post.
+
+Variante Instagram du 3e paragraphe :
+> Du côté des familles, @metooecole demande à savoir combien d'écoles ont été contrôlées et ce qui a été corrigé, l'association Les Petits Parisiens a signalé des écarts entre engagements et application, et @sosperiscolaire note des signalements mieux remontés mais des mesures inégalement appliquées.
 
 **Instagram / Facebook**
 > Badges, trombinoscopes, contrôles : où en est Paris ?
