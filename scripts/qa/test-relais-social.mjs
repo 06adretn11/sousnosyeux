@@ -184,7 +184,15 @@ console.log('A. Anti-backfill : zéro historique');
     verifie('1-3 : chaque refus cite T0 et AUCUNE autre cause (fiche approuvée, création, décision de maintenance antérieures)', [a, b].every((r) => r.length === 1 && /antérieur\(e\) à T0/.test(r[0])) && c.length === 2 && c.every((x) => /antérieur\(e\) à T0/.test(x)), JSON.stringify([a, b, c]));
     // Cas réel FR-2026-0144 (16/11) : analyse proposée AVANT T0, décidée et enregistrée APRÈS ⇒ c'est une nouveauté (l'événement approuvé), pas un rattrapage.
     verifie('proposition de maintenance créée avant T0 mais DÉCIDÉE et enregistrée après T0 ⇒ éligible (la nouveauté est l’événement approuvé)', evaluerCandidat({ ...candEvolution(t0E2), event_key: 'k', propose_at: new Date(t0E2.getTime() - 30 * H) }, ctxE).ok);
-    verifie('contrôle témoin : le même candidat, daté après T0, est éligible à ce niveau', evaluerCandidat({ ...candNouvelle(t0), event_key: 'k' }, ctx).ok && evaluerCandidat({ ...candEvolution(t0E2), event_key: 'k' }, ctxE).ok);
+    // Règle P (15/12) : une plainte relayée par ≥ 2 éditeurs dont un titre de référence vaut publication, donc relais ; une plainte à un seul éditeur, non.
+    {
+      const plainte = (urls) => ({ ...ctx, entree: { ...casesPubliques.get(NOUVELLE.id), statut_judiciaire: 'plainte', sources: urls.map((url) => ({ url })) } });
+      const NON = /non diffusable/;
+      verifie('règle P : plainte relayée (Le Figaro + Sud Ouest) ⇒ statut diffusable pour une nouvelle affaire', !raisons({ ...candNouvelle(t0), event_key: 'k' }, plainte(['https://www.lefigaro.fr/a', 'https://www.sudouest.fr/b'])).some((x) => NON.test(x)));
+      verifie('règle P : plainte à un seul éditeur ⇒ non diffusable', raisons({ ...candNouvelle(t0), event_key: 'k' }, plainte(['https://www.lefigaro.fr/a'])).some((x) => NON.test(x)));
+      verifie('règle P : plainte sans titre de référence ⇒ non diffusable', raisons({ ...candNouvelle(t0), event_key: 'k' }, plainte(['https://blog-a.example/a', 'https://blog-b.example/b'])).some((x) => NON.test(x)));
+    }
+    verifie('contrôle témoin : le même candidat, daté après T0, est éligible à ce niveau',evaluerCandidat({ ...candNouvelle(t0), event_key: 'k' }, ctx).ok && evaluerCandidat({ ...candEvolution(t0E2), event_key: 'k' }, ctxE).ok);
   }
   // 5. événement de maintenance réellement nouveau, approuvé après T0 → proposition éligible
   const nowE = EVOLUTION.now, t0E = T0_DEFAUT(nowE);

@@ -16,7 +16,7 @@
 // =====================================================================
 import { createHash } from 'node:crypto';
 import { matiereApprouvee, composerPilote, verifierPost, poidsX, RE_JUGEMENT, typeEtapeRelayee } from './social-editorial.mjs';
-import { cleEvenement, evolutionSignificative, ageJours, FENETRE_SOURCE_JOURS, STATUTS_DIFFUSABLES, lienDiffusion } from './diffusion-sociale.mjs';
+import { cleEvenement, evolutionSignificative, ageJours, FENETRE_SOURCE_JOURS, STATUTS_DIFFUSABLES, statutDiffusable, lienDiffusion } from './diffusion-sociale.mjs';
 import { diffuserCanal } from './diffusion-flux.mjs';
 import { dateEcriteDans } from './fiche-extraction.mjs';
 import { visuelPartage, recontroleVisuel, imagesDeProps, examinerInstagram, dansPerimetreInstagram, creerPropositionInstagram, verifierActivationInstagram, cleProposition as cleInstagramDe } from './relais-instagram.mjs';
@@ -211,7 +211,8 @@ export function evaluerCandidat(c, ctx) {
   const e = ctx.entree;
   if (!e) r.push('absente de l’artefact public');
   else {
-    if (!STATUTS_DIFFUSABLES.has(e.statut_judiciaire)) r.push('statut judiciaire ambigu ou non diffusable (relaxe, classement, non précisé : décision éditoriale spécifique requise)');
+    // Règle P : la plainte relayée par ≥ 2 éditeurs dont un titre de référence est publiable, donc relayée (nouvelle affaire seulement).
+    if (!(c.type === 'new_case' ? statutDiffusable(e.statut_judiciaire, e.sources) : STATUTS_DIFFUSABLES.has(e.statut_judiciaire))) r.push('statut judiciaire ambigu ou non diffusable (relaxe, classement, non précisé : décision éditoriale spécifique requise)');
     if (c.type === 'case_update' && !c.sous_type && e.statut_judiciaire !== c.statut_apres) r.push('le statut public n’est pas celui de l’évolution approuvée');
   }
   if (!ctx.ficheHash) r.push('aucune fiche individuelle approuvée pour cette affaire');
