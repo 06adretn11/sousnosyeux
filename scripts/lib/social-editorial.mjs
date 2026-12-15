@@ -14,6 +14,7 @@
 import { hashDossier, urlsDe, MEDIAS_PAYANTS } from './fiche-page.mjs';
 import { RE_NOMBRE_ENFANTS, RE_AGE_ENFANT, RE_AGE_MIS_EN_CAUSE, RE_PROCHE_VICTIME } from './fiche-extraction.mjs';
 import { lienDiffusion, LIMITE_X, LONGUEUR_LIEN_X, STATUTS_DIFFUSABLES, statutDiffusable, rang } from './diffusion-sociale.mjs';
+import { titreEditorial } from './format-abonnement.mjs';
 
 export const VERSION = 'pilote-social-v4.1';
 export const FAMILLES = Object.freeze(['nouvelle_affaire', 'evolution', 'declaration_association', 'declaration_victime']);
@@ -96,6 +97,13 @@ export const GABARITS = Object.freeze({
   source_ig: 'Source : {media}, {date}.',
   suivi_ig: 'Retrouvez la chronologie de cette affaire, ses évolutions judiciaires et les sources sur Sous nos yeux : sousnosyeux.org',
   suivi_ig_bio: 'Retrouvez la chronologie de cette affaire, ses évolutions judiciaires et les sources sur Sous nos yeux : sousnosyeux.org (lien en bio).',
+  // FORMAT EXPÉRIMENTAL « ABONNEMENT » (15/12/2026, scripts/lib/format-abonnement.mjs) — seulement pour les affaires de data/social-format-abonnement.json.
+  // {titre} : table fixe (type d'affaire × structure, faits allégués) ; {libelle} : table fixe LIBELLES. La ligne « recensée » distingue l'entrée dans le recensement d'un fait récent.
+  titre_abo: '{titre} : {libelle}.',
+  recensee_abo: 'Nouvelle affaire recensée par Sous nos yeux.',
+  accroche_abo_sans_dep: '{commune}, {etablissement}.',
+  accroche_abo: '{commune} ({departement}), {etablissement}.', // le statut est déjà dans le titre : l'accroche ne garde que le lieu (champ libelle conservé pour le visuel)
+  cta_abo: 'Abonnez-vous pour suivre les suites de cette affaire : Sous nos yeux relaie les évolutions documentées par la presse.',
 });
 // Bio d'@sousnosyeux_org constatée SANS lien vers sousnosyeux.org le 04/12/2026 : passer à true UNIQUEMENT après avoir ajouté le lien dans la bio (et constaté qu'il s'affiche).
 export const BIO_INSTAGRAM_AVEC_LIEN = false;
@@ -500,7 +508,7 @@ export function interetConcret(citation) {
  * @param {{scenario:object, M:object, publiques:Map, site:string}} a — M = matiereApprouvee(...)
  * @returns {{etat:string, motifs:string[], attention:string[], x:object, facebook:object, preuves:object[], sourcePrincipale:object|null}}
  */
-export function composerPilote({ scenario, M, publiques, site, redirections = {}, ajout = false }) {
+export function composerPilote({ scenario, M, publiques, site, redirections = {}, ajout = false, abonnement = null }) {
   const bloque = [], attention = [], notes = [];
   const e = M.entree;
   const out = (extra = {}) => ({ etat: 'BLOQUE', motifs: bloque, attention, x: { etat: 'BLOQUE', motifs: ['scénario bloqué'] }, facebook: { etat: 'BLOQUE', motifs: ['scénario bloqué'] }, preuves: [], sourcePrincipale: null, ...extra });
@@ -788,10 +796,12 @@ export function composerPilote({ scenario, M, publiques, site, redirections = {}
   const accrocheFb = qualifChamp ? seg('accroche_fb_qualif', { ...lieuChamps, ...qualifChamp }, 'accroche', preuve(Q, srcQ, `${validationDe(Q.origine)} — extrait exact`)) : seg('accroche_fb', lieuChamps, 'accroche');
   // D (11/12) : affaire ancienne mise en ligne récemment — l'en-tête dit l'ajout sur SNY et la date de l'information (article lié), avant tout le reste, sur chaque canal.
   const entete = ajout && scenario.famille === 'nouvelle_affaire' && dateLongue(srcLien?.publie_le) ? seg('entete_ajout', { date: champ(dateLongue(srcLien.publie_le), 'source.date') }, 'entete') : null; // rôle propre : l'accroche (lieu, libellé) reste celle que lit le visuel
-  const fbBase = [...(entete ? [[entete]] : []), [accrocheFb], fbFaits];
+  // Format « abonnement » : le titre éditorial avant le lieu ; « nouvelle affaire recensée » (sauf ajout, déjà dit par l'en-tête) ; le contexte réduit à une phrase.
+  const titreAbo = abonnement ? [seg('titre_abo', { titre: champ(abonnement, 'table:titre_editorial(entree)'), libelle: lieuChamps.libelle }, 'titre'), ...(!entete && scenario.famille === 'nouvelle_affaire' ? [seg('recensee_abo', {}, 'entete')] : [])] : null;
+  const fbBase = [...(entete ? [[entete]] : []), ...(titreAbo ? [titreAbo] : []), [titreAbo ? seg(e.departement ? 'accroche_abo' : 'accroche_abo_sans_dep', lieuChamps, 'accroche') : accrocheFb], fbFaits];
   // La situation d'une déclaration n'est jamais retirée (elle distingue la procédure) ; le reste du contexte l'est, du dernier au premier.
   const garde = situationDecl ? 1 : 0;
-  let fbCtx = [...fbContexte];
+  let fbCtx = abonnement ? fbContexte.slice(0, Math.max(1, garde)) : [...fbContexte];
   const sourcesFb = () => {
     const vues = new Set(); const l = [];
     // V4.1 (S01) : une ligne « Source » par média NOMMÉ dans le fait (« Selon France 3 et Le Figaro » → les deux articles), puis par phrase de contexte.
@@ -805,7 +815,7 @@ export function composerPilote({ scenario, M, publiques, site, redirections = {}
     }
     return l;
   };
-  const assembler = () => [...factoriserAttribution([...fbBase, ...fbCtx.map((x) => [x])]), [...fbReserves], ...sourcesFb(), [seg('suivi_fb', { lien: champ(lien('facebook'), 'lien') }, 'renvoi')]];
+  const assembler = () => [...factoriserAttribution([...fbBase, ...fbCtx.map((x) => [x])]), [...fbReserves], ...(abonnement ? [[seg('cta_abo', {}, 'cta')]] : []), ...sourcesFb(), [seg('suivi_fb', { lien: champ(lien('facebook'), 'lien') }, 'renvoi')]];
   let fbParas = assembler();
   while (longueurX(rendre(fbParas)) > LIMITE_FB_LISIBLE && fbCtx.length > garde) { fbCtx = fbCtx.slice(0, -1); fbParas = assembler(); }
   // V4.1 : CHAQUE article lié est contrôlé (pas seulement le premier) — un article lu en partie reste lié s'il est nommé, mais part en revue humaine.
@@ -920,7 +930,7 @@ export function valeursAutorisees(M, site) {
   const v = new Set();
   const add = (s) => { if (s != null && s !== '') v.add(String(s)); };
   const e = M.entree;
-  if (e) { add(e.commune); add(e.departement); add(e.etablissement); }
+  if (e) { add(e.commune); add(e.departement); add(e.etablissement); add(titreEditorial(e)); }
   if (M.d) {
     for (const t of M.d.etat_actuel || []) add(t);
     if (typeof M.d.accroche_courte === 'string') add(M.d.accroche_courte.trim());

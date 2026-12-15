@@ -21,7 +21,8 @@ import { verifierPost, rendre } from './social-editorial.mjs';
 import { versInstagram } from './social-editorial.mjs';
 import { cleEvenement, ageJours, FENETRE_SOURCE_JOURS } from './diffusion-sociale.mjs';
 import { diffuserCanal } from './diffusion-flux.mjs';
-import { specVisuel, verifierVisuel, htmlVisuel, empreinteSpec, empreinteImage, pngDimensions, GABARIT_VISUEL, LARGEUR, HAUTEUR } from './instagram-visuel.mjs';
+import { specVisuel, verifierVisuel, empreinteSpec, empreinteImage, pngDimensions, gabaritDe, LARGEUR, HAUTEUR } from './instagram-visuel.mjs';
+import { formatAbonnementPour, specAbonnement, verifierVisuelAbonnement, texteAlternatifAbonnement, htmlDe } from './format-abonnement.mjs';
 
 export const CANAL_INSTAGRAM = 'instagram';
 export const LIMITE_LEGENDE = 2200;     // plafond Instagram
@@ -102,21 +103,23 @@ export function specPartagee(c, compo) {
   if (!verif.ok) motifs.push(...verif.controles.filter((k) => !k.ok).map((k) => `contrôle V4.1 « ${k.nom} » : ${k.detail || 'échec'}`));
   const attention = [...r.attention, ...(r.facebook.attention || [])];
   motifs.push(...attention.filter((a) => /source liée/.test(a)));
-  const spec = specVisuel(c.type, post, comp.entree?.statut_judiciaire ?? null);
-  const vv = verifierVisuel(spec, post, c.type, comp.entree);
+  // Format expérimental « abonnement » (data/social-format-abonnement.json) : titre avant le lieu, jalons, appel à s'abonner — son propre contrôleur indépendant.
+  const abo = formatAbonnementPour(c.case_id, comp.entree, compo);
+  const spec = abo ? specAbonnement(c.type, post, comp.M) : specVisuel(c.type, post, comp.entree?.statut_judiciaire ?? null);
+  const vv = abo ? verifierVisuelAbonnement(spec, post, c.type, comp.M) : verifierVisuel(spec, post, c.type, comp.entree);
   if (!vv.ok) motifs.push(...vv.controles.filter((k) => !k.ok).map((k) => `contrôle du visuel « ${k.nom} » : ${k.detail || 'échec'}`));
   return { ok: !motifs.length, motifs: [...new Set(motifs)], comp, post, spec, specHash: empreinteSpec(spec), verif, vv, attention };
 }
 
 /** Contenu validé (hors image) : légende + spécification du visuel + gabarit. Sert de clé de proposition et de comparaison au recontrôle. */
-export const contenuDe = (ig) => sha256(jsonCanonique({ texte: ig.texte, spec_hash: ig.specHash ?? ig.spec_hash, gabarit: GABARIT_VISUEL }));
+export const contenuDe = (ig) => sha256(jsonCanonique({ texte: ig.texte, spec_hash: ig.specHash ?? ig.spec_hash, gabarit: gabaritDe(ig.spec) }));
 
 /** IDENTITÉ IMMUABLE : affaire + événement + version approuvée + sources + légende + spécification + empreinte du contenu de l'image + URL + canal. */
 export function identiteInstagram(c, ig, image) {
   const base = { case_id: c.case_id, event_key: cleEvenementDe(c), type: c.type, event_id: c.event_id ?? null, statut_apres: c.statut_apres ?? null, fiche_hash: ig.comp.fiche_hash };
-  const bloc = { texte: ig.texte, source: ig.source, spec: ig.spec, spec_hash: ig.specHash, gabarit: GABARIT_VISUEL, contenu: contenuDe(ig), image };
+  const bloc = { texte: ig.texte, source: ig.source, spec: ig.spec, spec_hash: ig.specHash, gabarit: gabaritDe(ig.spec), contenu: contenuDe(ig), image };
   return { ...base, canal: CANAL_INSTAGRAM, canaux: { instagram: { ...bloc, empreinte: sha256(jsonCanonique({ ...base, canal: CANAL_INSTAGRAM, texte: bloc.texte, source: bloc.source, spec_hash: bloc.spec_hash,
-    gabarit: GABARIT_VISUEL, image_sha256: image.sha256, image_url: image.url })) } } };
+    gabarit: gabaritDe(ig.spec), image_sha256: image.sha256, image_url: image.url })) } } };
 }
 
 // ---------------------------------------------------------------------
@@ -124,7 +127,7 @@ export function identiteInstagram(c, ig, image) {
 // ---------------------------------------------------------------------
 /** @param {{rendre:Function, publier:Function, lire:Function}} imageDeps */
 export async function produireImage(spec, c, imageDeps) {
-  const { png } = await imageDeps.rendre({ html: htmlVisuel(spec) });
+  const { png } = await imageDeps.rendre({ html: htmlDe(spec) });
   const sha = empreinteImage(png);
   const { url } = await imageDeps.publier({ chemin: `ig/${c.case_id.toLowerCase()}/${sha.slice(0, 16)}.png`, png });
   return controlerImageDistante({ url, attendu: sha, imageDeps });
@@ -148,6 +151,7 @@ export async function controlerImageDistante({ url, attendu, imageDeps }) {
  * Au-delà de LIMITE_ALT sans le contexte : null (aucun texte alternatif plutôt qu'un texte coupé).
  */
 export function texteAlternatif(spec) {
+  if (spec?.format === 'abonnement') { const t = texteAlternatifAbonnement(spec); return [...t].length <= LIMITE_ALT ? t : null; }
   const lieu = `${spec.commune}${spec.departement ? ` (${spec.departement})` : ''}`;
   const tete = `Carte Sous nos yeux — ${spec.kicker}. ${lieu}, ${spec.etablissement} : ${spec.libelle}${spec.qualif ? ` pour ${spec.qualif}` : ''}.`;
   for (const ctx of [spec.contexte, []]) {
@@ -168,7 +172,7 @@ export function imagesDeProps(props) {
 /** Réutilise une image déjà hébergée ET relue à l'identique pour la même spécification ; sinon rend et héberge. throws Error */
 export async function produireOuReutiliser(spec, specHash, c, imageDeps, existantes = []) {
   for (const e of existantes) {
-    if (e.spec_hash !== specHash || e.gabarit !== GABARIT_VISUEL) continue;
+    if (e.spec_hash !== specHash || e.gabarit !== gabaritDe(spec)) continue;
     try { return await controlerImageDistante({ url: e.url, attendu: e.sha256, imageDeps }); } catch { /* absente ou altérée : on passe à la suivante, puis au rendu */ }
   }
   return produireImage(spec, c, imageDeps);
@@ -181,7 +185,7 @@ export async function produireOuReutiliser(spec, specHash, c, imageDeps, existan
 export async function visuelPartage({ c, compo, imageDeps, ecrire, existantes = [] }) {
   const ig = specPartagee(c, compo);
   if (!ig.ok) return { ok: false, motifs: ig.motifs.map((m) => `visuel : ${m}`) };
-  const v = { ok: true, spec: ig.spec, spec_hash: ig.specHash, gabarit: GABARIT_VISUEL, alt: texteAlternatif(ig.spec), image: null };
+  const v = { ok: true, spec: ig.spec, spec_hash: ig.specHash, gabarit: gabaritDe(ig.spec), alt: texteAlternatif(ig.spec), image: null };
   if (!ecrire) return v;
   if (!imageDeps) return { ok: false, motifs: ['visuel : rendu et hébergement non configurés'] };
   try { return { ...v, image: await produireOuReutiliser(ig.spec, ig.specHash, c, imageDeps, existantes) }; }
@@ -195,7 +199,7 @@ export async function recontroleVisuel({ c, compo, stock, imageDeps }) {
   if (!stock?.url || !stock?.sha256 || !stock?.spec_hash) return { motif: 'obsolete: proposition antérieure au visuel partagé (aucune image validée par le GO)' };
   const ig = specPartagee(c, compo);
   if (!ig.ok) return { motif: `bloque: le visuel n’est plus composable (${ig.motifs.join(' ; ').slice(0, 160)})` };
-  if (ig.specHash !== stock.spec_hash || stock.gabarit !== GABARIT_VISUEL) return { motif: 'obsolete: le visuel validé a changé (spécification ou gabarit)' };
+  if (ig.specHash !== stock.spec_hash || stock.gabarit !== gabaritDe(ig.spec)) return { motif: 'obsolete: le visuel validé a changé (spécification ou gabarit)' };
   if (!imageDeps) return { motif: 'bloque: contrôle de l’image impossible (hébergement non configuré)' };
   try { return { image: await controlerImageDistante({ url: stock.url, attendu: stock.sha256, imageDeps }), alt: texteAlternatif(ig.spec) }; }
   catch (e) { return { motif: `bloque: le visuel validé n’est plus servi à l’identique (${String(e.message).slice(0, 120)})` }; }
@@ -380,7 +384,7 @@ export async function publierInstagram(deps) {
           else {
             const ig = composerInstagram(cc, compo);
             if (!ig.ok) bloque = `bloque: Instagram n’est plus publiable (${ig.motifs.join(' ; ').slice(0, 200)})`;
-            else if (ig.texte !== stock.texte || ig.specHash !== stock.spec_hash || stock.gabarit !== GABARIT_VISUEL || ig.comp.fiche_hash !== p.identite.fiche_hash
+            else if (ig.texte !== stock.texte || ig.specHash !== stock.spec_hash || stock.gabarit !== gabaritDe(ig.spec) || ig.comp.fiche_hash !== p.identite.fiche_hash
               || sha256(jsonCanonique(ig.source)) !== sha256(jsonCanonique(stock.source))) bloque = 'obsolete: l’ensemble validé (affaire, événement, version approuvée, sources, légende, visuel) a changé';
             else {
               try {
