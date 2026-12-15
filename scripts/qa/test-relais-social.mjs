@@ -673,6 +673,24 @@ console.log('\nH. Pare-feu éditorial (1 changement judiciaire + 1 prise de paro
   const sansMessage = wP.props.length === 2 && wP.props[1].telegram_message_id == null && propositions(wP).length === 0;
   wP.pannes.photo = false; await executerCycle({ ...deps(wP, apresR(2)), reproposer: new Set([cle]) }); await executerCycle({ ...deps(wP, apresR(3)), reproposer: new Set([cle]) });
   verifie('H20. remplaçante créée mais non envoyée (photo refusée) : renvoyée au passage suivant, une seule fois', sansMessage && propositions(wP).length === 1 && wP.photos.length === 1);
+  // 15/12/2026 (FR-2026-0154, c3a989dd) : une proposition d'ORIGINE déjà « commune » (visuel, drapeau commun — cas de toutes les propositions récentes), ouverte et jamais décidée,
+  // est elle aussi REMPLACÉE quand l'événement est nommé ; non nommé, rien ne change ; la remplaçante n'est jamais remplacée à son tour.
+  const recente = async () => { const w = monde({ t0: t0R, candidats: [candNouvelle(t0R)] }); await executerCycle(deps(w, nowR)); w.photos.length = 0; w.telegram.length = 0; w.rendus = 0; return w; };
+  const wO = await recente();
+  await executerCycle(deps(wO, apresR(1)));
+  verifie('H20b. proposition commune récente, événement NON nommé : inchangée, aucun message', wO.props.length === 1 && wO.props[0].resolution === null && propositions(wO).length === 0);
+  const wN = await recente();
+  const origine = wN.props[0];
+  await executerCycle({ ...deps(wN, apresR(1)), reproposer: new Set([cle]) });
+  verifie('H20c. proposition commune récente, ouverte, jamais décidée, événement NOMMÉ : refermée « remplacee » sans décision, UNE remplaçante (#commun:) envoyée avec le visuel',
+    wN.props.length === 2 && origine.decision === null && /^remplacee:/.test(origine.resolution ?? '') && wN.props[1].event_key === `${cle}#commun:${origine.proposal_id.slice(0, 8)}` && propositions(wN).length === 1 && wN.photos.length === 1,
+    JSON.stringify(wN.props.map((p) => [p.event_key, p.resolution])));
+  await executerCycle({ ...deps(wN, apresR(2)), reproposer: new Set([cle]) });
+  verifie('H20d. passage suivant : la remplaçante n’est pas remplacée à son tour (aucune boucle, aucun second message)', wN.props.length === 2 && propositions(wN).length === 1);
+  const wDec = await recente();
+  await enregistrerDecision({ port: wDec.port, action: 'XF', cle: wDec.props[0].proposal_id.slice(0, 8), now: apresR(1), actif: true });
+  await executerCycle({ ...deps(wDec, apresR(2)), reproposer: new Set([cle]) });
+  verifie('H20e. proposition d’origine DÉCIDÉE (GO) puis événement nommé : rien n’est reproposé', wDec.props.filter((p) => /#commun:/.test(p.event_key)).length === 0);
 
   // --- RELANCE APRÈS ÉCHEC BUFFER (04/12, Saint-Aubin : X publié, Facebook en échec — canal Meta déconnecté) : décision de l'éditeur, data/relais-relancer.json
   const wL = monde({ t0: t0R, candidats: [candNouvelle(t0R)] });

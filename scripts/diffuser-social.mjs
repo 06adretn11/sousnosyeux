@@ -34,6 +34,7 @@ import { REQUETE_INTROSPECTION, comparerAuSchema, informations } from './lib/buf
 import { dossierFiche } from './lib/fiche-page.mjs';
 import { CANAUX } from './lib/diffusion-sociale.mjs';
 import { portNeon, ledgerNeon } from './lib/relais-social-db.mjs';
+import { affairesAbonnement } from './lib/format-abonnement.mjs';
 import { verifierActivation, executerCycle, proposerNouveautes, evaluerCandidat, decouperInstructions, instructionDestructrice, empreinteTexte, CANAUX_RELAIS, bilanQualifications, persisterQualifications } from './lib/relais-social.mjs';
 import { cycleInstagram, verifierActivationInstagram, apresPointDepart, cleEvenementDe } from './lib/relais-instagram.mjs';
 import { rendreVisuel } from './lib/instagram-visuel.mjs';
@@ -232,7 +233,8 @@ let wording = null;
 async function composition() {
   if (!wording) wording = await import('../web/src/lib/etat-wording.ts'); // formulation officielle du site
   return { cases: artefact, ev: lire('data/evenements.json'), evocations: lire('data/evocations-paroles.json').evocations ?? [], redirections: lire('data/redirections-affaires.json').redirections ?? {}, wording, dossierFiche, site: SITE, now,
-    exceptionsFraicheur: lire('data/relais-exceptions-fraicheur.json').exceptions ?? [] }; // exceptions nominatives de l'éditeur (seule règle des 7 jours)
+    exceptionsFraicheur: lire('data/relais-exceptions-fraicheur.json').exceptions ?? [], // exceptions nominatives de l'éditeur (seule règle des 7 jours)
+    formatAbonnement: affairesAbonnement(lire('data/social-format-abonnement.json')) }; // format expérimental « abonnement » : affaires listées seulement
 }
 // Site servi : lu une seule fois, à la demande (aucun accès réseau s'il n'y a aucun candidat).
 let htmlAccueil;

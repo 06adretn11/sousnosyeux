@@ -562,5 +562,47 @@ console.log('\nJ. X seul : la rédaction de X devient publiable APRÈS la propos
   verifie('J5. un événement NON nommé ne reçoit jamais de proposition « X seul » rétroactive', wn.props.every((p) => !p.event_key.includes('#x:')) && propositionsTg(wn).length === 1);
 }
 
+// =====================================================================
+console.log('\nK. Remplacement d’une proposition commune RÉCENTE (cas FR-2026-0154 / c3a989dd) quand UN SEUL réseau a été décidé : aucun GO ni refus annulé ou contourné');
+// =====================================================================
+{
+  const joint = (w, t, extra = {}) => ({ ...deps(w, t), instagram: { igRow: w.igRow, canalConfigure: true, amorcage: null }, canauxConfigures: ['facebook'], ...extra });
+  const plus = (ms) => new Date(now.getTime() + ms);
+  const nomme = new Set([KEY_NOUVELLE]);
+  // Proposition commune Facebook + Instagram récente (drapeau « commun » conservé, X non publiable) : la forme réelle de c3a989dd.
+  const depart = async () => { const w = prepare(); await executerCycle(joint(w, now)); return { w, fb: w.props.find((p) => !p.event_key.includes('#instagram:')), ig: igProps(w)[0] }; };
+  const nouvelles = (w) => w.props.filter((p) => /#commun:/.test(p.event_key) || (/#instagram:/.test(p.event_key) && p !== w.props.find((q) => /#instagram:/.test(q.event_key))));
+  const s0 = await depart();
+  verifie('K0. (point de départ) un message commun, GO Facebook + GO Instagram, drapeau commun', propositionsTg(s0.w).length === 1 && !!s0.fb?.identite?.commun && !!s0.ig?.identite?.commun && propositionsTg(s0.w)[0].markup.inline_keyboard[0].map((b) => b.text).join() === 'GO Facebook,GO Instagram');
+  await executerCycle(joint(s0.w, plus(6e4), { reproposer: nomme }));
+  verifie('K1. aucune décision, événement nommé : les DEUX propositions refermées « remplacee » sans décision ; un nouveau message commun Facebook + Instagram',
+    !s0.fb.decision && /^remplacee:/.test(s0.fb.resolution ?? '') && !s0.ig.decision && /^remplacee:/.test(s0.ig.resolution ?? '') && s0.w.props.some((p) => /#commun:/.test(p.event_key)) && igProps(s0.w).length === 2 && propositionsTg(s0.w).length === 2 && propositionsTg(s0.w)[1].markup.inline_keyboard[0].map((b) => b.text).join() === 'GO Facebook,GO Instagram',
+    JSON.stringify(s0.w.props.map((p) => [p.event_key.slice(-24), p.decision, p.resolution?.slice(0, 10) ?? null])));
+
+  const scenarios = [
+    ['K2. GO Facebook seul', 'F', 'fb', 'GO_F'], ['K3. GO Instagram seul', 'I', 'ig', 'GO_I'],
+    ['K4. refus sur Facebook seul', 'R', 'fb', 'REFUS'], ['K5. refus sur Instagram seul', 'R', 'ig', 'REFUS'],
+  ];
+  for (const [nom, action, cible, decision] of scenarios) {
+    const s = await depart();
+    const visee = s[cible], autre = cible === 'fb' ? s.ig : s.fb;
+    await enregistrerDecision({ port: s.w.port, action, cle: visee.proposal_id.slice(0, 8), now: plus(60e3), actif: true });
+    const avant = { decision: visee.decision, autreDecision: autre.decision ?? null };
+    await executerCycle(joint(s.w, plus(120e3), { reproposer: nomme })); await cycleInstagram(joint(s.w, plus(120e3), { reproposer: nomme }));
+    await executerCycle(joint(s.w, plus(180e3), { reproposer: nomme })); await cycleInstagram(joint(s.w, plus(180e3), { reproposer: nomme }));
+    const decidee = s.w.props.filter((p) => p.decision === decision);
+    // Propriétés exigées : la décision reste ENREGISTRÉE et intacte ; le réseau décidé n'est JAMAIS reproposé ; aucun post sur un réseau sans GO.
+    const reproposeDecide = cible === 'fb' ? s.w.props.some((p) => p !== s.fb && !/#instagram:/.test(p.event_key) && !p.resolution?.startsWith('remplacee') && p.canaux_proposes?.includes('facebook'))
+      : igProps(s.w).some((p) => p !== s.ig);
+    const postsSansGo = cible === 'fb' ? (decision === 'GO_F' ? s.w.creations() - s.w.creations('facebook') : s.w.creations()) : (decision === 'GO_I' ? s.w.creations() - s.w.creations('instagram') : s.w.creations());
+    verifie(`${nom} puis événement nommé : décision ${decision} conservée (jamais refermée « remplacee »), réseau décidé jamais reproposé, aucun post sans GO`,
+      avant.decision === decision && visee.decision === decision && !/^remplacee:/.test(visee.resolution ?? '') && decidee.length === 1 && !reproposeDecide && postsSansGo === 0,
+      JSON.stringify({ props: s.w.props.map((p) => [p.event_key.slice(-24), p.decision, p.resolution?.slice(0, 12) ?? null]), creations: s.w.creations() }));
+    verifie(`${nom} : l’autre réseau (jamais décidé) n’est pas reproposé en doublon — au plus une proposition ouverte par réseau`,
+      s.w.props.filter((p) => !/#instagram:/.test(p.event_key) && !p.decision && !p.resolution).length <= 1 && igProps(s.w).filter((p) => !p.decision && !p.resolution).length <= 1,
+      JSON.stringify(s.w.props.map((p) => [p.event_key.slice(-24), p.decision, p.resolution?.slice(0, 12) ?? null])));
+  }
+}
+
 console.log(ko ? `\n❌ ${ko} vérification(s) en échec` : '\n✅ relais Instagram : toutes les vérifications passent');
 process.exit(ko ? 1 : 0);
