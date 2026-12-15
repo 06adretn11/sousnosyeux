@@ -5,7 +5,7 @@ import { readFileSync } from 'node:fs';
 import { holdsActifs, sectionHolds, sectionCouverture, suiviRemontees, codeMotif } from '../referentiel/gouvernance.mjs';
 import { DECISIONS_ATTENDUES } from '../referentiel/registre-source.mjs';
 import { rapport, holdsDuDepot } from '../referentiel/rapport-hebdo.mjs';
-import { messageRapport, messageEchec, retardHeures, dejaTransmis } from '../referentiel/transmettre-rapport.mjs';
+import { messageRapport, messageEchec, retardHeures, dejaTransmis, lundiDe, heureParis } from '../referentiel/transmettre-rapport.mjs';
 import worker, { CRON_RAPPORT } from '../../workers/telegram-webhook/worker.mjs';
 
 const src = (f) => readFileSync(new URL(`../../${f}`, import.meta.url), 'utf8');
@@ -58,11 +58,19 @@ await t('transmission : un message unique extrait du rapport (< 4096) ; rapport 
   assert.equal(messageRapport(''), null); assert.equal(messageRapport('# autre chose'), null);
   assert.match(messageEchec({ etape: 'failure' }), /NON produit/);
   assert.equal(retardHeures(new Date('2026-12-15T02:23:00Z')), 20); // incident du 14/12
+  assert.match(messageRapport(md, { maintenant: new Date('2026-12-15T02:23:00Z') }), /20 h de retard/);
+  assert.doesNotMatch(messageRapport(md, { maintenant: new Date('2026-12-15T16:00:00Z'), planifie: false }), /retard/);
+  assert.match(heureParis(new Date('2026-12-21T06:17:00Z')), /lundi 21\/12 à 07:17/); // heure d'hiver
+  assert.match(heureParis(new Date('2027-06-21T06:17:00Z')), /08:17/); // heure d'été
 });
 await t('déduplication : un passage précédent qui a transmis → aucun renvoi ; API en erreur → on transmet (un doublon plutôt qu’un silence)', async () => {
   const f = async (url) => ({ json: async () => (url.includes('/jobs') ? { jobs: [{ steps: [{ name: 'Transmettre le rapport à Adrien (ou alerter de son échec)', conclusion: 'success' }] }] } : { workflow_runs: [{ id: 7, status: 'completed' }, { id: 8, status: 'completed' }] }) });
   assert.equal(await dejaTransmis({ repo: 'o/r', runId: 8, token: 'x', fetchImpl: f }), 7);
   assert.equal(await dejaTransmis({ repo: 'o/r', runId: 8, token: 'x', fetchImpl: async () => { throw new Error('réseau'); } }), false);
+  // fenêtre = semaine civile : un essai du jeudi ne supprime pas le rapport du lundi suivant
+  let vu = ''; await dejaTransmis({ repo: 'o/r', runId: 8, token: 'x', maintenant: new Date('2026-12-21T06:20:00Z'), fetchImpl: async (u) => { vu ||= u; return { json: async () => ({ workflow_runs: [] }) }; } });
+  assert.match(vu, /created=%3E%3D2026-12-21/);
+  assert.equal(lundiDe(new Date('2026-12-17T10:00:00Z')), '2026-12-14');
 });
 await t('workflow : étape du rapport qui échoue avec lui (plus de `| tee` sans pipefail), transmission au planifié ou sur demande, permission actions: read', () => {
   const y = src('.github/workflows/sny-controle.yml');

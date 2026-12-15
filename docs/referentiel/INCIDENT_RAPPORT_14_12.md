@@ -54,7 +54,7 @@ Les sections B et D diffèrent sur une nuit, ce qui confirme que chaque passage 
 4. **Programmation** :
    - le cron passe à `17 6 * * 1`, en dehors du créneau saturé de la demi-heure ;
    - le **cœur de rythme du Worker `sny-telegram`** (Cloudflare) déclenche aussi `sny-controle` le lundi à 06:17 UTC, avec `transmettre=true`. Ce Worker relance déjà `sny-clics` toutes les 30 min, précisément parce que le cron GitHub est irrégulier (`workers/telegram-webhook/worker.mjs`, commentaire « CŒUR DE RYTHME ») ;
-   - la transmission vérifie, en lecture via l'API Actions, qu'aucun autre passage n'a déjà transmis le rapport depuis 5 jours. Le message part donc une fois, même si les deux déclencheurs tournent.
+   - la transmission vérifie, en lecture via l'API Actions, qu'aucun autre passage n'a déjà transmis le rapport depuis le lundi de la semaine (un essai en semaine ne supprime donc pas le rapport du lundi suivant). Le message part donc une fois, même si les deux déclencheurs tournent.
 5. **Rien d'autre** : pas de nouveau rapport, pas d'autre notification, Muse et les workflows sociaux sont inchangés.
 
 **Mise en service, sur GO d'Adrien :**
