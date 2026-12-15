@@ -4,6 +4,28 @@
 > (**non fusionnée**, lue sans modification). **Rien n'est fusionné, publié, écrit en base ni envoyé sur Telegram par cette PR.**
 > Format demandé par Adrien : contrôles réalisés · preuves · réserves · décisions réellement attendues (§1). Le détail suit (§2 à §7).
 
+## 0. Exécution après les arbitrages d'Adrien (15/12, soir)
+
+Arbitrages reçus (transmis par la session Growth, mots d'Adrien) :
+- **D1** : fusion après CI verte sur le dernier SHA.
+- **D2** : GO-034.
+- **D3** : GO-035.
+- **D4** : favorable ; la requête exacte est à présenter avant exécution.
+- **D5** : GO des trois reprises, validation finale sur Telegram.
+- **D6** : GO du retrait de la fonction.
+- **D7** : ne pas abandonner Le Monde, chercher les recoupements, ne demander que les passages précis.
+- Ne jamais clore une remontée faute d'accès temporaire à sa source.
+
+| Décision | Exécution | Preuve | État |
+|---|---|---|---|
+| D1 | PR 221 fusionnée après CI verte (qa + Workers Builds) sur `520d68b8` | merge `3055e4fe` | ✅ fait |
+| D2 | `sny-correction-donnees`, 034, `ecrire=true`, `GO-034` | — | ⛔ **bloqué** : la permission d'écrire en production a été refusée à l'agent. À lancer par Adrien (Actions → sny-correction-donnees), ou à autoriser. |
+| D3 | **Suspendu par l'agent** : la 035 (« non précisé ») reposait sur une recherche incomplète ; une source a été trouvée après la recommandation (§3.4 bis). | — | ⏳ Nouvelle recommandation : **036 « plusieurs enfants »** (cette PR) ; la 035, jamais appliquée, est retirée. |
+| D4 | Requête présentée à nouveau, non exécutée (§5). | — | ⏳ Accord sur la requête exacte |
+| D5 | Reprise FR-0151 lancée (run 49605697417). FR-0005 suit : le groupe de concurrence ne garde qu'un passage en attente. FR-0153 après cette PR, qui apporte la source ICI du 10/12. | runs | ⏳ en cours |
+| D6 | Contrôle n° 5 de la candidate FR-0151 (§3.1). | — | ⏳ au contrôle de la candidate |
+| D7 | Le Monde ouvert : mur de paiement (≈ 11 % lisible, aucun des trois passages) ; recoupements cherchés (§3.5). | — | ⏳ 3 passages précis demandés à Adrien |
+
 ## 1. Réception — synthèse
 
 **Contrôles réalisés (15/12)**
@@ -45,10 +67,10 @@
 | 02 | FR-0151 : Tolbiac, neuf agents sur deux structures | ✅ | ✅ E1/E2 | ⏳ même reprise (ICI établit les deux structures) | — | — | `en_correction` | idem 01 |
 | 03 | FR-0151 commune sans arrondissement | ✅ | ✅ requalifiée : donnée en base | ✅ migration 034, plan CI fait | ⏳ D-2 | — | `attente_go` | GO-034 → `data/cases.json` + page relus |
 | 04 | FR-0153 commune sans arrondissement | ✅ | ✅ requalifiée : donnée en base | ✅ migration 034, plan CI fait | ⏳ D-2 | — | `attente_go` | idem 03 |
-| 05 | FR-0153 : attribution au parquet ; état sans source ; « 1 enfant » | ✅ | ✅ E2 **tranché par lecture** (§3.2, §3.4) | ✅ migration 035 ; ⏳ reprise | ⏳ D-3, D-5 | — | `en_correction` | GO-035 ; reprise → APPROUVER ; source d'état par le pont (réserve §1) |
+| 05 | FR-0153 : attribution au parquet ; état sans source ; « 1 enfant » | ✅ | ✅ E2 **tranché par lecture** (§3.2, §3.4) | ✅ migration 036 (remplace 035, §3.4 bis) ; ⏳ reprise | ⏳ GO-036, D-5 | — | `en_correction` | fusion de la PR de suivi → GO-036 ; reprise → APPROUVER ; source d'état par le pont (réserve §1) |
 | 06 | FR-0005 : sommation du 13/11, plainte annoncée | ✅ | ✅ requalifiée : reprise ciblée (source nouvelle lue) | ⏳ source dans la PR ; contrôle §3.3 | — | — | `en_correction` | D-1 → reprise → APPROUVER |
 | 07 | FR-0005 : inspection restituée début novembre | ✅ | ✅ E4/E2 | ⏳ même reprise | — | — | `en_correction` | idem 06 ; dates du Monde seulement après D-7 |
-| 08 | FR-0008 Boulard, interpellation du 7 juillet | ✅ | ✅ E2/E1 | — | ⏳ D-7 | — | `attente_arbitrage` | lecture du Monde par Adrien, sinon **clôture `non_retenue`** (preuve non lue) |
+| 08 | FR-0008 Boulard, interpellation du 7 juillet | ✅ | ✅ E2/E1 | — | ⏳ D-7 | — | `qualifiee` — en attente de vérification (source à accès restreint, aucun recoupement, §3.5) | passage précis demandé à Adrien ; jamais clos faute d'accès |
 | 09 | Grands Champs, second dossier | ✅ | ✅ E1, affaire sœur (jamais fusionnée avec FR-0003) | ✅ requête §5 | ⏳ D-4 | — | `qualifiee` | lecture → file existante ou revue Discovery |
 | 10 | Sarrette, Gutenberg, Alleray | ✅ | ✅ requalifiée : Discovery, une piste à la fois | ✅ requête §5 | ⏳ D-4 | — | `qualifiee` | idem 09 ; Sarrette ≠ Boulard |
 | 11 | Plan sanitaires 2027 | ✅ | ✅ E2/E4 | — | — | — | `qualifiee` | hors de ce chantier : complément du Hub Paris après le vote (15–18/12) et lecture de la p. 43 |
@@ -131,7 +153,9 @@ Valeurs possibles du champ public : `1 enfant` · `plusieurs enfants` · `non pr
 | Collectif : une autre plainte le 09/12, une troisième à venir | plaintes supplémentaires, **sans dire** qu'elles concernent d'autres enfants |
 | « violences sexuelles envers des enfants » (Ville, collectif) | formule générale, pas un décompte |
 
-**Recommandation : `non précisé`** (migration 035, D-3).
+> **⚠ Recommandation REMPLACÉE le 15/12 au soir** : voir §3.4 bis (ICI du 10/12 → « plusieurs enfants », migration 036). Texte d'origine conservé pour trace.
+
+**Recommandation d'origine : `non précisé`** (migration 035, D-3).
 - « 1 enfant » risque de sous-déclarer : des plaintes supplémentaires existent, d'origine non précisée.
 - « plusieurs enfants » serait une inférence à partir du nombre de plaintes, rejetée par E5.
 - Compatibilité avec les règles existantes :
@@ -139,6 +163,36 @@ Valeurs possibles du champ public : `1 enfant` · `plusieurs enfants` · `non pr
   - la protection maximale de l'arbitrage A1 (retrait des décomptes) est respectée ;
   - la valeur figure déjà dans le principe éditorial « 1 enfant / plusieurs enfants / non précisé ».
 - La phrase de chronologie « une enfant … s'est confiée à ses parents » reste : c'est un fait rapporté, pas un décompte.
+
+### 3.4 bis FR-2026-0153 — correction de la recommandation D-3 (15/12, soir)
+
+Source trouvée après la recommandation « non précisé » : **ICI, 10/12/2026** (lu en entier ; informations recueillies par l'AFP).
+- Selon le collectif SOS périscolaire, cinq enfants de cette école du 18e ont parlé, « à des degrés divers » ; la Ville parle d'un enfant.
+- Le Dauphiné Libéré (10/12) en tire « au moins cinq enfants » dans son chapeau. Il n'a pas été lu en entier : le domaine est inaccessible depuis le poste.
+
+**Nouvelle recommandation : « plusieurs enfants »** (migration 036, GO-036).
+- L'information est rapportée par une source publique attribuée (le collectif, via l'AFP) et concorde avec les plaintes multiples : ce n'est plus une déduction.
+- Aucun nombre n'est écrit (A1).
+- Dans la fiche, elle est attribuée au collectif, jamais présentée comme établie par l'enquête.
+
+En conséquence :
+- ICI du 10/12 est ajoutée à `data/fiches-sources-extra.json` pour la reprise de FR-0153 ;
+- la migration 035 (« non précisé »), jamais appliquée, est retirée : le GO-035 n'a plus d'objet.
+
+Contrôle supplémentaire de la candidate FR-0153 : « selon le collectif SOS périscolaire, plusieurs enfants ont parlé », sans nombre.
+
+### 3.5 Le Monde du 12/12 — recoupements (D7)
+
+Article ouvert le 15/12 : réservé aux abonnés, environ 11 % lisible (chapeau et deux premiers paragraphes), aucun des trois passages utiles.
+Recoupements cherchés sur Bing Actualités, requêtes sans guillemets :
+
+| Apport transmis | Recoupement trouvé | Passage précis à demander à Adrien |
+|---|---|---|
+| RM-07 · IGVP Saint-Dominique : saisie le 30/01, rapport terminé en septembre, présenté début novembre | Présentation aux parents début novembre : confirmée par franceinfo du 14/11 (lu). Le Parisien du 04/11 titre sur les conclusions de « l'enquête interne », que les parents jugent « une mascarade » (inaccessible). **Rien ne recoupe la saisine du 30/01 ni l'achèvement en septembre.** | Le passage qui donne la date de saisine et la fin du rapport, avec la phrase qui dit qui les rapporte (Ville, IGVP ou journaliste) |
+| RM-08 · Boulard/Sarrette : interpellation de parents le 07/07 (badge, affichage), réponse de la CASPE deux jours plus tard | **Aucun** (requête « Sarrette Boulard badge trombinoscope CASPE » sans résultat) | Le passage sur l'interpellation du 07/07 et la réponse de la CASPE : quelles écoles, qui interpelle, ce que répond la CASPE |
+| RM-10 · Gutenberg (15e) : enquête lancée en novembre pour des faits signalés en mai | **Aucun** article ne nomme Gutenberg. L'Opinion (19/10) parle d'une école du 15e non nommée — probablement Alleray (cf. franceinfo du 19/10). | Le passage sur Gutenberg : nature de l'enquête (administrative ou judiciaire), maternelle ou élémentaire, rôle visé |
+
+Ces trois remontées restent **ouvertes, en attente de vérification**. Motif : source à accès restreint. Elles ne sont jamais closes faute d'accès.
 
 ## 4. Migrations (non appliquées)
 
@@ -173,7 +227,17 @@ Effet public après GO-034 :
 Plan CI de la 035 en lecture seule, exécuté le 15/12 : run [49592201457](https://github.com/06adretn11/sousnosyeux/actions/runs/49592201457).
 Résultat : 2 instructions (1 UPDATE, 1 INSERT), AVANT `enfants=1 enfant`, autres champs identiques à ceux du plan 034, « plan seulement (aucune écriture) ».
 
-**Ordre d'application** : 034 puis 035, chacune avec son GO, depuis `main` (workflow `sny-correction-donnees`, `ecrire=true`).
+> **⚠ 035 retirée le 15/12 au soir, jamais appliquée** (le plan ci-dessus n'a rien écrit). Remplacée par la 036.
+
+### 4.3 036 — FR-0153, enfants « plusieurs enfants » (RM-05, remplace 035)
+
+- 1 mise à jour gardée (`1 enfant` → `plusieurs enfants`) et 1 revue « [Correction 2026-12-15] GO-036 … ». Garde-fous : voir la PR de suivi.
+
+| Affaire | Champ | AVANT (base, plans CI 034/035) | APRÈS attendu |
+|---|---|---|---|
+| FR-2026-0153 | enfants_concernes_public | `1 enfant` | `plusieurs enfants` |
+
+**Ordre d'application** : 034 (`GO-034`) puis 036 (`GO-036`), depuis `main` (workflow `sny-correction-donnees`, `ecrire=true`).
 
 ## 5. Requête Discovery exacte (lecture seule, non exécutée — D-4)
 
@@ -247,3 +311,8 @@ Jamais de fiche créée directement.
   - franceinfo 14/11 : sommation, IGVP présentée début novembre.
 
   Migration 035 préparée. Arbitrages abstraits remplacés par des recommandations (§1).
+- 15/12 soir : arbitrages D1–D7 reçus.
+  - PR 221 fusionnée (3055e4fe) ; reprise FR-0151 lancée (run 49605697417).
+  - GO-034 refusé à l'agent par sa permission d'écriture en production : à lancer par Adrien.
+  - D3 suspendu : ICI du 10/12 (collectif, via l'AFP) établit « plusieurs enfants » ; 035 retirée, 036 préparée.
+  - Le Monde inaccessible : trois passages précis demandés (§3.5).
