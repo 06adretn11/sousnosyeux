@@ -3609,9 +3609,8 @@
       "statut_judiciaire": "enquête",
       "statut_des_faits": "allégué",
       "enfants_concernes_public": "plusieurs enfants",
-      "lat": 48.859,
-      "lng": 2.347,
-      "geocode_source": "ban-commune",
+      "lat": 48.827859,
+      "lng": 2.353154,
       "etat": {
         "statut": "enquête",
         "date": null,

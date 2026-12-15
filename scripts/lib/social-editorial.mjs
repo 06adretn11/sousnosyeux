@@ -13,7 +13,7 @@
 // =====================================================================
 import { hashDossier, urlsDe, MEDIAS_PAYANTS } from './fiche-page.mjs';
 import { RE_NOMBRE_ENFANTS, RE_AGE_ENFANT, RE_AGE_MIS_EN_CAUSE, RE_PROCHE_VICTIME } from './fiche-extraction.mjs';
-import { lienDiffusion, LIMITE_X, LONGUEUR_LIEN_X, STATUTS_DIFFUSABLES, rang } from './diffusion-sociale.mjs';
+import { lienDiffusion, LIMITE_X, LONGUEUR_LIEN_X, STATUTS_DIFFUSABLES, statutDiffusable, rang } from './diffusion-sociale.mjs';
 
 export const VERSION = 'pilote-social-v4.1';
 export const FAMILLES = Object.freeze(['nouvelle_affaire', 'evolution', 'declaration_association', 'declaration_victime']);
@@ -125,7 +125,7 @@ export const RE_JUGEMENT = /\bproc[eè]s\b(?!-verbal)|cour criminelle|cour d['�
 /** Fait principal de l'accroche : une table FIXE indexée par le statut public / le type d'événement validé. Jamais un texte libre. */
 export const LIBELLES = Object.freeze({
   // « enquête ouverte » et non « enquête en cours » : que l'enquête se poursuive aujourd'hui n'est établi par aucune source (V4, S01 : aucun développement après juillet).
-  nouvelle_affaire: { 'enquête': 'enquête ouverte', 'mise en examen': 'mise en examen', 'procès': 'affaire au stade du procès', 'condamnation non définitive': 'condamnation prononcée', 'condamnation définitive': 'condamnation définitive' },
+  nouvelle_affaire: { 'plainte': 'plainte déposée', 'enquête': 'enquête ouverte', 'mise en examen': 'mise en examen', 'procès': 'affaire au stade du procès', 'condamnation non définitive': 'condamnation prononcée', 'condamnation définitive': 'condamnation définitive' },
   // {quand} : repère du fait (« le 8 décembre 2026 », « en décembre 2026 ») ; sans lui, libelleEvolution date l'INFORMATION — jamais « le » vide (A, 11/12).
   evolution: { remise_en_liberte: 'remise en liberté {quand}', placement_en_detention: 'placement en détention provisoire {quand}', mise_en_examen: 'mise en examen {quand}','décision|condamnation non définitive': 'condamnation prononcée {quand}', 'décision|condamnation définitive': 'condamnation définitive {quand}', enquête: 'enquête ouverte {quand}', audience: 'procès {quand}', audience_simple: 'audience {quand}', audience_appel: 'audience d’appel {quand}', appel: 'appel interjeté', renvoi: 'renvoi devant la juridiction {quand}' },
   declaration_association: 'déclaration de {acteur}',
@@ -379,6 +379,8 @@ export const RE_RESERVE = /ne vaut pas culpabilit|présumée? innocente?|présom
 // ---------------------------------------------------------------------
 /** Ancre de la qualification dans une phrase approuvée qui porte CE statut (« mis en examen pour … », « ouvert une enquête préliminaire du chef d'… »). */
 const ANCRES_QUALIF = {
+  // Règle P (14/12) : plainte relayée par la presse de qualité — « une plainte a été déposée pour … », « porté plainte pour … ».
+  'plainte': /(?:plaintes? (?:a |ont |avai(?:en)?t )?(?:été )?déposées? |porté plainte )(?:du chef d['’]|pour )/i,
   // V4.1 (S13, hors corpus) : « une enquête … a été ouverte … sur les soupçons d'agressions sexuelles » — l'objet commence à « soupçons » (jamais un chef retenu).
   'enquête': /(?:ouvert une enquête(?: préliminaire| judiciaire)? |enquête(?: préliminaire| judiciaire)? (?:a été )?ouverte )(?:du chef d['’]|pour )|en garde à vue pour |enquête(?: préliminaire| judiciaire)?[^.;]{0,90}? (?:a été )?ouverte[^.;]{0,40}? sur (?:les |des )?(?=soupçons d)/i,
   'mise en examen': /mise?s? en examen (?:du chef d['’]|pour )/i,
@@ -511,7 +513,9 @@ export function composerPilote({ scenario, M, publiques, site, redirections = {}
   // Statut public ↔ statut de la fiche approuvée : une divergence est une ambiguïté judiciaire.
   if (M.d && M.d.statut_affiche && M.d.statut_affiche !== e.statut_judiciaire) bloque.push(`statut ambigu : fiche approuvée « ${M.d.statut_affiche} » ≠ carte « ${e.statut_judiciaire} »`);
   if (e.statut_judiciaire === 'relaxe / non-lieu / classement' && ['nouvelle_affaire', 'evolution'].includes(scenario.famille)) bloque.push('relaxe / non-lieu / classement : finalité non établie par la presse, hors automatisation (doctrine POC-09)');
-  else if (['nouvelle_affaire', 'evolution'].includes(scenario.famille) && !STATUTS_DIFFUSABLES.has(e.statut_judiciaire)) bloque.push(`statut « ${e.statut_judiciaire} » non diffusable`);
+  else if (scenario.famille === 'evolution' && !STATUTS_DIFFUSABLES.has(e.statut_judiciaire)) bloque.push(`statut « ${e.statut_judiciaire} » non diffusable`);
+  // Règle P : une plainte relayée par ≥ 2 éditeurs dont un titre de référence vaut publication, donc relais (nouvelle affaire seulement).
+  else if (scenario.famille === 'nouvelle_affaire' && !statutDiffusable(e.statut_judiciaire, e.sources)) bloque.push(`statut « ${e.statut_judiciaire} » non diffusable`);
 
   // Procédures sœurs : même établissement, même commune, autre affaire.
   const soeurs = [...(publiques?.values() || [])].filter((c) => c.case_id !== e.case_id && plat(c.etablissement) === plat(e.etablissement) && plat(c.commune) === plat(e.commune)).map((c) => c.case_id);
@@ -710,7 +714,7 @@ export function composerPilote({ scenario, M, publiques, site, redirections = {}
     // Étape d'un autre article DÉPASSÉE par le statut (« renvoyé … pour agression sexuelle » sous une condamnation pour atteinte sexuelle, S04) : de la procédure
     // ancienne, pas un fait nouveau, et une source de confusion. Exclue (arbitrage n°1).
     const RANG_ETAPE = { enquete: 1, garde_a_vue: 1, mise_en_examen: 2, renvoi: 3, audience: 3, decision: 4, appel: 5 };
-    const RANG_STATUT = { 'enquête': 1, 'mise en examen': 2, 'procès': 3, 'condamnation non définitive': 4, 'condamnation définitive': 4 };
+    const RANG_STATUT = { 'plainte': 0, 'enquête': 1, 'mise en examen': 2, 'procès': 3, 'condamnation non définitive': 4, 'condamnation définitive': 4 };
     const depassee = (x) => RANG_ETAPE[x.type] != null && RANG_STATUT[statutQ] != null && RANG_ETAPE[x.type] < RANG_STATUT[statutQ];
     for (const [i, x] of (d.deroule || []).entries()) if (!depassee(x)) cands.push({ texte: x.texte, origine: `dossier.deroule[${i}]`, etape: x.type });
     // Passages de l'article de l'événement d'abord (ordre du dossier) ; ensuite le plus NOUVEAU (moindre recouvrement avec ce qui est déjà dit).
@@ -864,12 +868,12 @@ export function composerPilote({ scenario, M, publiques, site, redirections = {}
   const ajoutCourt = (s) => { const src = s.preuve?.source ? M.sources.get(s.preuve.source.url) ?? s.preuve.source : null; if (src && !options.some((o) => o.segs.length === 1 && o.segs[0].texte === s.texte)) ajoutOption([s], src); };
   if (principal[0] && !principal[0].parole && principal[0].texte && !principal[0].origine.startsWith('evenement')) for (const s of segCourt(principal[0].texte, principal[0].origine).slice(1)) ajoutCourt(s);
   if (d && !scenario.famille.startsWith('declaration')) {
-    const RANG_E = { enquete: 1, garde_a_vue: 1, mise_en_examen: 2, renvoi: 3, audience: 3, decision: 4, appel: 5 };
-    const RANG_S = { 'enquête': 1, 'mise en examen': 2, 'procès': 3, 'condamnation non définitive': 4, 'condamnation définitive': 4 };
+    const RANG_E = { plainte: 0, signalement: 0, enquete: 1, garde_a_vue: 1, mise_en_examen: 2, renvoi: 3, audience: 3, decision: 4, appel: 5 };
+    const RANG_S = { 'plainte': 0, 'enquête': 1, 'mise en examen': 2, 'procès': 3, 'condamnation non définitive': 4, 'condamnation définitive': 4 };
     const rangS = RANG_S[statutQ];
     // Audit du 10/12 : seul fait du post, l'étape doit NOMMER le stade actuel et n'annoncer aucune autre issue (« les enquêteurs vont désormais rechercher… » ne dit
     // pas qu'une enquête est ouverte ; « trois plaintes … classées sans suite » ferait lire une affaire close sous un statut d'enquête).
-    const RE_STADE = { 1: /\benquête\b|\bplaintes?\b|signalement|garde à vue/i, 2: /mis\w* en examen/i, 3: /\bprocès\b|\baudience\b|\bjugé|comparaî|renvoy/i, 4: /condamn/i };
+    const RE_STADE = { 0: /\bplaintes?\b/i, 1: /\benquête\b|\bplaintes?\b|signalement|garde à vue/i, 2: /mis\w* en examen/i, 3: /\bprocès\b|\baudience\b|\bjugé|comparaî|renvoy/i, 4: /condamn/i };
     const etablit = (x) => ((rangS != null && RANG_E[x.type] === rangS) || (rangS === 1 && ['signalement', 'plainte'].includes(x.type)))
       // (\w ne couvre pas les lettres accentuées : « classées » échappait à class\w* — classes de lettres explicites)
       && RE_STADE[rangS]?.test(x.texte) && !/class[\p{L}]*\s+sans\s+suite|non-lieu|relax|acquitt/iu.test(x.texte)

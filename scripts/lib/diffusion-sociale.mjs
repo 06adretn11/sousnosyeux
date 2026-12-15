@@ -14,7 +14,9 @@
 // (web/src/lib/etat-wording.ts) : jamais le nom d'une personne, le nombre d'enfants, le rôle de la personne mise en cause, un détail des faits.
 // =====================================================================
 
-export const CANAUX = Object.freeze(['x', 'facebook', 'instagram']);
+import { plainteRelayee } from './recoupement-reprise.mjs';
+
+export const CANAUX =Object.freeze(['x', 'facebook', 'instagram']);
 export const FENETRE_SOURCE_JOURS = 7;
 export const LIMITE_X = 280;
 export const LONGUEUR_LIEN_X = 23; // X compte toute URL pour 23 caractères
@@ -24,6 +26,10 @@ const JOUR = 864e5;
 const ORDRE = ['plainte', 'enquête', 'mise en examen', 'procès', 'condamnation non définitive', 'condamnation définitive'];
 /** Statuts diffusables pour une NOUVELLE affaire : une procédure policière ou judiciaire est établie (même ensemble que la publication, sans la relaxe). */
 export const STATUTS_DIFFUSABLES = new Set(['enquête', 'mise en examen', 'procès', 'condamnation non définitive', 'condamnation définitive']);
+
+/** Diffusable pour une NOUVELLE affaire, compte tenu des sources : procédure établie, OU plainte relayée par au moins 2 éditeurs dont un titre de
+ *  référence (règle P : ce qui vaut publication vaut relais). Même critère que la porte de publication (stadePubliableSelonSources). */
+export const statutDiffusable = (statut, sources = []) => STATUTS_DIFFUSABLES.has(statut) || (statut === 'plainte' && plainteRelayee(sources || []).ok);
 
 export const rang = (s) => ORDRE.indexOf(s);
 /** Évolution significative : le statut AVANCE vers un statut diffusable. */
