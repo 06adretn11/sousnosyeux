@@ -37,7 +37,7 @@ const canon = (v) => (Array.isArray(v) ? v.map(canon) : v && typeof v === 'objec
 export const empreinteSpec = (spec) => sha256(JSON.stringify(canon({ gabarit: GABARIT_VISUEL, spec }))).slice(0, 16);
 
 /** Même convention de couleur que la carte du site (index.astro : statutCat). Décoratif : aucune information supplémentaire n'est portée par la couleur. */
-const COULEUR_STATUT = { 'condamnation définitive': '#E63946', 'condamnation non définitive': '#E63946', 'mise en examen': '#457B9D', 'enquête': '#457B9D', 'procès': '#457B9D' };
+const COULEUR_STATUT = { 'plainte': '#D97706', 'condamnation définitive': '#E63946', 'condamnation non définitive': '#E63946', 'mise en examen': '#457B9D', 'enquête': '#457B9D', 'procès': '#457B9D' };
 
 // ---------------------------------------------------------------------
 // SPEC : copie des segments de la légende. PURE.
