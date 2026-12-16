@@ -888,6 +888,40 @@
   },
   "matiere": [
     {
+      "id": "01a0f01d2868",
+      "nature": "parole",
+      "libelle": "Parole attribuée — le parquet de Tours : « Il a été interrogé, il a nié les faits »",
+      "realisation": "inconnue",
+      "portee": "établissement",
+      "acteur": "le parquet de Tours",
+      "territoire": null,
+      "date": null,
+      "periode": null,
+      "source": {
+        "media": "ici",
+        "url": "https://www.ici.fr/centre-val-de-loire/indre-et-loire-37/chambray-les-tours/suspicion-d-agressions-sexuelles-dans-une-ecole-maternelle-de-chambray-les-tours-trois-nouvelles-plaintes-de-parents-4104010",
+        "publie_le": "2026-12-16"
+      },
+      "parole": {
+        "acteur": "le parquet de Tours",
+        "qualite": null,
+        "citations": [
+          {
+            "texte": "Il a été interrogé, il a nié les faits"
+          }
+        ],
+        "extrait_partiel": false,
+        "contexte": "propos rapportés par le média, locuteur et qualité tels qu’écrits."
+      },
+      "etablissement": "école maternelle Maryse Bastié",
+      "case_id": "FR-2026-0154",
+      "event_id": null,
+      "destinations": {
+        "fiche": "FR-2026-0154",
+        "hubs": []
+      }
+    },
+    {
       "id": "05df2d0db5f7",
       "nature": "parole",
       "libelle": "Parole attribuée — l'édile : « L'erreur est de ne pas avoir communiqué plus globalement sur ce que la Ville faisait en termes de recrutement et d'encadrement, notamment après l'affaire de la Mairie de Paris »",
@@ -2949,6 +2983,40 @@
       "event_id": null,
       "destinations": {
         "fiche": "POC-05",
+        "hubs": []
+      }
+    },
+    {
+      "id": "909cab00f4d6",
+      "nature": "parole",
+      "libelle": "Parole attribuée — la procureure de la République Catherine Sorita-Minard : « Un quatrième enfant pourrait être concerné mais sans plainte à ce stade »",
+      "realisation": "inconnue",
+      "portee": "établissement",
+      "acteur": "la procureure de la République Catherine Sorita-Minard",
+      "territoire": null,
+      "date": null,
+      "periode": null,
+      "source": {
+        "media": "ici",
+        "url": "https://www.ici.fr/centre-val-de-loire/indre-et-loire-37/chambray-les-tours/suspicion-d-agressions-sexuelles-dans-une-ecole-maternelle-de-chambray-les-tours-trois-nouvelles-plaintes-de-parents-4104010",
+        "publie_le": "2026-12-16"
+      },
+      "parole": {
+        "acteur": "la procureure de la République Catherine Sorita-Minard",
+        "qualite": null,
+        "citations": [
+          {
+            "texte": "Un quatrième enfant pourrait être concerné mais sans plainte à ce stade"
+          }
+        ],
+        "extrait_partiel": false,
+        "contexte": "propos rapportés par le média, locuteur et qualité tels qu’écrits."
+      },
+      "etablissement": "école maternelle Maryse Bastié",
+      "case_id": "FR-2026-0154",
+      "event_id": null,
+      "destinations": {
+        "fiche": "FR-2026-0154",
         "hubs": []
       }
     },
