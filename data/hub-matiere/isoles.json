@@ -24409,6 +24409,301 @@
         "Évolution rapportée : Selon La Nouvelle République, le mis en cause a été placé sous contrôle judiciaire avec interdiction de se rendre dans des lieux fréquentés par des mineurs et soumis à une mesure éducative judiciaire provisoire avec suivi par la Protection judiciaire de la jeunesse et orientation vers une prise en charge sanitaire."
       ],
       "statut_affiche": "mise en examen"
+    },
+    "FR-2026-0155": {
+      "appel": false,
+      "faits": "Selon Police & Réalités, un animateur du périscolaire d'Étuz a été découvert sans vie dans les locaux de son établissement. Selon Police & Réalités, l'animateur était visé par une plainte pour agression sexuelle déposée en 2025 envers une stagiaire mineure dont il assurait le tutorat.",
+      "deroule": [
+        {
+          "date": "2026-01-28",
+          "type": "decision",
+          "texte": "Selon L'Est Républicain, la réponse pénale retenue a imposé au mis en cause le paiement d'une contribution citoyenne, et la procédure a été clôturée suite au paiement de cette contribution citoyenne le 28 janvier 2026.",
+          "acteur": "parquet de Vesoul",
+          "source": {
+            "url": "https://www.estrepublicain.fr/faits-divers-justice/2026/12/15/mort-d-un-animateur-au-periscolaire-d-etuz-des-investigations-en-cours",
+            "acces": "libre",
+            "media": "L'Est Républicain",
+            "publie_le": "2026-12-15"
+          },
+          "date_nature": "evenement"
+        },
+        {
+          "date": "2026-12-14",
+          "type": "fait_rapporte",
+          "texte": "Selon Actu.fr, un animateur périscolaire s'est suicidé sur son lieu de travail en Haute-Saône, avant l'arrivée des élèves, le lundi 14 décembre 2026.",
+          "acteur": null,
+          "source": {
+            "url": "https://actu.fr/bourgogne-franche-comte/etuz_70224/il-se-suicide-dans-une-ecole-de-haute-saone-un-animateur-periscolaire-retrouve-mort-par-ses-collegues_65180484.html",
+            "acces": "libre",
+            "media": "Actu.fr",
+            "publie_le": "2026-12-15"
+          },
+          "date_nature": "evenement",
+          "sources_complementaires": [
+            {
+              "url": "https://policeetrealites.com/2026/12/14/un-animateur-detuz-retrouve-sans-vie-dans-les-locaux-du-periscolaire-il-etait-vise-par-une-plainte-pour-agression-sexuelle-sur-une-mineure/",
+              "acces": "libre",
+              "media": "Police & Réalités",
+              "publie_le": "2026-12-14"
+            },
+            {
+              "url": "https://www.estrepublicain.fr/faits-divers-justice/2026/12/15/mort-d-un-animateur-au-periscolaire-d-etuz-des-investigations-en-cours",
+              "acces": "libre",
+              "media": "L'Est Républicain",
+              "publie_le": "2026-12-15"
+            }
+          ]
+        },
+        {
+          "date": null,
+          "type": "plainte",
+          "texte": "Selon Police & Réalités, une plainte pour agression sexuelle a été enregistrée en 2025 à l'encontre de l'animateur, visant une stagiaire mineure du périscolaire.",
+          "acteur": "le père de la mineure",
+          "source": {
+            "url": "https://policeetrealites.com/2026/12/14/un-animateur-detuz-retrouve-sans-vie-dans-les-locaux-du-periscolaire-il-etait-vise-par-une-plainte-pour-agression-sexuelle-sur-une-mineure/",
+            "acces": "libre",
+            "media": "Police & Réalités",
+            "publie_le": "2026-12-14"
+          },
+          "date_nature": "article",
+          "sources_complementaires": [
+            {
+              "url": "https://www.estrepublicain.fr/faits-divers-justice/2026/12/15/mort-d-un-animateur-au-periscolaire-d-etuz-des-investigations-en-cours",
+              "acces": "libre",
+              "media": "L'Est Républicain",
+              "publie_le": "2026-12-15"
+            },
+            {
+              "url": "https://actu.fr/bourgogne-franche-comte/etuz_70224/il-se-suicide-dans-une-ecole-de-haute-saone-un-animateur-periscolaire-retrouve-mort-par-ses-collegues_65180484.html",
+              "acces": "libre",
+              "media": "Actu.fr",
+              "publie_le": "2026-12-15"
+            }
+          ]
+        },
+        {
+          "date": null,
+          "type": "mesure_collectivite",
+          "texte": "Selon Police & Réalités, la présidente de la communauté de communes du Pays Riolais indique avoir reçu l'agent en 2025 et avoir pris un arrêté de blâme, sur les conseils du centre de gestion, en attendant l'aboutissement de la procédure pénale.",
+          "acteur": "communauté de communes du Pays Riolais",
+          "source": {
+            "url": "https://policeetrealites.com/2026/12/14/un-animateur-detuz-retrouve-sans-vie-dans-les-locaux-du-periscolaire-il-etait-vise-par-une-plainte-pour-agression-sexuelle-sur-une-mineure/",
+            "acces": "libre",
+            "media": "Police & Réalités",
+            "publie_le": "2026-12-14"
+          },
+          "date_nature": "article",
+          "sources_complementaires": [
+            {
+              "url": "https://www.estrepublicain.fr/faits-divers-justice/2026/12/15/mort-d-un-animateur-au-periscolaire-d-etuz-des-investigations-en-cours",
+              "acces": "libre",
+              "media": "L'Est Républicain",
+              "publie_le": "2026-12-15"
+            },
+            {
+              "url": "https://actu.fr/bourgogne-franche-comte/etuz_70224/il-se-suicide-dans-une-ecole-de-haute-saone-un-animateur-periscolaire-retrouve-mort-par-ses-collegues_65180484.html",
+              "acces": "libre",
+              "media": "Actu.fr",
+              "publie_le": "2026-12-15"
+            }
+          ]
+        },
+        {
+          "date": null,
+          "type": "mesure_collectivite",
+          "texte": "Mesure annoncée, sans confirmation de sa réalisation dans les sources lues : selon Police & Réalités, la collectivité prévoyait de ne pas prolonger le contrat de l'agent à son terme, fixé en août 2027.",
+          "acteur": "la communauté de communes du Pays Riolais",
+          "source": {
+            "url": "https://policeetrealites.com/2026/12/14/un-animateur-detuz-retrouve-sans-vie-dans-les-locaux-du-periscolaire-il-etait-vise-par-une-plainte-pour-agression-sexuelle-sur-une-mineure/",
+            "acces": "libre",
+            "media": "Police & Réalités",
+            "publie_le": "2026-12-14"
+          },
+          "date_nature": "article"
+        },
+        {
+          "date": null,
+          "type": "fait_rapporte",
+          "texte": "Selon la présidente de la communauté de communes, l'animateur avait reconnu en 2025 des faits d'agression sexuelle envers une stagiaire et avait écopé d'un blâme.",
+          "acteur": null,
+          "source": {
+            "url": "https://actu.fr/bourgogne-franche-comte/etuz_70224/il-se-suicide-dans-une-ecole-de-haute-saone-un-animateur-periscolaire-retrouve-mort-par-ses-collegues_65180484.html",
+            "acces": "libre",
+            "media": "Actu.fr",
+            "publie_le": "2026-12-15"
+          },
+          "date_nature": "article"
+        },
+        {
+          "date": null,
+          "type": "fait_rapporte",
+          "texte": "Selon Actu.fr, l'animateur n'a pas été licencié faute d'une décision judiciaire à son encontre.",
+          "acteur": null,
+          "source": {
+            "url": "https://actu.fr/bourgogne-franche-comte/etuz_70224/il-se-suicide-dans-une-ecole-de-haute-saone-un-animateur-periscolaire-retrouve-mort-par-ses-collegues_65180484.html",
+            "acces": "libre",
+            "media": "Actu.fr",
+            "publie_le": "2026-12-15"
+          },
+          "date_nature": "article"
+        },
+        {
+          "date": null,
+          "type": "enquete",
+          "texte": "Selon L'Est Républicain, une enquête en « découverte des causes de la mort » a été confiée aux gendarmes de la Communauté de brigades de Marnay et se poursuit après la mort d'un animateur du périscolaire d'Étuz sur son lieu de travail.",
+          "acteur": "gendarmes de la Communauté de brigades de Marnay",
+          "source": {
+            "url": "https://www.estrepublicain.fr/faits-divers-justice/2026/12/15/mort-d-un-animateur-au-periscolaire-d-etuz-des-investigations-en-cours",
+            "acces": "libre",
+            "media": "L'Est Républicain",
+            "publie_le": "2026-12-15"
+          },
+          "date_nature": "article"
+        },
+        {
+          "date": null,
+          "type": "mesure_etablissement",
+          "texte": "Selon Actu.fr, la communauté de communes du pays riolais, qui gère l'établissement, a prévenu certains parents avant l'arrivée des élèves afin qu'ils soient gardés à la maison, les autres étant accueillis dans l'école, séparée des locaux du périscolaire.",
+          "acteur": "communauté de communes du pays riolais",
+          "source": {
+            "url": "https://actu.fr/bourgogne-franche-comte/etuz_70224/il-se-suicide-dans-une-ecole-de-haute-saone-un-animateur-periscolaire-retrouve-mort-par-ses-collegues_65180484.html",
+            "acces": "libre",
+            "media": "Actu.fr",
+            "publie_le": "2026-12-15"
+          },
+          "date_nature": "article"
+        },
+        {
+          "date": null,
+          "type": "mesure_etablissement",
+          "texte": "Selon Actu.fr, le fonctionnement de l'école est maintenu, a-t-on assuré au rectorat de Besançon.",
+          "acteur": "rectorat de Besançon",
+          "source": {
+            "url": "https://actu.fr/bourgogne-franche-comte/etuz_70224/il-se-suicide-dans-une-ecole-de-haute-saone-un-animateur-periscolaire-retrouve-mort-par-ses-collegues_65180484.html",
+            "acces": "libre",
+            "media": "Actu.fr",
+            "publie_le": "2026-12-15"
+          },
+          "date_nature": "article"
+        },
+        {
+          "date": null,
+          "type": "mesure_collectivite",
+          "texte": "La mairie a déplacé la cantine de la restauration scolaire de quelques centaines de mètres, dans la salle des fêtes, pour éviter aux élèves le traumatisme de cet événement.",
+          "acteur": "mairie",
+          "source": {
+            "url": "https://www.estrepublicain.fr/faits-divers-justice/2026/12/15/mort-d-un-animateur-au-periscolaire-d-etuz-des-investigations-en-cours",
+            "acces": "libre",
+            "media": "L'Est Républicain",
+            "publie_le": "2026-12-15"
+          },
+          "date_nature": "article"
+        },
+        {
+          "date": null,
+          "type": "mesure_etat",
+          "texte": "Mesure annoncée, sans confirmation de sa réalisation dans les sources lues : selon L'Est Républicain, une cellule psychologique avait été mise en place par l'Éducation nationale après la découverte du corps de l'agent dans les locaux du périscolaire ; ce mardi, elle continuait de recevoir enfants et enseignants qui le souhaitaient.",
+          "acteur": "Éducation nationale",
+          "source": {
+            "url": "https://www.estrepublicain.fr/faits-divers-justice/2026/12/15/mort-d-un-animateur-au-periscolaire-d-etuz-des-investigations-en-cours",
+            "acces": "libre",
+            "media": "L'Est Républicain",
+            "publie_le": "2026-12-15"
+          },
+          "date_nature": "article"
+        },
+        {
+          "date": "2026-12-15",
+          "type": "communication_parquet",
+          "texte": "Le parquet de Vesoul a informé, dans un communiqué, que bien que les circonstances entourant la découverte du corps permettent d'envisager la thèse d'un suicide, les investigations en cours s'attachent à vérifier toutes les hypothèses.",
+          "acteur": "parquet de Vesoul",
+          "source": {
+            "url": "https://www.estrepublicain.fr/faits-divers-justice/2026/12/15/mort-d-un-animateur-au-periscolaire-d-etuz-des-investigations-en-cours",
+            "acces": "libre",
+            "media": "L'Est Républicain",
+            "publie_le": "2026-12-15"
+          },
+          "date_nature": "evenement"
+        }
+      ],
+      "synthese": {
+        "decision": "Selon L'Est Républicain, une enquête en « découverte des causes de la mort » a été confiée aux gendarmes de la Communauté de brigades de Marnay et se poursuit après la mort d'un animateur du périscolaire d'Étuz sur son lieu de travail."
+      },
+      "inconnues": [
+        "Le dossier ne repose que sur 3 articles lus (Police & Réalités, Actu.fr, L'Est Républicain)."
+      ],
+      "reactions": [
+        {
+          "date": "2026-12-15",
+          "acteur": "la présidente de la communauté de communes du Pays riolais Nadine Wantz",
+          "etabli": "Établi : propos rapportés par L'Est Républicain. Une prise de parole n’établit pas son contenu.",
+          "portee": "affaire",
+          "source": {
+            "url": "https://www.estrepublicain.fr/faits-divers-justice/2026/12/15/mort-d-un-animateur-au-periscolaire-d-etuz-des-investigations-en-cours",
+            "acces": "libre",
+            "media": "L'Est Républicain",
+            "publie_le": "2026-12-15"
+          },
+          "qualite": "propos rapportés par L'Est Républicain",
+          "a_propos": "la réaction de la collectivité après les faits signalés",
+          "citations": [
+            {
+              "pour": "la réaction de la collectivité après les faits signalés",
+              "texte": "La collectivité a réagi dès qu'elle a eu connaissance des faits signalés"
+            }
+          ],
+          "validation": "POSITION_ATTRIBUEE",
+          "attribution": "POSITION_ATTRIBUEE",
+          "date_nature": "article"
+        },
+        {
+          "date": "2026-12-15",
+          "acteur": "la présidente de la communauté de communes du Pays riolais Nadine Wantz",
+          "etabli": "Établi : propos rapportés par L'Est Républicain. Une prise de parole n’établit pas son contenu.",
+          "portee": "affaire",
+          "source": {
+            "url": "https://www.estrepublicain.fr/faits-divers-justice/2026/12/15/mort-d-un-animateur-au-periscolaire-d-etuz-des-investigations-en-cours",
+            "acces": "libre",
+            "media": "L'Est Républicain",
+            "publie_le": "2026-12-15"
+          },
+          "qualite": "propos rapportés par L'Est Républicain",
+          "a_propos": "la procédure disciplinaire engagée",
+          "citations": [
+            {
+              "pour": "la procédure disciplinaire engagée",
+              "texte": "Une procédure disciplinaire a été engagée, afin d'apporter une réponse proportionnée à la situation"
+            }
+          ],
+          "validation": "POSITION_ATTRIBUEE",
+          "attribution": "POSITION_ATTRIBUEE",
+          "date_nature": "article"
+        }
+      ],
+      "situation": {
+        "suite": {
+          "cat": "blue",
+          "meta": "dans les sources consultées",
+          "label": "Suite",
+          "titre": "Issue de la procédure à documenter",
+          "lignes": [
+            "La personne mise en cause est présumée innocente.",
+            "Mesure institutionnelle (distincte de la décision judiciaire) : selon Police & Réalités, la présidente de la communauté de communes du Pays Riolais indique avoir reçu l'agent en 2025 et avoir pris un arrêté de blâme, sur les conseils du centre de gestion, en attendant l'aboutissement de la procédure pénale.",
+            "Mesure annoncée, sans confirmation de sa réalisation dans les sources lues : selon Police & Réalités, la collectivité prévoyait de ne pas prolonger le contrat de l'agent à son terme, fixé en août 2027."
+          ]
+        },
+        "decision": {
+          "cat": "blue",
+          "meta": "Gendarmes de la Communauté de brigades de Marnay",
+          "label": "Situation judiciaire",
+          "texte": "Selon L'Est Républicain, une enquête en « découverte des causes de la mort » a été confiée aux gendarmes de la Communauté de brigades de Marnay et se poursuit après la mort d'un animateur du périscolaire d'Étuz sur son lieu de travail.",
+          "titre": "Enquête"
+        }
+      },
+      "etat_actuel": [
+        "Selon L'Est Républicain, une enquête en « découverte des causes de la mort » a été confiée aux gendarmes de la Communauté de brigades de Marnay et se poursuit après la mort d'un animateur du périscolaire d'Étuz sur son lieu de travail."
+      ],
+      "statut_affiche": "enquête"
     }
   }
 }
