@@ -537,6 +537,20 @@
         "source": null
       }
     ],
+    "FR-2026-0155": [
+      {
+        "event_id": "403c6e3d-46cd-4ef6-9b10-ef9ac361be5f",
+        "date": "2026-01-28",
+        "type": "décision",
+        "statut": "relaxe / non-lieu / classement",
+        "libelle": "Une source publique rapporte une relaxe.",
+        "source": {
+          "media": "Stéphane Larue",
+          "url": "https://stephanelarue.com/etuz-autopsie-jeudi-pour-lanimateur-du-periscolaire-sa-procedure-de-2025-etait-close/",
+          "publie_le": "2026-12-16"
+        }
+      }
+    ],
     "POC-05": [
       {
         "event_id": "bf3e73ae-05f3-422a-ad50-246e164a3cff",
