@@ -3,7 +3,7 @@
     "project": "sousnosyeux",
     "version": "projection",
     "seuil_publication": 8,
-    "total_cases": 90,
+    "total_cases": 91,
     "source": "neon",
     "note": "Artefact COMPILÉ depuis Neon par scripts/project-public.mjs. Ne pas éditer à la main.",
     "projection": "public-whitelist-v0",
@@ -3776,6 +3776,44 @@
           "url": "https://www.lanouvellerepublique.fr/indre-et-loire/commune/chambray-les-tours/un-adolescent-de-16-ans-mis-en-examen-pour-suspicion-d-agression-sexuelle-sur-une-fillette-de-5-ans-dans-une-ecole-de-chambray-les-tours-1797008659",
           "media": "La Nouvelle République",
           "publication_date": "2026-12-11",
+          "source_type": "presse",
+          "is_primary": false
+        }
+      ]
+    },
+    {
+      "case_id": "FR-2026-0155",
+      "etablissement": "périscolaire d'Étuz",
+      "commune": "Étuz",
+      "departement": "Haute-Saône",
+      "type_structure": "périscolaire",
+      "role_mis_en_cause": "animateur périscolaire",
+      "type_affaire": "agression sexuelle",
+      "statut_judiciaire": "plainte",
+      "statut_des_faits": "allégué",
+      "enfants_concernes_public": "1 enfant",
+      "lat": 47.349569,
+      "lng": 5.940228,
+      "geocode_source": "ban-commune",
+      "sources": [
+        {
+          "url": "https://policeetrealites.com/2026/12/14/un-animateur-detuz-retrouve-sans-vie-dans-les-locaux-du-periscolaire-il-etait-vise-par-une-plainte-pour-agression-sexuelle-sur-une-mineure/",
+          "media": "Police & Réalités",
+          "publication_date": "2026-12-14",
+          "source_type": "presse",
+          "is_primary": true
+        },
+        {
+          "url": "https://actu.fr/bourgogne-franche-comte/etuz_70224/il-se-suicide-dans-une-ecole-de-haute-saone-un-animateur-periscolaire-retrouve-mort-par-ses-collegues_65180484.html",
+          "media": "Actu.fr",
+          "publication_date": "2026-12-15",
+          "source_type": "presse",
+          "is_primary": false
+        },
+        {
+          "url": "https://www.estrepublicain.fr/faits-divers-justice/2026/12/15/mort-d-un-animateur-au-periscolaire-d-etuz-des-investigations-en-cours",
+          "media": "L'Est Républicain",
+          "publication_date": "2026-12-15",
           "source_type": "presse",
           "is_primary": false
         }
