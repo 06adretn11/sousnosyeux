@@ -24147,6 +24147,27 @@
       "deroule": [
         {
           "date": "2026-11-23",
+          "type": "fait_rapporte",
+          "texte": "Selon le parquet de Tours, les faits présumés d'atteinte sexuelle et d'exhibition ont été commis le lundi 23 novembre à l'école maternelle Maryse Bastié de Chambray-lès-Tours.",
+          "acteur": null,
+          "source": {
+            "url": "https://www.ici.fr/centre-val-de-loire/indre-et-loire-37/chambray-les-tours/suspicion-d-agressions-sexuelles-dans-une-ecole-maternelle-de-chambray-les-tours-trois-nouvelles-plaintes-de-parents-4104010",
+            "acces": "libre",
+            "media": "ici",
+            "publie_le": "2026-12-16"
+          },
+          "date_nature": "evenement",
+          "sources_complementaires": [
+            {
+              "url": "https://www.lanouvellerepublique.fr/indre-et-loire/commune/chambray-les-tours/un-adolescent-de-16-ans-mis-en-examen-pour-suspicion-d-agression-sexuelle-sur-une-fillette-de-5-ans-dans-une-ecole-de-chambray-les-tours-1797008659",
+              "acces": "libre",
+              "media": "La Nouvelle République",
+              "publie_le": "2026-12-11"
+            }
+          ]
+        },
+        {
+          "date": "2026-11-23",
           "type": "signalement",
           "texte": "Selon la procureure de la République de Tours, le parquet a été saisi d'un signalement émanant de la Direction académique des services de l'Éducation nationale d'Indre-et-Loire le 23 novembre 2026.",
           "acteur": "Direction académique des services de l'Éducation nationale d'Indre-et-Loire",
@@ -24189,18 +24210,45 @@
               "acces": "libre",
               "media": "La Nouvelle République",
               "publie_le": "2026-12-11"
+            },
+            {
+              "url": "https://www.ici.fr/centre-val-de-loire/indre-et-loire-37/chambray-les-tours/suspicion-d-agressions-sexuelles-dans-une-ecole-maternelle-de-chambray-les-tours-trois-nouvelles-plaintes-de-parents-4104010",
+              "acces": "libre",
+              "media": "ici",
+              "publie_le": "2026-12-16"
             }
           ]
         },
         {
           "date": "2026-11-25",
           "type": "mise_en_examen",
-          "texte": "Selon La Nouvelle République, le mis en cause a été déféré au parquet le 25 novembre 2026 et présenté à un juge d'instruction ; il a été mis en examen des chefs d'atteinte sexuelle sur mineure de moins de 15 ans et d'exhibition sexuelle au préjudice d'une mineure de moins de 15 ans.",
+          "texte": "Selon La Nouvelle République, le mis en cause a été déféré au parquet le 25 novembre 2026 et présenté à un juge d'instruction ; il a été mis en examen des chefs d'atteinte sexuelle sur mineure de moins de 15 ans et d'exhibition sexuelle au préjudice d'une mineure de moins de 15 ans, puis placé sous contrôle judiciaire avec interdiction de se rendre dans des lieux fréquentés par des mineurs et soumis à une mesure éducative judiciaire provisoire avec suivi par la Protection judiciaire de la jeunesse et orientation vers une prise en charge sanitaire.",
           "acteur": "juge d'instruction",
           "source": {
             "url": "https://www.lanouvellerepublique.fr/indre-et-loire/commune/chambray-les-tours/un-adolescent-de-16-ans-mis-en-examen-pour-suspicion-d-agression-sexuelle-sur-une-fillette-de-5-ans-dans-une-ecole-de-chambray-les-tours-1797008659",
             "acces": "libre",
             "media": "La Nouvelle République",
+            "publie_le": "2026-12-11"
+          },
+          "date_nature": "evenement",
+          "sources_complementaires": [
+            {
+              "url": "https://www.ici.fr/centre-val-de-loire/indre-et-loire-37/chambray-les-tours/suspicion-d-agressions-sexuelles-dans-une-ecole-maternelle-de-chambray-les-tours-trois-nouvelles-plaintes-de-parents-4104010",
+              "acces": "libre",
+              "media": "ici",
+              "publie_le": "2026-12-16"
+            }
+          ]
+        },
+        {
+          "date": "2026-11-25",
+          "type": "renvoi",
+          "texte": "Selon Actu.fr, le jeune mis en cause a été déféré au parquet le 25 novembre 2026 puis présenté à un juge d'instruction.",
+          "acteur": "parquet de Tours",
+          "source": {
+            "url": "https://actu.fr/centre-val-de-loire/chambray-les-tours_37050/pres-de-tours-un-mineur-de-16-ans-mis-en-examen-pour-atteinte-sexuelle-et-exhibition-sur-une-fillette-de-5-ans_65171670.html",
+            "acces": "libre",
+            "media": "Actu.fr",
             "publie_le": "2026-12-11"
           },
           "date_nature": "evenement"
@@ -24223,6 +24271,12 @@
               "acces": "libre",
               "media": "Actu.fr",
               "publie_le": "2026-12-11"
+            },
+            {
+              "url": "https://www.ici.fr/centre-val-de-loire/indre-et-loire-37/chambray-les-tours/suspicion-d-agressions-sexuelles-dans-une-ecole-maternelle-de-chambray-les-tours-trois-nouvelles-plaintes-de-parents-4104010",
+              "acces": "libre",
+              "media": "ici",
+              "publie_le": "2026-12-16"
             }
           ]
         },
@@ -24280,6 +24334,72 @@
               "publie_le": "2026-12-11"
             }
           ]
+        },
+        {
+          "date": null,
+          "type": "signalement",
+          "texte": "La mairie a été immédiatement informée et un signalement a été effectué à la justice.",
+          "acteur": null,
+          "source": {
+            "url": "https://www.ici.fr/centre-val-de-loire/indre-et-loire-37/chambray-les-tours/suspicion-d-agressions-sexuelles-dans-une-ecole-maternelle-de-chambray-les-tours-trois-nouvelles-plaintes-de-parents-4104010",
+            "acces": "libre",
+            "media": "ici",
+            "publie_le": "2026-12-16"
+          },
+          "date_nature": "article"
+        },
+        {
+          "date": null,
+          "type": "plainte",
+          "texte": "Selon le parquet de Tours, quatre plaintes en tout ont été déposées par des parents d'élèves contre l'adolescent, ancien stagiaire de l'école maternelle Maryse Bastié de Chambray-lès-Tours.",
+          "acteur": "parquet de Tours",
+          "source": {
+            "url": "https://www.ici.fr/centre-val-de-loire/indre-et-loire-37/chambray-les-tours/suspicion-d-agressions-sexuelles-dans-une-ecole-maternelle-de-chambray-les-tours-trois-nouvelles-plaintes-de-parents-4104010",
+            "acces": "libre",
+            "media": "ici",
+            "publie_le": "2026-12-16"
+          },
+          "date_nature": "article"
+        },
+        {
+          "date": null,
+          "type": "enquete",
+          "texte": "Selon ici, la fillette a confirmé ses déclarations auprès des gendarmes spécialisés dans le recueil de la parole des enfants et a de nouveau répété, deux jours plus tard, avoir subi une agression sexuelle devant un médecin légiste.",
+          "acteur": "gendarmes",
+          "source": {
+            "url": "https://www.ici.fr/centre-val-de-loire/indre-et-loire-37/chambray-les-tours/suspicion-d-agressions-sexuelles-dans-une-ecole-maternelle-de-chambray-les-tours-trois-nouvelles-plaintes-de-parents-4104010",
+            "acces": "libre",
+            "media": "ici",
+            "publie_le": "2026-12-16"
+          },
+          "date_nature": "article",
+          "sources_complementaires": [
+            {
+              "url": "https://actu.fr/centre-val-de-loire/chambray-les-tours_37050/pres-de-tours-un-mineur-de-16-ans-mis-en-examen-pour-atteinte-sexuelle-et-exhibition-sur-une-fillette-de-5-ans_65171670.html",
+              "acces": "libre",
+              "media": "Actu.fr",
+              "publie_le": "2026-12-11"
+            },
+            {
+              "url": "https://www.lanouvellerepublique.fr/indre-et-loire/commune/chambray-les-tours/un-adolescent-de-16-ans-mis-en-examen-pour-suspicion-d-agression-sexuelle-sur-une-fillette-de-5-ans-dans-une-ecole-de-chambray-les-tours-1797008659",
+              "acces": "libre",
+              "media": "La Nouvelle République",
+              "publie_le": "2026-12-11"
+            }
+          ]
+        },
+        {
+          "date": null,
+          "type": "communication_parquet",
+          "texte": "Le parquet de Tours a indiqué ce mercredi que quatre plaintes en tout ont été déposées contre l'adolescent.",
+          "acteur": "parquet de Tours",
+          "source": {
+            "url": "https://www.ici.fr/centre-val-de-loire/indre-et-loire-37/chambray-les-tours/suspicion-d-agressions-sexuelles-dans-une-ecole-maternelle-de-chambray-les-tours-trois-nouvelles-plaintes-de-parents-4104010",
+            "acces": "libre",
+            "media": "ici",
+            "publie_le": "2026-12-16"
+          },
+          "date_nature": "article"
         }
       ],
       "synthese": {
@@ -24378,6 +24498,75 @@
             {
               "pour": "la garde à vue du suspect et les actes d'enquête",
               "texte": "Le suspect a été placé en garde à vue le jour même, 23 novembre , précise la procureure. Il a été interrogé, a nié les faits. Différents témoins ont été entendus par les enquêteurs, qui ont également procédé à une perquisition et des saisies."
+            }
+          ],
+          "validation": "POSITION_ATTRIBUEE",
+          "attribution": "POSITION_ATTRIBUEE",
+          "date_nature": "article"
+        },
+        {
+          "date": "2026-12-16",
+          "acteur": "la procureure de la République Catherine Sorita-Minard",
+          "etabli": "Établi : propos rapportés par ici. Une prise de parole n’établit pas son contenu.",
+          "portee": "affaire",
+          "source": {
+            "url": "https://www.ici.fr/centre-val-de-loire/indre-et-loire-37/chambray-les-tours/suspicion-d-agressions-sexuelles-dans-une-ecole-maternelle-de-chambray-les-tours-trois-nouvelles-plaintes-de-parents-4104010",
+            "acces": "libre",
+            "media": "ici",
+            "publie_le": "2026-12-16"
+          },
+          "qualite": "propos rapportés par ici",
+          "a_propos": "nombre d'enfants concernés",
+          "citations": [
+            {
+              "pour": "nombre d'enfants concernés",
+              "texte": "Un quatrième enfant pourrait être concerné mais sans plainte à ce stade"
+            }
+          ],
+          "validation": "POSITION_ATTRIBUEE",
+          "attribution": "POSITION_ATTRIBUEE",
+          "date_nature": "article"
+        },
+        {
+          "date": "2026-12-16",
+          "acteur": "le parquet de Tours",
+          "etabli": "Établi : propos rapportés par ici. Une prise de parole n’établit pas son contenu.",
+          "portee": "affaire",
+          "source": {
+            "url": "https://www.ici.fr/centre-val-de-loire/indre-et-loire-37/chambray-les-tours/suspicion-d-agressions-sexuelles-dans-une-ecole-maternelle-de-chambray-les-tours-trois-nouvelles-plaintes-de-parents-4104010",
+            "acces": "libre",
+            "media": "ici",
+            "publie_le": "2026-12-16"
+          },
+          "qualite": "propos rapportés par ici",
+          "a_propos": "audition du mis en cause",
+          "citations": [
+            {
+              "pour": "audition du mis en cause",
+              "texte": "Il a été interrogé, il a nié les faits"
+            }
+          ],
+          "validation": "POSITION_ATTRIBUEE",
+          "attribution": "POSITION_ATTRIBUEE",
+          "date_nature": "article"
+        },
+        {
+          "date": "2026-12-16",
+          "acteur": "la procureure de la République à ICI Touraine",
+          "etabli": "Établi : propos rapportés par ici. Une prise de parole n’établit pas son contenu.",
+          "portee": "affaire",
+          "source": {
+            "url": "https://www.ici.fr/centre-val-de-loire/indre-et-loire-37/chambray-les-tours/suspicion-d-agressions-sexuelles-dans-une-ecole-maternelle-de-chambray-les-tours-trois-nouvelles-plaintes-de-parents-4104010",
+            "acces": "libre",
+            "media": "ici",
+            "publie_le": "2026-12-16"
+          },
+          "qualite": "propos rapportés par ici",
+          "a_propos": "antécédents judiciaires du mis en cause",
+          "citations": [
+            {
+              "pour": "antécédents judiciaires du mis en cause",
+              "texte": "Il n'a aucun antécédent judiciaire"
             }
           ],
           "validation": "POSITION_ATTRIBUEE",
