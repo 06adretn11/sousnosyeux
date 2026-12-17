@@ -2919,6 +2919,40 @@
       }
     },
     {
+      "id": "8f3d8824b0a5",
+      "nature": "parole",
+      "libelle": "Parole attribuée — cette maman : « On a pris le temps de le remettre en liberté, mais des enfants n'ont pas encore été reçus pour porter plainte »",
+      "realisation": "inconnue",
+      "portee": "établissement",
+      "acteur": "cette maman",
+      "territoire": null,
+      "date": null,
+      "periode": null,
+      "source": {
+        "media": "ici",
+        "url": "https://www.ici.fr/nouvelle-aquitaine/charente-16/angouleme/des-parents-manifestent-apres-la-liberation-d-un-enseignant-accuse-d-agressions-sexuelles-sur-des-enfants-a-soyaux-3594432",
+        "publie_le": "2026-12-16"
+      },
+      "parole": {
+        "acteur": "cette maman",
+        "qualite": null,
+        "citations": [
+          {
+            "texte": "On a pris le temps de le remettre en liberté, mais des enfants n'ont pas encore été reçus pour porter plainte"
+          }
+        ],
+        "extrait_partiel": false,
+        "contexte": "propos rapportés par le média, locuteur et qualité tels qu’écrits."
+      },
+      "etablissement": "école maternelle Julie-Victoire Daubié",
+      "case_id": "FR-2026-0137",
+      "event_id": null,
+      "destinations": {
+        "fiche": "FR-2026-0137",
+        "hubs": []
+      }
+    },
+    {
       "id": "8f9ed2b88987",
       "nature": "parole",
       "libelle": "Parole attribuée — Arnaud Gallais, cofondateur de Mouv’Enfants : « Nous pensons bien entendu aux victimes de violences physiques, psychologiques, de torture et de barbarie »",
@@ -4005,7 +4039,7 @@
       },
       "etablissement": "école maternelle Julie-Victoire Daubié",
       "case_id": "FR-2026-0137",
-      "event_id": null,
+      "event_id": "d533f367-456e-4050-bc36-3458bdd0748a",
       "destinations": {
         "fiche": "FR-2026-0137",
         "hubs": []
