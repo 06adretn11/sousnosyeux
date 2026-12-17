@@ -38,6 +38,8 @@ const etat = (c: any) => {
 };
 const dateEvo = (d: string) => (/^\d{4}-\d{2}-\d{2}$/.test(d) ? dateLongue(d) : libelleDate(d, 'evenement'));
 const lienDossier = (s: string) => (brouillon ? `/brouillons/territoires/dossier-${s}/` : cheminDossier(s));
+// Jamais de lien public vers un dossier non servi (constaté au GO du 16/12 : « Voir le dossier dédié » → /territoires/paris-7e-15e/, non publié).
+const dossierServi = (s: string) => { if (brouillon) return true; try { return chargerHub(s).matiere.dossier_editorial?.statut === 'publie'; } catch { return false; } };
 // Dossier périscolaire parisien ↔ hub Paris (arbitrage du 15/12) : le suivi des mesures et des retours des collectifs vit sur le hub ; lien seulement si servi.
 const lienHubParis = slug === 'paris-11e' ? lienPage('paris', pageParis, { brouillon }) : null;
 const autres = (de.voir_aussi ?? []).map((s: string) => { try { const x = chargerHub(s).matiere.dossier_editorial; return x && (x.statut === 'publie' || brouillon) ? { s, titre: x.titre } : null; } catch { return null; } }).filter(Boolean);
@@ -125,10 +127,10 @@ const sommaireDossier = [
               <dt>{a.nom} <span class="cat">{a.categorie}</span></dt>
               <dd>
                 {a.role} {a.sources?.length > 0 && <span class="src">(<Src l={a.sources} />)</span>}
-                {(a.site || a.voir_dossier) && (
+                {(a.site || (a.voir_dossier && dossierServi(a.voir_dossier))) && (
                   <span class="liens">
                     {a.site && <a href={a.site.url} target="_blank" rel="noopener noreferrer">{a.site.libelle} ↗</a>}
-                    {a.voir_dossier && <a href={lienDossier(a.voir_dossier)}>Voir le dossier dédié →</a>}
+                    {a.voir_dossier && dossierServi(a.voir_dossier) && <a href={lienDossier(a.voir_dossier)}>Voir le dossier dédié →</a>}
                   </span>
                 )}
               </dd>

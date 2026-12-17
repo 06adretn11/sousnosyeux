@@ -168,7 +168,8 @@ t('GO indépendants : la page parents se publie sans le hub, et le hub sans la p
   const parentsGo = go(PAGES['ressources-parents']);
   assert.equal(pageServie('ressources-parents', parentsGo), true);
   assert.equal(pageServie('paris', PAGES.paris), PAGES.paris.statut === 'publie');
-  assert.equal(lienPage('paris', PAGES.paris.statut === 'publie' ? PAGES.paris : { ...PAGES.paris, statut: 'a_valider' }), null, 'hub non servi : aucun lien');
+  assert.equal(lienPage('paris', { ...PAGES.paris, statut: 'a_valider' }), null, 'hub non servi : aucun lien');
+  if (PAGES.paris.statut === 'publie') assert.equal(lienPage('paris', PAGES.paris), '/territoires/paris/', 'hub servi : lien public');
   assert.equal(pageServie('paris', go(PAGES.paris)), true);
   assert.equal(pageServie('ressources-parents', { ...PAGES['ressources-parents'], statut: 'a_valider' }), false);
 });

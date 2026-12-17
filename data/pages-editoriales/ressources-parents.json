@@ -3,9 +3,9 @@
     "role": "Page éditoriale pérenne /ressources/parents/ (scripts/lib/pages-editoriales.mjs). Texte : dossier d'exécution Growth du 14/12/2026, §1.2. Un élément `a_verifier: true` est montré en brouillon et retiré du rendu public.",
     "go": "Passer `statut` à 'publie' et renseigner `verifie_le` (date de recette effective) — la fusion de la PR vaut GO."
   },
-  "statut": "a_valider",
+  "statut": "publie",
   "redige_le": "2026-12-14",
-  "verifie_le": null,
+  "verifie_le": "2026-12-15",
   "titre": "Protection des enfants : ressources et questions pour les parents | SousNosYeux",
   "description": "Des initiatives à découvrir pour s’informer et dialoguer avec les lieux d’accueil des enfants : le guide Protéger nos enfants, d’autres ressources, et les contacts utiles en cas d’inquiétude.",
   "h1": "Protection des enfants : des ressources pour les parents",

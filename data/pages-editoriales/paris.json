@@ -11,10 +11,10 @@
     "comptes": "Lien social affiché seulement si l’identifiant est confirmé pour la plateforme : lien depuis le site de l’acteur, déclaration de l’acteur à SNY (associations-watchlist), ou lecture Business Discovery corroborée par une source tierce. Champ `verifie` = preuve. Jamais d’identifiant deviné.",
     "chapo_avant_passe_ux_15_12": "Les révélations concernant des violences dans les lieux d’accueil des enfants à Paris ont conduit à de nombreuses annonces, mobilisations et interrogations. Où en sont les procédures ? Quelles mesures ont été décidées ? Que disent les familles de leur mise en œuvre ? SousNosYeux rassemble les informations publiques disponibles et souhaite en suivre les évolutions dans la durée."
   },
-  "statut": "a_valider",
+  "statut": "publie",
   "redige_le": "2026-12-14",
-  "verifie_le": null,
-  "coordonnees_verifiees_le": null,
+  "verifie_le": "2026-12-15",
+  "coordonnees_verifiees_le": "2026-12-17",
   "titre": "Périscolaire à Paris : mesures, collectifs et suivi des affaires | SousNosYeux",
   "description": "Après les affaires du périscolaire parisien : les mesures annoncées par la Ville, ce qu’en disent les collectifs de parents, les travaux institutionnels et les affaires documentées, chacune avec ses sources.",
   "h1": "Périscolaire à Paris : après les affaires, qu’est-ce qui change ?",
