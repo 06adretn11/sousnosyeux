@@ -3457,6 +3457,40 @@
       }
     },
     {
+      "id": "b1c74d3255b1",
+      "nature": "parole",
+      "libelle": "Parole attribuée — cette maman : « Pour ma part, je voulais faire un complément de plainte pour des nouveaux faits que ma fille m'a racontés. Pour l'instant je ne peux pas, ils m'ont dit d'attendre qu'un juge d'instruction me recontacte. C'est pour cela qu'on est révoltés, on est abandonnés »",
+      "realisation": "inconnue",
+      "portee": "établissement",
+      "acteur": "cette maman",
+      "territoire": null,
+      "date": null,
+      "periode": null,
+      "source": {
+        "media": "ici",
+        "url": "https://www.ici.fr/nouvelle-aquitaine/charente-16/angouleme/des-parents-manifestent-apres-la-liberation-d-un-enseignant-accuse-d-agressions-sexuelles-sur-des-enfants-a-soyaux-3594432",
+        "publie_le": "2026-12-16"
+      },
+      "parole": {
+        "acteur": "cette maman",
+        "qualite": null,
+        "citations": [
+          {
+            "texte": "Pour ma part, je voulais faire un complément de plainte pour des nouveaux faits que ma fille m'a racontés. Pour l'instant je ne peux pas, ils m'ont dit d'attendre qu'un juge d'instruction me recontacte. C'est pour cela qu'on est révoltés, on est abandonnés"
+          }
+        ],
+        "extrait_partiel": false,
+        "contexte": "propos rapportés par le média, locuteur et qualité tels qu’écrits."
+      },
+      "etablissement": "école maternelle Julie-Victoire Daubié",
+      "case_id": "FR-2026-0137",
+      "event_id": null,
+      "destinations": {
+        "fiche": "FR-2026-0137",
+        "hubs": []
+      }
+    },
+    {
       "id": "b220170fd37f",
       "nature": "parole",
       "libelle": "Parole attribuée — l'avocate : « La responsable du périscolaire a transféré cet animateur des petites sections pour qu'il s'occupe des enfants de quatre ans »",
@@ -3955,6 +3989,29 @@
       }
     },
     {
+      "id": "cc7d7496276a",
+      "nature": "mobilisation",
+      "libelle": "Selon la presse, des parents et des enseignants ont tenu un rassemblement.",
+      "realisation": "réalisée",
+      "portee": "établissement",
+      "acteur": "parents, enseignants",
+      "territoire": null,
+      "date": "2026-12-10",
+      "periode": "2026-12",
+      "source": {
+        "media": "ici",
+        "url": "https://www.ici.fr/nouvelle-aquitaine/charente-16/angouleme/des-parents-manifestent-apres-la-liberation-d-un-enseignant-accuse-d-agressions-sexuelles-sur-des-enfants-a-soyaux-3594432",
+        "publie_le": "2026-12-16"
+      },
+      "etablissement": "école maternelle Julie-Victoire Daubié",
+      "case_id": "FR-2026-0137",
+      "event_id": null,
+      "destinations": {
+        "fiche": "FR-2026-0137",
+        "hubs": []
+      }
+    },
+    {
       "id": "cd1652ab6f0a",
       "nature": "mobilisation",
       "libelle": "Selon la presse, des parents ont annoncé une mobilisation.",
@@ -4330,6 +4387,40 @@
             "groupe": "Familles, avocats, syndicats, associations"
           }
         ]
+      }
+    },
+    {
+      "id": "f274eb814f57",
+      "nature": "parole",
+      "libelle": "Parole attribuée — la banderole portée par quatre maman de l'école Julie-Victoire Daubié de Soyaux : « A trois ans, on est innocent »",
+      "realisation": "inconnue",
+      "portee": "établissement",
+      "acteur": "la banderole portée par quatre maman de l'école Julie-Victoire Daubié de Soyaux",
+      "territoire": null,
+      "date": "2026-12-16",
+      "periode": null,
+      "source": {
+        "media": "ici",
+        "url": "https://www.ici.fr/nouvelle-aquitaine/charente-16/angouleme/des-parents-manifestent-apres-la-liberation-d-un-enseignant-accuse-d-agressions-sexuelles-sur-des-enfants-a-soyaux-3594432",
+        "publie_le": "2026-12-16"
+      },
+      "parole": {
+        "acteur": "la banderole portée par quatre maman de l'école Julie-Victoire Daubié de Soyaux",
+        "qualite": null,
+        "citations": [
+          {
+            "texte": "A trois ans, on est innocent"
+          }
+        ],
+        "extrait_partiel": false,
+        "contexte": "propos rapportés par le média, locuteur et qualité tels qu’écrits."
+      },
+      "etablissement": "école maternelle Julie-Victoire Daubié",
+      "case_id": "FR-2026-0137",
+      "event_id": null,
+      "destinations": {
+        "fiche": "FR-2026-0137",
+        "hubs": []
       }
     },
     {
