@@ -1977,6 +1977,40 @@
       }
     },
     {
+      "id": "5a4f5853bbae",
+      "nature": "parole",
+      "libelle": "Parole attribuée — Arnaud Gallais, cofondateur de Mouv’Enfants : « Nous pensons bien entendu aux victimes de violences physiques, psychologiques, de torture et de barbarie »",
+      "realisation": "inconnue",
+      "portee": "établissement",
+      "acteur": "Arnaud Gallais",
+      "territoire": null,
+      "date": "2025-04-18",
+      "periode": null,
+      "source": {
+        "media": "20 Minutes",
+        "url": "https://www.20minutes.fr/societe/4149187-20250418-ecole-privee-saint-dominique-neuilly-entendait-violence-travers-murs",
+        "publie_le": "2025-04-18"
+      },
+      "parole": {
+        "acteur": "Arnaud Gallais",
+        "qualite": "cofondateur de Mouv’Enfants",
+        "citations": [
+          {
+            "texte": "Nous pensons bien entendu aux victimes de violences physiques, psychologiques, de torture et de barbarie"
+          }
+        ],
+        "extrait_partiel": false,
+        "contexte": "propos rapportés par le média, locuteur et qualité tels qu’écrits."
+      },
+      "etablissement": "Institution Saint-Dominique",
+      "case_id": "FR-2026-0022",
+      "event_id": null,
+      "destinations": {
+        "fiche": "FR-2026-0022",
+        "hubs": []
+      }
+    },
+    {
       "id": "5e4e609e804f",
       "nature": "parole",
       "libelle": "Parole attribuée — parente d'élève : « On nous a juste dit que certains faits auraient eu lieu l'année dernière et en ce qui concerne le troisième animateur, les faits qui remontent à septembre de cette année »",
