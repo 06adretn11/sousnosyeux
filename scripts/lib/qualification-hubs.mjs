@@ -28,11 +28,18 @@ export const PERIMETRES_REDIGES = {
  * dans la zone du dossier (une mesure de la Ville de Paris, une mobilisation à l'échelle de Paris…), dans un bloc existant.
  */
 export const DOSSIERS_EDITORIAUX = {
-  // `zone` du DOSSIER (son sujet : le périscolaire de toute la Ville), distincte de celle de l'accès territorial Paris 11e servi tant que le dossier n'a pas de GO.
-  'paris-11e': { lien: ['institutionnel', 'organisationnel'], accueille: 'territoire', zone: { ville: 'paris' } },
+  // `zone` du DOSSIER (son sujet : le périscolaire de toute la Ville), distincte de celle de l'accès territorial Paris 11e.
+  // `chemin` (arbitrage du 15/12/2026, PR 218) : le dossier est servi sous le hub Paris, à /territoires/paris/periscolaire/, et NE remplace PLUS l'accès
+  // Paris 11e (/territoires/paris-11e/ garde sa page et ses liens entrants). Le slug de matière reste `paris-11e` (data/hub-matiere/paris-11e.json, lu par les fiches).
+  'paris-11e': { lien: ['institutionnel', 'organisationnel'], accueille: 'territoire', zone: { ville: 'paris' }, chemin: '/territoires/paris/periscolaire/' },
   // Pas de zone : rien ne s'y insère d'office ; les informations de ses deux affaires sont signalées « à examiner pour le dossier » (destinations.mjs).
   'paris-7e-15e': { lien: ['organisationnel', 'judiciaire', 'sociétal'], accueille: 'aucune' },
 };
+
+/** URL publique d'un dossier éditorial (après GO) : son `chemin` déclaré, sinon /territoires/<slug>/. Seule source de cette URL (pages, fiches, messages de Maintenance). */
+export const cheminDossier = (slug) => DOSSIERS_EDITORIAUX[slug]?.chemin ?? `/territoires/${slug}/`;
+/** Le dossier a-t-il sa propre route (hors de /territoires/<slug>/) ? Alors la route [hub] ne le sert jamais à la place du territoire du même slug. */
+export const dossierARouteDediee = (slug) => !!DOSSIERS_EDITORIAUX[slug]?.chemin;
 
 /**
  * Dossiers éditoriaux PUBLIÉS et les affaires qu'ils rattachent : { slug: { titre, ids } }. `lire(chemin)` rend le JSON ou null (injecté : module pur).

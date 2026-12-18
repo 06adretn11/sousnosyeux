@@ -29,6 +29,8 @@ import '@fontsource/playfair-display/latin-ext-400-italic.css';
 
 import { jsonPourScript } from '../../../scripts/lib/json-script.mjs';
 import Social from '../components/Social.astro';
+import { lienPage } from '../../../scripts/lib/pages-editoriales.mjs';
+import pageParents from '../../../data/pages-editoriales/ressources-parents.json';
 
 const { title, description, variant = 'page', noindex = false, jsonld } = Astro.props;
 const path = Astro.url.pathname.replace(/\/+$/, '') || '/';
@@ -53,9 +55,12 @@ const ldDefaut = noindex ? null : {
 const ld = jsonld ? jsonPourScript(jsonld) : ldDefaut ? jsonPourScript(ldDefaut) : null;
 
 // Liens internes sous leur forme canonique (barre finale) : aucune redirection 307 depuis le menu.
+// « Ressources parents » n'entre dans le menu qu'une fois la page servie (GO consigné) : jamais de lien public vers une page non générée.
+const navParents = lienPage('ressources-parents', pageParents);
 const nav = [
   { href: '/', label: 'Carte', cta: false },
   { href: '/territoires/', label: 'Territoires', cta: false },
+  ...(navParents ? [{ href: navParents, label: 'Ressources parents', cta: false }] : []),
   { href: '/le-projet/', label: 'Le projet', cta: false },
   { href: '/methodologie/', label: 'Méthodologie', cta: false },
   { href: '/mentions-legales/', label: 'Mentions légales', cta: false },
@@ -110,6 +115,7 @@ const isActive = (href: string) => {
                 : n.href === '/' ? 'nav-carte'
                 : n.href === '/methodologie/' ? 'nav-methodo'
                 : n.href === '/territoires/' ? 'nav-methodo'
+                : n.href === '/ressources/parents/' ? 'nav-methodo'
                 : n.href === '/le-projet/' ? 'nav-methodo'
                 : undefined;
               return (

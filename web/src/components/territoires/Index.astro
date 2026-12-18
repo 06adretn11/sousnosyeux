@@ -5,8 +5,10 @@
 // Aucun libellé technique (densité, composition) : le lecteur voit ce qu'est la page, pas comment elle a été produite.
 import { affairesDuPerimetre } from '../../lib/territoires';
 import { chargerHub } from '../../lib/hub-matiere';
-import { DOSSIERS_EDITORIAUX } from '../../../../scripts/lib/qualification-hubs.mjs';
+import { DOSSIERS_EDITORIAUX, cheminDossier } from '../../../../scripts/lib/qualification-hubs.mjs';
 import evenementsDoc from '../../../../data/evenements.json';
+import { lienPage } from '../../../../scripts/lib/pages-editoriales.mjs';
+import paris from '../../../../data/pages-editoriales/paris.json';
 
 interface Props { base?: string; publique?: boolean }
 const { base = '/brouillons/territoires', publique = false } = Astro.props;
@@ -16,8 +18,10 @@ const pluriel = (n: number) => `${n} affaire${n > 1 ? 's' : ''} publiée${n > 1 
 
 // Dossiers : publiés (public) ; en prévisualisation, aussi ceux en attente de GO, marqués comme tels.
 const dossiers = Object.keys(DOSSIERS_EDITORIAUX).map((s) => ({ s, de: chargerHub(s).matiere.dossier_editorial })).filter((x) => x.de && (x.de.statut === 'publie' || !publique))
-  .map(({ s, de }) => ({ href: publique ? `${base}/${s}/` : `${base}/dossier-${s}/`, t: de.titre, k: de.statut === 'publie' ? 'Dossier éditorial' : 'Dossier · en attente de GO',
+  .map(({ s, de }) => ({ href: publique ? cheminDossier(s) : `${base}/dossier-${s}/`, t: de.titre, k: de.statut === 'publie' ? 'Dossier éditorial' : 'Dossier · en attente de GO',
     d: `${de.affaires.length} affaires rattachées par un lien documenté. ${de.chapo.split('. ')[0]}.` }));
+// Hub transversal Paris (page éditoriale, pas un dossier d'affaires) : carte publique seulement si la page est servie ; en prévisualisation, « en attente de GO ».
+const hubParis = lienPage('paris', paris, { brouillon: !publique });
 const territoires = [
   ...Object.entries(REDIGES).map(([s, t]) => ({ s, t, b: base })),
   // Regroupements composés : pas de vue de prévisualisation, la page publique fait foi.
@@ -34,6 +38,17 @@ const territoires = [
     une même organisation, une même réponse institutionnelle). Un <strong>accès territorial</strong> liste simplement les affaires publiées d’un territoire :
     il ne suggère ni lien entre elles, ni phénomène local. Les nombres décrivent la couverture de sousnosyeux, pas la réalité des territoires.
   </p>
+
+  {hubParis && (
+    <>
+      <h2>Suivre les changements</h2>
+      <div class="cartes">
+        <a class="carte dossier" href={hubParis}><span class="k">{paris.statut === 'publie' ? 'Paris · mesures et suivi' : 'Paris · en attente de GO'}</span>
+          <strong>Périscolaire à Paris : après les affaires, qu’est-ce qui change ?</strong>
+          <span class="d">Mesures annoncées par la Ville, retours des collectifs et affaires documentées à Paris, chacune avec ses sources.</span></a>
+      </div>
+    </>
+  )}
 
   {dossiers.length > 0 && (
     <>

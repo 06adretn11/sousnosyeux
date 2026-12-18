@@ -10,6 +10,10 @@ import { casesParIds, libelleStatut, statutCat, statutCourant, dossierDepasse } 
 import { chargerHub, libelleDate, TYPE_LABELS } from '../../lib/hub-matiere';
 import { dateLongue } from '../../lib/etat-wording';
 import { jsonPourScript } from '../../../../scripts/lib/json-script.mjs';
+import { lienPage } from '../../../../scripts/lib/pages-editoriales.mjs';
+import pageParis from '../../../../data/pages-editoriales/paris.json';
+// Lien vers le hub Paris : seulement s'il est servi (ou en prévisualisation) — jamais de lien public vers une page non générée.
+const lienHubParis = lienPage('paris', pageParis, { brouillon: Astro.url.pathname.startsWith('/brouillons') });
 
 const { matiere } = chargerHub('paris-11e');
 const cases = casesParIds(matiere.ordre);
@@ -47,6 +51,7 @@ const pins = groupes.map((g) => ({
 <div class="terr">
   <p class="eyebrow">Paris 11e arrondissement</p>
   <h1>Comprendre les affaires du 11e arrondissement</h1>
+  {lienHubParis && <p class="lien-paris">À l’échelle de Paris : <a href={lienHubParis}>mesures de la Ville, retours des collectifs et affaires parisiennes →</a></p>}
 
 
   <Reperes r={matiere.reperes}>
