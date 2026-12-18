@@ -297,7 +297,13 @@ function messageFicheMiseAJour(p) {
   const etatApres = (m.etat_apres || x.resume || []).slice(0, 3), etatAvant = m.etat_avant || [];
   const etatChange = !!m.etat_change && JSON.stringify(etatAvant) !== JSON.stringify(etatApres);
   // Telegram refuse un message de plus de 4096 caractères : on réduit le détail des AJOUTS et des mentions secondaires, jamais les retraits ni les points à trancher.
-  const construire = ({ na, ca, att, ct }) => [
+  // Correction ciblée : justification et source COMMUNES à tous les passages (cas usuel : la même date corrigée à deux endroits) → dites une seule fois.
+  const corr = m.corrections || [];
+  const motifDe = (k) => `${k.justification}\u0000${k.source?.url || ''}\u0000${k.source?.publie_le || ''}`;
+  const motifCommun = corr.length > 1 && new Set(corr.map(motifDe)).size === 1;
+  const lignesMotif = (k, pre) => [`${pre}Justification${motifCommun ? ` (commune aux ${corr.length} passages)` : ''} : ${esc(k.justification)}`,
+    `${pre}Source : ${esc(k.source?.media || '')}${k.source?.publie_le ? ' (' + esc(k.source.publie_le) + ')' : ''} → ${esc(k.source?.url || '')}`];
+  const construire = ({ na, ca, att, ct, cp }) => [
     `🔄 <b>MISE À JOUR DE FICHE À APPROUVER</b> · ${esc(x.case_id)}`,
     '',
     `<b>${esc(p.etablissement)}</b> · ${esc(p.commune)}`,
@@ -311,9 +317,11 @@ function messageFicheMiseAJour(p) {
     ...(etatChange ? etatAvant.slice(0, 1).map((l) => `  Avant : ${esc(cut(l, 110))}`) : []),
     '',
     // CORRECTION CIBLÉE (RM-20261218-03) : chaque passage corrigé, tel quel avant et après, avec sa justification et sa source — jamais tronqué en silence.
-    ...((m.corrections || []).length ? ['<b>✏️ Correction ciblée</b> (seuls ces passages changent ; tout le reste de la fiche est identique à la version publique)',
-      ...m.corrections.flatMap((k) => [`• Champ : <code>${esc(k.champ)}</code>`, `  Avant : « ${esc(cut(k.passage_avant, 420))} »`, `  Après : « ${esc(cut(k.passage_apres, 420))} »`,
-        `  Modification : « ${esc(k.avant)} » → « ${esc(k.apres)} »`, `  Justification : ${esc(k.justification)}`, `  Source : ${esc(k.source?.media || '')}${k.source?.publie_le ? ' (' + esc(k.source.publie_le) + ')' : ''} → ${esc(k.source?.url || '')}`]), ''] : []),
+    // Seuls les PASSAGES se raccourcissent avec le palier (« … » visible) ; la modification exacte, la justification et la source restent entières.
+    ...(corr.length ? ['<b>✏️ Correction ciblée</b> (seuls ces passages changent ; tout le reste de la fiche est identique à la version publique)',
+      ...corr.flatMap((k) => [`• Champ : <code>${esc(k.champ)}</code>`, `  Avant : « ${esc(cut(k.passage_avant, cp))} »`, `  Après : « ${esc(cut(k.passage_apres, cp))} »`,
+        `  Modification : « ${esc(k.avant)} » → « ${esc(k.apres)} »`, ...(motifCommun ? [] : lignesMotif(k, '  '))]),
+      ...(motifCommun ? lignesMotif(corr[0], '') : []), ''] : []),
     '<b>Retiré ou à trancher</b>',
     ...(retirees.length ? retirees.slice(0, 4).map((e) => `➖ Retirée : ${esc(cut(e.texte, 130))}\n   Motif : ${esc(e.motif || 'AUCUN MOTIF ÉTABLI — à refuser')}`) : ['Aucune étape, source ni position de la version approuvée n’est retirée.']),
     ...(m.sources_retirees || []).slice(0, 2).map((s) => `➖ Source retirée : ${esc(s.media || '')} → ${esc(s.url)}`),
@@ -349,7 +357,7 @@ function messageFicheMiseAJour(p) {
     '🟡 REVIEW : rien publié, la version actuelle reste en ligne · ⛔ REJECT : cette mise à jour est écartée, la version actuelle reste en ligne.',
   ].filter((l, i, a) => l !== '' || a[i - 1] !== '').join('\n').replace(/\n{3,}/g, '\n\n');
   let msg = '';
-  for (const niveau of [{ na: 4, ca: 220, att: 4, ct: 200 }, { na: 3, ca: 160, att: 3, ct: 160 }, { na: 2, ca: 120, att: 3, ct: 130 }, { na: 1, ca: 90, att: 3, ct: 110 }, { na: 0, ca: 60, att: 3, ct: 90 }]) {
+  for (const niveau of [{ na: 4, ca: 220, att: 4, ct: 200, cp: 420 }, { na: 3, ca: 160, att: 3, ct: 160, cp: 320 }, { na: 2, ca: 120, att: 3, ct: 130, cp: 240 }, { na: 1, ca: 90, att: 3, ct: 110, cp: 180 }, { na: 0, ca: 60, att: 3, ct: 90, cp: 140 }]) {
     msg = construire(niveau);
     if (msg.length <= 3900) break;
   }
