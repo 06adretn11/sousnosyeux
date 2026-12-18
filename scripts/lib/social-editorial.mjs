@@ -14,6 +14,7 @@
 import { hashDossier, urlsDe, MEDIAS_PAYANTS } from './fiche-page.mjs';
 import { RE_NOMBRE_ENFANTS, RE_AGE_ENFANT, RE_AGE_MIS_EN_CAUSE, RE_PROCHE_VICTIME } from './fiche-extraction.mjs';
 import { lienDiffusion, LIMITE_X, LONGUEUR_LIEN_X, STATUTS_DIFFUSABLES, statutDiffusable, rang } from './diffusion-sociale.mjs';
+import { titreEditorial } from './format-abonnement.mjs';
 
 export const VERSION = 'pilote-social-v4.1';
 export const FAMILLES = Object.freeze(['nouvelle_affaire', 'evolution', 'declaration_association', 'declaration_victime']);
@@ -96,6 +97,13 @@ export const GABARITS = Object.freeze({
   source_ig: 'Source : {media}, {date}.',
   suivi_ig: 'Retrouvez la chronologie de cette affaire, ses évolutions judiciaires et les sources sur Sous nos yeux : sousnosyeux.org',
   suivi_ig_bio: 'Retrouvez la chronologie de cette affaire, ses évolutions judiciaires et les sources sur Sous nos yeux : sousnosyeux.org (lien en bio).',
+  // FORMAT EXPÉRIMENTAL « ABONNEMENT » (15/12/2026, scripts/lib/format-abonnement.mjs) — seulement pour les affaires de data/social-format-abonnement.json.
+  // {titre} : table fixe (type d'affaire × structure, faits allégués) ; {libelle} : table fixe LIBELLES. La ligne « recensée » distingue l'entrée dans le recensement d'un fait récent.
+  titre_abo: '{titre} : {libelle}.',
+  recensee_abo: 'Nouvelle affaire recensée par Sous nos yeux.',
+  accroche_abo_sans_dep: '{commune}, {etablissement}.',
+  accroche_abo: '{commune} ({departement}), {etablissement}.', // le statut est déjà dans le titre : l'accroche ne garde que le lieu (champ libelle conservé pour le visuel)
+  cta_abo: 'Abonnez-vous pour suivre les suites de cette affaire : Sous nos yeux relaie les évolutions documentées par la presse.',
 });
 // Bio d'@sousnosyeux_org constatée SANS lien vers sousnosyeux.org le 04/12/2026 : passer à true UNIQUEMENT après avoir ajouté le lien dans la bio (et constaté qu'il s'affiche).
 export const BIO_INSTAGRAM_AVEC_LIEN = false;
@@ -500,7 +508,7 @@ export function interetConcret(citation) {
  * @param {{scenario:object, M:object, publiques:Map, site:string}} a — M = matiereApprouvee(...)
  * @returns {{etat:string, motifs:string[], attention:string[], x:object, facebook:object, preuves:object[], sourcePrincipale:object|null}}
  */
-export function composerPilote({ scenario, M, publiques, site, redirections = {}, ajout = false }) {
+export function composerPilote({ scenario, M, publiques, site, redirections = {}, ajout = false, abonnement = null }) {
   const bloque = [], attention = [], notes = [];
   const e = M.entree;
   const out = (extra = {}) => ({ etat: 'BLOQUE', motifs: bloque, attention, x: { etat: 'BLOQUE', motifs: ['scénario bloqué'] }, facebook: { etat: 'BLOQUE', motifs: ['scénario bloqué'] }, preuves: [], sourcePrincipale: null, ...extra });
@@ -689,7 +697,9 @@ export function composerPilote({ scenario, M, publiques, site, redirections = {}
   const type = scenario.famille === 'evolution' ? 'case_update' : 'new_case';
   const fiche = !!M.empreinte;
   const lien = (canal) => lienDiffusion({ site, case_id: e.case_id, type, statut: scenario.famille === 'evolution' ? evt?.statut : null, canal, fiche });
-  const sourceSeg = (s) => seg('source_fb', { media: champ(s.media, 'source.media'), date: champ(dateLongue(s.publie_le) ?? 'date non précisée', 'source.date'), url: champ(s.url, 'source.url') }, 'attribution');
+  // Format « abonnement » (15/12) : la ligne « Source » nomme et date le média SANS l'adresse — le lien direct de l'article va dans le premier commentaire. Même gabarit
+  // qu'Instagram (source_ig) : l'adresse reste dans le champ `url`, qui prouve le rattachement et que le contrôleur vérifie, mais n'est pas rendue.
+  const sourceSeg = (s) => seg(abonnement ? 'source_ig' : 'source_fb', { media: champ(s.media, 'source.media'), date: champ(dateLongue(s.publie_le) ?? 'date non précisée', 'source.date'), url: champ(s.url, 'source.url') }, 'attribution');
 
   // V4 — OBJET DE LA PROCÉDURE (accroche) : extrait exact d'une phrase approuvée qui énonce CE statut. Pour une évolution, seulement dans le fait de CET événement.
   const statutQ = evt?.statut ?? e.statut_judiciaire;
@@ -788,10 +798,13 @@ export function composerPilote({ scenario, M, publiques, site, redirections = {}
   const accrocheFb = qualifChamp ? seg('accroche_fb_qualif', { ...lieuChamps, ...qualifChamp }, 'accroche', preuve(Q, srcQ, `${validationDe(Q.origine)} — extrait exact`)) : seg('accroche_fb', lieuChamps, 'accroche');
   // D (11/12) : affaire ancienne mise en ligne récemment — l'en-tête dit l'ajout sur SNY et la date de l'information (article lié), avant tout le reste, sur chaque canal.
   const entete = ajout && scenario.famille === 'nouvelle_affaire' && dateLongue(srcLien?.publie_le) ? seg('entete_ajout', { date: champ(dateLongue(srcLien.publie_le), 'source.date') }, 'entete') : null; // rôle propre : l'accroche (lieu, libellé) reste celle que lit le visuel
-  const fbBase = [...(entete ? [[entete]] : []), [accrocheFb], fbFaits];
+  // Format « abonnement » : le titre éditorial avant le lieu ; « nouvelle affaire recensée » (sauf ajout, déjà dit par l'en-tête) ; le contexte réduit à une phrase.
+  const titreAbo = abonnement ? [seg('titre_abo', { titre: champ(abonnement, 'table:titre_editorial(entree)'), libelle: lieuChamps.libelle }, 'titre'), ...(!entete && scenario.famille === 'nouvelle_affaire' ? [seg('recensee_abo', {}, 'entete')] : [])] : null;
+  // Format « abonnement » : l'appel à s'abonner juste après la localisation (15/12, Adrien), avant les faits.
+  const fbBase = [...(entete ? [[entete]] : []), ...(titreAbo ? [titreAbo, [seg(e.departement ? 'accroche_abo' : 'accroche_abo_sans_dep', lieuChamps, 'accroche')], [seg('cta_abo', {}, 'cta')]] : [[accrocheFb]]), fbFaits];
   // La situation d'une déclaration n'est jamais retirée (elle distingue la procédure) ; le reste du contexte l'est, du dernier au premier.
   const garde = situationDecl ? 1 : 0;
-  let fbCtx = [...fbContexte];
+  let fbCtx = abonnement ? fbContexte.slice(0, Math.max(1, garde)) : [...fbContexte];
   const sourcesFb = () => {
     const vues = new Set(); const l = [];
     // V4.1 (S01) : une ligne « Source » par média NOMMÉ dans le fait (« Selon France 3 et Le Figaro » → les deux articles), puis par phrase de contexte.
@@ -809,7 +822,7 @@ export function composerPilote({ scenario, M, publiques, site, redirections = {}
   let fbParas = assembler();
   while (longueurX(rendre(fbParas)) > LIMITE_FB_LISIBLE && fbCtx.length > garde) { fbCtx = fbCtx.slice(0, -1); fbParas = assembler(); }
   // V4.1 : CHAQUE article lié est contrôlé (pas seulement le premier) — un article lu en partie reste lié s'il est nommé, mais part en revue humaine.
-  const liesFb = fbParas.flat().filter((s) => s.gabarit === 'source_fb').map((s) => M.sources.get(s.champs.url.valeur)).filter(Boolean);
+  const liesFb = fbParas.flat().filter((s) => s.gabarit === 'source_fb' || s.gabarit === 'source_ig').map((s) => M.sources.get(s.champs.url.valeur)).filter(Boolean);
   // D8 : les points de revue des gardes (fonction unique…) sont recalculés sur le TEXTE FINAL du canal — toute phrase reprise, même par un chemin qui ne relaie pas l'attention.
   const revueTexte = (t) => gardes(String(t).replace(/https?:\/\/\S+/g, ''), e).attention;
   const fbTexte = rendre(fbParas);
@@ -865,7 +878,8 @@ export function composerPilote({ scenario, M, publiques, site, redirections = {}
       : seg('phrase', { phrase: champ(court, `extrait:${origine}`) }, 'fait', entier.preuve));
     return res.filter((s) => s.gabarit === 'phrase_selon' || RE_ATTRIBUEE.test(s.texte));
   };
-  const ajoutCourt = (s) => { const src = s.preuve?.source ? M.sources.get(s.preuve.source.url) ?? s.preuve.source : null; if (src && !options.some((o) => o.segs.length === 1 && o.segs[0].texte === s.texte)) ajoutOption([s], src); };
+  // Option marquée « court » : second palier, essayé seulement si AUCUNE option précédente ne tient sous aucune forme de pied (voir la boucle des passes).
+  const ajoutCourt = (s) => { const src = s.preuve?.source ? M.sources.get(s.preuve.source.url) ?? s.preuve.source : null; if (src && !options.some((o) => o.segs.length === 1 && o.segs[0].texte === s.texte)) { const n = options.length; ajoutOption([s], src); if (options.length > n) options[n].court = true; } };
   if (principal[0] && !principal[0].parole && principal[0].texte && !principal[0].origine.startsWith('evenement')) for (const s of segCourt(principal[0].texte, principal[0].origine).slice(1)) ajoutCourt(s);
   if (d && !scenario.famille.startsWith('declaration')) {
     const RANG_E = { plainte: 0, signalement: 0, enquete: 1, garde_a_vue: 1, mise_en_examen: 2, renvoi: 3, audience: 3, decision: 4, appel: 5 };
@@ -894,9 +908,13 @@ export function composerPilote({ scenario, M, publiques, site, redirections = {}
   // Jamais de raccourci de la qualification (D1) ni de réserve retirée. MEILLEURE TENTATIVE : si rien ne tient, la plus courte version fidèle est conservée avec son compte (arbitrage humain).
   // Mandat 04/12 : pour une MÊME option, l'accroche complète si elle tient, sinon la forme courte « A suivre sur SNY ». L'accroche ne déplace JAMAIS un fait plus précis ni la ligne « Source ».
   const suiviLong = e?.statut_judiciaire === 'condamnation définitive' ? 'suivi_x_clos' : 'suivi_x';
+  // Deux paliers (correctif du 18/12, régression du 10/12 — 3b088d8b) : l'arbitrage « X court » ajoute ses options « APRÈS les précédentes (essayées seulement si
+  // elles ne tiennent pas) ». Dans une boucle unique par forme de pied, une option courte qui tenait avec le pied complet passait devant le fait QUALIFIÉ qui ne
+  // tenait qu'avec le pied compact (S01 : qualification complète perdue, D1/V4). Les trois formes sont donc épuisées sur les options d'origine avant le second palier.
+  for (const palier of [options.filter((o) => !o.court), options.filter((o) => o.court)]) {
   for (const forme of ['complet', 'compact', 'court']) {
     const compact = forme !== 'complet', sansSuivi = forme === 'court';
-    parOption: for (const o of options) for (const suivi of (sansSuivi ? [null] : [suiviLong, 'suivi_x_court'])) {
+    parOption: for (const o of palier) for (const suivi of (sansSuivi ? [null] : [suiviLong, 'suivi_x_court'])) {
       // Procédures sœurs : X doit aussi désigner la personne visée par sa fonction, sinon l'option est écartée (défaut v2 S06).
       if (soeurs.length && !RE_DESIGNATION_ROLE.test(o.segs.map((s) => s.texte).join(' '))) { if (!compact && suivi === suiviLong) essais.push('option écartée : procédure non distinguée'); continue; }
       const porteReserve = o.segs.some((s) => RE_RESERVE.test(s.texte));
@@ -907,6 +925,8 @@ export function composerPilote({ scenario, M, publiques, site, redirections = {}
       if (n <= LIMITE_X) { x = { paragraphes: paras, texte: t, repli: o !== options[0], compact, source: o.src, attention: [...new Set([...alerteAcces(o.src), ...revueTexte(t)])] }; break parOption; }
       if (!tentative || n < tentative.longueur) tentative = { texte: t, longueur: n, compact, source: o.src };
     }
+    if (x) break;
+  }
     if (x) break;
   }
   const xRes = x ? { etat: 'OK', ...x } : { etat: 'BLOQUE', motifs: [`aucune version fidèle ne tient en ${LIMITE_X} caractères avec la réserve indispensable et le lien de l’article (essais : ${essais.join(' ; ') || 'aucune option sourcée'})`], tentative };
@@ -920,7 +940,7 @@ export function valeursAutorisees(M, site) {
   const v = new Set();
   const add = (s) => { if (s != null && s !== '') v.add(String(s)); };
   const e = M.entree;
-  if (e) { add(e.commune); add(e.departement); add(e.etablissement); }
+  if (e) { add(e.commune); add(e.departement); add(e.etablissement); add(titreEditorial(e)); }
   if (M.d) {
     for (const t of M.d.etat_actuel || []) add(t);
     if (typeof M.d.accroche_courte === 'string') add(M.d.accroche_courte.trim());

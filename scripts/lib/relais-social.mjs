@@ -16,6 +16,8 @@
 // =====================================================================
 import { createHash } from 'node:crypto';
 import { matiereApprouvee, composerPilote, verifierPost, poidsX, RE_JUGEMENT, typeEtapeRelayee } from './social-editorial.mjs';
+import { formatAbonnementPour, titreEditorial, premierCommentaire } from './format-abonnement.mjs';
+import { MEDIAS_PAYANTS as PAYANTS_COMMENTAIRE } from './fiche-page.mjs';
 import { cleEvenement, evolutionSignificative, ageJours, FENETRE_SOURCE_JOURS, STATUTS_DIFFUSABLES, statutDiffusable, lienDiffusion } from './diffusion-sociale.mjs';
 import { diffuserCanal } from './diffusion-flux.mjs';
 import { dateEcriteDans } from './fiche-extraction.mjs';
@@ -403,7 +405,9 @@ export function composerEvenement(c, compo) {
     const type = t0 === 'audience' ? (/appel/i.test(tx) ? 'audience_appel' : RE_JUGEMENT.test(tx) ? 'audience' : 'audience_simple') : t0;
     M.evenements = [...(M.evenements || []), { event_id: c.event_id, type, statut: entree?.statut_judiciaire ?? null, date: dateEtape(c.etape, M.d) ?? dateEcriteDans(c.etape.texte, c.etape.publie_le), libelle: c.etape.texte, source: { media: c.etape.media, url: c.etape.url, publie_le: c.etape.publie_le } }];
   }
-  let r = composerPilote({ scenario, M, publiques: compo.cases, site: compo.site, redirections: compo.redirections });
+  // Format expérimental « abonnement » (data/social-format-abonnement.json) : titre éditorial en tête, appel à s'abonner ; X hors du test.
+  const abonnement = formatAbonnementPour(c.case_id, entree, compo) ? titreEditorial(entree) : null;
+  let r = composerPilote({ scenario, M, publiques: compo.cases, site: compo.site, redirections: compo.redirections, abonnement });
   const evt = c.type === 'case_update' ? (M.evenements || []).find((x) => x.event_id === c.event_id) ?? null : null;
   // Une audience ANNONCÉE dont la date est atteinte : « est programmé » est périmé et le déroulement n'est pas rapporté — ni « à venir » ni « tenu » ne peut être dit : aucune rédaction automatique.
   const aujourdhui = compo.now.toISOString().slice(0, 10);
@@ -420,7 +424,7 @@ export function composerEvenement(c, compo) {
     const f0 = controlerFraicheur({ source: M.sources.get(r.sourcePrincipale.url) ?? r.sourcePrincipale, dateFait, now: compo.now });
     if (f0.length && f0.every((m) => RE_MOTIF_TEMPS.test(m))) {
       ajout = { depuis: c.premiere_mise_en_ligne_at ?? null };
-      if (dateOuNull(ajout.depuis)) r = composerPilote({ scenario, M, publiques: compo.cases, site: compo.site, redirections: compo.redirections, ajout: true });
+      if (dateOuNull(ajout.depuis)) r = composerPilote({ scenario, M, publiques: compo.cases, site: compo.site, redirections: compo.redirections, ajout: true, abonnement });
     }
   }
   // A (11/12) : fait non daté — la nouveauté doit être démontrée (pas un simple rappel d'une étape déjà documentée par une source plus ancienne).
@@ -434,6 +438,7 @@ export function composerEvenement(c, compo) {
   for (const canal of CANAUX_RELAIS) {
     const p = r[canal];
     const motifs = [];
+    if (abonnement && canal === 'x') motifs.push('format abonnement (expérimental) : X hors du test — aucune proposition X pour cette affaire tant que le test dure');
     if (perime) motifs.push('date annoncée atteinte : la formulation « programmé / prévu » est périmée et aucune source lue ne rapporte le déroulement ni l’issue — ni « à venir » ni « tenu » ne peut être dit (brouillon manuel, source à jour requise)');
     if (r.etat === 'BLOQUE') motifs.push(...r.motifs);
     else if (p.etat !== 'OK') motifs.push(...(p.motifs || ['composition impossible']));
@@ -457,7 +462,9 @@ export function composerEvenement(c, compo) {
     canaux[canal] = { ok: false, motifs: [...new Set(motifs)], ...(tentative ? { tentative } : {}) };
   }
   const lienSny = (canal) => lienDiffusion({ site: compo.site, case_id: c.case_id, type: c.type, statut: evt?.statut ?? c.statut_apres ?? null, canal, fiche: !!M.empreinte });
-  return { famille, M, canaux, evt, entree, fiche_hash: M.empreinte, lien: { x: lienSny('x'), facebook: lienSny('facebook') }, pilote: r, dateFait, exceptionFraicheur, annonce, ajout, rappel, anteriorite, priorite, now: compo.now };
+  // Format « abonnement » : premier commentaire Facebook prêt à copier (dépôt manuel, hors GO, hors empreinte).
+  const commentaire = abonnement && canaux.facebook?.ok ? premierCommentaire({ lienFiche: lienSny('facebook'), sources: M.sources, sourceLiee: canaux.facebook.source, payants: PAYANTS_COMMENTAIRE }) : null;
+  return { premierCommentaire: commentaire, famille, M, canaux, evt, entree, fiche_hash: M.empreinte, lien: { x: lienSny('x'), facebook: lienSny('facebook') }, pilote: r, dateFait, exceptionFraicheur, annonce, ajout, rappel, anteriorite, priorite, now: compo.now };
 }
 /** Horloge de fraîcheur retenue (F, 11/12), en clair — même libellé dans la proposition X / Facebook et dans celle d'Instagram. */
 export const horlogeDe = (comp, now) => (comp?.ajout ? `première mise en ligne sur SNY (${String(comp.ajout.depuis instanceof Date ? comp.ajout.depuis.toISOString() : comp.ajout.depuis ?? '?').slice(0, 10)})`
@@ -512,7 +519,8 @@ export function identiteDe(c, comp, visuel = null) {
     if (!k?.ok) continue;
     parCanal[canal] = { texte: k.texte, urls: k.urls, source: k.source, empreinte: sha256(jsonCanonique({ ...base, canal, texte: k.texte, urls: k.urls, source: k.source, ...(im ? { image_sha256: im.sha256, image_url: im.url, spec_hash: im.spec_hash, gabarit: im.gabarit } : {}) })) };
   }
-  return { ...base, canaux: parCanal, liens: comp.lien, ...(im ? { image: im } : {}) };
+  // Premier commentaire (format « abonnement ») : conservé avec la proposition pour l'afficher à l'identique, HORS empreinte (dépôt manuel, non couvert par le GO).
+  return { ...base, canaux: parCanal, liens: comp.lien, ...(im ? { image: im } : {}), ...(parCanal.facebook && comp.premierCommentaire ? { premier_commentaire: comp.premierCommentaire } : {}) };
 }
 
 // ---------------------------------------------------------------------
@@ -555,6 +563,7 @@ export function messagesProposition({ id8, c, comp, ident, expire_at, site, now,
     + (reserves.length ? `\n⚠️ Réserves : ${esc(reserves.join(' ; ').slice(0, 500))}` : '') + (bloques.length ? `\n🚫 ${bloques.join('\n🚫 ')}` : '');
   const blocs = [tete];
   if (fb) blocs.push(`<b>Facebook</b> (${[...fb.texte].length} car.)\n<pre>${esc(fb.texte)}</pre>`);
+  if (fb && ident.premier_commentaire?.texte) blocs.push(`📝 <b>Premier commentaire à déposer après publication</b> (Facebook, à copier tel quel par le compte Sous nos yeux une fois le post vérifié ; épingler si possible — non publié par le circuit, hors GO)\n<pre>${esc(ident.premier_commentaire.texte)}</pre>`);
   if (igc) blocs.push(`<b>Instagram</b> (${[...igc.texte].length} car.)\n<pre>${esc(igc.texte)}</pre>`);
   if (x) blocs.push(`<b>X</b> (${poidsX(x.texte)}/280 car., comptage pondéré X : URL = 23)${/https:\/\/sousnosyeux\.org\//.test(x.texte) ? '' : '\nℹ️ Sans renvoi vers la fiche SNY : même « A suivre sur SNY » dépasse 280 (le visuel joint porte sousnosyeux.org).'}\n<pre>${esc(x.texte)}</pre>`);
   // MEILLEURE TENTATIVE X (jamais envoyée : X reste bloqué tant que la difficulté n'est pas levée) — l'éditeur voit le texte, son compte et la raison, pour arbitrer ou contre-proposer.
@@ -678,7 +687,10 @@ export async function proposerNouveautes(deps) {
     if (!relance && deps.reproposer?.has(c.event_key)) {
       const rows = await port.propositionsDeEvenement(c.event_key);
       // Proposition commune déjà faite (remplaçante, ou proposition d'origine) : on ne la refait pas ; on la renvoie si elle n'est pas partie, et on propose X seul s'il n'était pas publiable à l'époque.
-      const commune = rows.find((p) => p.event_key.startsWith(`${c.event_key}#commun:`)) ?? rows.find((p) => p.identite?.commun && !/#(instagram|x):/.test(p.event_key));
+      // Une proposition d'ORIGINE encore ouverte et jamais décidée n'est pas « déjà la commune » : nommer l'événement ici, c'est demander de la REMPLACER (15/12/2026, FR-2026-0154 :
+      // depuis que toute proposition porte le drapeau « commun », la liste ne remplaçait plus rien). Une remplaçante (#commun:) n'est jamais remplacée à son tour : pas de boucle.
+      const ouverteJamaisDecidee = (p) => !p.decision && !p.resolution && new Date(p.expire_at) > now;
+      const commune = rows.find((p) => p.event_key.startsWith(`${c.event_key}#commun:`)) ?? rows.find((p) => p.identite?.commun && !/#(instagram|x):/.test(p.event_key) && !ouverteJamaisDecidee(p));
       if (commune) {
         const ok = ecrire && aEnvoyer(commune, now) && await envoyerSuivi({ prop: commune, deps, c: { ...c, event_key: commune.event_key } });
         if (ecrire) bilan.envoyees += await proposerXSeul({ c, rows, deps });

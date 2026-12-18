@@ -537,6 +537,20 @@
         "source": null
       }
     ],
+    "FR-2026-0155": [
+      {
+        "event_id": "403c6e3d-46cd-4ef6-9b10-ef9ac361be5f",
+        "date": "2026-01-28",
+        "type": "décision",
+        "statut": "relaxe / non-lieu / classement",
+        "libelle": "Une source publique rapporte une relaxe.",
+        "source": {
+          "media": "Stéphane Larue",
+          "url": "https://stephanelarue.com/etuz-autopsie-jeudi-pour-lanimateur-du-periscolaire-sa-procedure-de-2025-etait-close/",
+          "publie_le": "2026-12-16"
+        }
+      }
+    ],
     "POC-05": [
       {
         "event_id": "bf3e73ae-05f3-422a-ad50-246e164a3cff",
@@ -791,7 +805,7 @@
       "hash": "5ba52da10fd42f5a"
     },
     "FR-2026-0137": {
-      "hash": "5f5e09371397724a"
+      "hash": "55a7f154f8e2dd0b"
     },
     "FR-2026-0142": {
       "hash": "e723564d191547d7"
@@ -860,13 +874,53 @@
       "hash": "674389d6fa0843cb"
     },
     "FR-2026-0151": {
-      "hash": "cbfe9165872341c5"
+      "hash": "c03834868adfe6ba"
     },
     "FR-2026-0153": {
       "hash": "a44f7a483618fdc7"
+    },
+    "FR-2026-0154": {
+      "hash": "c1f8382ca284d731"
+    },
+    "FR-2026-0155": {
+      "hash": "1173e8cef8e914d4"
     }
   },
   "matiere": [
+    {
+      "id": "01a0f01d2868",
+      "nature": "parole",
+      "libelle": "Parole attribuée — le parquet de Tours : « Il a été interrogé, il a nié les faits »",
+      "realisation": "inconnue",
+      "portee": "établissement",
+      "acteur": "le parquet de Tours",
+      "territoire": null,
+      "date": null,
+      "periode": null,
+      "source": {
+        "media": "ici",
+        "url": "https://www.ici.fr/centre-val-de-loire/indre-et-loire-37/chambray-les-tours/suspicion-d-agressions-sexuelles-dans-une-ecole-maternelle-de-chambray-les-tours-trois-nouvelles-plaintes-de-parents-4104010",
+        "publie_le": "2026-12-16"
+      },
+      "parole": {
+        "acteur": "le parquet de Tours",
+        "qualite": null,
+        "citations": [
+          {
+            "texte": "Il a été interrogé, il a nié les faits"
+          }
+        ],
+        "extrait_partiel": false,
+        "contexte": "propos rapportés par le média, locuteur et qualité tels qu’écrits."
+      },
+      "etablissement": "école maternelle Maryse Bastié",
+      "case_id": "FR-2026-0154",
+      "event_id": null,
+      "destinations": {
+        "fiche": "FR-2026-0154",
+        "hubs": []
+      }
+    },
     {
       "id": "05df2d0db5f7",
       "nature": "parole",
@@ -1923,6 +1977,40 @@
       }
     },
     {
+      "id": "5a4f5853bbae",
+      "nature": "parole",
+      "libelle": "Parole attribuée — Arnaud Gallais, cofondateur de Mouv’Enfants : « Nous pensons bien entendu aux victimes de violences physiques, psychologiques, de torture et de barbarie »",
+      "realisation": "inconnue",
+      "portee": "établissement",
+      "acteur": "Arnaud Gallais",
+      "territoire": null,
+      "date": "2025-04-18",
+      "periode": null,
+      "source": {
+        "media": "20 Minutes",
+        "url": "https://www.20minutes.fr/societe/4149187-20250418-ecole-privee-saint-dominique-neuilly-entendait-violence-travers-murs",
+        "publie_le": "2025-04-18"
+      },
+      "parole": {
+        "acteur": "Arnaud Gallais",
+        "qualite": "cofondateur de Mouv’Enfants",
+        "citations": [
+          {
+            "texte": "Nous pensons bien entendu aux victimes de violences physiques, psychologiques, de torture et de barbarie"
+          }
+        ],
+        "extrait_partiel": false,
+        "contexte": "propos rapportés par le média, locuteur et qualité tels qu’écrits."
+      },
+      "etablissement": "Institution Saint-Dominique",
+      "case_id": "FR-2026-0022",
+      "event_id": null,
+      "destinations": {
+        "fiche": "FR-2026-0022",
+        "hubs": []
+      }
+    },
+    {
       "id": "5e4e609e804f",
       "nature": "parole",
       "libelle": "Parole attribuée — parente d'élève : « On nous a juste dit que certains faits auraient eu lieu l'année dernière et en ce qui concerne le troisième animateur, les faits qui remontent à septembre de cette année »",
@@ -2865,6 +2953,40 @@
       }
     },
     {
+      "id": "8f3d8824b0a5",
+      "nature": "parole",
+      "libelle": "Parole attribuée — cette maman : « On a pris le temps de le remettre en liberté, mais des enfants n'ont pas encore été reçus pour porter plainte »",
+      "realisation": "inconnue",
+      "portee": "établissement",
+      "acteur": "cette maman",
+      "territoire": null,
+      "date": null,
+      "periode": null,
+      "source": {
+        "media": "ici",
+        "url": "https://www.ici.fr/nouvelle-aquitaine/charente-16/angouleme/des-parents-manifestent-apres-la-liberation-d-un-enseignant-accuse-d-agressions-sexuelles-sur-des-enfants-a-soyaux-3594432",
+        "publie_le": "2026-12-16"
+      },
+      "parole": {
+        "acteur": "cette maman",
+        "qualite": null,
+        "citations": [
+          {
+            "texte": "On a pris le temps de le remettre en liberté, mais des enfants n'ont pas encore été reçus pour porter plainte"
+          }
+        ],
+        "extrait_partiel": false,
+        "contexte": "propos rapportés par le média, locuteur et qualité tels qu’écrits."
+      },
+      "etablissement": "école maternelle Julie-Victoire Daubié",
+      "case_id": "FR-2026-0137",
+      "event_id": null,
+      "destinations": {
+        "fiche": "FR-2026-0137",
+        "hubs": []
+      }
+    },
+    {
       "id": "8f9ed2b88987",
       "nature": "parole",
       "libelle": "Parole attribuée — Arnaud Gallais, cofondateur de Mouv’Enfants : « Nous pensons bien entendu aux victimes de violences physiques, psychologiques, de torture et de barbarie »",
@@ -2929,6 +3051,40 @@
       "event_id": null,
       "destinations": {
         "fiche": "POC-05",
+        "hubs": []
+      }
+    },
+    {
+      "id": "909cab00f4d6",
+      "nature": "parole",
+      "libelle": "Parole attribuée — la procureure de la République Catherine Sorita-Minard : « Un quatrième enfant pourrait être concerné mais sans plainte à ce stade »",
+      "realisation": "inconnue",
+      "portee": "établissement",
+      "acteur": "la procureure de la République Catherine Sorita-Minard",
+      "territoire": null,
+      "date": null,
+      "periode": null,
+      "source": {
+        "media": "ici",
+        "url": "https://www.ici.fr/centre-val-de-loire/indre-et-loire-37/chambray-les-tours/suspicion-d-agressions-sexuelles-dans-une-ecole-maternelle-de-chambray-les-tours-trois-nouvelles-plaintes-de-parents-4104010",
+        "publie_le": "2026-12-16"
+      },
+      "parole": {
+        "acteur": "la procureure de la République Catherine Sorita-Minard",
+        "qualite": null,
+        "citations": [
+          {
+            "texte": "Un quatrième enfant pourrait être concerné mais sans plainte à ce stade"
+          }
+        ],
+        "extrait_partiel": false,
+        "contexte": "propos rapportés par le média, locuteur et qualité tels qu’écrits."
+      },
+      "etablissement": "école maternelle Maryse Bastié",
+      "case_id": "FR-2026-0154",
+      "event_id": null,
+      "destinations": {
+        "fiche": "FR-2026-0154",
         "hubs": []
       }
     },
@@ -3366,6 +3522,40 @@
             "groupe": "Ville de Paris et mairie du 11e"
           }
         ]
+      }
+    },
+    {
+      "id": "b1c74d3255b1",
+      "nature": "parole",
+      "libelle": "Parole attribuée — cette maman : « Pour ma part, je voulais faire un complément de plainte pour des nouveaux faits que ma fille m'a racontés. Pour l'instant je ne peux pas, ils m'ont dit d'attendre qu'un juge d'instruction me recontacte. C'est pour cela qu'on est révoltés, on est abandonnés »",
+      "realisation": "inconnue",
+      "portee": "établissement",
+      "acteur": "cette maman",
+      "territoire": null,
+      "date": null,
+      "periode": null,
+      "source": {
+        "media": "ici",
+        "url": "https://www.ici.fr/nouvelle-aquitaine/charente-16/angouleme/des-parents-manifestent-apres-la-liberation-d-un-enseignant-accuse-d-agressions-sexuelles-sur-des-enfants-a-soyaux-3594432",
+        "publie_le": "2026-12-16"
+      },
+      "parole": {
+        "acteur": "cette maman",
+        "qualite": null,
+        "citations": [
+          {
+            "texte": "Pour ma part, je voulais faire un complément de plainte pour des nouveaux faits que ma fille m'a racontés. Pour l'instant je ne peux pas, ils m'ont dit d'attendre qu'un juge d'instruction me recontacte. C'est pour cela qu'on est révoltés, on est abandonnés"
+          }
+        ],
+        "extrait_partiel": false,
+        "contexte": "propos rapportés par le média, locuteur et qualité tels qu’écrits."
+      },
+      "etablissement": "école maternelle Julie-Victoire Daubié",
+      "case_id": "FR-2026-0137",
+      "event_id": null,
+      "destinations": {
+        "fiche": "FR-2026-0137",
+        "hubs": []
       }
     },
     {
@@ -3867,6 +4057,29 @@
       }
     },
     {
+      "id": "cc7d7496276a",
+      "nature": "mobilisation",
+      "libelle": "Selon la presse, des parents et des enseignants ont tenu un rassemblement.",
+      "realisation": "réalisée",
+      "portee": "établissement",
+      "acteur": "parents, enseignants",
+      "territoire": null,
+      "date": "2026-12-10",
+      "periode": "2026-12",
+      "source": {
+        "media": "ici",
+        "url": "https://www.ici.fr/nouvelle-aquitaine/charente-16/angouleme/des-parents-manifestent-apres-la-liberation-d-un-enseignant-accuse-d-agressions-sexuelles-sur-des-enfants-a-soyaux-3594432",
+        "publie_le": "2026-12-16"
+      },
+      "etablissement": "école maternelle Julie-Victoire Daubié",
+      "case_id": "FR-2026-0137",
+      "event_id": "d533f367-456e-4050-bc36-3458bdd0748a",
+      "destinations": {
+        "fiche": "FR-2026-0137",
+        "hubs": []
+      }
+    },
+    {
       "id": "cd1652ab6f0a",
       "nature": "mobilisation",
       "libelle": "Selon la presse, des parents ont annoncé une mobilisation.",
@@ -4242,6 +4455,40 @@
             "groupe": "Familles, avocats, syndicats, associations"
           }
         ]
+      }
+    },
+    {
+      "id": "f274eb814f57",
+      "nature": "parole",
+      "libelle": "Parole attribuée — la banderole portée par quatre maman de l'école Julie-Victoire Daubié de Soyaux : « A trois ans, on est innocent »",
+      "realisation": "inconnue",
+      "portee": "établissement",
+      "acteur": "la banderole portée par quatre maman de l'école Julie-Victoire Daubié de Soyaux",
+      "territoire": null,
+      "date": "2026-12-16",
+      "periode": null,
+      "source": {
+        "media": "ici",
+        "url": "https://www.ici.fr/nouvelle-aquitaine/charente-16/angouleme/des-parents-manifestent-apres-la-liberation-d-un-enseignant-accuse-d-agressions-sexuelles-sur-des-enfants-a-soyaux-3594432",
+        "publie_le": "2026-12-16"
+      },
+      "parole": {
+        "acteur": "la banderole portée par quatre maman de l'école Julie-Victoire Daubié de Soyaux",
+        "qualite": null,
+        "citations": [
+          {
+            "texte": "A trois ans, on est innocent"
+          }
+        ],
+        "extrait_partiel": false,
+        "contexte": "propos rapportés par le média, locuteur et qualité tels qu’écrits."
+      },
+      "etablissement": "école maternelle Julie-Victoire Daubié",
+      "case_id": "FR-2026-0137",
+      "event_id": null,
+      "destinations": {
+        "fiche": "FR-2026-0137",
+        "hubs": []
       }
     },
     {

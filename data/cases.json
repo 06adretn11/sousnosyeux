@@ -3,11 +3,11 @@
     "project": "sousnosyeux",
     "version": "projection",
     "seuil_publication": 8,
-    "total_cases": 89,
+    "total_cases": 91,
     "source": "neon",
     "note": "Artefact COMPILÉ depuis Neon par scripts/project-public.mjs. Ne pas éditer à la main.",
     "projection": "public-whitelist-v0",
-    "generated_at": "2026-12-15"
+    "generated_at": "2026-12-18"
   },
   "cases": [
     {
@@ -1900,16 +1900,16 @@
           "is_primary": false
         },
         {
-          "url": "https://www.franceinfo.fr/faits-divers/justice-proces/il-cachait-bien-son-jeu-gilles-delignac-ex-instituteur-juge-pour-viols-et-agressions-sexuelles-sur-36-anciennes-eleves-a-bordeaux_8306718.html",
+          "url": "https://www.franceinfo.fr/societe/pedocriminalite/temoignages-j-apprehende-de-le-revoir-la-derniere-fois-j-avais-des-yeux-d-enfant-a-bordeaux-d-anciennes-eleves-se-preparent-au-proces-de-leur-instituteur-juge-pour-viols-et-agressions-sexuelles_8304687.html",
           "media": "France Info",
-          "publication_date": "2026-11-30",
+          "publication_date": "2026-11-29",
           "source_type": "presse",
           "is_primary": false
         },
         {
-          "url": "https://www.franceinfo.fr/societe/pedocriminalite/temoignages-j-apprehende-de-le-revoir-la-derniere-fois-j-avais-des-yeux-d-enfant-a-bordeaux-d-anciennes-eleves-se-preparent-au-proces-de-leur-instituteur-juge-pour-viols-et-agressions-sexuelles_8304687.html",
+          "url": "https://www.franceinfo.fr/faits-divers/justice-proces/il-cachait-bien-son-jeu-gilles-delignac-ex-instituteur-juge-pour-viols-et-agressions-sexuelles-sur-36-anciennes-eleves-a-bordeaux_8306718.html",
           "media": "France Info",
-          "publication_date": "2026-11-29",
+          "publication_date": "2026-11-30",
           "source_type": "presse",
           "is_primary": false
         },
@@ -1928,16 +1928,16 @@
           "is_primary": false
         },
         {
-          "url": "https://www.lemonde.fr/societe/article/2026/01/08/accuse-de-pedocriminalite-un-ex-instituteur-d-une-ecole-privee-bordelaise-sera-juge-pour-avoir-viole-17-eleves_6661063_3224.html",
+          "url": "https://www.lemonde.fr/societe/article/2026/03/14/a-l-ecole-saint-genes-de-bordeaux-l-instituteur-accuse-de-viols-les-alertes-ignorees-et-les-enfances-ravagees_6671151_3224.html",
           "media": "Le Monde",
-          "publication_date": "2026-01-08",
+          "publication_date": "2026-03-14",
           "source_type": "presse",
           "is_primary": false
         },
         {
-          "url": "https://www.lemonde.fr/societe/article/2026/03/14/a-l-ecole-saint-genes-de-bordeaux-l-instituteur-accuse-de-viols-les-alertes-ignorees-et-les-enfances-ravagees_6671151_3224.html",
+          "url": "https://www.lemonde.fr/societe/article/2026/01/08/accuse-de-pedocriminalite-un-ex-instituteur-d-une-ecole-privee-bordelaise-sera-juge-pour-avoir-viole-17-eleves_6661063_3224.html",
           "media": "Le Monde",
-          "publication_date": "2026-03-14",
+          "publication_date": "2026-01-08",
           "source_type": "presse",
           "is_primary": false
         },
@@ -3059,16 +3059,16 @@
           "is_primary": false
         },
         {
-          "url": "https://www.charentelibre.fr/charente/soyaux/un-enseignant-de-maternelle-interpelle-en-classe-pour-des-agressions-sexuelles-sur-cinq-enfants-a-soyaux-31056519.php",
+          "url": "https://www.charentelibre.fr/charente/soyaux/soyaux-l-enseignant-soupconne-d-agressions-sexuelles-sur-des-fillettes-de-3-ans-place-en-detention-provisoire-31073008.php",
           "media": "Charente Libre",
-          "publication_date": "2026-10-13",
+          "publication_date": "2026-10-14",
           "source_type": "presse",
           "is_primary": false
         },
         {
-          "url": "https://www.charentelibre.fr/charente/soyaux/soyaux-l-enseignant-soupconne-d-agressions-sexuelles-sur-des-fillettes-de-3-ans-place-en-detention-provisoire-31073008.php",
+          "url": "https://www.charentelibre.fr/charente/soyaux/un-enseignant-de-maternelle-interpelle-en-classe-pour-des-agressions-sexuelles-sur-cinq-enfants-a-soyaux-31056519.php",
           "media": "Charente Libre",
-          "publication_date": "2026-10-14",
+          "publication_date": "2026-10-13",
           "source_type": "presse",
           "is_primary": false
         },
@@ -3108,9 +3108,9 @@
           "is_primary": false
         },
         {
-          "url": "https://www.ici.fr/nouvelle-aquitaine/charente-16/soyaux/a-soyaux-les-parents-traumatises-apres-l-arrestation-d-un-enseignant-pour-agressions-sexuelles-et-viol-sur-enfants-3216307",
+          "url": "https://www.ici.fr/nouvelle-aquitaine/charente-16/angouleme/des-parents-manifestent-apres-la-liberation-d-un-enseignant-accuse-d-agressions-sexuelles-sur-des-enfants-a-soyaux-3594432",
           "media": "ici",
-          "publication_date": "2026-10-15",
+          "publication_date": "2026-12-16",
           "source_type": "presse",
           "is_primary": false
         },
@@ -3118,6 +3118,13 @@
           "url": "https://www.ici.fr/nouvelle-aquitaine/charente-16/soyaux/un-instituteur-interpelle-a-soyaux-apres-des-accusations-d-agressions-sexuelles-sur-cinq-enfants-de-maternelle-5048456",
           "media": "ici",
           "publication_date": "2026-10-14",
+          "source_type": "presse",
+          "is_primary": false
+        },
+        {
+          "url": "https://www.ici.fr/nouvelle-aquitaine/charente-16/soyaux/a-soyaux-les-parents-traumatises-apres-l-arrestation-d-un-enseignant-pour-agressions-sexuelles-et-viol-sur-enfants-3216307",
+          "media": "ici",
+          "publication_date": "2026-10-15",
           "source_type": "presse",
           "is_primary": false
         },
@@ -3641,6 +3648,13 @@
           "is_primary": false
         },
         {
+          "url": "https://www.ici.fr/ile-de-france/paris-75/paris/violences-dans-le-periscolaire-parisien-de-nouvelles-plaintes-dans-une-ecole-maternelle-du-13e-arrondissement-6315799",
+          "media": "ICI Paris Île-de-France",
+          "publication_date": "2026-12-08",
+          "source_type": "presse",
+          "is_primary": false
+        },
+        {
           "url": "https://www.ledauphine.com/faits-divers-justice/2026/12/08/violences-sexuelles-dans-le-periscolaire-une-quinzaine-de-plaintes-deposees-et-neuf-agents-suspendus",
           "media": "Le Dauphiné Libéré",
           "publication_date": "2026-12-08",
@@ -3657,6 +3671,13 @@
         {
           "url": "https://stephanelarue.com/periscolaire-a-paris-environ-15-plaintes-visent-trois-animateurs-de-lecole-vandrezanne/",
           "media": "Stéphane Larue",
+          "publication_date": "2026-12-08",
+          "source_type": "presse",
+          "is_primary": false
+        },
+        {
+          "url": "https://www.franceinfo.fr/societe/education/violences-dans-le-periscolaire/une-quinzaine-de-plaintes-deposees-dans-une-ecole-parisienne-pour-des-faits-de-violence-sexuelle-dans-le-cadre-du-periscolaire_8320071.html",
+          "media": "franceinfo",
           "publication_date": "2026-12-08",
           "source_type": "presse",
           "is_primary": false
@@ -3731,6 +3752,89 @@
           "url": "https://www.sudouest.fr/faits-divers/paris-enquete-pour-agressions-sexuelles-presumees-dans-une-ecole-maternelle-du-18e-arrondissement-31882027.php",
           "media": "Sud Ouest",
           "publication_date": "2026-12-11",
+          "source_type": "presse",
+          "is_primary": false
+        }
+      ]
+    },
+    {
+      "case_id": "FR-2026-0154",
+      "etablissement": "école maternelle Maryse Bastié",
+      "commune": "Chambray-lès-Tours",
+      "departement": "Indre-et-Loire",
+      "type_structure": "maternelle",
+      "role_mis_en_cause": "autre",
+      "type_affaire": "atteinte sexuelle",
+      "statut_judiciaire": "mise en examen",
+      "statut_des_faits": "allégué",
+      "enfants_concernes_public": "1 enfant",
+      "lat": 47.332303,
+      "lng": 0.717976,
+      "geocode_source": "ban-commune",
+      "sources": [
+        {
+          "url": "https://actu.fr/centre-val-de-loire/chambray-les-tours_37050/pres-de-tours-un-mineur-de-16-ans-mis-en-examen-pour-atteinte-sexuelle-et-exhibition-sur-une-fillette-de-5-ans_65171670.html",
+          "media": "Actu.fr",
+          "publication_date": "2026-12-11",
+          "source_type": "presse",
+          "is_primary": true
+        },
+        {
+          "url": "https://www.lanouvellerepublique.fr/indre-et-loire/commune/chambray-les-tours/un-adolescent-de-16-ans-mis-en-examen-pour-suspicion-d-agression-sexuelle-sur-une-fillette-de-5-ans-dans-une-ecole-de-chambray-les-tours-1797008659",
+          "media": "La Nouvelle République",
+          "publication_date": "2026-12-11",
+          "source_type": "presse",
+          "is_primary": false
+        }
+      ]
+    },
+    {
+      "case_id": "FR-2026-0155",
+      "etablissement": "périscolaire d'Étuz",
+      "commune": "Étuz",
+      "departement": "Haute-Saône",
+      "type_structure": "périscolaire",
+      "role_mis_en_cause": "animateur périscolaire",
+      "type_affaire": "agression sexuelle",
+      "statut_judiciaire": "relaxe / non-lieu / classement",
+      "statut_des_faits": "allégué",
+      "enfants_concernes_public": "1 enfant",
+      "lat": 47.349569,
+      "lng": 5.940228,
+      "geocode_source": "ban-commune",
+      "etat": {
+        "statut": "relaxe / non-lieu / classement",
+        "date": "2026-01-28",
+        "type_evenement": "décision",
+        "finalite": "inconnue",
+        "suites": [],
+        "sources": [
+          {
+            "media": "Stéphane Larue",
+            "date": "2026-12-16",
+            "url": "https://stephanelarue.com/etuz-autopsie-jeudi-pour-lanimateur-du-periscolaire-sa-procedure-de-2025-etait-close/"
+          }
+        ]
+      },
+      "sources": [
+        {
+          "url": "https://policeetrealites.com/2026/12/14/un-animateur-detuz-retrouve-sans-vie-dans-les-locaux-du-periscolaire-il-etait-vise-par-une-plainte-pour-agression-sexuelle-sur-une-mineure/",
+          "media": "Police & Réalités",
+          "publication_date": "2026-12-14",
+          "source_type": "presse",
+          "is_primary": true
+        },
+        {
+          "url": "https://actu.fr/bourgogne-franche-comte/etuz_70224/il-se-suicide-dans-une-ecole-de-haute-saone-un-animateur-periscolaire-retrouve-mort-par-ses-collegues_65180484.html",
+          "media": "Actu.fr",
+          "publication_date": "2026-12-15",
+          "source_type": "presse",
+          "is_primary": false
+        },
+        {
+          "url": "https://www.estrepublicain.fr/faits-divers-justice/2026/12/15/mort-d-un-animateur-au-periscolaire-d-etuz-des-investigations-en-cours",
+          "media": "L'Est Républicain",
+          "publication_date": "2026-12-15",
           "source_type": "presse",
           "is_primary": false
         }

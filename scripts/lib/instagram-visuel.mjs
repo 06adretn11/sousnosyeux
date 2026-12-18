@@ -34,7 +34,9 @@ export const ECHELLES = Object.freeze([1, 0.95, 0.9, 0.85, 0.8, 0.76, 0.73]);
 const sha256 = (x) => createHash('sha256').update(x).digest('hex');
 export const empreinteImage = (png) => sha256(png);
 const canon = (v) => (Array.isArray(v) ? v.map(canon) : v && typeof v === 'object' ? Object.fromEntries(Object.keys(v).sort().map((k) => [k, canon(v[k])])) : v);
-export const empreinteSpec = (spec) => sha256(JSON.stringify(canon({ gabarit: GABARIT_VISUEL, spec }))).slice(0, 16);
+/** Gabarit d'une spécification : le standard (ig-v1), ou celui qu'elle déclare (format expérimental « abonnement », scripts/lib/format-abonnement.mjs). */
+export const gabaritDe = (spec) => spec?.gabarit ?? GABARIT_VISUEL;
+export const empreinteSpec = (spec) => sha256(JSON.stringify(canon({ gabarit: gabaritDe(spec), spec }))).slice(0, 16);
 
 /** Même convention de couleur que la carte du site (index.astro : statutCat). Décoratif : aucune information supplémentaire n'est portée par la couleur. */
 const COULEUR_STATUT = { 'plainte': '#D97706', 'condamnation définitive': '#E63946', 'condamnation non définitive': '#E63946', 'mise en examen': '#457B9D', 'enquête': '#457B9D', 'procès': '#457B9D' };
@@ -99,11 +101,11 @@ const POLICES = [
   ['Playfair Display', 700, 'playfair-display-latin-700-normal.woff2'], ['DM Mono', 500, 'dm-mono-latin-500-normal.woff2'],
 ];
 let facesCache = null;
-const faces = () => (facesCache ??= POLICES.map(([nom, poids, f]) => `@font-face{font-family:'${nom}';font-weight:${poids};font-style:normal;src:url(data:font/woff2;base64,${readFileSync(new URL(`../assets/fonts/${f}`, import.meta.url)).toString('base64')}) format('woff2');}`).join('\n'));
+export const faces =() => (facesCache ??= POLICES.map(([nom, poids, f]) => `@font-face{font-family:'${nom}';font-weight:${poids};font-style:normal;src:url(data:font/woff2;base64,${readFileSync(new URL(`../assets/fonts/${f}`, import.meta.url)).toString('base64')}) format('woff2');}`).join('\n'));
 
-const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+export const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 // Marque du site (web/public/favicon.svg), recopiée telle quelle : l'ours rouge et son point d'exclamation.
-const LOGO = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="88 115 1071 1071" width="72" height="72"><g fill="#DC343C"><circle cx="308" cy="360" r="152"/><circle cx="947" cy="360" r="152"/><path d="M140 720C140 430 360 258 625 258C890 258 1108 430 1108 720C1108 930 960 1093 625 1093C290 1093 140 930 140 720Z"/></g><polygon points="566,441 686,441 660,715 595,715" fill="#FFFFFF" stroke="#FFFFFF" stroke-width="40" stroke-linejoin="round"/><circle cx="625" cy="853" r="86" fill="#FFFFFF"/></svg>';
+export const LOGO ='<svg xmlns="http://www.w3.org/2000/svg" viewBox="88 115 1071 1071" width="72" height="72"><g fill="#DC343C"><circle cx="308" cy="360" r="152"/><circle cx="947" cy="360" r="152"/><path d="M140 720C140 430 360 258 625 258C890 258 1108 430 1108 720C1108 930 960 1093 625 1093C290 1093 140 930 140 720Z"/></g><polygon points="566,441 686,441 660,715 595,715" fill="#FFFFFF" stroke="#FFFFFF" stroke-width="40" stroke-linejoin="round"/><circle cx="625" cy="853" r="86" fill="#FFFFFF"/></svg>';
 
 export function htmlVisuel(spec) {
   const ctx = spec.contexte.map((t) => `<p class="ctx">${esc(t)}</p>`).join('');

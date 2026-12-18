@@ -391,6 +391,12 @@ export const ETAPES = [
     bloquant: true,
   },
   {
+    nom: 'Format social expérimental « abonnement » (15/12) — titre avant le lieu, jalons du dossier approuvé, appel à s’abonner, X hors test, altérations refusées, affaires non listées inchangées (données réelles : aucune base, aucune publication)',
+    script: 'scripts/qa/test-format-abonnement.mjs',
+    composant: 'social',
+    bloquant: true,
+  },
+  {
     nom: 'Relais social — doctrine du 11/12 (A–F) : 24 scénarios de recette, cohérence X / Facebook / Instagram, rejeu temporel SOC-NON-DATE (fixtures : aucune base, aucune publication)',
     script: 'scripts/qa/test-doctrine-sociale.mjs',
     composant: 'social',
