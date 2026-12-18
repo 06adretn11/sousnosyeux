@@ -4,7 +4,7 @@
 // =====================================================================
 import { readFileSync } from 'node:fs';
 import { dossierFiche } from '../lib/fiche-page.mjs';
-import { matiereApprouvee, composerPilote, verifierPost, valeursAutorisees, decomposerAttribution, gardes, longueurX, poidsX, RE_RESERVE, sourceALier, phrasesDe, GABARITS, urlAvecDecompte, ARBITRAGES, DEROGATIONS_ROLE, reserveA4, MENTION_A4, qualification, urlAnnonceAutreEtape, interetConcret, categorieParole, LIBELLES, sansRegistreEmotionnel } from '../lib/social-editorial.mjs';
+import { matiereApprouvee, composerPilote, verifierPost, valeursAutorisees, decomposerAttribution, gardes, longueurX, poidsX, RE_RESERVE, sourceALier, phrasesDe, GABARITS, urlAvecDecompte, ARBITRAGES, DEROGATIONS_ROLE, reserveA4, MENTION_A4, qualification, urlAnnonceAutreEtape, interetConcret, categorieParole, LIBELLES, sansRegistreEmotionnel, RE_DESIGNATION_ROLE } from '../lib/social-editorial.mjs';
 import { hashDossier } from '../lib/fiche-page.mjs';
 import { LIMITE_X } from '../lib/diffusion-sociale.mjs';
 import { genererBanc, htmlBanc, mdBanc } from '../banc-social.mjs';
@@ -47,7 +47,9 @@ const S13_COMPOSABLE = S13_APPROUVEE && S13_GARDE.length === 0;
 const attendu = {
   // V4.1 : S01 Facebook lie aussi Le Figaro (nommé par le fait, lu en partie) ⇒ revue humaine ; S13 (Montpellier) selon l'approbation réelle ; S14 identifiant retiré.
   S01: ['CONFORME', 'REVUE_HUMAINE'], S02: ['CONFORME', 'CONFORME'], S03: ['CONFORME', 'CONFORME'], S04: ['BLOQUE', 'CONFORME'], S05: ['BLOQUE', 'BLOQUE'], S06: ['BLOQUE', 'BLOQUE'],
-  S07: ['BLOQUE', 'BLOQUE'], S08: ['BLOQUE', 'BLOQUE'], S09: ['BLOQUE', 'BLOQUE'], S10: ['BLOQUE', 'BLOQUE'], S11: ['BLOQUE', 'CONFORME'], S12: ['BLOQUE', 'BLOQUE'],
+  // S11 : X CONFORME depuis l'arbitrage « X court » d'Adrien (10/12/2026) — une étape approuvée qui établit le stade (signalement, pour une enquête) et DÉSIGNE
+  // l'enseignant devient possible quand aucune option préférée ne distingue la procédure. Le garde-fou « procédure non distinguée » reste exigé (vérifié plus bas).
+  S07: ['BLOQUE', 'BLOQUE'], S08: ['BLOQUE', 'BLOQUE'], S09: ['BLOQUE', 'BLOQUE'], S10: ['BLOQUE', 'BLOQUE'], S11: ['CONFORME', 'CONFORME'], S12: ['BLOQUE', 'BLOQUE'],
   // D8 (05/12/2026, TXT-08) : la fonction unique ne bloque plus S13 ; ses états dépendent alors des AUTRES contrôles (vérifiés à part, section 7), plus d'un
   // « CONFORME » présumé : la fiche vivante produit un X trop long et un Facebook dont un lien (CNEWS) n'est pas nommé par le texte — refus légitimes, échec fermé.
   ...(S13_COMPOSABLE ? {} : { S13: ['BLOQUE', 'BLOQUE'] }), S14: ['BLOQUE', 'BLOQUE'],
@@ -67,7 +69,13 @@ for (const { r, c, k } of publies) {
 }
 verifie('déclarations : jamais « conforme », REVUE_HUMAINE + GO social distinct exigés', ['S05', 'S06'].every((id) => R[id].attention.some((a) => /REVUE_HUMAINE obligatoire — GO social humain distinct/.test(a)) && R[id].canaux.facebook.etat !== 'CONFORME' && /déclaration : GO spécifique/.test(R[id].validation_requise)));
 verifie('A2 : S01 lie France 3 (accès libre) malgré « sept parents » dans l’adresse ; le TEXTE ne contient aucun décompte', R.S01.canaux.facebook.texte.includes('sept-parents') && !/\bsept parents\b/i.test(R.S01.canaux.facebook.texte.replace(/https?:\/\/\S+/g, '')));
-verifie('S11 : Facebook distingue la procédure (« un professeur ») ; X bloqué car aucune version courte ne la distingue', /professeur/.test(R.S11.canaux.facebook.texte ?? '') && /non distinguée/.test(R.S11.canaux.x.motifs.join(' ')));
+// S11 (révisé le 18/12) : avant l'arbitrage du 10/12, aucune version courte ne distinguait la procédure ⇒ X bloqué. Le X court (un seul fait majeur) DOIT toujours
+// désigner l'enseignant, ne jamais évoquer les animateurs de l'autre procédure (FR-2026-0001), porter la réserve et un seul lien, et n'être qu'un REPLI (aucune option
+// préférée ne distingue la procédure). Sans désignation, il reste bloqué « non distinguée » (pare-feu prouvé en section 3 par la variante sans fonction).
+{ const xs = R.S11.canaux.x, tx = (xs.texte ?? '').replace(/https?:\/\/\S+/g, '');
+  verifie('S11 : Facebook distingue la procédure (« un professeur ») ; X = repli court qui désigne l’enseignant, sans les animateurs, réserve et un seul lien',
+    /professeur/.test(R.S11.canaux.facebook.texte ?? '') && xs.etat === 'CONFORME' && xs.repli === true && RE_DESIGNATION_ROLE.test(tx) && /\benseignant\b/.test(tx) && !/animat/i.test(tx)
+    && RE_RESERVE.test(tx) && xs.urls.length === 1, `${xs.etat} repli=${xs.repli} « ${tx.slice(0, 160)} »`); }
 verifie('A4 + V4 : une seule mention « caractère définitif », la forme courte (la réserve de la fiche ne constate qu’une absence)', R.S04.canaux.facebook.texte.includes(MENTION_A4) && !R.S04.canaux.facebook.texte.includes('Appel et caractère définitif non documentés'));
 verifie('A1 : la fonction de la fiche approuvée est reprise, jamais la valeur exacte de la carte', /l’animateur/.test(R.S04.canaux.facebook.texte) && !/animateur périscolaire/.test(R.S04.canaux.facebook.texte));
 verifie('A5 : le sexe d’un enfant (déjà approuvé) ne met plus en revue', R.S04.canaux.facebook.etat === 'CONFORME' && /une enfant/.test(R.S04.canaux.facebook.texte));
@@ -111,6 +119,16 @@ verifie('témoin : FR-2026-0025 compose', base.etat === 'OK' && base.facebook.et
   att.champs.url.valeur = figaro.url; att.texte = GABARITS[att.gabarit].replace('{url}', figaro.url); p.texte = p.paragraphes.map((x) => x.map((y) => y.texte).join(' ')).join('\n\n');
   verifie('défaut v1 : lien d’un média non cité par le texte ⇒ contrôle en échec', r.x.etat === 'OK' && !verifierPost(p, 'x', M13, SITE).ok);
   verifie('V4 : X de S01 ne crédite plus Ouest-France (article non relu par SNY)', !r.x.texte.includes('Ouest-France') && r.x.texte.includes('France 3')); }
+// 3c ter. Procédures sœurs (S11, Aqueduc) : la même fiche, approuvée, dont AUCUNE phrase ne désigne la fonction de la personne visée ⇒ scénario BLOQUÉ en amont
+// (« ne distingue pas la procédure ») : aucun X, ni préféré ni court, ni Facebook. Couverture rendue nécessaire par la révision S11 du 18/12 ; le filtre propre au X
+// (options sans désignation écartées) est prouvé par S11 lui-même : X = repli, seule l'option qui désigne l'enseignant passe.
+{ const D2 = clone(dossierFiche('FR-2026-0002')); const neutre = (t) => (typeof t === 'string' ? t.replace(/\b(enseignant|professeur)(e?s?)\b/gi, 'adulte') : t);
+  const balayer = (o) => { if (Array.isArray(o)) return o.map(balayer); if (o && typeof o === 'object') return Object.fromEntries(Object.entries(o).map(([k, v]) => [k, balayer(v)])); return neutre(o); };
+  D2.d = balayer(D2.d);
+  const r = composerPilote({ scenario: { id: 'T11', famille: 'nouvelle_affaire', case_id: 'FR-2026-0002' }, M: M_de('FR-2026-0002', { dossier: D2, empreinte: hashDossier(D2.d) }), publiques: cases, site: SITE });
+  verifie('procédures sœurs sans fonction désignée ⇒ scénario bloqué « ne distingue pas la procédure », aucun X ni Facebook composé', r.soeurs?.length > 0 && r.etat === 'BLOQUE'
+    && r.motifs.some((m) => /FR-2026-0001.*ne distingue pas la procédure/.test(m)) && !r.x?.texte && !r.facebook?.texte,
+    `${r.etat} soeurs=${r.soeurs?.length} x=${r.x?.etat} ${JSON.stringify(r.motifs).slice(0, 400)} ${JSON.stringify(r.x?.motifs).slice(0, 300)}`); }
 // 3d. gabarit hors liste blanche → refus
 { const p = clone(base.facebook); p.paragraphes[0][0].gabarit = 'inconnu'; verifie('gabarit hors liste blanche ⇒ contrôle en échec', !verifierPost(p, 'facebook', M_de('FR-2026-0025'), SITE).ok); }
 // 3e. empreinte d'approbation différente → bloqué

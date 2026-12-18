@@ -878,7 +878,8 @@ export function composerPilote({ scenario, M, publiques, site, redirections = {}
       : seg('phrase', { phrase: champ(court, `extrait:${origine}`) }, 'fait', entier.preuve));
     return res.filter((s) => s.gabarit === 'phrase_selon' || RE_ATTRIBUEE.test(s.texte));
   };
-  const ajoutCourt = (s) => { const src = s.preuve?.source ? M.sources.get(s.preuve.source.url) ?? s.preuve.source : null; if (src && !options.some((o) => o.segs.length === 1 && o.segs[0].texte === s.texte)) ajoutOption([s], src); };
+  // Option marquée « court » : second palier, essayé seulement si AUCUNE option précédente ne tient sous aucune forme de pied (voir la boucle des passes).
+  const ajoutCourt = (s) => { const src = s.preuve?.source ? M.sources.get(s.preuve.source.url) ?? s.preuve.source : null; if (src && !options.some((o) => o.segs.length === 1 && o.segs[0].texte === s.texte)) { const n = options.length; ajoutOption([s], src); if (options.length > n) options[n].court = true; } };
   if (principal[0] && !principal[0].parole && principal[0].texte && !principal[0].origine.startsWith('evenement')) for (const s of segCourt(principal[0].texte, principal[0].origine).slice(1)) ajoutCourt(s);
   if (d && !scenario.famille.startsWith('declaration')) {
     const RANG_E = { plainte: 0, signalement: 0, enquete: 1, garde_a_vue: 1, mise_en_examen: 2, renvoi: 3, audience: 3, decision: 4, appel: 5 };
@@ -907,9 +908,13 @@ export function composerPilote({ scenario, M, publiques, site, redirections = {}
   // Jamais de raccourci de la qualification (D1) ni de réserve retirée. MEILLEURE TENTATIVE : si rien ne tient, la plus courte version fidèle est conservée avec son compte (arbitrage humain).
   // Mandat 04/12 : pour une MÊME option, l'accroche complète si elle tient, sinon la forme courte « A suivre sur SNY ». L'accroche ne déplace JAMAIS un fait plus précis ni la ligne « Source ».
   const suiviLong = e?.statut_judiciaire === 'condamnation définitive' ? 'suivi_x_clos' : 'suivi_x';
+  // Deux paliers (correctif du 18/12, régression du 10/12 — 3b088d8b) : l'arbitrage « X court » ajoute ses options « APRÈS les précédentes (essayées seulement si
+  // elles ne tiennent pas) ». Dans une boucle unique par forme de pied, une option courte qui tenait avec le pied complet passait devant le fait QUALIFIÉ qui ne
+  // tenait qu'avec le pied compact (S01 : qualification complète perdue, D1/V4). Les trois formes sont donc épuisées sur les options d'origine avant le second palier.
+  for (const palier of [options.filter((o) => !o.court), options.filter((o) => o.court)]) {
   for (const forme of ['complet', 'compact', 'court']) {
     const compact = forme !== 'complet', sansSuivi = forme === 'court';
-    parOption: for (const o of options) for (const suivi of (sansSuivi ? [null] : [suiviLong, 'suivi_x_court'])) {
+    parOption: for (const o of palier) for (const suivi of (sansSuivi ? [null] : [suiviLong, 'suivi_x_court'])) {
       // Procédures sœurs : X doit aussi désigner la personne visée par sa fonction, sinon l'option est écartée (défaut v2 S06).
       if (soeurs.length && !RE_DESIGNATION_ROLE.test(o.segs.map((s) => s.texte).join(' '))) { if (!compact && suivi === suiviLong) essais.push('option écartée : procédure non distinguée'); continue; }
       const porteReserve = o.segs.some((s) => RE_RESERVE.test(s.texte));
@@ -920,6 +925,8 @@ export function composerPilote({ scenario, M, publiques, site, redirections = {}
       if (n <= LIMITE_X) { x = { paragraphes: paras, texte: t, repli: o !== options[0], compact, source: o.src, attention: [...new Set([...alerteAcces(o.src), ...revueTexte(t)])] }; break parOption; }
       if (!tentative || n < tentative.longueur) tentative = { texte: t, longueur: n, compact, source: o.src };
     }
+    if (x) break;
+  }
     if (x) break;
   }
   const xRes = x ? { etat: 'OK', ...x } : { etat: 'BLOQUE', motifs: [`aucune version fidèle ne tient en ${LIMITE_X} caractères avec la réserve indispensable et le lien de l’article (essais : ${essais.join(' ; ') || 'aucune option sourcée'})`], tentative };

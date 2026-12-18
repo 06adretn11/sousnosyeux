@@ -12,7 +12,7 @@ import { fileURLToPath } from 'node:url';
 import { dossierFiche } from '../lib/fiche-page.mjs';
 import { composerEvenement, identiteDe, messagesProposition, boutonsProposition } from '../lib/relais-social.mjs';
 import { specPartagee, composerInstagram, texteAlternatif } from '../lib/relais-instagram.mjs';
-import { titreEditorial, verifierVisuelAbonnement, jalonsAbonnement, affairesAbonnement, CTA_VISUEL, GABARIT_ABONNEMENT, htmlDe } from '../lib/format-abonnement.mjs';
+import { titreEditorial, verifierVisuelAbonnement, jalonsAbonnement, affairesAbonnement, CTA_VISUEL, GABARIT_ABONNEMENT, htmlDe, MAX_SOURCES_COMMENTAIRE } from '../lib/format-abonnement.mjs';
 import { GABARIT_VISUEL, empreinteSpec } from '../lib/instagram-visuel.mjs';
 
 const racine = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
@@ -61,7 +61,14 @@ console.log('2b. Premier commentaire Facebook (dépôt manuel, hors GO)');
 const pc = comp.premierCommentaire;
 const LNR = 'https://www.lanouvellerepublique.fr/indre-et-loire/commune/chambray-les-tours/un-adolescent-de-16-ans-mis-en-examen-pour-suspicion-d-agression-sexuelle-sur-une-fillette-de-5-ans-dans-une-ecole-de-chambray-les-tours-1797008659';
 const ACTU = 'https://actu.fr/centre-val-de-loire/chambray-les-tours_37050/pres-de-tours-un-mineur-de-16-ans-mis-en-examen-pour-atteinte-sexuelle-et-exhibition-sur-une-fillette-de-5-ans_65171670.html';
-verifie('ordre : fiche SNY (UTM premier_commentaire), puis La Nouvelle République, puis Actu.fr', !!pc && pc.liens.length === 3 && pc.liens[0] === 'https://sousnosyeux.org/affaires/fr-2026-0154/?utm_source=facebook&utm_medium=social&utm_campaign=new_case&utm_content=fr-2026-0154_premier_commentaire' && pc.liens[1] === LNR && pc.liens[2] === ACTU, JSON.stringify(pc?.liens));
+// Règle (FORMAT_ABONNEMENT_15_12 §4.3) : fiche SNY, puis la SOURCE DU POST (La Nouvelle République), puis les autres sources approuvées en accès libre, de la plus récente
+// à la plus ancienne, au plus MAX_SOURCES_COMMENTAIRE articles. Le 15/12, la fiche n'avait que LNR et Actu.fr ; la mise à jour validée du 17/12 (e722bfb9) a ajouté ici
+// (16/12), qui s'intercale avant Actu.fr (11/12). Le test vérifie la règle, plus une liste figée à la date de sa rédaction (défaut constaté le 17/12 sur la PR 218).
+const datesSuite = (pc?.liens ?? []).slice(2).map((u) => String(comp.M.sources.get(u)?.publie_le ?? ''));
+verifie('ordre : fiche SNY (UTM premier_commentaire), puis La Nouvelle République (source du post), puis les autres sources lues de la plus récente à la plus ancienne, Actu.fr comprise, ≤ 3 articles',
+  !!pc && pc.liens[0] === 'https://sousnosyeux.org/affaires/fr-2026-0154/?utm_source=facebook&utm_medium=social&utm_campaign=new_case&utm_content=fr-2026-0154_premier_commentaire' && pc.liens[1] === LNR
+  && pc.liens.includes(ACTU) && pc.liens.length >= 3 && pc.liens.length <= 1 + MAX_SOURCES_COMMENTAIRE && new Set(pc.liens).size === pc.liens.length
+  && datesSuite.every((d, i) => d && (i === 0 || datesSuite[i - 1] >= d)), JSON.stringify(pc?.liens));
 verifie('chaque lien d’article = source APPROUVÉE de la fiche, lue en accès libre', !!pc && pc.liens.slice(1).every((u) => comp.M.sources.get(u)?.acces === 'libre'));
 verifie('les médias sont nommés et datés dans le commentaire', !!pc && pc.texte.includes('La Nouvelle République (11 décembre 2026) :') && pc.texte.includes('Actu.fr (11 décembre 2026) :'));
 const ident = identiteDe({ ...cand(ID) }, comp, null);
