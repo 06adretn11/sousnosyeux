@@ -368,7 +368,7 @@ Types : `apport_documentaire` · `fiche_perimee` · `erreur_factuelle_editoriale
 - preuves : https://github.com/06adretn11/sousnosyeux/actions/runs/50083966256 (CI qa de la PR 218, 17/12, lu en entier) ; https://github.com/06adretn11/sousnosyeux/actions/runs/50266862016 (sny-clics du 18/12 : QA_SOCIAL_FAILED, alerte envoyée, lu en entier) ; https://github.com/06adretn11/sousnosyeux/pull/224 (correctif et analyse)
 - type : erreur_technique
 - regle : T4
-- action : Échecs corrigés par la PR 224 (fusionnée le 18/12). GO d'Adrien du 18/12 sur les trois orientations, mises en œuvre par la PR 225 sans nouveau workflow : (1) constats du banc joints à l'alerte existante, jamais répétés sans constat nouveau ; (2) commits en cause nommés, établi ≠ hypothèse (lecture GitHub, aucune base) ; (3) sny-qa-pr dit « hérité de main » en cas d'échec. Banc maintenu non bloquant. Vérifier en production au premier constat réel.
+- action : Échecs corrigés par la PR 224 (fusionnée le 18/12). GO d'Adrien du 18/12 sur les trois orientations, mises en œuvre par la PR 225 sans nouveau workflow : (1) constats du banc joints à l'alerte existante, jamais répétés sans constat nouveau ; (2) commits possibles situés : suspect principal, hypothèses ou cause indéterminée ; « établi » réservé à une reproduction avant/après (lecture GitHub, aucune base, pas de bisection) ; (3) sny-qa-pr dit « hérité de main » en cas d'échec. Banc maintenu non bloquant. Vérifier en production au premier constat réel.
 - statut : en_correction
 - mis_a_jour_le : 2026-12-18
 
@@ -392,6 +392,6 @@ Types : `apport_documentaire` · `fiche_perimee` · `erreur_factuelle_editoriale
 - preuves : https://www.lefigaro.fr/faits-divers/soupcons-de-violences-sexuelles-trois-enseignants-de-maternelle-a-paris-suspendus-20251107 (Le Figaro, 07/11/2025, source du passage)
 - type : erreur_factuelle_editoriale
 - regle : E3
-- action : Aucune modification silencieuse. Risque actuel encadré : tout X reste soumis au GO d'Adrien. Aucun circuit ne corrige un passage approuvé de façon ciblée (l'enrichissement ajoute, la reprise ciblée régénère tout). À trancher : ajouter l'année aux deux passages par une MISE À JOUR proposée sur Telegram, après une extension ciblée de l'enrichissement.
+- action : GO de principe d'Adrien (18/12) pour étudier une correction ciblée d'un passage approuvé ; mécanisme soumis avant tout développement. Aqueduc = 1er cas de recette (année 2025 aux deux passages, sources à vérifier). D'ici là, aucune modification de la fiche, et une proposition sociale à date ambiguë n'est pas prête à publier.
 - statut : attente_arbitrage
 - mis_a_jour_le : 2026-12-18

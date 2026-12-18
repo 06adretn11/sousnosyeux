@@ -4,8 +4,10 @@
 // Trois orientations, sans nouveau workflow ni nouveau type de notification :
 //   1. les constats NON BLOQUANTS (banc social pilote, T3) rejoignent l'alerte existante de la porte sociale — dédoublonnée : un constat déjà
 //      signalé n'est pas renvoyé tant que rien de nouveau n'apparaît ;
-//   2. l'alerte nomme les commits en cause, en distinguant ce qui est ÉTABLI (un seul commit depuis le dernier passage sans échec ni constat)
-//      de ce qui n'est qu'une HYPOTHÈSE (plusieurs commits candidats, ou aucun : cause hors dépôt) ;
+//   2. l'alerte situe les commits possibles, sur quatre niveaux (arbitrage d'Adrien du 18/12) : un seul commit dans l'intervalle n'est PAS une
+//      preuve de causalité. ÉTABLI = reproduction avant/après démontrant la régression (jamais produit par cette lecture : constat humain, aucune
+//      bisection automatique) ; SUSPECT PRINCIPAL = un seul commit dans l'intervalle ; HYPOTHÈSES = plusieurs commits ; CAUSE INDÉTERMINÉE =
+//      éléments insuffisants (aucun passage de référence, ou aucun commit dans l'intervalle) ;
 //   3. dans le check de PR, un échec est comparé à la base (main) : « hérité de main » ou « introduit par la PR ».
 // Le banc pilote reste NON BLOQUANT (T3) : rien ici ne change une porte, ne désactive un test ni n'affaiblit un garde-fou.
 // Fonctions pures, sauf chercherFenetre (lecture GitHub seule, fetch injectable). Testées par scripts/qa/test-regressions-qa.mjs.
@@ -72,18 +74,26 @@ export function composerAlerte(lu, { porteFermee, esc, hash }) {
 }
 
 /**
- * Commits écoulés depuis le dernier passage sans échec ni constat → ce qu'on peut en dire. Preuve et hypothèse sont nommées comme telles.
+ * Commits écoulés depuis le dernier passage sans échec ni constat → ce qu'on peut en dire, sans jamais conclure à une causalité.
+ * Niveaux (arbitrage du 18/12) : 'etabli' est RÉSERVÉ à une reproduction avant/après faite par un humain — cette fonction ne le rend jamais.
  * @param {{sha:string, sujet:string}[]} commits  du plus ancien au plus récent
  * @param {{trouve:boolean, esc?:(s:string)=>string}} o
- * @returns {{niveau:'etabli'|'hypothese'|'hors_depot'|'inconnu', commits:string[], texte:string}}
+ * @returns {{niveau:'suspect_principal'|'hypotheses'|'indeterminee', commits:string[], texte:string}}
  */
+export const NIVEAUX_ATTRIBUTION = Object.freeze({
+  etabli: 'commit responsable établi : reproduction avant/après démontrant la régression (constat humain, jamais automatique)',
+  suspect_principal: 'un seul commit identifié dans l’intervalle',
+  hypotheses: 'plusieurs commits possibles',
+  indeterminee: 'éléments insuffisants',
+});
 export function qualifierFenetre(commits, { trouve, esc = (s) => s }) {
   const ligne = (c) => `<code>${esc(c.sha.slice(0, 8))}</code> ${esc(coupe(c.sujet, 90))}`;
-  if (!trouve) return { niveau: 'inconnu', commits: [], texte: 'Commits en cause : non déterminés (aucun passage sans échec ni constat parmi les derniers passages lus).' };
-  if (!commits.length) return { niveau: 'hors_depot', commits: [], texte: 'Commits en cause : aucun commit depuis le dernier passage sans échec ni constat. <b>Hypothèse</b> : cause hors dépôt (date du jour, environnement, service externe).' };
-  if (commits.length === 1) return { niveau: 'etabli', commits: [commits[0].sha], texte: `Commit en cause, <b>établi</b> (seul commit depuis le dernier passage sans échec ni constat ; une cause datée reste possible) :\n${ligne(commits[0])}` };
+  const rappel = 'Non établi : seule une reproduction avant/après prouve la cause.';
+  if (!trouve) return { niveau: 'indeterminee', commits: [], texte: `<b>Cause indéterminée</b> : aucun passage sans échec ni constat parmi les derniers passages lus.` };
+  if (!commits.length) return { niveau: 'indeterminee', commits: [], texte: `<b>Cause indéterminée</b> : aucun commit depuis le dernier passage sans échec ni constat (cause hors dépôt possible : date du jour, environnement, service externe).` };
+  if (commits.length === 1) return { niveau: 'suspect_principal', commits: [commits[0].sha], texte: `<b>Suspect principal</b> (seul commit depuis le dernier passage sans échec ni constat). ${rappel}\n${ligne(commits[0])}` };
   const n = commits.length, vus = commits.slice(-5).reverse();
-  return { niveau: 'hypothese', commits: commits.map((c) => c.sha), texte: `Commits candidats, <b>hypothèse</b> (${n} commits depuis le dernier passage sans échec ni constat ; le commit en cause n’est pas isolé) :\n${vus.map(ligne).join('\n')}${n > 5 ? `\n… et ${n - 5} plus ancien(s)` : ''}` };
+  return { niveau: 'hypotheses', commits: commits.map((c) => c.sha), texte: `<b>Hypothèses</b> : ${n} commits possibles depuis le dernier passage sans échec ni constat. ${rappel}\n${vus.map(ligne).join('\n')}${n > 5 ? `\n… et ${n - 5} plus ancien(s)` : ''}` };
 }
 
 /**

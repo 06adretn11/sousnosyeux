@@ -12,7 +12,7 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { lireRecap, composerAlerte, signature, qualifierFenetre, chercherFenetre, comparerEchecs, resumerComparaison, FENETRE_PORTE_H, FENETRE_CONSTATS_H } from '../lib/regressions-qa.mjs';
+import { lireRecap, composerAlerte, signature, qualifierFenetre, NIVEAUX_ATTRIBUTION, chercherFenetre, comparerEchecs, resumerComparaison, FENETRE_PORTE_H, FENETRE_CONSTATS_H } from '../lib/regressions-qa.mjs';
 import { ETAPES } from './run-all.mjs';
 import { esc } from '../lib/prevenir.mjs';
 
@@ -78,17 +78,23 @@ t('porte fermée, journal illisible ⇒ alerte quand même (jamais de silence pa
   assert.equal(a.mode, 'fermee'); assert.match(a.texte, /illisible/);
 });
 
-section('\n3. Orientation 2 — commits en cause : preuve ≠ hypothèse');
+section('\n3. Orientation 2 — commits possibles : un seul commit n’est pas une preuve (arbitrage du 18/12)');
 const C = (n) => Array.from({ length: n }, (_, i) => ({ sha: `${String(i).padStart(2, '0')}${'a'.repeat(38)}`, sujet: `publication: mise à jour (FR-2026-01${i})` }));
-t('un seul commit ⇒ ÉTABLI, nommé', () => { const f = qualifierFenetre(C(1), { trouve: true, esc }); assert.equal(f.niveau, 'etabli'); assert.match(f.texte, /établi/); assert.match(f.texte, /00aaaaaa/); });
-t('plusieurs commits ⇒ HYPOTHÈSE, candidats listés (5 au plus, les plus récents)', () => {
+t('un seul commit ⇒ SUSPECT PRINCIPAL, nommé, jamais « établi » (réservé à une reproduction avant/après)', () => {
+  const f = qualifierFenetre(C(1), { trouve: true, esc });
+  assert.equal(f.niveau, 'suspect_principal'); assert.match(f.texte, /Suspect principal/); assert.match(f.texte, /Non établi/); assert.match(f.texte, /00aaaaaa/);
+});
+t('plusieurs commits ⇒ HYPOTHÈSES, candidats listés (5 au plus, les plus récents)', () => {
   const f = qualifierFenetre(C(8), { trouve: true, esc });
-  assert.equal(f.niveau, 'hypothese'); assert.match(f.texte, /hypothèse/); assert.doesNotMatch(f.texte, /établi/);
+  assert.equal(f.niveau, 'hypotheses'); assert.match(f.texte, /Hypothèses/); assert.match(f.texte, /Non établi/);
   assert.match(f.texte, /07aaaaaa/); assert.doesNotMatch(f.texte, /00aaaaaa/); assert.match(f.texte, /3 plus ancien/);
 });
-t('aucun commit ⇒ hypothèse « hors dépôt » ; passage de référence introuvable ⇒ « non déterminés »', () => {
-  assert.equal(qualifierFenetre([], { trouve: true }).niveau, 'hors_depot');
-  assert.equal(qualifierFenetre([], { trouve: false }).niveau, 'inconnu');
+t('aucun commit, ou passage de référence introuvable ⇒ CAUSE INDÉTERMINÉE', () => {
+  for (const f of [qualifierFenetre([], { trouve: true }), qualifierFenetre([], { trouve: false })]) { assert.equal(f.niveau, 'indeterminee'); assert.match(f.texte, /Cause indéterminée/); }
+});
+t('aucune entrée ne rend le niveau « établi » ; les quatre niveaux sont nommés', () => {
+  for (const n of [0, 1, 2, 9]) for (const trouve of [true, false]) assert.notEqual(qualifierFenetre(C(n), { trouve, esc }).niveau, 'etabli');
+  assert.deepEqual(Object.keys(NIVEAUX_ATTRIBUTION), ['etabli', 'suspect_principal', 'hypotheses', 'indeterminee']);
 });
 const ENV = { GITHUB_REPOSITORY: 'o/r', GITHUB_RUN_ID: '100', GH_TOKEN: 'jeton-de-test', GITHUB_SHA: 'f'.repeat(40) };
 const etapes = (alerte) => ({ jobs: [{ steps: [{ name: 'QA du composant social (porte de la diffusion — publication web non affectée)', conclusion: 'success' }, { name: alerte[0], conclusion: alerte[1] }] }] });
@@ -103,7 +109,7 @@ t('lecture GitHub : le dernier passage où l’alerte n’est PAS partie sert de
     'actions/runs/97/jobs?filter=latest': etapes(['Alerter si la porte sociale est fermée', 'skipped']),
     [`compare/${'d'.repeat(40)}...${'f'.repeat(40)}`]: { commits: [{ sha: 'e'.repeat(40), commit: { message: 'publication: mise à jour validée (FR-2026-0154)\n\ncorps' } }] },
   }, vus) });
-  assert.equal(f.niveau, 'etabli'); assert.match(f.texte, /FR-2026-0154/); assert.doesNotMatch(f.texte, /corps/);
+  assert.equal(f.niveau, 'suspect_principal'); assert.match(f.texte, /FR-2026-0154/); assert.doesNotMatch(f.texte, /corps/);
   assert.ok(vus.every((u) => u.startsWith('https://api.github.com/repos/o/r/')), 'seule l’API GitHub du dépôt est lue');
 });
 t('contexte GitHub absent ou API en panne ⇒ null, jamais d’exception (l’alerte part quand même)', async () => {

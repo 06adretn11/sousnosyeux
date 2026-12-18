@@ -477,7 +477,7 @@ export const ETAPES = [
     bloquant: true,
   },
   {
-    nom: 'Régressions de main rendues visibles (RM-20261218-01) — constats non bloquants joints à l’alerte existante et dédoublonnés, commits en cause (établi ≠ hypothèse), échec de PR hérité de main ; banc pilote toujours non bloquant',
+    nom: 'Régressions de main rendues visibles (RM-20261218-01) — constats non bloquants joints à l’alerte existante et dédoublonnés, commits possibles (suspect principal, hypothèses, cause indéterminée — jamais « établi » automatiquement), échec de PR hérité de main ; banc pilote toujours non bloquant',
     script: 'scripts/qa/test-regressions-qa.mjs',
     bloquant: true,
   },
