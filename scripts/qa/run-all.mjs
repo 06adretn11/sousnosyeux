@@ -293,6 +293,11 @@ export const ETAPES = [
     bloquant: true,
   },
   {
+    nom: 'Correction ciblée d’un passage approuvé (RM-20261218-03) — segment exact et unique, champs textuels seulement (jamais date structurée, attribution ni état), intégrité du reste, refus total, idempotence, message avant/après justifié et sourcé',
+    script: 'scripts/qa/test-correction-ciblee.mjs',
+    bloquant: true,
+  },
+  {
     nom: 'Acteur de terrain — bloc attribué, jamais un fait ni une source de l’affaire ; enrichissement rédigé appliqué à UNE version approuvée (refus si périmée) ; empreinte, message, rendu, workflow',
     script: 'scripts/qa/test-acteurs-terrain.mjs',
     bloquant: true,

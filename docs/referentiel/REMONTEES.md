@@ -392,6 +392,6 @@ Types : `apport_documentaire` · `fiche_perimee` · `erreur_factuelle_editoriale
 - preuves : https://www.lefigaro.fr/faits-divers/soupcons-de-violences-sexuelles-trois-enseignants-de-maternelle-a-paris-suspendus-20251107 (Le Figaro, 07/11/2025, source du passage)
 - type : erreur_factuelle_editoriale
 - regle : E3
-- action : GO de principe d'Adrien (18/12) pour étudier une correction ciblée d'un passage approuvé ; mécanisme soumis avant tout développement. Aqueduc = 1er cas de recette (année 2025 aux deux passages, sources à vérifier). D'ici là, aucune modification de la fiche, et une proposition sociale à date ambiguë n'est pas prête à publier.
-- statut : attente_arbitrage
+- action : GO d'Adrien (18/12) : clé `corrections` du circuit d'enrichissement (lib/corrections-ciblees.mjs). Matière data/fiches-enrichissements/FR-2026-0002.json : « 14 octobre » → « 14 octobre 2025 » (faits, deroule[0].texte). Figaro lu le 18/12 (07/11/2025). « 16 octobre » (deroule[2], situation.suite) signalé, non corrigé. Après fusion : dispatch « enrichir », proposition Telegram, GO d'Adrien.
+- statut : en_correction
 - mis_a_jour_le : 2026-12-18

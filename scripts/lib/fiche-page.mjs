@@ -149,6 +149,8 @@ export function payloadFiche({ c, dossier, sourcesNeon, nbEvenements, previewBas
         reactions_ajoutees: ch.reactions_ajoutees, reactions_retirees: ch.reactions_retirees, etat_change: ch.etat_change,
         acteurs_changes: ch.acteurs_changes, acteurs_points: ch.acteurs_points_apres - ch.acteurs_points_avant,
         inconnues_modifiees: { avant: ch.inconnues_modifiees.avant.slice(0, 4), apres: ch.inconnues_modifiees.apres.slice(0, 4) },
+        // Corrections ciblées (RM-20261218-03) : champ, segment exact avant/après, passage entier, justification, source — affichés en tête du message.
+        ...(generation?.corrections?.length ? { corrections: generation.corrections.slice(0, 6) } : {}),
         references_ajoutees: (generation?.acquis?.references_ajoutees || []).slice(0, 6), conservees: generation?.acquis?.conservees?.length ?? 0, non_relues: (generation?.acquis?.non_relues || []).slice(0, 6),
         // Effet CONCRET d'une approbation : la fiche d'un Hub n'est pas promue automatiquement (le Hub se modifie par `appliquer-hubs`, empreinte exacte) ; une fiche isolée l'est (promouvoir-fiche).
         effet: precedent.hub
