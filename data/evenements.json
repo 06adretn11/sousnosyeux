@@ -1008,12 +1008,7 @@
       "event_id": null,
       "destinations": {
         "fiche": "PARIS-006",
-        "hubs": [
-          {
-            "hub": "paris-11e",
-            "groupe": "Ville de Paris et mairie du 11e"
-          }
-        ]
+        "hubs": []
       }
     },
     {
@@ -1742,12 +1737,7 @@
       "event_id": null,
       "destinations": {
         "fiche": "FR-2026-0001",
-        "hubs": [
-          {
-            "hub": "paris-11e",
-            "groupe": "Ville de Paris et mairie du 11e"
-          }
-        ]
+        "hubs": []
       }
     },
     {
@@ -3243,39 +3233,7 @@
       "event_id": null,
       "destinations": {
         "fiche": "POC-09",
-        "hubs": [
-          {
-            "hub": "paris-11e",
-            "groupe": "Ville de Paris et mairie du 11e"
-          }
-        ]
-      }
-    },
-    {
-      "id": "9f260d306f1d",
-      "nature": "mobilisation",
-      "libelle": "Selon la presse, des parents ont tenu un rassemblement.",
-      "realisation": "réalisée",
-      "portee": "territoire",
-      "acteur": "parents, collectif",
-      "territoire": "Paris",
-      "date": "2026-03-21",
-      "periode": null,
-      "source": {
-        "media": "Radio France Internationale",
-        "url": "https://www.rfi.fr/fr/france/20260321-france-des-parents-rassembl%C3%A9s-%C3%A0-paris-contre-les-violences-sexuelles-dans-le-p%C3%A9riscolaire",
-        "publie_le": "2026-03-21"
-      },
-      "case_id": null,
-      "event_id": null,
-      "destinations": {
-        "fiche": null,
-        "hubs": [
-          {
-            "hub": "paris-11e",
-            "groupe": "Familles, avocats, syndicats, associations"
-          }
-        ]
+        "hubs": []
       }
     },
     {
@@ -3433,12 +3391,7 @@
       "event_id": null,
       "destinations": {
         "fiche": "POC-07",
-        "hubs": [
-          {
-            "hub": "paris-11e",
-            "groupe": "Ville de Paris et mairie du 11e"
-          }
-        ]
+        "hubs": []
       }
     },
     {
@@ -3495,33 +3448,6 @@
       "destinations": {
         "fiche": "FR-2026-0139",
         "hubs": []
-      }
-    },
-    {
-      "id": "b15a75d4803f",
-      "nature": "mesure",
-      "libelle": "Selon la presse, la collectivité a annoncé un plan de formation de ses agents au contact des enfants.",
-      "realisation": "annoncée",
-      "portee": "territoire",
-      "acteur": "Ville de Paris",
-      "territoire": "Paris",
-      "date": null,
-      "periode": null,
-      "source": {
-        "media": "Le Parisien",
-        "url": "https://www.leparisien.fr/essonne-91/essonne-lanimateur-periscolaire-mis-en-examen-pour-des-agressions-sexuelles-sur-dix-enfants-evoque-des-pulsions-28-11-2025-QVTUA2JZGRFODFD4DKMZYRJ3EY.php",
-        "publie_le": "2025-11-28"
-      },
-      "case_id": "FR-2026-0011",
-      "event_id": null,
-      "destinations": {
-        "fiche": null,
-        "hubs": [
-          {
-            "hub": "paris-11e",
-            "groupe": "Ville de Paris et mairie du 11e"
-          }
-        ]
       }
     },
     {
@@ -4449,12 +4375,7 @@
       "event_id": null,
       "destinations": {
         "fiche": "POC-05",
-        "hubs": [
-          {
-            "hub": "paris-11e",
-            "groupe": "Familles, avocats, syndicats, associations"
-          }
-        ]
+        "hubs": []
       }
     },
     {
