@@ -9,6 +9,8 @@
 //
 // Matière : data/fiches-enrichissements/<ID>.json (versionnée, publique par nature : c'est ce qui sera affiché).
 //   { case_id, base_hash, redige_le, motif, deroule_ajouts: [étape…], acteurs_de_terrain: [acteur…] }
+//   ou, pour une CORRECTION CIBLÉE (RM-20261218-03) : { case_id, base_hash, redige_le, motif, corrections: [{ champ, avant, apres, justification, source }] }
+//   (segment exact et unique d'un passage textuel ; jamais une date structurée, une attribution ni l'état ; voir lib/corrections-ciblees.mjs)
 // Garde-fous : la matière s'applique à UNE version approuvée précise (base_hash) ; si le dossier approuvé a changé, REFUS (jamais d'écrasement) ;
 // étapes et acteurs sont validés (sources https, dates, pas de nom de personne ni de nombre d'enfants dans le bloc) ; aucun modèle n'est appelé.
 // =====================================================================
@@ -35,12 +37,14 @@ const approuve = dossierFiche(ID);
 const c = lire('data/cases.json').cases.find((x) => x.case_id === ID);
 if (!approuve || !c) refus(`${ID} : dossier approuvé ou affaire publique absent`);
 if (holdsPour('enrichissement').has(ID)) refus(`${ID} est sous HOLD`);   // D3
-const comp = composerEnrichissement({ approuve, patch, statutCarte: c.statut_judiciaire });
+const comp = composerEnrichissement({ approuve, patch, statutCarte: c.statut_judiciaire, sourcesAffaire: (c.sources || []).map((s) => s.url) });
 if (!comp.ok) refus(comp.refus.length > 1 ? `matière non conforme :\n  · ${comp.refus.join('\n  · ')}` : comp.refus[0]);
-const { dossier, ajouts, base, apres } = comp;
+const { dossier, ajouts, base, apres, corrections = [] } = comp;
 console.log(`${ID} — version approuvée ${base} → version candidate ${apres}`);
+// Corrections ciblées (RM-20261218-03) : champ, segment exact avant/après, justification, source — c'est ce que l'éditeur verra dans la proposition.
+for (const k of corrections) console.log(`  ✏️ ${k.champ} : « ${k.avant} » → « ${k.apres} » — ${k.justification} (${k.source.media})`);
 console.log(`  + ${ajouts.length} étape(s) de chronologie · bloc « Acteur de terrain » : ${(patch.acteurs_de_terrain || []).length} acteur(s), ${compterPoints(patch.acteurs_de_terrain)} point(s)`);
-if (apres === base) { console.log('  rien à ajouter : la version approuvée porte déjà cette matière'); process.exit(0); }
+if (apres === base) { console.log(`  rien à ajouter : la version approuvée porte déjà cette matière${patch.corrections ? ' (corrections déjà appliquées)' : ''}`); process.exit(0); }
 if (!ECRIRE) { console.log('(plan : rien écrit)'); process.exit(0); }
 
 const sources = [
@@ -53,11 +57,13 @@ const generation = {
   // Points d'attention : ceux de la matière (`attention`), sinon son motif — jamais un texte propre à une autre affaire.
   attention: [
     ...(patch.attention?.length ? patch.attention.map((a) => ({ niveau: a.niveau ?? 'majeur', code: 'ENRICHISSEMENT_REDIGE', texte: a.texte })) : [{ niveau: 'majeur', code: 'ENRICHISSEMENT_REDIGE', texte: `Matière rédigée (sans modèle) : ${patch.motif ?? 'motif non renseigné'}` }]),
+    ...(corrections.length ? [{ niveau: 'majeur', code: 'CORRECTION_CIBLEE', texte: `Correction ciblée de ${corrections.length} passage(s), sans autre changement (intégrité vérifiée) : ${corrections.map((k) => k.champ).join(', ')}` }] : []),
     ...((patch.acteurs_de_terrain || []).length || (patch.deroule_ajouts || []).length ? [{ niveau: 'mineur', code: 'DOCUMENTS_D_ACTEUR', texte: 'Les documents d’acteur ne sont pas des sources de presse : ils ne sont ni rattachés à la mémoire de l’affaire ni ajoutés aux sources de la carte.' }] : []),
   ],
   proposition_etat: null, citations_recuperees: 0, requetes_decouverte: [], erreurs_decouverte: [],
   stats: { sources_pertinentes: sources.length, sources_contributrices: sources.length, etapes: dossier.deroule.length, reactions: (dossier.reactions || []).length, inconnues: (dossier.inconnues || []).length, empreinte: apres },
   cout: { appels: 0, cache: 0, input_tokens: 0, output_tokens: 0, usd: 0 }, ecartes: [], hors_perimetre: [], trace: [], sources,
+  ...(corrections.length ? { corrections } : {}),
 };
 const sortie = new URL('../data/fiches-generees/', import.meta.url);
 mkdirSync(sortie, { recursive: true });

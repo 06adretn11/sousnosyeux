@@ -28,8 +28,8 @@ export const AVERTISSEMENT = 'Ce bloc présente ce qu’un collectif dit et dema
 
 const LIMITE_POINT = 420;
 // Un point ne nomme ni une personne (civilité + nom) ni un nombre exact d'enfants ; une qualification pénale n'est jamais attribuée à une personne.
-const CIVILITE_NOM = /\b(?:Mme|Mlle|M\.|Mr|Me|Maître|Madame|Monsieur)\s+[A-ZÉÈÀ][\p{L}'’-]{2,}/u;
-const NOMBRE_ENFANTS = /\b(?:\d+|un|une|deux|trois|quatre|cinq|six|sept|huit|neuf|dix|onze|douze|treize|quinze|vingt)\s+(?:enfants?|élèves?|victimes?|fillettes?|garçons?)\b/iu;
+export const CIVILITE_NOM = /\b(?:Mme|Mlle|M\.|Mr|Me|Maître|Madame|Monsieur)\s+[A-ZÉÈÀ][\p{L}'’-]{2,}/u;
+export const NOMBRE_ENFANTS = /\b(?:\d+|un|une|deux|trois|quatre|cinq|six|sept|huit|neuf|dix|onze|douze|treize|quinze|vingt)\s+(?:enfants?|élèves?|victimes?|fillettes?|garçons?)\b/iu;
 const QUALIFICATION_PENALE = /\b(?:agressions?\s+sexuelles?|viols?|attouchements?|pédocriminel(?:le)?s?)\b[^.]{0,60}\b(?:par|de la part de|commis(?:es?)? par)\b/iu;
 
 /** → liste de problèmes (vide = conforme). Pure. */

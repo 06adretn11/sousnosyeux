@@ -5,10 +5,13 @@
 //
 // La matière (data/fiches-enrichissements/<ID>.json) s'applique à UNE version approuvée précise (`base_hash`) : si le dossier approuvé a changé, REFUS
 // (jamais d'écrasement d'une version approuvée par une matière rédigée sur une autre). Étapes et acteurs sont validés ; aucun modèle n'est appelé.
+// CORRECTIONS CIBLÉES (`corrections`, RM-20261218-03, 18/12/2026) : un segment exact d'un passage textuel remplacé, sourcé et justifié
+// (lib/corrections-ciblees.mjs). V1 : une matière de correction ne porte QUE des corrections (jamais mêlées à des ajouts) ; une seule invalide ⇒ refus total.
 // =====================================================================
-import { hashDossier } from './fiche-page.mjs';
+import { hashDossier, urlsDe } from './fiche-page.mjs';
 import { validerActeurs, compterPoints, CATEGORIE_DOCUMENT } from './acteurs-terrain.mjs';
 import { analyserDate } from './chronologie.mjs';
+import { validerCorrections, appliquerCorrections, dejaAppliquees } from './corrections-ciblees.mjs';
 
 export const TYPES_ADMIS = Object.freeze(['rencontre', 'courrier']);
 // Étapes de PRESSE rédigées (`deroule_presse`) : article lu, attribué (« Selon… »), daté par l'événement ou par l'article. Elles n'ont aucun effet sur l'état affiché.
@@ -34,12 +37,26 @@ const cleEtape = (e) => (e.date_nature === 'evenement' && analyserDate(e.date)?.
 
 // `etat` : la fiche REJOINT l'état déjà inscrit pour la carte (`statutCarte`, appliqué par une correction de données versionnée avec GO) — jamais l'inverse.
 // Un état de fiche différent de celui de la carte est refusé : l'enrichissement ne décide jamais d'un état.
-export function composerEnrichissement({ approuve, patch, statutCarte = null }) {
+export function composerEnrichissement({ approuve, patch, statutCarte = null, sourcesAffaire = [] }) {
   const refus = [];
   if (!approuve?.d) return { ok: false, refus: ['aucun dossier approuvé pour cette affaire'] };
   if (!patch || typeof patch !== 'object') return { ok: false, refus: ['aucune matière d’enrichissement'] };
   const base = hashDossier(approuve.d);
+  if (patch.corrections !== undefined) {
+    // Rejeu après approbation : la version approuvée porte déjà toutes les corrections ⇒ rien à proposer (idempotence), jamais une seconde application.
+    if (dejaAppliquees(approuve.d, patch.corrections)) return { ok: true, refus: [], dossier: approuve.d, ajouts: [], corrections: [], base, apres: base };
+  }
   if (patch.base_hash !== base) return { ok: false, base, refus: [`la matière a été rédigée pour la version ${patch.base_hash ?? '?'}, la version approuvée est ${base} : à refaire à partir de la version approuvée`] };
+  if (patch.corrections !== undefined) {
+    const autres = ['deroule_ajouts', 'deroule_presse', 'inconnues', 'etat', 'acteurs_de_terrain'].filter((k) => patch[k] !== undefined);
+    if (autres.length) return { ok: false, base, refus: [`une matière de correction ciblée ne porte que des corrections (V1) : retirer ${autres.join(', ')} ou les proposer séparément`] };
+    const sourcesFiche = [...new Set([...urlsDe(approuve.d).map((s) => s.url), ...sourcesAffaire])];
+    const r = validerCorrections(approuve.d, patch.corrections, { sourcesFiche });
+    if (r.length) return { ok: false, base, refus: r };
+    const { dossier, detail, integre } = appliquerCorrections(approuve.d, patch.corrections);
+    if (!integre) return { ok: false, base, refus: ['intégrité : un contenu hors des segments corrigés a changé — refus (échec fermé)'] };
+    return { ok: true, refus: [], dossier, ajouts: [], corrections: detail, base, apres: hashDossier(dossier) };
+  }
 
   for (const [i, e] of (patch.deroule_ajouts || []).entries()) {
     const n = `étape ${i + 1}`;

@@ -1,0 +1,30 @@
+{
+  "case_id": "FR-2026-0002",
+  "base_hash": "ab9ef095d6882e3c",
+  "redige_le": "2026-12-18",
+  "motif": "Correction ciblée RM-20261218-03 : année 2025 ajoutée après « 14 octobre » dans les deux passages ambigus (premier cas de recette).",
+  "corrections": [
+    {
+      "champ": "faits",
+      "avant": "a été fait le 14 octobre.",
+      "apres": "a été fait le 14 octobre 2025.",
+      "justification": "Année absente du passage : publié en décembre 2026, « le 14 octobre » se lit comme 2026. Le Figaro (rectorat, via l’AFP) et Le Monde, tous deux du 7 novembre 2025, rapportent ce signalement « le 14 octobre » : seul le 14 octobre 2025 précède ces articles. La date structurée de l’étape (2025-10-14) et la fiche (« signalement du 14 octobre 2025 ») concordent.",
+      "source": {
+        "media": "Le Figaro",
+        "url": "https://www.lefigaro.fr/faits-divers/soupcons-de-violences-sexuelles-trois-enseignants-de-maternelle-a-paris-suspendus-20251107",
+        "publie_le": "2025-11-07"
+      }
+    },
+    {
+      "champ": "deroule[0].texte",
+      "avant": "a été fait le 14 octobre.",
+      "apres": "a été fait le 14 octobre 2025.",
+      "justification": "Année absente du passage : publié en décembre 2026, « le 14 octobre » se lit comme 2026. Le Figaro (rectorat, via l’AFP) et Le Monde, tous deux du 7 novembre 2025, rapportent ce signalement « le 14 octobre » : seul le 14 octobre 2025 précède ces articles. La date structurée de l’étape (2025-10-14) et la fiche (« signalement du 14 octobre 2025 ») concordent.",
+      "source": {
+        "media": "Le Figaro",
+        "url": "https://www.lefigaro.fr/faits-divers/soupcons-de-violences-sexuelles-trois-enseignants-de-maternelle-a-paris-suspendus-20251107",
+        "publie_le": "2025-11-07"
+      }
+    }
+  ]
+}

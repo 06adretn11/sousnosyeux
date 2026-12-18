@@ -310,6 +310,10 @@ function messageFicheMiseAJour(p) {
     ...etatApres.map((l) => `• ${esc(cut(l, Math.max(120, ct + 60)))}`),
     ...(etatChange ? etatAvant.slice(0, 1).map((l) => `  Avant : ${esc(cut(l, 110))}`) : []),
     '',
+    // CORRECTION CIBLÉE (RM-20261218-03) : chaque passage corrigé, tel quel avant et après, avec sa justification et sa source — jamais tronqué en silence.
+    ...((m.corrections || []).length ? ['<b>✏️ Correction ciblée</b> (seuls ces passages changent ; tout le reste de la fiche est identique à la version publique)',
+      ...m.corrections.flatMap((k) => [`• Champ : <code>${esc(k.champ)}</code>`, `  Avant : « ${esc(cut(k.passage_avant, 420))} »`, `  Après : « ${esc(cut(k.passage_apres, 420))} »`,
+        `  Modification : « ${esc(k.avant)} » → « ${esc(k.apres)} »`, `  Justification : ${esc(k.justification)}`, `  Source : ${esc(k.source?.media || '')}${k.source?.publie_le ? ' (' + esc(k.source.publie_le) + ')' : ''} → ${esc(k.source?.url || '')}`]), ''] : []),
     '<b>Retiré ou à trancher</b>',
     ...(retirees.length ? retirees.slice(0, 4).map((e) => `➖ Retirée : ${esc(cut(e.texte, 130))}\n   Motif : ${esc(e.motif || 'AUCUN MOTIF ÉTABLI — à refuser')}`) : ['Aucune étape, source ni position de la version approuvée n’est retirée.']),
     ...(m.sources_retirees || []).slice(0, 2).map((s) => `➖ Source retirée : ${esc(s.media || '')} → ${esc(s.url)}`),
