@@ -359,3 +359,39 @@ Types : `apport_documentaire` · `fiche_perimee` · `erreur_factuelle_editoriale
 - action : [qualification automatique 2026-12-15] Hub : node scripts/preparer-hub.mjs paris-11e --maj → GO Telegram · preuve non lue par l’émetteur : relecture SNY obligatoire avant tout usage (E2) · suggestion de l’émetteur : Complément de Hub (dossier_editorial.reponses, référentiel unique lu par le hub Paris) : preparer-hub.mjs paris-11e --maj après le vote, un seul jalon attribué, niveau « décision » seulement si le vote est confirmé.
 - statut : qualifiee
 - mis_a_jour_le : 2026-12-15
+
+### RM-20261218-01 · QA — régressions introduites directement sur main non détectées (constats invisibles, échec hérité attribué à une PR)
+- emetteur : réception de la PR 218, 18/12/2026
+- recu_le : 2026-12-18
+- objet : composant:scripts/qa/run-all.mjs
+- observation : Le 17/12, la CI de la PR 218 (pages éditoriales, sans lien avec le social) est rouge : test-format-abonnement échoue parce qu'une mise à jour de fiche validée sur main (FR-2026-0154, e722bfb9) a ajouté une source. main porte l'échec seul ; aucune QA ne tourne sur les commits du bot. sny-clics a bien fermé la porte sociale et alerté, mais sans dire quel commit ni que les PR ouvertes hériteraient de l'échec. Plus grave : cinq constats du banc social (non bloquant, T3) sont rouges depuis le 10/12 (3b088d8b, régression du composeur X) sans que personne ne les voie : un constat non bloquant n'est lu par aucun circuit.
+- preuves : https://github.com/06adretn11/sousnosyeux/actions/runs/50083966256 (CI qa de la PR 218, 17/12, lu en entier) ; https://github.com/06adretn11/sousnosyeux/actions/runs/50266862016 (sny-clics du 18/12 : QA_SOCIAL_FAILED, alerte envoyée, lu en entier) ; https://github.com/06adretn11/sousnosyeux/pull/224 (correctif et analyse)
+- type : erreur_technique
+- regle : T4
+- action : Échecs corrigés par la PR 224 (fusionnée le 18/12). GO d'Adrien du 18/12 sur les trois orientations, mises en œuvre par la PR 225 sans nouveau workflow : (1) constats du banc joints à l'alerte existante, jamais répétés sans constat nouveau ; (2) commits possibles situés : suspect principal, hypothèses ou cause indéterminée ; « établi » réservé à une reproduction avant/après (lecture GitHub, aucune base, pas de bisection) ; (3) sny-qa-pr dit « hérité de main » en cas d'échec. Banc maintenu non bloquant. Vérifier en production au premier constat réel.
+- statut : en_correction
+- mis_a_jour_le : 2026-12-18
+
+### RM-20261218-02 · QA — distinguer tests fonctionnels sur données stables et contrôles de conformité sur le corpus réel
+- emetteur : arbitrage d'Adrien sur RM-20261218-01, 18/12/2026
+- recu_le : 2026-12-18
+- objet : composant:scripts/qa/test-format-abonnement.mjs
+- observation : Des tests fonctionnels du moteur social lisent le corpus réel (data/hub-matiere, data/cases.json). test-format-abonnement, bloquant, a échoué le 17/12 parce qu'une mise à jour de fiche validée (FR-2026-0154) a ajouté une source : le moteur n'avait pas changé. Le banc pilote mêle de même des assertions de comportement et des constats sur les fiches réelles. Un test fonctionnel doit porter sur des fixtures figées (il juge le code) ; un contrôle de conformité sur le corpus réel juge les données, dont la correction relève d'une décision humaine.
+- preuves : https://github.com/06adretn11/sousnosyeux/commit/e722bfb9 (mise à jour de FR-2026-0154 du 17/12) ; https://github.com/06adretn11/sousnosyeux/pull/224 (échec n° 1 : test obsolète, réaligné sur la règle)
+- type : regle_restrictive_ou_ambigue
+- regle : T4
+- action : Besoin inscrit, non développé. À instruire : inventaire des tests qui lisent le corpus réel, puis pour chacun fixture figée (fonctionnel, bloquant) ou contrôle de conformité (constat, non bloquant). Aucun test désactivé ni affaibli. PR dédiée après GO d'Adrien.
+- statut : qualifiee
+- mis_a_jour_le : 2026-12-18
+
+### RM-20261218-03 · Aqueduc — X du signalement « du 14 octobre » sans année (2025), lisible comme 2026
+- emetteur : réception de la PR 224 (S11), 18/12/2026
+- recu_le : 2026-12-18
+- objet : FR-2026-0002
+- observation : La fiche approuvée écrit « un signalement de parents […] a été fait le 14 octobre » (faits et un passage du déroulé), sans année ; un autre passage précise « 14 octobre 2025 ». Le X court composé depuis ce passage (banc S11, conforme depuis le 10/12) reprend « a été fait le 14 octobre (selon Le Figaro) » : publié en décembre 2026, il se lit comme 2026. La fonction (« un enseignant ») distingue bien cette procédure de celle des animateurs, sans élément identifiant au-delà de ce que la fiche publie déjà.
+- preuves : https://www.lefigaro.fr/faits-divers/soupcons-de-violences-sexuelles-trois-enseignants-de-maternelle-a-paris-suspendus-20251107 (Le Figaro, 07/11/2025, source du passage)
+- type : erreur_factuelle_editoriale
+- regle : E3
+- action : GO de principe d'Adrien (18/12) pour étudier une correction ciblée d'un passage approuvé ; mécanisme soumis avant tout développement. Aqueduc = 1er cas de recette (année 2025 aux deux passages, sources à vérifier). D'ici là, aucune modification de la fiche, et une proposition sociale à date ambiguë n'est pas prête à publier.
+- statut : attente_arbitrage
+- mis_a_jour_le : 2026-12-18

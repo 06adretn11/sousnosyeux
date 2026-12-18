@@ -40,7 +40,10 @@ jobs:
         run: node scripts/qa/check-hub-matiere-direct.mjs --base HEAD^1
       - name: QA sociale (porte de diffusion)
         if: always()
-        run: node scripts/qa/run-all.mjs --composant social
+        run: |
+          set -o pipefail
+          node scripts/qa/run-all.mjs --composant social 2>&1 | tee "$RUNNER_TEMP/qa-social.log"
+        shell: bash
       - name: Mutations du banc de référence (chaque famille de régression est détectée)
         if: always()
         run: node scripts/qa/test-banc-mutations.mjs
@@ -50,3 +53,8 @@ jobs:
         run: |
           npm ci --ignore-scripts
           npm run build
+      # RM-20261218-01 (18/12/2026) : SEULEMENT si une étape a échoué, la QA est rejouée sur la base (HEAD^1 = main) et le résumé du check dit,
+      # échec par échec, « hérité de main » ou « introduit par la PR ». Informatif : sort toujours 0, le check reste rouge par ses propres étapes.
+      - name: Échec hérité de main ? (rejeu sur la base, seulement en cas d'échec)
+        if: failure() && github.event_name == 'pull_request'
+        run: node scripts/qa/echec-herite.mjs "$RUNNER_TEMP/qa.log" "$RUNNER_TEMP/qa-social.log"
