@@ -1,7 +1,7 @@
 # Régressions introduites directement sur `main` — constat et étude (18/12/2026)
 
-> Remontée **RM-20261218-01** ([registre](../referentiel/REMONTEES.md)). Étude seulement : **rien n'est mis en œuvre** sans arbitrage d'Adrien.
-> Correctif des six échecs constatés : PR 224.
+> Remontée **RM-20261218-01** ([registre](../referentiel/REMONTEES.md)). Correctif des six échecs constatés : PR 224, fusionnée le 18/12.
+> **GO d'Adrien du 18/12 sur les trois orientations** : mises en œuvre par la PR 225 (voir §5).
 
 ## 1. Ce qui s'est passé
 
@@ -33,6 +33,22 @@
 - **Un workflow QA sur chaque push de `main` :** il double les exécutions, 29 commits du bot en trois jours, pour une information que `sny-clics` produit déjà.
 - **Rendre le banc bloquant :** cela reviendrait sur T3, qui avait bloqué la publication du site deux jours le 29/11.
 
-## 4. Décision attendue
+## 4. Décision d'Adrien (18/12/2026)
 
-Retenir, ou non, chacune des trois pistes, ou les ajourner. Chaque piste retenue fera l'objet d'une PR dédiée, fusionnée par Adrien. Aucune modification de workflow de production n'est faite sans cet arbitrage.
+GO sur les trois orientations, regroupées dans la PR 225 avec l'étude :
+- conserver le dédoublonnage des alertes ;
+- éviter toute notification répétitive sans information nouvelle ;
+- maintenir provisoirement le banc pilote non bloquant ;
+- inscrire au référentiel le besoin de distinguer les tests fonctionnels sur données stables des contrôles de conformité sur le corpus réel. C'est fait en **RM-20261218-02** : besoin qualifié, rien n'est développé.
+
+## 5. Mise en œuvre (PR 225)
+
+| Orientation | Ce qui change | Ce qui ne change pas |
+|---|---|---|
+| 1. Constats visibles | `run-all` écrit `constats=true` quand une étape non bloquante échoue. L'étape d'alerte de `sny-clics` et de `sny-telegram` s'exécute alors aussi quand la porte passe, avec un message d'information « Constats du banc social ». La clé `banc-constats:<signature>` n'est renvoyée qu'après 30 jours ; une assertion nouvelle donne une clé nouvelle. | Porte fermée : même message, même clé `porte-sociale:`, même rappel toutes les 6 h. Le relais reste conditionné à la seule porte. Le banc reste non bloquant. |
+| 2. Commits en cause | Quand le message part, et seulement à ce moment-là, lecture de l'historique GitHub du même workflow : on remonte au dernier passage où la QA a tourné sans que l'alerte parte, puis on compare son SHA avec la tête. Un seul commit : **établi**. Plusieurs : **hypothèse**, au plus 5 candidats listés. Aucun : **hypothèse** hors dépôt. Contexte absent : rien n'est ajouté. | Aucune écriture en base. Pas de ligne par passage vert, contrairement à la piste initiale. Aucune lecture en cas de doublon. |
+| 3. Hérité de main | `sny-qa-pr`, seulement en cas d'échec : `scripts/qa/echec-herite.mjs` rejoue `run-all` sur `HEAD^1`, puis écrit au résumé du check, étape par étape, « introduit par la PR », « hérité de main » ou « corrigé par la PR ». | Informatif : le script sort toujours 0, et le check reste rouge par ses propres étapes. Aucun coût quand la PR est verte. |
+
+Test bloquant ajouté à `run-all` : `scripts/qa/test-regressions-qa.mjs`. Il vérifie la lecture des journaux, le dédoublonnage, la distinction entre preuve et hypothèse, l'API GitHub simulée, la comparaison avec la base et le câblage. Il vérifie aussi que le banc reste non bloquant, que le relais dépend de la seule porte et qu'aucun nouveau workflow n'a été ajouté.
+
+Vérifié sur le vrai journal de la CI rouge du 17/12 : l'alerte y aurait nommé le format abonnement en échec, le banc en constat et les assertions S01/S11.

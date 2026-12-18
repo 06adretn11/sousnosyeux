@@ -477,6 +477,11 @@ export const ETAPES = [
     bloquant: true,
   },
   {
+    nom: 'Régressions de main rendues visibles (RM-20261218-01) — constats non bloquants joints à l’alerte existante et dédoublonnés, commits en cause (établi ≠ hypothèse), échec de PR hérité de main ; banc pilote toujours non bloquant',
+    script: 'scripts/qa/test-regressions-qa.mjs',
+    bloquant: true,
+  },
+  {
     nom: 'Corpus réel (data/cases.json)',
     script: 'scripts/qa/check-corpus.mjs',
     bloquant: STRICT,
@@ -550,7 +555,8 @@ async function principal() {
   const p = portes(resume);
   if (process.env.GITHUB_OUTPUT) {
     // En mode --composant, seule la porte évaluée est écrite (l'autre n'a pas été exécutée).
-    const lignes = [composant !== 'social' && `web_ok=${p.web.ok}`, composant !== 'web' && `social_ok=${p.social.ok}`].filter(Boolean);
+    // constats=true : une étape NON bloquante a échoué (banc social, corpus) — lu par l'alerte de la porte sociale (RM-20261218-01) ; ne change aucune porte.
+    const lignes = [composant !== 'social' && `web_ok=${p.web.ok}`, composant !== 'web' && `social_ok=${p.social.ok}`, `constats=${resume.some((r) => !r.ok && !r.bloquant)}`].filter(Boolean);
     appendFileSync(process.env.GITHUB_OUTPUT, lignes.join('\n') + '\n');
   }
   console.log('');
