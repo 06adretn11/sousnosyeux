@@ -26,7 +26,7 @@ export const CANAL_PUBLICATION = 'publication_acteur';
  * Parole PUBLIÉE : même règle de désignation que l'extraction (04/12), appliquée aussi aux paroles validées avant elle (« l'édile à l'AFP », « -t-on », nom complet d'un
  * particulier). Contexte = la phrase de l'article conservée avec la parole ; le nom d'un particulier est retiré de la désignation ET des citations.
  */
-function paroleProjetee(f) {
+export function paroleProjetee(f) {
   const p = f.parole, ctx = p.phrase ?? '';
   const d = designerLocuteur({ acteur: p.acteur, qualite: p.qualite ?? '', paragraphe: ctx, avant: ctx, tout: ctx, verifie: Boolean(p.acteur_id) });
   const sansNom = (t) => (d.retire ? String(t).split(d.retire).join(`[${d.acteur}]`) : t);

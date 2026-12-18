@@ -125,6 +125,16 @@ for (const r of dues) {
   // La décision ACCEPT EST le GO éditorial de la matière portant `hub_publication.hash` : rien à écrire ici. project-evenements la lit (échec fermé :
   // seule l'empreinte COURANTE approuvée est publique), la projette dans data/evenements.json (`hubs_approuves`), et la chaîne existante fait le reste
   // (QA → commit → build → vérification du site servi → confirmation Telegram avec le lien). REJECT : consigné, rien n'est publié.
+  // --- MISE À JOUR DE DOSSIER / OPPORTUNITÉ ÉDITORIALE : jamais une affaire. ACCEPT = laissé à appliquer-editorial.mjs (clos seulement quand le passage est
+  // sur main, ou le brouillon déposé : preuve, pas promesse). REJECT : consigné, rien écrit.
+  if (p.dossier_maj || p.opportunite) {
+    if (accepte) { console.log(`  ${p.dossier_maj ? 'passage de dossier' : 'opportunité'} accepté : incorporation confiée à appliquer-editorial.mjs`); continue; }
+    console.log('  refusé : rien écrit');
+    if (ECRIRE) await sql`update new_case_proposals set applied_at = now(), decision_comment = left(coalesce(decision_comment, '') || ' · refusé : rien écrit', 500)
+                           where proposal_id = ${r.pid}::uuid and applied_at is null`;
+    notees++;
+    continue;
+  }
   if (p.hub_publication) {
     console.log(accepte ? `  GO de publication du Hub « ${p.hub_publication.slug} » enregistré (projection par project-evenements)` : '  publication du Hub refusée : rien publié');
     if (ECRIRE) await sql`update new_case_proposals set applied_at = now(), decision_comment = left(coalesce(decision_comment, '') || ${accepte ? ' · GO de publication du Hub enregistré' : ' · publication du Hub refusée'}, 500)

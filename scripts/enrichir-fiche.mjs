@@ -30,10 +30,29 @@ const lire = (f) => JSON.parse(readFileSync(new URL(`../${f}`, import.meta.url),
 const refus = (m) => { console.error(`REFUS : ${m}`); process.exit(2); };
 
 let patch;
-try { patch = lire(`data/fiches-enrichissements/${ID}.json`); } catch { refus(`aucune matière d'enrichissement pour ${ID} (data/fiches-enrichissements/${ID}.json)`); }
+const approuve = dossierFiche(ID);
+// --acteurs-memoire (18/12/2026) : la matière « Acteurs de terrain » est composée depuis la MÉMOIRE des informations validées de CETTE affaire — publications
+// d'acteurs (canal publication_acteur, Muse) et prises de position de collectifs — au même contrat que la matière rédigée, puis FUSIONNÉE avec la matière existante.
+// Aucune nouvelle validation n'est supposée : la version candidate suit le circuit habituel (proposer-fiche → clic → promotion).
+if (A.includes('--acteurs-memoire')) {
+  const { connecter } = await import('./lib/neon.mjs');
+  const { lireMatiereValidee } = await import('./lib/matiere-validee.mjs');
+  const { locuteur } = await import('./lib/instruction-dossier.mjs');
+  const { acteurDepuisFait, fusionnerActeurs } = await import('./lib/acteurs-terrain.mjs');
+  const { hashDossier } = await import('./lib/fiche-page.mjs');
+  if (!approuve) refus(`${ID} : aucune fiche approuvée à enrichir`);
+  const faits = (await lireMatiereValidee(connecter().sql, { case_id: ID })).filter((f) => f.nature === 'parole' && f.source?.url && (f.canal === 'publication_acteur' || locuteur(f).famille === 'collectif'));
+  let existant = null; try { existant = lire(`data/fiches-enrichissements/${ID}.json`); } catch { /* première matière */ }
+  const deja = new Set(sourcesActeurs(approuve.d.acteurs_de_terrain).map((s) => s.url));
+  const nouveaux = faits.filter((f) => !deja.has(f.source.url)).map((f) => acteurDepuisFait(f));
+  console.log(`${ID} : ${faits.length} prise(s) de position d'acteur en mémoire, ${nouveaux.length} absente(s) de la fiche approuvée`);
+  patch = { ...(existant ?? {}), case_id: ID, base_hash: hashDossier(approuve.d), redige_le: new Date().toISOString().slice(0, 10), motif: existant?.motif ?? 'Acteurs de terrain : prises de position validées en mémoire',
+    acteurs_de_terrain: fusionnerActeurs(existant?.acteurs_de_terrain ?? [], nouveaux) };
+  if (ECRIRE) writeFileSync(new URL(`../data/fiches-enrichissements/${ID}.json`, import.meta.url), JSON.stringify(patch, null, 2) + '\n', 'utf8');
+}
+if (!patch) try { patch = lire(`data/fiches-enrichissements/${ID}.json`); } catch { refus(`aucune matière d'enrichissement pour ${ID} (data/fiches-enrichissements/${ID}.json)`); }
 if (patch.case_id !== ID) refus('case_id de la matière différent de l’affaire demandée');
 
-const approuve = dossierFiche(ID);
 const c = lire('data/cases.json').cases.find((x) => x.case_id === ID);
 if (!approuve || !c) refus(`${ID} : dossier approuvé ou affaire publique absent`);
 if (holdsPour('enrichissement').has(ID)) refus(`${ID} est sous HOLD`);   // D3

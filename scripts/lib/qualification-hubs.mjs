@@ -31,7 +31,9 @@ export const DOSSIERS_EDITORIAUX = {
   // `zone` du DOSSIER (son sujet : le périscolaire de toute la Ville), distincte de celle de l'accès territorial Paris 11e.
   // `chemin` (arbitrage du 15/12/2026, PR 218) : le dossier est servi sous le hub Paris, à /territoires/paris/periscolaire/, et NE remplace PLUS l'accès
   // Paris 11e (/territoires/paris-11e/ garde sa page et ses liens entrants). Le slug de matière reste `paris-11e` (data/hub-matiere/paris-11e.json, lu par les fiches).
-  'paris-11e': { lien: ['institutionnel', 'organisationnel'], accueille: 'territoire', zone: { ville: 'paris' }, chemin: '/territoires/paris/periscolaire/' },
+  // `instruction_depuis` : mise en service de l'instruction (instruction-dossier.mjs) = bascule du dossier en « publié » (run sny-clics 50350133858, 18/12/2026).
+  // Une information validée AVANT est du STOCK (rapport consolidé, jamais un rappel par fait) ; après, chaque apport nouveau est instruit dès sa validation.
+  'paris-11e': { lien: ['institutionnel', 'organisationnel'], accueille: 'territoire', zone: { ville: 'paris' }, chemin: '/territoires/paris/periscolaire/', instruction_depuis: '2026-12-18T17:32:05Z' },
   // Pas de zone : rien ne s'y insère d'office ; les informations de ses deux affaires sont signalées « à examiner pour le dossier » (destinations.mjs).
   'paris-7e-15e': { lien: ['organisationnel', 'judiciaire', 'sociétal'], accueille: 'aucune' },
 };

@@ -37,6 +37,7 @@ import { envoyerPistes } from './lib/pistes-a-qualifier.mjs';
 import { defautsStructurels } from './lib/appliquer-contrat.mjs';
 import { defautsChronologie, appliquerRelectures } from './lib/chronologie.mjs';
 import { holdsPour } from './lib/holds.mjs';
+import { appliquerPassage } from './lib/instruction-dossier.mjs';
 import { ETABLIT } from './lib/pont-etat.mjs';
 
 // Relectures documentées de datation (data/chronologie-reperes.json) : même table que la QA et la promotion, pour juger AVANT envoi si une version serait refusée.
@@ -337,6 +338,19 @@ async function nouvelle(cle) {
   }
   // Proposition de FICHE : jamais envoyée pour une affaire qui n'est pas (ou plus) publique ; l'enregistrement du choix exige `action`.
   // Proposition de HUB : l'enregistrement du choix exige `action` ; le bouton prépare un brouillon, il ne publie rien.
+  // Mise à jour d'un DOSSIER : jamais envoyée si le dossier n'est plus publié, si le passage y figure déjà, ou si sa section (existante) a disparu.
+  if (r[0].payload?.dossier_maj) {
+    const x = r[0].payload.dossier_maj;
+    let de = null; try { de = JSON.parse(readFileSync(new URL(`../data/hub-matiere/${x.slug}.json`, import.meta.url), 'utf8')).dossier_editorial; } catch { /* dossier absent */ }
+    if (de?.statut !== 'publie') throw new Error('proposition de dossier périmée (le dossier n’est pas publié) — rien envoyé');
+    const ap = appliquerPassage(de, x);
+    if (ap.deja) throw new Error('proposition de dossier périmée (le passage figure déjà dans le dossier) — rien envoyé');
+    if (!ap.de) throw new Error(`proposition de dossier périmée (${ap.motif}) — rien envoyé`);
+    if (!(await schemaBoucle(sql)).action) throw new Error('migration 019 non appliquée : proposition de dossier non envoyée');
+  } else
+  if (r[0].payload?.opportunite) {
+    if (!(await schemaBoucle(sql)).action) throw new Error('migration 019 non appliquée : opportunité non envoyée');
+  } else
   if (r[0].payload?.hub_publication) {
     // Publication d'un Hub : jamais proposée pour une matière qui n'est plus celle de l'aperçu (empreinte) — sinon un GO porterait sur un contenu non vu.
     const h = r[0].payload.hub_publication;
@@ -462,7 +476,8 @@ async function clicNouvelle(cb, d, cle) {
         returning decision::text`;
   if (maj.length) {
     console.log(`nouvelle affaire : décision ${d} → ${NC_VERS_DB[d]} enregistrée sur ${cle}`);
-    const quoi = pr.payload?.etablissement ? `${esc(pr.payload.etablissement)} — ${esc(pr.payload.commune)}` : esc(pr.payload?.commune || cle);
+    const quoi = pr.payload?.dossier_maj ? `dossier « ${esc(pr.payload.dossier_maj.titre)} »` : pr.payload?.opportunite ? `sujet « ${esc(pr.payload.opportunite.sujet)} »`
+      : pr.payload?.etablissement ? `${esc(pr.payload.etablissement)} — ${esc(pr.payload.commune)}` : esc(pr.payload?.commune || cle);
     const pub = !!pr.payload?.publication, hub = !!pr.payload?.hub, hubPub = !!pr.payload?.hub_publication;
     // Page d'une affaire DÉJÀ publique (fiche, mise à jour) ou mise à jour d'un Hub déjà publié : accusé propre (ce clic est le GO de cette version, jamais « nouvelle affaire »).
     const ver = accuseVersion(pr.payload, d);

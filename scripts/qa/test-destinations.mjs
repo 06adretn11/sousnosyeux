@@ -76,7 +76,10 @@ t('rappel DURABLE après validation : la projection liste l’information à exa
   const r = construireMatiere([fait({ id: 'fx', case_id: 'P-10', nature: 'acte_procédural' }), fait({ id: 'ft', nature: 'parole', parole: { acteur: 'un parent', citations: [{ texte: 'x' }] } })], ctx({ dossiers: DOSSIERS }));
   assert.deepEqual(r.aExaminer.map((x) => `${x.id}:${x.slug}`), ['fx:paris-11e', 'fx:paris-7e-15e']);
   assert.ok(r.matiere.every((m) => m.destinations.hubs.length === 0));
-  assert.ok(src('scripts/project-evenements.mjs').includes("prevenirUneFois(sql, { cle: `dossier:${x.slug}:${x.id}`, resultat: 'dossier_a_examiner', texte: texteADossier(x) })"));
+  // Le rappel brut unitaire (36 messages le 18/12) est remplacé par l'instruction : propositions instruites + un rapport de stock.
+  const pe = src('scripts/project-evenements.mjs');
+  assert.ok(pe.includes('await instruireDossiers({ sql, aExaminer, faits: faitsValides'));
+  assert.ok(!pe.includes('texteADossier'));
 });
 t('aucune page : affaire non publique → rien (l’information reste en mémoire, aucune page créée)', () => { const d = destinationsDe(fait({ case_id: 'CANDIDATE' }), ctx()); assert.deepEqual(d, { fiche: null, hubs: [], bloques: [] }); });
 // Affaire PUBLIQUE sous HOLD (cas FR-2026-0004) : `publiques` la contient, c'est donc bien le HOLD — et lui seul — qui décide.

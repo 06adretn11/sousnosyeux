@@ -48,6 +48,24 @@ export function suiteClicNouvelle({ action, directe, webhook, publier = false })
  * @returns {{libelle:string, suite:string, ecriture:string}|null}  null = autre type de proposition (accusé historique)
  */
 export function accuseVersion(payload, d) {
+  // Mise à jour d'un DOSSIER éditorial : ce clic vaut GO pour CE passage (empreinte), dans CETTE section, et rien d'autre.
+  if (payload?.dossier_maj) {
+    const x = payload.dossier_maj;
+    return {
+      libelle: { VALIDATE: 'PASSAGE DU DOSSIER APPROUVÉ (GO pour ce passage)', REVIEW: 'À REVOIR (rien publié : le dossier en ligne ne change pas)', REJECT: 'PROPOSITION ÉCARTÉE (rien publié : le dossier en ligne ne change pas)' }[d],
+      suite: `\nCe clic vaut GO pour CE passage (empreinte ${x.hash}), dans la section « ${x.section?.titre} » du dossier, et aucun autre contenu : fiches, Hubs et réseaux sociaux ne changent pas. ` +
+        'Incorporation, QA, déploiement puis lecture de la page servie suivent : « Publié et vérifié » ne t’est annoncé qu’après cette lecture. Si une étape bloque, tu en reçois le motif ; ta décision reste enregistrée (aucun nouveau clic).',
+      ecriture: '\nAucune écriture : le dossier en ligne reste inchangé.',
+    };
+  }
+  // Opportunité éditoriale : VALIDATE lance un BROUILLON d'article, jamais une publication.
+  if (payload?.opportunite) {
+    return {
+      libelle: { VALIDATE: 'RÉDACTION DU BROUILLON LANCÉE', REVIEW: 'À RETRAVAILLER (rien rédigé)', REJECT: 'SUJET ABANDONNÉ (rien rédigé)' }[d],
+      suite: `\nUn article sourcé est rédigé en BROUILLON versionné (sujet ${payload.opportunite.hash}) ; tu reçois son lien de relecture. Aucune page, aucun post : la publication exigera un GO distinct sur le texte final.`,
+      ecriture: '\nAucune rédaction, aucune publication.',
+    };
+  }
   const page = payload?.page, hub = payload?.hub_publication;
   const maj = !!(page?.mise_a_jour || hub?.mise_a_jour);
   if (!page && !(hub && maj)) return null;
@@ -91,6 +109,8 @@ export function boutonValable(action, payload) {
   // Proposition de PUBLICATION : seul « PUBLIER » (callback VALIDATE) est positif, et seulement si elle est publiable. Ni rattachement ni création.
   // Proposition de FICHE : seul « APPROUVER » (callback VALIDATE) est positif ; ni rattachement, ni création, ni publication d'affaire.
   // Proposition de HUB : seul « PRÉPARER LE HUB » (callback VALIDATE) est positif — il prépare un brouillon, il ne publie rien.
+  if (payload?.dossier_maj) return action === 'VALIDATE' && !!payload.dossier_maj.hash && !!payload.dossier_maj.item;
+  if (payload?.opportunite) return action === 'VALIDATE' && !!payload.opportunite.hash;
   if (payload?.hub_publication) return action === 'VALIDATE' && !!payload.hub_publication.hash && !!payload.hub_publication.slug;
   if (payload?.hub) return action === 'VALIDATE' && !!payload.hub.slug;
   if (payload?.page) return action === 'VALIDATE' && !!payload.page.hash;

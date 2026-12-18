@@ -20,10 +20,14 @@ import { construireMatiere } from './lib/destinations.mjs';
 import { dossiersPublies } from './lib/qualification-hubs.mjs';
 import { enregistrerHub } from './lib/diagnostic-territoire.mjs';
 import { hubsApprouves, hashMatiere, CHEMIN_MATIERE, CHEMIN_APPROUVE } from './lib/hub-publication.mjs';
-import { prevenirUneFois, texteBloquee, texteConservee, texteADossier } from './lib/prevenir.mjs';
+import { prevenirUneFois, texteBloquee, texteConservee } from './lib/prevenir.mjs';
 import { holdsPour } from './lib/holds.mjs';
+import { instruireDossiers } from './lib/instruction-neon.mjs';
+import { lireDocument } from './lib/fiche-sources.mjs';
 
 const DIFF = process.argv.includes('--diff');
+// --instruction-a-blanc : instruit les informations candidates aux dossiers publiés (relecture des sources comprise) et affiche le rapport ; n'écrit RIEN (ni Neon, ni fichier, ni Telegram).
+const A_BLANC = process.argv.includes('--instruction-a-blanc');
 const CHEMIN = new URL('../data/evenements.json', import.meta.url);
 const ids = JSON.parse(readFileSync(new URL('../data/cases.json', import.meta.url), 'utf8')).cases.map((c) => c.case_id);
 
@@ -90,7 +94,8 @@ for (const x of decisionsHub) if (!approbations[x.slug] && matieresHub[x.slug]) 
 for (const [slug, a] of Object.entries(approbations)) if (a.source === 'instantane' && matieresHub[slug] && hashMatiere(matieresHub[slug]) !== a.hash) console.log(`· Hub « ${slug} » : modification en attente de validation — dernière version approuvée maintenue`);
 // Dossiers éditoriaux PUBLIÉS : plus d'insertion automatique dans leurs blocs (une information pertinente est proposée au message de décision, puis rédigée).
 const dossiers = dossiersPublies(lireSi);
-const { matiere, bloques, conservees, aExaminer } = construireMatiere(await lireMatiereValidee(sql), {
+const faitsValides = await lireMatiereValidee(sql);
+const { matiere, bloques, conservees, aExaminer } = construireMatiere(faitsValides, {
   dossiers,
   publiques: new Set(ids), holds, approuvees: new Set(Object.keys(fiches)), cases: new Map(casesPubliques.map((c) => [c.case_id, { commune: c.commune, departement: c.departement, etablissement: c.etablissement }])), hubs,
 });
@@ -120,8 +125,11 @@ if (!DIFF) for (const b of bloques) await prevenirUneFois(sql, { cle: `matiere:$
 // Une information validée SANS page concernée (ni fiche approuvée, ni Hub publié) : confirmation de PERSISTANCE, une seule fois, sans promesse de publication.
 // L'issue vient du résultat réel de la projection ci-dessus, jamais du statut « publiée » de l'affaire.
 if (!DIFF) for (const f of conservees) await prevenirUneFois(sql, { cle: `matiere:conservee:${f.id}`, resultat: 'conservee', texte: texteConservee(f) });
-// Information validée à EXAMINER pour un dossier éditorial publié : rappel UNE fois (le dossier ne change pas ; sa mise à jour est rédigée puis validée).
-if (!DIFF) for (const x of aExaminer) await prevenirUneFois(sql, { cle: `dossier:${x.slug}:${x.id}`, resultat: 'dossier_a_examiner', texte: texteADossier(x) });
+// Information validée candidate à un DOSSIER éditorial publié : plus de rappel brut unitaire (36 rappels le 18/12/2026, run 50350133858). Elle est INSTRUITE
+// (regroupement des reprises, comparaison au dossier, attribution, temporalité, relecture de la source) : seul un apport nouveau devient une proposition
+// (passage exact, VALIDATE / REVIEW / REJECT, envoyée par la file existante) ; le stock fait l'objet d'UN rapport consolidé. Le dossier n'est jamais modifié ici.
+if (!DIFF || A_BLANC) await instruireDossiers({ sql, aExaminer, faits: faitsValides, dossiers, lireSi, lireDocument, ecrire: !DIFF && !A_BLANC });
+if (A_BLANC) process.exit(0);
 // Instantanés des versions approuvées : écrits quand le GO porte sur la matière COURANTE (jamais réécrits tant que la version approuvée est la même).
 const instantanesAEcrire = Object.entries(approbations).filter(([s, a]) => a.source === 'courante' && !(instantanesHub[s] && hashMatiere(instantanesHub[s]) === a.hash));
 if (!DIFF) for (const [s] of instantanesAEcrire) { mkdirSync(new URL('../data/hub-approuve/', import.meta.url), { recursive: true }); writeFileSync(new URL(`../${CHEMIN_APPROUVE(s)}`, import.meta.url), JSON.stringify(matieresHub[s], null, 2) + '\n', 'utf8'); console.log(`✅ version approuvée conservée : ${CHEMIN_APPROUVE(s)}`); }

@@ -1,0 +1,1141 @@
+[
+  {
+    "id": "47242a094799",
+    "case_id": "FR-2026-0001",
+    "nature": "mesure",
+    "mesure": "plan_formation",
+    "libelle": "Selon la presse, la collectivité a annoncé un plan de formation de ses agents au contact des enfants.",
+    "realisation": "annoncée",
+    "portee": "territoire",
+    "acteur": "Ville de Paris",
+    "territoire": "Paris",
+    "canal": null,
+    "date": null,
+    "periode": "2025-11",
+    "citation": "En novembre dernier, la Ville de Paris a annoncé la mise en place d’un plan de lutte contre les violences sexistes et sexuelles commises sur les enfants dans les écoles, comprenant notamment un renforcement de la formation des animateurs.",
+    "parole": null,
+    "source": {
+      "media": "Le Journal du Dimanche",
+      "url": "https://www.lejdd.fr/Societe/violences-sexuelles-dans-le-periscolaire-a-paris-trois-hommes-deferes-pour-lagression-de-douze-enfants-169230",
+      "publie_le": "2026-03-21"
+    },
+    "etablissement": "École Aqueduc",
+    "decided_at": "2026-10-18 06:41:04.799884+00"
+  },
+  {
+    "id": "aa9d4eb1d5fd",
+    "case_id": "POC-07",
+    "nature": "mesure",
+    "mesure": "plan_action_encadrement",
+    "libelle": "Selon la presse, la collectivité a mis en œuvre des mesures de renforcement de l’encadrement des enfants.",
+    "realisation": "réalisée",
+    "portee": "territoire",
+    "acteur": "Mairie de Paris",
+    "territoire": "Paris",
+    "canal": null,
+    "date": null,
+    "periode": null,
+    "citation": "Violences sexuelles dans le périscolaire: que contient le plan d’action de la mairie de Paris? 3:51 Trois enfants concernés Après avoir entendu l'enfant, les enquêteurs parviennent à identifier l'animateur en question qui est suspendu par son employeur.",
+    "parole": null,
+    "source": {
+      "media": "BFMTV",
+      "url": "https://www.bfmtv.com/police-justice/periscolaire-a-paris-un-animateur-de-21-ans-ecroue-apres-des-soupcons-d-abus-sexuels-sur-trois-enfants-dans-une-ecole-maternelle_AN-202605120597.html",
+      "publie_le": "2026-05-12"
+    },
+    "etablissement": "École maternelle Servan",
+    "decided_at": "2026-10-21 08:14:55.979484+00"
+  },
+  {
+    "id": "9f260d306f1d",
+    "case_id": "FR-2026-0004",
+    "nature": "mobilisation",
+    "mesure": "rassemblement",
+    "libelle": "Selon la presse, des parents ont tenu un rassemblement.",
+    "realisation": "réalisée",
+    "portee": "territoire",
+    "acteur": "parents, collectif",
+    "territoire": "Paris",
+    "canal": null,
+    "date": "2026-03-21",
+    "periode": null,
+    "citation": "France: des parents rassemblés à Paris contre les violences sexuelles dans le périscolaire - RFI",
+    "parole": null,
+    "source": {
+      "media": "Radio France Internationale",
+      "url": "https://www.rfi.fr/fr/france/20260321-france-des-parents-rassembl%C3%A9s-%C3%A0-paris-contre-les-violences-sexuelles-dans-le-p%C3%A9riscolaire",
+      "publie_le": "2026-03-21"
+    },
+    "etablissement": "École Vigée Lebrun",
+    "decided_at": "2026-10-26 07:01:15.967682+00"
+  },
+  {
+    "id": "0eca8e5246d4",
+    "case_id": "POC-05",
+    "nature": "mobilisation",
+    "mesure": "declaration_partie_civile",
+    "libelle": "Dans sa publication du 21 juillet 2026, L’Enfant Bleu revient sur la suspension d’un animateur en avril 2025 à l’école maternelle Alphonse-Baudin (Paris 11e). L’association indique s’être constituée partie civile dans cette affaire, sans préciser la date de cette démarche ni la procédure visée. Cette déclaration n’est pas confirmée par une autre source consultée.",
+    "realisation": "réalisée",
+    "portee": "établissement",
+    "acteur": "L'Enfant Bleu",
+    "territoire": null,
+    "canal": null,
+    "date": null,
+    "periode": null,
+    "citation": "En avril 2025, les parents de l’école Alphonse Baudin, dans le 11e arrondissement de Paris, apprenaient la suspension d’un animateur pour des faits d’agressions sexuelles, une affaire dans laquelle l’Enfant Bleu s’est constituée partie civile.",
+    "parole": null,
+    "source": {
+      "media": "L'Enfant Bleu",
+      "url": "https://enfantbleu.org/violences-dans-le-periscolaire-comment-lenfant-bleu-accompagne-les-collectivites/",
+      "publie_le": "2026-07-21"
+    },
+    "etablissement": "École maternelle Alphonse-Baudin",
+    "decided_at": "2026-11-07 09:41:43.450909+00"
+  },
+  {
+    "id": "f8cc8968e26b",
+    "case_id": "POC-05",
+    "nature": "mobilisation",
+    "mesure": "rassemblement",
+    "libelle": "Selon la presse, un collectif ou une association a tenu un rassemblement.",
+    "realisation": "réalisée",
+    "portee": "établissement",
+    "acteur": "collectif",
+    "territoire": "Paris",
+    "canal": null,
+    "date": null,
+    "periode": null,
+    "citation": "Le collectif #MeTooEcole, fondé après cette affaire, a manifesté devant le tribunal de Paris vers 12 h 30, en soutien « aux petites victimes et aux familles » qui subissent cette procédure « dans le silence et l’épuisement » .",
+    "parole": null,
+    "source": {
+      "media": "L'Humanité",
+      "url": "https://www.humanite.fr/societe/agressions-sexuelles/agressions-sexuelles-dans-le-periscolaire-un-animateur-juge-a-paris-suite-aux-plaintes-de-huit-familles",
+      "publie_le": "2026-05-27"
+    },
+    "etablissement": "École maternelle Alphonse-Baudin",
+    "decided_at": "2026-11-23 21:33:10.808588+00"
+  },
+  {
+    "id": "355798771c64",
+    "case_id": "POC-05",
+    "nature": "parole",
+    "mesure": "parole_attribuee",
+    "libelle": "Parole attribuée — Barka Zerouali, du collectif #MeToo École : « Ces parents ne se connaissaient pas et ont été réunis par le malheur, et cette solidarité, on l'a retournée contre eux »",
+    "realisation": "inconnue",
+    "portee": "établissement",
+    "acteur": "Barka Zerouali",
+    "territoire": null,
+    "canal": null,
+    "date": null,
+    "periode": null,
+    "citation": "Ces parents ne se connaissaient pas et ont été réunis par le malheur, et cette solidarité, on l'a retournée contre eux",
+    "parole": {
+      "acteur": "Barka Zerouali",
+      "qualite": "du collectif #MeToo École",
+      "contexte": "propos rapportés par le média, locuteur et qualité tels qu’écrits.",
+      "citations": [
+        {
+          "texte": "Ces parents ne se connaissaient pas et ont été réunis par le malheur, et cette solidarité, on l'a retournée contre eux"
+        }
+      ],
+      "rattachement": "dernier établissement nommé avant la déclaration",
+      "extrait_partiel": false
+    },
+    "source": {
+      "media": "BFMTV",
+      "url": "https://www.bfmtv.com/police-justice/on-se-sent-trahis-ridiculises-la-colere-des-parents-des-ecoles-titon-et-baudin-apres-la-relaxe-de-deux-animateurs-du-periscolaire_AN-202607100672.html",
+      "publie_le": "2026-07-09"
+    },
+    "etablissement": "École maternelle Alphonse-Baudin",
+    "decided_at": "2026-11-23 22:02:13.203684+00"
+  },
+  {
+    "id": "7295a3f7b720",
+    "case_id": "POC-05",
+    "nature": "parole",
+    "mesure": "parole_attribuee",
+    "libelle": "Parole attribuée — les avocates Me Hannah Kopp et Rebecca Royer : « Un enfant ne simule pas. Les corps de ces enfants ont parlé. Nous respectons le doute, mais le doute doit être raisonnable. […] Ces enfants méritent d'être crus. Il est temps que la justice les considère. »",
+    "realisation": "inconnue",
+    "portee": "établissement",
+    "acteur": "les avocates Me Hannah Kopp et Rebecca Royer",
+    "territoire": null,
+    "canal": null,
+    "date": null,
+    "periode": null,
+    "citation": "Un enfant ne simule pas. Les corps de ces enfants ont parlé. Nous respectons le doute, mais le doute doit être raisonnable.",
+    "parole": {
+      "acteur": "les avocates Me Hannah Kopp et Rebecca Royer",
+      "qualite": null,
+      "contexte": "propos rapportés par le média, locuteur et qualité tels qu’écrits ; rattachement du locuteur (registre des acteurs) : avocates de familles de l’école Alphonse-Baudin (franceinfo ; Le Média).",
+      "citations": [
+        {
+          "texte": "Un enfant ne simule pas. Les corps de ces enfants ont parlé. Nous respectons le doute, mais le doute doit être raisonnable."
+        },
+        {
+          "texte": "Ces enfants méritent d'être crus. Il est temps que la justice les considère."
+        }
+      ],
+      "rattachement": "locuteur rattaché à cette affaire par le registre des acteurs (preuve hors de cet article)",
+      "extrait_partiel": true
+    },
+    "source": {
+      "media": "BFMTV",
+      "url": "https://www.bfmtv.com/police-justice/on-se-sent-trahis-ridiculises-la-colere-des-parents-des-ecoles-titon-et-baudin-apres-la-relaxe-de-deux-animateurs-du-periscolaire_AN-202607100672.html",
+      "publie_le": "2026-07-09"
+    },
+    "etablissement": "École maternelle Alphonse-Baudin",
+    "decided_at": "2026-11-23 22:02:13.391265+00"
+  },
+  {
+    "id": "6883b47debf0",
+    "case_id": "POC-05",
+    "nature": "parole",
+    "mesure": "parole_attribuee",
+    "libelle": "Parole attribuée — les avocates Me Hannah Kopp et Rebecca Royer : « Nous croyons en la justice, mais cette décision nous révolte, c'est une erreur grave »",
+    "realisation": "inconnue",
+    "portee": "établissement",
+    "acteur": "les avocates Me Hannah Kopp et Rebecca Royer",
+    "territoire": null,
+    "canal": null,
+    "date": null,
+    "periode": null,
+    "citation": "Nous croyons en la justice, mais cette décision nous révolte, c'est une erreur grave",
+    "parole": {
+      "acteur": "les avocates Me Hannah Kopp et Rebecca Royer",
+      "qualite": null,
+      "contexte": "propos rapportés par le média, locuteur et qualité tels qu’écrits ; rattachement du locuteur (registre des acteurs) : avocates de familles de l’école Alphonse-Baudin (franceinfo ; Le Média).",
+      "citations": [
+        {
+          "texte": "Nous croyons en la justice, mais cette décision nous révolte, c'est une erreur grave"
+        }
+      ],
+      "rattachement": "locuteur rattaché à cette affaire par le registre des acteurs (preuve hors de cet article)",
+      "extrait_partiel": false
+    },
+    "source": {
+      "media": "BFMTV",
+      "url": "https://www.bfmtv.com/police-justice/on-se-sent-trahis-ridiculises-la-colere-des-parents-des-ecoles-titon-et-baudin-apres-la-relaxe-de-deux-animateurs-du-periscolaire_AN-202607100672.html",
+      "publie_le": "2026-07-09"
+    },
+    "etablissement": "École maternelle Alphonse-Baudin",
+    "decided_at": "2026-11-23 22:02:13.444095+00"
+  },
+  {
+    "id": "29408e4dee68",
+    "case_id": "POC-05",
+    "nature": "parole",
+    "mesure": "parole_attribuee",
+    "libelle": "Parole attribuée — BFMTV, motivation du jugement du 7 juillet rapportée : « le président du tribunal a notamment estimé que les témoignages des jeunes victimes avaient pu être influencés par leurs parents et qu'aucun adulte n'avait fait état de gestes à caractère sexuel sur des enfants de l'école »",
+    "realisation": "inconnue",
+    "portee": "établissement",
+    "acteur": "BFMTV",
+    "territoire": null,
+    "canal": null,
+    "date": null,
+    "periode": null,
+    "citation": "le président du tribunal a notamment estimé que les témoignages des jeunes victimes avaient pu être influencés par leurs parents et qu'aucun adulte n'avait fait état de gestes à caractère sexuel sur des enfants de l'école",
+    "parole": {
+      "acteur": "BFMTV",
+      "qualite": "motivation du jugement du 7 juillet rapportée par le média",
+      "contexte": "Selon BFMTV (article du 10 juillet 2026) : le jugement n’est pas public, ses motifs ne sont connus que par la presse ; position rapportée, aucun changement du statut judiciaire.",
+      "citations": [
+        {
+          "texte": "le président du tribunal a notamment estimé que les témoignages des jeunes victimes avaient pu être influencés par leurs parents et qu'aucun adulte n'avait fait état de gestes à caractère sexuel sur des enfants de l'école"
+        }
+      ],
+      "rattachement": "phrase de l’article sur la décision rendue pour l’école Alphonse-Baudin",
+      "extrait_partiel": false
+    },
+    "source": {
+      "media": "BFMTV",
+      "url": "https://www.bfmtv.com/police-justice/on-se-sent-trahis-ridiculises-la-colere-des-parents-des-ecoles-titon-et-baudin-apres-la-relaxe-de-deux-animateurs-du-periscolaire_AN-202607100672.html",
+      "publie_le": "2026-07-09"
+    },
+    "etablissement": "École maternelle Alphonse-Baudin",
+    "decided_at": "2026-11-23 22:02:13.520332+00"
+  },
+  {
+    "id": "c559b2e77398",
+    "case_id": "POC-10",
+    "nature": "parole",
+    "mesure": "parole_attribuee",
+    "libelle": "Parole attribuée — Me Cailliez qui réclame l’ouverture d’une information judiciaire : « Plus le temps passe et plus le risque d’enfouissement traumatique est grand »",
+    "realisation": "inconnue",
+    "portee": "établissement",
+    "acteur": "Me Cailliez qui réclame l’ouverture d’une information judiciaire",
+    "territoire": null,
+    "canal": null,
+    "date": null,
+    "periode": null,
+    "citation": "Plus le temps passe et plus le risque d’enfouissement traumatique est grand",
+    "parole": {
+      "acteur": "Me Cailliez qui réclame l’ouverture d’une information judiciaire",
+      "qualite": null,
+      "contexte": "propos rapportés par le média, locuteur et qualité tels qu’écrits.",
+      "citations": [
+        {
+          "texte": "Plus le temps passe et plus le risque d’enfouissement traumatique est grand"
+        }
+      ],
+      "rattachement": "dernier établissement nommé avant la déclaration",
+      "extrait_partiel": false
+    },
+    "source": {
+      "media": "Le Figaro",
+      "url": "https://www.lefigaro.fr/faits-divers/paris-un-animateur-periscolaire-vise-par-plusieurs-plaintes-pour-viols-sur-mineurs-20260311",
+      "publie_le": "2026-03-11"
+    },
+    "etablissement": "École Volontaires",
+    "decided_at": "2026-11-24 19:43:35.526562+00"
+  },
+  {
+    "id": "9ede007911ce",
+    "case_id": "POC-09",
+    "nature": "mesure",
+    "mesure": "information_familles",
+    "libelle": "Selon la presse, des mesures d’information et d’accompagnement des familles ont été annoncées.",
+    "realisation": "annoncée",
+    "portee": "territoire",
+    "acteur": "Mairie de Paris",
+    "territoire": "Paris",
+    "canal": null,
+    "date": null,
+    "periode": null,
+    "citation": "À son arrivée à la tête de la mairie de Paris, Emmanuel Grégoire a déclaré vouloir prendre le sujet \"à bras le corps\", annonçant un plan chiffré à une vingtaine de millions d'euros qui prévoit notamment la mise en place d'une cellule d'écoute et la suspension à titre conservatoire de tout agent visé par un signalement.",
+    "parole": null,
+    "source": {
+      "media": "BFMTV",
+      "url": "https://www.bfmtv.com/police-justice/premier-proces-d-une-serie-noire-a-paris-un-animateur-periscolaire-juge-pour-agressions-sexuelles-et-harcelement-sur-neuf-eleves_AN-202605050013.html",
+      "publie_le": "2026-05-04"
+    },
+    "etablissement": "École Titon",
+    "decided_at": "2026-11-26 11:55:05.128535+00"
+  },
+  {
+    "id": "d2a9b479ab6e",
+    "case_id": "POC-10",
+    "nature": "parole",
+    "mesure": "parole_attribuee",
+    "libelle": "Parole attribuée — Rachida Dati qui, la semaine dernière, a claqué la porte du dernier Conseil de Paris de la maire PS Anne Hidalgo pour dénoncer le : « Aucune action majeure n'a été mise en place pour connaître l'ampleur des faits commis »",
+    "realisation": "inconnue",
+    "portee": "établissement",
+    "acteur": "Rachida Dati qui",
+    "territoire": null,
+    "canal": null,
+    "date": null,
+    "periode": null,
+    "citation": "Aucune action majeure n'a été mise en place pour connaître l'ampleur des faits commis",
+    "parole": {
+      "acteur": "Rachida Dati qui",
+      "qualite": "la semaine dernière, a claqué la porte du dernier Conseil de Paris de la maire PS Anne Hidalgo pour dénoncer le",
+      "contexte": "propos rapportés par le média, locuteur et qualité tels qu’écrits.",
+      "citations": [
+        {
+          "texte": "Aucune action majeure n'a été mise en place pour connaître l'ampleur des faits commis"
+        }
+      ],
+      "rattachement": "dernier établissement nommé avant la déclaration",
+      "extrait_partiel": false
+    },
+    "source": {
+      "media": "Sud Ouest",
+      "url": "https://www.sudouest.fr/politique/education/paris-neuf-animateurs-d-une-ecole-maternelle-suspendus-pour-violences-physiques-et-sexuelles-apres-un-reportage-de-cash-investigation-27905599.php",
+      "publie_le": "2026-02-16"
+    },
+    "etablissement": "École Volontaires",
+    "decided_at": "2026-11-26 15:09:28.439901+00"
+  },
+  {
+    "id": "a12dac160d0b",
+    "case_id": "FR-2026-0005",
+    "nature": "parole",
+    "mesure": "parole_attribuee",
+    "libelle": "Parole attribuée — l'un d'entre eux, : « J'ai été suspendu parce qu'un parent a écrit un mail pour dire que j'ai touché son enfant aux toilettes »",
+    "realisation": "inconnue",
+    "portee": "établissement",
+    "acteur": "l'un d'entre eux,",
+    "territoire": null,
+    "canal": null,
+    "date": "2026-06-15",
+    "periode": null,
+    "citation": "J'ai été suspendu parce qu'un parent a écrit un mail pour dire que j'ai touché son enfant aux toilettes",
+    "parole": {
+      "acteur": "l'un d'entre eux,",
+      "qualite": null,
+      "contexte": "propos rapportés par le média, locuteur et qualité tels qu’écrits.",
+      "citations": [
+        {
+          "texte": "J'ai été suspendu parce qu'un parent a écrit un mail pour dire que j'ai touché son enfant aux toilettes"
+        }
+      ],
+      "rattachement": "le paragraphe nomme l’établissement",
+      "extrait_partiel": false
+    },
+    "source": {
+      "media": "franceinfo",
+      "url": "https://www.franceinfo.fr/enquetes-franceinfo/enquete-ecole-saint-dominique-a-paris-un-concentre-des-dysfonctionnements-du-periscolaire_8175923.html",
+      "publie_le": "2026-06-17"
+    },
+    "etablissement": "École maternelle Saint-Dominique",
+    "decided_at": "2026-11-26 17:02:09.723011+00"
+  },
+  {
+    "id": "72cb0bee848b",
+    "case_id": "FR-2026-0005",
+    "nature": "parole",
+    "mesure": "parole_attribuee",
+    "libelle": "Parole attribuée — aujourd'hui le maire de Paris, Emmanuel Grégoire : « Il faudrait avoir accès au traitement des antécédents judiciaires »",
+    "realisation": "inconnue",
+    "portee": "établissement",
+    "acteur": "aujourd'hui le maire de Paris",
+    "territoire": null,
+    "canal": null,
+    "date": null,
+    "periode": null,
+    "citation": "Il faudrait avoir accès au traitement des antécédents judiciaires",
+    "parole": {
+      "acteur": "aujourd'hui le maire de Paris",
+      "qualite": "Emmanuel Grégoire",
+      "contexte": "propos rapportés par le média, locuteur et qualité tels qu’écrits.",
+      "citations": [
+        {
+          "texte": "Il faudrait avoir accès au traitement des antécédents judiciaires"
+        }
+      ],
+      "rattachement": "le paragraphe nomme l’établissement",
+      "extrait_partiel": false
+    },
+    "source": {
+      "media": "franceinfo",
+      "url": "https://www.franceinfo.fr/enquetes-franceinfo/enquete-ecole-saint-dominique-a-paris-un-concentre-des-dysfonctionnements-du-periscolaire_8175923.html",
+      "publie_le": "2026-06-17"
+    },
+    "etablissement": "École maternelle Saint-Dominique",
+    "decided_at": "2026-11-26 17:02:11.233425+00"
+  },
+  {
+    "id": "7d7b2e54aa24",
+    "case_id": "FR-2026-0005",
+    "nature": "parole",
+    "mesure": "parole_attribuee",
+    "libelle": "Parole attribuée — l'un d'entre eux, : « j'apprends aux enfants à jouer aux échecs, je ne les accompagne pas aux toilettes »",
+    "realisation": "inconnue",
+    "portee": "établissement",
+    "acteur": "l'un d'entre eux,",
+    "territoire": null,
+    "canal": null,
+    "date": "2026-06-15",
+    "periode": null,
+    "citation": "j'apprends aux enfants à jouer aux échecs, je ne les accompagne pas aux toilettes",
+    "parole": {
+      "acteur": "l'un d'entre eux,",
+      "qualite": null,
+      "contexte": "propos rapportés par le média, locuteur et qualité tels qu’écrits.",
+      "citations": [
+        {
+          "texte": "j'apprends aux enfants à jouer aux échecs, je ne les accompagne pas aux toilettes"
+        }
+      ],
+      "rattachement": "le paragraphe nomme l’établissement",
+      "extrait_partiel": false
+    },
+    "source": {
+      "media": "franceinfo",
+      "url": "https://www.franceinfo.fr/enquetes-franceinfo/enquete-ecole-saint-dominique-a-paris-un-concentre-des-dysfonctionnements-du-periscolaire_8175923.html",
+      "publie_le": "2026-06-17"
+    },
+    "etablissement": "École maternelle Saint-Dominique",
+    "decided_at": "2026-11-26 17:02:11.957234+00"
+  },
+  {
+    "id": "4e566d04435e",
+    "case_id": "FR-2026-0005",
+    "nature": "parole",
+    "mesure": "parole_attribuee",
+    "libelle": "Parole attribuée — les inspectrices : « La répétition d'alertes similaires aurait dû conduire à une prise en compte plus approfondie »",
+    "realisation": "inconnue",
+    "portee": "établissement",
+    "acteur": "les inspectrices",
+    "territoire": null,
+    "canal": null,
+    "date": null,
+    "periode": "2026-07",
+    "citation": "La répétition d'alertes similaires aurait dû conduire à une prise en compte plus approfondie",
+    "parole": {
+      "acteur": "les inspectrices",
+      "qualite": null,
+      "contexte": "propos rapportés par le média, locuteur et qualité tels qu’écrits.",
+      "citations": [
+        {
+          "texte": "La répétition d'alertes similaires aurait dû conduire à une prise en compte plus approfondie"
+        }
+      ],
+      "rattachement": "dernier établissement nommé avant la déclaration",
+      "extrait_partiel": false
+    },
+    "source": {
+      "media": "franceinfo",
+      "url": "https://www.franceinfo.fr/enquetes-franceinfo/enquete-ecole-saint-dominique-a-paris-un-concentre-des-dysfonctionnements-du-periscolaire_8175923.html",
+      "publie_le": "2026-06-17"
+    },
+    "etablissement": "École maternelle Saint-Dominique",
+    "decided_at": "2026-11-26 17:02:14.755832+00"
+  },
+  {
+    "id": "61e8eec3a291",
+    "case_id": "FR-2026-0005",
+    "nature": "parole",
+    "mesure": "parole_attribuee",
+    "libelle": "Parole attribuée — Alice Durand, porte-parole de la FSU-SNUipp, le syndicat des enseignants du primaire : « Le travail se fait en silo. L'Education nationale reste dans l'Education nationale et ce qui se passe dans le périscolaire reste dans le périscolaire »",
+    "realisation": "inconnue",
+    "portee": "établissement",
+    "acteur": "Alice Durand",
+    "territoire": null,
+    "canal": null,
+    "date": null,
+    "periode": "2026-07",
+    "citation": "Le travail se fait en silo. L'Education nationale reste dans l'Education nationale et ce qui se passe dans le périscolaire reste dans le périscolaire",
+    "parole": {
+      "acteur": "Alice Durand",
+      "qualite": "porte-parole de la FSU-SNUipp, le syndicat des enseignants du primaire",
+      "contexte": "propos rapportés par le média, locuteur et qualité tels qu’écrits.",
+      "citations": [
+        {
+          "texte": "Le travail se fait en silo. L'Education nationale reste dans l'Education nationale et ce qui se passe dans le périscolaire reste dans le périscolaire"
+        }
+      ],
+      "rattachement": "dernier établissement nommé avant la déclaration",
+      "extrait_partiel": false
+    },
+    "source": {
+      "media": "franceinfo",
+      "url": "https://www.franceinfo.fr/enquetes-franceinfo/enquete-ecole-saint-dominique-a-paris-un-concentre-des-dysfonctionnements-du-periscolaire_8175923.html",
+      "publie_le": "2026-06-17"
+    },
+    "etablissement": "École maternelle Saint-Dominique",
+    "decided_at": "2026-11-26 17:02:14.766143+00"
+  },
+  {
+    "id": "83b629631b97",
+    "case_id": "FR-2026-0005",
+    "nature": "parole",
+    "mesure": "parole_attribuee",
+    "libelle": "Parole attribuée — ra cet ancien enquêteur de la Brigade de protection des mineurs à la juge : « Une famille avait été très insistante... J'avais le sentiment que l'enfant avait répondu ce que le parent avait envie d'entendre. Il y avait des copier-coller dans les propos rapportés des enfants »",
+    "realisation": "inconnue",
+    "portee": "établissement",
+    "acteur": "ra cet ancien enquêteur de la Brigade de protection des mineurs à la juge",
+    "territoire": null,
+    "canal": null,
+    "date": null,
+    "periode": "2019-02",
+    "citation": "Une famille avait été très insistante... J'avais le sentiment que l'enfant avait répondu ce que le parent avait envie d'entendre. Il y avait des copier-coller dans les propos rapportés des enfants",
+    "parole": {
+      "acteur": "ra cet ancien enquêteur de la Brigade de protection des mineurs à la juge",
+      "qualite": null,
+      "contexte": "propos rapportés par le média, locuteur et qualité tels qu’écrits.",
+      "citations": [
+        {
+          "texte": "Une famille avait été très insistante... J'avais le sentiment que l'enfant avait répondu ce que le parent avait envie d'entendre. Il y avait des copier-coller dans les propos rapportés des enfants"
+        }
+      ],
+      "rattachement": "dernier établissement nommé avant la déclaration",
+      "extrait_partiel": false
+    },
+    "source": {
+      "media": "franceinfo",
+      "url": "https://www.franceinfo.fr/enquetes-franceinfo/enquete-ecole-saint-dominique-a-paris-un-concentre-des-dysfonctionnements-du-periscolaire_8175923.html",
+      "publie_le": "2026-06-17"
+    },
+    "etablissement": "École maternelle Saint-Dominique",
+    "decided_at": "2026-11-26 17:02:17.960876+00"
+  },
+  {
+    "id": "e87d8796e77b",
+    "case_id": "POC-09",
+    "nature": "parole",
+    "mesure": "parole_attribuee",
+    "libelle": "Parole attribuée — Claire : « Je voudrais que cet animateur soit écarté définitivement du monde de l’enfance, et qu’il y ait des actions conjointes entre l’Education nationale et le périscolaire pour que ceci ne puisse plus se reproduire »",
+    "realisation": "inconnue",
+    "portee": "établissement",
+    "acteur": "Claire",
+    "territoire": null,
+    "canal": null,
+    "date": null,
+    "periode": null,
+    "citation": "Je voudrais que cet animateur soit écarté définitivement du monde de l’enfance, et qu’il y ait des actions conjointes entre l’Education nationale et le périscolaire pour que ceci ne puisse plus se reproduire",
+    "parole": {
+      "acteur": "Claire",
+      "qualite": null,
+      "contexte": "propos rapportés par le média, locuteur et qualité tels qu’écrits.",
+      "citations": [
+        {
+          "texte": "Je voudrais que cet animateur soit écarté définitivement du monde de l’enfance, et qu’il y ait des actions conjointes entre l’Education nationale et le périscolaire pour que ceci ne puisse plus se reproduire"
+        }
+      ],
+      "rattachement": "dernier établissement nommé avant la déclaration",
+      "extrait_partiel": false
+    },
+    "source": {
+      "media": "20 Minutes",
+      "url": "https://www.20minutes.fr/societe/4221920-20260505-violences-periscolaire-paris-premier-animateur-juge-apres-alertes-prises-serieux",
+      "publie_le": "2026-05-05"
+    },
+    "etablissement": "École Titon",
+    "decided_at": "2026-11-27 09:40:33.864928+00"
+  },
+  {
+    "id": "b220170fd37f",
+    "case_id": "POC-05",
+    "nature": "parole",
+    "mesure": "parole_attribuee",
+    "libelle": "Parole attribuée — l'avocate : « La responsable du périscolaire a transféré cet animateur des petites sections pour qu'il s'occupe des enfants de quatre ans »",
+    "realisation": "inconnue",
+    "portee": "établissement",
+    "acteur": "l'avocate",
+    "territoire": null,
+    "canal": null,
+    "date": null,
+    "periode": null,
+    "citation": "La responsable du périscolaire a transféré cet animateur des petites sections pour qu'il s'occupe des enfants de quatre ans",
+    "parole": {
+      "acteur": "l'avocate",
+      "qualite": null,
+      "contexte": "propos rapportés par le média, locuteur et qualité tels qu’écrits.",
+      "citations": [
+        {
+          "texte": "La responsable du périscolaire a transféré cet animateur des petites sections pour qu'il s'occupe des enfants de quatre ans"
+        }
+      ],
+      "rattachement": "dernier établissement nommé avant la déclaration",
+      "extrait_partiel": false
+    },
+    "source": {
+      "media": "BFMTV",
+      "url": "https://www.bfmtv.com/police-justice/le-proces-d-un-animateur-du-periscolaire-pour-agressions-sexuelles-a-l-ecole-alphonse-baudin-s-ouvre-a-paris_AN-202605260018.html",
+      "publie_le": "2026-05-26"
+    },
+    "etablissement": "École maternelle Alphonse-Baudin",
+    "decided_at": "2026-11-27 09:41:16.933848+00"
+  },
+  {
+    "id": "8fa2dbb40488",
+    "case_id": "POC-05",
+    "nature": "parole",
+    "mesure": "parole_attribuee",
+    "libelle": "Parole attribuée — Me Rebecca Royer : « La responsable du périscolaire était informée, le directeur de l'établissement scolaire était informé. Malheureusement, ces deux responsables n'ont pas fait de signalement au parquet alors qu'ils auraient dû. »",
+    "realisation": "inconnue",
+    "portee": "établissement",
+    "acteur": "Me Rebecca Royer",
+    "territoire": null,
+    "canal": null,
+    "date": null,
+    "periode": null,
+    "citation": "La responsable du périscolaire était informée, le directeur de l'établissement scolaire était informé. Malheureusement, ces deux responsables n'ont pas fait de signalement au parquet alors qu'ils auraient dû.",
+    "parole": {
+      "acteur": "Me Rebecca Royer",
+      "qualite": null,
+      "contexte": "propos rapportés par le média, locuteur et qualité tels qu’écrits ; rattachement du locuteur (registre des acteurs) : avocates de familles de l’école Alphonse-Baudin (franceinfo ; Le Média).",
+      "citations": [
+        {
+          "texte": "La responsable du périscolaire était informée, le directeur de l'établissement scolaire était informé. Malheureusement, ces deux responsables n'ont pas fait de signalement au parquet alors qu'ils auraient dû."
+        }
+      ],
+      "rattachement": "dernier établissement nommé avant la déclaration",
+      "extrait_partiel": false
+    },
+    "source": {
+      "media": "BFMTV",
+      "url": "https://www.bfmtv.com/police-justice/le-proces-d-un-animateur-du-periscolaire-pour-agressions-sexuelles-a-l-ecole-alphonse-baudin-s-ouvre-a-paris_AN-202605260018.html",
+      "publie_le": "2026-05-26"
+    },
+    "etablissement": "École maternelle Alphonse-Baudin",
+    "decided_at": "2026-11-27 09:41:19.844773+00"
+  },
+  {
+    "id": "a1da1321b955",
+    "case_id": "POC-05",
+    "nature": "parole",
+    "mesure": "parole_attribuee",
+    "libelle": "Parole attribuée — Me Rebecca Royer : « Le souci, c'est que cette alerte n'a pas été remontée »",
+    "realisation": "inconnue",
+    "portee": "établissement",
+    "acteur": "Me Rebecca Royer",
+    "territoire": null,
+    "canal": null,
+    "date": null,
+    "periode": null,
+    "citation": "Le souci, c'est que cette alerte n'a pas été remontée",
+    "parole": {
+      "acteur": "Me Rebecca Royer",
+      "qualite": null,
+      "contexte": "propos rapportés par le média, locuteur et qualité tels qu’écrits ; rattachement du locuteur (registre des acteurs) : avocates de familles de l’école Alphonse-Baudin (franceinfo ; Le Média).",
+      "citations": [
+        {
+          "texte": "Le souci, c'est que cette alerte n'a pas été remontée"
+        }
+      ],
+      "rattachement": "dernier établissement nommé avant la déclaration",
+      "extrait_partiel": false
+    },
+    "source": {
+      "media": "BFMTV",
+      "url": "https://www.bfmtv.com/police-justice/le-proces-d-un-animateur-du-periscolaire-pour-agressions-sexuelles-a-l-ecole-alphonse-baudin-s-ouvre-a-paris_AN-202605260018.html",
+      "publie_le": "2026-05-26"
+    },
+    "etablissement": "École maternelle Alphonse-Baudin",
+    "decided_at": "2026-11-27 09:41:20.604454+00"
+  },
+  {
+    "id": "ef55e47fd67a",
+    "case_id": "POC-05",
+    "nature": "parole",
+    "mesure": "parole_attribuee",
+    "libelle": "Parole attribuée — Sophie, une mère d'élève : « Nous sommes confrontés à la même incapacité des lois (…) à protéger les enfants. Ces décisions traduisent une lâcheté »",
+    "realisation": "inconnue",
+    "portee": "territoire",
+    "acteur": "Sophie",
+    "territoire": "Paris 11e",
+    "canal": null,
+    "date": null,
+    "periode": null,
+    "citation": "Nous sommes confrontés à la même incapacité des lois (…) à protéger les enfants. Ces décisions traduisent une lâcheté",
+    "parole": {
+      "acteur": "Sophie",
+      "qualite": "une mère d'élève",
+      "contexte": "propos rapportés par le média, locuteur et qualité tels qu’écrits.",
+      "citations": [
+        {
+          "texte": "Nous sommes confrontés à la même incapacité des lois (…) à protéger les enfants. Ces décisions traduisent une lâcheté"
+        }
+      ],
+      "rattachement": "l’article parle des deux établissements : portée commune",
+      "extrait_partiel": false
+    },
+    "source": {
+      "media": "franceinfo",
+      "url": "https://www.franceinfo.fr/societe/education/violences-dans-le-periscolaire/reportage-violences-sexuelles-dans-le-periscolaire-a-paris-apres-la-relaxe-d-un-animateur-des-familles-denoncent-la-lachete-de-la-justice_8100767.html",
+      "publie_le": "2026-07-09"
+    },
+    "etablissement": "École maternelle Alphonse-Baudin",
+    "decided_at": "2026-11-27 09:41:21.347976+00"
+  },
+  {
+    "id": "8c85e9f2b50c",
+    "case_id": "POC-05",
+    "nature": "parole",
+    "mesure": "parole_attribuee",
+    "libelle": "Parole attribuée — Barka Zerouali, cofondatrice du collectif #MeTooEcole : « Des parents ont dû rentrer chez eux et regarder leurs enfants dans les yeux, des enfants à qui on avait dit : 'Parle, on te protégera' »",
+    "realisation": "inconnue",
+    "portee": "établissement",
+    "acteur": "Barka Zerouali",
+    "territoire": null,
+    "canal": null,
+    "date": "2026-07-07",
+    "periode": null,
+    "citation": "Des parents ont dû rentrer chez eux et regarder leurs enfants dans les yeux, des enfants à qui on avait dit : 'Parle, on te protégera'",
+    "parole": {
+      "acteur": "Barka Zerouali",
+      "qualite": "cofondatrice du collectif #MeTooEcole",
+      "contexte": "propos rapportés par le média, locuteur et qualité tels qu’écrits.",
+      "citations": [
+        {
+          "texte": "Des parents ont dû rentrer chez eux et regarder leurs enfants dans les yeux, des enfants à qui on avait dit : 'Parle, on te protégera'"
+        }
+      ],
+      "rattachement": "dernier établissement nommé avant la déclaration",
+      "extrait_partiel": false
+    },
+    "source": {
+      "media": "franceinfo",
+      "url": "https://www.franceinfo.fr/societe/education/violences-dans-le-periscolaire/reportage-violences-sexuelles-dans-le-periscolaire-a-paris-apres-la-relaxe-d-un-animateur-des-familles-denoncent-la-lachete-de-la-justice_8100767.html",
+      "publie_le": "2026-07-09"
+    },
+    "etablissement": "École maternelle Alphonse-Baudin",
+    "decided_at": "2026-11-27 09:41:24.015942+00"
+  },
+  {
+    "id": "81755c5a041d",
+    "case_id": "POC-05",
+    "nature": "parole",
+    "mesure": "parole_attribuee",
+    "libelle": "Parole attribuée — le conseil : « Un enfant peut se tromper sur des détails, jamais sur la nature des faits »",
+    "realisation": "inconnue",
+    "portee": "établissement",
+    "acteur": "le conseil",
+    "territoire": null,
+    "canal": null,
+    "date": null,
+    "periode": null,
+    "citation": "Un enfant peut se tromper sur des détails, jamais sur la nature des faits",
+    "parole": {
+      "acteur": "le conseil",
+      "qualite": null,
+      "contexte": "propos rapportés par le média, locuteur et qualité tels qu’écrits.",
+      "citations": [
+        {
+          "texte": "Un enfant peut se tromper sur des détails, jamais sur la nature des faits"
+        }
+      ],
+      "rattachement": "dernier établissement nommé avant la déclaration",
+      "extrait_partiel": false
+    },
+    "source": {
+      "media": "Paris Match",
+      "url": "https://www.parismatch.com/actu/societe/scandale-du-periscolaire-a-paris-trois-ans-de-prison-dont-un-ferme-sous-bracelet-requis-contre-un-animateur-269730",
+      "publie_le": "2026-05-27"
+    },
+    "etablissement": "École maternelle Alphonse-Baudin",
+    "decided_at": "2026-11-27 09:42:08.794473+00"
+  },
+  {
+    "id": "1ae52972708b",
+    "case_id": "POC-06",
+    "nature": "parole",
+    "mesure": "parole_attribuee",
+    "libelle": "Parole attribuée — Julie Moreau : « Les parents sont très inquiets, choqués, perturbés par tous ces changements, par ce qu'il faut dire aux enfants, ce qu'il faut ne pas leur dire (...) il y a des parents qui ont retiré du temps périscolaire leurs enfants notamment de la cantine et de la période du goûter »",
+    "realisation": "inconnue",
+    "portee": "établissement",
+    "acteur": "Julie Moreau",
+    "territoire": null,
+    "canal": null,
+    "date": null,
+    "periode": null,
+    "citation": "Les parents sont très inquiets, choqués, perturbés par tous ces changements, par ce qu'il faut dire aux enfants, ce qu'il faut ne pas leur dire (...) il y a des parents qui ont retiré du temps périscolaire leurs enfants notamment de la cantine et de la période du goûter",
+    "parole": {
+      "acteur": "Julie Moreau",
+      "qualite": null,
+      "contexte": "propos rapportés par le média, locuteur et qualité tels qu’écrits.",
+      "citations": [
+        {
+          "texte": "Les parents sont très inquiets, choqués, perturbés par tous ces changements, par ce qu'il faut dire aux enfants, ce qu'il faut ne pas leur dire (...) il y a des parents qui ont retiré du temps périscolaire leurs enfants notamment de la cantine et de la période du goûter"
+        }
+      ],
+      "rattachement": "dernier établissement nommé avant la déclaration",
+      "extrait_partiel": false
+    },
+    "source": {
+      "media": "France 3 Paris Île-de-France",
+      "url": "https://france3-regions.franceinfo.fr/paris-ile-de-france/paris/agression-sexuelle-exhibition-trois-animateurs-d-ecole-maternelle-suspendus-a-paris-apres-des-soupcons-de-faits-a-caractere-sexuel-3234806.html",
+      "publie_le": "2025-10-17"
+    },
+    "etablissement": "École maternelle Bullourde",
+    "decided_at": "2026-11-27 14:23:17.847652+00"
+  },
+  {
+    "id": "1fc817f2d0aa",
+    "case_id": "POC-06",
+    "nature": "parole",
+    "mesure": "parole_attribuee",
+    "libelle": "Parole attribuée — auprès de l'AFP l'avocat Arié Alimi : « Il y a une opacité complète de la part de la municipalité, mais aussi des services d'enquête. Les parents ne sont pas informés sur la situation de leurs enfants, ni de l'étendue des violences sexuelles »",
+    "realisation": "inconnue",
+    "portee": "établissement",
+    "acteur": "auprès de l'AFP l'avocat Arié Alimi",
+    "territoire": null,
+    "canal": null,
+    "date": null,
+    "periode": null,
+    "citation": "Il y a une opacité complète de la part de la municipalité, mais aussi des services d'enquête. Les parents ne sont pas informés sur la situation de leurs enfants, ni de l'étendue des violences sexuelles",
+    "parole": {
+      "acteur": "auprès de l'AFP l'avocat Arié Alimi",
+      "qualite": null,
+      "contexte": "propos rapportés par le média, locuteur et qualité tels qu’écrits.",
+      "citations": [
+        {
+          "texte": "Il y a une opacité complète de la part de la municipalité, mais aussi des services d'enquête. Les parents ne sont pas informés sur la situation de leurs enfants, ni de l'étendue des violences sexuelles"
+        }
+      ],
+      "rattachement": "le paragraphe nomme l’établissement",
+      "extrait_partiel": false
+    },
+    "source": {
+      "media": "France info",
+      "url": "https://www.franceinfo.fr/societe/education/ce-que-l-on-sait-des-accusations-de-viol-aggrave-et-d-agression-sexuelle-visant-des-animateurs-periscolaires-a-paris_7615793.html",
+      "publie_le": "2025-11-14"
+    },
+    "etablissement": "École maternelle Bullourde",
+    "decided_at": "2026-11-27 14:23:33.96329+00"
+  },
+  {
+    "id": "691fa6f1a91b",
+    "case_id": "PARIS-006",
+    "nature": "parole",
+    "mesure": "parole_attribuee",
+    "libelle": "Parole attribuée — le maire du 11e arrondissement, François Vauglin : « Sans attendre, une mesure de suspension, à titre conservatoire et à effet immédiat, a été prise à l’encontre d’un animateur portant le prénom cité par l’enfant. Il ne travaille plus au contact des enfants »",
+    "realisation": "inconnue",
+    "portee": "établissement",
+    "acteur": "le maire du 11e arrondissement",
+    "territoire": null,
+    "canal": null,
+    "date": null,
+    "periode": null,
+    "citation": "Sans attendre, une mesure de suspension, à titre conservatoire et à effet immédiat, a été prise à l’encontre d’un animateur portant le prénom cité par l’enfant. Il ne travaille plus au contact des enfants",
+    "parole": {
+      "acteur": "le maire du 11e arrondissement",
+      "qualite": "François Vauglin",
+      "contexte": "propos rapportés par le média, locuteur et qualité tels qu’écrits.",
+      "citations": [
+        {
+          "texte": "Sans attendre, une mesure de suspension, à titre conservatoire et à effet immédiat, a été prise à l’encontre d’un animateur portant le prénom cité par l’enfant. Il ne travaille plus au contact des enfants"
+        }
+      ],
+      "rattachement": "le paragraphe nomme l’établissement",
+      "extrait_partiel": false
+    },
+    "source": {
+      "media": "20 Minutes",
+      "url": "https://www.20minutes.fr/paris/4166303-20250801-paris-mairie-empetree-nouvelle-affaire-animateur-scolaire-soupconne-violences-sexuelles",
+      "publie_le": "2025-07-31"
+    },
+    "etablissement": "École maternelle Parmentier",
+    "decided_at": "2026-11-27 14:24:12.396206+00"
+  },
+  {
+    "id": "0ad349d2135c",
+    "case_id": "PARIS-006",
+    "nature": "mesure",
+    "mesure": "plan_formation",
+    "libelle": "Selon la presse, la collectivité a annoncé un plan de formation de ses agents au contact des enfants.",
+    "realisation": "annoncée",
+    "portee": "territoire",
+    "acteur": "Ville de Paris",
+    "territoire": "Paris",
+    "canal": null,
+    "date": null,
+    "periode": null,
+    "citation": "C'est à l'image du manque de considération qu'apporte la Ville de Paris au recrutement, à la formation & aux conditions de travail des animateurs du périscolaire. 🎥 @InesDeRaguenel vous explique⤵️ pic.twitter.com/MfXQuqBbzr",
+    "parole": null,
+    "source": {
+      "media": "20 Minutes",
+      "url": "https://www.20minutes.fr/paris/4166303-20250801-paris-mairie-empetree-nouvelle-affaire-animateur-scolaire-soupconne-violences-sexuelles",
+      "publie_le": "2025-07-31"
+    },
+    "etablissement": "École maternelle Parmentier",
+    "decided_at": "2026-11-27 14:24:16.745828+00"
+  },
+  {
+    "id": "b514877763ae",
+    "case_id": "FR-2026-0023",
+    "nature": "parole",
+    "mesure": "parole_attribuee",
+    "libelle": "Parole attribuée — le parquet de Paris : « Avant cette étape, des mesures conservatoires peuvent être prises par les employeurs afin de mettre un terme au risque de laisser les enfants en proximité avec leur potentiel agresseur »",
+    "realisation": "inconnue",
+    "portee": "établissement",
+    "acteur": "le parquet de Paris",
+    "territoire": null,
+    "canal": null,
+    "date": null,
+    "periode": null,
+    "citation": "Avant cette étape, des mesures conservatoires peuvent être prises par les employeurs afin de mettre un terme au risque de laisser les enfants en proximité avec leur potentiel agresseur",
+    "parole": {
+      "acteur": "le parquet de Paris",
+      "qualite": null,
+      "contexte": "propos rapportés par le média, locuteur et qualité tels qu’écrits.",
+      "citations": [
+        {
+          "texte": "Avant cette étape, des mesures conservatoires peuvent être prises par les employeurs afin de mettre un terme au risque de laisser les enfants en proximité avec leur potentiel agresseur"
+        }
+      ],
+      "rattachement": "dernier établissement nommé avant la déclaration",
+      "extrait_partiel": false
+    },
+    "source": {
+      "media": "20 Minutes",
+      "url": "https://www.20minutes.fr/faits_divers/faits-divers-paris/4190423-20251208-paris-nouvelle-plainte-agression-sexuelle-deposee-contre-animateur-ecole-maternelle",
+      "publie_le": "2025-12-08"
+    },
+    "etablissement": "École maternelle de la rue Faidherbe",
+    "decided_at": "2026-11-27 14:28:41.253914+00"
+  },
+  {
+    "id": "b15a75d4803f",
+    "case_id": "FR-2026-0011",
+    "nature": "mesure",
+    "mesure": "plan_formation",
+    "libelle": "Selon la presse, la collectivité a annoncé un plan de formation de ses agents au contact des enfants.",
+    "realisation": "annoncée",
+    "portee": "territoire",
+    "acteur": "Ville de Paris",
+    "territoire": "Paris",
+    "canal": null,
+    "date": null,
+    "periode": null,
+    "citation": "À la suite de ces révélations, la Ville de Paris a annoncé mi-novembre un plan de lutte contre les violences sexistes et sexuelles faites aux enfants dans les écoles, avec la création d’un poste de défenseur des enfants et un renforcement de la formation des animateurs.",
+    "parole": null,
+    "source": {
+      "media": "Le Parisien",
+      "url": "https://www.leparisien.fr/essonne-91/essonne-lanimateur-periscolaire-mis-en-examen-pour-des-agressions-sexuelles-sur-dix-enfants-evoque-des-pulsions-28-11-2025-QVTUA2JZGRFODFD4DKMZYRJ3EY.php",
+      "publie_le": "2025-11-28"
+    },
+    "etablissement": "Structures périscolaires de Morigny-Champigny",
+    "decided_at": "2026-11-27 14:32:41.973844+00"
+  },
+  {
+    "id": "fe3dfafb7272",
+    "case_id": "FR-2026-0005",
+    "nature": "parole",
+    "mesure": "parole_attribuee",
+    "libelle": "Parole attribuée — le communiqué : « Les faits abominables qu’ont subis nombre d’enfants de l’école Saint-Dominique n’ont été rendus possibles que par le cumul des responsabilités, directes ou indirectes, de personnes qui, par leurs fonctions et les informations qu’elles détenaient, avaient l’obligation de donner l’alerte et ont choisi de ne pas le faire. La responsabilité, notamment pénale, de chacune de ces personnes sera recherchée »",
+    "realisation": "inconnue",
+    "portee": "établissement",
+    "acteur": "le communiqué",
+    "territoire": null,
+    "canal": null,
+    "date": null,
+    "periode": null,
+    "citation": "Les faits abominables qu’ont subis nombre d’enfants de l’école Saint-Dominique n’ont été rendus possibles que par le cumul des responsabilités, directes ou indirectes, de personnes qui, par leurs fonctions et les informations qu’elles détenaient, avaient l’obligation de donner l’alerte et ont choisi de ne pas le faire. La responsabilité, notamment pénale, de chacune de ces personnes sera recherchée",
+    "parole": {
+      "acteur": "le communiqué",
+      "qualite": null,
+      "contexte": "propos rapportés par le média, locuteur et qualité tels qu’écrits.",
+      "citations": [
+        {
+          "texte": "Les faits abominables qu’ont subis nombre d’enfants de l’école Saint-Dominique n’ont été rendus possibles que par le cumul des responsabilités, directes ou indirectes, de personnes qui, par leurs fonctions et les informations qu’elles détenaient, avaient l’obligation de donner l’alerte et ont choisi de ne pas le faire. La responsabilité, notamment pénale, de chacune de ces personnes sera recherchée"
+        }
+      ],
+      "rattachement": "le paragraphe nomme l’établissement",
+      "extrait_partiel": false
+    },
+    "source": {
+      "media": "BFMTV",
+      "url": "https://www.bfmtv.com/police-justice/periscolaire-parisien-des-parents-portent-plainte-contre-cash-investigation-pour-non-denonciation-de-mauvais-traitements_AN-202604150598.html",
+      "publie_le": "2026-04-15"
+    },
+    "etablissement": "École maternelle Saint-Dominique",
+    "decided_at": "2026-12-01 16:28:27.764963+00"
+  },
+  {
+    "id": "6c19a2c1591f",
+    "case_id": "FR-2026-0008",
+    "nature": "parole",
+    "mesure": "parole_attribuee",
+    "libelle": "Parole attribuée — Hélène (prénom d'emprunt) : « On ne sait pas si nos enfants sont victimes ou pas »",
+    "realisation": "inconnue",
+    "portee": "établissement",
+    "acteur": "Hélène (prénom d'emprunt)",
+    "territoire": null,
+    "canal": null,
+    "date": null,
+    "periode": null,
+    "citation": "On ne sait pas si nos enfants sont victimes ou pas",
+    "parole": {
+      "acteur": "Hélène (prénom d'emprunt)",
+      "qualite": null,
+      "contexte": "propos rapportés par le média, locuteur et qualité tels qu’écrits.",
+      "citations": [
+        {
+          "texte": "On ne sait pas si nos enfants sont victimes ou pas"
+        }
+      ],
+      "rattachement": "dernier établissement nommé avant la déclaration",
+      "extrait_partiel": false
+    },
+    "source": {
+      "media": "France Culture",
+      "url": "https://www.radiofrance.fr/franceculture/podcasts/l-info-de-france-culture/violences-sexuelles-dans-le-periscolaire-a-paris-le-desarroi-des-parents-apres-de-nouvelles-suspensions-d-animateurs-9194534",
+      "publie_le": "2026-03-11"
+    },
+    "etablissement": "École Boulard",
+    "decided_at": "2026-12-06 07:52:14.919695+00"
+  },
+  {
+    "id": "bf42bbaab5ca",
+    "case_id": "FR-2026-0005",
+    "nature": "parole",
+    "mesure": "parole_attribuee",
+    "libelle": "Parole attribuée — Rachida Dati qui, la semaine dernière, a claqué la porte du dernier Conseil de Paris pour dénoncer le : « Aucune action majeure n'a été mise en place pour connaître l'ampleur des faits commis »",
+    "realisation": "inconnue",
+    "portee": "établissement",
+    "acteur": "Rachida Dati qui",
+    "territoire": null,
+    "canal": null,
+    "date": null,
+    "periode": null,
+    "citation": "Aucune action majeure n'a été mise en place pour connaître l'ampleur des faits commis",
+    "parole": {
+      "acteur": "Rachida Dati qui",
+      "qualite": "la semaine dernière, a claqué la porte du dernier Conseil de Paris pour dénoncer le",
+      "contexte": "propos rapportés par le média, locuteur et qualité tels qu’écrits.",
+      "citations": [
+        {
+          "texte": "Aucune action majeure n'a été mise en place pour connaître l'ampleur des faits commis"
+        }
+      ],
+      "rattachement": "dernier établissement nommé avant la déclaration",
+      "extrait_partiel": false
+    },
+    "source": {
+      "media": "CNEWS",
+      "url": "https://www.cnews.fr/france/2026-02-16/paris-neuf-animateurs-dune-ecole-maternelle-suspendus-pour-violences-physiques-et",
+      "publie_le": "2026-02-16"
+    },
+    "etablissement": "École maternelle Saint-Dominique",
+    "decided_at": "2026-12-06 07:52:58.464167+00"
+  },
+  {
+    "id": "6057bd612cb9",
+    "case_id": "FR-2026-0005",
+    "nature": "parole",
+    "mesure": "parole_attribuee",
+    "libelle": "Parole attribuée — la plainte : « enfants ont pu être placés sous la responsabilité de personnes insuffisamment qualifiées ou plus encore d’individus dangereux »",
+    "realisation": "inconnue",
+    "portee": "établissement",
+    "acteur": "la plainte",
+    "territoire": null,
+    "canal": null,
+    "date": null,
+    "periode": null,
+    "citation": "enfants ont pu être placés sous la responsabilité de personnes insuffisamment qualifiées ou plus encore d’individus dangereux",
+    "parole": {
+      "acteur": "la plainte",
+      "qualite": null,
+      "contexte": "propos rapportés par le média, locuteur et qualité tels qu’écrits.",
+      "citations": [
+        {
+          "texte": "enfants ont pu être placés sous la responsabilité de personnes insuffisamment qualifiées ou plus encore d’individus dangereux"
+        }
+      ],
+      "rattachement": "dernier établissement nommé avant la déclaration",
+      "extrait_partiel": false
+    },
+    "source": {
+      "media": "CNEWS",
+      "url": "https://www.cnews.fr/france/2026-02-16/paris-neuf-animateurs-dune-ecole-maternelle-suspendus-pour-violences-physiques-et",
+      "publie_le": "2026-02-16"
+    },
+    "etablissement": "École maternelle Saint-Dominique",
+    "decided_at": "2026-12-07 17:11:51.709689+00"
+  },
+  {
+    "id": "0ac26ff1037b",
+    "case_id": "FR-2026-0005",
+    "nature": "parole",
+    "mesure": "parole_attribuee",
+    "libelle": "Parole attribuée — Rachida Dati qui, la semaine dernière, a claqué la porte du dernier Conseil de Paris de la maire PS Anne Hidalgo pour dénoncer le : « Aucune action majeure n'a été mise en place pour connaître l'ampleur des faits commis »",
+    "realisation": "inconnue",
+    "portee": "établissement",
+    "acteur": "Rachida Dati qui",
+    "territoire": null,
+    "canal": null,
+    "date": null,
+    "periode": null,
+    "citation": "Aucune action majeure n'a été mise en place pour connaître l'ampleur des faits commis",
+    "parole": {
+      "acteur": "Rachida Dati qui",
+      "qualite": "la semaine dernière, a claqué la porte du dernier Conseil de Paris de la maire PS Anne Hidalgo pour dénoncer le",
+      "contexte": "propos rapportés par le média, locuteur et qualité tels qu’écrits.",
+      "citations": [
+        {
+          "texte": "Aucune action majeure n'a été mise en place pour connaître l'ampleur des faits commis"
+        }
+      ],
+      "rattachement": "dernier établissement nommé avant la déclaration",
+      "extrait_partiel": false
+    },
+    "source": {
+      "media": "Sud Ouest",
+      "url": "https://www.sudouest.fr/politique/education/paris-neuf-animateurs-d-une-ecole-maternelle-suspendus-pour-violences-physiques-et-sexuelles-apres-un-reportage-de-cash-investigation-27905599.php",
+      "publie_le": "2026-02-16"
+    },
+    "etablissement": "École maternelle Saint-Dominique",
+    "decided_at": "2026-12-07 17:11:58.880476+00"
+  }
+]

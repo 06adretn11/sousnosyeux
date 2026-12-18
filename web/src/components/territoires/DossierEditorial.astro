@@ -28,7 +28,7 @@ const cases = casesParIds(idsAffichables((de.affaires ?? []).map((a: any) => a.c
 // l'affaire n'a pas de fiche publique (elle est sinon seulement sur la carte).
 const hors = (de.hors_perimetre ?? []).map((h: any) => ({ ...h, c: casesParIds(idsAffichables([h.case_id]))[0] })).filter((h: any) => h.c);
 const NATURE_LIEN: Record<string, string> = { judiciaire: 'Lien judiciaire', organisationnel: 'Lien organisationnel', institutionnel: 'Lien institutionnel', 'sociétal': 'Lien sociétal' };
-const NIVEAU: Record<string, string> = { annonce: 'Annoncé', decision: 'Décidé', mise_en_oeuvre: 'Mis en œuvre', resultat: 'Résultat rapporté', recommandation: 'Recommandation' };
+const NIVEAU: Record<string, string> = { annonce: 'Annoncé', decision: 'Décidé', mise_en_oeuvre: 'Mis en œuvre', resultat: 'Résultat rapporté', recommandation: 'Recommandation', position: 'Position attribuée', mobilisation: 'Mobilisation' };
 // État lisible : celui de la fiche (état validé), avec l'appel quand il est documenté (« Relaxe frappée d’appel », jamais une relaxe présentée comme acquise).
 const etat = (c: any) => {
   const s = statutCourant(c);

@@ -48,7 +48,7 @@ t('lot important (60 cartes, 58 fiches, 4 Hubs) : le message reste sous la limit
   assert.ok(m.length < 4096 && /58 fiche\(s\)/.test(m) && m.includes('https://sousnosyeux.org/territoires/landes/') && /Publié et vérifié/.test(m));
 });
 t('seul verifier-site (après lecture du site servi) annonce « publié et vérifié » ; le message passe par texteVerifie', () => {
-  const v = src('scripts/verifier-site.mjs'); assert.ok(v.includes('texteVerifie({ ids, fiches, hubs, site: SITE, infos })'));
+  const v = src('scripts/verifier-site.mjs'); assert.ok(v.includes('texteVerifie({ ids, fiches, hubs, dossiers, site: SITE, infos })'));
 });
 
 console.log('\n  3. VALIDÉ MAIS BLOQUÉ — motif exact, sans nouveau GO');

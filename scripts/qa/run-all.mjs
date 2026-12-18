@@ -303,6 +303,11 @@ export const ETAPES = [
     bloquant: true,
   },
   {
+    nom: 'Circuit éditorial (18/12) — instruction des dossiers (36 faits réels : regroupement, statuts, stock à part, rejeu, échec transitoire, double clic, GO concurrents), opportunités Muse (preuve, repartages, brouillon jamais publié), acteurs de terrain sans perte ni doublon',
+    script: 'scripts/qa/test-circuit-editorial.mjs',
+    bloquant: true,
+  },
+  {
     nom: 'Carte de la demande SEO — segments et décomptes seulement ; aucune requête de recherche ne sort dans le résumé public',
     script: 'scripts/qa/test-carte-demande.mjs',
     bloquant: true,
