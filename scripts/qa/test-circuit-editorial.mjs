@@ -21,7 +21,9 @@ const { DOSSIERS_EDITORIAUX } = await import('../lib/qualification-hubs.mjs');
 let n = 0; const t = async (nom, f) => { await f(); n++; console.log(`  ✓ ${nom}`); };
 const src = (f) => readFileSync(new URL(`../../${f}`, import.meta.url), 'utf8').replace(/\r\n/g, '\n');
 const FAITS = JSON.parse(readFileSync(new URL('./fixtures/dossier-paris-36-faits-18-12.json', import.meta.url), 'utf8'));
-const DE = JSON.parse(src('data/hub-matiere/paris-11e.json')).dossier_editorial;
+// Dossier FIGÉ à son état du 18/12 (fusion d4baec62) : le dossier réel évolue à chaque GO d'incorporation (19/12 : 3 passages acceptés),
+// le rejeu des 36 faits doit rester celui du 18/12 — jamais dépendre de l'état courant de data/hub-matiere.
+const DE = JSON.parse(readFileSync(new URL('./fixtures/dossier-paris-11e-editorial-18-12.json', import.meta.url), 'utf8'));
 const DEPUIS = DOSSIERS_EDITORIAUX['paris-11e'].instruction_depuis;
 const ctx = { slug: 'paris-11e', de: DE, depuis: DEPUIS };
 

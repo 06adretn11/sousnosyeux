@@ -37,7 +37,7 @@ for (const slug of Object.keys(DOSSIERS_EDITORIAUX)) {
     assert.ok(de.lien.sources.length && de.lien.evolution.length);
     for (const e of de.lien.evolution) assert.ok(e.date && e.sources?.length, `évolution non sourcée : ${e.texte.slice(0, 60)}`);
     for (const a of de.acteurs) assert.ok(a.role && a.sources?.length && !a.actions, `acteur sans rôle sourcé ou avec chronologie : ${a.nom}`);
-    for (const g of de.reponses) for (const i of g.items) assert.ok(['annonce', 'decision', 'mise_en_oeuvre', 'resultat', 'recommandation'].includes(i.niveau) && i.sources?.length, i.texte.slice(0, 60));
+    for (const g of de.reponses) for (const i of g.items) assert.ok(['annonce', 'decision', 'mise_en_oeuvre', 'resultat', 'recommandation', 'position', 'mobilisation'].includes(i.niveau) && i.sources?.length, i.texte.slice(0, 60));
   });
   t(`${slug} : principes éditoriaux — aucun média de la liste MEDIAS_PAYANTS (règle existante des hubs), aucun décompte d’enfants, aucun libellé technique, faits en cours présentés au conditionnel ou attribués`, () => {
     const texte = JSON.stringify(de);
