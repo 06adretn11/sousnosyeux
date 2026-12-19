@@ -58,7 +58,12 @@ if (!approuve || !c) refus(`${ID} : dossier approuvé ou affaire publique absent
 if (holdsPour('enrichissement').has(ID)) refus(`${ID} est sous HOLD`);   // D3
 const comp = composerEnrichissement({ approuve, patch, statutCarte: c.statut_judiciaire, sourcesAffaire: (c.sources || []).map((s) => s.url) });
 if (!comp.ok) refus(comp.refus.length > 1 ? `matière non conforme :\n  · ${comp.refus.join('\n  · ')}` : comp.refus[0]);
-const { dossier, ajouts, base, apres, corrections = [] } = comp;
+const { dossier, ajouts, base, apres, corrections = [], revision = null } = comp;
+// Révision rédigée (19/12/2026) : chaque retrait ou remplacement d'étape avec son motif — c'est ce que l'éditeur verra (« Retiré · Motif »).
+if (revision) {
+  for (const r of revision.retirees) console.log(`  ➖ ${String(r.texte).slice(0, 110)} — ${r.motif}`);
+  for (const s of revision.sources_retirees) console.log(`  ➖ source ${s.url} — ${s.motif}`);
+}
 console.log(`${ID} — version approuvée ${base} → version candidate ${apres}`);
 // Corrections ciblées (RM-20261218-03) : champ, segment exact avant/après, justification, source — c'est ce que l'éditeur verra dans la proposition.
 for (const k of corrections) console.log(`  ✏️ ${k.champ} : « ${k.avant} » → « ${k.apres} » — ${k.justification} (${k.source.media})`);
@@ -70,12 +75,14 @@ const sources = [
   ...(c.sources || []).map((s) => ({ url: s.url, media: s.media, publication_date: s.publication_date, origine: 'memoire', acces: 'libre', pertinence: 'CETTE_AFFAIRE' })),
   ...sourcesActeurs(patch.acteurs_de_terrain).map((s) => ({ url: s.url, media: s.media, publication_date: s.d, origine: 'fournie', acces: 'libre', pertinence: 'CETTE_AFFAIRE' })),
   ...(patch.deroule_presse || []).map((e) => ({ url: e.source.url, media: e.source.media, publication_date: e.source.publie_le ?? null, origine: 'fournie', acces: 'libre', pertinence: 'CETTE_AFFAIRE' })),
-].filter((s, i, t) => t.findIndex((x) => x.url === s.url) === i);
+].filter((s, i, t) => t.findIndex((x) => x.url === s.url) === i)
+  .filter((s) => !(revision?.sources_retirees || []).some((r) => r.url === s.url));   // une source retirée par la révision n'est plus présentée comme lue
 const generation = {
   contrat: 'enrichissement-redige-1', modele: 'aucun (matière rédigée et attribuée, sans appel modèle)', genere_le: patch.redige_le, qualification: 'A_REVOIR', blocages: [],
   // Points d'attention : ceux de la matière (`attention`), sinon son motif — jamais un texte propre à une autre affaire.
   attention: [
     ...(patch.attention?.length ? patch.attention.map((a) => ({ niveau: a.niveau ?? 'majeur', code: 'ENRICHISSEMENT_REDIGE', texte: a.texte })) : [{ niveau: 'majeur', code: 'ENRICHISSEMENT_REDIGE', texte: `Matière rédigée (sans modèle) : ${patch.motif ?? 'motif non renseigné'}` }]),
+    ...(revision ? [{ niveau: 'majeur', code: 'REVISION_REDIGEE', texte: `Révision rédigée (sans modèle, intégrité vérifiée) : ${revision.retirees.length} élément(s) retiré(s) ou remplacé(s) avec motif, dont ${revision.remplacees} remplacement(s)${revision.sources_retirees.length ? ` ; source(s) retirée(s) : ${revision.sources_retirees.map((s) => s.url.replace(/^https:\/\/(www\.)?/, '').split('/')[0]).join(', ')}` : ''}.` }] : []),
     ...(corrections.length ? [{ niveau: 'majeur', code: 'CORRECTION_CIBLEE', texte: `Correction ciblée de ${corrections.length} passage(s), sans autre changement (intégrité vérifiée) : ${corrections.map((k) => k.champ).join(', ')}` }] : []),
     ...((patch.acteurs_de_terrain || []).length || (patch.deroule_ajouts || []).length ? [{ niveau: 'mineur', code: 'DOCUMENTS_D_ACTEUR', texte: 'Les documents d’acteur ne sont pas des sources de presse : ils ne sont ni rattachés à la mémoire de l’affaire ni ajoutés aux sources de la carte.' }] : []),
   ],
@@ -83,6 +90,9 @@ const generation = {
   stats: { sources_pertinentes: sources.length, sources_contributrices: sources.length, etapes: dossier.deroule.length, reactions: (dossier.reactions || []).length, inconnues: (dossier.inconnues || []).length, empreinte: apres },
   cout: { appels: 0, cache: 0, input_tokens: 0, output_tokens: 0, usd: 0 }, ecartes: [], hors_perimetre: [], trace: [], sources,
   ...(corrections.length ? { corrections } : {}),
+  // Retraits MOTIVÉS de la révision : le message de proposition les affiche avec leur motif (même champ que la fusion d'une régénération).
+  ...(revision ? { acquis: { precedent_hash: base, inchange: false, retirees: revision.retirees, conservees: [], references_ajoutees: [], devenues_secondaires: [], enrichies: [], divergences: [], ambigues: [], non_relues: [],
+    reactions_conservees: (dossier.reactions || []).length, reactions_ajoutees: 0 }, revision: { sources_retirees: revision.sources_retirees } } : {}),
 };
 const sortie = new URL('../data/fiches-generees/', import.meta.url);
 mkdirSync(sortie, { recursive: true });

@@ -298,6 +298,11 @@ export const ETAPES = [
     bloquant: true,
   },
   {
+    nom: 'Révision rédigée d’une fiche approuvée (19/12/2026) — retraits et remplacements d’étapes motivés, source non admissible retirée partout, état judiciaire aligné sur la carte, intégrité du reste, refus total',
+    script: 'scripts/qa/test-revision-redigee.mjs',
+    bloquant: true,
+  },
+  {
     nom: 'Acteur de terrain — bloc attribué, jamais un fait ni une source de l’affaire ; enrichissement rédigé appliqué à UNE version approuvée (refus si périmée) ; empreinte, message, rendu, workflow',
     script: 'scripts/qa/test-acteurs-terrain.mjs',
     bloquant: true,

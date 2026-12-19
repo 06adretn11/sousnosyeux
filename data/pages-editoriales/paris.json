@@ -9,16 +9,18 @@
     "provenance": "Source portant `lecture: \"transmise\"` : passage consulté par ChatGPT et transmis par Adrien le 15/12 (Le Parisien 04/12, Le Monde 12/12, motion FCPE 28/11), non lu directement par SNY. Mention visible en brouillon ; en public, la source est citée normalement (accès partiel si payant).",
     "natures_debats": "debats.personnes[].interventions[].nature : declaration · proposition · decision · mise_en_oeuvre · recommandation.",
     "comptes": "Lien social affiché seulement si l’identifiant est confirmé pour la plateforme : lien depuis le site de l’acteur, déclaration de l’acteur à SNY (associations-watchlist), ou lecture Business Discovery corroborée par une source tierce. Champ `verifie` = preuve. Jamais d’identifiant deviné.",
-    "chapo_avant_passe_ux_15_12": "Les révélations concernant des violences dans les lieux d’accueil des enfants à Paris ont conduit à de nombreuses annonces, mobilisations et interrogations. Où en sont les procédures ? Quelles mesures ont été décidées ? Que disent les familles de leur mise en œuvre ? SousNosYeux rassemble les informations publiques disponibles et souhaite en suivre les évolutions dans la durée."
+    "chapo_avant_passe_ux_15_12": "Les révélations concernant des violences dans les lieux d’accueil des enfants à Paris ont conduit à de nombreuses annonces, mobilisations et interrogations. Où en sont les procédures ? Quelles mesures ont été décidées ? Que disent les familles de leur mise en œuvre ? SousNosYeux rassemble les informations publiques disponibles et souhaite en suivre les évolutions dans la durée.",
+    "h6": "Arbitrage H6 du 19/12/2026 : aucune source payante ou partiellement accessible servie (contrôle bloquant dans scripts/lib/pages-editoriales.mjs). Journal : docs/growth/JOURNAL_H6_19_12.md.",
+    "suivi": "suivi.items[] : une proposition attribuée (acteur, date, source) → des suites documentées (nature fermée : loi_adoptee, loi_promulguee, decision, annonce, mise_en_oeuvre, recommandation, non_documente) → ce qui reste à vérifier. Une suite n’établit jamais une causalité."
   },
   "statut": "publie",
-  "redige_le": "2026-12-14",
-  "verifie_le": "2026-12-15",
+  "redige_le": "2026-12-19",
+  "verifie_le": "2026-12-19",
   "coordonnees_verifiees_le": "2026-12-17",
   "titre": "Périscolaire à Paris : mesures, collectifs et suivi des affaires | SousNosYeux",
   "description": "Après les affaires du périscolaire parisien : les mesures annoncées par la Ville, ce qu’en disent les collectifs de parents, les travaux institutionnels et les affaires documentées, chacune avec ses sources.",
   "h1": "Périscolaire à Paris : après les affaires, qu’est-ce qui change ?",
-  "chapo": "Depuis l’automne 2025, des plaintes visant des animateurs du périscolaire parisien ont conduit la Ville à annoncer de nombreuses mesures. Cette page fait le point : ce que la Ville indique avoir fait, ce qu’en disent les familles et les collectifs, et ce qui reste à vérifier.",
+  "chapo": "Depuis l’automne 2025, des plaintes visant des animateurs du périscolaire parisien ont conduit la Ville, le Parlement et des collectifs de parents à agir. Cette page suit, mesure par mesure, ce qui a été annoncé, ce qui a été adopté, ce que constatent les familles, ce que deviennent les propositions des collectifs et ce qui reste sans réponse.",
   "acces_rapide": {
     "texte": "En cas de danger immédiat : 17 ou 112. Enfant en danger ou susceptible de l’être : 119. Pour le périscolaire municipal parisien : ligne dédiée de la Ville.",
     "numeros": [
@@ -59,7 +61,7 @@
       },
       {
         "date": "2026-09-03",
-        "texte": "Le collectif Les petits héros de Saint-Do est entendu par la rapporteure de la commission d’enquête du Sénat (audition sans compte rendu public).",
+        "texte": "Le collectif Les petits héros de Saint-Do est entendu par la rapporteure de la mission d’information du Sénat sur les violences dans le périscolaire (audition sans compte rendu public).",
         "sources": [
           {
             "media": "Sénat — liste des personnes entendues (rapport n° 73)",
@@ -118,17 +120,15 @@
         "texte": "La FCPE Paris adopte à l’unanimité une motion sur la stabilité et la professionnalisation des équipes, la prévention, la coopération avec l’Éducation nationale, la participation des parents et la transparence du suivi.",
         "sources": [
           {
-            "media": "FCPE Paris — motion du 28 novembre 2026",
+            "media": "FCPE Paris — motion",
             "publie_le": "2026-11-28",
-            "lecture": "transmise",
-            "transmis_par": "Adrien — passage consulté par ChatGPT le 15/12/2026, non lu directement par SNY",
             "url": "https://www.fcpe75.org/our-un-periscolaire-protecteur-professionnel-et-transparent-au-service-de-linteret-superieur-de-lenfant/"
           }
         ]
       },
       {
         "date": "2026-12-04",
-        "texte": "Point d’étape du maire de Paris : 281 agents suspendus depuis janvier, dont 108 pour des soupçons de violences sexuelles ; lancement d’un observatoire du périscolaire associant des collectifs ; nouveaux moyens soumis au Conseil de décembre.",
+        "texte": "Point d’étape du maire de Paris : au 30 novembre, 281 agents du périscolaire suspendus depuis le début de l’année, dont 108 pour des soupçons de violences sexistes et sexuelles ; annonce d’un observatoire du périscolaire associant des collectifs de parents d’élèves. Une suspension est une mesure conservatoire, pas une sanction.",
         "sources": [
           {
             "media": "France 3 Paris Île-de-France",
@@ -139,20 +139,12 @@
             "media": "ICI Paris Île-de-France",
             "publie_le": "2026-12-04",
             "url": "https://www.ici.fr/ile-de-france/paris-75/paris/periscolaire-a-paris-108-animateurs-suspendus-cette-annee-pour-suspicions-de-violences-sexuelles-9689690"
-          },
-          {
-            "media": "Le Parisien",
-            "publie_le": "2026-12-04",
-            "acces": "partiel",
-            "lecture": "transmise",
-            "transmis_par": "Adrien — passage consulté par ChatGPT le 15/12/2026, non lu directement par SNY",
-            "url": "https://www.leparisien.fr/paris-75/scandale-du-periscolaire-a-paris-281-agents-suspendus-depuis-le-debut-de-lannee-annonce-emmanuel-gregoire-04-12-2026-QLO3SC6XDZE6VNQNB6OIVE3ITE.php"
           }
         ]
       },
       {
         "date": "2026-12-09",
-        "texte": "Cadre national, distinct des mesures municipales : l’Assemblée nationale adopte le projet de loi relatif à la protection des enfants, qui étend le contrôle d’honorabilité ; vote final du Sénat annoncé pour le 17 décembre. Texte non promulgué.",
+        "texte": "Cadre national, distinct des mesures municipales : l’Assemblée nationale adopte les conclusions de la commission mixte paritaire sur le projet de loi relatif à la protection des enfants, qui étend le contrôle d’honorabilité.",
         "sources": [
           {
             "media": "Maire-info",
@@ -163,17 +155,36 @@
       },
       {
         "date": "2026-12-15",
-        "date_libelle": "Décembre 2026 (à suivre)",
-        "texte": "Conseil de Paris des 15–18 décembre : le projet de délibération sur les emplois (2026 DFA–DRH 55) prévoit notamment 600 postes pour contractualiser des vacataires et 15 agents pour le service de contrôle et d’agrément. Projet non voté au moment de cette rédaction.",
+        "niveau": "Décidé",
+        "texte": "Le Conseil de Paris adopte le budget 2027. Selon la Ville : 600 déprécarisations, 82 autorisations de recrutement à la direction des affaires scolaires et 200 transformations de postes de responsables éducatifs Ville en catégorie A. Le détail par poste (délibération sur les emplois) n’a pas été retrouvé en source publique lisible.",
         "sources": [
           {
-            "media": "Conseil de Paris — projet de délibération 2026 DFA–DRH 55",
+            "media": "Ville de Paris — communiqué sur le budget 2027",
             "publie_le": "2026-12-15",
-            "url": "https://a06-v7.apps.paris.fr/a06/jsp/site/plugins/odjcp/DoDownload.jsp?id_entite=68140&id_type_entite=6"
+            "url": "https://pressev2.paris.fr/communiques/le-conseil-de-paris-adopte-son-budget-pour-2027-pour-offrir-une-ville-populaire-vivante-et-fiere-aux-parisiennes-et-aux-parisiens"
           }
-        ],
-        "a_verifier": true,
-        "a_verifier_motif": "Lu intégralement (PDF) le 15/12 ; mettre à jour après le vote (15–18/12) avant GO."
+        ]
+      },
+      {
+        "date": "2026-12-17",
+        "niveau": "Décidé",
+        "texte": "Cadre national : le Sénat adopte définitivement la loi relative à la protection des enfants. Non promulguée au 19 décembre ; ses dispositions sur le contrôle des antécédents s’appliqueront par décret, au plus tard le 1er septembre 2028.",
+        "sources": [
+          {
+            "media": "Sénat — la loi en clair",
+            "publie_le": "2026-12-17",
+            "url": "https://www.senat.fr/travaux-parlementaires/textes-legislatifs/la-loi-en-clair/projet-de-loi-relatif-a-la-protection-des-enfants.html"
+          },
+          {
+            "media": "Sénat — texte définitif",
+            "publie_le": "2026-12-17",
+            "url": "https://www.senat.fr/petite-loi-ameli/2026-2027/234.html"
+          },
+          {
+            "media": "Sénat — dossier législatif",
+            "url": "https://www.senat.fr/dossier-legislatif/pjl25-911.html"
+          }
+        ]
       },
       {
         "date": "2026-12-20",
@@ -221,7 +232,9 @@
                   "transmis_par": "Adrien — passage consulté par ChatGPT le 15/12/2026, non lu directement par SNY",
                   "url": "https://www.lemonde.fr/societe/article/2026/12/12/pourquoi-la-ville-de-paris-n-en-finit-pas-avec-le-scandale-des-violences-dans-le-periscolaire_6821114_3224.html"
                 }
-              ]
+              ],
+              "a_verifier": true,
+              "a_verifier_motif": "Arbitrage H6 du 19/12/2026 : le décompte des contrôles inopinés (36 selon Le Parisien, 35 selon Le Monde) ne repose que sur un article payant ou partiellement accessible ; aucune source primaire ni source libre ne le confirme précisément. Retiré du rendu public, trace dans docs/growth/JOURNAL_H6_19_12.md."
             },
             {
               "texte": "Projet de délibération sur les emplois soumis au Conseil de Paris des 15–18 décembre, non voté au 15 décembre : 15 agents pour le nouveau service de contrôle et d’agrément des accueils, 4 auditeurs et 4 inspecteurs à l’Inspection générale.",
@@ -231,14 +244,16 @@
                   "publie_le": "2026-12-15",
                   "url": "https://a06-v7.apps.paris.fr/a06/jsp/site/plugins/odjcp/DoDownload.jsp?id_entite=68140&id_type_entite=6"
                 }
-              ]
+              ],
+              "a_verifier": true,
+              "a_verifier_motif": "Délibération sur les emplois (réf. « 2026 DFA–DRH 55 ») introuvable en source publique lisible au 19/12 ; le communiqué du budget adopté ne mentionne ni le service de contrôle et d’agrément ni l’Inspection générale. À rétablir sur lecture de la délibération votée."
             }
           ]
         },
         "retours": [
           {
             "acteur": "MeTooEcole",
-            "texte": "Devant la commission d’enquête du Sénat, la cofondatrice du collectif a demandé que l’on commence par passer en revue les écoles.",
+            "texte": "Devant la mission d’information du Sénat sur les violences dans le périscolaire, la porte-parole du collectif a demandé que l’on commence par passer en revue les écoles.",
             "sources": [
               {
                 "media": "Public Sénat",
@@ -283,7 +298,9 @@
                 "transmis_par": "Adrien — passage consulté par ChatGPT le 15/12/2026, non lu directement par SNY",
                 "url": "https://www.lemonde.fr/societe/article/2026/12/12/pourquoi-la-ville-de-paris-n-en-finit-pas-avec-le-scandale-des-violences-dans-le-periscolaire_6821114_3224.html"
               }
-            ]
+            ],
+            "a_verifier": true,
+            "a_verifier_motif": "Arbitrage H6 du 19/12/2026 : la déclaration de MeTooEcole sur le manque de visibilité des contrôles ne repose que sur un article payant ou partiellement accessible ; aucune source primaire ni source libre ne le confirme précisément. Retiré du rendu public, trace dans docs/growth/JOURNAL_H6_19_12.md."
           }
         ],
         "question": "Combien d’écoles effectivement contrôlées ? Quels constats, corrections et délais ?"
@@ -300,12 +317,28 @@
               "url": "https://www.paris.fr/pages/violences-faites-aux-enfants-le-tableau-de-bord-des-mesures-pour-renforcer-l-encadrement-du-periscolaire-35928"
             }
           ],
-          "complements": []
+          "complements": [
+            {
+              "texte": "Cadre national, distinct des mesures municipales : la loi adoptée le 17 décembre prévoit que le contrôle des incapacités est assuré avant l’exercice d’une activité auprès de mineurs « et au minimum une fois par an », au moyen d’une attestation. La liste des activités concernées sera fixée par décret en Conseil d’État ; application au plus tard le 1er septembre 2028. Non promulguée au 19 décembre.",
+              "sources": [
+                {
+                  "media": "Sénat — texte définitif",
+                  "publie_le": "2026-12-17",
+                  "url": "https://www.senat.fr/petite-loi-ameli/2026-2027/234.html"
+                },
+                {
+                  "media": "Sénat — la loi en clair",
+                  "publie_le": "2026-12-17",
+                  "url": "https://www.senat.fr/travaux-parlementaires/textes-legislatifs/la-loi-en-clair/projet-de-loi-relatif-a-la-protection-des-enfants.html"
+                }
+              ]
+            }
+          ]
         },
         "retours": [
           {
             "acteur": "SOS Périscolaire",
-            "texte": "Devant la commission d’enquête du Sénat, la cofondatrice du collectif a indiqué que la vérification du casier judiciaire ne serait pas toujours appliquée en garderie, et a décrit une défaillance nationale.",
+            "texte": "Devant la mission d’information du Sénat sur les violences dans le périscolaire, la cofondatrice du collectif a indiqué que la vérification du casier judiciaire ne serait pas toujours appliquée en garderie, et a décrit une défaillance nationale.",
             "sources": [
               {
                 "media": "Public Sénat",
@@ -316,7 +349,7 @@
           },
           {
             "acteur": "Innocence en Danger",
-            "texte": "L’avocate de l’association a demandé un contrôle des personnels permanent et quasi annuel, et pas seulement au recrutement.",
+            "texte": "Devant la mission d’information du Sénat sur les violences dans le périscolaire, l’avocate de l’association a demandé un contrôle des personnels « permanent, quasi annuel », et pas seulement au recrutement.",
             "sources": [
               {
                 "media": "Public Sénat",
@@ -337,7 +370,7 @@
             ]
           }
         ],
-        "question": "Quelle couverture, quelle fréquence, quels intervenants concernés ?"
+        "question": "Quels intervenants seront couverts par le décret d’application, avec quelle fréquence effective, et à partir de quand ?"
       },
       {
         "theme": "Badge et trombinoscope",
@@ -351,7 +384,18 @@
               "url": "https://www.paris.fr/pages/violences-faites-aux-enfants-le-tableau-de-bord-des-mesures-pour-renforcer-l-encadrement-du-periscolaire-35928"
             }
           ],
-          "complements": []
+          "complements": [
+            {
+              "texte": "Cadre national : la loi adoptée le 17 décembre prévoit que les parents des enfants accueillis sur le temps périscolaire sont informés de l’identité et de la fonction des personnes employées ou intervenant dans ces activités (nouvel article L. 551-3 du code de l’éducation). Non promulguée au 19 décembre.",
+              "sources": [
+                {
+                  "media": "Sénat — texte définitif",
+                  "publie_le": "2026-12-17",
+                  "url": "https://www.senat.fr/petite-loi-ameli/2026-2027/234.html"
+                }
+              ]
+            }
+          ]
         },
         "retours": [
           {
@@ -388,7 +432,9 @@
                 "transmis_par": "Adrien — passage consulté par ChatGPT le 15/12/2026, non lu directement par SNY",
                 "url": "https://www.lemonde.fr/societe/article/2026/12/12/pourquoi-la-ville-de-paris-n-en-finit-pas-avec-le-scandale-des-violences-dans-le-periscolaire_6821114_3224.html"
               }
-            ]
+            ],
+            "a_verifier": true,
+            "a_verifier_motif": "Arbitrage H6 du 19/12/2026 : l’interpellation de la DASCO par Les Petits Parisiens ne repose que sur un article payant ou partiellement accessible ; aucune source primaire ni source libre ne le confirme précisément. Retiré du rendu public, trace dans docs/growth/JOURNAL_H6_19_12.md."
           }
         ],
         "question": "Application effective dans chaque école et corrections locales ? Ces retours ne valent pas pour toutes les écoles."
@@ -417,7 +463,9 @@
                   "transmis_par": "Adrien — passage consulté par ChatGPT le 15/12/2026, non lu directement par SNY",
                   "url": "https://www.leparisien.fr/paris-75/scandale-du-periscolaire-a-paris-281-agents-suspendus-depuis-le-debut-de-lannee-annonce-emmanuel-gregoire-04-12-2026-QLO3SC6XDZE6VNQNB6OIVE3ITE.php"
                 }
-              ]
+              ],
+              "a_verifier": true,
+              "a_verifier_motif": "Arbitrage H6 du 19/12/2026 : l’annonce d’une « plateforme sécurisée » ne repose que sur un article payant ou partiellement accessible ; aucune source primaire ni source libre ne le confirme précisément. Retiré du rendu public, trace dans docs/growth/JOURNAL_H6_19_12.md."
             }
           ]
         },
@@ -457,7 +505,7 @@
           },
           {
             "acteur": "MeTooEcole",
-            "texte": "L’avocat du collectif a demandé au Sénat que les familles soient informées, sans publication du nom de la personne mise en cause.",
+            "texte": "Devant la mission d’information du Sénat, un représentant du collectif a demandé que les familles soient informées, sans publication du nom de la personne mise en cause.",
             "sources": [
               {
                 "media": "Public Sénat",
@@ -497,6 +545,16 @@
           ],
           "complements": [
             {
+              "texte": "Budget 2027 adopté le 15 décembre : selon la Ville, 600 déprécarisations, 82 autorisations de recrutement à la direction des affaires scolaires et 200 transformations de postes de responsables éducatifs Ville en catégorie A. Le détail par poste n’a pas été retrouvé en source publique lisible.",
+              "sources": [
+                {
+                  "media": "Ville de Paris — communiqué sur le budget 2027",
+                  "publie_le": "2026-12-15",
+                  "url": "https://pressev2.paris.fr/communiques/le-conseil-de-paris-adopte-son-budget-pour-2027-pour-offrir-une-ville-populaire-vivante-et-fiere-aux-parisiennes-et-aux-parisiens"
+                }
+              ]
+            },
+            {
               "texte": "Projet soumis au Conseil de Paris des 15–18 décembre, non voté au 15 décembre : 600 postes pour contractualiser des vacataires, 82 recrutements sur des postes existants, 35 éducateurs de jeunes enfants en maternelle et 11 agents pour l’école du périscolaire.",
               "sources": [
                 {
@@ -504,7 +562,9 @@
                   "publie_le": "2026-12-15",
                   "url": "https://a06-v7.apps.paris.fr/a06/jsp/site/plugins/odjcp/DoDownload.jsp?id_entite=68140&id_type_entite=6"
                 }
-              ]
+              ],
+              "a_verifier": true,
+              "a_verifier_motif": "Chiffres de détail (35 éducateurs de jeunes enfants, 11 agents pour l’école du périscolaire) lus dans un projet de délibération introuvable au 19/12 et absents du communiqué du budget adopté. À rétablir sur lecture de la délibération votée."
             }
           ]
         },
@@ -519,9 +579,20 @@
                 "url": "https://france3-regions.franceinfo.fr/paris-ile-de-france/periscolaire-parisien-controles-renforces-transparence-vis-a-vis-des-familles-face-a-l-ampleur-du-scandale-emmanuel-gregoire-defend-son-plan-de-refondation-3461180.html"
               }
             ]
+          },
+          {
+            "acteur": "FCPE Paris",
+            "texte": "La motion du 28 novembre demande un tutorat d’au moins un mois pour les nouveaux agents et un bilan du plan de professionnalisation assorti d’indicateurs. Ce sont des demandes, pas des décisions municipales.",
+            "sources": [
+              {
+                "media": "FCPE Paris — motion",
+                "publie_le": "2026-11-28",
+                "url": "https://www.fcpe75.org/our-un-periscolaire-protecteur-professionnel-et-transparent-au-service-de-linteret-superieur-de-lenfant/"
+              }
+            ]
           }
         ],
-        "question": "Combien de professionnels formés, combien de postes effectivement pourvus ?"
+        "question": "Combien de vacataires effectivement contractualisés, de postes pourvus, de professionnels formés ?"
       },
       {
         "theme": "Signalement et accompagnement",
@@ -535,20 +606,42 @@
               "url": "https://www.paris.fr/pages/violences-faites-aux-enfants-le-tableau-de-bord-des-mesures-pour-renforcer-l-encadrement-du-periscolaire-35928"
             }
           ],
-          "complements": []
+          "complements": [
+            {
+              "texte": "Selon l’OSE, sa cellule d’écoute a reçu plus de 2 500 appels depuis son ouverture en décembre 2025 (01 87 66 36 42, du lundi au vendredi). Un appel n’est ni un signalement ni une victime.",
+              "sources": [
+                {
+                  "media": "Tenoua (entretien avec l’OSE)",
+                  "publie_le": "2026-12-11",
+                  "url": "https://tenoua.org/2026/12/11/violences-dans-le-periscolaire-parisien-la-cellule-decoute-de-lose-pour-aider-les-enfants-et-leurs-parents-a-cheminer-et-a-poser-des-mots/"
+                },
+                {
+                  "media": "OSE — centre Boris Cyrulnik",
+                  "url": "https://www.ose-france.org/centre-boris-cyrulnik/"
+                }
+              ]
+            },
+            {
+              "texte": "Cadre national : la loi adoptée le 17 décembre prévoit que les organisateurs du périscolaire transmettent au préfet les sanctions prises contre leur personnel pour des faits de violences sur des enfants. Non promulguée au 19 décembre.",
+              "sources": [
+                {
+                  "media": "Sénat — texte définitif",
+                  "publie_le": "2026-12-17",
+                  "url": "https://www.senat.fr/petite-loi-ameli/2026-2027/234.html"
+                }
+              ]
+            }
+          ]
         },
         "retours": [
           {
             "acteur": "SOS Périscolaire",
-            "texte": "Selon Le Parisien, le collectif reconnaît une amélioration dans la remontée des signalements, mais souligne des difficultés dans la mise en œuvre des mesures.",
+            "texte": "Sur RMC, la cofondatrice du collectif estime que des alertes ne suivent pas le dispositif prévu et ne remontent pas à la hiérarchie, et que des dysfonctionnements importants persistent.",
             "sources": [
               {
-                "media": "Le Parisien",
-                "publie_le": "2026-12-04",
-                "acces": "partiel",
-                "lecture": "transmise",
-                "transmis_par": "Adrien — passage consulté par ChatGPT le 15/12/2026, non lu directement par SNY",
-                "url": "https://www.leparisien.fr/paris-75/scandale-du-periscolaire-a-paris-281-agents-suspendus-depuis-le-debut-de-lannee-annonce-emmanuel-gregoire-04-12-2026-QLO3SC6XDZE6VNQNB6OIVE3ITE.php"
+                "media": "RMC",
+                "publie_le": "2026-12-18",
+                "url": "https://rmc.bfmtv.com/actualites/societe/elisabeth-guthmann-cofondatrice-du-collectif-sos-periscolaire-les-affaires-continuent-on-constate-que-des-dysfonctionnements-majeurs-persistent_AV-202612180628.html"
               }
             ]
           },
@@ -589,7 +682,7 @@
             "a_verifier_motif": "Article inaccessible (HTTP 403), vu seulement dans un index : lecture manuelle requise."
           }
         ],
-        "question": "Quels délais de réponse, quel bilan agrégé des signalements ?"
+        "question": "Combien d’alertes reçues par la Ville, traitées dans quels délais, avec quelles suites ? Aucun bilan public trouvé."
       },
       {
         "theme": "Prévention et organisation",
@@ -622,10 +715,8 @@
             "texte": "La motion adoptée à l’unanimité le 28 novembre demande notamment la stabilité et la professionnalisation des équipes, un tutorat des nouveaux agents, des psychologues pour le périscolaire, une coopération entre la Ville et l’Éducation nationale, la participation des parents et la publication d’indicateurs de suivi. Ce sont des demandes, pas des décisions municipales.",
             "sources": [
               {
-                "media": "FCPE Paris — motion du 28 novembre 2026",
+                "media": "FCPE Paris — motion",
                 "publie_le": "2026-11-28",
-                "lecture": "transmise",
-                "transmis_par": "Adrien — passage consulté par ChatGPT le 15/12/2026, non lu directement par SNY",
                 "url": "https://www.fcpe75.org/our-un-periscolaire-protecteur-professionnel-et-transparent-au-service-de-linteret-superieur-de-lenfant/"
               }
             ]
@@ -653,6 +744,11 @@
           "texte": "Commission indépendante présidée par Antoine Garapon installée en juillet 2026.",
           "sources": [
             {
+              "media": "paris.fr — tableau de bord",
+              "publie_le": "2026-10-16",
+              "url": "https://www.paris.fr/pages/violences-faites-aux-enfants-le-tableau-de-bord-des-mesures-pour-renforcer-l-encadrement-du-periscolaire-35928"
+            },
+            {
               "media": "Ouest-France",
               "publie_le": "2026-07-01",
               "url": "https://www.ouest-france.fr/faits-divers/violence-sexuelle/periscolaire-a-paris-la-commission-denquete-presidee-par-lex-juge-des-enfants-antoine-garapon-installee-4c048212-7521-11f1-9172-187ee382b87f"
@@ -660,15 +756,12 @@
           ],
           "complements": [
             {
-              "texte": "Le 4 décembre, la Ville a lancé un observatoire du périscolaire associant des collectifs et des associations.",
+              "texte": "Le 4 décembre, le maire a annoncé le lancement d’un observatoire du périscolaire associant plusieurs collectifs de parents d’élèves.",
               "sources": [
                 {
-                  "media": "Le Parisien",
+                  "media": "France 3 Paris Île-de-France",
                   "publie_le": "2026-12-04",
-                  "acces": "partiel",
-                  "lecture": "transmise",
-                  "transmis_par": "Adrien — passage consulté par ChatGPT le 15/12/2026, non lu directement par SNY",
-                  "url": "https://www.leparisien.fr/paris-75/scandale-du-periscolaire-a-paris-281-agents-suspendus-depuis-le-debut-de-lannee-annonce-emmanuel-gregoire-04-12-2026-QLO3SC6XDZE6VNQNB6OIVE3ITE.php"
+                  "url": "https://france3-regions.franceinfo.fr/paris-ile-de-france/periscolaire-parisien-controles-renforces-transparence-vis-a-vis-des-familles-face-a-l-ampleur-du-scandale-emmanuel-gregoire-defend-son-plan-de-refondation-3461180.html"
                 }
               ]
             }
@@ -710,18 +803,10 @@
         "nom": "MeTooEcole",
         "type": "Association",
         "portee": "Scolaire et périscolaire",
-        "presentation": "Collectif de parents. Au Sénat, il a demandé un état des lieux des écoles et l’information des familles ; il propose une « Carte Pro Enfance » pour vérifier les habilitations tout au long de la carrière.",
+        "presentation": "Collectif de parents. Au Sénat, il a demandé un état des lieux des écoles et l’information des familles ; il propose une « Carte Pro Enfance » pour vérifier les habilitations tout au long de la carrière, et annonce pour le 12 janvier 2027 un pacte national proposé aux candidats à l’élection présidentielle.",
         "apport": {
-          "date": "2026-12-12",
+          "date": "2026-12-08",
           "sources": [
-            {
-              "media": "Le Monde",
-              "publie_le": "2026-12-12",
-              "acces": "partiel",
-              "lecture": "transmise",
-              "transmis_par": "Adrien — passage consulté par ChatGPT le 15/12/2026, non lu directement par SNY",
-              "url": "https://www.lemonde.fr/societe/article/2026/12/12/pourquoi-la-ville-de-paris-n-en-finit-pas-avec-le-scandale-des-violences-dans-le-periscolaire_6821114_3224.html"
-            },
             {
               "media": "France 3 Paris Île-de-France",
               "publie_le": "2026-12-08",
@@ -763,28 +848,24 @@
         "actions": [
           {
             "date": "2026-12-10",
-            "texte": "Le collectif et des familles engagent une démarche judiciaire, à laquelle Innocence en Danger annonce se joindre. Sa nature exacte n’est pas précisée dans le texte lu.",
+            "texte": "Le collectif indique avoir engagé, aux côtés de plusieurs familles, une démarche pénale concernant des violences pendant les temps périscolaires de la Ville de Paris. Sa page ne précise ni la date, ni la qualification, ni les personnes visées.",
             "sources": [
               {
-                "media": "Innocence en Danger",
-                "publie_le": "2026-12-10",
-                "url": "https://www.innocenceendanger.org/innocence-en-danger-se-joint-a-la-demarche-judiciaire-de-metooecole-et-des-familles"
+                "media": "MeTooEcole — plainte collective",
+                "url": "https://www.metooecole.org/plainte-collective/"
               }
             ]
           },
           {
-            "date": "2026-12-10",
-            "texte": "Page de présentation de la plainte collective du collectif.",
+            "date": "2026-11-19",
+            "texte": "Présentation au Sénat de la « Carte Pro Enfance », en présence de la rapporteure de la mission d’information ; prochain rendez-vous annoncé le 12 janvier 2027.",
             "sources": [
               {
-                "media": "MeTooEcole — plainte collective",
-                "url": "https://www.metooecole.org/plainte-collective/",
-                "lecture": "transmise",
-                "transmis_par": "Adrien — adresse fournie par ChatGPT le 15/12/2026 ; page en HTTP 503 au contrôle SNY, contenu non lu"
+                "media": "Violette Spillebout — billet",
+                "publie_le": "2026-11-19",
+                "url": "https://vspillebout.fr/2026/11/notre-determination-pour-la-protection-de-lenfance-est-entiere/"
               }
-            ],
-            "a_verifier": true,
-            "a_verifier_motif": "Page en HTTP 503 au contrôle du 15/12 : objet, stade et date de la plainte non lus. Ne rien en dire avant lecture."
+            ]
           }
         ]
       },
@@ -797,10 +878,8 @@
           "date": "2026-11-28",
           "sources": [
             {
-              "media": "FCPE Paris — motion du 28 novembre 2026",
+              "media": "FCPE Paris — motion",
               "publie_le": "2026-11-28",
-              "lecture": "transmise",
-              "transmis_par": "Adrien — passage consulté par ChatGPT le 15/12/2026, non lu directement par SNY",
               "url": "https://www.fcpe75.org/our-un-periscolaire-protecteur-professionnel-et-transparent-au-service-de-linteret-superieur-de-lenfant/"
             }
           ]
@@ -816,7 +895,7 @@
         "nom": "Les petits héros de Saint-Do",
         "type": "Collectif local",
         "portee": "Paris 7e",
-        "presentation": "Collectif de parents de l’école maternelle Saint-Dominique (7e). Il a obtenu la reconnaissance d’erreurs dans les plannings transmis aux familles, et refuse de siéger à l’Observatoire du périscolaire de la Ville.",
+        "presentation": "Collectif de parents de l’école maternelle Saint-Dominique (7e). Selon le collectif, la direction des affaires scolaires a reconnu des erreurs dans les plannings transmis aux familles. Il a été entendu le 3 septembre par la rapporteure de la mission d’information du Sénat et refuse de siéger à l’Observatoire du périscolaire de la Ville.",
         "apport": {
           "date": "2026-12-04",
           "sources": [
@@ -851,17 +930,18 @@
         "nom": "SOS Périscolaire",
         "type": "Collectif",
         "portee": "Périscolaire",
-        "presentation": "Collectif né en 2021 d’un compte Instagram qui relaie des alertes de parents sur ce qui se passe après la classe. Il reconnaît une amélioration dans la remontée des signalements et salue l’affichage des trombinoscopes, mais relève des difficultés de mise en œuvre et des réponses inégales selon les arrondissements.",
+        "presentation": "Collectif créé en 2021 à partir d’un compte Instagram relayant des alertes de parents. Il publie une carte des signalements que lui adressent des parents (643 dans 76 départements au 18 décembre 2026, selon le collectif : données déclaratives, distinctes du recensement de SousNosYeux fondé sur la presse) et défend cinq priorités nationales : couvrir les accueils non déclarés, un fichier national transverse, une chaîne de signalement unique, l’information des familles et le recueil de la parole de l’enfant, des moyens humains et financiers. À Paris, il juge que la Ville va plus loin que ses obligations légales mais relève des fonctionnements très différents selon les circonscriptions.",
         "apport": {
-          "date": "2026-12-04",
+          "date": "2026-12-18",
           "sources": [
             {
-              "media": "Le Parisien",
-              "publie_le": "2026-12-04",
-              "acces": "partiel",
-              "lecture": "transmise",
-              "transmis_par": "Adrien — passage consulté par ChatGPT le 15/12/2026, non lu directement par SNY",
-              "url": "https://www.leparisien.fr/paris-75/scandale-du-periscolaire-a-paris-281-agents-suspendus-depuis-le-debut-de-lannee-annonce-emmanuel-gregoire-04-12-2026-QLO3SC6XDZE6VNQNB6OIVE3ITE.php"
+              "media": "RMC",
+              "publie_le": "2026-12-18",
+              "url": "https://rmc.bfmtv.com/actualites/societe/elisabeth-guthmann-cofondatrice-du-collectif-sos-periscolaire-les-affaires-continuent-on-constate-que-des-dysfonctionnements-majeurs-persistent_AV-202612180628.html"
+            },
+            {
+              "media": "SOS Périscolaire — revendications",
+              "url": "https://www.sosperiscolaire.fr/revendications"
             },
             {
               "media": "France 3 Paris Île-de-France",
@@ -886,9 +966,56 @@
             "url": "https://www.sosperiscolaire.fr/"
           },
           {
+            "libelle": "Ses propositions",
+            "url": "https://www.sosperiscolaire.fr/revendications"
+          },
+          {
             "libelle": "Instagram",
             "url": "https://www.instagram.com/sosperiscolaire/",
             "verifie": "compte lu par Business Discovery le 23/11/2026 (data/associations-watchlist.json) ; corroboré par observatoireduperiscolaire.org (28/02/2026), lu le 15/12"
+          }
+        ],
+        "actions": [
+          {
+            "date": "2026-12-18",
+            "texte": "Sur RMC : « les affaires continuent » ; des dysfonctionnements importants persistent, et la situation commencerait seulement à se réguler à Paris.",
+            "sources": [
+              {
+                "media": "RMC",
+                "publie_le": "2026-12-18",
+                "url": "https://rmc.bfmtv.com/actualites/societe/elisabeth-guthmann-cofondatrice-du-collectif-sos-periscolaire-les-affaires-continuent-on-constate-que-des-dysfonctionnements-majeurs-persistent_AV-202612180628.html"
+              }
+            ]
+          },
+          {
+            "date": "2026-07-06",
+            "texte": "Remet huit demandes à la mission d’information du Conseil de Paris.",
+            "sources": [
+              {
+                "media": "SOS Périscolaire — revendications",
+                "url": "https://www.sosperiscolaire.fr/revendications"
+              }
+            ]
+          },
+          {
+            "date": "2026-07-01",
+            "texte": "Entendu par la rapporteure de la mission d’information du Sénat.",
+            "sources": [
+              {
+                "media": "Sénat — liste des personnes entendues (rapport n° 73)",
+                "url": "https://www.senat.fr/rap/r26-073/r26-07314.html"
+              }
+            ]
+          },
+          {
+            "date": "2026-05-30",
+            "texte": "Remet une contribution à la convention citoyenne parisienne.",
+            "sources": [
+              {
+                "media": "SOS Périscolaire — revendications",
+                "url": "https://www.sosperiscolaire.fr/revendications"
+              }
+            ]
           }
         ]
       },
@@ -896,7 +1023,7 @@
         "nom": "Innocence en Danger",
         "type": "Association nationale",
         "portee": "France",
-        "presentation": "Association nationale. Devant le Sénat, son avocate a demandé un contrôle des personnels permanent et quasi annuel. Ses chiffres et mises en cause ne sont pas repris ici sans recoupement.",
+        "presentation": "Association nationale de protection de l’enfance, qui propose une permanence juridique gratuite aux familles de victimes. Le 1er juillet, devant la mission d’information du Sénat, son avocate a demandé un contrôle des personnels « permanent, quasi annuel », et pas seulement au recrutement : la loi adoptée le 17 décembre prévoit un contrôle au minimum annuel (voir « Des propositions aux suites »). Ses chiffres et mises en cause ne sont pas repris ici sans recoupement.",
         "apport": {
           "date": "2026-07-01",
           "sources": [
@@ -928,7 +1055,7 @@
         "actions": [
           {
             "date": "2026-12-10",
-            "texte": "Annonce se joindre à la démarche judiciaire engagée par MeTooEcole et des familles (nature non précisée dans le texte lu : communiqué publié en image).",
+            "texte": "Annonce se joindre à la démarche judiciaire engagée par MeTooEcole et des familles. Le communiqué est publié en image : sa teneur n’est pas reprise ici.",
             "sources": [
               {
                 "media": "Innocence en Danger",
@@ -957,15 +1084,32 @@
             }
           ]
         },
-        "liens": []
+        "liens": [],
+        "a_verifier": true,
+        "a_verifier_motif": "Arbitrage H6 du 19/12/2026 : le portrait des Petits Parisiens (seule source : Le Monde, accès partiel ; aucun site ni compte officiel trouvé) ne repose que sur un article payant ou partiellement accessible ; aucune source primaire ni source libre ne le confirme précisément. Retiré du rendu public, trace dans docs/growth/JOURNAL_H6_19_12.md."
       },
       {
         "nom": "OSE",
-        "type": "Accompagnement spécialisé",
-        "portee": "Dispositif présenté par la Ville",
-        "presentation": "Dispositif d’écoute et d’orientation présenté par la Ville de Paris pour les familles.",
+        "type": "Écoute et accompagnement",
+        "portee": "Paris",
+        "presentation": "Œuvre de secours aux enfants. À la demande de la Ville, elle a ouvert en décembre 2025 une cellule d’écoute, d’évaluation et d’orientation pour les familles concernées par des violences dans le périscolaire (01 87 66 36 42, du lundi au vendredi de 9 h 30 à 17 h). Selon l’OSE, plus de 2 500 appels ont été reçus. Elle a inauguré le 20 novembre 2026 le centre Boris Cyrulnik (12e), et ses professionnels ont été entendus par le Sénat et par la commission présidée par Antoine Garapon.",
         "apport": {
+          "date": "2026-12-11",
           "sources": [
+            {
+              "media": "Tenoua (entretien avec l’OSE)",
+              "publie_le": "2026-12-11",
+              "url": "https://tenoua.org/2026/12/11/violences-dans-le-periscolaire-parisien-la-cellule-decoute-de-lose-pour-aider-les-enfants-et-leurs-parents-a-cheminer-et-a-poser-des-mots/"
+            },
+            {
+              "media": "OSE — centre Boris Cyrulnik",
+              "url": "https://www.ose-france.org/centre-boris-cyrulnik/"
+            },
+            {
+              "media": "OSE — auditions",
+              "publie_le": "2026-09-14",
+              "url": "https://www.ose-france.org/violences-dans-le-periscolaire-les-professionnels-de-lose-entendus-par-deux-commissions/"
+            },
             {
               "media": "paris.fr — tableau de bord",
               "publie_le": "2026-10-16",
@@ -975,11 +1119,14 @@
         },
         "liens": [
           {
+            "libelle": "Centre Boris Cyrulnik",
+            "url": "https://www.ose-france.org/centre-boris-cyrulnik/"
+          },
+          {
             "libelle": "ose-france.org",
             "url": "https://www.ose-france.org/"
           }
-        ],
-        "secondaire": true
+        ]
       }
     ]
   },
@@ -1164,18 +1311,50 @@
         ]
       },
       {
-        "nom": "Sénat — mission d’information",
-        "fonction": "Parlement",
+        "nom": "Sénat — mission d’information sur les violences dans le périscolaire",
+        "fonction": "Commission de la culture, dotée des prérogatives d’une commission d’enquête ; rapporteure : Agnès Evren",
         "interventions": [
           {
             "date": "2026-10-14",
             "nature": "recommandation",
-            "texte": "Rapport n° 73 : 25 recommandations nationales. Des recommandations, pas des décisions.",
+            "texte": "Rapport d’information n° 73 : 25 recommandations nationales, dont l’attestation d’honorabilité avant toute prise de poste, la vérification des fichiers au recrutement, avant chaque période de vacances et annuellement, et un fichier partagé des suspensions et des interdictions. Des recommandations, pas des décisions.",
             "sources": [
               {
                 "media": "Sénat — rapport n° 73",
                 "publie_le": "2026-10-14",
                 "url": "https://www.senat.fr/rap/r26-073/r26-0733.html"
+              },
+              {
+                "media": "Sénat — rapport n° 73, recommandations",
+                "publie_le": "2026-10-14",
+                "url": "https://www.senat.fr/rap/r26-073/r26-07315.html"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "nom": "Parlement — loi relative à la protection des enfants",
+        "fonction": "Assemblée nationale (9 décembre) et Sénat (17 décembre)",
+        "interventions": [
+          {
+            "date": "2026-12-17",
+            "nature": "decision",
+            "texte": "Adoption définitive du projet de loi relatif à la protection des enfants. Non promulgué au 19 décembre : une décision adoptée n’est pas encore une mesure appliquée. Le contrôle des antécédents s’appliquera par décret, au plus tard le 1er septembre 2028.",
+            "sources": [
+              {
+                "media": "Sénat — la loi en clair",
+                "publie_le": "2026-12-17",
+                "url": "https://www.senat.fr/travaux-parlementaires/textes-legislatifs/la-loi-en-clair/projet-de-loi-relatif-a-la-protection-des-enfants.html"
+              },
+              {
+                "media": "Sénat — texte définitif",
+                "publie_le": "2026-12-17",
+                "url": "https://www.senat.fr/petite-loi-ameli/2026-2027/234.html"
+              },
+              {
+                "media": "Sénat — dossier législatif",
+                "url": "https://www.senat.fr/dossier-legislatif/pjl25-911.html"
               }
             ]
           }
@@ -1185,7 +1364,7 @@
   },
   "affaires": {
     "titre": "Affaires et évolutions judiciaires",
-    "texte": "Retrouvez les affaires distinctes documentées à Paris. Chaque fiche présente des informations issues de sources publiques et l’état judiciaire connu. Le recensement est évolutif et non exhaustif ; il ne permet pas de mesurer la fréquence réelle des violences ni le niveau de sécurité d’un établissement.",
+    "texte": "Retrouvez les affaires distinctes documentées à Paris. La liste couvre toutes les structures parisiennes accueillant des mineurs (écoles publiques et privées, crèches), pas seulement le périscolaire municipal : elle est présentée en deux groupes selon le rôle de la personne mise en cause. Chaque fiche présente des informations issues de sources publiques et l’état judiciaire connu. Le recensement est évolutif et non exhaustif ; il ne permet pas de mesurer la fréquence réelle des violences ni le niveau de sécurité d’un établissement.",
     "note": "État affiché : celui de la fiche de chaque affaire. Les personnes mises en cause bénéficient de la présomption d’innocence ; une relaxe, un non-lieu ou un classement sont présentés avec la même attention. Deux procédures distinctes dans une même école restent deux entrées."
   },
   "contacts": {
@@ -1256,6 +1435,10 @@
         ],
         "sources": [
           {
+            "media": "OSE — centre Boris Cyrulnik",
+            "url": "https://www.ose-france.org/centre-boris-cyrulnik/"
+          },
+          {
             "media": "paris.fr — à qui s’adresser",
             "publie_le": "2026-07-03",
             "url": "https://www.paris.fr/pages/violences-sexuelles-en-milieu-scolaire-a-qui-s-adresser-33352"
@@ -1274,5 +1457,409 @@
       }
     ],
     "note": "SousNosYeux ne recueille pas de témoignages et ne propose pas de service de prise en charge. Le numéro municipal ne remplace pas les numéros d’urgence."
-  }
+  },
+  "maj": {
+    "date": "2026-12-19",
+    "resume": "loi relative à la protection des enfants définitivement adoptée, budget 2027 de la Ville adopté, nouvelle section « Des propositions aux suites »."
+  },
+  "cette_semaine": {
+    "titre": "Depuis la dernière mise à jour",
+    "items": [
+      {
+        "date": "2026-12-18",
+        "texte": "Sur RMC, la cofondatrice de SOS Périscolaire estime que « les affaires continuent » et que des dysfonctionnements importants persistent, tout en jugeant que la situation commence à se réguler à Paris, contrairement au reste de la France.",
+        "sources": [
+          {
+            "media": "RMC",
+            "publie_le": "2026-12-18",
+            "url": "https://rmc.bfmtv.com/actualites/societe/elisabeth-guthmann-cofondatrice-du-collectif-sos-periscolaire-les-affaires-continuent-on-constate-que-des-dysfonctionnements-majeurs-persistent_AV-202612180628.html"
+          }
+        ]
+      },
+      {
+        "date": "2026-12-17",
+        "texte": "Le Parlement adopte définitivement la loi relative à la protection des enfants (non promulguée au 19 décembre). Elle prévoit notamment un contrôle des antécédents avant toute activité auprès de mineurs puis au minimum une fois par an, et l’information des parents sur l’identité et la fonction des intervenants du périscolaire. Application par décret, au plus tard le 1er septembre 2028.",
+        "lien": {
+          "href": "#suivi",
+          "t": "Ce que deviennent les propositions"
+        },
+        "sources": [
+          {
+            "media": "Sénat — la loi en clair",
+            "publie_le": "2026-12-17",
+            "url": "https://www.senat.fr/travaux-parlementaires/textes-legislatifs/la-loi-en-clair/projet-de-loi-relatif-a-la-protection-des-enfants.html"
+          },
+          {
+            "media": "Sénat — texte définitif",
+            "publie_le": "2026-12-17",
+            "url": "https://www.senat.fr/petite-loi-ameli/2026-2027/234.html"
+          }
+        ]
+      },
+      {
+        "date": "2026-12-15",
+        "texte": "Le Conseil de Paris adopte le budget 2027. Selon la Ville, la refondation du périscolaire se traduit par 600 déprécarisations, 82 autorisations de recrutement à la direction des affaires scolaires et 200 transformations de postes de responsables éducatifs en catégorie A.",
+        "sources": [
+          {
+            "media": "Ville de Paris — communiqué sur le budget 2027",
+            "publie_le": "2026-12-15",
+            "url": "https://pressev2.paris.fr/communiques/le-conseil-de-paris-adopte-son-budget-pour-2027-pour-offrir-une-ville-populaire-vivante-et-fiere-aux-parisiennes-et-aux-parisiens"
+          }
+        ]
+      },
+      {
+        "date": "2026-12-11",
+        "texte": "La cellule d’écoute de l’OSE a reçu plus de 2 500 appels depuis son ouverture en décembre 2025, selon l’OSE. Ce sont des appels, pas des victimes.",
+        "sources": [
+          {
+            "media": "Tenoua (entretien avec l’OSE)",
+            "publie_le": "2026-12-11",
+            "url": "https://tenoua.org/2026/12/11/violences-dans-le-periscolaire-parisien-la-cellule-decoute-de-lose-pour-aider-les-enfants-et-leurs-parents-a-cheminer-et-a-poser-des-mots/"
+          }
+        ]
+      }
+    ]
+  },
+  "suivre": {
+    "titre": "Suivre les mesures, les propositions et leurs suites",
+    "texte": "Nous mettons cette page à jour à chaque décision, rapport ou retour documenté, avec la date et la source. Suivez SousNosYeux pour être prévenu."
+  },
+  "suivi": {
+    "titre": "Des propositions aux suites",
+    "texte": "Collectifs, associations, élus et institutions formulent des propositions. Nous suivons ce qu’il en advient : recommandations, annonces, décisions et textes adoptés, avec leur date, leur source et ce qui reste à vérifier.",
+    "note": "Mettre côte à côte une demande et une décision ne signifie pas que l’une a causé l’autre : d’autres acteurs ont souvent porté les mêmes demandes, et chaque texte a sa propre histoire. Nous documentons les correspondances et les écarts. Une loi adoptée n’est pas appliquée tant qu’elle n’est pas promulguée et que ses décrets ne sont pas publiés.",
+    "items": [
+      {
+        "id": "controle-annuel",
+        "theme": "Fréquence du contrôle des antécédents",
+        "proposition": {
+          "acteur": "Innocence en Danger",
+          "date": "2026-07-01",
+          "texte": "Devant la mission d’information du Sénat, l’avocate de l’association demande un contrôle des personnels « permanent, quasi annuel », et pas seulement au moment du recrutement.",
+          "sources": [
+            {
+              "media": "Public Sénat",
+              "publie_le": "2026-07-01",
+              "url": "https://www.publicsenat.fr/actualites/politique/violences-dans-le-periscolaire-il-y-a-des-predateurs-dans-nos-ecoles-sur-tout-le-territoire-alertent-les-collectifs-de-victimes-devant-la-commission-denquete-du-senat"
+            }
+          ]
+        },
+        "suites": [
+          {
+            "nature": "recommandation",
+            "date": "2026-10-14",
+            "acteur": "Sénat (rapport n° 73)",
+            "texte": "Recommande de rendre obligatoire la vérification des fichiers lors du recrutement, avant chaque période de vacances scolaires ainsi qu’annuellement.",
+            "sources": [
+              {
+                "media": "Sénat — rapport n° 73, recommandations",
+                "publie_le": "2026-10-14",
+                "url": "https://www.senat.fr/rap/r26-073/r26-07315.html"
+              }
+            ]
+          },
+          {
+            "nature": "loi_adoptee",
+            "date": "2026-12-17",
+            "acteur": "Parlement",
+            "texte": "Le texte définitif prévoit que le contrôle des incapacités est assuré avant l’exercice de l’activité « et au minimum une fois par an », au moyen d’une attestation ; ne pas s’assurer de ce contrôle est puni de deux ans d’emprisonnement et de 30 000 euros d’amende.",
+            "sources": [
+              {
+                "media": "Sénat — texte définitif",
+                "publie_le": "2026-12-17",
+                "url": "https://www.senat.fr/petite-loi-ameli/2026-2027/234.html"
+              }
+            ]
+          }
+        ],
+        "reste": "Promulgation de la loi. Décret fixant la liste des activités concernées (les animateurs périscolaires n’y sont pas nommés) et les autorités de contrôle. Application échelonnée, au plus tard le 1er septembre 2028. La vérification avant chaque période de vacances, recommandée par le Sénat, ne figure pas dans le texte lu."
+      },
+      {
+        "id": "fichier",
+        "theme": "Un fichier partagé des personnes écartées",
+        "proposition": {
+          "acteur": "Collectifs entendus au Sénat",
+          "date": "2026-07-01",
+          "texte": "Les collectifs plaident pour un fichier permettant de consulter les antécédents des personnels ; SOS Périscolaire en fait l’une de ses cinq priorités (« fichier national transverse »).",
+          "sources": [
+            {
+              "media": "Public Sénat",
+              "publie_le": "2026-07-01",
+              "url": "https://www.publicsenat.fr/actualites/politique/violences-dans-le-periscolaire-il-y-a-des-predateurs-dans-nos-ecoles-sur-tout-le-territoire-alertent-les-collectifs-de-victimes-devant-la-commission-denquete-du-senat"
+            },
+            {
+              "media": "SOS Périscolaire — revendications",
+              "url": "https://www.sosperiscolaire.fr/revendications"
+            }
+          ]
+        },
+        "suites": [
+          {
+            "nature": "recommandation",
+            "date": "2026-10-14",
+            "acteur": "Sénat (rapport n° 73)",
+            "texte": "Recommande de créer un fichier des suspensions et des interdictions dans le milieu scolaire, partagé entre tous les secteurs.",
+            "sources": [
+              {
+                "media": "Sénat — rapport n° 73, recommandations",
+                "publie_le": "2026-10-14",
+                "url": "https://www.senat.fr/rap/r26-073/r26-07315.html"
+              }
+            ]
+          },
+          {
+            "nature": "loi_adoptee",
+            "date": "2026-12-17",
+            "acteur": "Parlement",
+            "texte": "Le texte définitif crée un fichier regroupant l’ensemble des interdictions d’exercer, dont la finalité exclusive est le contrôle des incapacités pour les activités au contact de mineurs.",
+            "sources": [
+              {
+                "media": "Sénat — texte définitif",
+                "publie_le": "2026-12-17",
+                "url": "https://www.senat.fr/petite-loi-ameli/2026-2027/234.html"
+              },
+              {
+                "media": "Sénat — la loi en clair",
+                "publie_le": "2026-12-17",
+                "url": "https://www.senat.fr/travaux-parlementaires/textes-legislatifs/la-loi-en-clair/projet-de-loi-relatif-a-la-protection-des-enfants.html"
+              }
+            ]
+          }
+        ],
+        "reste": "Le texte vise les interdictions d’exercer, pas les suspensions conservatoires (281 agents suspendus à Paris depuis le début de l’année, selon la Ville). Création par décret après avis de la CNIL."
+      },
+      {
+        "id": "qui-encadre",
+        "theme": "Savoir qui encadre son enfant",
+        "proposition": {
+          "acteur": "Sénat (rapport n° 73)",
+          "date": "2026-10-14",
+          "texte": "Recommande de communiquer aux parents l’organigramme mentionnant le nom, le prénom et la fonction de tout adulte intervenant auprès des enfants, y compris les remplaçants et les vacataires.",
+          "sources": [
+            {
+              "media": "Sénat — rapport n° 73, recommandations",
+              "publie_le": "2026-10-14",
+              "url": "https://www.senat.fr/rap/r26-073/r26-07315.html"
+            }
+          ]
+        },
+        "suites": [
+          {
+            "nature": "annonce",
+            "date": "2026-10-16",
+            "acteur": "Ville de Paris",
+            "texte": "Port du badge et affichage des équipes (trombinoscope) déclarés mis en place dans le tableau de bord municipal.",
+            "sources": [
+              {
+                "media": "paris.fr — tableau de bord",
+                "publie_le": "2026-10-16",
+                "url": "https://www.paris.fr/pages/violences-faites-aux-enfants-le-tableau-de-bord-des-mesures-pour-renforcer-l-encadrement-du-periscolaire-35928"
+              }
+            ]
+          },
+          {
+            "nature": "loi_adoptee",
+            "date": "2026-12-17",
+            "acteur": "Parlement",
+            "texte": "Les parents des enfants accueillis sur le temps périscolaire sont informés de l’identité et de la fonction des personnes employées ou intervenant dans ces activités (article L. 551-3 du code de l’éducation).",
+            "sources": [
+              {
+                "media": "Sénat — texte définitif",
+                "publie_le": "2026-12-17",
+                "url": "https://www.senat.fr/petite-loi-ameli/2026-2027/234.html"
+              }
+            ]
+          }
+        ],
+        "reste": "Le texte lu ne mentionne ni les remplaçants ni les vacataires. Sur le terrain, SOS Périscolaire salue les trombinoscopes mais relève des fonctionnements différents selon les circonscriptions ; MeTooEcole juge le badge insuffisant pour vérifier les habilitations."
+      },
+      {
+        "id": "information-familles",
+        "theme": "Informer les familles quand un adulte est mis en cause",
+        "proposition": {
+          "acteur": "MeTooEcole",
+          "date": "2026-07-01",
+          "texte": "Devant la mission d’information du Sénat, un représentant du collectif demande que les familles soient informées, sans publication du nom de la personne mise en cause.",
+          "sources": [
+            {
+              "media": "Public Sénat",
+              "publie_le": "2026-07-01",
+              "url": "https://www.publicsenat.fr/actualites/politique/violences-dans-le-periscolaire-il-y-a-des-predateurs-dans-nos-ecoles-sur-tout-le-territoire-alertent-les-collectifs-de-victimes-devant-la-commission-denquete-du-senat"
+            }
+          ]
+        },
+        "suites": [
+          {
+            "nature": "annonce",
+            "date": "2026-10-16",
+            "acteur": "Ville de Paris",
+            "texte": "Information très rapide des familles en cas de signalement et restitution systématique des enquêtes administratives déclarées faites dans le tableau de bord municipal.",
+            "sources": [
+              {
+                "media": "paris.fr — tableau de bord",
+                "publie_le": "2026-10-16",
+                "url": "https://www.paris.fr/pages/violences-faites-aux-enfants-le-tableau-de-bord-des-mesures-pour-renforcer-l-encadrement-du-periscolaire-35928"
+              }
+            ]
+          },
+          {
+            "nature": "mise_en_oeuvre",
+            "date": "2026-12-04",
+            "acteur": "SOS Périscolaire (constat attribué)",
+            "texte": "Selon France 3, le collectif salue la communication des conclusions d’enquête, tout en relevant des fonctionnements différents selon les arrondissements.",
+            "sources": [
+              {
+                "media": "France 3 Paris Île-de-France",
+                "publie_le": "2026-12-04",
+                "url": "https://france3-regions.franceinfo.fr/paris-ile-de-france/periscolaire-parisien-controles-renforces-transparence-vis-a-vis-des-familles-face-a-l-ampleur-du-scandale-emmanuel-gregoire-defend-son-plan-de-refondation-3461180.html"
+              }
+            ]
+          }
+        ],
+        "reste": "Délais réels et accès aux conclusions : la présidente de la mission d’information du Conseil de Paris déplorait le 14 novembre des difficultés à obtenir les rapports d’enquête administrative."
+      },
+      {
+        "id": "transparence",
+        "theme": "Publier les chiffres des alertes et de leurs suites",
+        "proposition": {
+          "acteur": "MeTooEcole",
+          "date": "2026-09-15",
+          "texte": "La cofondatrice du collectif réclame la publication du nombre d’alertes reçues par la mairie et une chaîne de signalement claire ; la FCPE Paris demande à son tour, le 28 novembre, la publication d’indicateurs de suivi.",
+          "sources": [
+            {
+              "media": "Euronews",
+              "publie_le": "2026-09-15",
+              "url": "https://fr.euronews.com/2026/09/15/violences-sexuelles-dans-le-periscolaire-larme-qui-permet-de-cacher-le-crime-cest-le-silen"
+            },
+            {
+              "media": "FCPE Paris — motion",
+              "publie_le": "2026-11-28",
+              "url": "https://www.fcpe75.org/our-un-periscolaire-protecteur-professionnel-et-transparent-au-service-de-linteret-superieur-de-lenfant/"
+            }
+          ]
+        },
+        "suites": [
+          {
+            "nature": "annonce",
+            "date": "2026-12-04",
+            "acteur": "Ville de Paris",
+            "texte": "Le maire communique un nombre de suspensions : 281 agents au 30 novembre depuis le début de l’année, dont 108 pour des soupçons de violences sexistes et sexuelles.",
+            "sources": [
+              {
+                "media": "France 3 Paris Île-de-France",
+                "publie_le": "2026-12-04",
+                "url": "https://france3-regions.franceinfo.fr/paris-ile-de-france/periscolaire-parisien-controles-renforces-transparence-vis-a-vis-des-familles-face-a-l-ampleur-du-scandale-emmanuel-gregoire-defend-son-plan-de-refondation-3461180.html"
+              },
+              {
+                "media": "ICI Paris Île-de-France",
+                "publie_le": "2026-12-04",
+                "url": "https://www.ici.fr/ile-de-france/paris-75/paris/periscolaire-a-paris-108-animateurs-suspendus-cette-annee-pour-suspicions-de-violences-sexuelles-9689690"
+              }
+            ]
+          },
+          {
+            "nature": "annonce",
+            "date": "2026-12-11",
+            "acteur": "OSE",
+            "texte": "Plus de 2 500 appels reçus par la cellule d’écoute depuis décembre 2025, selon l’OSE.",
+            "sources": [
+              {
+                "media": "Tenoua (entretien avec l’OSE)",
+                "publie_le": "2026-12-11",
+                "url": "https://tenoua.org/2026/12/11/violences-dans-le-periscolaire-parisien-la-cellule-decoute-de-lose-pour-aider-les-enfants-et-leurs-parents-a-cheminer-et-a-poser-des-mots/"
+              }
+            ]
+          }
+        ],
+        "reste": "Aucun bilan public du nombre d’alertes reçues par la Ville, de leurs délais de traitement et de leurs suites n’a été trouvé. Suspensions et appels ne sont ni des alertes ni des victimes."
+      },
+      {
+        "id": "equipes",
+        "theme": "Stabiliser et professionnaliser les équipes",
+        "proposition": {
+          "acteur": "FCPE Paris",
+          "date": "2026-11-28",
+          "texte": "La motion adoptée à l’unanimité demande la stabilité et la professionnalisation des équipes, un tutorat d’au moins un mois pour les nouveaux agents et un psychologue périscolaire par secteur.",
+          "sources": [
+            {
+              "media": "FCPE Paris — motion",
+              "publie_le": "2026-11-28",
+              "url": "https://www.fcpe75.org/our-un-periscolaire-protecteur-professionnel-et-transparent-au-service-de-linteret-superieur-de-lenfant/"
+            }
+          ]
+        },
+        "suites": [
+          {
+            "nature": "decision",
+            "date": "2026-12-15",
+            "acteur": "Conseil de Paris (budget 2027)",
+            "texte": "Selon la Ville, 600 déprécarisations, 82 autorisations de recrutement à la direction des affaires scolaires et 200 transformations de postes de responsables éducatifs Ville en catégorie A.",
+            "sources": [
+              {
+                "media": "Ville de Paris — communiqué sur le budget 2027",
+                "publie_le": "2026-12-15",
+                "url": "https://pressev2.paris.fr/communiques/le-conseil-de-paris-adopte-son-budget-pour-2027-pour-offrir-une-ville-populaire-vivante-et-fiere-aux-parisiennes-et-aux-parisiens"
+              }
+            ]
+          }
+        ],
+        "reste": "Le communiqué ne mentionne ni tutorat ni psychologues. Combien de postes effectivement pourvus, et à quelle date ?"
+      },
+      {
+        "id": "controle-ecoles",
+        "theme": "Contrôler les écoles",
+        "proposition": {
+          "acteur": "MeTooEcole",
+          "date": "2026-07-01",
+          "texte": "Devant la mission d’information du Sénat, la porte-parole du collectif demande de commencer par passer en revue les écoles.",
+          "sources": [
+            {
+              "media": "Public Sénat",
+              "publie_le": "2026-07-01",
+              "url": "https://www.publicsenat.fr/actualites/politique/violences-dans-le-periscolaire-il-y-a-des-predateurs-dans-nos-ecoles-sur-tout-le-territoire-alertent-les-collectifs-de-victimes-devant-la-commission-denquete-du-senat"
+            }
+          ]
+        },
+        "suites": [
+          {
+            "nature": "annonce",
+            "date": "2026-10-16",
+            "acteur": "Ville de Paris",
+            "texte": "Création d’un service de contrôle des écoles publiques parisiennes déclarée faite ; le tableau de bord ne donne pas de nombre de contrôles.",
+            "sources": [
+              {
+                "media": "paris.fr — tableau de bord",
+                "publie_le": "2026-10-16",
+                "url": "https://www.paris.fr/pages/violences-faites-aux-enfants-le-tableau-de-bord-des-mesures-pour-renforcer-l-encadrement-du-periscolaire-35928"
+              }
+            ]
+          },
+          {
+            "nature": "annonce",
+            "date": "2026-12-04",
+            "acteur": "Ville de Paris",
+            "texte": "Au point d’étape, le maire met en avant le renforcement des contrôles inopinés dans les établissements, sans chiffre dans les sources libres consultées.",
+            "sources": [
+              {
+                "media": "France 3 Paris Île-de-France",
+                "publie_le": "2026-12-04",
+                "url": "https://france3-regions.franceinfo.fr/paris-ile-de-france/periscolaire-parisien-controles-renforces-transparence-vis-a-vis-des-familles-face-a-l-ampleur-du-scandale-emmanuel-gregoire-defend-son-plan-de-refondation-3461180.html"
+              }
+            ]
+          }
+        ],
+        "reste": "Nombre d’écoles contrôlées, constats, corrections et délais : non publiés dans une source accessible librement."
+      }
+    ]
+  },
+  "journal": [
+    {
+      "date": "2026-12-19",
+      "texte": "Loi relative à la protection des enfants (adoptée le 17/12) et budget 2027 de la Ville (adopté le 15/12) intégrés ; nouvelle section « Des propositions aux suites » ; portraits de SOS Périscolaire et de l’OSE enrichis ; affirmations reposant sur des articles payants retirées ; terminologie du Sénat corrigée (mission d’information, rapporteure Agnès Evren) ; affaires regroupées selon le rôle de la personne mise en cause."
+    },
+    {
+      "date": "2026-12-14",
+      "texte": "Première publication de la page."
+    }
+  ]
 }

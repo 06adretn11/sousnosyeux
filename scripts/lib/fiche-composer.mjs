@@ -15,6 +15,10 @@ import { quantites, nomsPresents, anonymiserNoms, designationMisEnCause, RE_NOMB
 export const plat = (s) => String(s ?? '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
 // Mots significatifs d'une phrase : radicaux de 5 lettres (« déposée » ≈ « déposé »), sans l'attribution « Selon X, » (le média n'est pas le sujet du fait).
 export const jetons = (s) => new Set(plat(String(s).replace(/^(?:Mesure[^:]*:\s*)?(?:À venir : )?selon [^,]{1,60},\s*/i, '')).split(' ').filter((t) => t.length > 3).map((t) => t.slice(0, 5)));
+/** Une étape « enquete » qui décrit une enquête ADMINISTRATIVE (sans autorité judiciaire nommée) ne fait jamais l'état judiciaire (recette du 19/12/2026, FR-2026-0151). */
+const ADMINISTRATIVE = /enqu[êe]te administrative|inspection g[ée]n[ée]rale|\bIGVP\b|\bIGESR\b|inspection acad[ée]mique/i;
+const JUDICIAIRE = /parquet|procureur|procureure|juge|brigade|police|gendarmerie|commissariat|garde à vue|mise en examen|information judiciaire/i;
+export const faitEtatJudiciaire = (e) => !(e?.type === 'enquete' && ADMINISTRATIVE.test(e?.texte ?? '') && !JUDICIAIRE.test(e?.texte ?? ''));
 export const jaccard = (a, b) => { const A = jetons(a), B = jetons(b); if (!A.size || !B.size) return 0; let i = 0; for (const x of A) if (B.has(x)) i++; return i / (A.size + B.size - i); };
 /** Qualification déterministe d'une fiche (même règle pour la composition et pour la fusion avec la version approuvée). */
 /** Preuve CITÉE de l'étape de procédure qui établit un état (D4) : première étape du type attendu portant une citation littérale, sinon null. */
@@ -377,7 +381,9 @@ export function composer({ c, extractions, aujourdhui = new Date().toISOString()
   } else if (deroule.length) {
     // La phrase d'état est celle de l'étape qui FAIT l'état (mise en examen, enquête, plainte, procès), pas la dernière mentionnée.
     const TYPE_ETAT = { 'procès': 'audience', 'mise en examen': 'mise_en_examen', 'enquête': 'enquete', plainte: 'plainte' }[etatSources];
-    const dernier = [...deroule].reverse().find((d) => d.type === TYPE_ETAT) ?? [...deroule].reverse().find((d) => ['mise_en_examen', 'enquete', 'plainte', 'garde_a_vue', 'audience', 'renvoi'].includes(d.type));
+    // Une enquête ADMINISTRATIVE (Inspection générale de la Ville, inspection académique…) n'est jamais l'état judiciaire, même typée « enquete » par l'extraction
+    // (FR-2026-0151, recette du 19/12/2026 : « Situation judiciaire » = enquête de l'IGVP).
+    const dernier = [...deroule].reverse().find((d) => d.type === TYPE_ETAT && faitEtatJudiciaire(d)) ?? [...deroule].reverse().find((d) => ['mise_en_examen', 'enquete', 'plainte', 'garde_a_vue', 'audience', 'renvoi'].includes(d.type) && faitEtatJudiciaire(d));
     if (dernier) etat_actuel.push(dernier.texte);
     // Une phrase d'état qui parle de détention (« écroué », « placée en détention provisoire ») ne doit pas rester seule quand une décision de remise en liberté est rapportée : l'état n'est plus celui de la phrase.
     liberation = dernier ? liberationPosterieure(dernier.texte, deroule) : null;
@@ -401,7 +407,7 @@ export function composer({ c, extractions, aujourdhui = new Date().toISOString()
     const NOM_ISSUE_TITRE = { condamnation: 'Condamnation', relaxe: 'Relaxe', non_lieu: 'Non-lieu', classement: 'Classement sans suite', acquittement: 'Acquittement' };
     const NOM_ETAT_TITRE = { 'mise en examen': 'Mise en examen', 'enquête': 'Enquête', plainte: 'Plainte', 'procès': 'Audience tenue' };
     const TYPE_DE_L_ETAT = { 'procès': 'audience', 'mise en examen': 'mise_en_examen', 'enquête': 'enquete', plainte: 'plainte' }[etatSources];
-    const evtEtat = issue ? decisionEvt : [...deroule].reverse().find((d) => d.type === TYPE_DE_L_ETAT);
+    const evtEtat = issue ? decisionEvt : [...deroule].reverse().find((d) => d.type === TYPE_DE_L_ETAT && faitEtatJudiciaire(d));
     const dateDe = (nature, date) => (!date ? null : nature === 'evenement' ? dateFr(date) : nature === 'approximative' ? `vers ${dateFr(date)}` : null);
     const typeEtat = issue ? 'decision' : TYPE_DE_L_ETAT;
     const divergente = contradictions.some((x) => x.startsWith(TYPE_FR[typeEtat] ?? typeEtat));

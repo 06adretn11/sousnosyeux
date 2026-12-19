@@ -1,174 +1,193 @@
 {
   "_meta": {
-    "role": "Page éditoriale pérenne /ressources/parents/ (scripts/lib/pages-editoriales.mjs). Texte : dossier d'exécution Growth du 14/12/2026, §1.2. Un élément `a_verifier: true` est montré en brouillon et retiré du rendu public.",
-    "go": "Passer `statut` à 'publie' et renseigner `verifie_le` (date de recette effective) — la fusion de la PR vaut GO."
+    "role": "Page éditoriale pérenne /ressources/parents/ (scripts/lib/pages-editoriales.mjs). Texte initial : dossier d'exécution Growth du 14/12/2026, §1.2 ; refonte en trois parcours après la revue indépendante du 19/12/2026 (docs/growth/REVUE_INDEPENDANTE_PARIS_PARENTS_19_12.md). Un élément `a_verifier: true` est montré en brouillon et retiré du rendu public.",
+    "go": "Passer `statut` à 'publie' et renseigner `verifie_le` (date de recette effective) — la fusion de la PR vaut GO.",
+    "h6": "Arbitrage H6 du 19/12/2026 : aucune source payante ou partiellement accessible. Journal : docs/growth/JOURNAL_H6_19_12.md."
   },
   "statut": "publie",
-  "redige_le": "2026-12-14",
-  "verifie_le": "2026-12-15",
+  "redige_le": "2026-12-19",
+  "verifie_le": "2026-12-19",
   "titre": "Protection des enfants : ressources et questions pour les parents | SousNosYeux",
-  "description": "Des initiatives à découvrir pour s’informer et dialoguer avec les lieux d’accueil des enfants : le guide Protéger nos enfants, d’autres ressources, et les contacts utiles en cas d’inquiétude.",
+  "description": "Trois parcours pour les parents : préparer un échange avec l’école, la crèche ou le centre de loisirs ; parler de protection avec son enfant ; savoir vers qui se tourner. Ressources créditées, liens vers les sites originaux.",
   "h1": "Protection des enfants : des ressources pour les parents",
-  "sous_titre": "Des initiatives à découvrir pour s’informer et dialoguer avec les lieux d’accueil de nos enfants.",
+  "sous_titre": "Trois parcours concrets pour s’informer, dialoguer avec les lieux d’accueil de nos enfants et savoir vers qui se tourner.",
   "intro": [
-    "Comment les adultes qui encadrent nos enfants sont-ils recrutés ? Quels dispositifs de prévention existent ? À qui s’adresser en cas d’inquiétude ?",
-    "Ces questions sont légitimes. Pourtant, il n’est pas toujours facile de savoir comment les aborder ou auprès de qui trouver des réponses.",
-    "SousNosYeux rassemble ici des ressources publiques et des initiatives indépendantes pour aider les familles à s’informer et à ouvrir le dialogue avec les structures qui accueillent leurs enfants."
+    "Comment sont vérifiés les adultes qui encadrent votre enfant ? Comment aborder la protection avec lui ? À qui s’adresser en cas d’inquiétude ? Ces questions sont légitimes, et il n’est pas toujours facile de savoir comment les poser.",
+    "Nous rassemblons ici des ressources publiques et des initiatives indépendantes, chacune créditée à son auteur et renvoyant vers son site original."
   ],
   "urgence": {
     "texte": "En cas de danger immédiat, appelez le 17 ou le 112. Si vous êtes préoccupé par la situation d’un enfant en danger ou susceptible de l’être, le 119 est accessible gratuitement, 24 heures sur 24 et 7 jours sur 7.",
     "numeros": [
-      {
-        "numero": "17",
-        "tel": "17",
-        "libelle": "Police secours"
-      },
-      {
-        "numero": "112",
-        "tel": "112",
-        "libelle": "Urgences (numéro européen)"
-      },
-      {
-        "numero": "119",
-        "tel": "119",
-        "libelle": "Allô 119 — enfance en danger, gratuit, 24 h/24, 7 j/7"
-      }
+      { "numero": "17", "tel": "17", "libelle": "Police secours" },
+      { "numero": "112", "tel": "112", "libelle": "Urgences (numéro européen)" },
+      { "numero": "119", "tel": "119", "libelle": "Allô 119 — enfance en danger, gratuit, 24 h/24, 7 j/7" }
     ],
     "sources": [
-      {
-        "media": "Service-Public.fr",
-        "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F781"
-      },
-      {
-        "media": "Allô 119",
-        "url": "https://www.allo119.gouv.fr/"
-      },
-      {
-        "media": "Service-Public.fr — contacter la police ou la gendarmerie en cas d’urgence",
-        "verifie_par_l_editeur": "2026-04-10",
-        "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F33953"
-      }
+      { "media": "Service-Public.fr", "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F781" },
+      { "media": "Allô 119", "url": "https://www.allo119.gouv.fr/" },
+      { "media": "Service-Public.fr — contacter la police ou la gendarmerie en cas d’urgence", "verifie_par_l_editeur": "2026-04-10", "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F33953" }
     ]
   },
+  "parcours": [
+    { "id": "preparer", "titre": "Préparer un échange", "texte": "Les questions à poser à l’école, la crèche ou le centre de loisirs." },
+    { "id": "parler", "titre": "Parler avec son enfant", "texte": "Une BD de prévention pour les 5–10 ans, à proposer à sa structure." },
+    { "id": "vers-qui", "titre": "Vers qui se tourner", "texte": "Les bons interlocuteurs selon la situation." }
+  ],
+  "preparer": {
+    "titre": "Préparer un échange avec l’école, la crèche ou le centre de loisirs",
+    "intro": "Un rendez-vous se prépare mieux avec quelques questions précises. Le guide Protéger nos enfants propose des grilles détaillées ; nous en tirons cinq sujets simples, à imprimer ou à envoyer.",
+    "imprimer_libelle": "Imprimer les cinq questions",
+    "modele_mail": {
+      "titre": "Modèle de message pour demander un rendez-vous",
+      "consigne": "À copier et adapter dans votre propre messagerie. SousNosYeux ne reçoit ni n’enregistre rien.",
+      "objet": "Demande de rendez-vous — prévention et protection des enfants",
+      "texte": [
+        "Bonjour,",
+        "Parent de [prénom], accueilli(e) en [classe / section / groupe], je souhaiterais échanger avec vous sur l’organisation de la prévention et de la protection des enfants dans votre établissement : vérifications des adultes, règles d’encadrement, formation des équipes, signalement et information des familles.",
+        "Ma démarche est simplement de mieux comprendre ce qui est prévu. Pourriez-vous m’indiquer un créneau qui vous conviendrait ?",
+        "Je vous remercie par avance.",
+        "Bien cordialement,"
+      ]
+    },
+    "collectif": {
+      "titre": "Ne pas rester seul : passer par les représentants de parents",
+      "texte": "Les représentants de parents élus siègent au conseil d’école ou dans les instances de la crèche. Ils peuvent porter ces questions collectivement, ce qui évite de mettre un établissement ou un parent en difficulté. À Paris, la FCPE a par exemple adopté le 28 novembre 2026 une motion demandant, entre autres, un tutorat des nouveaux agents, un psychologue par secteur et la publication d’indicateurs de suivi.",
+      "liens": [
+        { "libelle": "Motion de la FCPE Paris (28 novembre 2026)", "url": "https://www.fcpe75.org/our-un-periscolaire-protecteur-professionnel-et-transparent-au-service-de-linteret-superieur-de-lenfant/" },
+        { "libelle": "Paris : propositions des acteurs et leurs suites", "interne": "paris", "url": "https://sousnosyeux.org/territoires/paris/" }
+      ],
+      "sources": [
+        { "media": "FCPE Paris — motion", "publie_le": "2026-11-28", "url": "https://www.fcpe75.org/our-un-periscolaire-protecteur-professionnel-et-transparent-au-service-de-linteret-superieur-de-lenfant/" }
+      ]
+    }
+  },
   "vedette": {
-    "rubrique": "Préparer un rendez-vous avec l’école de son enfant",
-    "titre": "À découvrir : le guide Protéger nos enfants",
+    "rubrique": "Préparer un échange avec l’école, la crèche ou le centre de loisirs",
+    "titre": "Le guide Protéger nos enfants",
     "type": "Initiative d’une mère",
     "nom": "Protéger nos enfants",
     "site": "protegernosenfants.fr",
-    "presentation": "Né des questions d’une mère sur les lieux où elle confie ses enfants, ce projet propose un guide pratique pour mieux comprendre les violences sexuelles et contribuer à leur prévention. Son auteure précise ne pas être une professionnelle de la protection de l’enfance.",
+    "presentation": "Né des questions d’une mère sur les lieux où elle confie ses enfants, ce projet propose un guide pratique pour mieux comprendre les violences sexuelles et contribuer à leur prévention. Son auteure précise ne pas être une professionnelle de la protection de l’enfance ; le guide indique avoir été relu par plusieurs acteurs du secteur, dont une ancienne directrice de la Protection judiciaire de la jeunesse.",
     "grilles": {
-      "texte": "Sa grille dédiée aux écoles comporte 26 critères, dont quatre que le guide présente comme « obligatoires » ; les autres y sont classés « recommandés » ou « à envisager ». D’autres grilles sont proposées pour les crèches et les activités extrascolaires."
+      "texte": "Sa grille dédiée aux écoles comporte 26 critères, dont quatre que le guide présente comme « obligatoires » ; les autres y sont classés « recommandés » ou « à envisager ». D’autres grilles sont proposées pour les crèches et les activités extrascolaires. Ces classements sont ceux du guide : les règles applicables dépendent du statut de chaque structure."
     },
     "credit": "Guide, grilles et critères : travail de l’auteure de Protéger nos enfants. SousNosYeux n’en reproduit pas le contenu et renvoie vers le site original.",
-    "bouton_principal": {
-      "libelle": "Consulter la grille complète pour les écoles",
-      "url": "https://protegernosenfants.fr/choisir/ecole"
-    },
+    "bouton_principal": { "libelle": "Consulter la grille pour les écoles", "url": "https://protegernosenfants.fr/choisir/ecole" },
     "liens": [
-      {
-        "libelle": "Découvrir toutes les grilles",
-        "url": "https://protegernosenfants.fr/choisir"
-      },
-      {
-        "libelle": "Découvrir le projet",
-        "url": "https://protegernosenfants.fr/"
-      }
+      { "libelle": "Toutes les grilles (crèche, extrascolaire…)", "url": "https://protegernosenfants.fr/choisir" },
+      { "libelle": "Origine et méthodologie du guide", "url": "https://protegernosenfants.fr/a-propos" }
     ],
     "sources": [
-      {
-        "media": "Protéger nos enfants",
-        "url": "https://protegernosenfants.fr/"
-      },
-      {
-        "media": "Protéger nos enfants — grille écoles",
-        "url": "https://protegernosenfants.fr/choisir/ecole"
-      },
-      {
-        "media": "Protéger nos enfants — grilles",
-        "url": "https://protegernosenfants.fr/choisir"
-      }
+      { "media": "Protéger nos enfants", "url": "https://protegernosenfants.fr/" },
+      { "media": "Protéger nos enfants — grille écoles", "url": "https://protegernosenfants.fr/choisir/ecole" },
+      { "media": "Protéger nos enfants — grilles", "url": "https://protegernosenfants.fr/choisir" },
+      { "media": "Protéger nos enfants — à propos", "url": "https://protegernosenfants.fr/a-propos" }
     ]
   },
   "themes": {
     "titre": "Cinq sujets pour engager le dialogue avec son établissement",
     "items": [
+      { "titre": "Les vérifications des adultes", "texte": "Qui recrute les enseignants, animateurs, remplaçants et intervenants ? Quelles vérifications sont réalisées et par qui ?" },
+      { "titre": "La prévention au quotidien", "texte": "Quelles règles d’encadrement, de visibilité des espaces et de prévention s’appliquent aux temps d’accueil ?" },
+      { "titre": "La formation et la sensibilisation", "texte": "Comment les équipes sont-elles formées et les enfants sensibilisés à leur protection et aux adultes de confiance ?" },
+      { "titre": "Le signalement et l’écoute", "texte": "À qui un enfant, un parent ou un professionnel peut-il faire part d’une inquiétude ? Quel protocole est prévu ?" },
+      { "titre": "L’information des familles", "texte": "Comment les parents sont-ils informés des incidents et des mesures prises, dans le respect de la confidentialité et des procédures en cours ?" }
+    ],
+    "limite": "Ces cinq thèmes sont une synthèse éditoriale non exhaustive de SousNosYeux, inspirée du travail de Protéger nos enfants. Ils ne constituent ni un audit de sécurité ni une garantie d’absence de risque. Les règles applicables varient selon les structures.",
+    "pied_impression": "SousNosYeux — sousnosyeux.org/ressources/parents/ · Grilles détaillées : protegernosenfants.fr · Urgence : 17 ou 112 · Enfant en danger : 119."
+  },
+  "parler": {
+    "titre": "Parler de protection avec son enfant",
+    "intro": "Des mots simples, adaptés à l’âge, aident un enfant à connaître son corps et ses droits, à repérer une situation anormale et à savoir demander de l’aide.",
+    "ressource": {
+      "type": "Protéger nos enfants × Pif Gadget",
+      "titre": "Une BD de prévention pour les 5–10 ans, gratuite pour les structures",
+      "presentation": "Protéger nos enfants et Pif Gadget proposent une bande dessinée de prévention destinée aux enfants de 5 à 10 ans environ, accompagnée d’un petit guide pour l’adulte qui en accompagne la lecture.",
+      "details": [
+        "Gratuite, mais envoyée uniquement aux structures qui accueillent des groupes d’enfants (école, centre de loisirs, club, bibliothèque, association…), pas aux particuliers.",
+        "Vous êtes parent ? Le site vous invite à la faire découvrir à l’école ou au centre de loisirs de votre enfant : il suffit de leur transmettre le lien.",
+        "Le guide pour les encadrants propose des questions simples pour ouvrir le dialogue sans inquiéter les enfants."
+      ],
+      "credit": "BD et guide : Protéger nos enfants et Pif Gadget. SousNosYeux n’est pas associé à cette initiative et renvoie vers sa page.",
+      "bouton_principal": { "libelle": "Découvrir la BD et la transmettre à sa structure", "url": "https://protegernosenfants.fr/pif-gadget" },
+      "liens": [
+        { "libelle": "Instagram de Protéger nos enfants", "url": "https://www.instagram.com/protegernosenfants.fr/", "verifie": "compte lié depuis https://protegernosenfants.fr/pif-gadget, lu le 19/12/2026" }
+      ],
+      "sources": [
+        { "media": "Protéger nos enfants — BD Pif Gadget", "url": "https://protegernosenfants.fr/pif-gadget" }
+      ]
+    }
+  },
+  "vers_qui": {
+    "titre": "Vers qui se tourner",
+    "intro": "Selon la situation, l’interlocuteur n’est pas le même. En cas de doute, le 119 oriente.",
+    "situations": [
       {
-        "titre": "Les vérifications des adultes",
-        "texte": "Qui recrute les enseignants, animateurs, remplaçants et intervenants ? Quelles vérifications sont réalisées et par qui ?"
+        "titre": "Un enfant est en danger immédiat",
+        "contacts": [
+          { "nom": "Police ou gendarmerie", "valeur": "17", "href": "tel:17", "detail": "ou le 112 (numéro d’urgence européen).", "sources": [{ "media": "Service-Public.fr", "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F33953" }] }
+        ]
       },
       {
-        "titre": "La prévention au quotidien",
-        "texte": "Quelles règles d’encadrement, de visibilité des espaces et de prévention s’appliquent aux temps d’accueil ?"
+        "titre": "Vous êtes inquiet pour un enfant",
+        "contacts": [
+          { "nom": "Allô 119 — Enfance en danger", "valeur": "119", "href": "tel:119", "detail": "Gratuit, 24 h/24 et 7 j/7, partout en France. Pour vous écouter, vous conseiller et orienter la situation.", "sources": [{ "media": "Service-Public.fr", "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F781" }, { "media": "Allô 119", "url": "https://www.allo119.gouv.fr/" }] }
+        ]
       },
       {
-        "titre": "La formation et la sensibilisation",
-        "texte": "Comment les équipes sont-elles formées et les enfants sensibilisés à leur protection et aux adultes de confiance ?"
+        "titre": "Votre enfant est accueilli par le périscolaire de la Ville de Paris",
+        "contacts": [
+          { "nom": "Ville de Paris — signalement périscolaire", "portee": "Paris", "valeur": "06 17 52 66 21", "href": "tel:+33617526621", "detail": "Numéro et adresse dédiés publiés par la Ville : signalement-violence-periscolaire@paris.fr. Ne remplace pas les numéros d’urgence.", "sources": [{ "media": "paris.fr — tableau de bord", "url": "https://www.paris.fr/pages/violences-faites-aux-enfants-le-tableau-de-bord-des-mesures-pour-renforcer-l-encadrement-du-periscolaire-35928" }] },
+          { "nom": "Ligne d’écoute de l’OSE", "portee": "Paris", "valeur": "01 87 66 36 42", "href": "tel:+33187663642", "detail": "Du lundi au vendredi, de 9 h 30 à 17 h. Cellule d’écoute et d’orientation créée en décembre 2025 à la demande de la Ville de Paris pour les familles concernées par des violences dans le périscolaire.", "sources": [{ "media": "OSE — centre Boris Cyrulnik", "url": "https://www.ose-france.org/centre-boris-cyrulnik/" }, { "media": "paris.fr — à qui s’adresser", "url": "https://www.paris.fr/pages/violences-sexuelles-en-milieu-scolaire-a-qui-s-adresser-33352" }] }
+        ]
       },
       {
-        "titre": "Le signalement et l’écoute",
-        "texte": "À qui un enfant, un parent ou un professionnel peut-il faire part d’une inquiétude ? Quel protocole est prévu ?"
-      },
-      {
-        "titre": "L’information des familles",
-        "texte": "Comment les parents sont-ils informés des incidents et des mesures prises, dans le respect de la confidentialité et des procédures en cours ?"
+        "titre": "Vous cherchez un accompagnement juridique",
+        "contacts": [
+          { "nom": "Innocence en Danger", "portee": "France", "detail": "L’association indique proposer une permanence juridique gratuite aux familles de victimes, joignable par son formulaire de contact (horaires non publiés).", "liens": [{ "libelle": "innocenceendanger.org", "url": "https://www.innocenceendanger.org/" }], "sources": [{ "media": "Innocence en Danger", "url": "https://www.innocenceendanger.org/dossier-periscolaire" }] }
+        ]
       }
     ],
-    "limite": "Ces cinq thèmes sont une synthèse éditoriale non exhaustive de SousNosYeux, inspirée du travail de Protéger nos enfants. Ils ne constituent ni un audit de sécurité ni une garantie d’absence de risque. Les règles applicables varient selon les structures."
+    "note": "SousNosYeux ne recueille pas de témoignages et ne propose pas de prise en charge. Les dispositifs locaux varient : la liste ci-dessus détaille Paris, où nous suivons les mesures prises."
   },
   "complementaires": {
-    "titre": "D’autres initiatives à découvrir",
+    "titre": "S’informer et agir collectivement",
+    "intro": "Des collectifs et associations documentent ce qui se passe et formulent des propositions. Nous suivons leurs prises de parole et ce qu’il en advient.",
     "items": [
       {
         "nom": "SOS Périscolaire",
         "type": "Collectif",
-        "texte": "Un collectif né d’un compte Instagram, qui relaie des alertes de parents sur ce qui se passe pendant les temps périscolaires, après la classe.",
+        "texte": "Collectif créé en 2021 à partir d’un compte Instagram relayant des alertes de parents sur les temps périscolaires. Il publie une carte des signalements que lui adressent des parents : 643 signalements dans 76 départements au 18 décembre 2026, selon le collectif (données déclaratives, distinctes du recensement de SousNosYeux fondé sur la presse).",
         "liens": [
-          {
-            "libelle": "Découvrir SOS Périscolaire",
-            "url": "https://www.sosperiscolaire.fr/"
-          },
-          {
-            "libelle": "Instagram",
-            "url": "https://www.instagram.com/sosperiscolaire/",
-            "verifie": "compte lu par Business Discovery le 23/11/2026 (data/associations-watchlist.json) ; corroboré par observatoireduperiscolaire.org (28/02/2026), lu le 15/12"
-          }
+          { "libelle": "sosperiscolaire.fr", "url": "https://www.sosperiscolaire.fr/" },
+          { "libelle": "Ses propositions", "url": "https://www.sosperiscolaire.fr/revendications" },
+          { "libelle": "Instagram", "url": "https://www.instagram.com/sosperiscolaire/", "verifie": "compte lu par Business Discovery le 23/11/2026 (data/associations-watchlist.json) ; corroboré par observatoireduperiscolaire.org (28/02/2026), lu le 15/12" }
         ],
         "sources": [
-          {
-            "media": "Observatoire du périscolaire (initiative citoyenne indépendante)",
-            "publie_le": "2026-02-28",
-            "url": "https://observatoireduperiscolaire.org/articles/sos-periscolaire-alerte-citoyenne-sur-ce-qui-se-passe-apres-la-classe"
-          }
+          { "media": "SOS Périscolaire — revendications", "url": "https://www.sosperiscolaire.fr/revendications" },
+          { "media": "Observatoire du périscolaire (initiative citoyenne indépendante)", "publie_le": "2026-02-28", "url": "https://observatoireduperiscolaire.org/articles/sos-periscolaire-alerte-citoyenne-sur-ce-qui-se-passe-apres-la-classe" }
         ]
       },
       {
         "nom": "Innocence en Danger",
         "type": "Association",
-        "texte": "L’association propose notamment une permanence juridique gratuite aux familles de victimes. Elle publie également des ressources sur la protection des enfants.",
+        "texte": "Association nationale de protection de l’enfance. Elle propose une permanence juridique gratuite aux familles de victimes et publie un dossier consacré au périscolaire.",
         "liens": [
-          {
-            "libelle": "Découvrir l’association",
-            "url": "https://www.innocenceendanger.org/"
-          },
-          {
-            "libelle": "Dossier périscolaire",
-            "url": "https://www.innocenceendanger.org/dossier-periscolaire"
-          }
+          { "libelle": "Découvrir l’association", "url": "https://www.innocenceendanger.org/" },
+          { "libelle": "Dossier périscolaire", "url": "https://www.innocenceendanger.org/dossier-periscolaire" }
         ],
-        "sources": [
-          {
-            "media": "Innocence en Danger",
-            "url": "https://www.innocenceendanger.org/"
-          }
-        ]
+        "sources": [{ "media": "Innocence en Danger", "url": "https://www.innocenceendanger.org/" }]
       }
     ]
   },
+  "suivre": {
+    "titre": "Suivre les nouvelles ressources utiles aux familles",
+    "texte": "Nous ajoutons des ressources vérifiées et créditées à leurs auteurs, et nous suivons les mesures prises après les affaires. Pas d’alerte anxiogène, pas de collecte de données."
+  },
   "proximite": {
     "titre": "Des ressources proches de chez vous",
-    "texte": "Les dispositifs de prévention, d’écoute et d’accompagnement peuvent varier selon les territoires. Retrouvez les affaires documentées, les réponses publiques et les acteurs locaux dans nos dossiers territoriaux.",
-    "lien_paris": "Paris : qu’est-ce qui change après les affaires du périscolaire ?"
+    "texte": "Les dispositifs de prévention, d’écoute et d’accompagnement varient selon les territoires. À Paris, nous suivons mesure par mesure ce que la Ville annonce, ce qu’en disent les familles et ce que deviennent les propositions des collectifs.",
+    "lien_paris": "Paris : les mesures, les propositions des collectifs et leurs suites"
   },
   "pourquoi": {
     "titre": "Pourquoi cette page ?",

@@ -159,6 +159,12 @@ test('17. qualification automatique : circuit existant, diagnostic déterministe
   vrai(q.diagnostic.some((d) => /déjà citée/.test(d)), 'preuve déjà citée non vue');
   const h = bloc(); h.champs.objet = 'hub:landes'; h.champs.type = 'apport_documentaire';
   vrai(/preparer-hub\.mjs landes --maj/.test(qualifierAuto(h, ctx).circuit), 'circuit Hub');
+  // Page éditoriale (19/12/2026) : même circuit que sa création (PR contrôlée, GO par la fusion), jamais une chaîne parallèle.
+  const pg = bloc(); pg.champs.objet = 'page:paris'; pg.champs.type = 'apport_documentaire';
+  const qp = qualifierAuto(pg, ctx);
+  vrai(qp.statut === 'qualifiee' && /data\/pages-editoriales\/paris\.json/.test(qp.circuit) && /GO par la fusion/.test(qp.circuit), `circuit page : ${JSON.stringify(qp)}`);
+  vrai(!validerBloc(pg, { connus: { cases: new Set(), hubs: new Set(), pages: new Set(['paris']) } }).some((x) => /objet/.test(x)), 'objet page:paris refusé');
+  vrai(validerBloc({ ...pg, champs: { ...pg.champs, objet: 'page:inconnue' } }, { connus: { cases: new Set(), hubs: new Set(), pages: new Set(['paris']) } }).some((x) => /page éditoriale « inconnue »/.test(x)), 'page inconnue admise');
   const a = bloc(); a.champs.type = 'a_qualifier'; vrai(qualifierAuto(a, ctx).statut === 'recue', 'a_qualifier qualifiée');
   const r = bloc(); r.champs.type = 'regle_restrictive_ou_ambigue'; r.champs.regle = '?'; vrai(qualifierAuto(r, ctx).statut === 'recue', 'règle inconnue qualifiée');
   const n = bloc(); n.champs.preuves = 'https://www.autre.fr/x (Autre, 01/12/2026, non lu)'; vrai(qualifierAuto(n, ctx).diagnostic.some((d) => /non lue/.test(d)), 'preuve non lue');

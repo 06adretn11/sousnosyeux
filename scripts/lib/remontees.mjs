@@ -34,7 +34,7 @@ export const STATUTS = Object.freeze({
 export const TERMINAUX = Object.freeze(['verifiee', 'deja_integree', 'non_retenue', 'doublon']);
 const REGLE = /^(?:\?|(?:E[1-5]|F[1-6]|T[1-4])(?:\/(?:E[1-5]|F[1-6]|T[1-4]|C|F|H|S))*)$/;
 const ID = /^RM-\d{8}-\d{2}$/;
-const OBJET = /^(?:[A-Z]+-\d{4}-\d{4}|POC-\d+|PARIS-\d{3}|hub:[a-z0-9-]{2,40}|composant:[A-Za-z0-9_./-]{3,120})$/;
+const OBJET = /^(?:[A-Z]+-\d{4}-\d{4}|POC-\d+|PARIS-\d{3}|hub:[a-z0-9-]{2,40}|page:[a-z0-9-]{2,40}|composant:[A-Za-z0-9_./-]{3,120})$/;
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
 const LIMITES = { observation: 1200, action: 600, resultat: 800, preuves: 1500, emetteur: 120, titre: 140 };
 const OBLIGATOIRES = ['emetteur', 'recu_le', 'objet', 'observation', 'preuves', 'type', 'regle', 'action', 'statut'];
@@ -83,10 +83,11 @@ export function validerBloc(b, { connus = null, transmission = false } = {}) {
   for (const [k, n] of Object.entries(LIMITES)) if (c[k] && c[k].length > n) r.push(`« ${k} » dépasse ${n} caractères`);
   if (c.recu_le && !DATE.test(c.recu_le)) r.push('recu_le : AAAA-MM-JJ attendu');
   if (c.mis_a_jour_le && !DATE.test(c.mis_a_jour_le)) r.push('mis_a_jour_le : AAAA-MM-JJ attendu');
-  if (c.objet && !OBJET.test(c.objet)) r.push('objet : identifiant d’affaire, hub:<slug> ou composant:<chemin> attendu');
+  if (c.objet && !OBJET.test(c.objet)) r.push('objet : identifiant d’affaire, hub:<slug>, page:<slug> ou composant:<chemin> attendu');
   if (connus && c.objet) {
     if (/^hub:/.test(c.objet) && !connus.hubs.has(c.objet.slice(4))) r.push(`objet : hub « ${c.objet.slice(4)} » inconnu`);
-    else if (!/^(?:hub|composant):/.test(c.objet) && !connus.cases.has(c.objet)) r.push(`objet : affaire « ${c.objet} » inconnue de data/cases.json`);
+    else if (/^page:/.test(c.objet) && connus.pages && !connus.pages.has(c.objet.slice(5))) r.push(`objet : page éditoriale « ${c.objet.slice(5)} » inconnue de data/pages-editoriales`);
+    else if (!/^(?:hub|page|composant):/.test(c.objet) && !connus.cases.has(c.objet)) r.push(`objet : affaire « ${c.objet} » inconnue de data/cases.json`);
   }
   if (c.preuves && !urlsPreuves(c.preuves).length && !/(?:^|\s)(?:scripts|data|docs|web|\.github)\/\S+/.test(c.preuves)) r.push('preuves : au moins une URL https ou un chemin du dépôt');
   if (/http:\/\//.test(c.preuves ?? '')) r.push('preuves : http non admis (https seulement)');
@@ -139,11 +140,13 @@ export const CIRCUITS = Object.freeze({
   'affaire:erreur_factuelle_editoriale': 'fiche : sny-maj-fiches case={id} regenerer=true → GO Telegram ; si l’erreur a été diffusée : retrait social (diffuser-social)',
   'affaire:preuve_insuffisante': 'Maintenance : revue de la preuve (E2) ; HOLD de surface (data/publication-holds.json) si l’information servie est en cause',
   'hub:*': 'Hub : node scripts/preparer-hub.mjs {slug} --maj → GO Telegram',
+  // Pages éditoriales (Hub Paris, Ressources parents — 19/12/2026) : même GO que leur création, la fusion d'une PR ; aucune chaîne parallèle.
+  'page:*': 'page éditoriale : data/pages-editoriales/{slug}.json — bloc concerné (cette_semaine, suivi, collectifs, maj, journal), PR contrôlée par scripts/qa/test-pages-editoriales.mjs → GO par la fusion',
   'composant:*': 'PR corrective + scénario au banc (scripts/qa/test-banc-reference.mjs)',
   '*:regle_restrictive_ou_ambigue': 'registre : réévaluer l’entrée concernée (scripts/referentiel/registre-source.mjs) ; arbitrage d’Adrien si aucune décision n’existe',
   '*:decision_humaine_manquante': 'arbitrage d’Adrien (rapport du lundi, section G)',
 });
-const natureObjet = (o) => (/^hub:/.test(o) ? 'hub' : /^composant:/.test(o) ? 'composant' : 'affaire');
+const natureObjet = (o) => (/^hub:/.test(o) ? 'hub' : /^page:/.test(o) ? 'page' : /^composant:/.test(o) ? 'composant' : 'affaire');
 
 /**
  * @param {object} b bloc de transmission (statut « recue »)
@@ -167,7 +170,7 @@ export function qualifierAuto(b, { publiees = new Set(), fichesServies = new Map
   const circuit = CIRCUITS[`${nat}:${type}`] ?? CIRCUITS[`${nat}:*`] ?? CIRCUITS[`*:${type}`] ?? null;
   const regle = c.regle && c.regle !== '?' ? c.regle : (REGLE_PAR_TYPE[type] ?? '?');
   const statut = type && type !== 'a_qualifier' && circuit && regle !== '?' ? 'qualifiee' : 'recue';
-  return { statut, regle, diagnostic: diag, circuit: circuit && circuit.replace('{id}', c.objet).replace('{slug}', (c.objet ?? '').replace(/^hub:/, '')) };
+  return { statut, regle, diagnostic: diag, circuit: circuit && circuit.replace('{id}', c.objet).replace('{slug}', (c.objet ?? '').replace(/^(?:hub|page):/, '')) };
 }
 
 /** Bloc → Markdown (ordre stable des champs). */
