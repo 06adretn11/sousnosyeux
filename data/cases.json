@@ -3059,16 +3059,16 @@
           "is_primary": false
         },
         {
-          "url": "https://www.charentelibre.fr/charente/soyaux/soyaux-l-enseignant-soupconne-d-agressions-sexuelles-sur-des-fillettes-de-3-ans-place-en-detention-provisoire-31073008.php",
+          "url": "https://www.charentelibre.fr/charente/soyaux/un-enseignant-de-maternelle-interpelle-en-classe-pour-des-agressions-sexuelles-sur-cinq-enfants-a-soyaux-31056519.php",
           "media": "Charente Libre",
-          "publication_date": "2026-10-14",
+          "publication_date": "2026-10-13",
           "source_type": "presse",
           "is_primary": false
         },
         {
-          "url": "https://www.charentelibre.fr/charente/soyaux/un-enseignant-de-maternelle-interpelle-en-classe-pour-des-agressions-sexuelles-sur-cinq-enfants-a-soyaux-31056519.php",
+          "url": "https://www.charentelibre.fr/charente/soyaux/soyaux-l-enseignant-soupconne-d-agressions-sexuelles-sur-des-fillettes-de-3-ans-place-en-detention-provisoire-31073008.php",
           "media": "Charente Libre",
-          "publication_date": "2026-10-13",
+          "publication_date": "2026-10-14",
           "source_type": "presse",
           "is_primary": false
         },
@@ -3108,9 +3108,9 @@
           "is_primary": false
         },
         {
-          "url": "https://www.ici.fr/nouvelle-aquitaine/charente-16/angouleme/des-parents-manifestent-apres-la-liberation-d-un-enseignant-accuse-d-agressions-sexuelles-sur-des-enfants-a-soyaux-3594432",
+          "url": "https://www.ici.fr/nouvelle-aquitaine/charente-16/soyaux/a-soyaux-les-parents-traumatises-apres-l-arrestation-d-un-enseignant-pour-agressions-sexuelles-et-viol-sur-enfants-3216307",
           "media": "ici",
-          "publication_date": "2026-12-16",
+          "publication_date": "2026-10-15",
           "source_type": "presse",
           "is_primary": false
         },
@@ -3129,9 +3129,16 @@
           "is_primary": false
         },
         {
-          "url": "https://www.ici.fr/nouvelle-aquitaine/charente-16/soyaux/a-soyaux-les-parents-traumatises-apres-l-arrestation-d-un-enseignant-pour-agressions-sexuelles-et-viol-sur-enfants-3216307",
+          "url": "https://www.ici.fr/nouvelle-aquitaine/charente-16/soyaux/un-instituteur-interpelle-a-soyaux-apres-des-accusations-d-agressions-sexuelles-sur-cinq-enfants-de-maternelle-5048456",
           "media": "ici",
-          "publication_date": "2026-10-15",
+          "publication_date": "2026-10-14",
+          "source_type": "presse",
+          "is_primary": false
+        },
+        {
+          "url": "https://www.ici.fr/nouvelle-aquitaine/charente-16/angouleme/des-parents-manifestent-apres-la-liberation-d-un-enseignant-accuse-d-agressions-sexuelles-sur-des-enfants-a-soyaux-3594432",
+          "media": "ici",
+          "publication_date": "2026-12-16",
           "source_type": "presse",
           "is_primary": false
         },
@@ -3139,13 +3146,6 @@
           "url": "https://www.ici.fr/nouvelle-aquitaine/charente-16/soyaux",
           "media": "ici",
           "publication_date": "2026-12-01",
-          "source_type": "presse",
-          "is_primary": false
-        },
-        {
-          "url": "https://www.ici.fr/nouvelle-aquitaine/charente-16/soyaux/un-instituteur-interpelle-a-soyaux-apres-des-accusations-d-agressions-sexuelles-sur-cinq-enfants-de-maternelle-5048456",
-          "media": "ici",
-          "publication_date": "2026-10-14",
           "source_type": "presse",
           "is_primary": false
         }
@@ -3500,16 +3500,16 @@
           "is_primary": true
         },
         {
-          "url": "https://actu.fr/ile-de-france/le-perreux-sur-marne_94058/une-vive-inquietude-parmi-les-familles-un-agent-periscolaire-soupconne-d-agressions-sexuelles-dans-le-val-de-marne_65053118.html",
+          "url": "https://actu.fr/ile-de-france/le-perreux-sur-marne_94058",
           "media": "Actu.fr",
-          "publication_date": "2026-11-13",
+          "publication_date": "2026-11-01",
           "source_type": "presse",
           "is_primary": false
         },
         {
-          "url": "https://actu.fr/ile-de-france/le-perreux-sur-marne_94058",
+          "url": "https://actu.fr/ile-de-france/le-perreux-sur-marne_94058/une-vive-inquietude-parmi-les-familles-un-agent-periscolaire-soupconne-d-agressions-sexuelles-dans-le-val-de-marne_65053118.html",
           "media": "Actu.fr",
-          "publication_date": "2026-11-01",
+          "publication_date": "2026-11-13",
           "source_type": "presse",
           "is_primary": false
         }
@@ -3658,6 +3658,13 @@
           "url": "https://www.ledauphine.com/faits-divers-justice/2026/12/08/violences-sexuelles-dans-le-periscolaire-une-quinzaine-de-plaintes-deposees-et-neuf-agents-suspendus",
           "media": "Le Dauphiné Libéré",
           "publication_date": "2026-12-08",
+          "source_type": "presse",
+          "is_primary": false
+        },
+        {
+          "url": "https://www.lefigaro.fr/actualite-france/violences-sexuelles-dans-le-periscolaire-a-paris-plus-d-une-centaine-de-parents-se-rassemblent-pour-clamer-leur-colere-et-denoncer-la-culture-du-deni-20261218",
+          "media": "Le Figaro",
+          "publication_date": "2026-12-18",
           "source_type": "presse",
           "is_primary": false
         },
