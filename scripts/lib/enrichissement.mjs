@@ -13,6 +13,7 @@ import { validerActeurs, compterPoints, CATEGORIE_DOCUMENT, fusionnerActeurs } f
 import { analyserDate } from './chronologie.mjs';
 import { validerCorrections, appliquerCorrections, dejaAppliquees } from './corrections-ciblees.mjs';
 import { validerRevision, appliquerRevision, integriteRevision } from './revision-redigee.mjs';
+import { lignesMesures, RE_LIGNE_MESURE } from './fiche-composer.mjs';
 
 export const TYPES_ADMIS = Object.freeze(['rencontre', 'courrier']);
 // Étapes de PRESSE rédigées (`deroule_presse`) : article lu, attribué (« Selon… »), daté par l'événement ou par l'article. Elles n'ont aucun effet sur l'état affiché.
@@ -116,5 +117,10 @@ export function composerEnrichissement({ approuve, patch, statutCarte = null, so
   // Fusion (18/12/2026) : une matière nouvelle AJOUTE au bloc approuvé ; elle ne remplace jamais un acteur ni un point déjà approuvés.
   if (patch.acteurs_de_terrain) dossier.acteurs_de_terrain = fusionnerActeurs(dossier.acteurs_de_terrain, patch.acteurs_de_terrain);
   if (patch.revision?.faits) dossier.faits = patch.revision.faits.texte;   // après `etat`, qui réécrit `faits`
+  // Après une révision, les lignes « mesure » du bloc Suite sont recalculées depuis le déroulé révisé (même règle que le composeur) :
+  // une étape retirée ou remplacée ne doit plus y survivre. Les autres lignes (présomption d'innocence, évolutions) sont conservées.
+  if (patch.revision !== undefined && Array.isArray(dossier.situation?.suite?.lignes)) {
+    dossier.situation.suite.lignes = [...dossier.situation.suite.lignes.filter((l) => !RE_LIGNE_MESURE.test(l)), ...lignesMesures(dossier.deroule)];
+  }
   return { ok: true, refus: [], dossier, ajouts, base, apres: hashDossier(dossier), ...(revision ? { revision } : {}) };
 }

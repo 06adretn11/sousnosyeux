@@ -100,5 +100,16 @@ t('retraits avec motif, source retirée nommée, situation judiciaire modifiée 
   assert.doesNotMatch(msg, /AUCUN MOTIF ÉTABLI/);
 });
 
+t('bloc Suite : les lignes « mesure » sont recalculées depuis le déroulé révisé (aucune étape retirée ou remplacée n’y survit)', () => {
+  const avant = (D.situation?.suite?.lignes || []).filter((l) => /^Mesure/.test(l));
+  assert.ok(avant.some((l) => /envoyé lundi/.test(l)), 'fixture : la ligne périmée doit exister avant révision');
+  const apres = R.dossier.situation.suite.lignes;
+  assert.ok(!apres.some((l) => /envoyé lundi/.test(l)), 'ligne d’une étape remplacée encore présente');
+  assert.ok(apres.includes('La personne mise en cause est présumée innocente.'), 'présomption d’innocence perdue');
+  const mesures = R.dossier.deroule.filter((e) => /^mesure_/.test(e.type)).slice(0, 2);
+  for (const e of mesures) assert.ok(apres.some((l) => l.endsWith(e.texte.slice(1))), `mesure révisée absente : ${e.texte.slice(0, 60)}`);
+  assert.equal(apres.filter((l) => /^Mesure/.test(l)).length, mesures.length);
+});
+
 if (echecs) { console.log(`\n❌ ${echecs} contrôle(s) en échec — révision rédigée`); process.exit(1); }
 console.log('\nRÉVISION RÉDIGÉE OK');

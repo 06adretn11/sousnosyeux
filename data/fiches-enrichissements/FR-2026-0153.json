@@ -16,6 +16,11 @@
   "revision": {
     "retirer_etapes": [
       {
+        "index": 5,
+        "texte_avant": "Mesure annoncée, sans confirmation de sa réalisation dans les sources lues : selon Le Figaro, le chef de la circonscription des affaires scolaires et de la petite enfance (Caspe) du 18e arrondissement a informé les parents que l'équipe d'animation du périscolaire était absente ce jour-là et que cette absence pourrait se prolonger jusqu'au 18 décembre.",
+        "justification": "Revue indépendante H11 : l’absence de l’équipe n’est pas une « mesure annoncée » ; elle est désormais portée par l’étape du 9 décembre 2026 sur le remplacement de l’équipe."
+      },
+      {
         "index": 12,
         "texte_avant": "Selon BFMTV, le parquet de Paris a indiqué le vendredi 11 décembre 2026 qu'une enquête pour agressions sexuelles présumées était en cours dans une école maternelle du 18e arrondissement de Paris.",
         "justification": "Doublon de l’étape du 11 décembre 2026 sur l’enquête du parquet (même source BFMTV), qui porte désormais l’information exacte."
@@ -27,6 +32,24 @@
       }
     ],
     "remplacer_etapes": [
+      {
+        "index": 4,
+        "texte_avant": "Selon Le Figaro, l'équipe périscolaire de l'école Lamarck a été totalement remplacée et une nouvelle équipe de sept animateurs a été déployée dès ce mercredi en fin de matinée.",
+        "etape": {
+          "date": "2026-12-09",
+          "type": "mesure_etablissement",
+          "texte": "Selon Le Figaro, l’équipe périscolaire de l’école Lamarck a été entièrement remplacée : une nouvelle équipe de sept animateurs a été déployée le mercredi 9 décembre 2026 en fin de matinée. Dans un mail aux parents cité par le journal, le chef de la circonscription des affaires scolaires et de la petite enfance du 18e arrondissement indique que l’équipe d’animation du périscolaire était absente et que cette absence pourrait se prolonger jusqu’au 18 décembre, début des vacances scolaires.",
+          "acteur": null,
+          "source": {
+            "url": "https://www.lefigaro.fr/actualite-france/soupcons-de-violences-sexuelles-a-l-ecole-lamarck-a-paris-la-totalite-de-l-equipe-periscolaire-a-ete-remplacee-20261210",
+            "acces": "libre",
+            "media": "Le Figaro",
+            "publie_le": "2026-12-10"
+          },
+          "date_nature": "evenement"
+        },
+        "justification": "Revue indépendante H11 : le remplacement de l’équipe et le mail sur son absence, issus du même article, apparaissaient comme deux étapes contradictoires ; réunis en une seule étape datée et attribuée."
+      },
       {
         "index": 7,
         "texte_avant": "Selon la Ville de Paris, les services municipaux ont été alertés dès avril par une famille de faits de violences entre enfants.",
@@ -132,6 +155,6 @@
     "Le parquet de Paris ne nomme pas l’école : le rapprochement avec l’école Lamarck repose sur la Ville de Paris et le collectif SOS Périscolaire (mêmes faits, même arrondissement, mêmes dates).",
     "Les sources lues ne précisent pas combien d’enfants sont concernés, ni si les plaintes déposées après celle de juin 2026 concernent d’autres enfants.",
     "Les sources lues ne mentionnent ni garde à vue ni mise en examen.",
-    "Le dossier repose sur 4 articles lus en accès libre (Le Figaro, deux articles ; BFMTV ; La Nouvelle République)."
+    "Le dossier repose sur deux articles lus en entier en accès libre (BFMTV ; La Nouvelle République) et sur deux articles du Figaro lus dans leur seule partie librement accessible : seuls les éléments figurant dans cette partie sont repris."
   ]
 }
