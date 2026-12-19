@@ -41,11 +41,25 @@ const RE_COLLECTIF = /\b(?:collectif|association|metoo|fondation|federation de p
 /** Qualité exploitable : une fonction, pas un fragment de phrase (« la semaine dernière, a claqué la porte… »). */
 const qualiteValide = (q) => !!q && q.length <= 120 && !/\b(?:a|ont|avait|est)\s+\p{L}+é\b/u.test(q) && !/^(?:la semaine|hier|aujourd|le jour|lors)/i.test(q);
 
+/**
+ * Qualités ÉTABLIES par une source (revue humaine), datées : une personne nommée dont l'extraction n'a pas retenu la fonction. La qualité ne vaut que pour une
+ * déclaration publiée dans la fenêtre [du, au] (une fonction change : candidate avant l'élection, autre chose après). La preuve est la source citée.
+ */
+export const QUALITES_ETABLIES = [
+  { acteur: /^rachida dati$/, du: '2025-09-01', au: '2026-03-22', qualite: 'candidate LR et MoDem à la mairie de Paris',
+    preuve: { media: 'CNEWS (dépêche AFP)', url: 'https://www.cnews.fr/france/2026-02-16/paris-neuf-animateurs-dune-ecole-maternelle-suspendus-pour-violences-physiques-et', publie_le: '2026-02-16',
+      extrait: 'La candidate LR et MoDem à la mairie de Paris Rachida Dati et une dizaine d’élus de son camp…' } },
+];
+/** Désignation nettoyée des débris d'extraction : « auprès de l'AFP l'avocat X » → « l'avocat X » ; « Rachida Dati qui » → « Rachida Dati ». */
+const nettoyer = (a) => String(a ?? '').trim().replace(/^aupr[eè]s de (?:l['’]\s?)?[A-Z]{2,}\s+/u, '').replace(/\s+qui(?:\s.*)?$/u, '').trim();
+
 /** Qui parle, et en quelle qualité ? → { acteur, qualite, famille: 'institution'|'avocat'|'collectif'|'prive'|'media', insuffisant: motif|null } */
 export function locuteur(f) {
   if (f.nature !== 'parole' || !f.parole) return { acteur: f.acteur ?? null, qualite: null, famille: 'institution', insuffisant: null };
   const p = paroleProjetee(f).parole;
-  const acteur = String(p.acteur ?? '').trim(), qualite = qualiteValide(p.qualite) ? p.qualite.trim() : null;
+  const acteur = nettoyer(p.acteur);
+  const etablie = QUALITES_ETABLIES.find((q) => q.acteur.test(norm(acteur)) && String(f.source?.publie_le ?? '') >= q.du && String(f.source?.publie_le ?? '') <= q.au);
+  const qualite = qualiteValide(p.qualite) ? p.qualite.trim() : etablie?.qualite ?? null;
   const a = norm(acteur), tout = `${a} ${norm(qualite)}`;
   if (f.source?.media && a === norm(f.source.media)) return { acteur, qualite, famille: 'media', insuffisant: 'le média est présenté comme locuteur (motivation judiciaire rapportée) : relève de la chronologie de la fiche' };
   if (!a || RE_DOCUMENT.test(a)) return { acteur, qualite, famille: null, insuffisant: 'un document (communiqué, plainte…) est présenté comme locuteur : auteur exact à identifier' };
@@ -53,7 +67,7 @@ export function locuteur(f) {
   if (RE_PRIVE.test(tout)) return { acteur, qualite, famille: 'prive', insuffisant: null };
   if (RE_AVOCAT.test(a)) return { acteur, qualite, famille: 'avocat', insuffisant: null };
   if (RE_COLLECTIF.test(tout)) return { acteur, qualite, famille: 'collectif', insuffisant: null };
-  if (RE_FONCTION_PUBLIQUE.test(`${acteur} ${qualite ?? ''}`) || /\b(?:parquet|maire|ville|mairie|prefet|ministre|senat|syndicat|rectorat|inspection)\b/.test(tout)) return { acteur, qualite, famille: 'institution', insuffisant: null };
+  if (RE_FONCTION_PUBLIQUE.test(`${acteur} ${qualite ?? ''}`) || /\b(?:parquet|maire|ville|mairie|prefet|ministre|senat|syndicat|rectorat|inspection|candidate?|elue?s?|depute|senateur|conseill)\w*/.test(tout)) return { acteur, qualite, famille: 'institution', insuffisant: null };
   // Nom propre sans fonction : la désignation existe, la qualité manque (relecture de la source pour la compléter avant toute proposition).
   if (/^\p{Lu}\p{Ll}+(?:[ -]\p{Lu}\p{Ll}+)+$/u.test(acteur) && !qualite) return { acteur, qualite, famille: null, insuffisant: 'personne nommée sans fonction établie : qualité à compléter avant toute proposition' };
   if (/^\p{Lu}\p{Ll}+(?: \(.*\))?$/u.test(acteur)) return { acteur, qualite, famille: 'prive', insuffisant: null };   // prénom seul : un particulier
@@ -95,6 +109,8 @@ function objetDejaRedige(f, de) {
 /** Formule close de l'extraction sans objet précis (« des mesures de renforcement de… ») ni date : insuffisante seule. */
 const generique = (f) => f.nature !== 'parole' && !f.date && /^selon la presse (?:la collectivite a mis en|des mesures)/.test(norm(f.libelle));
 /** Propre à UNE affaire (« cet animateur », « l'enfant », « à l'encontre d'un… ») : la parole reste sur la fiche, même d'une institution. */
+/** La parole porte sur la RÉPONSE PUBLIQUE ou le SYSTÈME (objet d'un dossier transversal), et pas seulement sur une affaire. */
+const RE_TRANSVERSAL = /\b(?:municipalite|ville de paris|la ville|mairie|perisco\w*|signalements?|institutions?|pouvoirs publics|education nationale|ministere|rectorat|recrutement|controles?|antecedents|deni|opacite|services d enquete|ampleur)\b/;
 const RE_SPECIFIQUE = /\b(?:cet animateur|cette ecole|cet etablissement|l enfant\b|a l encontre d un|son enfant|ce dossier|cette affaire|cet homme)\b/;
 
 /** Temporalité : une date/période extraite POSTÉRIEURE à la publication de la source est impossible (fait mal lu). */
@@ -128,7 +144,9 @@ export function passage(groupe, loc) {
   let texte;
   if (f.nature === 'parole') {
     const cit = paroleProjetee(f).parole.citations.map((c) => c.texte).join(' […] ');
-    texte = `Selon ${medias} (${jourFr(f.source.publie_le)}) : « ${cit} ». Position attribuée, rapportée par la presse ; elle n’établit pas un fait.`;
+    // Contexte : la parole est rapportée dans un article consacré à une affaire précise — elle est située, jamais généralisée.
+    const ctx = f.portee !== 'territoire' && f.etablissement ? `, dans un article consacré à l’affaire de l’${f.etablissement.charAt(0).toLowerCase()}${f.etablissement.slice(1)}` : '';
+    texte = `Selon ${medias} (${jourFr(f.source.publie_le)})${ctx} : « ${cit} ». Position attribuée, rapportée par la presse ; elle n’établit pas un fait.`;
   } else {
     texte = `${f.libelle.replace(/^Selon la presse, /, `Selon ${medias}, `).replace(/\.$/, '')}${f.territoire ? ` (${f.territoire})` : ''}${f.date ? `, le ${jourFr(f.date)}` : ''}.`;
   }
@@ -159,16 +177,19 @@ export function instruire(candidats, { slug, de, depuis = null, decidees = new M
     if (f.canal === 'publication_acteur' || (f.nature !== 'parole' && f.source?.media && norm(f.libelle).includes(norm(f.source.media)) && f.portee !== 'territoire')) { r('ACTEURS_DE_TERRAIN'); continue; }
     if (loc.famille === 'media') { r('FICHE_SEULEMENT', `${STATUTS.FICHE_SEULEMENT} — ${loc.insuffisant}`); continue; }
     if (loc.insuffisant) { r('ATTRIBUTION_INSUFFISANTE', `${STATUTS.ATTRIBUTION_INSUFFISANTE} — ${loc.insuffisant}`); continue; }
-    if (loc.famille === 'prive') { r('FICHE_SEULEMENT', `${STATUTS.FICHE_SEULEMENT} — témoignage individuel`); continue; }
-    if (loc.famille === 'avocat') { r('FICHE_SEULEMENT', `${STATUTS.FICHE_SEULEMENT} — propos d’avocat sur son dossier`); continue; }
-    if (loc.famille === 'collectif') { r('ACTEURS_DE_TERRAIN'); continue; }
+    // Aucune exclusion par CATÉGORIE de locuteur (GO 19/12) : élu, candidat, avocat, collectif ou parent, la même règle de PERTINENCE s'applique.
+    // Une parole hors institution n'entre au dossier que si elle porte sur la réponse publique ou le système (pas seulement sur cette affaire).
     if (f.portee !== 'territoire' && f.nature !== 'parole') { r('FICHE_SEULEMENT', `${STATUTS.FICHE_SEULEMENT} — ${f.nature} propre à l’établissement`); continue; }
-    if (f.nature === 'parole' && RE_SPECIFIQUE.test(norm((f.parole?.citations ?? []).map((c) => c.texte).join(' ')))) { r('FICHE_SEULEMENT', `${STATUTS.FICHE_SEULEMENT} — la parole vise cette affaire seulement`); continue; }
+    const cit = norm((f.parole?.citations ?? []).map((c) => c.texte).join(' '));
+    if (f.nature === 'parole' && RE_SPECIFIQUE.test(cit)) { r(loc.famille === 'collectif' ? 'ACTEURS_DE_TERRAIN' : 'FICHE_SEULEMENT', `${loc.famille === 'collectif' ? STATUTS.ACTEURS_DE_TERRAIN : STATUTS.FICHE_SEULEMENT} — la parole vise cette affaire seulement`); continue; }
+    if (f.nature === 'parole' && loc.famille !== 'institution' && !RE_TRANSVERSAL.test(cit)) {
+      r(loc.famille === 'collectif' ? 'ACTEURS_DE_TERRAIN' : 'FICHE_SEULEMENT', `${loc.famille === 'collectif' ? STATUTS.ACTEURS_DE_TERRAIN : STATUTS.FICHE_SEULEMENT} — la parole ne porte pas sur la réponse publique ni sur le système`); continue;
+    }
     if (generique(f)) { r('TROP_GENERIQUE'); continue; }
     const section = sectionDe(f, loc, de);
     const item = passage(g, loc);
     r('PROPOSABLE', STATUTS.PROPOSABLE, { section, item, hash: empreintePassage(slug, section.titre, item),
-      relire: { url: f.source?.url, attendu: f.nature === 'parole' ? (f.parole.citations ?? []).map((c) => c.texte) : [] } });
+      relire: { url: f.source?.url, urls: [...new Set(g.map((x) => x.source?.url).filter(Boolean))], attendu: f.nature === 'parole' ? (f.parole.citations ?? []).map((c) => c.texte) : [] } });
   }
   return { groupes: out };
 }

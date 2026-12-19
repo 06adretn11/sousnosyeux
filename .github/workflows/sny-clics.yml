@@ -100,6 +100,11 @@ jobs:
         env:
           SNY_PUBLICATION_DEPUIS: '2026-10-11T14:19:00Z'
         run: node scripts/proposer-publication.mjs --ecrire
+      # OPPORTUNITÉ éditoriale (jamais une publication) : sources officielles des sujets relues (+ Muse si son jeton est fourni) ; une proposition par
+      # empreinte (dedup_key), envoyée par la file ci-dessous. VALIDATE = brouillon seulement. Une panne n'arrête jamais le traitement des clics.
+      - name: Proposer les opportunités éditoriales (aucune publication)
+        continue-on-error: true
+        run: node scripts/proposer-opportunites.mjs --ecrire
       - name: Envoyer les propositions non encore envoyées (une seule fois chacune)
         id: notifier
         # Plafond de 3 par passage : s'il en reste, le passage est marqué « travail resté en plan » et le suivant (30 min) est complet.

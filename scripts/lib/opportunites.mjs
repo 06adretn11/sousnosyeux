@@ -23,21 +23,30 @@ const jour = (iso) => String(iso ?? '').slice(0, 10);
  */
 export const THEMES = [
   {
-    slug: 'loi-protection-des-enfants-2026',
-    sujet: 'Projet de loi relatif à la protection des enfants : ce qu’en disent les acteurs de terrain',
-    motif: /loi (?:integrale|relative a la protection des enfants|relatif a la protection des enfants|(?:de|pour la) protection de l.enfance)|projet de loi relatif a la protection des enfants|imprescriptibilite des viols/,
-    angle: 'Les acteurs de la protection de l’enfance réagissent à l’adoption par le Parlement du projet de loi relatif à la protection des enfants : ce qu’ils saluent, ce qu’ils jugent insuffisant, ce qu’ils demandent encore (dont la saisine du Conseil constitutionnel). Angle SNY : ce que le texte change, selon eux, pour les structures accueillant des mineurs — sans rien affirmer du texte au-delà de ce que les sources disent, et en vérifiant le texte adopté sur le site du Parlement avant rédaction.',
+    // Deux textes DISTINCTS (19/12/2026) : le projet de loi relatif à la protection des enfants (dossier Sénat pjl25-911, adopté définitivement le 17/12/2026)
+    // et la proposition de loi dite « intégrale » sur les violences sexuelles et sexistes (ppl26-045, en première lecture au Sénat). Jamais confondus.
+    slug: 'lois-protection-des-enfants-2026',
+    sujet: 'Protection des enfants : deux textes de loi, ce qui change pour les structures accueillant des mineurs',
+    motif: /loi (?:integrale|relative a la protection des enfants|relatif a la protection des enfants|(?:de|pour la) protection de l.enfance)|projet de loi relatif a la protection des enfants|reponse integrale au phenomene des violences sexuelles|imprescriptibilite des viols/,
+    angle: 'Expliquer deux textes distincts — le projet de loi relatif à la protection des enfants (adopté définitivement le 17/12/2026) et la proposition de loi dite « intégrale » sur les violences sexuelles et sexistes (en discussion au Sénat) — et ce qu’ils changent pour les crèches, écoles et accueils périscolaires, d’après les dossiers législatifs officiels ; puis les réactions sourcées des acteurs de terrain, chacune attribuée. Rien n’est affirmé sur un texte au-delà de sa source officielle ; les deux textes ne sont jamais confondus.',
+    // Actualité institutionnelle majeure : la source officielle, relue, suffit à faire remonter la proposition (sans attendre deux acteurs).
+    // `attendu` : le titre exact, qui doit être retrouvé dans la page relue.
+    sources_officielles: [
+      { libelle: 'Sénat — dossier législatif pjl25-911', url: 'https://www.senat.fr/dossier-legislatif/pjl25-911.html', attendu: 'Protection des enfants - Sénat' },
+      { libelle: 'Sénat — dossier législatif ppl26-045', url: 'https://www.senat.fr/dossier-legislatif/ppl26-045.html', attendu: 'Proposition de loi apportant une réponse intégrale au phénomène des violences sexuelles et sexistes' },
+    ],
   },
 ];
 const sansAccent = (s) => String(s ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
 export const themeDe = (texte) => THEMES.find((t) => t.motif.test(sansAccent(texte))) ?? null;
 
 /**
- * @param {object[]} signaux  { compte, permalien, publie_le, synthese, provenance, source_primaire_url, destination, acteur:{nom, identite_verifiee}|null, original:{ok, texte?, motif?} }
+ * @param {object[]} signaux  { compte, permalien, publie_le, synthese, provenance, source_primaire_url, destination, acteur:{id, nom, identite_verifiee}|null, original:{ok, texte?, motif?} }
+ * @param {{officielles?: Map<string, {ok:boolean, statut?:string}>}} o  résultat de la RELECTURE des sources officielles des sujets (url → lue, titre retrouvé)
  * @returns {{cartes:object[], rapport:{theme:string, statut:string, motif:string, acteurs:number, publications:number}[]}}
  */
-export function instruireOpportunites(signaux) {
-  const parTheme = new Map();
+export function instruireOpportunites(signaux, { officielles = new Map() } = {}) {
+  const parTheme = new Map(THEMES.filter((t) => t.sources_officielles?.length).map((t) => [t.slug, { t, s: [] }]));
   for (const s of signaux) {
     if (!DESTINATIONS_SIGNAL.has(s.destination)) continue;
     const t = themeDe(s.synthese); if (!t) continue;
@@ -46,35 +55,47 @@ export function instruireOpportunites(signaux) {
   }
   const cartes = [], rapport = [];
   for (const { t, s } of parTheme.values()) {
-    // Une voix = un compte. Un repartage (provenance « repartage ») ou un post qui ne fait que reprendre l'article d'un autre ne crée pas de voix.
-    const parCompte = new Map();
+    // Une voix = un ACTEUR du registre (organisme), à défaut un compte : le compte d'un dirigeant rattaché à son organisme ne fait pas une voix de plus.
+    // Un repartage (provenance « repartage ») ne crée pas de voix.
+    const parActeur = new Map();
     for (const x of s.sort((a, b) => String(a.publie_le).localeCompare(String(b.publie_le)))) {
       if (x.provenance === 'repartage') continue;
-      if (!parCompte.has(x.compte)) parCompte.set(x.compte, []);
-      parCompte.get(x.compte).push(x);
+      const k = x.acteur?.id ?? `@${x.compte}`;
+      if (!parActeur.has(k)) parActeur.set(k, []);
+      parActeur.get(k).push(x);
     }
-    const voix = [...parCompte.entries()].map(([compte, posts]) => {
-      const lus = posts.filter((p) => p.original?.ok);
-      const motif = !posts[0].acteur ? 'compte absent du registre des acteurs' : !posts[0].acteur.identite_verifiee ? 'identité du compte non vérifiée au registre' : !lus.length ? `original non lu (${posts[0].original?.motif ?? 'non tenté'})` : null;
+    const voix = [...parActeur.values()].map((posts) => {
+      const lus = posts.filter((p) => p.acteur?.identite_verifiee && p.original?.ok);
+      const compte = (lus[0] ?? posts[0]).compte;
+      const motif = !posts[0].acteur ? 'compte absent du registre des acteurs' : !posts.some((p) => p.acteur.identite_verifiee) ? 'identité du compte non vérifiée au registre' : !lus.length ? `original non lu (${posts[0].original?.motif ?? 'non tenté'})` : null;
       return { compte, posts, lus, motif, acteur: posts[0].acteur?.nom ?? `@${compte}` };
     });
     const prouvees = voix.filter((v) => !v.motif);
-    const base = { theme: t.slug, acteurs: parCompte.size, publications: s.length, repartages: s.filter((x) => x.provenance === 'repartage').length };
-    if (prouvees.length < 2) {
-      rapport.push({ ...base, statut: 'NON_INSTRUITE', motif: `${prouvees.length} acteur(s) prouvé(s) sur ${voix.length} (2 requis) : ${voix.filter((v) => v.motif).map((v) => `@${v.compte} — ${v.motif}`).join(' ; ')}`, voix: voix.map((v) => ({ compte: v.compte, motif: v.motif })) });
+    const offi = (t.sources_officielles ?? []).filter((x) => officielles.get(x.url)?.ok);
+    const base = { theme: t.slug, acteurs: parActeur.size, publications: s.length, repartages: s.filter((x) => x.provenance === 'repartage').length };
+    const ecartees = voix.filter((v) => v.motif).map((v) => `@${v.compte} — ${v.motif}`).join(' ; ');
+    // Convergence (≥ 2 acteurs prouvés) OU actualité institutionnelle établie par sa source officielle relue : l'un ou l'autre suffit.
+    // L'actualité institutionnelle exige TOUTES les sources officielles du sujet relues (une lecture en échec : nouvel essai au passage suivant, jamais une carte partielle).
+    const declarees = t.sources_officielles ?? [];
+    const toutesLues = declarees.length > 0 && offi.length === declarees.length;
+    if (prouvees.length < 2 && !toutesLues) {
+      const nonLues = (t.sources_officielles ?? []).map((x) => `${x.libelle} — ${officielles.get(x.url)?.statut ?? 'non relue'}`);
+      rapport.push({ ...base, statut: 'NON_INSTRUITE', motif: `${prouvees.length} acteur(s) prouvé(s) sur ${voix.length} (2 requis)${ecartees ? ` : ${ecartees}` : ''}${nonLues.length ? ` · source officielle non établie : ${nonLues.join(' ; ')}` : ''}`, voix: voix.map((v) => ({ compte: v.compte, motif: v.motif })) });
       continue;
     }
     const acteurs = prouvees.map((v) => ({ acteur: v.acteur, compte: v.compte, permalien: v.lus[0].permalien, publie_le: jour(v.lus[0].publie_le), dit: v.lus[0].original.texte, posts: v.lus.length }));
     const sources = prouvees.flatMap((v) => v.lus.map((p) => ({ compte: v.compte, permalien: p.permalien, publie_le: jour(p.publie_le) })));
     const limites = [
-      'Publications d’acteurs (positions), pas des faits établis : chaque propos reste attribué.',
-      ...(voix.length > prouvees.length ? [`${voix.length - prouvees.length} autre(s) compte(s) écarté(s) faute de preuve (${voix.filter((v) => v.motif).map((v) => `@${v.compte}`).join(', ')}).`] : []),
-      'Le contenu du texte de loi est à vérifier sur la source institutionnelle avant toute affirmation.',
+      ...(acteurs.length ? ['Publications d’acteurs (positions), pas des faits établis : chaque propos reste attribué.'] : ['Aucune réaction d’acteur prouvée à ce jour : les réactions s’ajoutent au brouillon seulement une fois l’identité vérifiée et l’original lu.']),
+      ...(ecartees ? [`Compte(s) écarté(s) faute de preuve : ${voix.filter((v) => v.motif).map((v) => `@${v.compte}`).join(', ')}.`] : []),
+      'Le contenu de chaque texte est à vérifier sur sa source officielle avant toute affirmation ; les deux textes ne sont jamais confondus.',
     ];
-    const carte = { slug: t.slug, sujet: t.sujet, angle: t.angle, acteurs, sources, publications: sources.length, limites, version: VERSION_OPPORTUNITES };
-    carte.hash = h(JSON.stringify([carte.slug, carte.angle, sources.map((x) => x.permalien).sort()]));
+    const carte = { slug: t.slug, sujet: t.sujet, angle: t.angle, type: prouvees.length >= 2 ? 'convergence' : 'actualite_institutionnelle',
+      officielles: toutesLues ? declarees.map(({ libelle, url }) => ({ libelle, url })) : [], acteurs, sources, publications: sources.length, limites, version: VERSION_OPPORTUNITES };
+    // Empreinte : sujet, angle, sources officielles DÉCLARÉES et publications prouvées — jamais l'issue d'une lecture (pas de nouvelle carte sur un échec réseau).
+    carte.hash = h(JSON.stringify([carte.slug, carte.angle, declarees.map((x) => x.url).sort(), sources.map((x) => x.permalien).sort()]));
     cartes.push(carte);
-    rapport.push({ ...base, statut: 'CARTE', motif: `${prouvees.length} acteurs prouvés, ${sources.length} publication(s) lue(s)`, hash: carte.hash });
+    rapport.push({ ...base, statut: 'CARTE', motif: `${offi.length} source(s) officielle(s) relue(s) · ${prouvees.length} acteur(s) prouvé(s), ${sources.length} publication(s) lue(s)`, hash: carte.hash });
   }
   return { cartes, rapport };
 }
@@ -92,8 +113,11 @@ export function redigerBrouillon(carte, { valide_le, proposition }) {
     '',
     `*${carte.angle}*`,
     '',
+    ...((carte.officielles ?? []).length ? ['## Les textes (sources officielles)', '', ...carte.officielles.map((o) => `- ${o.libelle} : ${o.url}`), '',
+      'Pour chaque texte : objet, étape législative et dispositions qui concernent les structures accueillant des mineurs, rédigés depuis sa source officielle seulement.', ''] : []),
     '## Ce que disent les acteurs',
     '',
+    ...(carte.acteurs.length ? [] : ['Aucune réaction d’acteur prouvée à ce jour (identité vérifiée et original lu).', '']),
     ...carte.acteurs.flatMap((a) => [`### ${a.acteur}`, '', `Dans une publication du ${jjFr(a.publie_le)}, ${a.acteur} écrit : « ${a.dit} »`, '', `Source : [publication originale](${a.permalien}) (@${a.compte}).`, '']),
     '## Ce qui reste à établir',
     '',
@@ -101,6 +125,7 @@ export function redigerBrouillon(carte, { valide_le, proposition }) {
     '',
     '## Sources',
     '',
+    ...(carte.officielles ?? []).map((o) => `- ${o.libelle} — ${o.url}`),
     ...carte.sources.map((s) => `- @${s.compte}, ${jjFr(s.publie_le)} — ${s.permalien}`),
     '',
   ].join('\n');

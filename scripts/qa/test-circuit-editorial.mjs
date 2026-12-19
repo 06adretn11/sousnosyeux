@@ -10,7 +10,8 @@ import { readFileSync, existsSync } from 'node:fs';
 process.env.SNY_DRY = '1'; delete process.env.TELEGRAM_BOT_TOKEN;
 const { instruire, appliquerPassage, passagePresent, regrouper, rapportConsolide, SECTION_MOBILISATIONS } = await import('../lib/instruction-dossier.mjs');
 const { instruireDossiers, relireSource, texteRapportStock } = await import('../lib/instruction-neon.mjs');
-const { instruireOpportunites, redigerBrouillon, themeDe } = await import('../lib/opportunites.mjs');
+const { instruireOpportunites, redigerBrouillon, themeDe, THEMES } = await import('../lib/opportunites.mjs');
+const { indexComptes } = await import('../lib/muse-inbox.mjs');
 const { fusionnerActeurs, acteurDepuisFait, parolesHorsActeurs, validerActeurs, compterPoints } = await import('../lib/acteurs-terrain.mjs');
 const { messageDossierMaj, messageOpportunite, messageDecision, boutons } = await import('../lib/discovery-messages.mjs');
 const { boutonValable, accuseVersion } = await import('../lib/telegram-clics.mjs');
@@ -53,8 +54,8 @@ await t('36 informations → 34 groupes, chacune avec UN statut et UN motif (auc
   assert.deepEqual(new Set(groupes.flatMap((g) => g.ids)), new Set(FAITS.map((f) => f.id)));
   assert.ok(groupes.every((g) => g.statut && g.motif));
 });
-await t('répartition : 3 proposables, 5 déjà dans le dossier, 12 fiche seulement, 2 acteurs de terrain, 11 attribution insuffisante, 2 temporalité, 1 générique', () => {
-  assert.deepEqual(parStatut(groupes), { PROPOSABLE: 3, DEJA_DANS_LE_DOSSIER: 5, FICHE_SEULEMENT: 12, ACTEURS_DE_TERRAIN: 2, ATTRIBUTION_INSUFFISANTE: 11, TEMPORALITE_A_VERIFIER: 2, TROP_GENERIQUE: 1 });
+await t('répartition : 8 informations proposables (6 propositions), 5 déjà dans le dossier, 10 fiche seulement, 2 acteurs de terrain, 8 attribution insuffisante, 2 temporalité, 1 générique', () => {
+  assert.deepEqual(parStatut(groupes), { PROPOSABLE: 8, DEJA_DANS_LE_DOSSIER: 5, FICHE_SEULEMENT: 10, ACTEURS_DE_TERRAIN: 2, ATTRIBUTION_INSUFFISANTE: 8, TEMPORALITE_A_VERIFIER: 2, TROP_GENERIQUE: 1 });
 });
 await t('tout le lot est du STOCK (validé avant la mise en service de l’instruction) — traité à part, jamais en avalanche', () => {
   assert.ok(groupes.every((g) => g.stock));
@@ -64,13 +65,16 @@ await t('regroupement : une même prise de parole reprise par 3 médias le même
   const triple = groupes.filter((g) => g.ids.length > 1);
   assert.equal(triple.length, 1); assert.equal(triple[0].ids.length, 3);
   const loc = new Set(triple[0].ids.map((i) => FAITS.find((f) => f.id === i).parole?.acteur)); assert.equal(loc.size, 1);
+  // Plan de formation : 3 informations de sources et de dates DIFFÉRENTES (JDD, 20 Minutes, Le Parisien) — jamais fusionnées, toutes « déjà dans le dossier ».
+  const formation = groupes.filter((g) => /plan de formation/.test(g.libelle));
+  assert.equal(formation.length, 3); assert.ok(formation.every((g) => g.ids.length === 1 && g.statut === 'DEJA_DANS_LE_DOSSIER'));
   // Même libellé, source différente : jamais fusionnés (preuve requise).
   const a = FAITS.find((f) => f.nature !== 'parole'); const b = { ...a, id: 'zz', source: { ...a.source, url: `${a.source.url}-autre` } };
   assert.equal(regrouper([a, b]).length, 2);
 });
 const P = groupes.filter((g) => g.statut === 'PROPOSABLE');
-await t('les 3 propositions : passage exact attribué, daté, sourcé — mobilisation (section NOUVELLE annoncée), maire de Paris (Ville), parquet (Suspensions)', () => {
-  assert.deepEqual(P.map((g) => g.ids[0]).sort(), ['72cb0bee848b', '9f260d306f1d', 'b514877763ae']);
+await t('les 6 propositions : passage exact attribué, daté, sourcé, situé — mobilisation (section NOUVELLE), maire de Paris, candidate à la mairie, parquet, deux avocats', () => {
+  assert.deepEqual(P.map((g) => g.ids[0]).sort(), ['0ac26ff1037b', '1fc817f2d0aa', '72cb0bee848b', '8fa2dbb40488', '9f260d306f1d', 'b514877763ae']);
   const sect = Object.fromEntries(P.map((g) => [g.ids[0], g.section]));
   assert.deepEqual(sect['9f260d306f1d'], { titre: SECTION_MOBILISATIONS, nouvelle: true });
   assert.equal(sect['72cb0bee848b'].nouvelle, false); assert.ok(DE.reponses.some((r) => r.titre === sect['72cb0bee848b'].titre));
@@ -83,25 +87,36 @@ await t('les 3 propositions : passage exact attribué, daté, sourcé — mobili
   const parole = P.find((g) => g.ids[0] === '72cb0bee848b');
   assert.equal(parole.item.niveau, 'position'); assert.match(parole.item.texte, /Position attribuée, rapportée par la presse ; elle n’établit pas un fait\.$/);
   assert.equal(parole.item.acteur, 'Emmanuel Grégoire, le maire de Paris');
+  assert.match(parole.item.texte, /dans un article consacré à l’affaire de l’école maternelle Saint-Dominique/, 'contextualisée : la parole est située');
+});
+await t('aucune exclusion par catégorie : élue/candidate et avocats éligibles s’ils parlent de la réponse publique ; une parole sur la seule affaire reste sur la fiche', () => {
+  const dati = P.find((g) => g.ids.length === 3);
+  assert.equal(dati.item.acteur, 'Rachida Dati, candidate LR et MoDem à la mairie de Paris', 'qualité établie par la source (CNEWS, dépêche AFP du 16/02/2026), désignation nettoyée');
+  assert.deepEqual(dati.item.sources.map((s) => s.media).sort(), ['CNEWS', 'Sud Ouest']);
+  assert.equal(P.find((g) => g.ids[0] === '1fc817f2d0aa').item.acteur, 'l\'avocat Arié Alimi', '« auprès de l’AFP » retiré');
+  assert.equal(groupes.find((g) => g.ids[0] === 'a1da1321b955').statut, 'FICHE_SEULEMENT', 'même avocate, propos sur la seule affaire');
+  // Hors de la fenêtre de la qualité établie (fonction datée) : attribution insuffisante, jamais une fonction supposée.
+  const hors = FAITS.filter((f) => dati.ids.includes(f.id)).map((f) => ({ ...f, source: { ...f.source, publie_le: '2026-06-01' } }));
+  assert.equal(instruire(hors, ctx).groupes[0].statut, 'ATTRIBUTION_INSUFFISANTE');
 });
 await t('décisions antérieures conservées : un fait déjà proposé (VALIDATE / REVIEW / REJECT ou en attente) n’est jamais relancé', () => {
   const decidees = new Map(P.flatMap((g) => g.ids.map((i) => [i, 'décision REJECT'])));
   const r = instruire(FAITS, { ...ctx, decidees });
   assert.equal(r.groupes.filter((g) => g.statut === 'PROPOSABLE').length, 0);
-  assert.equal(parStatut(r.groupes).DEJA_DECIDE, 3);
+  assert.equal(parStatut(r.groupes).DEJA_DECIDE, 8);
 });
 await t('rapport consolidé : UN message pour le stock (compteurs + motifs), jamais un par fait', () => {
   const r = rapportConsolide({ slug: 'paris-11e', titre: 'X', groupes });
-  assert.equal(r.faits, 36); assert.equal(r.stock, 36); assert.equal(r.proposables, 3); assert.equal(r.lignes.length, 7);
-  const txt = texteRapportStock({ ...r, propositions: 3 });
+  assert.equal(r.faits, 36); assert.equal(r.stock, 36); assert.equal(r.proposables, 6); assert.equal(r.lignes.length, 7);
+  const txt = texteRapportStock({ ...r, propositions: 6 });
   assert.ok(txt.length < 3900 && /instruction du stock/.test(txt) && /Aucun rappel unitaire ne sera renvoyé/.test(txt));
 });
 
 console.log('B. Branchement Neon (base factice) : rejeu, échec transitoire, relecture de la source');
-await t('1er passage : 3 propositions insérées (dedup_key dossier:<slug>:<empreinte>) + 1 rapport de stock journalisé ; aucun envoi réel', async () => {
+await t('1er passage : 6 propositions insérées (dedup_key dossier:<slug>:<empreinte>) + 1 rapport de stock journalisé ; aucun envoi réel', async () => {
   const b = fausseBase();
   const [r] = await instruireDossiers({ sql: b.sql, ...entree() });
-  assert.equal(r.propositions.length, 3); assert.equal(b.props.size, 3);
+  assert.equal(r.propositions.length, 6); assert.equal(b.props.size, 6);
   assert.ok([...b.props.keys()].every((k) => /^dossier:paris-11e:[0-9a-f]{16}$/.test(k)));
   assert.equal(b.journal.length, 1); assert.match(b.journal[0].cle, /^dossier-stock:paris-11e:[0-9a-f]{12}$/); assert.equal(b.journal[0].resultat, 'rapport_instruction');
   const p = [...b.props.values()][0].payload.dossier_maj;
@@ -111,21 +126,24 @@ await t('rejeu (passage suivant, double exécution) : 0 nouvelle proposition, 0 
   const b = fausseBase();
   await instruireDossiers({ sql: b.sql, ...entree() });
   const [r2] = await instruireDossiers({ sql: b.sql, ...entree() });
-  assert.equal(b.props.size, 3); assert.equal(b.journal.length, 1);
+  assert.equal(b.props.size, 6); assert.equal(b.journal.length, 1);
   assert.equal(r2.propositions.length, 0, 'faits déjà proposés : DEJA_DECIDE, rien de relancé');
 });
 await t('échec transitoire de lecture : aucune carte pour la source illisible, nouvel essai au passage suivant (sans doublon)', async () => {
   const b = fausseBase();
   const url = instruire(FAITS, ctx).groupes.find((g) => g.ids[0] === 'b514877763ae').relire.url;
   const [r1] = await instruireDossiers({ sql: b.sql, ...entree({ panne: new Set([url]) }) });
-  assert.equal(r1.propositions.length, 2); assert.equal(r1.groupes.find((g) => g.ids[0] === 'b514877763ae').statut, 'SOURCE_ILLISIBLE');
+  assert.equal(r1.propositions.length, 5); assert.equal(r1.groupes.find((g) => g.ids[0] === 'b514877763ae').statut, 'SOURCE_ILLISIBLE');
   const [r2] = await instruireDossiers({ sql: b.sql, ...entree() });
-  assert.equal(r2.propositions.length, 1); assert.equal(b.props.size, 3);
+  assert.equal(r2.propositions.length, 1); assert.equal(b.props.size, 6);
 });
 await t('citation absente de la source relue : aucune carte (jamais de citation non vérifiée)', async () => {
   const lu = await relireSource({ url: 'https://exemple.fr/a', attendu: ['une phrase jamais écrite'] }, lecteur({ corps: 'autre chose' }));
   assert.deepEqual(lu, { ok: false, statut: 'CITATION_NON_RETROUVEE' });
   assert.equal((await relireSource({ url: null }, lecteur())).statut, 'SOURCE_ILLISIBLE');
+  // Position reprise par plusieurs médias : la citation absente de la 1re page (accès partiel) est cherchée dans les autres sources du groupe.
+  const multi = async (url) => ({ ok: true, acces: 'libre', corps: url.endsWith('/b') ? 'la phrase exacte' : 'autre' });
+  assert.deepEqual(await relireSource({ urls: ['https://x.fr/a', 'https://x.fr/b'], attendu: ['la phrase exacte'] }, multi), { ok: true, acces: 'libre', url: 'https://x.fr/b' });
 });
 
 console.log('C. VALIDATE → incorporation : idempotence, double clic, GO concurrents, section disparue');
@@ -208,40 +226,75 @@ await t('le rappel brut unitaire a disparu : plus de texteADossier, la projectio
   assert.ok(src('scripts/project-evenements.mjs').includes('instruireDossiers'));
 });
 
-console.log('E. Opportunités de création éditoriale (Muse)');
+console.log('E. Opportunités de création éditoriale (Muse + actualité institutionnelle)');
 const sig = (compte, o = {}) => ({ compte, permalien: `https://www.instagram.com/p/${compte}${o.n ?? ''}/`, publie_le: o.le ?? '2026-12-17T10:00:00Z', destination: 'POSITION_GENERALE',
   synthese: 'Le Sénat adopte le projet de loi relatif à la protection des enfants ; imprescriptibilité des viols.', provenance: o.prov ?? 'original',
-  acteur: o.acteur === undefined ? { nom: `Collectif ${compte}`, identite_verifiee: true } : o.acteur, original: o.original ?? { ok: true, texte: `Texte original de ${compte}.` } });
-await t('sujet repéré par une expression précise (jamais « la loi » seule)', () => {
-  assert.equal(themeDe('Le projet de loi relatif à la protection des enfants adopté')?.slug, 'loi-protection-des-enfants-2026');
+  acteur: o.acteur === undefined ? { id: o.id ?? `org-${compte}`, nom: `Collectif ${compte}`, identite_verifiee: true } : o.acteur, original: o.original ?? { ok: true, texte: `Texte original de ${compte}.` } });
+const THEME = THEMES.find((x) => x.slug === 'lois-protection-des-enfants-2026');
+const toutesLues = new Map(THEME.sources_officielles.map((o) => [o.url, { ok: true, acces: 'libre' }]));
+await t('sujet repéré par une expression précise (jamais « la loi » seule) ; les deux textes (pjl25-911, ppl26-045) sont deux sources officielles distinctes', () => {
+  assert.equal(themeDe('Le projet de loi relatif à la protection des enfants adopté')?.slug, 'lois-protection-des-enfants-2026');
+  assert.equal(themeDe('Proposition de loi apportant une réponse intégrale au phénomène des violences sexuelles')?.slug, 'lois-protection-des-enfants-2026');
   assert.equal(themeDe('la loi est la loi'), null);
+  assert.deepEqual(THEME.sources_officielles.map((o) => o.url.match(/(pjl|ppl)[\d-]+/)[0]), ['pjl25-911', 'ppl26-045']);
 });
-await t('matière réelle du 18/12 (5 comptes, aucun prouvé) : AUCUNE carte, motif par compte', () => {
-  const r = instruireOpportunites(['mouv_enfants', 'arnaud_gallais', 'enfantbleu_lyon', 'intouchables2027'].map((c) => sig(c, { acteur: null })).concat([sig('metooecole', { acteur: { nom: 'MeTooEcole', identite_verifiee: false } })]));
+await t('matière réelle du 18/12 sans source officielle relue (5 comptes, aucun prouvé) : AUCUNE carte, motif par compte', () => {
+  const r = instruireOpportunites(['mouv_enfants', 'arnaud_gallais', 'enfantbleu_lyon', 'intouchables2027'].map((c) => sig(c, { acteur: null })).concat([sig('metooecole', { acteur: { id: 'metooecole', nom: 'MeTooEcole', identite_verifiee: false } })]));
   assert.equal(r.cartes.length, 0); assert.equal(r.rapport[0].statut, 'NON_INSTRUITE');
-  assert.match(r.rapport[0].motif, /0 acteur\(s\) prouvé\(s\) sur 5/); assert.match(r.rapport[0].motif, /identité du compte non vérifiée/);
+  assert.match(r.rapport[0].motif, /0 acteur\(s\) prouvé\(s\) sur 5/); assert.match(r.rapport[0].motif, /identité du compte non vérifiée/); assert.match(r.rapport[0].motif, /source officielle non établie/);
 });
-await t('repartages et posts multiples d’un même compte ne multiplient pas les voix', () => {
+await t('actualité institutionnelle : les sources officielles relues suffisent (sans deux acteurs) ; une lecture en échec → aucune carte ; empreinte indépendante de l’issue des lectures', () => {
+  const r = instruireOpportunites([], { officielles: toutesLues });
+  assert.equal(r.cartes.length, 1); const c = r.cartes[0];
+  assert.equal(c.type, 'actualite_institutionnelle'); assert.equal(c.acteurs.length, 0); assert.equal(c.officielles.length, 2);
+  const partiel = new Map([[THEME.sources_officielles[0].url, { ok: true }], [THEME.sources_officielles[1].url, { ok: false, statut: 'SOURCE_ILLISIBLE' }]]);
+  assert.equal(instruireOpportunites([], { officielles: partiel }).cartes.length, 0, 'jamais une carte partielle');
+  const avecVoix = instruireOpportunites([sig('a')], { officielles: toutesLues }).cartes[0];
+  assert.equal(avecVoix.acteurs.length, 1); assert.notEqual(avecVoix.hash, c.hash, 'une réaction prouvée nouvelle = nouvelle proposition');
+  const m = messageOpportunite({ opportunite: c });
+  assert.ok(m.length <= 3900 && /Actualité institutionnelle/.test(m) && /pjl25-911/.test(m) && /ppl26-045/.test(m) && /aucune prouvée/.test(m) && /BROUILLON/.test(m));
+  const b = redigerBrouillon(c, { valide_le: '2026-12-19', proposition: 'abcd1234' });
+  assert.ok(b.texte.includes('## Les textes (sources officielles)') && b.texte.includes('pjl25-911') && b.texte.includes('ppl26-045') && /statut: brouillon — NON PUBLIÉ/.test(b.texte));
+});
+await t('repartages, posts multiples d’un compte et comptes d’un MÊME organisme (dirigeant + association) ne multiplient pas les voix', () => {
   const r = instruireOpportunites([sig('a'), sig('a', { n: 2 }), sig('b', { prov: 'repartage' }), sig('c', { prov: 'repartage' })]);
   assert.equal(r.cartes.length, 0); assert.match(r.rapport[0].motif, /1 acteur\(s\) prouvé\(s\) sur 1/); assert.equal(r.rapport[0].repartages, 2);
+  const meme = instruireOpportunites([sig('mouv_enfants', { id: 'mouvenfants' }), sig('arnaud_gallais', { id: 'mouvenfants' })]);
+  assert.equal(meme.cartes.length, 0); assert.match(meme.rapport[0].motif, /1 acteur\(s\) prouvé\(s\) sur 1/);
 });
 await t('original non lu : la synthèse Muse ne vaut jamais preuve', () => {
   const r = instruireOpportunites([sig('a'), sig('b', { original: { ok: false, motif: 'jeton Meta absent' } })]);
   assert.equal(r.cartes.length, 0); assert.match(r.rapport[0].motif, /original non lu \(jeton Meta absent\)/);
 });
-await t('2 acteurs vérifiés et lus : carte (sujet, angle, acteurs, sources, limites, empreinte stable) ; message < 3900 ; VALIDATE = brouillon', () => {
+await t('convergence : 2 acteurs vérifiés et lus → carte (empreinte stable) ; message < 3900 ; VALIDATE = brouillon ; GO lié à l’empreinte', () => {
   const r = instruireOpportunites([sig('a'), sig('b'), sig('c', { acteur: null })]);
   assert.equal(r.cartes.length, 1); const c = r.cartes[0];
-  assert.equal(c.acteurs.length, 2); assert.ok(c.limites.some((l) => /@c/.test(l)));
+  assert.equal(c.type, 'convergence'); assert.equal(c.acteurs.length, 2); assert.ok(c.limites.some((l) => /@c/.test(l)));
   assert.equal(instruireOpportunites([sig('b'), sig('a'), sig('c', { acteur: null })]).cartes[0].hash, c.hash, 'empreinte indépendante de l’ordre');
   const m = messageOpportunite({ opportunite: c }); assert.ok(m.length <= 3900 && /BROUILLON/.test(m) && /Aucune page, aucun post, aucun sitemap/.test(m));
   const b = redigerBrouillon(c, { valide_le: '2026-12-19', proposition: 'abcd1234' });
-  assert.match(b.chemin, /^docs\/editorial\/brouillons\/loi-protection-des-enfants-2026-[0-9a-f]{16}\.md$/);
+  assert.match(b.chemin, /^docs\/editorial\/brouillons\/lois-protection-des-enfants-2026-[0-9a-f]{16}\.md$/);
   assert.match(b.texte, /statut: brouillon — NON PUBLIÉ/); assert.ok(b.texte.includes(`empreinte_brouillon: ${b.empreinte}`));
   assert.ok(b.texte.includes('« Texte original de a. »'), 'citation mot pour mot de l’original lu');
-  // Le GO de publication ne vaut que pour CETTE empreinte : une modification du texte change l'empreinte.
   const autre = redigerBrouillon({ ...c, angle: `${c.angle} (modifié)` }, { valide_le: '2026-12-19', proposition: 'abcd1234' });
   assert.notEqual(autre.empreinte, b.empreinte);
+});
+await t('registre : comptes vérifiés à la source (preuves et liens conservés) ; compte du dirigeant non démontré jamais indexé ; intouchables2027 en attente', () => {
+  const reg = JSON.parse(src('data/associations-watchlist.json'));
+  const idx = indexComptes(reg);
+  for (const [c, id] of [['metooecole', 'metooecole'], ['mouv_enfants', 'mouvenfants'], ['enfantbleu_lyon', 'enfant-bleu-lyon']]) {
+    assert.equal(idx.get(c)?.acteur_id, id); assert.equal(idx.get(c).identite_verifiee, true);
+    assert.ok(idx.get(c).organisme.identite_preuves.some((p) => p.compte === c && p.url && p.preuve));
+  }
+  assert.equal(idx.get('arnaud_gallais'), undefined); assert.equal(idx.get('intouchables2027'), undefined);
+  assert.ok(reg.organismes.find((o) => o.id === 'enfant-bleu') && reg.organismes.find((o) => o.id === 'enfant-bleu-lyon'), 'L’Enfant Bleu nationale et L’Enfant Bleu Lyon : deux acteurs distincts');
+});
+await t('CI : l’opportunité est proposée dans sny-clics avant l’envoi de la file, sans jeton Muse exposé, et une panne n’arrête pas les clics', () => {
+  const wf = src('.github/workflows/sny-clics.yml');
+  const i = wf.indexOf('node scripts/proposer-opportunites.mjs --ecrire');
+  assert.ok(i > 0 && i < wf.indexOf('telegram-v0.mjs notifier-nouvelles'));
+  assert.ok(/continue-on-error: true\n\s+run: node scripts\/proposer-opportunites\.mjs --ecrire/.test(wf));
+  assert.ok(!wf.includes('SNY_MUSE_INBOX_TOKEN'));
 });
 await t('aucune publication non autorisée : pas de route d’article, brouillons hors du site, aucun relais social ne lit les brouillons', () => {
   assert.ok(!src('scripts/publier-projection.sh').includes('web/src/pages/articles'));

@@ -18,12 +18,18 @@ export const hashDossierEditorial = (de) => createHash('sha256').update(JSON.str
 
 /** Relecture : la page source est-elle lisible et porte-t-elle la citation (mot pour mot, espaces et apostrophes normalisés) ? */
 export async function relireSource(relire, lireDocument) {
-  if (!relire?.url) return { ok: false, statut: 'SOURCE_ILLISIBLE', motif: 'aucune URL de source' };
-  let d; try { d = await lireDocument(relire.url, { reessayerEchecs: true }); } catch { d = { ok: false }; }
-  if (!d?.ok || d.acces === 'inaccessible') return { ok: false, statut: 'SOURCE_ILLISIBLE' };
-  const corps = norm(d.corps);
-  const manquantes = (relire.attendu ?? []).filter((c) => !corps.includes(norm(c).slice(0, 120)));
-  return manquantes.length ? { ok: false, statut: 'CITATION_NON_RETROUVEE' } : { ok: true, acces: d.acces };
+  // Une position reprise par plusieurs médias : chaque source du groupe est essayée ; la citation doit être retrouvée dans AU MOINS une page relue.
+  const urls = relire?.urls?.length ? relire.urls : relire?.url ? [relire.url] : [];
+  if (!urls.length) return { ok: false, statut: 'SOURCE_ILLISIBLE', motif: 'aucune URL de source' };
+  let lue = false;
+  for (const url of urls) {
+    let d; try { d = await lireDocument(url, { reessayerEchecs: true }); } catch { d = { ok: false }; }
+    if (!d?.ok || d.acces === 'inaccessible') continue;
+    lue = true;
+    const corps = norm(d.corps);
+    if ((relire.attendu ?? []).every((c) => corps.includes(norm(c).slice(0, 120)))) return { ok: true, acces: d.acces, url };
+  }
+  return { ok: false, statut: lue ? 'CITATION_NON_RETROUVEE' : 'SOURCE_ILLISIBLE' };
 }
 
 /** Décisions déjà données ou en attente sur des faits d'un dossier : id de fait → libellé de la décision. */
@@ -53,7 +59,7 @@ export async function instruireDossiers({ sql, aExaminer, faits, dossiers, lireS
       const lu = await relireSource(g.relire, lireDocument);
       if (!lu.ok) { g.statut = lu.statut; g.motif = lu.statut === 'SOURCE_ILLISIBLE' ? 'source originale non relue (inaccessible) : aucune carte, nouvel essai au passage suivant' : 'citation non retrouvée dans la source relue : aucune carte'; continue; }
       const payload = { dossier_maj: { slug, titre: dossiers[slug].titre, chemin: cheminDossier(slug), section: g.section, item: g.item, hash: g.hash, faits: g.ids, case_ids: g.case_ids,
-        stock: g.stock, base_hash: hashDossierEditorial(de), relecture: { url: g.relire.url, acces: lu.acces, citation_retrouvee: (g.relire.attendu ?? []).length > 0 }, version: 'instruction-dossier-1' } };
+        stock: g.stock, base_hash: hashDossierEditorial(de), relecture: { url: lu.url ?? g.relire.url, acces: lu.acces, citation_retrouvee: (g.relire.attendu ?? []).length > 0 }, version: 'instruction-dossier-1' } };
       propositions.push(payload.dossier_maj);
       if (!ecrire) continue;
       const [ins] = await sql`insert into new_case_proposals (dedup_key, recommendation, attach_case_id, payload)

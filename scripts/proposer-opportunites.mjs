@@ -15,7 +15,9 @@ import { resolve } from 'node:path';
 import * as M from './lib/muse-inbox.mjs';
 import { chargerRegistre } from './lib/sources-suivies.mjs';
 import * as V from './lib/veille-instagram.mjs';
-import { instruireOpportunites, themeDe } from './lib/opportunites.mjs';
+import { instruireOpportunites, themeDe, THEMES } from './lib/opportunites.mjs';
+import { relireSource } from './lib/instruction-neon.mjs';
+import { lireDocument } from './lib/fiche-sources.mjs';
 import { messageOpportunite } from './lib/discovery-messages.mjs';
 
 const A = process.argv.slice(2);
@@ -32,10 +34,12 @@ if (val('--muse-dir')) {
   const d = resolve(val('--muse-dir'));
   enregs = readdirSync(d).filter((f) => /^\d{4}-\d{2}-\d{2}\.md$/.test(f)).map((f) => ({ chemin: `instagram/${f}`, ...M.parserFichierMuse(readFileSync(resolve(d, f), 'utf8')) }));
 } else {
-  if (!process.env.SNY_MUSE_INBOX_TOKEN) { console.log('SNY_MUSE_INBOX_TOKEN absent : dépôt Muse non lu, aucune opportunité instruite (rien écrit).'); process.exit(0); }
+  if (!process.env.SNY_MUSE_INBOX_TOKEN) { console.log('SNY_MUSE_INBOX_TOKEN absent : dépôt Muse non lu (seules les sources officielles des sujets sont relues).'); enregs = []; }
+  else {
   const jours = M.joursALire(new Date().toISOString(), 7);
   const lus = await M.lireFichiersMuse({ jours, lire: (j) => M.lireDepotMuse({ jour: j, jeton: process.env.SNY_MUSE_INBOX_TOKEN }), maintenant: new Date().toISOString() });
   enregs = lus.map((e) => ({ chemin: e.chemin, ...(e.texte ? M.parserFichierMuse(e.texte) : { ok: false, motif: e.motif ?? e.resultat }) }));
+  }
 }
 // 2. Signaux transversaux (repérage existant), limités aux sujets suivis
 const signaux = [];
@@ -47,7 +51,7 @@ for (const e of enregs) {
     if (!themeDe(p.synthese)) continue;
     const a = comptes.get(p.compte_auteur);
     signaux.push({ compte: p.compte_auteur, permalien: p.permalien, publie_le: p.publie_le, synthese: p.synthese, provenance: p.provenance, source_primaire_url: p.source_primaire_url ?? null,
-      destination, acteur: a ? { nom: (a.organisme.alias || [])[0] || a.organisme.nom, identite_verifiee: a.identite_verifiee } : null });
+      destination, acteur: a ? { id: a.acteur_id, nom: (a.organisme.alias || [])[0] || a.organisme.nom, identite_verifiee: a.identite_verifiee } : null });
   }
 }
 // 3. Originaux : seulement pour les comptes d'identité vérifiée (budget et doctrine : un compte non vérifié ne produit jamais de voix)
@@ -66,8 +70,11 @@ for (const s of signaux) {
   s.original = ok ? { ok: true, texte: String(r.post.texte ?? r.post.legende ?? '').trim().slice(0, 600) } : { ok: false, motif: r.ok ? 'ORIGINAL_DIVERGENT' : r.motif };
   if (s.original.ok && !s.original.texte) s.original = { ok: false, motif: 'ORIGINAL_SANS_TEXTE' };
 }
-// 4. Instruction
-const { cartes, rapport } = instruireOpportunites(signaux);
+// 4. Sources officielles des sujets (actualité institutionnelle) : relues, titre exact retrouvé — sinon aucune carte sur cette seule base.
+const officielles = new Map();
+for (const t of THEMES) for (const o of t.sources_officielles ?? []) officielles.set(o.url, await relireSource({ url: o.url, attendu: [o.attendu] }, lireDocument));
+// 5. Instruction
+const { cartes, rapport } = instruireOpportunites(signaux, { officielles });
 for (const r of rapport) console.log(`· sujet ${r.theme} : ${r.statut} — ${r.acteurs} compte(s), ${r.publications} publication(s), ${r.repartages} repartage(s) · ${r.motif}`);
 if (!rapport.length) console.log('aucun signal transversal sur un sujet suivi');
 for (const c of cartes) {
