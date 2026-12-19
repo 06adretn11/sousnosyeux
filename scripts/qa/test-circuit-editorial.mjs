@@ -237,6 +237,13 @@ await t('sujet repéré par une expression précise (jamais « la loi » seule) 
   assert.equal(themeDe('Proposition de loi apportant une réponse intégrale au phénomène des violences sexuelles')?.slug, 'lois-protection-des-enfants-2026');
   assert.equal(themeDe('la loi est la loi'), null);
   assert.deepEqual(THEME.sources_officielles.map((o) => o.url.match(/(pjl|ppl)[\d-]+/)[0]), ['pjl25-911', 'ppl26-045']);
+  // senat.fr illisible depuis les runners GitHub (19/12) : chaque texte a un repli officiel sur assemblee-nationale.fr.
+  assert.ok(THEME.sources_officielles.every((o) => o.replis?.length && o.replis.every((u) => u.startsWith('https://www.assemblee-nationale.fr/'))));
+});
+await t('source officielle : Sénat illisible → repli Assemblée nationale relu ; motif d\'échec remonté sinon', async () => {
+  const an = async (url) => (url.includes('senat.fr') ? { ok: false, motif: 'HTTP 403' } : { ok: true, acces: 'libre', corps: 'Projet de loi relatif à la protection des enfants' });
+  assert.deepEqual(await relireSource({ urls: ['https://www.senat.fr/x', 'https://www.assemblee-nationale.fr/y'], attendu: ['Protection des enfants'] }, an), { ok: true, acces: 'libre', url: 'https://www.assemblee-nationale.fr/y' });
+  assert.deepEqual(await relireSource({ urls: ['https://www.senat.fr/x'], attendu: ['Protection des enfants'] }, an), { ok: false, statut: 'SOURCE_ILLISIBLE', motif: 'HTTP 403' });
 });
 await t('matière réelle du 18/12 sans source officielle relue (5 comptes, aucun prouvé) : AUCUNE carte, motif par compte', () => {
   const r = instruireOpportunites(['mouv_enfants', 'arnaud_gallais', 'enfantbleu_lyon', 'intouchables2027'].map((c) => sig(c, { acteur: null })).concat([sig('metooecole', { acteur: { id: 'metooecole', nom: 'MeTooEcole', identite_verifiee: false } })]));

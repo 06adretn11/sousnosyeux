@@ -32,8 +32,9 @@ export const THEMES = [
     // Actualité institutionnelle majeure : la source officielle, relue, suffit à faire remonter la proposition (sans attendre deux acteurs).
     // `attendu` : le titre exact, qui doit être retrouvé dans la page relue.
     sources_officielles: [
-      { libelle: 'Sénat — dossier législatif pjl25-911', url: 'https://www.senat.fr/dossier-legislatif/pjl25-911.html', attendu: 'Protection des enfants - Sénat' },
-      { libelle: 'Sénat — dossier législatif ppl26-045', url: 'https://www.senat.fr/dossier-legislatif/ppl26-045.html', attendu: 'Proposition de loi apportant une réponse intégrale au phénomène des violences sexuelles et sexistes' },
+      // replis : même texte sur le site de l'Assemblée nationale — senat.fr ne répond pas aux runners GitHub (SOURCE_ILLISIBLE en CI le 19/12, lisible en local).
+      { libelle: 'Sénat — dossier législatif pjl25-911', url: 'https://www.senat.fr/dossier-legislatif/pjl25-911.html', attendu: 'Protection des enfants', replis: ['https://www.assemblee-nationale.fr/dyn/actualites-accueil-hub/projet-de-loi-relatif-a-la-protection-des-enfants-adoption-du-projet-de-loi-compte-tenu-du-texte-de-la-commission-mixte-paritaire'] },
+      { libelle: 'Sénat — dossier législatif ppl26-045', url: 'https://www.senat.fr/dossier-legislatif/ppl26-045.html', attendu: 'réponse intégrale au phénomène des violences sexuelles et sexistes', replis: ['https://www.assemblee-nationale.fr/dyn/17/dossiers/apporter_reponse_integrale_phenomene_violences_sexuelles_sexistes_contre_femmes_enfants_17e'] },
     ],
   },
 ];
@@ -79,7 +80,7 @@ export function instruireOpportunites(signaux, { officielles = new Map() } = {})
     const declarees = t.sources_officielles ?? [];
     const toutesLues = declarees.length > 0 && offi.length === declarees.length;
     if (prouvees.length < 2 && !toutesLues) {
-      const nonLues = (t.sources_officielles ?? []).map((x) => `${x.libelle} — ${officielles.get(x.url)?.statut ?? 'non relue'}`);
+      const nonLues = (t.sources_officielles ?? []).map((x) => `${x.libelle} — ${officielles.get(x.url)?.statut ?? 'non relue'}${officielles.get(x.url)?.motif ? ` (${officielles.get(x.url).motif})` : ''}`);
       rapport.push({ ...base, statut: 'NON_INSTRUITE', motif: `${prouvees.length} acteur(s) prouvé(s) sur ${voix.length} (2 requis)${ecartees ? ` : ${ecartees}` : ''}${nonLues.length ? ` · source officielle non établie : ${nonLues.join(' ; ')}` : ''}`, voix: voix.map((v) => ({ compte: v.compte, motif: v.motif })) });
       continue;
     }
