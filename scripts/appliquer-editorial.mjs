@@ -12,10 +12,10 @@
 //   au passage suivant, une fois lu sur main. Aucune route, aucun post, aucun sitemap.
 // Sorties GitHub : change=true|false, dossiers=<slugs>.
 // =====================================================================
-import { readFileSync, writeFileSync, existsSync, mkdirSync, appendFileSync } from 'node:fs';
+import { readFileSync, writeFileSync, existsSync, mkdirSync, appendFileSync, readdirSync } from 'node:fs';
 import { connecter } from './lib/neon.mjs';
 import { appliquerPassage, passagePresent } from './lib/instruction-dossier.mjs';
-import { redigerBrouillon } from './lib/opportunites.mjs';
+import { redigerBrouillon, empreinteBrouillon } from './lib/opportunites.mjs';
 import { prevenirUneFois, esc } from './lib/prevenir.mjs';
 
 const ECRIRE = process.argv.includes('--ecrire');
@@ -51,18 +51,30 @@ for (const r of dues) {
     const b = redigerBrouillon(c, { valide_le: String(r.decided_at).slice(0, 10), proposition: id8 });
     const url = new URL(`../${b.chemin}`, import.meta.url);
     if (existsSync(url)) {
-      // Déposé par un passage précédent (le checkout est main) : annonce UNE fois avec le lien, puis clôture.
-      console.log(`· ${id8} : brouillon sur main — annoncé et clos`);
-      if (ECRIRE) {
-        await prevenirUneFois(sql, { cle: `brouillon:${c.hash}`, resultat: 'brouillon_pret', texte: `📝 <b>Brouillon d’article prêt</b> — ${esc(c.sujet)}\nhttps://github.com/${DEPOT}/blob/main/${b.chemin}\nEmpreinte du brouillon : ${esc(b.empreinte)}. Rien n’est publié : ni page, ni post, ni sitemap. La publication exigera ton GO sur CE texte ; toute modification exige un nouveau GO.` });
-        await clore(r.pid, ' · brouillon déposé');
-      }
+      // Déposé par un passage précédent (le checkout est main) : clôture. L'annonce porte sur le fichier lu (boucle ci-dessous).
+      console.log(`· ${id8} : brouillon sur main — clos`);
+      if (ECRIRE) await clore(r.pid, ' · brouillon déposé');
       continue;
     }
     console.log(`· ${id8} : ${ECRIRE ? 'rédige' : 'rédigerait'} ${b.chemin}`);
     if (ECRIRE) { mkdirSync(new URL('../docs/editorial/brouillons/', import.meta.url), { recursive: true }); writeFileSync(url, b.texte, 'utf8'); }
     ecrits++;
   }
+}
+// Brouillons sur main : chaque VERSION (empreinte calculée sur le fichier lu) est annoncée UNE fois, aperçu épinglé au commit lu.
+// L'aperçu, l'empreinte et le GO portent sur le même contenu exact. En-tête incohérent (texte modifié sans empreinte) : alerte, aucune annonce « prêt ».
+const DOSSIER_BROUILLONS = new URL('../docs/editorial/brouillons/', import.meta.url);
+const REF = process.env.GITHUB_SHA || 'main';
+for (const nom of existsSync(DOSSIER_BROUILLONS) ? readdirSync(DOSSIER_BROUILLONS).filter((f) => f.endsWith('.md')).sort() : []) {
+  const e = empreinteBrouillon(readFileSync(new URL(nom, DOSSIER_BROUILLONS), 'utf8'));
+  const apercu = `https://github.com/${DEPOT}/blob/${REF}/docs/editorial/brouillons/${nom}`;
+  console.log(`· brouillon ${nom} : empreinte ${e.calculee}${e.coherente ? '' : ` — EN-TÊTE INCOHÉRENT (déclarée ${e.declaree})`}`);
+  if (!ECRIRE) continue;
+  if (!e.coherente) {
+    await prevenirUneFois(sql, { cle: `brouillon-incoherent:${nom}:${e.calculee}`, resultat: 'bloquee', texte: `⚠️ <b>Brouillon à l’empreinte incohérente</b> — ${esc(e.titre)}\nDéclarée ${esc(String(e.declaree))}, calculée ${esc(e.calculee)} : aucun GO possible sur ce fichier tant que l’en-tête n’est pas recalculé.\n${apercu}` });
+    continue;
+  }
+  await prevenirUneFois(sql, { cle: `brouillon:${nom}:${e.calculee}`, resultat: 'brouillon_pret', texte: `📝 <b>Brouillon d’article prêt</b> — ${esc(e.titre)}\nAperçu (version exacte) : ${apercu}\nEmpreinte : <b>${esc(e.calculee)}</b>. Rien n’est publié : ni page, ni post, ni sitemap. La publication exigera ton GO sur CETTE empreinte ; toute modification produit une nouvelle empreinte, annoncée à son tour.` });
 }
 console.log(`appliquer-editorial : ${dues.length} décision(s) à suivre · ${ecrits} écriture(s)${ECRIRE ? '' : ' (à blanc)'}`);
 if (process.env.GITHUB_OUTPUT) appendFileSync(process.env.GITHUB_OUTPUT, `change=${ECRIRE && ecrits > 0}\ndossiers=${[...modifies].join(',')}\n`);

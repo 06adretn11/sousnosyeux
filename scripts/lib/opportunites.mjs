@@ -115,6 +115,20 @@ const jjFr = (d) => { const [y, m, j] = String(d).split('-'); const M = ['janvie
  * Rien n'est inventé : pas de citation hors des originaux lus, pas d'affirmation sur le texte de loi. L'empreinte du brouillon est inscrite en tête :
  * un GO de publication ne vaudra que pour CETTE empreinte (toute modification exige un nouveau GO).
  */
+/**
+ * Empreinte d'un brouillon TEL QU'IL EST SUR LE DISQUE (même règle que redigerBrouillon : sha256 du corps, après l'en-tête).
+ * Standard des fiches : l'aperçu, l'empreinte annoncée et le GO portent sur le même contenu exact — jamais sur une version recalculée.
+ * @returns {{declaree:string|null, calculee:string, titre:string, coherente:boolean}}
+ */
+export function empreinteBrouillon(texte) {
+  const t = String(texte).replace(/\r\n/g, '\n');
+  const fin = t.startsWith('---\n') ? t.indexOf('\n---\n', 4) : -1;
+  const corps = fin >= 0 ? t.slice(fin + 5) : t;
+  const declaree = (t.slice(0, Math.max(fin, 0)).match(/^empreinte_brouillon: (\w+)$/m) || [])[1] ?? null;
+  const calculee = h(corps);
+  return { declaree, calculee, titre: (corps.match(/^# (.+)$/m) || [])[1] ?? '', coherente: declaree === calculee };
+}
+
 export function redigerBrouillon(carte, { valide_le, proposition }) {
   const corps = [
     `# ${carte.sujet}`,
