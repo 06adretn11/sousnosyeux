@@ -2,7 +2,10 @@
 // Page éditoriale « Ressources pour les parents » (scripts/lib/pages-editoriales.mjs). Rédaction : data/pages-editoriales/ressources-parents.json.
 // Public : éléments `a_verifier` retirés. Brouillon : montrés avec leur marqueur et leur motif.
 // Le guide original est en vedette : bouton vers SA grille, jamais une copie ; aucun formulaire, score ou reproduction de la grille.
+// Revue du 19/12/2026 : trois parcours (préparer un échange · parler avec son enfant · vers qui se tourner), urgence toujours en tête,
+// appel à suivre SNY après le premier parcours et en fin de page. Aucune collecte : le modèle de message reste chez le parent.
 import AVerifier from './AVerifier.astro';
+import SuivreSNY from './SuivreSNY.astro';
 import { publiable, lienPage } from '../../../../scripts/lib/pages-editoriales.mjs';
 import { dateLongue } from '../../lib/etat-wording';
 import paris from '../../../../data/pages-editoriales/paris.json';
@@ -13,6 +16,7 @@ const p = brouillon ? brut : publiable(brut);
 const v = p.vedette;
 const lienParis = lienPage('paris', paris, { brouillon });
 const ext = { target: '_blank', rel: 'noopener noreferrer' };
+const lien = (l: any) => (l.interne === 'paris' ? (lienParis ? { ...l, url: lienParis, int: true } : null) : l);
 ---
 
 <div class="terr ressources" data-page="ressources-parents" data-statut={p.statut}>
@@ -29,10 +33,19 @@ const ext = { target: '_blank', rel: 'noopener noreferrer' };
       {p.urgence.source_17_112?.a_verifier && <AVerifier motif={p.urgence.source_17_112.a_verifier_motif} />}</p>
   </aside>
 
+  {p.parcours?.length > 0 && (
+    <nav class="parcours" aria-label="Trois parcours">
+      {p.parcours.map((x: any, i: number) => (
+        <a class="parcours-btn" href={`#${x.id}`}><span class="n">{i + 1}</span><span><strong>{x.titre}</strong><span class="parcours-txt">{x.texte}</span></span></a>
+      ))}
+    </nav>
+  )}
+
   {p.intro.map((t: string) => <p class="intro">{t}</p>)}
 
-  <section aria-labelledby="vedette-titre">
-    <h2>{v.rubrique}</h2>
+  <section id="preparer" class="bloc" aria-labelledby="h-preparer">
+    <h2 id="h-preparer">{p.preparer?.titre ?? v.rubrique}</h2>
+    {p.preparer?.intro && <p class="intro">{p.preparer.intro}</p>}
     <article class="vedette">
       <p class="type">{v.type} · <a href={`https://${v.site}/`} {...ext}>{v.site}</a></p>
       <h3 id="vedette-titre">{v.titre}</h3>
@@ -45,24 +58,97 @@ const ext = { target: '_blank', rel: 'noopener noreferrer' };
       <p class="credit">{v.credit}</p>
     </article>
 
-    <h3 class="sous">{p.themes.titre}</h3>
-    <ol class="themes">
-      {p.themes.items.map((t: any, i: number) => (
-        <li class="theme"><span class="n">{i + 1}</span><strong>{t.titre}.</strong> {t.texte}</li>
-      ))}
-    </ol>
-    <p class="note">{p.themes.limite}</p>
+    <div class="fiche-questions">
+      <h3 class="sous">{p.themes.titre}</h3>
+      <ol class="themes">
+        {p.themes.items.map((t: any, i: number) => (
+          <li class="theme"><span class="n">{i + 1}</span><strong>{t.titre}.</strong> {t.texte}</li>
+        ))}
+      </ol>
+      <p class="note">{p.themes.limite}</p>
+      <p class="note imprime-seul">{p.themes.pied_impression}</p>
+    </div>
+    {p.preparer?.imprimer_libelle && <p class="actions no-print"><button type="button" class="bouton sec" data-imprimer>{p.preparer.imprimer_libelle}</button></p>}
+
+    {p.preparer?.modele_mail && (
+      <details class="repli no-print">
+        <summary>{p.preparer.modele_mail.titre}</summary>
+        <div class="corps">
+          <p class="note">{p.preparer.modele_mail.consigne}</p>
+          <p class="modele" data-modele><strong>Objet :</strong> {p.preparer.modele_mail.objet}<br /><br />{p.preparer.modele_mail.texte.map((l: string) => <>{l}<br /></>)}</p>
+          <p class="actions"><button type="button" class="bouton sec" data-copier>Copier le message</button><span class="copie-ok" role="status" aria-live="polite"></span></p>
+        </div>
+      </details>
+    )}
+
+    {p.preparer?.collectif && (
+      <div class="encadre">
+        <h3 class="sous">{p.preparer.collectif.titre}</h3>
+        <p>{p.preparer.collectif.texte}</p>
+        <p class="actions">{p.preparer.collectif.liens.map(lien).filter(Boolean).map((l: any) => <a href={l.url} {...(l.int ? {} : ext)}>{l.libelle}{l.int ? ' →' : ' ↗'}</a>)}</p>
+      </div>
+    )}
   </section>
+
+  {p.suivre && <SuivreSNY titre={p.suivre.titre} texte={p.suivre.texte} />}
+
+  {p.parler && (
+    <section id="parler" class="bloc" aria-labelledby="h-parler">
+      <h2 id="h-parler">{p.parler.titre}</h2>
+      <p class="intro">{p.parler.intro}</p>
+      <article class={`vedette bd${p.parler.ressource.a_verifier ? ' a-verif' : ''}`}>
+        <p class="type">{p.parler.ressource.type}</p>
+        <h3>{p.parler.ressource.titre}</h3>
+        <p>{p.parler.ressource.presentation}</p>
+        <ul class="details">{p.parler.ressource.details.map((d: string) => <li>{d}</li>)}</ul>
+        <p class="actions">
+          <a class="bouton" href={p.parler.ressource.bouton_principal.url} {...ext}>{p.parler.ressource.bouton_principal.libelle} ↗</a>
+          {p.parler.ressource.liens.map((l: any) => <a href={l.url} {...ext}>{l.libelle} ↗</a>)}
+        </p>
+        <p class="credit">{p.parler.ressource.credit}</p>
+        {p.parler.ressource.a_verifier && <AVerifier motif={p.parler.ressource.a_verifier_motif} />}
+      </article>
+    </section>
+  )}
+
+  {p.vers_qui && (
+    <section id="vers-qui" class="bloc" aria-labelledby="h-vers-qui">
+      <h2 id="h-vers-qui">{p.vers_qui.titre}</h2>
+      <p class="intro">{p.vers_qui.intro}</p>
+      <div class="situations">
+        {p.vers_qui.situations.map((s: any) => (
+          <div class={`situation${s.a_verifier ? ' a-verif' : ''}`}>
+            <h3>{s.titre}</h3>
+            <ul>
+              {s.contacts.map((c: any) => (
+                <li class={c.a_verifier ? 'a-verif' : ''}>
+                  <strong>{c.nom}</strong>{c.portee && <span class="portee"> · {c.portee}</span>}
+                  {c.valeur && <> — <a href={c.href} {...(/^https?:/.test(c.href) ? ext : {})}>{c.valeur}</a></>}
+                  <span class="detail"> {c.detail}</span>
+                  {c.liens?.length > 0 && <span class="liens-c">{c.liens.map(lien).filter(Boolean).map((l: any) => <a href={l.url} {...(l.int ? {} : ext)}>{l.libelle}{l.int ? ' →' : ' ↗'}</a>)}</span>}
+                  {c.sources?.length > 0 && <span class="src"> Source : {c.sources.map((x: any, i: number) => <>{i > 0 && ' · '}<a href={x.url} {...ext}>{x.media}</a></>)}</span>}
+                  {c.a_verifier && <AVerifier motif={c.a_verifier_motif} />}
+                </li>
+              ))}
+            </ul>
+            {s.a_verifier && <AVerifier motif={s.a_verifier_motif} />}
+          </div>
+        ))}
+      </div>
+      <p class="note">{p.vers_qui.note}</p>
+    </section>
+  )}
 
   <section aria-label={p.complementaires.titre}>
     <h2>{p.complementaires.titre}</h2>
+    {p.complementaires.intro && <p class="intro">{p.complementaires.intro}</p>}
     <div class="cartes">
       {p.complementaires.items.map((c: any) => (
         <article class={`carte${c.a_verifier ? ' a-verif' : ''}`}>
           <p class="type">{c.type}</p>
           <h3>{c.nom}</h3>
           <p>{c.texte}</p>
-          <p class="actions">{c.liens.map((l: any) => <a href={l.url} {...ext}>{l.libelle} ↗</a>)}</p>
+          <p class="actions">{c.liens.map(lien).filter(Boolean).map((l: any) => <a href={l.url} {...(l.int ? {} : ext)}>{l.libelle}{l.int ? ' →' : ' ↗'}</a>)}</p>
           {c.a_verifier && <AVerifier motif={c.a_verifier_motif} />}
         </article>
       ))}
@@ -77,6 +163,8 @@ const ext = { target: '_blank', rel: 'noopener noreferrer' };
       : <p><a class="lien-fort" href="/territoires/">Dossiers et territoires →</a></p>}
   </section>
 
+  {p.suivre && <SuivreSNY titre={p.suivre.titre} texte={p.suivre.texte} variante="bas" />}
+
   <section aria-label={p.pourquoi.titre}>
     <h2>{p.pourquoi.titre}</h2>
     {p.pourquoi.paragraphes.map((t: string) => <p class="intro">{t}</p>)}
@@ -86,6 +174,22 @@ const ext = { target: '_blank', rel: 'noopener noreferrer' };
     </p>
   </section>
 </div>
+
+<script>
+  // Impression de la seule fiche de questions ; copie du modèle de message dans le presse-papiers (rien n'est envoyé ni enregistré).
+  document.querySelector('[data-imprimer]')?.addEventListener('click', () => {
+    document.body.classList.add('imprimer-questions');
+    window.print();
+    setTimeout(() => document.body.classList.remove('imprimer-questions'), 500);
+  });
+  document.querySelector('[data-copier]')?.addEventListener('click', async () => {
+    const el = document.querySelector('[data-modele]') as HTMLElement | null;
+    const ok = document.querySelector('.copie-ok');
+    if (!el) return;
+    try { await navigator.clipboard.writeText(el.innerText); if (ok) ok.textContent = ' Message copié.'; }
+    catch { if (ok) ok.textContent = ' Copie impossible : sélectionnez le texte.'; }
+  });
+</script>
 
 <style>
   .ressources { max-width: 860px; }
@@ -97,22 +201,48 @@ const ext = { target: '_blank', rel: 'noopener noreferrer' };
   .urgence-numeros { display: flex; gap: 8px; }
   .num { display: inline-block; min-width: 3rem; padding: 0.35rem 0.6rem; text-align: center; background: var(--red); color: #fff;
     font: 700 1.05rem var(--mono); text-decoration: none; }
-  .num:focus-visible, .bouton:focus-visible { outline: 3px solid #111; outline-offset: 2px; }
+  .num:focus-visible, .bouton:focus-visible, .parcours-btn:focus-visible { outline: 3px solid #111; outline-offset: 2px; }
   .urgence-texte { flex: 1 1 20rem; font-size: 0.9rem; line-height: 1.5; }
   .src { color: var(--muted); font-size: 0.8rem; }
+  .parcours { display: grid; gap: 8px; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); margin: -0.4rem 0 1.4rem; }
+  @media (max-width: 600px) { .parcours { gap: 6px; } .parcours-btn { padding: 0.55rem 0.7rem; } .parcours-txt { font-size: 0.78rem; } }
+  .parcours-btn { display: flex; gap: 10px; align-items: flex-start; padding: 0.75rem 0.85rem; background: #fff; border: 1px solid var(--border); border-left: 4px solid var(--red);
+    color: inherit; text-decoration: none; line-height: 1.35; }
+  .parcours-btn:hover { background: var(--bg-card); }
+  .parcours-btn .n { font: 700 1.1rem var(--mono); color: var(--red); }
+  .parcours-txt { display: block; font-size: 0.82rem; color: #55555b; margin-top: 2px; }
+  .bloc { scroll-margin-top: 80px; }
   .vedette { padding: 1.2rem 1.3rem; background: var(--bg-card); border: 1px solid var(--border); border-top: 4px solid var(--red); }
+  .vedette.bd { border-top-color: var(--orange, #d97706); }
   .vedette h3 { font: 700 clamp(1.25rem, 3.5vw, 1.6rem)/1.15 var(--display); margin: 0.2rem 0 0.6rem; }
   .vedette p { line-height: 1.6; }
+  .details { margin: 0 0 0.6rem; padding-left: 1.1rem; display: grid; gap: 4px; font-size: 0.92rem; line-height: 1.5; }
   .type { margin: 0; font: 0.7rem var(--mono); text-transform: uppercase; letter-spacing: 0.1em; color: var(--muted); }
   .actions { display: flex; flex-wrap: wrap; gap: 10px 18px; align-items: center; }
-  .bouton { display: inline-block; padding: 0.65rem 1rem; background: var(--red); color: #fff; font-weight: 700; text-decoration: none; }
+  .bouton { display: inline-block; padding: 0.65rem 1rem; background: var(--red); color: #fff; font-weight: 700; text-decoration: none; border: 0; font-size: 0.95rem; cursor: pointer; }
   .bouton:hover { background: #b81d2b; }
+  .bouton.sec { background: #fff; color: var(--red); border: 1px solid var(--red); }
+  .bouton.sec:hover { background: #fff3f4; }
   .credit { margin: 0.6rem 0 0; font-size: 0.82rem; color: #55555b; }
   .sous { font: 700 1.1rem var(--display); margin: 1.4rem 0 0.6rem; }
   .themes { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr)); }
   .theme { padding: 0.8rem 0.9rem; background: var(--bg-card); border: 1px solid var(--border); font-size: 0.9rem; line-height: 1.5; }
   .theme .n { display: inline-block; margin-right: 6px; font: 700 0.8rem var(--mono); color: var(--red); }
   .note { max-width: 760px; color: var(--muted); font-size: 0.84rem; line-height: 1.5; }
+  .imprime-seul { display: none; }
+  .repli { margin: 0.8rem 0; border: 1px solid var(--border); background: #fff; }
+  .repli > summary { cursor: pointer; padding: 0.7rem 0.9rem; font-weight: 700; }
+  .repli .corps { padding: 0 0.9rem 0.8rem; }
+  .modele { padding: 0.8rem; background: var(--bg-card); border-left: 3px solid var(--border); font-size: 0.9rem; line-height: 1.55; }
+  .copie-ok { font-size: 0.84rem; color: var(--green, #2d6a4f); }
+  .encadre { margin-top: 1rem; padding: 0.2rem 1rem 0.8rem; border: 1px solid var(--border); border-left: 4px solid var(--blue, #457b9d); background: #fff; }
+  .encadre .sous { margin-top: 0.8rem; }
+  .situations { display: grid; gap: 10px; }
+  .situation { padding: 0.8rem 0.9rem; background: var(--bg-card); border: 1px solid var(--border); border-top: 3px solid var(--red); }
+  .situation h3 { margin: 0 0 6px; font: 700 1rem var(--display); }
+  .situation ul { margin: 0; padding-left: 1.1rem; display: grid; gap: 6px; font-size: 0.9rem; line-height: 1.5; }
+  .situation .portee { font: 0.72rem var(--mono); text-transform: uppercase; color: var(--muted); }
+  .liens-c { display: inline-flex; flex-wrap: wrap; gap: 4px 12px; margin-left: 6px; }
   .cartes { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); }
   .carte { padding: 1rem 1.1rem; background: var(--bg-card); border: 1px solid var(--border); border-top: 3px solid var(--blue); }
   .carte h3 { font: 700 1.1rem var(--display); margin: 0.2rem 0 0.4rem; }
@@ -122,5 +252,12 @@ const ext = { target: '_blank', rel: 'noopener noreferrer' };
   @media (max-width: 600px) {
     .vedette { padding: 1rem; }
     .bouton { display: block; text-align: center; width: 100%; }
+  }
+  @media print {
+    :global(body.imprimer-questions *) { visibility: hidden; }
+    :global(body.imprimer-questions .fiche-questions), :global(body.imprimer-questions .fiche-questions *) { visibility: visible; }
+    :global(body.imprimer-questions .fiche-questions) { position: absolute; left: 0; top: 0; width: 100%; }
+    :global(body.imprimer-questions .imprime-seul) { display: block; }
+    .themes { grid-template-columns: 1fr; }
   }
 </style>

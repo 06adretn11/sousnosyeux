@@ -49,6 +49,38 @@ t('publiable : retire les éléments « à vérifier » (tableaux et objets), co
   }
   assert.ok(!JSON.stringify(publiable(PAGES['ressources-parents'])).includes('25 critères'), 'chiffre infirmé (26 relevés le 14/12)');
 });
+// ── Arbitrage H6 du 19/12/2026 : aucune source payante servie, sans exception (doctrine CLAUDE.md §3) ──────────────────────────────────
+t('H6 : aucune source payante ou partielle dans le contenu servi des deux pages ; une telle source servie bloque le GO', () => {
+  for (const [slug, page] of Object.entries(PAGES)) {
+    for (const s of toutesSources(publiable(page))) {
+      assert.notEqual(s.acces, 'partiel', `${slug} : ${s.media}`);
+      assert.ok(!/leparisien\.fr|lemonde\.fr|mediapart\.fr|liberation\.fr/.test(s.url) || s.acces === 'libre', `${slug} : ${s.url}`);
+    }
+  }
+  const p = go(PAGES.paris);
+  const avec = { ...p, cette_semaine: { titre: 'x', items: [{ date: '2026-12-19', texte: 'x', sources: [{ media: 'Le Parisien', url: 'https://www.leparisien.fr/a.php' }] }] } };
+  assert.ok(defautsPage(avec).some((d) => /titre payant/.test(d)), 'source d’un titre payant sans accès libre acceptée');
+  const partiel = { ...p, cette_semaine: { titre: 'x', items: [{ date: '2026-12-19', texte: 'x', sources: [{ media: 'X', acces: 'partiel', url: 'https://x.fr/a' }] }] } };
+  assert.ok(defautsPage(partiel).some((d) => /payante ou partielle/.test(d)), 'source partielle acceptée');
+  // Retiré du public = conservé avec son motif (trace) : jamais supprimé sans journal.
+  const retires = JSON.stringify(PAGES.paris).match(/Arbitrage H6 du 19\/12\/2026/g) ?? [];
+  assert.ok(retires.length >= 5, `retraits H6 tracés : ${retires.length}`);
+  assert.ok(fs.existsSync('docs/growth/JOURNAL_H6_19_12.md'), 'journal documentaire des retraits H6');
+});
+t('suivi des propositions : chaque item a une proposition attribuée et sourcée, des suites typées et sourcées, un reste à vérifier ; aucune causalité affirmée', () => {
+  const NAT = new Set(['loi_adoptee', 'loi_promulguee', 'decision', 'annonce', 'mise_en_oeuvre', 'recommandation', 'non_documente']);
+  const s = publiable(PAGES.paris).suivi;
+  assert.ok(s?.items?.length >= 3, 'section suivi');
+  assert.ok(/ne signifie pas que l’une a causé l’autre/.test(s.note), 'avertissement de non-causalité');
+  for (const it of s.items) {
+    assert.ok(it.proposition.acteur && it.proposition.sources.length && /^\d{4}-\d{2}-\d{2}$/.test(it.proposition.date), it.id);
+    for (const x of it.suites) { assert.ok(NAT.has(x.nature), `${it.id} : ${x.nature}`); assert.ok(x.sources.length, `${it.id} : suite sans source`); }
+    assert.ok(it.reste?.length > 20, `${it.id} : reste à vérifier`);
+    assert.ok(!/grâce à|à la suite de (sa|leur) demande|a obtenu|entendu par le législateur/i.test(JSON.stringify(it)), `${it.id} : causalité affirmée`);
+  }
+  // Une loi adoptée n'est jamais dite promulguée ni « en vigueur » sans source.
+  assert.ok(!/en vigueur depuis|est entrée en vigueur|promulguée le/.test(JSON.stringify(publiable(PAGES.paris))), 'loi présentée comme appliquée');
+});
 t('liens internes : jamais de lien public vers une page non servie ; brouillon → URL de brouillon', () => {
   assert.equal(lienPage('paris', { ...PAGES.paris, statut: 'a_valider' }), null);
   assert.equal(lienPage('paris', go(PAGES.paris)), '/territoires/paris/');

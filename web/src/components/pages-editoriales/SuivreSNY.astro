@@ -1,0 +1,28 @@
+---
+// Appel à suivre SNY (revue du 19/12/2026) : promesse éditoriale explicite + liens simples vers les comptes officiels (mêmes URL que Social.astro,
+// vérifiés le 04/12/2026). Aucun pop-up, aucun script tiers, jamais placé avant le bloc d'urgence.
+interface Props { titre: string; texte: string; variante?: 'haut' | 'bas' }
+const { titre, texte, variante = 'haut' } = Astro.props;
+const comptes = [
+  { href: 'https://www.instagram.com/sousnosyeux_org/', l: 'Instagram' },
+  { href: 'https://www.facebook.com/sousnosyeuxorg/', l: 'Facebook' },
+  { href: 'https://x.com/sousnosyeux_org', l: 'X' },
+];
+---
+<aside class={`suivre suivre--${variante}`} aria-label="Suivre SousNosYeux">
+  <p class="suivre-titre">{titre}</p>
+  <p class="suivre-texte">{texte}</p>
+  <p class="suivre-liens">
+    {comptes.map((c) => <a href={c.href} rel="me noopener noreferrer" target="_blank" data-suivre={c.l.toLowerCase()}>{c.l} ↗</a>)}
+  </p>
+</aside>
+
+<style>
+  .suivre { margin: 1rem 0 1.4rem; padding: 0.85rem 1rem; background: #f4f7fa; border: 1px solid #c9d6e2; border-left: 4px solid var(--blue, #457b9d); max-width: 860px; }
+  .suivre p { margin: 0; }
+  .suivre-titre { font-weight: 700; font-size: 1rem; }
+  .suivre-texte { margin-top: 2px !important; font-size: 0.88rem; line-height: 1.5; color: #3d3d42; }
+  .suivre-liens { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px !important; }
+  .suivre-liens a { display: inline-block; padding: 0.4rem 0.8rem; border: 1px solid var(--blue, #457b9d); color: var(--blue, #457b9d); font-weight: 700; font-size: 0.85rem; text-decoration: none; background: #fff; }
+  .suivre-liens a:hover, .suivre-liens a:focus-visible { background: var(--blue, #457b9d); color: #fff; }
+</style>

@@ -12,6 +12,7 @@ import { hashDossier, urlsDe } from './fiche-page.mjs';
 import { validerActeurs, compterPoints, CATEGORIE_DOCUMENT, fusionnerActeurs } from './acteurs-terrain.mjs';
 import { analyserDate } from './chronologie.mjs';
 import { validerCorrections, appliquerCorrections, dejaAppliquees } from './corrections-ciblees.mjs';
+import { validerRevision, appliquerRevision, integriteRevision } from './revision-redigee.mjs';
 
 export const TYPES_ADMIS = Object.freeze(['rencontre', 'courrier']);
 // Étapes de PRESSE rédigées (`deroule_presse`) : article lu, attribué (« Selon… »), daté par l'événement ou par l'article. Elles n'ont aucun effet sur l'état affiché.
@@ -84,10 +85,22 @@ export function composerEnrichissement({ approuve, patch, statutCarte = null, so
     if (!/^Selon /.test(x?.texte ?? '') || String(x.texte).length > 700 || !x?.titre || !x?.meta) refus.push('état : titre, meta et texte attribué (« Selon… », 700 caractères au plus) exigés');
   }
   refus.push(...validerActeurs(patch.acteurs_de_terrain));
-  if (!(patch.deroule_ajouts || []).length && !(patch.deroule_presse || []).length && !patch.inconnues && !patch.etat && !compterPoints(patch.acteurs_de_terrain)) refus.push('matière vide');
+  // RÉVISION RÉDIGÉE (19/12/2026, lib/revision-redigee.mjs) : retraits et remplacements d'étapes justifiés, source non admissible retirée, `faits` réattribué.
+  if (patch.revision !== undefined) {
+    const sourcesFiche = [...new Set([...urlsDe(approuve.d).map((s) => s.url), ...sourcesAffaire])];
+    refus.push(...validerRevision(approuve.d, patch.revision, { sourcesFiche, problemeDate, typesAdmis: TYPES_PRESSE }));
+  }
+  if (!(patch.deroule_ajouts || []).length && !(patch.deroule_presse || []).length && !patch.inconnues && !patch.etat && !compterPoints(patch.acteurs_de_terrain) && patch.revision === undefined) refus.push('matière vide');
   if (refus.length) return { ok: false, base, refus };
 
-  const dossier = structuredClone(approuve.d);
+  let dossier = structuredClone(approuve.d);
+  let revision = null;
+  if (patch.revision !== undefined) {
+    const r = appliquerRevision(approuve.d, patch.revision);
+    if (!integriteRevision(approuve.d, r.dossier, patch.revision)) return { ok: false, base, refus: ['intégrité : la révision a modifié un contenu non visé — refus (échec fermé)'] };
+    dossier = r.dossier;
+    revision = { retirees: r.retirees, sources_retirees: r.sources_retirees, remplacees: (patch.revision.remplacer_etapes || []).length };
+  }
   const deja = new Set((dossier.deroule || []).map(cleEtape));
   const ajouts = [...(patch.deroule_ajouts || []), ...(patch.deroule_presse || [])].filter((e) => !deja.has(cleEtape(e)));
   dossier.deroule = [...(dossier.deroule || []), ...ajouts];
@@ -102,5 +115,6 @@ export function composerEnrichissement({ approuve, patch, statutCarte = null, so
   }
   // Fusion (18/12/2026) : une matière nouvelle AJOUTE au bloc approuvé ; elle ne remplace jamais un acteur ni un point déjà approuvés.
   if (patch.acteurs_de_terrain) dossier.acteurs_de_terrain = fusionnerActeurs(dossier.acteurs_de_terrain, patch.acteurs_de_terrain);
-  return { ok: true, refus: [], dossier, ajouts, base, apres: hashDossier(dossier) };
+  if (patch.revision?.faits) dossier.faits = patch.revision.faits.texte;   // après `etat`, qui réécrit `faits`
+  return { ok: true, refus: [], dossier, ajouts, base, apres: hashDossier(dossier), ...(revision ? { revision } : {}) };
 }

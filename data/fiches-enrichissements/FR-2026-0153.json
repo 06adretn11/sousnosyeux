@@ -1,0 +1,137 @@
+{
+  "case_id": "FR-2026-0153",
+  "base_hash": "a44f7a483618fdc7",
+  "redige_le": "2026-12-19",
+  "motif": "GO d’Adrien du 19/12/2026 (finalisation Paris) : ne plus prêter au parquet un nom d’école qu’il n’a pas donné, dater la chronologie à la précision des sources, dédoublonner, réserve judiciaire explicite.",
+  "attention": [
+    {
+      "niveau": "majeur",
+      "texte": "Révision rédigée sans modèle (contrôle §3.2 du 15/12) : le parquet (BFMTV/AFP) parle d’« une école maternelle du 18e » sans la nommer ; le nom Lamarck est attribué à la Ville et au collectif SOS Périscolaire. État inchangé (« enquête »). Aucun nombre d’enfants (aligné sur la correction de données 035)."
+    },
+    {
+      "niveau": "mineur",
+      "texte": "Alerte d’avril : l’année n’est pas écrite par la source ; « vers avril 2026 » se déduit de la chronologie de la Ville (identification des agents en novembre 2026), d’où la date approximative."
+    }
+  ],
+  "revision": {
+    "retirer_etapes": [
+      {
+        "index": 12,
+        "texte_avant": "Selon BFMTV, le parquet de Paris a indiqué le vendredi 11 décembre 2026 qu'une enquête pour agressions sexuelles présumées était en cours dans une école maternelle du 18e arrondissement de Paris.",
+        "justification": "Doublon de l’étape du 11 décembre 2026 sur l’enquête du parquet (même source BFMTV), qui porte désormais l’information exacte."
+      },
+      {
+        "index": 13,
+        "texte_avant": "Le parquet de Paris a transmis ces informations le vendredi 11 décembre 2026.",
+        "justification": "Sans information propre (« le parquet a transmis ces informations ») : la communication du parquet est portée par l’étape du 11 décembre 2026."
+      }
+    ],
+    "remplacer_etapes": [
+      {
+        "index": 7,
+        "texte_avant": "Selon la Ville de Paris, les services municipaux ont été alertés dès avril par une famille de faits de violences entre enfants.",
+        "etape": {
+          "date": "2026-04",
+          "type": "signalement",
+          "texte": "Selon la Ville de Paris, les services municipaux ont été alertés dès avril par une famille de faits de violences entre enfants.",
+          "acteur": "Ville de Paris",
+          "source": {
+            "url": "https://www.lanouvellerepublique.fr/a-la-une/violences-sexuelles-dans-le-periscolaire-nouvelle-enquete-dans-une-ecole-maternelle-du-18e-arrondissement-a-paris-1797007368",
+            "acces": "libre",
+            "media": "La Nouvelle République",
+            "publie_le": "2026-12-11"
+          },
+          "date_nature": "approximative"
+        },
+        "justification": "Chronologie : l’alerte d’avril était rangée à la date de parution (11 décembre) ; datée à la précision de la source (approximative, année déduite de la chronologie de la Ville)."
+      },
+      {
+        "index": 8,
+        "texte_avant": "Selon la cofondatrice du collectif SOS périscolaire, une autre plainte a été déposée le mercredi 9 décembre 2026.",
+        "etape": {
+          "date": "2026-12-09",
+          "type": "plainte",
+          "texte": "Selon la cofondatrice du collectif SOS périscolaire, une autre plainte a été déposée le mercredi 9 décembre 2026.",
+          "acteur": null,
+          "source": {
+            "url": "https://www.lanouvellerepublique.fr/a-la-une/violences-sexuelles-dans-le-periscolaire-nouvelle-enquete-dans-une-ecole-maternelle-du-18e-arrondissement-a-paris-1797007368",
+            "acces": "libre",
+            "media": "La Nouvelle République",
+            "publie_le": "2026-12-11"
+          },
+          "date_nature": "evenement",
+          "sources_complementaires": [
+            {
+              "url": "https://www.bfmtv.com/police-justice/une-enquete-pour-agressions-sexuelles-en-cours-dans-une-ecole-maternelle-du-nord-de-paris_AD-202612110767.html",
+              "acces": "libre",
+              "media": "BFMTV",
+              "publie_le": "2026-12-11"
+            }
+          ]
+        },
+        "justification": "Chronologie : la plainte du mercredi 9 décembre 2026 est datée par la source ; elle n’est plus rangée à la date de parution."
+      },
+      {
+        "index": 9,
+        "texte_avant": "Selon le collectif SOS périscolaire, une plainte contre X a été déposée par des parents le 12 juin 2026 pour des faits de viol et agression sexuelle.",
+        "etape": {
+          "date": "2026-06-12",
+          "type": "plainte",
+          "texte": "Selon le collectif SOS périscolaire, une plainte contre X a été déposée par des parents le 12 juin 2026 pour des faits de viol et agression sexuelle.",
+          "acteur": null,
+          "source": {
+            "url": "https://www.lanouvellerepublique.fr/a-la-une/violences-sexuelles-dans-le-periscolaire-nouvelle-enquete-dans-une-ecole-maternelle-du-18e-arrondissement-a-paris-1797007368",
+            "acces": "libre",
+            "media": "La Nouvelle République",
+            "publie_le": "2026-12-11"
+          },
+          "date_nature": "evenement"
+        },
+        "justification": "Chronologie : la plainte du 12 juin 2026 est datée par la source ; elle n’est plus rangée en fin de chronologie."
+      },
+      {
+        "index": 10,
+        "texte_avant": "Selon le parquet de Paris, la brigade de protection des mineurs enquête sur des agressions sexuelles présumées à l'école maternelle Lamarck, dans le 18e arrondissement de Paris.",
+        "etape": {
+          "date": "2026-12-11",
+          "type": "enquete",
+          "texte": "Selon le parquet de Paris, cité par BFMTV, la brigade de protection des mineurs enquête sur des agressions sexuelles présumées sur mineur de 15 ans dans une école maternelle du 18e arrondissement, après une plainte de juin 2026 suivie de plusieurs signalements en novembre 2026 ; le parquet ne nomme pas l’école, que la Ville de Paris et le collectif SOS Périscolaire désignent comme l’école Lamarck.",
+          "acteur": "parquet de Paris",
+          "source": {
+            "url": "https://www.bfmtv.com/police-justice/une-enquete-pour-agressions-sexuelles-en-cours-dans-une-ecole-maternelle-du-nord-de-paris_AD-202612110767.html",
+            "acces": "libre",
+            "media": "BFMTV",
+            "publie_le": "2026-12-11"
+          },
+          "date_nature": "evenement",
+          "sources_complementaires": [
+            {
+              "url": "https://www.lanouvellerepublique.fr/a-la-une/violences-sexuelles-dans-le-periscolaire-nouvelle-enquete-dans-une-ecole-maternelle-du-18e-arrondissement-a-paris-1797007368",
+              "acces": "libre",
+              "media": "La Nouvelle République",
+              "publie_le": "2026-12-11"
+            }
+          ]
+        },
+        "justification": "Le parquet ne nomme pas l’école (BFMTV/AFP lu en entier le 15/12) : la phrase « selon le parquet … à l’école maternelle Lamarck » lui prêtait un nom qu’il n’a pas donné (RM-05)."
+      }
+    ],
+    "faits": {
+      "texte": "Selon la Ville de Paris et le collectif SOS Périscolaire, cités par BFMTV, deux agents du périscolaire de l’école maternelle Lamarck (Paris 18e) ont été suspendus pour suspicion de violences sexuelles envers des enfants ; selon le parquet de Paris, la brigade de protection des mineurs enquête sur des agressions sexuelles présumées dans une école maternelle du 18e arrondissement.",
+      "justification": "Chaque information attribuée à son locuteur : le nom de l’école à la Ville et au collectif, l’enquête au parquet."
+    }
+  },
+  "etat": {
+    "statut_affiche": "enquête",
+    "titre": "Enquête",
+    "meta": "11 décembre 2026 · Parquet de Paris",
+    "cat": "blue",
+    "texte": "Selon le parquet de Paris, cité par BFMTV, la brigade de protection des mineurs enquête sur des agressions sexuelles présumées sur mineur de 15 ans dans une école maternelle du 18e arrondissement, après une plainte de juin 2026 suivie de plusieurs signalements en novembre 2026."
+  },
+  "inconnues": [
+    "Le parquet de Paris ne nomme pas l’école : le rapprochement avec l’école Lamarck repose sur la Ville de Paris et le collectif SOS Périscolaire (mêmes faits, même arrondissement, mêmes dates).",
+    "Les sources lues ne précisent pas combien d’enfants sont concernés, ni si les plaintes déposées après celle de juin 2026 concernent d’autres enfants.",
+    "Les sources lues ne mentionnent ni garde à vue ni mise en examen.",
+    "Le dossier repose sur 4 articles lus en accès libre (Le Figaro, deux articles ; BFMTV ; La Nouvelle République)."
+  ]
+}

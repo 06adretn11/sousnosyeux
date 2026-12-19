@@ -23,6 +23,7 @@ const val = (f) => (process.argv.includes(f) ? process.argv[process.argv.indexOf
 const connus = {
   cases: new Set(JSON.parse(readFileSync(racine('data/cases.json'), 'utf8')).cases.map((c) => c.case_id)),
   hubs: new Set(readdirSync(racine('data/hub-matiere')).filter((f) => f.endsWith('.json')).map((f) => f.replace(/\.json$/, ''))),
+  pages: new Set(readdirSync(racine('data/pages-editoriales')).filter((f) => f.endsWith('.json')).map((f) => f.replace(/\.json$/, ''))),
 };
 const texteRegistre = readFileSync(racine(REGISTRE), 'utf8');
 const registre = lireBlocs(texteRegistre).filter((b) => b.id);

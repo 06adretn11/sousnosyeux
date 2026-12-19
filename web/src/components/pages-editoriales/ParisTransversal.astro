@@ -4,6 +4,7 @@
 // Affaires : CALCULÉES depuis data/cases.json (département « Paris » ; communes limitrophes exclues ; arrondissement inconnu affiché tel quel ; HOLD écartés).
 // Aucun ratio affaires SNY / enquêtes du parquet ; aucun rouge/vert de performance sur les statuts municipaux.
 import AVerifier from './AVerifier.astro';
+import SuivreSNY from './SuivreSNY.astro';
 import '../../styles/editorial.css';
 import { publiable, lienPage, estParisIntraMuros, arrondissement } from '../../../../scripts/lib/pages-editoriales.mjs';
 import { casesParIds, idsAffichables, libelleStatut, statutCat, statutCourant } from '../../lib/territoires';
@@ -28,6 +29,11 @@ const dateSrc = (s: any) => (s.publie_le ? `, ${libelleDate(s.publie_le, 'evenem
 // Provenance d'une lecture transmise (passage consulté par un tiers, pas par SNY) : dite en revue, jamais masquée dans les données.
 const prov = (s: any) => (brouillon && s.lecture === 'transmise' ? ' [passage transmis, non lu directement]' : '');
 const NATURE: Record<string, string> = { declaration: 'Déclaration', proposition: 'Proposition', decision: 'Décision adoptée', mise_en_oeuvre: 'Mise en œuvre', recommandation: 'Recommandation' };
+// Suivi des propositions (revue du 19/12) : nature de chaque suite documentée. Une suite n'établit jamais que la proposition en est la cause.
+const NATURE_SUITE: Record<string, string> = {
+  loi_adoptee: 'Loi adoptée (non promulguée)', loi_promulguee: 'Loi promulguée', decision: 'Décision adoptée', annonce: 'Annonce', mise_en_oeuvre: 'Mise en œuvre',
+  recommandation: 'Recommandation', non_documente: 'Aucune suite documentée',
+};
 const dateJalon = (j: any) => j.date_libelle ?? (/^\d{4}-\d{2}-\d{2}$/.test(j.date) ? dateLongue(j.date) : libelleDate(j.date, 'evenement'));
 
 // RÉFÉRENTIEL UNIQUE des réponses institutionnelles (arbitrage du 15/12) : celles déjà rédigées dans le dossier périscolaire parisien
@@ -56,6 +62,13 @@ const etat = (c: any) => {
   return `${libelleStatut(s, c.etat)}${appel ? ' — appel en cours' : ''}`;
 };
 const lienAffaire = (c: any) => (fichePubliee(c.case_id) ? { href: `/affaires/${c.case_id.toLowerCase()}/`, k: 'Fiche' } : { href: `/#affaire-${c.case_id.toLowerCase()}`, k: 'Sur la carte' });
+// Périmètre (revue du 19/12, H4) : la page parle du périscolaire, la liste couvre toutes les structures parisiennes. Deux groupes, par rôle de la
+// personne mise en cause (champ des données, jamais déduit du nom de l'établissement) ; aucune affaire retirée.
+const estAnimateur = (c: any) => c.role_mis_en_cause === 'animateur périscolaire';
+const groupesAffaires = [
+  { id: 'peri', titre: 'Affaires visant un animateur périscolaire', liste: affaires.filter(estAnimateur), role: false },
+  { id: 'autres', titre: 'Autres affaires documentées à Paris (autres rôles et autres structures)', liste: affaires.filter((c: any) => !estAnimateur(c)), role: true },
+].filter((g) => g.liste.length);
 
 // Pages liées : jamais de lien public vers une page non servie.
 const lienParents = lienPage('ressources-parents', parents, { brouillon });
@@ -73,23 +86,25 @@ const acteursAutres = p.collectifs.acteurs.filter((a: any) => a.secondaire);
 const arrConnus = new Set(affaires.map((c: any) => arrondissement(c)).filter(Boolean));
 const themesFaits = p.tableau.themes.filter((t: any) => t.ville?.statut === 'fait_selon_ville').length;
 const chiffres = [
-  { n: affaires.length, l: 'affaires suivies par SousNosYeux à Paris', lim: 'Couverture de SNY, pas un recensement des faits.' },
+  { n: affaires.length, l: 'affaires suivies par SousNosYeux à Paris', lim: `Toutes structures, dont ${affaires.filter(estAnimateur).length} visant un animateur périscolaire. Couverture de SNY, pas un recensement des faits.` },
   { n: arrConnus.size, l: 'arrondissements concernés', lim: 'Parmi les affaires dont l’arrondissement est connu.' },
   { n: p.tableau.themes.length, l: 'thèmes d’engagement suivis', lim: `Dont ${themesFaits} indiqué${themesFaits > 1 ? 's' : ''} « fait » par la Ville : déclaratif, non vérifié sur place.` },
   { n: acteursPrincipaux.length, l: 'collectifs et associations présentés', lim: 'Sélection selon l’apport documentaire, pas l’audience.' },
 ];
 // Chronologie de la Ville : les 5 jalons les plus récents restent visibles, les précédents sont repliés (aucun jalon retiré).
-const RECENTS = 5;
+const RECENTS = 3; // revue du 19/12 : la page doit rester lisible sur mobile ; le bloc « Depuis la dernière mise à jour » porte l'actualité
 const jalonsAnciens = jalons.slice(0, Math.max(0, jalons.length - RECENTS));
 const jalonsRecents = jalons.slice(Math.max(0, jalons.length - RECENTS));
 const sommaire = [
   { href: '#ville', t: 'Ce que fait la Ville' },
   ...(lienDossierPeri ? [{ href: '#approfondir', t: 'Approfondir : le dossier' }] : []),
   { href: '#tableau', t: 'Engagements et retours du terrain' },
+  ...(p.suivi?.items?.length ? [{ href: '#suivi', t: p.suivi.titre }] : []),
   { href: '#collectifs', t: 'Collectifs et associations' },
   ...(p.debats ? [{ href: '#debats', t: 'Débats publics' }] : []),
   { href: '#affaires', t: 'Les affaires' },
   { href: '#contacts', t: 'Contacts et orientation' },
+  ...(lienParents ? [{ href: lienParents, t: 'Ressources pour les parents →' }] : []),
 ];
 ---
 
@@ -98,13 +113,30 @@ const sommaire = [
   <p class="eyebrow">Paris · périscolaire</p>
   <h1>{p.h1}</h1>
   <p class="lede">{p.chapo}</p>
-  <p class="maj">Dernière mise à jour éditoriale : {dateLongue(p.redige_le)}.</p>
+  <p class="maj">{p.maj ? <>Mis à jour le {dateLongue(p.maj.date)} : {p.maj.resume}</> : <>Dernière mise à jour éditoriale : {dateLongue(p.redige_le)}.</>}</p>
 
   <aside class="acces" aria-label="Accès rapide — contacts">
     <p class="acces-num">{p.acces_rapide.numeros.map((n: any) => <a class={`num${n.libelle ? ' long' : ''}`} href={`tel:${n.tel}`}>{n.numero}</a>)}</p>
     <p class="acces-texte">{p.acces_rapide.texte} <a href="#contacts">Tous les contacts ↓</a>
       <span class="src">{p.coordonnees_verifiees_le ? ` Coordonnées vérifiées le ${dateLongue(p.coordonnees_verifiees_le)}.` : ' Coordonnées : vérification à consigner avant publication.'}</span></p>
   </aside>
+
+  {p.cette_semaine?.items?.length > 0 && (
+    <section class="semaine" aria-labelledby="h-semaine">
+      <h2 id="h-semaine" class="ed-k">{p.cette_semaine.titre}</h2>
+      <ul>
+        {p.cette_semaine.items.map((x: any) => (
+          <li class={x.a_verifier ? 'a-verif' : ''}>
+            <span class="ed-date">{dateLongue(x.date)}</span> {x.texte}
+            {x.lien && <a class="semaine-lien" href={x.lien.href}>{x.lien.t} ↓</a>}
+            <span class="src"> ({x.sources.map((s: any) => <a href={s.url} {...ext}>{s.media}{dateSrc(s)}</a>)})</span>
+            {x.a_verifier && <AVerifier motif={x.a_verifier_motif} />}
+          </li>
+        ))}
+      </ul>
+    </section>
+  )}
+  {p.suivre && <SuivreSNY titre={p.suivre.titre} texte={p.suivre.texte} />}
 
   <section class="ed-chiffres" aria-label="Chiffres clés">
     <p class="ed-k">En chiffres</p>
@@ -165,7 +197,7 @@ const sommaire = [
     <p class="legende"><span class="ed-bloc ville mini">Ce qu’indique la Ville</span> <span class="ed-bloc terrain mini">Retours du terrain</span> <span class="ed-bloc question mini">Question restant ouverte</span></p>
     <div class="themes">
       {p.tableau.themes.map((t: any) => ({ ...t, retours: (t.retours ?? []).length ? t.retours : [SANS_RETOUR] })).map((t: any, n: number) => (
-        <details class="theme ed-repli" open={n === 0}>
+        <details class="theme ed-repli" data-n={n}>
           <summary>
             <span class="t-titre">{t.theme}</span>
             <span class="t-meta"><span class="statut-ville">{STATUT_VILLE[t.ville.statut] ?? STATUT_VILLE.non_documente}</span>
@@ -205,6 +237,46 @@ const sommaire = [
     </div>
   </section>
 
+  {p.suivi?.items?.length > 0 && (
+    <section id="suivi" class="ed-ancre" aria-labelledby="h-suivi">
+      <h2 id="h-suivi">{p.suivi.titre}</h2>
+      <p class="texte">{p.suivi.texte}</p>
+      <ol class="suivi">
+        {p.suivi.items.map((it: any, n: number) => (
+          <li class={`suivi-item${it.a_verifier ? ' a-verif' : ''}`} data-suivi={it.id}>
+           <details class="suivi-repli" open={n === 0}>
+            <summary>
+              <span class="suivi-titre">{it.theme}</span>
+              <span class="suivi-resume">{it.proposition.acteur} ({dateLongue(it.proposition.date)}) → {it.suites.map((s2: any) => NATURE_SUITE[s2.nature] ?? s2.nature).join(' · ')}</span>
+            </summary>
+            <div class="suivi-etapes">
+              <div class="etape demande">
+                <p class="ed-k">Proposition · {dateLongue(it.proposition.date)}</p>
+                <p><strong>{it.proposition.acteur}.</strong> {it.proposition.texte}</p>
+                <p class="src">{it.proposition.sources.map((s: any) => <><a href={s.url} {...ext}>{s.media}{dateSrc(s)}</a>{prov(s) && <span class="prov">{prov(s)}</span>}</>)}</p>
+              </div>
+              {it.suites.map((s2: any) => (
+                <div class={`etape suite${s2.a_verifier ? ' a-verif' : ''}`}>
+                  <p class="ed-k">{NATURE_SUITE[s2.nature] ?? s2.nature} · {dateLongue(s2.date)}</p>
+                  <p><strong>{s2.acteur}.</strong> {s2.texte}</p>
+                  <p class="src">{s2.sources.map((s: any) => <a href={s.url} {...ext}>{s.media}{dateSrc(s)}</a>)}</p>
+                  {s2.a_verifier && <AVerifier motif={s2.a_verifier_motif} />}
+                </div>
+              ))}
+              <div class="etape reste ed-bloc question">
+                <p class="ed-k">Ce qui reste à vérifier</p>
+                <p>{it.reste}</p>
+              </div>
+            </div>
+           </details>
+            {it.a_verifier && <AVerifier motif={it.a_verifier_motif} />}
+          </li>
+        ))}
+      </ol>
+      <p class="note">{p.suivi.note}</p>
+    </section>
+  )}
+
   <section id="collectifs" class="ed-ancre" aria-labelledby="h-collectifs">
     <h2 id="h-collectifs">{p.collectifs.titre}</h2>
     <p class="texte">{p.collectifs.texte}</p>
@@ -214,15 +286,18 @@ const sommaire = [
           <p class="ed-k">{a.type} · {a.portee}</p>
           <h3>{a.nom}</h3>
           <p>{a.presentation}</p>
-          {a.apport?.sources?.length > 0 && <p class="src">Dernier apport : {a.apport.sources.map((s: any) => <a href={s.url} {...ext}>{s.media}{dateSrc(s)}</a>)}</p>}
-          {a.actions?.length > 0 && (
-            <ul class="actions">
+          {(a.actions?.length > 0 || a.apport?.sources?.length > 0) && (
+           <details class="actions-repli">
+            <summary>{a.actions?.length ? `Actions documentées (${a.actions.length}) et sources` : 'Sources'}{a.actions?.length ? ` · dernière : ${dateLongue(a.actions[0].date)}` : ''}</summary>
+            {a.apport?.sources?.length > 0 && <p class="src">Sources : {a.apport.sources.map((s: any) => <a href={s.url} {...ext}>{s.media}{dateSrc(s)}</a>)}</p>}
+            {a.actions?.length > 0 && <ul class="actions">
               {a.actions.map((x: any) => (
                 <li class={x.a_verifier ? 'a-verif' : ''}><span class="date">{dateLongue(x.date)}</span> — {x.texte}
                   {x.sources?.length > 0 && <span class="src"> ({x.sources.map((s: any) => <>{prov(s) && <span class="prov">{prov(s)}</span>}<a href={s.url} {...ext}>{s.media}</a></>)})</span>}
                   {x.a_verifier && <AVerifier motif={x.a_verifier_motif} />}</li>
               ))}
-            </ul>
+            </ul>}
+           </details>
           )}
           <p class="ed-liens">
             {a.liens.map((l: any, i: number) => <a class={i === 0 ? 'ed-bouton sec' : ''} href={l.url} {...ext}>{l.libelle} ↗</a>)}
@@ -250,6 +325,9 @@ const sommaire = [
       <h2 id="h-debats">{p.debats.titre}</h2>
       {p.debats.a_verifier && <AVerifier motif={p.debats.a_verifier_motif} />}
       <p class="texte">{p.debats.texte}</p>
+      <details class="ed-repli">
+      <summary>Interventions de {p.debats.personnes.filter((x: any) => (x.interventions ?? []).length > 0).length} élus et institutions</summary>
+      <div class="corps">
       <dl class="personnes">
         {p.debats.personnes.filter((x: any) => (x.interventions ?? []).length > 0).map((x: any) => (
           <div class="personne"><dt>{x.nom} <span class="cat">{x.fonction}</span></dt>
@@ -262,25 +340,32 @@ const sommaire = [
             ))}</div>
         ))}
       </dl>
+      </div>
+      </details>
     </section>
   )}
 
   <section id="affaires" class="ed-ancre" aria-labelledby="h-affaires">
     <h2 id="h-affaires">{p.affaires.titre}</h2>
     <p class="texte">{p.affaires.texte}</p>
-    <ul class="affaires" data-n={affaires.length}>
-      {affaires.map((c: any) => {
-        const l = lienAffaire(c);
-        return (
-          <li class="affaire" data-case={c.case_id}>
-            <span class="nom"><a href={l.href}>{c.etablissement}</a></span>
-            <span class="commune">{lieu(c)}</span>
-            <span class={`statut ed-statut ${statutCat(statutCourant(c))}`}>{etat(c)}</span>
-            <span class="kind">{l.k}</span>
-          </li>
-        );
-      })}
-    </ul>
+    {groupesAffaires.map((g) => (
+      <details class="ed-repli affaires-repli" id={`affaires-${g.id}`}>
+        <summary>{g.titre} <span class="ed-k">{g.liste.length}</span></summary>
+        <ul class="affaires" data-n={g.liste.length} data-groupe={g.id}>
+          {g.liste.map((c: any) => {
+            const l = lienAffaire(c);
+            return (
+              <li class="affaire" data-case={c.case_id}>
+                <span class="nom"><a href={l.href}>{c.etablissement}</a>{g.role && <span class="role"> · {c.type_structure} · {c.role_mis_en_cause}</span>}</span>
+                <span class="commune">{lieu(c)}</span>
+                <span class={`statut ed-statut ${statutCat(statutCourant(c))}`}>{etat(c)}</span>
+                <span class="kind">{l.k}</span>
+              </li>
+            );
+          })}
+        </ul>
+      </details>
+    ))}
     <p class="note">{p.affaires.note}</p>
     {liees.length > 0 && <p class="liens">Pages liées : {liees.map((x) => <a href={x.href}>{x.t} →</a>)}</p>}
   </section>
@@ -301,6 +386,15 @@ const sommaire = [
     {lienParents && <p><a class="lien-fort" href={lienParents}>Ressources pour les parents : s’informer et dialoguer avec l’école →</a></p>}
     <p class="note">{p.verifie_le ? `Sources et liens vérifiés le ${dateLongue(p.verifie_le)}.` : 'Sources et liens : vérification à consigner avant publication.'}</p>
   </section>
+
+  {p.suivre && <SuivreSNY titre={p.suivre.titre} texte={p.suivre.texte} variante="bas" />}
+
+  {p.journal?.length > 0 && (
+    <details class="ed-repli journal">
+      <summary>Journal des mises à jour <span class="ed-k">{p.journal.length}</span></summary>
+      <div class="corps"><ul>{p.journal.map((j: any) => <li><span class="ed-date">{dateLongue(j.date)}</span> — {j.texte}</li>)}</ul></div>
+    </details>
+  )}
 </div>
 
 <style>
@@ -361,6 +455,33 @@ const sommaire = [
   .contacts .val { display: flex; flex-wrap: wrap; gap: 4px 14px; overflow-wrap: anywhere; }
   .lien-fort { font-weight: 700; }
   .a-verif { outline: 2px dashed var(--orange); outline-offset: 3px; }
+  .semaine { margin: 0 0 0.6rem; padding: 0.8rem 0.9rem; background: var(--bg-card); border: 1px solid var(--border); border-top: 3px solid #1d1d1f; max-width: 860px; }
+  .semaine h2 { margin: 0 0 6px; }
+  .semaine ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; font-size: 0.92rem; line-height: 1.5; }
+  .semaine .ed-date { font: 700 0.78rem var(--mono); margin-right: 4px; }
+  .semaine-lien { margin-left: 4px; font-size: 0.82rem; }
+  .suivi { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; }
+  .suivi-item { padding: 0.8rem 0.9rem; background: var(--bg-card); border: 1px solid var(--border); border-left: 4px solid var(--blue, #457b9d); }
+  .suivi-theme { margin: 0 0 6px; font: 0.7rem var(--mono); text-transform: uppercase; letter-spacing: 0.1em; color: var(--muted); }
+  .suivi-etapes { display: grid; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); gap: 8px 12px; }
+  .etape { padding: 0.5rem 0.6rem; border: 1px solid var(--border); background: #fff; font-size: 0.88rem; line-height: 1.5; }
+  .etape p { margin: 0 0 4px; }
+  .etape .ed-k { font: 0.66rem/1.4 var(--mono); letter-spacing: 0.08em; text-transform: uppercase; color: #3d3d42; }
+  .etape.demande { border-top: 3px solid var(--blue, #457b9d); }
+  .etape.suite { border-top: 3px solid var(--green, #2d6a4f); }
+  .affaire .role { color: var(--muted); font-size: 0.78rem; }
+  .suivi-repli > summary { cursor: pointer; list-style: none; display: flex; flex-direction: column; gap: 2px; }
+  .suivi-repli > summary::-webkit-details-marker { display: none; }
+  .suivi-repli > summary::before { content: '＋ Voir le détail'; order: 3; font: 600 0.72rem var(--mono); color: var(--blue, #457b9d); margin-top: 4px; }
+  .suivi-repli[open] > summary::before { content: '－ Replier'; }
+  .suivi-repli[open] > summary { margin-bottom: 8px; }
+  .suivi-titre { font: 700 1rem var(--display); }
+  .suivi-resume { font-size: 0.84rem; color: #3d3d42; }
+  .actions-repli > summary { cursor: pointer; font: 600 0.78rem var(--mono); color: var(--blue, #457b9d); margin: 6px 0; }
+  .affaires-repli { margin: 0.6rem 0; }
+  .affaires-repli > summary { font-weight: 700; }
+  .journal { margin-top: 1rem; }
+  .journal ul { margin: 0; padding-left: 1.1rem; display: grid; gap: 4px; font-size: 0.86rem; }
   @media (max-width: 720px) {
     .cols { grid-template-columns: 1fr; }
     .affaire { grid-template-columns: 1fr auto; }

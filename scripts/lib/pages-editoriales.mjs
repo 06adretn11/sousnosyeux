@@ -17,6 +17,8 @@ export const PAGES_EDITORIALES = {
 };
 
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
+/** Titres majoritairement payants (arbitrage H6) : jamais servis sans `acces: 'libre'` explicite. */
+export const PAYANT = /^https:\/\/(www\.)?(leparisien\.fr|lemonde\.fr|mediapart\.fr|liberation\.fr|lexpress\.fr|lepoint\.fr|nouvelobs\.com|lesechos\.fr)\//i;
 /** Marqueur de travail jamais publiable : `{VARIABLE}` ou `[à compléter]`/`[date ...]`. */
 export const MARQUEUR = /\{[A-Z_]{3,}\}|\[(?:date|à compléter|a completer|TODO)[^\]]*\]/i;
 
@@ -31,6 +33,12 @@ export function defautsPage(page) {
   if (/Mediapart|Libération/.test(texte)) d.push('média exclu des pages éditoriales');
   if (/\d+\s+(enfants|élèves|victimes|fillettes|garçons)\b/i.test(texte)) d.push('décompte d’enfants');
   for (const s of toutesSources(page)) if (!/^https:\/\/[^\s]+$/.test(s.url ?? '')) d.push(`source sans URL https : ${s.media ?? '?'}`);
+  // Arbitrage H6 du 19/12/2026 (doctrine CLAUDE.md §3, sans exception) : aucune source payante ou partiellement accessible dans ce qui est servi.
+  // Une source d'un titre majoritairement payant n'est admise que marquée `acces: 'libre'` (article lu intégralement sans abonnement).
+  for (const s of toutesSources(publiable(page))) {
+    if (s.acces === 'partiel') d.push(`source payante ou partielle servie : ${s.media ?? '?'}`);
+    else if (PAYANT.test(s.url ?? '') && s.acces !== 'libre') d.push(`source d’un titre payant sans accès libre établi : ${s.media ?? '?'}`);
+  }
   if (page.statut === 'publie') {
     if (!DATE.test(page.verifie_le ?? '')) d.push('GO sans date de vérification des sources (verifie_le)');
     // Un marqueur dans un élément `a_verifier` sera retiré du rendu : seul celui qui serait servi bloque.
