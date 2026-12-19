@@ -6,9 +6,9 @@
 
 | Livrable | Fichier |
 |---|---|
-| Matrice juridique sourcée sur le **texte adopté n° 53** (38 dispositions : 26 retenues, 12 écartées avec motif ; v2 : 32/6) | `docs/editorial/matrices/lois-protection-des-enfants-2026.md` |
+| Matrice juridique sourcée sur le **texte adopté n° 53** (38 dispositions : 28 retenues, 10 écartées avec motif ; v2 : 32/6) | `docs/editorial/matrices/lois-protection-des-enfants-2026.md` |
 | Brouillon v3, six blocs, article vivant daté avec historique | `docs/editorial/brouillons/lois-protection-des-enfants-2026-df557b17591135ef.md` |
-| **Empreinte du brouillon v3** | **`db19f7272df1e741`**, calculée sur tout le texte sous l'en-tête (fin de ligne LF). Remplace `baa9a00f6118fe71` (v3 avant intégration de la PR 236 et de SOS Périscolaire) et `c22acd72403e60e9` (v2), qui ne valent plus. |
+| **Empreinte du brouillon v3** | **`d9f7ad44bed44f9b`**, calculée sur tout le texte sous l'en-tête (fin de ligne LF), après l'arbitrage du 19/12. Remplace `db19f7272df1e741` (v3 avant arbitrage), `baa9a00f6118fe71` (v3 avant intégration de la PR 236 et de SOS Périscolaire) et `c22acd72403e60e9` (v2), qui ne valent plus. |
 | Contrôles génériques des brouillons + porte de publication | `scripts/lib/brouillon-article.mjs`, `scripts/sceller-brouillon.mjs` |
 | Test bloquant (17 contrôles, rejeu de l'incident, réconciliation sur le texte adopté) | `scripts/qa/test-brouillons-articles.mjs` (inscrit dans `run-all.mjs`) |
 
@@ -97,7 +97,7 @@ Réactions officielles qui existaient avant la rédaction du brouillon : UNICEF 
 - **Amendements de la dernière lecture** (n° 1 à 13) : les n° 1, 8 et 9 touchent des lignes de la matrice (A4, A7) sans changer la mesure ni le calendrier décrits.
 - **L. 533-6 CGFP** (vérifié par le relecteur) : l'article explique qu'il s'agit d'une **demande** de suppression, possible après dix ans, et non d'un effacement automatique ; la loi porte ce délai à vingt ans pour les sanctions liées à des violences sur enfants.
 - **Imprescriptibilité et affaires anciennes** : l'article explique que la règle s'applique aux faits non encore prescrits à l'entrée en vigueur et qu'elle ne fait pas revivre des faits déjà prescrits (art. 112-2, 4° du code pénal), et renvoie vers un avocat ou une association d'aide aux victimes pour les cas anciens.
-- **Compteurs** : le « 45 dispositions / 36 citées » d'un message de travail était faux (aucun comptage outillé). Seul fait foi l'analyseur `lireMatrice`, vérifié par le test : v2 = 38 lignes, 32 retenues, 6 écartées ; v3 = 38 lignes, **26 retenues, 12 écartées** (A4, A5, C5, D3, D8, D11 ajoutées aux exclusions pour éviter l'inventaire législatif ; motifs écrits dans la matrice).
+- **Compteurs** : le « 45 dispositions / 36 citées » d'un message de travail était faux (aucun comptage outillé). Seul fait foi l'analyseur `lireMatrice`, vérifié par le test : v2 = 38 lignes, 32 retenues, 6 écartées ; v3 = 38 lignes, **28 retenues, 10 écartées** (A4, C5, D3, D8 écartées pour éviter l'inventaire législatif ; A5 et D11 réintégrées par l'arbitrage du 19/12 ; motifs écrits dans la matrice).
 
 ### Réactions
 
@@ -119,7 +119,11 @@ Pendant la finalisation, deux PR d'une autre session ont été fusionnées sur m
 
 - **PR 234** (`27c55e5d`) : `empreinteBrouillon` (empreinte calculée sur le fichier lu) et annonce Telegram de **chaque version** de brouillon, aperçu épinglé au commit lu. **Conservée telle quelle.** Elle corrige le même défaut que `lireBrouillon` : le test vérifie que les deux fonctions donnent **la même empreinte** (fichier de l'incident, article, fins de ligne Windows). Ajout de cette PR : dans la boucle d'annonce, `controlerBrouillon` s'applique au fichier lu ; un brouillon non conforme (ébauche, gabarit, section en double, promesse, réactions, matrice) déclenche « Brouillon non relisible en l'état », **jamais** « prêt ».
 - **PR 235** (`f3b38af5`) : « revue ciblée » de l'article, empreinte `b3e1e2ab30eff5b0`, titre « Crèches, écoles, périscolaire : ce que la nouvelle loi change pour protéger nos enfants ». Elle repose elle aussi sur le texte adopté n° 53, avec le bon ordre L. 551-2 / L. 551-3. Elle ne contient ni les six blocs demandés, ni les réactions (CNCDH, CNAPE / UNICEF France / GEPSo, Be Brave France), ni les mesures pour les victimes, ni la comparaison avec les crèches. Elle ne déclare ni `nature: article` ni matrice : les contrôles de cette PR la jugeraient non relisible.
-- **Choix proposé dans cette PR** : la v3 (`db19f7272df1e741`) **remplace** les versions `b3e1e2ab…` (PR 235) et `fff7aaea…` (PR 236) dans le même fichier, conformément au GO de finalisation (titre, six blocs, réactions). Ce choix reste à arbitrer à la relecture.
+- **Choix proposé dans cette PR** : la v3 (`d9f7ad44bed44f9b`) **remplace** les versions `b3e1e2ab…` (PR 235) et `fff7aaea…` (PR 236) dans le même fichier, conformément au GO de finalisation (titre, six blocs, réactions). Ce choix reste à arbitrer à la relecture.
 - **Repris de la PR 235** : rien dans le texte, car le contenu juridique concorde. Sa source Légifrance pour l'article 112-2 (`LEGIARTI000006417182`) peut servir à la confirmation humaine demandée en section 6.
 
 - **PR 236** (`2734da51`, fusionnée pendant l'ouverture de cette PR) : resource la règle des prescriptions acquises par le rapport d'information du Sénat n° 338 (2006-2007). **Reprise dans la v3** après relecture du rapport : même citation, même source, plus le lien Légifrance de l'article 112-2.
+
+## 9. Arbitrage éditorial du 19/12/2026
+
+La v3 de la PR 237 est retenue comme version de référence, en remplacement de la PR 236. Dix corrections ciblées ont été appliquées sans réécrire le reste ; leur liste et leurs sources figurent dans la matrice (section « Arbitrage éditorial du 19/12/2026 »). Les réactions des acteurs, dont SOS Périscolaire, sont conservées.

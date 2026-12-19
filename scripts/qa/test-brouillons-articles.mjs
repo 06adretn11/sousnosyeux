@@ -86,8 +86,8 @@ await t('matrice : une disposition retenue absente de l’article, ou une ligne 
   assert.ok(anomalies((x) => x.replace("l'identité et de la fonction", "l'identité")).includes('MATRICE'), 'information des parents (B4) retirée');
   const m = lireMatrice(src('docs/editorial/matrices/lois-protection-des-enfants-2026.md'));
   assert.equal(m.length, 38, `${m.length} lignes`);
-  assert.equal(m.filter((l) => l.ancre).length, 26, 'dispositions retenues');
-  for (const id of ['A2', 'A7', 'A10', 'B1', 'B4', 'C1', 'C2', 'D1', 'D2', 'D4']) assert.ok(m.find((l) => l.id === id)?.ancre, `${id} retenue`);
+  assert.equal(m.filter((l) => l.ancre).length, 28, 'dispositions retenues');
+  for (const id of ['A2', 'A5', 'A7', 'A10', 'B1', 'B4', 'C1', 'C2', 'D1', 'D2', 'D4', 'D11']) assert.ok(m.find((l) => l.id === id)?.ancre, `${id} retenue`);
   assert.ok(m.filter((l) => !l.ancre).every((l) => l.motif), 'chaque exclusion motivée');
 });
 await t('réconciliation sur le texte adopté n° 53 (GO finalisation du 19/12)', () => {
