@@ -108,8 +108,12 @@ t('appliquerCorrections ne touche pas son entrée', () => { const avant = JSON.s
 
 console.log('\n4. Message Telegram : champ, avant/après exacts, justification, source');
 const c = { case_id: 'FR-2026-0002', commune: 'Paris 10e', etablissement: 'École Aqueduc', statut_judiciaire: 'enquête', sources: [] };
-const generation = { contrat: 'enrichissement-redige-1', modele: 'aucun', genere_le: '2026-12-18', qualification: 'A_REVOIR', blocages: [], attention: [], sources: [], ecartes: [], corrections: R.corrections };
-const payload = payloadFiche({ c, dossier: { hub: null, d: R.dossier, verifie_le: '2026-12-18' }, precedent: { hub: null, d: D }, sourcesNeon: [], nbEvenements: 0, previewBase: null, generation });
+// Forme RÉELLE de la proposition 3e4be5a4 (18/12, refusée par Telegram : « message is too long ») : deux points à trancher + lien d'aperçu.
+const attention = [
+  { niveau: 'majeur', code: 'MATIERE_REDIGEE', texte: 'Matière rédigée (sans modèle) : Correction ciblée RM-20261218-03 : année 2025 ajoutée après « 14 octobre » dans les deux passages ambigus (premier cas de recette).' },
+  { niveau: 'majeur', code: 'CORRECTION_CIBLEE', texte: 'Correction ciblée de 2 passage(s), sans autre changement (intégrité vérifiée) : faits, deroule[0].texte' }];
+const generation = { contrat: 'enrichissement-redige-1', modele: 'aucun', genere_le: '2026-12-18', qualification: 'A_REVOIR', blocages: [], attention, sources: [], ecartes: [], corrections: R.corrections };
+const payload = payloadFiche({ c, dossier: { hub: null, d: R.dossier, verifie_le: '2026-12-18' }, precedent: { hub: null, d: D }, sourcesNeon: [], nbEvenements: 0, previewBase: 'https://github.com/06adretn11/sousnosyeux/blob/main/docs/industrialisation/fiches-generees', generation });
 const msg = messageFiche(payload);
 t('MISE À JOUR : la version publique reste en ligne jusqu’au GO', () => { assert.match(msg, /MISE À JOUR DE FICHE À APPROUVER/); assert.match(msg, /reste EN LIGNE tant que vous n’approuvez pas/); });
 t('chaque correction : champ, passage entier avant et après, modification, justification entière, source', () => {
@@ -119,11 +123,29 @@ t('chaque correction : champ, passage entier avant et après, modification, just
     assert.ok(msg.includes(`Après : « ${k.passage_apres} »`), `passage après exact (${k.champ})`);
   }
   assert.match(msg, /Modification : « a été fait le 14 octobre\. » → « a été fait le 14 octobre 2025\. »/);
-  assert.ok(msg.includes(`Justification : ${C1.justification}`));
-  assert.ok(msg.includes(`Source : Le Figaro (2025-11-07) → ${SOURCE.url}`));
+  // Justification et source communes aux deux passages : dites UNE fois, entières.
+  assert.ok(msg.includes(`Justification (commune aux 2 passages) : ${C1.justification}`));
+  assert.equal(msg.split(C1.justification).length - 1, 1, 'justification commune répétée');
+  assert.equal(msg.split(`Source : Le Figaro (2025-11-07) → ${SOURCE.url}`).length - 1, 1, 'source commune absente ou répétée');
+});
+t('justifications distinctes : chacune reste sous son passage, entière', () => {
+  const autres = R.corrections.map((k, i) => ({ ...k, justification: `${k.justification} [motif ${i + 1}]` }));
+  const m2 = messageFiche(payloadFiche({ c, dossier: { hub: null, d: R.dossier, verifie_le: '2026-12-18' }, precedent: { hub: null, d: D }, sourcesNeon: [], nbEvenements: 0, previewBase: null, generation: { ...generation, corrections: autres } }));
+  for (const k of autres) assert.ok(m2.includes(`  Justification : ${k.justification}`), k.champ);
+  assert.doesNotMatch(m2, /commune aux/);
 });
 t('situation judiciaire annoncée inchangée ; aucun ajout ni retrait d’étape', () => { assert.match(msg, /Situation judiciaire de cette version<\/b> \(inchangée\)/); assert.match(msg, /Aucune étape nouvelle/); assert.match(msg, /n’est retirée/); });
-t('message sous la limite Telegram (4096)', () => assert.ok(msg.length <= 4096, String(msg.length)));
+t('message de la forme réelle (aperçu + points à trancher) dans le budget du constructeur (3900 < 4096)', () => assert.ok(msg.length <= 3900, String(msg.length)));
+// Au-delà (ex. 2 justifications distinctes de 500 car.), le message peut dépasser 4096 : Telegram le refuse, « rien envoyé » est consigné et l'envoi
+// est retenté au passage suivant — jamais de justification tronquée ni d'envoi partiel silencieux.
+t('pire cas réaliste (2 justifications distinctes de 300 car., passages de 600 car.) : sous 4096, passages raccourcis avec « … » visible', () => {
+  const long = (s) => (s + ' ' + 'Selon Le Monde.fr, le contexte de ce passage est rapporté tel quel. '.repeat(8)).slice(0, 600);
+  const pire = R.corrections.map((k, i) => ({ ...k, passage_avant: long(k.passage_avant), passage_apres: long(k.passage_apres), justification: `${i + 1} `.padEnd(300, 'j') }));
+  const m3 = messageFiche(payloadFiche({ c, dossier: { hub: null, d: R.dossier, verifie_le: '2026-12-18' }, precedent: { hub: null, d: D }, sourcesNeon: [], nbEvenements: 0, previewBase: 'https://github.com/06adretn11/sousnosyeux/blob/main/docs/industrialisation/fiches-generees', generation: { ...generation, corrections: pire } }));
+  assert.ok(m3.length <= 4096, String(m3.length));
+  for (const k of pire) { assert.ok(m3.includes(k.justification), 'justification entière'); assert.match(m3, /Avant : « [^»]*… »/); }
+  assert.match(m3, /Modification : « a été fait le 14 octobre\. » → « a été fait le 14 octobre 2025\. »/);
+});
 
 console.log('\n5. Circuit : aucun nouveau workflow ni script autonome');
 t('la matière passe par enrichir-fiche (dispatch « enrichir » de sny-maj-fiches) et proposer-fiche --generee', () => {
