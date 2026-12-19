@@ -14,18 +14,19 @@
 // =====================================================================
 import { readFileSync } from 'node:fs';
 import { prevenir, texteVerifie } from './lib/prevenir.mjs';
-import { ecartsSite, ecartsFiche as ecartsFichePure, ecartsHubPur, analyserArguments } from './lib/ecarts-site.mjs';
+import { ecartsSite, ecartsFiche as ecartsFichePure, ecartsHubPur, ecartsDossierPur, analyserArguments } from './lib/ecarts-site.mjs';
 import { dossierFiche } from './lib/fiche-page.mjs';
 import { expliquer, motifEcartsSite } from './lib/motifs.mjs';
+import { cheminDossier } from './lib/qualification-hubs.mjs';
 
 // Le premier identifiant positionnel est un identifiant comme les autres (voir analyserArguments).
-const { ids, fiches, hubs, telegram: TELEGRAM } = analyserArguments(process.argv.slice(2));
+const { ids, fiches, hubs, dossiers, telegram: TELEGRAM } = analyserArguments(process.argv.slice(2));
 const SITE = process.env.SNY_SITE_URL || 'https://sousnosyeux.org';
 // `prevenir` rend true seulement si l'API Telegram a accepté le message : c'est la seule trace disponible (aucun contenu, aucun identifiant n'est écrit dans les logs).
 const trace = (ok) => console.log(`confirmation Telegram : ${ok ? 'acceptée par l’API (sendMessage ok)' : 'NON envoyée (échec de l’API ou configuration absente)'}`);
-if (!ids.length && !fiches.length && !hubs.length) { console.error('rien à vérifier'); process.exit(2); }
+if (!ids.length && !fiches.length && !hubs.length && !dossiers.length) { console.error('rien à vérifier'); process.exit(2); }
 // Trace de ce qui est EFFECTIVEMENT vérifié (un appel qui ne vérifie rien sort avec le code 2 ci-dessus et ne prouve aucune publication).
-console.log(`vérification de : ${[...ids, ...fiches.map((f) => `fiche ${f}`), ...hubs.map((h) => `Hub ${h}`)].join(', ')}`);
+console.log(`vérification de : ${[...ids, ...fiches.map((f) => `fiche ${f}`), ...hubs.map((h) => `Hub ${h}`), ...dossiers.map((d) => `dossier ${d}`)].join(', ')}`);
 
 const doc = JSON.parse(readFileSync('data/cases.json', 'utf8'));
 const attendu = new Map((doc.cases || doc).map((c) => [c.case_id, c]));
@@ -49,6 +50,13 @@ async function ecartsHub(hub) {
   return ecartsHubPur(html, hub, items);
 }
 
+/** Écarts d'un dossier éditorial servi (son chemin public) : chaque passage approuvé de ses sections est présent dans la page. */
+async function ecartsDossier(slug) {
+  const r = await fetch(`${SITE}${cheminDossier(slug)}?v=${Date.now()}`, { headers: { 'cache-control': 'no-cache' } });
+  if (!r.ok) return [`dossier ${slug} : HTTP ${r.status}`];
+  return ecartsDossierPur(await r.text(), slug, JSON.parse(readFileSync(`data/hub-matiere/${slug}.json`, 'utf8')).dossier_editorial);
+}
+
 let dernier = ['non tenté'];
 const ESSAIS = Number(process.env.SNY_VERIF_ESSAIS || 12);
 for (let essai = 1; essai <= ESSAIS; essai++) {
@@ -60,16 +68,17 @@ for (let essai = 1; essai <= ESSAIS; essai++) {
     }
     for (const f of fiches) dernier.push(...(await ecartsFiche(f)));
     for (const h of hubs) dernier.push(...(await ecartsHub(h)));
+    for (const d of dossiers) dernier.push(...(await ecartsDossier(d)));
   } catch { dernier = ['site injoignable']; }
   console.log(`essai ${essai}/${ESSAIS} : ${dernier.length ? dernier.length + ' écart(s)' : 'conforme'}`);
   if (!dernier.length) break;
   if (essai < ESSAIS) await new Promise((res) => setTimeout(res, 40000));
 }
-const tout = [...ids, ...fiches.map((f) => `fiche ${f}`), ...hubs.map((h) => `Hub ${h}`)].join(', ');
+const tout = [...ids, ...fiches.map((f) => `fiche ${f}`), ...hubs.map((h) => `Hub ${h}`), ...dossiers.map((d) => `dossier ${d}`)].join(', ');
 if (!dernier.length) {
   // Informations validées dont la page servie vient d'être contrôlée (ecartsHub : présentes dans la page) : dites telles qu'elles sont, avec leur portée.
   const infos = (evenements.matiere || []).filter((x) => (x.destinations?.hubs || []).some((h) => hubs.includes(h.hub))).map((x) => ({ libelle: x.libelle, portee: x.portee, territoire: x.territoire }));
-  if (TELEGRAM) trace(await prevenir(texteVerifie({ ids, fiches, hubs, site: SITE, infos }))); // pages actualisées : URL de chacune
+  if (TELEGRAM) trace(await prevenir(texteVerifie({ ids, fiches, hubs, dossiers, site: SITE, infos }))); // pages actualisées : URL de chacune
   console.log('site conforme');
   process.exitCode = 0; // fin NATURELLE (pas de process.exit) : sous Windows, quitter avec des connexions fetch encore ouvertes fait planter node (UV_HANDLE_CLOSING)
 } else {

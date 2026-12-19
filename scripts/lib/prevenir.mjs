@@ -9,6 +9,7 @@
 // l'éditeur (TELEGRAM_ALLOWED_USER_ID) ; le token n'est jamais affiché.
 // =====================================================================
 import { schemaBoucle, journaliser } from './telegram-clics.mjs';
+import { cheminDossier } from './qualification-hubs.mjs';
 
 export const esc = (s) => String(s ?? '').replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[c]);
 
@@ -33,18 +34,14 @@ export function texteConservee(f) {
   if (f.portee === 'territoire') return `📌 <b>Information territoriale validée et conservée</b> — ${esc(f.territoire || 'territoire non précisé')}\n${esc(f.libelle)}\n<b>Aucune page publique n’est modifiée</b> : aucun Hub publié ne couvre ce territoire. L’information reste disponible pour un futur Hub, sans nouvelle validation. Aucune publication n’est en cours.`;
   return `📌 <b>Enrichissement validé et conservé</b> — ${esc(f.etablissement || f.case_id)}\n${esc(f.libelle)}\n<b>Aucune page publique n’est modifiée</b> : aucune fiche approuvée ni Hub publié n’est concerné. L’information reste disponible pour une future fiche ou un Hub, sans nouvelle validation. Aucune publication n’est en cours.`;
 }
-/** Information validée à examiner pour un dossier éditorial PUBLIÉ (destinations.mjs → dossiersAExaminer) : rien n’est ajouté ; la mise à jour se rédige puis se valide. */
-export function texteADossier(x) {
-  return `🗂 <b>Information validée à examiner pour le dossier</b> « ${esc(x.titre)} » — ${esc(x.motif)}
-${esc(x.libelle || '')}
-<b>Le dossier n’est pas modifié.</b> Si l’information éclaire le lien entre les affaires : rédiger la mise à jour dans sa section (data/hub-matiere/${esc(x.slug)}.json, sur une branche), relire /brouillons/territoires/dossier-${esc(x.slug)}/, puis fusion de la PR = GO. Sinon, rien à faire : l’information reste sur la fiche.`;
-}
+// (18/12/2026) Le rappel brut « Information validée à examiner pour le dossier » (texteADossier, un message par fait) est retiré : les candidats d'un dossier
+// sont INSTRUITS (lib/instruction-dossier.mjs) et seul un apport nouveau devient une proposition VALIDATE / REVIEW / REJECT.
 export function texteBloquee(b) {
   return `⚠️ <b>${b.portee === 'territoire' ? 'Information territoriale validée mais NON intégrée' : 'Enrichissement validé mais NON intégré'} aux pages</b> — ${esc(b.portee === 'territoire' ? (b.territoire || 'territoire') : (b.etablissement || b.case_id || b.id))}\n${esc(b.libelle || '')}\nMotif : ${esc(b.raison)}\nLa validation est conservée ; aucune page n’a été modifiée. Aucun nouveau GO n’est demandé : une revue ciblée de la page est nécessaire.`;
 }
-export function texteVerifie({ ids = [], fiches = [], hubs = [], site, infos = [] }) {
-  const pages = [...fiches.map((f) => `${site}/affaires/${String(f).toLowerCase()}/`), ...hubs.map((h) => `${site}/territoires/${h}/`)];
-  const tout = [...ids, ...fiches.map((f) => `fiche ${f}`), ...hubs.map((h) => `Hub ${h}`)].join(', ');
+export function texteVerifie({ ids = [], fiches = [], hubs = [], dossiers = [], site, infos = [] }) {
+  const pages = [...fiches.map((f) => `${site}/affaires/${String(f).toLowerCase()}/`), ...hubs.map((h) => `${site}/territoires/${h}/`), ...dossiers.map((d) => `${site}${cheminDossier(d)}`)];
+  const tout = [...ids, ...fiches.map((f) => `fiche ${f}`), ...hubs.map((h) => `Hub ${h}`), ...dossiers.map((d) => `dossier ${d}`)].join(', ');
   // `infos` : informations validées réellement affichées sur les Hubs vérifiés (ce qui a changé, avec sa portée) — jamais présentées comme propres à une affaire.
   const quoi = infos.length ? `\nInformations validées affichées :\n${infos.map((i) => `• ${esc(i.libelle)}${i.portee === 'territoire' ? ` (portée : ${esc(i.territoire || 'territoire')} — contexte, non propre à une affaire)` : ''}`).join('\n')}` : '';
   const complet = `🌐 <b>Publié et vérifié sur le site</b> — ${tout}\nLe site public affiche l’état validé (${site}).${quoi}${pages.length ? `\nPages actualisées :\n${pages.join('\n')}` : ''}`;

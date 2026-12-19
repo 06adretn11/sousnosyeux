@@ -190,7 +190,8 @@ export async function lireFichiersMuse({ jours, lire, maintenant = new Date().to
 export const identiteVerifiee = (o, page) => Boolean(o?.verifie_le) && o.role !== 'identite_a_confirmer' && page?.identite_non_demontree !== true;
 export function indexComptes(registre) {
   const m = new Map();
-  for (const o of registre.organismes || []) for (const p of o.suivi?.pages || []) {
+  // Comptes SUIVIS (veille, suivi.pages) et comptes seulement IDENTIFIÉS (comptes_identifies : reconnus quand Muse les signale, jamais collectés).
+  for (const o of registre.organismes || []) for (const p of [...(o.suivi?.pages || []), ...(o.comptes_identifies || []).filter((c) => c.reseau === 'instagram').map((c) => ({ ...c, type: 'instagram' }))]) {
     if (p.type !== 'instagram' || !p.compte) continue;
     const cle = String(p.compte).toLowerCase();
     // un même compte déclaré par deux organismes : identité ambiguë, jamais vérifiée

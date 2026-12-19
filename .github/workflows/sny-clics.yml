@@ -100,6 +100,11 @@ jobs:
         env:
           SNY_PUBLICATION_DEPUIS: '2026-10-11T14:19:00Z'
         run: node scripts/proposer-publication.mjs --ecrire
+      # OPPORTUNITÉ éditoriale (jamais une publication) : sources officielles des sujets relues (+ Muse si son jeton est fourni) ; une proposition par
+      # empreinte (dedup_key), envoyée par la file ci-dessous. VALIDATE = brouillon seulement. Une panne n'arrête jamais le traitement des clics.
+      - name: Proposer les opportunités éditoriales (aucune publication)
+        continue-on-error: true
+        run: node scripts/proposer-opportunites.mjs --ecrire
       - name: Envoyer les propositions non encore envoyées (une seule fois chacune)
         id: notifier
         # Plafond de 3 par passage : s'il en reste, le passage est marqué « travail resté en plan » et le suivant (30 min) est complet.
@@ -121,19 +126,24 @@ jobs:
       - name: Projeter événements validés et fiches approuvées
         id: evenements
         run: node scripts/project-evenements.mjs
+      # Suite d'un VALIDATE éditorial : le passage approuvé est ajouté à son dossier (data/hub-matiere/<slug>.json), le brouillon d'article est rédigé
+      # (docs/editorial/brouillons/). Même chaîne ensuite : QA → commit/push → build → lecture de la page servie. Clos au passage suivant, une fois lu sur main.
+      - name: Incorporer les décisions éditoriales validées (dossiers, brouillons d'article)
+        id: editorial
+        run: node scripts/appliquer-editorial.mjs --ecrire
       - name: QA avant toute publication
-        if: ${{ steps.projection.outputs.change == 'true' || steps.reconcile.outputs.change == 'true' || steps.evenements.outputs.change == 'true' }}
+        if: ${{ steps.projection.outputs.change == 'true' || steps.reconcile.outputs.change == 'true' || steps.evenements.outputs.change == 'true' || steps.editorial.outputs.change == 'true' }}
         run: node scripts/qa/run-all.mjs
       # Relecture finale : les dossiers de fiche que CE passage vient d'écrire sont-ils TOUJOURS autorisés dans Neon (dernière approbation, retrait, HOLD, statut) ?
       # Sinon : isoles.json et evenements.json reviennent à l'état déjà validé, rien n'est annoncé pour ces fiches, recalcul au prochain passage.
       - name: Relecture finale des autorisations de fiche (au plus près du commit)
         id: finale
-        if: ${{ steps.projection.outputs.change == 'true' || steps.reconcile.outputs.change == 'true' || steps.evenements.outputs.change == 'true' }}
+        if: ${{ steps.projection.outputs.change == 'true' || steps.reconcile.outputs.change == 'true' || steps.evenements.outputs.change == 'true' || steps.editorial.outputs.change == 'true' }}
         run: node scripts/promouvoir-fiche.mjs --controle-final
       # Push refusé (main a avancé) : rebase seulement si main n'a touché aucun chemin qui détermine la décision ; sinon ABANDON, recalcul au passage suivant.
       - name: Publier la projection (commit sur main → build Cloudflare existant)
         id: publier
-        if: ${{ steps.projection.outputs.change == 'true' || steps.reconcile.outputs.change == 'true' || steps.evenements.outputs.change == 'true' }}
+        if: ${{ steps.projection.outputs.change == 'true' || steps.reconcile.outputs.change == 'true' || steps.evenements.outputs.change == 'true' || steps.editorial.outputs.change == 'true' }}
         run: sh scripts/publier-projection.sh
         env:
           RECON_CHANGE: ${{ steps.reconcile.outputs.change }}
@@ -148,19 +158,22 @@ jobs:
         # Une reprise bornée (3 au plus, compteur transmis) : le prochain passage relit Neon et recalcule ; GitHub ne conserve qu'une exécution en attente par groupe (jamais d'empilement).
         run: gh workflow run sny-clics.yml --ref main -f reprise=$((REPRISE + 1))
       - name: Vérifier le site public et confirmer sur Telegram
-        if: ${{ (steps.projection.outputs.change == 'true' || steps.reconcile.outputs.change == 'true' || steps.evenements.outputs.change == 'true') && steps.publier.outputs.abandon != 'true' }}
+        if: ${{ (steps.projection.outputs.change == 'true' || steps.reconcile.outputs.change == 'true' || steps.evenements.outputs.change == 'true' || steps.editorial.outputs.change == 'true') && steps.publier.outputs.abandon != 'true' }}
         run: |
           ARGS="$(echo "$PROJ_IDS,$RECON_IDS" | tr ',' ' ')"
           # Fiches dont l'écriture a été abandonnée à la relecture finale : jamais annoncées ni vérifiées comme publiées.
           OK=""; for f in $(echo "$FICHES" | tr ',' ' '); do case ",$ABANDONNEES," in *,"$f",*) ;; *) OK="$OK,$f";; esac; done; FICHES="${OK#,}"
           if [ -n "$FICHES" ]; then ARGS="$ARGS --fiches $FICHES"; fi
           if [ -n "$HUBS" ]; then ARGS="$ARGS --hubs $HUBS"; fi
+          # Dossier : vérifié seulement si la relecture finale n'a rien restauré (sinon le passage est réécrit au passage suivant, sans nouveau clic).
+          if [ -n "$DOSSIERS" ] && [ -z "$ABANDONNEES" ]; then ARGS="$ARGS --dossiers $DOSSIERS"; fi
           if [ -n "$(echo $ARGS)" ]; then node scripts/verifier-site.mjs $ARGS; else echo "aucune page à vérifier"; fi
         env:
           PROJ_IDS: ${{ steps.projection.outputs.ids }}
           RECON_IDS: ${{ steps.reconcile.outputs.ids }}
           FICHES: ${{ steps.evenements.outputs.fiches }}
           HUBS: ${{ steps.evenements.outputs.hubs }}
+          DOSSIERS: ${{ steps.editorial.outputs.dossiers }}
           ABANDONNEES: ${{ steps.finale.outputs.abandonnes }}
       - name: Contrôler le site réellement servi
         if: ${{ !cancelled() }}

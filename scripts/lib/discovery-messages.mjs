@@ -427,7 +427,58 @@ export function messageHubMiseAJour(h) {
   return msg;
 }
 
+const NIVEAU_DOSSIER = { annonce: 'Annoncé', decision: 'Décidé', mise_en_oeuvre: 'Mis en œuvre', resultat: 'Résultat rapporté', recommandation: 'Recommandation', position: 'Position attribuée', mobilisation: 'Mobilisation' };
+const jjIso = (d) => (d ? String(d).slice(0, 10).split('-').reverse().join('/') : 'date non établie');
+/**
+ * Proposition de MISE À JOUR d'un dossier éditorial publié (instruction-dossier.mjs) : le passage EXACT, sa section, sa page, ses sources et la portée de chaque bouton.
+ * Rien d'autre n'est modifié par VALIDATE (ni fiche, ni Hub, ni réseau social).
+ */
+export function messageDossierMaj(p) {
+  const x = p.dossier_maj, i = x.item, url = `https://sousnosyeux.org${x.chemin}`;
+  return [
+    `🗂 <b>DOSSIER · PROPOSITION DE MISE À JOUR</b>${x.stock ? ' · stock antérieur' : ''}`,
+    `« ${esc(x.titre)} »`,
+    '',
+    `<b>Destination unique</b> : section « ${esc(x.section.titre)} »${x.section.nouvelle ? ' — <b>nouvelle section</b>, créée par ce GO avec ce seul passage' : ''}`,
+    url,
+    '',
+    '<b>Passage exact ajouté</b> :',
+    `${jjIso(i.date)} · ${esc(NIVEAU_DOSSIER[i.niveau] ?? i.niveau)} · <b>${esc(i.acteur)}</b> — ${esc(cut(i.texte, 900))}`,
+    `Sources : ${i.sources.map((s) => `${esc(s.media)} (${jjIso(s.publie_le)}) ${esc(s.url)}`).join(' · ')}`,
+    `Relecture : source originale relue${x.relecture?.citation_retrouvee ? ', citation retrouvée mot pour mot' : ''}${x.relecture?.acces === 'partiel' ? ' (accès partiel)' : ''}.`,
+    x.faits.length > 1 ? `Regroupe ${x.faits.length} reprises de la même prise de parole (une seule position, sources conservées).` : '',
+    '',
+    `✅ VALIDATE : ajoute ce passage, et lui seul, à cette section (empreinte ${esc(x.hash)}). Puis QA, déploiement et lecture de la page servie ; « Publié et vérifié » suit. Fiches, Hubs et réseaux sociaux inchangés.`,
+    '🟡 REVIEW : rien n’est publié ; la proposition est retravaillée, jamais renvoyée à l’identique. · ⛔ REJECT : rien n’est publié ; pas de relance sans fait nouveau.',
+  ].filter((l, k, a) => l !== '' || a[k - 1] !== '').join('\n');
+}
+
+/** Opportunité de CRÉATION éditoriale (opportunites.mjs) : sujet, acteurs distincts, ce qu'ils disent, sources lues, angle. VALIDATE = un brouillon, jamais une publication. */
+export function messageOpportunite(p) {
+  const o = p.opportunite;
+  const construire = (n) => [
+    '💡 <b>OPPORTUNITÉ ÉDITORIALE</b> · proposition de sujet',
+    `<b>${esc(o.sujet)}</b>`,
+    '',
+    `<b>Angle proposé</b> : ${esc(cut(o.angle, 800))}`,
+    '',
+    ...(o.officielles?.length ? [`<b>${o.type === 'actualite_institutionnelle' ? 'Actualité institutionnelle — sources officielles relues' : 'Sources officielles relues'}</b> :`, ...o.officielles.map((x) => `• ${esc(x.libelle)} — ${esc(x.url)}`), ''] : []),
+    o.acteurs.length ? `<b>${o.acteurs.length} acteur(s) distinct(s)</b> (${o.publications} publication(s) ; repartages et comptes d’un même organisme ne comptent pas comme des voix supplémentaires) :` : '<b>Réactions d’acteurs</b> : aucune prouvée à ce jour (identité vérifiée et original lu).',
+    ...o.acteurs.slice(0, n).map((a) => `• <b>${esc(a.acteur)}</b> (${jjIso(a.publie_le)}) — ${esc(cut(a.dit, 260))}\n  ${esc(a.permalien)}`),
+    o.acteurs.length > n ? `… et ${o.acteurs.length - n} autre(s), dans le brouillon.` : '',
+    o.limites?.length ? `\n<b>Limites</b> : ${o.limites.map(esc).join(' ; ')}` : '',
+    '',
+    `✅ VALIDATE : lance la rédaction d’un article sourcé en BROUILLON versionné (empreinte ${esc(o.hash)}). Aucune page, aucun post, aucun sitemap : la publication exigera ton GO sur le texte final.`,
+    '🟡 REVIEW : la proposition est retravaillée, rien n’est rédigé. · ⛔ REJECT : sujet abandonné, pas de relance sans prise de parole nouvelle.',
+  ].filter(Boolean).join('\n');
+  let msg = '';
+  for (const n of [8, 6, 4, 3]) { msg = construire(n); if (msg.length <= 3900) break; }
+  return msg;
+}
+
 export function messageDecision(p, recommendation) {
+  if (p.dossier_maj) return messageDossierMaj(p);
+  if (p.opportunite) return messageOpportunite(p);
   if (p.hub_publication) return messageHubPublication(p);
   if (p.hub) return messageHub(p);
   if (p.page) return messageFiche(p);
@@ -544,6 +595,9 @@ export function modeCreation(recommendation, payload) {
  * REVIEW = HOLD : n'écrit rien. Jamais toutes les actions à la fois.
  */
 export function boutons(recommendation, cle, payload = null) {
+  // Dossier / opportunité : mêmes callbacks VALIDATE / REVIEW / REJECT (Worker inchangé), libellés qui disent la portée.
+  if (payload?.dossier_maj) return { inline_keyboard: [[{ text: '✅ VALIDATE (ajouter au dossier)', callback_data: `sny:NC:VALIDATE:${cle}` }, { text: '🟡 REVIEW', callback_data: `sny:NC:REVIEW:${cle}` }, { text: '⛔ REJECT', callback_data: `sny:NC:REJECT:${cle}` }]] };
+  if (payload?.opportunite) return { inline_keyboard: [[{ text: '✅ VALIDATE (rédiger le brouillon)', callback_data: `sny:NC:VALIDATE:${cle}` }, { text: '🟡 REVIEW', callback_data: `sny:NC:REVIEW:${cle}` }, { text: '⛔ REJECT', callback_data: `sny:NC:REJECT:${cle}` }]] };
   // Mise à jour d'un Hub DÉJÀ publié : voir (lien), approuver CETTE version, à revoir, écarter — mêmes callbacks (VALIDATE / REVIEW / REJECT), libellés explicites.
   if (payload?.hub_publication?.mise_a_jour) return { inline_keyboard: [
     [{ text: '👁 Voir la proposition', url: payload.hub_publication.apercu }],

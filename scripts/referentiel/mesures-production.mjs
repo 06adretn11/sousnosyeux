@@ -255,7 +255,9 @@ export async function mesurer(sql) {
   if (dispo('telegram_journal')) {
     const rows = await lire(trous, 'dossiers : propositions', () => sql`/* m:dossiers */ select cle, to_char(min(at) at time zone 'UTC', 'YYYY-MM-DD') le
       from telegram_journal where resultat = 'dossier_a_examiner' group by cle`);
-    if (rows) sortie.dossiers = propositionsDossiers(rows, derniereRedaction);
+    // 18/12/2026 : le rappel brut est remplacé par l'instruction (propositions dossier_maj, décidées dans new_case_proposals). Les 36 rappels du 18/12 sont
+    // repris par le rapport de stock : ils ne comptent pas comme « sans suite » (fausse alerte au 01/01). Aucun rappel de ce type n'est plus émis.
+    if (rows) sortie.dossiers = propositionsDossiers(rows.filter((r) => r.le < '2026-12-18'), derniereRedaction);
   }
 
   if (dispo('new_case_proposals', 'telegram_envois')) {

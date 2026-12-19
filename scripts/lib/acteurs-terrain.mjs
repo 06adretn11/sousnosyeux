@@ -80,3 +80,61 @@ export function sourcesActeurs(acteurs) {
 
 /** Nombre de points par acteur — pour dire ce qu'une approbation ajoute (message Telegram, rendu de revue). */
 export const compterPoints = (acteurs) => (acteurs || []).reduce((n, a) => n + (a.groupes || []).reduce((m, g) => m + (g.points || []).length, 0), 0);
+
+// --- Généralisation (18/12/2026) : plusieurs matières successives, plusieurs acteurs, sans perte ni doublon -------------------------------------------
+const cle = (s) => String(s ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+
+/**
+ * Fusion d'une matière NOUVELLE dans le bloc APPROUVÉ : rien de ce qui est approuvé n'est retiré ni réécrit (acteur, sources, groupes, points, limites) ;
+ * un acteur nouveau s'ajoute ; un point déjà présent (même texte normalisé, même acteur) n'est jamais dupliqué. Une clé de source déjà prise par une autre URL
+ * est renommée (jamais d'écrasement d'une source approuvée). Pure : rend une copie.
+ */
+export function fusionnerActeurs(approuves = [], ajouts = []) {
+  const out = structuredClone(approuves || []);
+  for (const a of ajouts || []) {
+    let cible = out.find((x) => cle(x.acteur) === cle(a.acteur));
+    if (!cible) { out.push(structuredClone(a)); continue; }
+    const renomme = {};
+    for (const [k, s] of Object.entries(a.sources || {})) {
+      const meme = Object.entries(cible.sources || {}).find(([, t]) => t.url === s.url);
+      if (meme) { renomme[k] = meme[0]; continue; }
+      let k2 = k; for (let i = 2; cible.sources?.[k2]; i++) k2 = `${k}_${i}`;
+      (cible.sources ||= {})[k2] = s; renomme[k] = k2;
+    }
+    for (const g of a.groupes || []) {
+      let gc = (cible.groupes ||= []).find((x) => x.genre === g.genre && cle(x.titre) === cle(g.titre));
+      if (!gc) { gc = { ...g, points: [] }; cible.groupes.push(gc); }
+      for (const p of g.points || []) if (!gc.points.some((q) => cle(q.texte) === cle(p.texte))) gc.points.push({ ...p, src: renomme[p.src] ?? p.src });
+    }
+    for (const l of a.limites || []) if (!(cible.limites ||= []).some((x) => cle(x) === cle(l))) cible.limites.push(l);
+  }
+  return out;
+}
+
+/**
+ * Une parole validée qui est la PUBLICATION de l'acteur (canal publication_acteur, Muse) ou la prise de position d'un collectif dont le document est la source,
+ * mise au contrat « Acteurs de terrain » : un point par citation, attribué à SON document, genre « demande » si la citation demande/appelle, sinon « constat ».
+ * Ce n'est jamais un fait judiciaire ; rien n'est reformulé (citation mot pour mot).
+ */
+export function acteurDepuisFait(f, { nature = 'collectif', presentation = null } = {}) {
+  const p = f.parole ?? {}, src = 's1';
+  const acteur = p.acteur || f.acteur;
+  const points = (p.citations || []).map((c) => ({ texte: `« ${c.texte} »`, src }));
+  const demande = points.some((x) => /\b(?:demand|exig|r[ée]clam|appel(?:le|ons)?\b|il faut|doit|doivent)/i.test(x.texte));
+  return {
+    acteur, nature, presentation: presentation ?? (p.qualite ? `${acteur}, ${p.qualite}.` : `${acteur}.`),
+    sources: { [src]: { media: f.source?.media ?? acteur, url: f.source?.url, publie_le: f.source?.publie_le ?? null, libelle: f.source?.media ?? 'Publication de l’acteur', categorie: CATEGORIE_DOCUMENT } },
+    groupes: [{ genre: demande ? 'demande' : 'constat', titre: GENRES[demande ? 'demande' : 'constat'], points }],
+  };
+}
+
+/**
+ * Une même information n'est affichée qu'UNE fois sur la fiche : une parole dont toutes les sources sont des documents du bloc « Acteurs de terrain »
+ * y figure déjà (attribuée à son document) ; elle n'est pas répétée dans « Paroles et réactions ».
+ */
+export function parolesHorsActeurs(paroles = [], acteurs = []) {
+  const docs = new Set(sourcesActeurs(acteurs).map((s) => s.url));
+  if (!docs.size) return paroles;
+  const urls = (r) => [r.source?.url, ...(r.sources ?? []).map((s) => s?.url), ...(r.citations ?? []).map((c) => c?.source?.url)].filter(Boolean);
+  return paroles.filter((r) => { const u = urls(r); return !(u.length && u.every((x) => docs.has(x))); });
+}

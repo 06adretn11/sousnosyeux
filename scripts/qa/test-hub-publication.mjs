@@ -142,7 +142,7 @@ t('parcours raccordé dans les workflows : préparer → déposer (matière + do
   const a = src('scripts/appliquer-nouvelles-affaires.mjs'); assert.ok(a.includes('p.hub_publication') && a.indexOf('p.hub_publication') < a.indexOf('if (p.page)'));
   const p = src('scripts/project-evenements.mjs'); assert.ok(p.includes('hubs_approuves') && p.includes('hubsApprouves(') && p.includes('hubsChanges'));
   const f = src('web/src/pages/territoires/[hub].astro'); assert.ok(f.includes('hubs_approuves') && f.includes('<Navigation'));
-  assert.ok(src('scripts/verifier-site.mjs').includes('texteVerifie({ ids, fiches, hubs, site: SITE, infos })'));
+  assert.ok(src('scripts/verifier-site.mjs').includes('texteVerifie({ ids, fiches, hubs, dossiers, site: SITE, infos })'));
 });
 
 console.log(`\n${n} contrôles : OK`);

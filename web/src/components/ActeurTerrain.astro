@@ -10,8 +10,8 @@ const { acteurs } = Astro.props;
 const date = (s: any) => (s?.publie_le ? dateLongue(s.publie_le) : null);
 ---
 
-<section class="acteurs" aria-label="Acteur de terrain" data-acteurs={acteurs.length}>
-  <h2>Acteur de terrain</h2>
+<section class="acteurs" aria-label={acteurs.length > 1 ? "Acteurs de terrain" : "Acteur de terrain"} data-acteurs={acteurs.length}>
+  <h2>{acteurs.length > 1 ? "Acteurs de terrain" : "Acteur de terrain"}</h2>
   <p class="avert">{AVERTISSEMENT}</p>
   {acteurs.map((a: any) => (
     <article class="acteur" data-acteur={a.acteur}>

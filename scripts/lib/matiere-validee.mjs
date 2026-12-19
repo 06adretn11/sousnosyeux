@@ -27,7 +27,7 @@ export function surfacesDe(item) {
  */
 export async function lireMatiereValidee(sql, { case_id = null, commune = null, departement = null } = {}) {
   const rows = await sql`
-    select p.proposal_id::text proposal_id, p.case_id, p.applied_event_id::text applied_event_id, f.fait, c.commune, c.departement, c.etablissement, a.media, a.url, a.publication_date::text publie_le
+    select p.proposal_id::text proposal_id, p.case_id, p.applied_event_id::text applied_event_id, to_char(p.decided_at at time zone 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS"Z"') decided_at, f.fait, c.commune, c.departement, c.etablissement, a.media, a.url, a.publication_date::text publie_le
       from state_proposals p
       join cases c using (case_id)
       left join articles a on a.article_id = p.article_id
@@ -37,7 +37,7 @@ export async function lireMatiereValidee(sql, { case_id = null, commune = null, 
   const items = rows.map((r) => ({
     // Identité STABLE du fait (affaire + libellé fermé + jour ou période : deux rassemblements de jours différents sont deux faits) : ne change pas au rejeu, n'expose aucun identifiant interne.
     id: createHash('sha1').update(`${r.case_id}|${r.fait.libelle_public}|${r.fait.event_date ?? r.fait.event_period ?? ""}`).digest('hex').slice(0, 12),
-    proposal_id: r.proposal_id, case_id: r.case_id, nature: r.fait.nature || 'mesure', mesure: r.fait.mesure, libelle: r.fait.libelle_public,
+    proposal_id: r.proposal_id, decided_at: r.decided_at, case_id: r.case_id, nature: r.fait.nature || 'mesure', mesure: r.fait.mesure, libelle: r.fait.libelle_public,
     realisation: r.fait.realisation ?? 'inconnue', portee: r.fait.portee || 'établissement', ajustements: r.fait.ajustements_inconnues ?? null, acteur: r.fait.acteur_nomme || r.fait.acteur || null, territoire: r.fait.territoire || null,
     canal: r.fait.canal ?? null, date: r.fait.event_date || null, periode: r.fait.event_period || null, citation: (r.fait.evidence || [])[0] || null, parole: r.fait.nature === 'parole' ? r.fait.parole ?? null : null,
     source: r.url ? { media: r.media, url: r.url, publie_le: r.publie_le } : null, applied_event_id: r.applied_event_id, event_id: r.applied_event_id, etablissement: r.etablissement, _commune: r.commune, _dep: r.departement,

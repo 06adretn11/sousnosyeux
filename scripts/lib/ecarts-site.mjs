@@ -33,11 +33,24 @@ const ID = /^(?:[A-Z]+-\d{4}-\d{4}|POC-\d+)$/;
 export function analyserArguments(argv) {
   const iF = argv.indexOf('--fiches');
   const iH = argv.indexOf('--hubs');
-  const valeurs = new Set([iF >= 0 ? iF + 1 : -1, iH >= 0 ? iH + 1 : -1].filter((i) => i >= 0));
+  const iD = argv.indexOf('--dossiers');
+  const valeurs = new Set([iF >= 0 ? iF + 1 : -1, iH >= 0 ? iH + 1 : -1, iD >= 0 ? iD + 1 : -1].filter((i) => i >= 0));
   const hubs = iH >= 0 ? (argv[iH + 1] || '').split(',').filter((h) => /^[a-z0-9-]+$/.test(h)) : [];
+  const dossiers = iD >= 0 ? (argv[iD + 1] || '').split(',').filter((h) => /^[a-z0-9-]+$/.test(h)) : [];
   const fiches = iF >= 0 ? (argv[iF + 1] || '').split(',').filter((i) => ID.test(i)) : [];
   const ids = argv.filter((a, i) => ID.test(a) && !valeurs.has(i));
-  return { ids, fiches, hubs, telegram: !argv.includes('--sans-telegram') };
+  return { ids, fiches, hubs, dossiers, telegram: !argv.includes('--sans-telegram') };
+}
+
+/** Écarts d'un dossier éditorial servi : chaque passage de ses sections (début du texte) est présent dans la page. Pur. */
+export function ecartsDossierPur(html, slug, de) {
+  const page = plat(html);
+  const out = [];
+  for (const g of de?.reponses ?? []) for (const i of g.items ?? []) {
+    const debut = plat(i.texte).slice(0, 60).trim();
+    if (!page.includes(debut)) out.push(`dossier ${slug} : passage absent de la page servie (« ${debut.slice(0, 40)}… »)`);
+  }
+  return out;
 }
 
 /** Texte à plat d'une page ou d'une phrase, pour comparer indépendamment de l'échappement HTML. */

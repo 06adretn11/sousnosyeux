@@ -40,6 +40,9 @@ git add data/cases.json data/evenements.json data/hub-matiere/isoles.json
 # finale de ce passage ; aucune autre étape antérieure à la publication ne modifie ces fichiers (les aperçus de Hub sont préparés après).
 git add data/hub-matiere/*.json
 if [ -d data/hub-approuve ]; then git add data/hub-approuve; fi
+# Passage de dossier validé : écrit dans data/hub-matiere/<slug>.json (ci-dessus) par appliquer-editorial.mjs. Brouillons d'articles (après un VALIDATE sur une
+# opportunité) : documents de relecture, jamais une page du site.
+if [ -d docs/editorial/brouillons ]; then git add docs/editorial/brouillons; fi
 if ! git diff --cached --quiet; then
   git commit -m "publication: mise à jour validée par l'éditeur (${RECON_IDS:-} ${FICHES:-})"
 fi

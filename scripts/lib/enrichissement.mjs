@@ -9,7 +9,7 @@
 // (lib/corrections-ciblees.mjs). V1 : une matière de correction ne porte QUE des corrections (jamais mêlées à des ajouts) ; une seule invalide ⇒ refus total.
 // =====================================================================
 import { hashDossier, urlsDe } from './fiche-page.mjs';
-import { validerActeurs, compterPoints, CATEGORIE_DOCUMENT } from './acteurs-terrain.mjs';
+import { validerActeurs, compterPoints, CATEGORIE_DOCUMENT, fusionnerActeurs } from './acteurs-terrain.mjs';
 import { analyserDate } from './chronologie.mjs';
 import { validerCorrections, appliquerCorrections, dejaAppliquees } from './corrections-ciblees.mjs';
 
@@ -100,6 +100,7 @@ export function composerEnrichissement({ approuve, patch, statutCarte = null, so
     dossier.synthese = { ...(dossier.synthese || {}), decision: texte };
     dossier.situation = { ...(dossier.situation || {}), decision: { label: 'Situation judiciaire', titre, meta, cat: cat ?? 'blue', texte } };
   }
-  if (patch.acteurs_de_terrain) dossier.acteurs_de_terrain = patch.acteurs_de_terrain;
+  // Fusion (18/12/2026) : une matière nouvelle AJOUTE au bloc approuvé ; elle ne remplace jamais un acteur ni un point déjà approuvés.
+  if (patch.acteurs_de_terrain) dossier.acteurs_de_terrain = fusionnerActeurs(dossier.acteurs_de_terrain, patch.acteurs_de_terrain);
   return { ok: true, refus: [], dossier, ajouts, base, apres: hashDossier(dossier) };
 }

@@ -20,6 +20,18 @@
    "budget_appels_par_cycle": 18,
    "doctrine": "Une première page de 25 publications par compte et par cycle, puis des pages d'historique (priorité au compte dont l'historique lu est le moins profond) dans la limite du budget. Légende seule. Rattachement à une affaire par le TEXTE seulement. Témoignages anonymes sensibles écartés. Un compte non lisible (erreur 110/2207013 : compte non professionnel, privé ou identifiant inexact) est consigné dans acces_testes, jamais traité comme « sans nouveauté ».",
    "taille_page": 25
+  },
+  "controle_identites": {
+   "le": "2026-12-19",
+   "verifies": [
+    "metooecole",
+    "mouv_enfants",
+    "enfantbleu_lyon"
+   ],
+   "en_attente": {
+    "intouchables2027": "identité non établie",
+    "arnaud_gallais": "compte personnel non démontré (Wikidata sans référence)"
+   }
   }
  },
  "organismes": [
@@ -551,6 +563,20 @@
      "teste_le": "2026-11-26",
      "media_declares": 230
     }
+   ],
+   "verifie_le": "2026-12-19",
+   "identite_preuves": [
+    {
+     "compte": "metooecole",
+     "preuve": "Pétition Change.org du collectif, lancée par « barka ZEROUALI (ASSOCIATION #METOOECOLE) » : « Instagram @metooecole / Facebook @metooecole »",
+     "url": "https://www.change.org/p/metooecole-parce-qu-aucun-enfant-ne-devrait-avoir-peur-d-aller-à-l-école",
+     "lu_le": "2026-12-19"
+    },
+    {
+     "compte": "metooecole",
+     "preuve": "Canal déclaré par le collectif à SNY le 23/11/2026 (canaux ci-dessous)",
+     "lu_le": "2026-11-23"
+    }
    ]
   },
   {
@@ -616,7 +642,44 @@
       "note": "site d'une seule page (sections internes, documents PDF hébergés chez un tiers) : aucun index de publications ; le texte de la page est comparé à chaque cycle"
      }
     ]
-   }
+   },
+   "verifie_le": "2026-12-19",
+   "identite_preuves": [
+    {
+     "compte": "mouv_enfants",
+     "preuve": "Podcast KIDS (Encore une histoire), épisode du 06/02/2026 : « contactez Mouv’Enfants ici https://www.instagram.com/mouv_enfants/ » ; invité présenté comme « président fondateur de l’association Mouv’Enfants »",
+     "url": "https://podcasts.apple.com/cm/podcast/violences-sexuelles-faites-aux-enfants-%C3%A0-quand-une/id1775406876?i=1000748539493",
+     "lu_le": "2026-12-19"
+    }
+   ],
+   "porte_parole": [
+    {
+     "nom": "Arnaud Gallais",
+     "role_public": "président et cofondateur de Mouv’Enfants",
+     "statut": "identifié",
+     "preuves": [
+      {
+       "preuve": "Site de l’association, page gouvernance : « Président, co-fondateur »",
+       "url": "https://mouvenfants.fr/gouvernance",
+       "lu_le": "2026-12-19"
+      }
+     ],
+     "compte_instagram": {
+      "compte": "arnaud_gallais",
+      "statut": "identite_non_demontree",
+      "motif": "seule source : propriété Wikidata sans référence (Q132859993) ; aucun lien depuis le site de l’association ni déclaration vérifiable. Non suivi, jamais compté comme voix."
+     },
+     "regle": "Ses publications relaient la position de Mouv’Enfants : elles comptent pour le MÊME acteur que l’association (jamais deux voix indépendantes)."
+    }
+   ],
+   "comptes_identifies": [
+    {
+     "reseau": "instagram",
+     "compte": "mouv_enfants",
+     "url": "https://www.instagram.com/mouv_enfants/",
+     "note": "Comptes dont l’identité est établie (preuves dans identite_preuves) : reconnus quand Muse les signale ; NON suivis par la veille Instagram (suivi.pages), dont le périmètre et le budget restent inchangés."
+    }
+   ]
   },
   {
    "id": "francas33",
@@ -985,6 +1048,46 @@
    "verifie_le": "2026-11-26",
    "note": "DÉCOUVERT, NON SUIVI : aucun lien avec une affaire publiée n'est établi ; l'article d'origine n'a pas pu être relu ; compte Facebook confirmé par le pied de page du site, aucun Instagram lié.",
    "acces_testes": []
+  },
+  {
+   "id": "enfant-bleu-lyon",
+   "nom": "L’Enfant Bleu Lyon – Enfance maltraitée",
+   "alias": [
+    "L’Enfant Bleu Lyon",
+    "L'Enfant Bleu Lyon",
+    "Enfant Bleu Lyon"
+   ],
+   "description": "Association lyonnaise de protection de l’enfance maltraitée, distincte de L’Enfant Bleu nationale (entrée « enfant-bleu ») : jamais fusionnées.",
+   "role": "organisme",
+   "portee": "Lyon (Rhône)",
+   "themes": [
+    "protection de l’enfance maltraitée",
+    "prises de position sur la législation"
+   ],
+   "verifie_le": "2026-12-19",
+   "identite_preuves": [
+    {
+     "compte": "enfantbleu_lyon",
+     "preuve": "Site officiel de l’association : lien « https://www.instagram.com/enfantbleu_lyon/ » (avec Facebook lenfantbleulyon)",
+     "url": "https://www.enfantbleu-lyon.fr/",
+     "lu_le": "2026-12-19"
+    }
+   ],
+   "note": "Une publication de l’association documente ce qu’elle déclare ; elle n’établit ni les faits ni une étape judiciaire. Aucune implication dans une affaire publiée n’est établie à ce jour.",
+   "suivi": {
+    "domaines": [
+     "enfantbleu-lyon.fr"
+    ],
+    "pages": []
+   },
+   "comptes_identifies": [
+    {
+     "reseau": "instagram",
+     "compte": "enfantbleu_lyon",
+     "url": "https://www.instagram.com/enfantbleu_lyon/",
+     "note": "Comptes dont l’identité est établie (preuves dans identite_preuves) : reconnus quand Muse les signale ; NON suivis par la veille Instagram (suivi.pages), dont le périmètre et le budget restent inchangés."
+    }
+   ]
   }
  ]
 }
