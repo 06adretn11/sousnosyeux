@@ -1,0 +1,48 @@
+{
+ "_meta": {
+  "role": "Sujets éditoriaux (articles, dossiers) dont les RÉACTIONS d'acteurs doivent être recherchées à nouveau après un GO rédaction. Lu par scripts/relancer-reactions.mjs (scripts/lib/veille-sujets.mjs).",
+  "regles": [
+   "La relance PROPOSE des documents à lire ; elle n'écrit jamais dans un brouillon et ne publie rien.",
+   "Une URL déjà citée dans le brouillon n'est jamais reproposée.",
+   "Un document sans date lisible est écarté et compté (date inconnue), jamais présumé récent.",
+   "Un échec de lecture (flux, recherche) est un incident déclaré, jamais « aucune réaction ».",
+   "Les organismes cités doivent exister dans data/associations-watchlist.json ; ceux sans flux sont listés « à lire à la main »."
+  ],
+  "origine": "NO GO éditorial du 19/12/2026 (article « lois protection des enfants ») : les réactions CNAPE/UNICEF/GEPSo du 18/12 et UNICEF du 9/12 n'avaient pas été détectées, faute de relance après le GO rédaction et de lecture des sites des organisations.",
+  "requetes": "Recherche Bing Actualités (URL éditeur directe). Requêtes SANS guillemets."
+ },
+ "sujets": [
+  {
+   "id": "lois-protection-enfants-2026",
+   "intitule": "Loi relative à la protection des enfants (texte adopté n° 53 du 17/12/2026) et proposition de loi intégrale contre les violences sexuelles",
+   "brouillon_prefixe": "docs/editorial/brouillons/lois-protection-des-enfants-2026-",
+   "depuis": "2026-11-01",
+   "motifs": [
+    "protection des enfants",
+    "protection de l'enfance",
+    "loi integrale",
+    "violences sexuelles",
+    "honorabilite",
+    "imprescriptib",
+    "periscolaire"
+   ],
+   "requetes": [
+    "loi protection des enfants adoptée réaction",
+    "loi protection des enfants honorabilité périscolaire",
+    "proposition de loi intégrale violences sexuelles Sénat",
+    "imprescriptibilité crimes sexuels mineurs loi",
+    "CNAPE UNICEF GEPSo loi protection des enfants",
+    "CNCDH proposition de loi intégrale"
+   ],
+   "organismes": [
+    "cnape",
+    "gepso",
+    "unicef-france",
+    "cncdh",
+    "be-brave-france",
+    "enfant-bleu",
+    "innocence-en-danger"
+   ]
+  }
+ ]
+}

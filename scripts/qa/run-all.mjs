@@ -113,6 +113,11 @@ export const ETAPES = [
     bloquant: true,
   },
   {
+    nom: 'Veille des sujets (NO GO du 19/12) — relance des réactions après GO rédaction, flux périmé ≠ « aucune réaction », diagnostic Muse sans jeton affiché, échéances législatives (réseau SIMULÉ)',
+    script: 'scripts/qa/test-veille-reactions.mjs',
+    bloquant: true,
+  },
+  {
     nom: 'Business Discovery Instagram — requête bornée, panne d’accès ≠ vide, aucun jeton en sortie (réponses SIMULÉES)',
     script: 'scripts/qa/test-business-discovery.mjs',
     bloquant: true,

@@ -8,7 +8,7 @@
    "Un replis (fiche de réseau, page municipale) garde son propre émetteur et son ancienneté.",
    "Un échec de lecture n'est jamais « aucune actualité »."
   ],
-  "historique": "Entrées du 09/06/2026 conservées (L'Enfant Bleu, Innocence en Danger, CDP-Enfance, CVM, Une Vie) ; périmètre étendu le 05/11/2026 (kit d'exécution veille associative).",
+  "historique": "Entrées du 09/06/2026 conservées (L'Enfant Bleu, Innocence en Danger, CDP-Enfance, CVM, Une Vie) ; périmètre étendu le 05/11/2026 (kit d'exécution veille associative). Ajouts du 19/12/2026 (NO GO éditorial « lois protection des enfants ») : CNAPE, GEPSo, UNICEF France, CNCDH, Be Brave France.",
   "controle_documentaire": "2026-11-05",
   "cadences": "index : à chaque cycle quotidien de sny-cycle ; pages de service : relues au plus une fois tous les 7 jours (mémoire source_resolutions).",
   "instagram": {
@@ -1088,6 +1088,197 @@
      "note": "Comptes dont l’identité est établie (preuves dans identite_preuves) : reconnus quand Muse les signale ; NON suivis par la veille Instagram (suivi.pages), dont le périmètre et le budget restent inchangés."
     }
    ]
+  },
+  {
+   "id": "cnape",
+   "nom": "CNAPE — Convention nationale des associations de protection de l'enfant",
+   "alias": [
+    "CNAPE"
+   ],
+   "description": "Fédération nationale d'associations de protection de l'enfant (aide sociale à l'enfance, prévention, justice des mineurs).",
+   "role": "organisme",
+   "portee": "nationale",
+   "themes": [
+    "loi relative à la protection des enfants",
+    "protection de l’enfance"
+   ],
+   "url_site": "https://www.cnape.fr",
+   "verifie_le": "2026-12-19",
+   "implication_verifiee": true,
+   "implication_detail": "Communiqué commun CNAPE / UNICEF France / GEPSo du 18/12/2026 sur l'adoption de la loi relative à la protection des enfants (lu sur cnape.fr).",
+   "implication_source": "https://www.cnape.fr/la-cnape-unicef-france-et-le-gepso-reagissent-a-ladoption-de-la-loi-relative-a-la-protection-des-enfants/",
+   "note": "Ajouté après le NO GO éditorial du 19/12/2026 : réaction officielle non détectée faute de lire les sites des organisations. Portée : protection de l'enfance au sens large, rarement une affaire précise.",
+   "acces_testes": [
+    {
+     "reseau": "web",
+     "url": "https://www.cnape.fr/feed/",
+     "resultat": "lisible (le flux contient le communiqué du 18/12/2026)",
+     "teste_le": "2026-12-19"
+    }
+   ],
+   "suivi": {
+    "domaines": [
+     "cnape.fr"
+    ],
+    "pages": [
+     {
+      "url": "https://www.cnape.fr/actualites/",
+      "type": "index",
+      "cadence": "quotidienne",
+      "emetteur": "CNAPE",
+      "rss": "https://www.cnape.fr/feed/"
+     }
+    ]
+   }
+  },
+  {
+   "id": "gepso",
+   "nom": "GEPSo — Groupe national des établissements publics sociaux et médico-sociaux",
+   "alias": [
+    "GEPSo"
+   ],
+   "description": "Groupement des établissements publics sociaux et médico-sociaux, dont ceux de la protection de l’enfance.",
+   "role": "organisme",
+   "portee": "nationale",
+   "themes": [
+    "loi relative à la protection des enfants",
+    "protection de l’enfance"
+   ],
+   "url_site": "https://www.gepso.fr",
+   "verifie_le": "2026-12-19",
+   "implication_verifiee": true,
+   "implication_detail": "Co-signataire du communiqué commun du 18/12/2026 (CNAPE / UNICEF France / GEPSo) ; prises de position antérieures sur le projet de loi publiées sur gepso.fr/actualites.",
+   "implication_source": "https://www.cnape.fr/la-cnape-unicef-france-et-le-gepso-reagissent-a-ladoption-de-la-loi-relative-a-la-protection-des-enfants/",
+   "note": "Ajouté après le NO GO éditorial du 19/12/2026. gepso.com redirige vers gepso.fr ; pas de flux RSS (gepso.fr/feed/ : 404).",
+   "acces_testes": [
+    {
+     "reseau": "web",
+     "url": "https://www.gepso.fr/actualites/",
+     "resultat": "lisible",
+     "teste_le": "2026-12-19"
+    }
+   ],
+   "suivi": {
+    "domaines": [
+     "gepso.fr"
+    ],
+    "pages": [
+     {
+      "url": "https://www.gepso.fr/actualites/",
+      "type": "index",
+      "cadence": "quotidienne",
+      "emetteur": "GEPSo"
+     }
+    ]
+   }
+  },
+  {
+   "id": "unicef-france",
+   "nom": "UNICEF France",
+   "alias": [
+    "UNICEF France"
+   ],
+   "description": "Comité français de l'UNICEF ; plaidoyer sur les droits de l'enfant.",
+   "role": "organisme",
+   "portee": "nationale",
+   "themes": [
+    "loi relative à la protection des enfants",
+    "droits de l’enfant"
+   ],
+   "url_site": "https://www.unicef.fr",
+   "verifie_le": "2026-12-19",
+   "implication_verifiee": true,
+   "implication_detail": "Déclaration de sa présidente du 9/12/2026 sur le vote de l'Assemblée nationale ; co-signataire du communiqué du 18/12/2026.",
+   "implication_source": "https://www.unicef.fr/article/protection-de-lenfance-la-refondation-promise-naura-pas-lieu/",
+   "note": "Ajouté après le NO GO éditorial du 19/12/2026. Le site refuse les lectures automatisées (HTTP 403) : aucune page suivie, lecture humaine dans un navigateur. Un échec de lecture n'est jamais « aucune actualité ».",
+   "acces_testes": [
+    {
+     "reseau": "web",
+     "url": "https://www.unicef.fr/actualites/",
+     "resultat": "refusé (HTTP 403 aux robots)",
+     "teste_le": "2026-12-19"
+    }
+   ],
+   "suivi": {
+    "domaines": [
+     "unicef.fr"
+    ],
+    "pages": []
+   }
+  },
+  {
+   "id": "cncdh",
+   "nom": "CNCDH — Commission nationale consultative des droits de l'homme",
+   "alias": [
+    "CNCDH"
+   ],
+   "description": "Institution nationale française de promotion et de protection des droits de l'homme ; rend des avis publics sur les textes de loi.",
+   "role": "institution",
+   "portee": "nationale",
+   "themes": [
+    "proposition de loi intégrale",
+    "violences sexuelles et sexistes"
+   ],
+   "url_site": "https://www.cncdh.fr",
+   "verifie_le": "2026-12-19",
+   "implication_verifiee": true,
+   "implication_detail": "Avis A-2026-10 du 10/11/2026 sur la proposition de loi « intégrale » contre les violences sexuelles et sexistes (lu dans son PDF original).",
+   "implication_source": "https://www.cncdh.fr/publications/avis-sur-la-proposition-de-loi-integrale-contre-les-violences-sexuelles-et-sexistes",
+   "note": "Ajouté le 19/12/2026. Avis institutionnel : à présenter comme tel, distinct des réactions associatives.",
+   "acces_testes": [
+    {
+     "reseau": "web",
+     "url": "https://www.cncdh.fr/rss.xml",
+     "resultat": "lisible mais PÉRIMÉ : dernière entrée en 2025, l'avis du 10/11/2026 absent — flux non retenu, page des publications lue à la place",
+     "teste_le": "2026-12-19"
+    }
+   ],
+   "suivi": {
+    "domaines": [
+     "cncdh.fr"
+    ],
+    "pages": [
+     {
+      "url": "https://www.cncdh.fr/publications",
+      "type": "index",
+      "cadence": "quotidienne",
+      "emetteur": "CNCDH"
+     }
+    ]
+   }
+  },
+  {
+   "id": "be-brave-france",
+   "nom": "Be Brave France",
+   "alias": [
+    "Be Brave France"
+   ],
+   "description": "Mouvement qui agit pour mettre fin aux violences sexuelles envers les enfants.",
+   "role": "organisme",
+   "portee": "nationale",
+   "themes": [
+    "imprescriptibilité",
+    "violences sexuelles sur mineurs"
+   ],
+   "verifie_le": "2026-12-19",
+   "implication_verifiee": true,
+   "implication_detail": "Prise de parole directe de sa coprésidente sur franceinfo le 9/12/2026 après le vote de l'imprescriptibilité ; présence saluée au Sénat le 17/12/2026 (compte rendu).",
+   "implication_source": "https://www.franceinfo.fr/societe/enfance-et-adolescence/un-jour-historique-salue-le-mouvement-be-brave-france-apres-le-vote-de-l-imprescriptibilite-des-crimes-sexuels-sur-mineurs_8322147.html",
+   "note": "Ajouté le 19/12/2026. Site protégé par mot de passe (bebravefrance.org redirige vers une page de connexion) : aucune page suivie. Ses positions passent aujourd'hui par la presse : à attribuer au média.",
+   "acces_testes": [
+    {
+     "reseau": "web",
+     "url": "https://bebravefrance.org/",
+     "resultat": "inaccessible (page protégée par mot de passe)",
+     "teste_le": "2026-12-19"
+    }
+   ],
+   "suivi": {
+    "domaines": [
+     "bebravefrance.org"
+    ],
+    "pages": []
+   }
   }
  ]
 }
