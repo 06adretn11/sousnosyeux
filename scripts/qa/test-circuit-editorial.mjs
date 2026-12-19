@@ -10,7 +10,7 @@ import { readFileSync, existsSync } from 'node:fs';
 process.env.SNY_DRY = '1'; delete process.env.TELEGRAM_BOT_TOKEN;
 const { instruire, appliquerPassage, passagePresent, regrouper, rapportConsolide, SECTION_MOBILISATIONS } = await import('../lib/instruction-dossier.mjs');
 const { instruireDossiers, relireSource, texteRapportStock } = await import('../lib/instruction-neon.mjs');
-const { instruireOpportunites, redigerBrouillon, themeDe, THEMES } = await import('../lib/opportunites.mjs');
+const { instruireOpportunites, redigerBrouillon, empreinteBrouillon, themeDe, THEMES } = await import('../lib/opportunites.mjs');
 const { indexComptes } = await import('../lib/muse-inbox.mjs');
 const { fusionnerActeurs, acteurDepuisFait, parolesHorsActeurs, validerActeurs, compterPoints } = await import('../lib/acteurs-terrain.mjs');
 const { messageDossierMaj, messageOpportunite, messageDecision, boutons } = await import('../lib/discovery-messages.mjs');
@@ -289,6 +289,21 @@ await t('convergence : 2 acteurs vérifiés et lus → carte (empreinte stable) 
   assert.ok(b.texte.includes('« Texte original de a. »'), 'citation mot pour mot de l’original lu');
   const autre = redigerBrouillon({ ...c, angle: `${c.angle} (modifié)` }, { valide_le: '2026-12-19', proposition: 'abcd1234' });
   assert.notEqual(autre.empreinte, b.empreinte);
+});
+await t('empreinte du brouillon = contenu exact du fichier (standard des fiches) : aperçu, empreinte annoncée et GO sur le même texte ; défaut du 19/12 (474cb2… annoncée, a5c7f0… en ligne) impossible', () => {
+  const c = instruireOpportunites([sig('a'), sig('b')]).cartes[0];
+  const b = redigerBrouillon(c, { valide_le: '2026-12-19', proposition: 'abcd1234' });
+  const e = empreinteBrouillon(b.texte);
+  assert.deepEqual([e.calculee, e.declaree, e.coherente], [b.empreinte, b.empreinte, true]);
+  assert.equal(empreinteBrouillon(b.texte.replace(/\n/g, '\r\n')).calculee, b.empreinte, 'fins de ligne Windows sans effet');
+  const retouche = empreinteBrouillon(b.texte + '\nUne phrase ajoutée à la main.\n');
+  assert.equal(retouche.coherente, false); assert.notEqual(retouche.calculee, b.empreinte);
+  // Le brouillon réel sur main : en-tête cohérent avec son corps.
+  const reel = empreinteBrouillon(src('docs/editorial/brouillons/lois-protection-des-enfants-2026-df557b17591135ef.md'));
+  assert.ok(reel.coherente, `brouillon réel incohérent : ${reel.declaree} ≠ ${reel.calculee}`);
+  // L'annonce lit le FICHIER : clé par version (nom + empreinte calculée), aperçu épinglé au commit lu, jamais l'empreinte recalculée d'une ébauche.
+  const s = src('scripts/appliquer-editorial.mjs');
+  assert.ok(s.includes('cle: `brouillon:${nom}:${e.calculee}`') && s.includes('blob/${REF}/') && !s.includes('esc(b.empreinte)'));
 });
 await t('registre : comptes vérifiés à la source (preuves et liens conservés) ; compte du dirigeant non démontré jamais indexé ; intouchables2027 en attente', () => {
   const reg = JSON.parse(src('data/associations-watchlist.json'));
