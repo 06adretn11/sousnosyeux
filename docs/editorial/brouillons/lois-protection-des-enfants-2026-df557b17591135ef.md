@@ -4,9 +4,9 @@ sujet: lois-protection-des-enfants-2026
 opportunite: df557b17591135ef
 proposition: 1eaad9be
 valide_le: 2026-12-19
-empreinte_brouillon: b3e1e2ab30eff5b0
+empreinte_brouillon: fff7aaeaa56ea5be
 go_publication: requis sur CETTE empreinte — toute modification du texte exige un nouveau GO
-redaction: article rédigé le 2026-12-19 depuis les textes officiels relus (texte adopté T.A. n° 53, PPL n° 45) — versions remplacées : fe9ad95a91a75068 (revue ciblée du 19/12), a5c7f0f7939b0862 (1re rédaction), 474cb2e203bd2b69 (ébauche automatique)
+redaction: article rédigé le 2026-12-19 depuis les textes officiels relus (texte adopté T.A. n° 53, PPL n° 45) — versions remplacées : b3e1e2ab30eff5b0 (citation 112-2 resourcée), fe9ad95a91a75068 (revue ciblée du 19/12), a5c7f0f7939b0862 (1re rédaction), 474cb2e203bd2b69 (ébauche automatique)
 ---
 # Crèches, écoles, périscolaire : ce que la nouvelle loi change pour protéger nos enfants
 
@@ -30,7 +30,7 @@ Le Parlement a définitivement adopté, le 17 décembre 2026, la loi relative à
 - **Contrôles inopinés (article 46).** Le préfet peut prescrire un contrôle administratif inopiné de toute structure d’accueil collectif de mineurs ne relevant d’aucune réglementation particulière, y compris certains accueils périscolaires (nouvel article L. 227-12 du code de l’action sociale et des familles).
 - **Mémoire des sanctions (article 13).** Dans la fonction publique, une sanction disciplinaire des deuxième ou troisième groupes prononcée pour des violences commises contre des enfants en milieu scolaire ou périscolaire ne peut faire l’objet d’une **demande** de suppression du dossier de l’agent qu’après vingt ans de services effectifs à compter de la sanction. La suppression n’est pas automatique : la demande peut être refusée, même si aucune autre sanction n’a été prononcée pendant cette période.
 - **Imprescriptibilité des viols sur mineurs (article 42).** Le texte rend imprescriptible l’action publique pour les crimes prévus aux articles 222-23 à 222-26 du code pénal lorsqu’ils sont commis sur des mineurs. Ces articles visent le viol et ses formes aggravées. Le mot « imprescriptible » n’apparaît pas dans l’article de loi : celui-ci insère ces crimes dans le dernier alinéa de l’article 7 du code de procédure pénale, qui liste les crimes dont l’action publique est imprescriptible. Le Sénat, dans sa présentation de la loi, et les orateurs, lors du vote du 17 décembre, parlent bien d’« imprescriptibilité ». Le périmètre est celui de ces articles. La présentation du Sénat décrit plus largement l’objectif initial du projet (« crimes sexuels et crimes d’une particulière gravité »), mais le texte adopté vise les seuls articles 222-23 à 222-26. Il ne s’étend ni à tous les crimes ni aux délits commis sur des enfants.
-  **Et pour les faits anciens ?** En droit pénal, les lois relatives à la prescription de l’action publique s’appliquent immédiatement aux infractions commises avant leur entrée en vigueur, « lorsque les prescriptions ne sont pas encore acquises » (article 112-2, 4°, du code pénal). Concrètement : un viol commis sur un mineur dont le délai de prescription n’est pas expiré à la date d’entrée en vigueur de la loi devient imprescriptible. En revanche, des faits déjà prescrits à cette date le restent : la loi ne rouvre pas une prescription acquise.
+  **Et pour les faits anciens ?** En vertu de l’article 112-2, 4°, du code pénal, les lois relatives à la prescription de l’action publique « sont applicables immédiatement à la répression des infractions commises avant leur entrée en vigueur », y compris lorsqu’elles sont plus sévères. En revanche, rappelle un rapport d’information du Sénat, la loi nouvelle « n’a pas d’effet sur les prescriptions déjà acquises ». Concrètement : un viol commis sur un mineur dont le délai de prescription n’est pas expiré à la date d’entrée en vigueur de la loi devient imprescriptible. Des faits déjà prescrits à cette date le restent : la loi ne rouvre pas une prescription acquise.
 - **Protection de l’enfant (article 19).** Le juge aux affaires familiales peut délivrer en urgence une ordonnance de protection de l’enfant lorsque des violences exercées par un parent, ou par le conjoint ou concubin d’un parent, l’exposent à un danger (nouvel article 515-13-2 du code civil).
 
 ## 2. La proposition de loi « intégrale » : adoptée par l’Assemblée, examinée au Sénat en janvier 2027
@@ -67,6 +67,7 @@ Cette disposition a été ajoutée par l’Assemblée nationale. Le Sénat peut 
 - Sénat — « La loi en clair » : projet de loi relatif à la protection des enfants — https://www.senat.fr/travaux-parlementaires/textes-legislatifs/la-loi-en-clair/projet-de-loi-relatif-a-la-protection-des-enfants.html
 - Sénat — compte rendu de la séance du 17 décembre 2026 — https://redir.gslb.senat.fr/cra/s20261217/s20261217_mono.html
 - Légifrance — article 112-2 du code pénal — https://www.legifrance.gouv.fr/codes/article_lc/LEGIARTI000006417182
+- Sénat — rapport d’information n° 338 (2006-2007), « L’applicabilité immédiate des nouvelles durées de prescription aux prescriptions en cours » — https://www.senat.fr/rap/r06-338/r06-3387.html
 - Assemblée nationale — dossier législatif « Projet de loi relatif à la protection des enfants » — https://www.assemblee-nationale.fr/dyn/17/dossiers/projet_de_loi_relatif_a_la_protection_des_enfants
 - Assemblée nationale — adoption du texte de la commission mixte paritaire (9 décembre 2026) — https://www.assemblee-nationale.fr/dyn/actualites-accueil-hub/projet-de-loi-relatif-a-la-protection-des-enfants-adoption-du-projet-de-loi-compte-tenu-du-texte-de-la-commission-mixte-paritaire
 - Sénat — dossier législatif pjl25-911 — https://www.senat.fr/dossier-legislatif/pjl25-911.html
