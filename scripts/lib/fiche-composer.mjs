@@ -46,6 +46,11 @@ const MAJ = (s) => (s ? s[0].toUpperCase() + s.slice(1) : s);
 // Minuscule initiale seulement si le premier mot est un mot courant : « Anne Hidalgo », « Ville de Paris », « Sénat » gardent leur majuscule.
 const MOTS_COURANTS = new Set("le la les l un une des du de d deux trois quatre cinq six plusieurs ce cet cette ces il elle ils elles on selon après apres lors en dans pour avec sans aucun aucune certains certaines chaque tous toutes son sa ses leur leurs notamment puis ensuite depuis dès au aux à".split(' '));
 const MIN = (s) => { const mot = (/^[\p{L}]+/u.exec(String(s ?? '')) || [''])[0].toLowerCase(); return s && MOTS_COURANTS.has(mot) ? s[0].toLowerCase() + s.slice(1) : s; };
+// Lignes « mesure » du bloc Suite, dérivées du déroulé. Exportées (19/12/2026) pour que la révision rédigée les recalcule :
+// sans cela, une étape retirée ou remplacée restait affichée dans le bloc Suite (revue indépendante, H11).
+export const RE_LIGNE_MESURE = /^(Mesure institutionnelle \(distincte de la décision judiciaire\) : |Mesure annoncée)/;
+export const lignesMesures = (deroule) => (deroule || []).filter((d) => /^mesure_/.test(d.type)).slice(0, 2)
+  .map((d) => (/^Mesure annoncée/.test(d.texte) ? d.texte : `Mesure institutionnelle (distincte de la décision judiciaire) : ${MIN(d.texte)}`));
 /** « Selon X, Un … » (majuscule posée par le modèle après la virgule) → « Selon X, un … » ; les noms propres gardent la leur. */
 const recaser = (s) => s.replace(/^(Selon [^,]{1,60}, )(\S[\s\S]*)$/, (_, a, b) => a + MIN(b));
 const MOIS_FR = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'];
@@ -413,8 +418,7 @@ export function composer({ c, extractions, aujourdhui = new Date().toISOString()
     const divergente = contradictions.some((x) => x.startsWith(TYPE_FR[typeEtat] ?? typeEtat));
     const quand = divergente ? null : issue ? dateDe(issue.date_nature, issue.date) : dateDe(evtEtat?.date_nature, evtEtat?.date);
     const meta = [quand, evtEtat?.acteur ? MAJ(evtEtat.acteur) : null].filter(Boolean).join(' · ');
-    const mesures = deroule.filter((d) => /^mesure_/.test(d.type)).slice(0, 2)
-      .map((d) => (/^Mesure annoncée/.test(d.texte) ? d.texte : `Mesure institutionnelle (distincte de la décision judiciaire) : ${MIN(d.texte)}`));
+    const mesures = lignesMesures(deroule);
     const futureAudience = !issue && deroule.find((d) => d.type === 'audience' && d.date && d.date > aujourdhui);
     // Audience annoncée dont la date est passée, sans compte rendu : ni « à venir », ni « tenue » (même règle que INCONNUE_ETAPE_NON_ETABLIE).
     const audiencePassee = !issue && !futureAudience && etatSources !== 'procès' && [...deroule].reverse().find((d) => d.type === 'audience' && d.date && d.date <= aujourdhui && annonceAnterieure(d));
