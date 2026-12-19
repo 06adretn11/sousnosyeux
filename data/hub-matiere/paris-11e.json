@@ -1731,6 +1731,55 @@
             ]
           }
         ]
+      },
+      {
+        "titre": "Mobilisations des familles et des collectifs",
+        "items": [
+          {
+            "date": "2026-03-21",
+            "texte": "Selon Radio France Internationale, des parents ont tenu un rassemblement (Paris), le 21 mars 2026.",
+            "acteur": "parents, collectif",
+            "niveau": "mobilisation",
+            "sources": [
+              {
+                "url": "https://www.rfi.fr/fr/france/20260321-france-des-parents-rassembl%C3%A9s-%C3%A0-paris-contre-les-violences-sexuelles-dans-le-p%C3%A9riscolaire",
+                "media": "Radio France Internationale",
+                "publie_le": "2026-03-21"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "titre": "Autres prises de position publiques",
+        "items": [
+          {
+            "date": "2025-11-14",
+            "texte": "Selon France info (14 novembre 2025), dans un article consacré à l’affaire de l’école maternelle Bullourde : « Il y a une opacité complète de la part de la municipalité, mais aussi des services d'enquête. Les parents ne sont pas informés sur la situation de leurs enfants, ni de l'étendue des violences sexuelles ». Position attribuée, rapportée par la presse ; elle n’établit pas un fait.",
+            "acteur": "l'avocat Arié Alimi",
+            "niveau": "position",
+            "sources": [
+              {
+                "url": "https://www.franceinfo.fr/societe/education/ce-que-l-on-sait-des-accusations-de-viol-aggrave-et-d-agression-sexuelle-visant-des-animateurs-periscolaires-a-paris_7615793.html",
+                "media": "France info",
+                "publie_le": "2025-11-14"
+              }
+            ]
+          },
+          {
+            "date": "2026-05-26",
+            "texte": "Selon BFMTV (26 mai 2026), dans un article consacré à l’affaire de l’école maternelle Alphonse-Baudin : « La responsable du périscolaire était informée, le directeur de l'établissement scolaire était informé. Malheureusement, ces deux responsables n'ont pas fait de signalement au parquet alors qu'ils auraient dû. ». Position attribuée, rapportée par la presse ; elle n’établit pas un fait.",
+            "acteur": "Me Rebecca Royer",
+            "niveau": "position",
+            "sources": [
+              {
+                "url": "https://www.bfmtv.com/police-justice/le-proces-d-un-animateur-du-periscolaire-pour-agressions-sexuelles-a-l-ecole-alphonse-baudin-s-ouvre-a-paris_AN-202605260018.html",
+                "media": "BFMTV",
+                "publie_le": "2026-05-26"
+              }
+            ]
+          }
+        ]
       }
     ],
     "suites": [
