@@ -240,7 +240,9 @@ await t('sujet repéré par une expression précise (jamais « la loi » seule) 
   assert.equal(themeDe('la loi est la loi'), null);
   assert.deepEqual(THEME.sources_officielles.map((o) => o.url.match(/(pjl|ppl)[\d-]+/)[0]), ['pjl25-911', 'ppl26-045']);
   // senat.fr illisible depuis les runners GitHub (19/12) : chaque texte a un repli officiel sur assemblee-nationale.fr.
-  assert.ok(THEME.sources_officielles.every((o) => o.replis?.length && o.replis.every((u) => u.startsWith('https://www.assemblee-nationale.fr/'))));
+  // Chaque repli a son propre attendu, plus long qu'un titre court : la phrase qui établit le fait (19/12 : 9/12 adoption CMP à l'AN ; titre complet de la PPL).
+  assert.ok(THEME.sources_officielles.every((o) => o.replis?.length && o.replis.every((r) => r.url.startsWith('https://www.assemblee-nationale.fr/') && r.attendu.length > 60)));
+  assert.match(THEME.sources_officielles[0].replis[0].attendu, /9 décembre 2026.*commission mixte paritaire/);
 });
 await t('source officielle : Sénat illisible → repli Assemblée nationale relu ; motif d\'échec remonté sinon', async () => {
   const an = async (url) => (url.includes('senat.fr') ? { ok: false, motif: 'HTTP 403' } : { ok: true, acces: 'libre', corps: 'Projet de loi relatif à la protection des enfants' });

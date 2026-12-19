@@ -32,9 +32,16 @@ export const THEMES = [
     // Actualité institutionnelle majeure : la source officielle, relue, suffit à faire remonter la proposition (sans attendre deux acteurs).
     // `attendu` : le titre exact, qui doit être retrouvé dans la page relue.
     sources_officielles: [
-      // replis : même texte sur le site de l'Assemblée nationale — senat.fr ne répond pas aux runners GitHub (SOURCE_ILLISIBLE en CI le 19/12, lisible en local).
-      { libelle: 'Sénat — dossier législatif pjl25-911', url: 'https://www.senat.fr/dossier-legislatif/pjl25-911.html', attendu: 'Protection des enfants', replis: ['https://www.assemblee-nationale.fr/dyn/actualites-accueil-hub/projet-de-loi-relatif-a-la-protection-des-enfants-adoption-du-projet-de-loi-compte-tenu-du-texte-de-la-commission-mixte-paritaire'] },
-      { libelle: 'Sénat — dossier législatif ppl26-045', url: 'https://www.senat.fr/dossier-legislatif/ppl26-045.html', attendu: 'réponse intégrale au phénomène des violences sexuelles et sexistes', replis: ['https://www.assemblee-nationale.fr/dyn/17/dossiers/apporter_reponse_integrale_phenomene_violences_sexuelles_sexistes_contre_femmes_enfants_17e'] },
+      // replis : le même texte sur le site de l'Assemblée nationale — senat.fr ne répond pas aux runners GitHub (SOURCE_ILLISIBLE en CI le 19/12, lisible en local).
+      // Chaque repli a SON attendu : la phrase qui établit le fait, pas seulement le titre (le texte extrait de senat.fr ne porte pas la chronologie :
+      // l'adoption définitive du 17/12 — T.A. Sénat n° 53, après T.A. AN n° 394 du 9/12 — figure dans la chronologie du dossier législatif de l'Assemblée
+      // nationale (projet_de_loi_relatif_a_la_protection_des_enfants), vérifiée sur la page brute le 19/12, mais hors du texte que lit lireDocument).
+      { libelle: 'Sénat — dossier législatif pjl25-911', url: 'https://www.senat.fr/dossier-legislatif/pjl25-911.html', attendu: 'Protection des enfants',
+        replis: [{ url: 'https://www.assemblee-nationale.fr/dyn/actualites-accueil-hub/projet-de-loi-relatif-a-la-protection-des-enfants-adoption-du-projet-de-loi-compte-tenu-du-texte-de-la-commission-mixte-paritaire',
+          attendu: 'Mercredi 9 décembre 2026, l’Assemblée nationale a adopté le projet de loi relatif à la protection des enfants compte tenu du texte de la commission mixte paritaire' }] },
+      { libelle: 'Sénat — dossier législatif ppl26-045', url: 'https://www.senat.fr/dossier-legislatif/ppl26-045.html', attendu: 'réponse intégrale au phénomène des violences sexuelles et sexistes',
+        replis: [{ url: 'https://www.assemblee-nationale.fr/dyn/17/dossiers/apporter_reponse_integrale_phenomene_violences_sexuelles_sexistes_contre_femmes_enfants_17e',
+          attendu: 'Apporter une réponse intégrale au phénomène des violences sexuelles et sexistes contre les femmes et les enfants' }] },
     ],
   },
 ];

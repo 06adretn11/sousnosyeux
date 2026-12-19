@@ -38,11 +38,16 @@ for (const slug of Object.keys(DOSSIERS_EDITORIAUX)) {
     for (const e of de.lien.evolution) assert.ok(e.date && e.sources?.length, `évolution non sourcée : ${e.texte.slice(0, 60)}`);
     for (const a of de.acteurs) assert.ok(a.role && a.sources?.length && !a.actions, `acteur sans rôle sourcé ou avec chronologie : ${a.nom}`);
     for (const g of de.reponses) for (const i of g.items) assert.ok(['annonce', 'decision', 'mise_en_oeuvre', 'resultat', 'recommandation', 'position', 'mobilisation'].includes(i.niveau) && i.sources?.length, i.texte.slice(0, 60));
+    // Une position ou une mobilisation n'est jamais un fait affirmé par SNY : toujours « Selon <média de sa source> », et une position est dite attribuée.
+    for (const g of de.reponses) for (const i of g.items.filter((x) => ['position', 'mobilisation'].includes(x.niveau))) {
+      assert.ok(i.sources.some((s) => i.texte.startsWith(`Selon ${s.media}`)), `non attribué à sa source : ${i.texte.slice(0, 60)}`);
+      if (i.niveau === 'position') assert.ok(/Position attribuée/.test(i.texte) && i.acteur, `position sans attribution : ${i.texte.slice(0, 60)}`);
+    }
   });
   t(`${slug} : principes éditoriaux — aucun média de la liste MEDIAS_PAYANTS (règle existante des hubs), aucun décompte d’enfants, aucun libellé technique, faits en cours présentés au conditionnel ou attribués`, () => {
     const texte = JSON.stringify(de);
     assert.ok(!/Mediapart|Libération/.test(texte));
-    assert.ok(!/d+s+(enfants|élèves|victimes|fillettes|garçons)/i.test(texte), 'décompte d’enfants');
+    assert.ok(!/\d+\s+(enfants|élèves|victimes|fillettes|garçons)\b/i.test(texte), 'décompte d’enfants');
     assert.ok(!/"nature":/.test(texte) && !/constat_officiel|"(accusation|declaration|revendication)"/.test(texte), 'libellé technique');
     assert.ok(!/faits commis/.test(texte), 'faits sous procédure présentés comme commis');
     assert.ok(!/plainte commune déposée/i.test(texte), 'une plainte seulement annoncée présentée comme déposée');
