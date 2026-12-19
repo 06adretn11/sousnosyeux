@@ -7,7 +7,7 @@
     "source": "neon",
     "note": "Artefact COMPILÉ depuis Neon par scripts/project-public.mjs. Ne pas éditer à la main.",
     "projection": "public-whitelist-v0",
-    "generated_at": "2026-12-18"
+    "generated_at": "2026-12-19"
   },
   "cases": [
     {
@@ -3115,16 +3115,9 @@
           "is_primary": false
         },
         {
-          "url": "https://www.ici.fr/nouvelle-aquitaine/charente-16/soyaux/un-instituteur-interpelle-a-soyaux-apres-des-accusations-d-agressions-sexuelles-sur-cinq-enfants-de-maternelle-5048456",
+          "url": "https://www.ici.fr/nouvelle-aquitaine/charente-16/soyaux/soyaux-l-instituteur-poursuivi-pour-agressions-sexuelles-sur-des-mineurs-d-une-ecole-maternelle-remis-en-liberte-9373900",
           "media": "ici",
-          "publication_date": "2026-10-14",
-          "source_type": "presse",
-          "is_primary": false
-        },
-        {
-          "url": "https://www.ici.fr/nouvelle-aquitaine/charente-16/soyaux/a-soyaux-les-parents-traumatises-apres-l-arrestation-d-un-enseignant-pour-agressions-sexuelles-et-viol-sur-enfants-3216307",
-          "media": "ici",
-          "publication_date": "2026-10-15",
+          "publication_date": "2026-12-02",
           "source_type": "presse",
           "is_primary": false
         },
@@ -3136,9 +3129,9 @@
           "is_primary": false
         },
         {
-          "url": "https://www.ici.fr/nouvelle-aquitaine/charente-16/soyaux/soyaux-l-instituteur-poursuivi-pour-agressions-sexuelles-sur-des-mineurs-d-une-ecole-maternelle-remis-en-liberte-9373900",
+          "url": "https://www.ici.fr/nouvelle-aquitaine/charente-16/soyaux/a-soyaux-les-parents-traumatises-apres-l-arrestation-d-un-enseignant-pour-agressions-sexuelles-et-viol-sur-enfants-3216307",
           "media": "ici",
-          "publication_date": "2026-12-02",
+          "publication_date": "2026-10-15",
           "source_type": "presse",
           "is_primary": false
         },
@@ -3146,6 +3139,13 @@
           "url": "https://www.ici.fr/nouvelle-aquitaine/charente-16/soyaux",
           "media": "ici",
           "publication_date": "2026-12-01",
+          "source_type": "presse",
+          "is_primary": false
+        },
+        {
+          "url": "https://www.ici.fr/nouvelle-aquitaine/charente-16/soyaux/un-instituteur-interpelle-a-soyaux-apres-des-accusations-d-agressions-sexuelles-sur-cinq-enfants-de-maternelle-5048456",
+          "media": "ici",
+          "publication_date": "2026-10-14",
           "source_type": "presse",
           "is_primary": false
         }
