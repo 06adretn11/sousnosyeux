@@ -1,0 +1,35 @@
+---
+// /articles/<slug>/ — article éditorial servi tel que validé (empreinte du GO vérifiée au build, web/src/lib/articles.ts).
+import Layout from '../../layouts/Layout.astro';
+import { createMarkdownProcessor } from '@astrojs/markdown-remark';
+import { articlesPublies, cheminArticle } from '../../lib/articles';
+
+export function getStaticPaths() {
+  return articlesPublies().map((a) => ({ params: { slug: a.slug }, props: { a } }));
+}
+const { a } = Astro.props;
+const { code } = await (await createMarkdownProcessor()).render(a.corps);
+const url = new URL(cheminArticle(a.slug), Astro.site ?? 'https://sousnosyeux.org').href;
+const jsonld = {
+  '@context': 'https://schema.org',
+  '@type': 'Article',
+  headline: a.titre,
+  description: a.description,
+  datePublished: a.go_le,
+  inLanguage: 'fr-FR',
+  url,
+  mainEntityOfPage: url,
+  publisher: { '@type': 'Organization', name: 'sousnosyeux', url: 'https://sousnosyeux.org/' },
+};
+---
+
+<Layout title={`${a.titre} — sousnosyeux`} description={a.description} {jsonld}>
+  <article class="prose article-editorial" data-empreinte={a.empreinte_go}>
+    <p class="mini"><a href="/articles/">Articles</a> · publié le {new Date(a.go_le).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' })}</p>
+    <Fragment set:html={code} />
+  </article>
+</Layout>
+
+<style is:global>
+  .article-editorial a { overflow-wrap: anywhere; }
+</style>

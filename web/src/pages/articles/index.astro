@@ -1,0 +1,18 @@
+---
+// /articles/ — liste des articles éditoriaux publiés (data/articles-publies.json). Lien de menu présent seulement si la liste n'est pas vide.
+import Layout from '../../layouts/Layout.astro';
+import { articlesPublies, cheminArticle } from '../../lib/articles';
+
+const articles = articlesPublies();
+---
+
+<Layout title="Articles — sousnosyeux" description="Les articles de sousnosyeux : ce que les textes officiels changent pour les enfants accueillis en crèche, à l'école et sur le temps périscolaire.">
+  <article class="prose">
+    <h1>Articles</h1>
+    <ul>
+      {articles.map((a) => (
+        <li><a href={cheminArticle(a.slug)}>{a.titre}</a><br /><span class="mini">{a.description}</span></li>
+      ))}
+    </ul>
+  </article>
+</Layout>
