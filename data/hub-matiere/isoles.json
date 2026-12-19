@@ -23368,7 +23368,7 @@
       "faits": "Selon Stéphane Larue, les faits dénoncés portent sur des viols, des agressions sexuelles, de l'exhibition et des violences sur des enfants de maternelle. Selon Stéphane Larue, deux de ces animateurs seraient mis en cause pour viol ; le troisième serait visé pour des violences physiques et des comportements jugés inappropriés.",
       "deroule": [
         {
-          "date": "2026-09",
+          "date": "2026-09-25",
           "type": "plainte",
           "texte": "Selon Femme Actuelle, la Ville a porté plainte contre la responsable pour non-dénonciation, après avoir eu connaissance d'un premier signalement en septembre 2026.",
           "acteur": "Ville",
@@ -23378,7 +23378,7 @@
             "media": "Femme Actuelle",
             "publie_le": "2026-12-08"
           },
-          "date_nature": "approximative",
+          "date_nature": "evenement",
           "sources_complementaires": [
             {
               "url": "https://www.ledauphine.com/faits-divers-justice/2026/12/08/violences-sexuelles-dans-le-periscolaire-une-quinzaine-de-plaintes-deposees-et-neuf-agents-suspendus",
@@ -23397,6 +23397,18 @@
               "acces": "libre",
               "media": "France Info",
               "publie_le": "2026-12-13"
+            },
+            {
+              "url": "https://www.ici.fr/ile-de-france/paris-75/paris/violences-dans-le-periscolaire-parisien-de-nouvelles-plaintes-dans-une-ecole-maternelle-du-13e-arrondissement-6315799",
+              "acces": "libre",
+              "media": "ICI Paris Île-de-France",
+              "publie_le": "2026-12-08"
+            },
+            {
+              "url": "https://www.franceinfo.fr/societe/education/violences-dans-le-periscolaire/une-quinzaine-de-plaintes-deposees-dans-une-ecole-parisienne-pour-des-faits-de-violence-sexuelle-dans-le-cadre-du-periscolaire_8320071.html",
+              "acces": "libre",
+              "media": "franceinfo",
+              "publie_le": "2026-12-08"
             }
           ]
         },
@@ -23442,13 +23454,19 @@
               "acces": "libre",
               "media": "ICI Paris Île-de-France",
               "publie_le": "2026-12-08"
+            },
+            {
+              "url": "https://www.lefigaro.fr/actualite-france/violences-sexuelles-dans-le-periscolaire-a-paris-plus-d-une-centaine-de-parents-se-rassemblent-pour-clamer-leur-colere-et-denoncer-la-culture-du-deni-20261218",
+              "acces": "libre",
+              "media": "Le Figaro",
+              "publie_le": "2026-12-18"
             }
           ]
         },
         {
           "date": "2026-09-25",
           "type": "signalement",
-          "texte": "Selon le parquet de Paris, une enquête a été confiée au commissariat de l'arrondissement à la suite d'un signalement du 25 septembre 2026.",
+          "texte": "Selon Le Dauphiné Libéré, un signalement a été effectué le 25 septembre 2026, à la suite duquel le parquet de Paris a confié une enquête au commissariat de l'arrondissement.",
           "acteur": null,
           "source": {
             "url": "https://www.ledauphine.com/faits-divers-justice/2026/12/08/violences-sexuelles-dans-le-periscolaire-une-quinzaine-de-plaintes-deposees-et-neuf-agents-suspendus",
@@ -23469,6 +23487,12 @@
               "acces": "libre",
               "media": "France Info",
               "publie_le": "2026-12-13"
+            },
+            {
+              "url": "https://www.franceinfo.fr/societe/education/violences-dans-le-periscolaire/une-quinzaine-de-plaintes-deposees-dans-une-ecole-parisienne-pour-des-faits-de-violence-sexuelle-dans-le-cadre-du-periscolaire_8320071.html",
+              "acces": "libre",
+              "media": "franceinfo",
+              "publie_le": "2026-12-08"
             }
           ]
         },
@@ -23535,6 +23559,12 @@
               "acces": "libre",
               "media": "Stéphane Larue",
               "publie_le": "2026-12-08"
+            },
+            {
+              "url": "https://www.franceinfo.fr/societe/education/violences-dans-le-periscolaire/temoignages-realiser-que-quelqu-un-a-brise-ton-enfant-c-est-impardonnable-la-colere-des-parents-apres-de-nouvelles-accusations-de-violences-sexuelles-dans-le-periscolaire-a-paris_8327787.html",
+              "acces": "libre",
+              "media": "France Info",
+              "publie_le": "2026-12-13"
             }
           ]
         },
@@ -23627,6 +23657,24 @@
               "acces": "libre",
               "media": "France Info",
               "publie_le": "2026-12-13"
+            },
+            {
+              "url": "https://www.franceinfo.fr/societe/education/violences-dans-le-periscolaire/une-quinzaine-de-plaintes-deposees-dans-une-ecole-parisienne-pour-des-faits-de-violence-sexuelle-dans-le-cadre-du-periscolaire_8320071.html",
+              "acces": "libre",
+              "media": "franceinfo",
+              "publie_le": "2026-12-08"
+            },
+            {
+              "url": "https://www.ici.fr/ile-de-france/paris-75/paris/violences-dans-le-periscolaire-parisien-de-nouvelles-plaintes-dans-une-ecole-maternelle-du-13e-arrondissement-6315799",
+              "acces": "libre",
+              "media": "ICI Paris Île-de-France",
+              "publie_le": "2026-12-08"
+            },
+            {
+              "url": "https://www.lefigaro.fr/actualite-france/violences-sexuelles-dans-le-periscolaire-a-paris-plus-d-une-centaine-de-parents-se-rassemblent-pour-clamer-leur-colere-et-denoncer-la-culture-du-deni-20261218",
+              "acces": "libre",
+              "media": "Le Figaro",
+              "publie_le": "2026-12-18"
             }
           ]
         },
@@ -23639,6 +23687,19 @@
             "url": "https://stephanelarue.com/periscolaire-a-paris-environ-15-plaintes-visent-trois-animateurs-de-lecole-vandrezanne/",
             "acces": "libre",
             "media": "Stéphane Larue",
+            "publie_le": "2026-12-08"
+          },
+          "date_nature": "article"
+        },
+        {
+          "date": null,
+          "type": "signalement",
+          "texte": "Selon ICI Paris Île-de-France, Vingt-deux signalements ont été enregistrés dans l'établissement.",
+          "acteur": null,
+          "source": {
+            "url": "https://www.ici.fr/ile-de-france/paris-75/paris/violences-dans-le-periscolaire-parisien-de-nouvelles-plaintes-dans-une-ecole-maternelle-du-13e-arrondissement-6315799",
+            "acces": "libre",
+            "media": "ICI Paris Île-de-France",
             "publie_le": "2026-12-08"
           },
           "date_nature": "article"
@@ -23685,6 +23746,12 @@
               "acces": "libre",
               "media": "franceinfo",
               "publie_le": "2026-12-08"
+            },
+            {
+              "url": "https://www.lefigaro.fr/actualite-france/violences-sexuelles-dans-le-periscolaire-a-paris-plus-d-une-centaine-de-parents-se-rassemblent-pour-clamer-leur-colere-et-denoncer-la-culture-du-deni-20261218",
+              "acces": "libre",
+              "media": "Le Figaro",
+              "publie_le": "2026-12-18"
             }
           ]
         },
@@ -23822,7 +23889,7 @@
         {
           "date": null,
           "type": "mesure_collectivite",
-          "texte": "Mesure annoncée, sans confirmation de sa réalisation dans les sources lues : la Ville de Paris a confié une enquête administrative à l'Inspection générale de la Ville de Paris pour établir la chronologie des événements et les responsabilités.",
+          "texte": "Mesure annoncée, sans confirmation de sa réalisation dans les sources lues : la Ville de Paris indique avoir confié une enquête administrative à l'Inspection générale de la Ville de Paris pour établir la chronologie des événements, identifier les éventuels dysfonctionnements et établir les responsabilités.",
           "acteur": "Ville de Paris",
           "source": {
             "url": "https://www.tf1info.fr/justice-faits-divers/paris-des-animateurs-d-une-ecole-maternelle-du-13-arrondissement-accuses-de-viol-agression-sexuelle-et-exhibition-2480677.html",
@@ -23936,6 +24003,40 @@
             "acces": "libre",
             "media": "France Info",
             "publie_le": "2026-12-13"
+          },
+          "date_nature": "article"
+        },
+        {
+          "date": null,
+          "type": "signalement",
+          "texte": "Selon Le Figaro, des signalements pour suspicions de violences sexuelles ont été effectués, à l'origine de la suspension de neuf animateurs de l'école maternelle Vandrezanne.",
+          "acteur": null,
+          "source": {
+            "url": "https://www.lefigaro.fr/actualite-france/violences-sexuelles-dans-le-periscolaire-a-paris-plus-d-une-centaine-de-parents-se-rassemblent-pour-clamer-leur-colere-et-denoncer-la-culture-du-deni-20261218",
+            "acces": "libre",
+            "media": "Le Figaro",
+            "publie_le": "2026-12-18"
+          },
+          "date_nature": "article",
+          "sources_complementaires": [
+            {
+              "url": "https://stephanelarue.com/periscolaire-a-paris-environ-15-plaintes-visent-trois-animateurs-de-lecole-vandrezanne/",
+              "acces": "libre",
+              "media": "Stéphane Larue",
+              "publie_le": "2026-12-08"
+            }
+          ]
+        },
+        {
+          "date": null,
+          "type": "plainte",
+          "texte": "Selon Le Figaro, des plaintes ont été déposées par les familles des enfants de l'école maternelle Vandrezanne.",
+          "acteur": "les familles des enfants",
+          "source": {
+            "url": "https://www.lefigaro.fr/actualite-france/violences-sexuelles-dans-le-periscolaire-a-paris-plus-d-une-centaine-de-parents-se-rassemblent-pour-clamer-leur-colere-et-denoncer-la-culture-du-deni-20261218",
+            "acces": "libre",
+            "media": "Le Figaro",
+            "publie_le": "2026-12-18"
           },
           "date_nature": "article"
         }
@@ -24079,6 +24180,52 @@
             {
               "pour": "de son signalement et du fait que sa voix a été entendue",
               "texte": "C'est parce que j'ai appelé 50 numéros que ma voix a été entendue"
+            }
+          ],
+          "validation": "POSITION_ATTRIBUEE",
+          "attribution": "POSITION_ATTRIBUEE",
+          "date_nature": "article"
+        },
+        {
+          "date": "2026-12-13",
+          "acteur": "Une mère d’enfant concerné",
+          "etabli": "Établi : propos rapportés par France Info. Une prise de parole n’établit pas son contenu.",
+          "portee": "affaire",
+          "source": {
+            "url": "https://www.franceinfo.fr/societe/education/violences-dans-le-periscolaire/temoignages-realiser-que-quelqu-un-a-brise-ton-enfant-c-est-impardonnable-la-colere-des-parents-apres-de-nouvelles-accusations-de-violences-sexuelles-dans-le-periscolaire-a-paris_8327787.html",
+            "acces": "libre",
+            "media": "France Info",
+            "publie_le": "2026-12-13"
+          },
+          "qualite": "propos rapportés par France Info",
+          "a_propos": "la préservation du témoignage de son enfant pour la brigade des mineurs",
+          "citations": [
+            {
+              "pour": "la préservation du témoignage de son enfant pour la brigade des mineurs",
+              "texte": "J'essaie de préserver son discours pour la brigade des mineurs. J'ai donc décidé de ne pas l'emmener voir un psychologue pour éviter qu'il raconte à nouveau cette histoire à une autre personne"
+            }
+          ],
+          "validation": "POSITION_ATTRIBUEE",
+          "attribution": "POSITION_ATTRIBUEE",
+          "date_nature": "article"
+        },
+        {
+          "date": "2026-12-18",
+          "acteur": "Emmanuel Grégoire, maire socialiste de Paris",
+          "etabli": "Établi : propos rapportés par Le Figaro. Une prise de parole n’établit pas son contenu.",
+          "portee": "affaire",
+          "source": {
+            "url": "https://www.lefigaro.fr/actualite-france/violences-sexuelles-dans-le-periscolaire-a-paris-plus-d-une-centaine-de-parents-se-rassemblent-pour-clamer-leur-colere-et-denoncer-la-culture-du-deni-20261218",
+            "acces": "libre",
+            "media": "Le Figaro",
+            "publie_le": "2026-12-18"
+          },
+          "qualite": "propos rapportés par Le Figaro",
+          "a_propos": "reconnaissance de fautes individuelles à Vandrezanne",
+          "citations": [
+            {
+              "pour": "reconnaissance de fautes individuelles à Vandrezanne",
+              "texte": "À Vandrezanne, il y a des fautes individuelles incontestables"
             }
           ],
           "validation": "POSITION_ATTRIBUEE",
