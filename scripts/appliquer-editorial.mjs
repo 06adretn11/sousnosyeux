@@ -16,6 +16,7 @@ import { readFileSync, writeFileSync, existsSync, mkdirSync, appendFileSync, rea
 import { connecter } from './lib/neon.mjs';
 import { appliquerPassage, passagePresent } from './lib/instruction-dossier.mjs';
 import { redigerBrouillon, empreinteBrouillon } from './lib/opportunites.mjs';
+import { controlerBrouillon } from './lib/brouillon-article.mjs';
 import { prevenirUneFois, esc } from './lib/prevenir.mjs';
 
 const ECRIRE = process.argv.includes('--ecrire');
@@ -66,12 +67,21 @@ for (const r of dues) {
 const DOSSIER_BROUILLONS = new URL('../docs/editorial/brouillons/', import.meta.url);
 const REF = process.env.GITHUB_SHA || 'main';
 for (const nom of existsSync(DOSSIER_BROUILLONS) ? readdirSync(DOSSIER_BROUILLONS).filter((f) => f.endsWith('.md')).sort() : []) {
-  const e = empreinteBrouillon(readFileSync(new URL(nom, DOSSIER_BROUILLONS), 'utf8'));
+  const texte = readFileSync(new URL(nom, DOSSIER_BROUILLONS), 'utf8');
+  const e = empreinteBrouillon(texte);
+  // Contrôles génériques (lib/brouillon-article.mjs) : une ébauche, un gabarit restant, une section en double, une promesse non tenue
+  // ou une matrice non couverte ne sont jamais annoncés « prêt » (NO GO du 19/12/2026). L'incohérence d'empreinte a son alerte propre.
+  const lireFichier = (p) => { try { return readFileSync(new URL(`../${p}`, import.meta.url), 'utf8'); } catch { return null; } };
+  const anomalies = controlerBrouillon(texte, { lireFichier }).filter((a) => a.code !== 'EMPREINTE_DIVERGENTE');
   const apercu = `https://github.com/${DEPOT}/blob/${REF}/docs/editorial/brouillons/${nom}`;
-  console.log(`· brouillon ${nom} : empreinte ${e.calculee}${e.coherente ? '' : ` — EN-TÊTE INCOHÉRENT (déclarée ${e.declaree})`}`);
+  console.log(`· brouillon ${nom} : empreinte ${e.calculee}${e.coherente ? '' : ` — EN-TÊTE INCOHÉRENT (déclarée ${e.declaree})`}${anomalies.length ? ` — contrôles : ${[...new Set(anomalies.map((a) => a.code))].join(', ')}` : ''}`);
   if (!ECRIRE) continue;
   if (!e.coherente) {
     await prevenirUneFois(sql, { cle: `brouillon-incoherent:${nom}:${e.calculee}`, resultat: 'bloquee', texte: `⚠️ <b>Brouillon à l’empreinte incohérente</b> — ${esc(e.titre)}\nDéclarée ${esc(String(e.declaree))}, calculée ${esc(e.calculee)} : aucun GO possible sur ce fichier tant que l’en-tête n’est pas recalculé.\n${apercu}` });
+    continue;
+  }
+  if (anomalies.length) {
+    await prevenirUneFois(sql, { cle: `brouillon-non-relisible:${nom}:${e.calculee}`, resultat: 'bloquee', texte: `⚠️ <b>Brouillon non relisible en l’état</b> — ${esc(e.titre)}\nEmpreinte ${esc(e.calculee)} · contrôles : ${esc([...new Set(anomalies.map((a) => a.code))].join(', '))}. À rédiger ou corriger avant tout GO.\n${apercu}` });
     continue;
   }
   await prevenirUneFois(sql, { cle: `brouillon:${nom}:${e.calculee}`, resultat: 'brouillon_pret', texte: `📝 <b>Brouillon d’article prêt</b> — ${esc(e.titre)}\nAperçu (version exacte) : ${apercu}\nEmpreinte : <b>${esc(e.calculee)}</b>. Rien n’est publié : ni page, ni post, ni sitemap. La publication exigera ton GO sur CETTE empreinte ; toute modification produit une nouvelle empreinte, annoncée à son tour.` });

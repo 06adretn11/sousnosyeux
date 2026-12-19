@@ -68,3 +68,6 @@ data/fiches-generees/
 
 # --- Preuves Business Discovery (réponses de tiers, locales) ---
 data/preuves-business-discovery/
+
+# --- Aperçus locaux de relecture des brouillons (scripts/apercu-brouillon.mjs) ---
+.apercus/
