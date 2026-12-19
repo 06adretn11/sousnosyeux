@@ -141,10 +141,16 @@ await t('l’annonce Telegram cite l’empreinte CALCULÉE sur le fichier lu et 
   assert.ok(!/Empreinte du brouillon : \$\{esc\(b\.empreinte\)\}/.test(s));
   assert.ok(/if \(existsSync\(url\)\)/.test(s), 'un brouillon présent n’est jamais réécrit par l’ébauche');
 });
-await t('aucune voie de publication des brouillons : ni route, ni sitemap, ni relais ne lit docs/editorial', () => {
+await t('aucune voie de publication des brouillons : ni route, ni sitemap, ni relais ne lit docs/editorial/brouillons ; le site ne lit que les versions figées', () => {
   const lister = (d) => (existsSync(new URL(`../../${d}`, import.meta.url)) ? readdirSync(new URL(`../../${d}`, import.meta.url), { recursive: true }).map((f) => `${d}/${String(f).replace(/\\/g, '/')}`) : []);
   const fichiers = [...lister('web/src'), 'web/astro.config.mjs', 'scripts/relais-social.mjs', 'scripts/telegram-v0.mjs'].filter((f) => /\.(astro|mjs|ts|js)$/.test(f));
-  for (const f of fichiers) { let s; try { s = src(f); } catch { continue; } assert.ok(!s.includes('docs/editorial'), f); }
+  for (const f of fichiers) {
+    let s; try { s = src(f); } catch { continue; }
+    // Seule exception admise : web/src/lib/articles.ts lit docs/editorial/publies/ (copies figées sous GO), jamais rien d'autre de docs/editorial.
+    const reste = f === 'web/src/lib/articles.ts' ? s.replaceAll('docs/editorial/publies/', '') : s;
+    assert.ok(!reste.includes('docs/editorial'), f);
+  }
+  for (const f of ['scripts/relais-social.mjs', 'scripts/telegram-v0.mjs']) { let s; try { s = src(f); } catch { continue; } assert.ok(!s.includes('editorial/publies'), f); }
 });
 
 console.log(`\n${n} contrôles brouillons d’articles : OK`);

@@ -8,7 +8,7 @@
 |---|---|
 | Matrice juridique sourcée sur le **texte adopté n° 53** (38 dispositions : 28 retenues, 10 écartées avec motif ; v2 : 32/6) | `docs/editorial/matrices/lois-protection-des-enfants-2026.md` |
 | Brouillon v3, six blocs, article vivant daté avec historique | `docs/editorial/brouillons/lois-protection-des-enfants-2026-df557b17591135ef.md` |
-| **Empreinte du brouillon v3** | **`d9f7ad44bed44f9b`**, calculée sur tout le texte sous l'en-tête (fin de ligne LF), après l'arbitrage du 19/12. Remplace `db19f7272df1e741` (v3 avant arbitrage), `baa9a00f6118fe71` (v3 avant intégration de la PR 236 et de SOS Périscolaire) et `c22acd72403e60e9` (v2), qui ne valent plus. |
+| **Empreinte du brouillon v3** | **`5bd8032aa69967bc`**, calculée sur tout le texte sous l'en-tête (fin de ligne LF), après les deux arbitrages du 19/12. Remplace `d9f7ad44bed44f9b` (premier arbitrage), `db19f7272df1e741` (v3 avant arbitrage), `baa9a00f6118fe71` (v3 avant intégration de la PR 236 et de SOS Périscolaire) et `c22acd72403e60e9` (v2), qui ne valent plus. |
 | Contrôles génériques des brouillons + porte de publication | `scripts/lib/brouillon-article.mjs`, `scripts/sceller-brouillon.mjs` |
 | Test bloquant (17 contrôles, rejeu de l'incident, réconciliation sur le texte adopté) | `scripts/qa/test-brouillons-articles.mjs` (inscrit dans `run-all.mjs`) |
 
@@ -119,7 +119,7 @@ Pendant la finalisation, deux PR d'une autre session ont été fusionnées sur m
 
 - **PR 234** (`27c55e5d`) : `empreinteBrouillon` (empreinte calculée sur le fichier lu) et annonce Telegram de **chaque version** de brouillon, aperçu épinglé au commit lu. **Conservée telle quelle.** Elle corrige le même défaut que `lireBrouillon` : le test vérifie que les deux fonctions donnent **la même empreinte** (fichier de l'incident, article, fins de ligne Windows). Ajout de cette PR : dans la boucle d'annonce, `controlerBrouillon` s'applique au fichier lu ; un brouillon non conforme (ébauche, gabarit, section en double, promesse, réactions, matrice) déclenche « Brouillon non relisible en l'état », **jamais** « prêt ».
 - **PR 235** (`f3b38af5`) : « revue ciblée » de l'article, empreinte `b3e1e2ab30eff5b0`, titre « Crèches, écoles, périscolaire : ce que la nouvelle loi change pour protéger nos enfants ». Elle repose elle aussi sur le texte adopté n° 53, avec le bon ordre L. 551-2 / L. 551-3. Elle ne contient ni les six blocs demandés, ni les réactions (CNCDH, CNAPE / UNICEF France / GEPSo, Be Brave France), ni les mesures pour les victimes, ni la comparaison avec les crèches. Elle ne déclare ni `nature: article` ni matrice : les contrôles de cette PR la jugeraient non relisible.
-- **Choix proposé dans cette PR** : la v3 (`d9f7ad44bed44f9b`) **remplace** les versions `b3e1e2ab…` (PR 235) et `fff7aaea…` (PR 236) dans le même fichier, conformément au GO de finalisation (titre, six blocs, réactions). Ce choix reste à arbitrer à la relecture.
+- **Choix proposé dans cette PR** : la v3 (`5bd8032aa69967bc`) **remplace** les versions `b3e1e2ab…` (PR 235) et `fff7aaea…` (PR 236) dans le même fichier, conformément au GO de finalisation (titre, six blocs, réactions). Ce choix reste à arbitrer à la relecture.
 - **Repris de la PR 235** : rien dans le texte, car le contenu juridique concorde. Sa source Légifrance pour l'article 112-2 (`LEGIARTI000006417182`) peut servir à la confirmation humaine demandée en section 6.
 
 - **PR 236** (`2734da51`, fusionnée pendant l'ouverture de cette PR) : resource la règle des prescriptions acquises par le rapport d'information du Sénat n° 338 (2006-2007). **Reprise dans la v3** après relecture du rapport : même citation, même source, plus le lien Légifrance de l'article 112-2.
@@ -127,3 +127,13 @@ Pendant la finalisation, deux PR d'une autre session ont été fusionnées sur m
 ## 9. Arbitrage éditorial du 19/12/2026
 
 La v3 de la PR 237 est retenue comme version de référence, en remplacement de la PR 236. Dix corrections ciblées ont été appliquées sans réécrire le reste ; leur liste et leurs sources figurent dans la matrice (section « Arbitrage éditorial du 19/12/2026 »). Les réactions des acteurs, dont SOS Périscolaire, sont conservées.
+
+## 10. Second arbitrage du 19/12/2026 : coexistence de la version publique et du brouillon
+
+La PR 240 a publié la version `fff7aaeaa56ea5be` (PR 236) à l'URL `/articles/loi-protection-des-enfants-2026/`. Elle n'est **ni dépubliée ni remplacée**.
+
+- **Défaut corrigé** : la version publique et le brouillon partageaient le même fichier. Désormais, chaque version publiée est une copie figée `docs/editorial/publies/<slug>/<empreinte>.md`, et le site ne lit que ces copies (`web/src/lib/articles.ts` → `scripts/lib/articles-publies.mjs`). La copie `fff7aaeaa56ea5be.md` est identique, octet pour octet, au blob servi par la PR 240 (`3516e3e5`).
+- **Garde-fous conservés** : l'empreinte de la version servie et de chaque version historisée est recalculée à chaque build ; tout écart fait échouer le build. Aucun ancien GO n'est réutilisable.
+- **Bascule future** : après un GO distinct sur l'empreinte du brouillon, `basculerVersion` produit la nouvelle copie figée et déplace l'ancienne version dans l'historique ; le slug, donc l'URL, ne change pas.
+- **Brouillon v3** : deux formulations corrigées (« les personnes exerçant les activités concernées auprès d'enfants » ; « ce fichier vise à empêcher qu'une interdiction prononcée dans un secteur soit ignorée dans un autre »), historique limité à la première publication. Empreinte `5bd8032aa69967bc`, **non publiée**.
+- **Recette** : `scripts/qa/test-articles-publies.mjs` (8 contrôles) démontre les six propriétés demandées.

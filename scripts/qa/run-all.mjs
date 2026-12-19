@@ -318,6 +318,11 @@ export const ETAPES = [
     bloquant: true,
   },
   {
+    nom: 'Articles publiés (arbitrage du 19/12) — versions figées indépendantes des brouillons : brouillon modifiable sans casser le build, version publique identique, brouillon non validé jamais servi, altération bloquante, bascule par nouveau GO sans changement d’URL, historique conservé',
+    script: 'scripts/qa/test-articles-publies.mjs',
+    bloquant: true,
+  },
+  {
     nom: 'Carte de la demande SEO — segments et décomptes seulement ; aucune requête de recherche ne sort dans le résumé public',
     script: 'scripts/qa/test-carte-demande.mjs',
     bloquant: true,

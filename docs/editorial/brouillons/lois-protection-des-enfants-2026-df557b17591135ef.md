@@ -7,10 +7,11 @@ proposition: 1eaad9be
 version: 3
 redige_le: 2026-12-19
 remplace: fff7aaeaa56ea5be (citation 112-2 resourcée, fusionnée sur main, PR 236), b3e1e2ab30eff5b0 (revue ciblée, PR 235), fe9ad95a91a75068 (PR 234), c22acd72403e60e9 (v2, non fusionnée), a5c7f0f7939b0862 (NO GO éditorial du 19/12/2026)
+version_publique: fff7aaeaa56ea5be — servie à l'identique depuis docs/editorial/publies/loi-protection-des-enfants-2026/fff7aaeaa56ea5be.md ; ce brouillon n'est servi qu'après un GO distinct sur sa propre empreinte
 matrice: docs/editorial/matrices/lois-protection-des-enfants-2026.md
 recherche_reactions_le: 2026-12-19
 blocs_promis: L'essentiel en 30 secondes | Ce qui va changer dans le quotidien des enfants | Ce qui va changer pour les victimes et leurs familles | Les mesures encore en discussion | Les réactions des associations et collectifs | Les prochaines échéances que SousNosYeux suivra
-empreinte_brouillon: d9f7ad44bed44f9b
+empreinte_brouillon: 5bd8032aa69967bc
 go_publication: requis sur CETTE empreinte, calculée sur tout le texte sous cet en-tête — toute modification exige un nouveau GO
 ---
 # Protection des enfants : ce qui va changer dans les écoles, les crèches et le périscolaire
@@ -22,7 +23,7 @@ Le Parlement a définitivement adopté, le 17 décembre 2026, la loi relative à
 ## L'essentiel en 30 secondes
 
 - **Ce qui est voté** (pas encore promulgué) :
-  - les antécédents judiciaires de tous les adultes au contact d'enfants, salariés comme bénévoles, seront vérifiés avant l'embauche puis au moins une fois par an, partout au plus tard le 1er septembre 2028 ;
+  - les antécédents judiciaires des personnes exerçant les activités concernées auprès d'enfants, salariés comme bénévoles, seront vérifiés avant l'embauche puis au moins une fois par an, partout au plus tard le 1er septembre 2028 ;
   - au périscolaire, les parents seront informés de qui s'occupe de leurs enfants ;
   - les accueils collectifs d'enfants qui ne relèvent d'aucune réglementation particulière, y compris certains accueils périscolaires, pourront être contrôlés à l'improviste ;
   - les viols commis sur des mineurs deviennent imprescriptibles ;
@@ -46,7 +47,7 @@ Les activités concernées sont celles d'éducation, d'enseignement, d'animation
 
 L'employeur qui ne fait pas ces vérifications encourt deux ans d'emprisonnement et 30 000 euros d'amende. Le contrôle s'appliquera secteur par secteur, à mesure que paraîtront les décrets, et partout au plus tard le 1er septembre 2028 (article 13).
 
-**Un fichier unique des interdictions d'exercer.** La loi crée un fichier qui regroupe les interdictions d'exercer auprès d'enfants prononcées dans quatre secteurs : les accueils collectifs de mineurs (centres de loisirs, séjours), l'éducation nationale, le sport (quand l'interdiction a été prononcée pour une atteinte à l'intégrité d'un mineur) et la culture, où le ministre pourra désormais interdire d'exercer une personne dont la présence présente des risques graves pour les enfants. Une personne écartée dans un secteur ne pourra donc plus passer inaperçue dans un autre. Ce fichier sert exclusivement au contrôle des activités au contact d'enfants (article 13).
+**Un fichier unique des interdictions d'exercer.** La loi crée un fichier qui regroupe les interdictions d'exercer auprès d'enfants prononcées dans quatre secteurs : les accueils collectifs de mineurs (centres de loisirs, séjours), l'éducation nationale, le sport (quand l'interdiction a été prononcée pour une atteinte à l'intégrité d'un mineur) et la culture, où le ministre pourra désormais interdire d'exercer une personne dont la présence présente des risques graves pour les enfants. Ce fichier vise à empêcher qu'une interdiction prononcée dans un secteur soit ignorée dans un autre. Ce fichier sert exclusivement au contrôle des activités au contact d'enfants (article 13).
 
 ### Au périscolaire : savoir qui s'occupe de son enfant
 
@@ -123,7 +124,7 @@ Les positions ci-dessous sont celles de leurs auteurs, pas des faits établis. N
 
 ## Historique des mises à jour
 
-- **19 décembre 2026** : première version, après l'adoption définitive de la loi par le Sénat (17 décembre 2026).
+- **19 décembre 2026** : première publication, après l'adoption définitive de la loi par le Sénat (17 décembre 2026).
 
 ## Sources
 
