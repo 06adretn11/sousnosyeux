@@ -21,15 +21,15 @@ export async function relireSource(relire, lireDocument) {
   // Une position reprise par plusieurs médias : chaque source du groupe est essayée ; la citation doit être retrouvée dans AU MOINS une page relue.
   const urls = relire?.urls?.length ? relire.urls : relire?.url ? [relire.url] : [];
   if (!urls.length) return { ok: false, statut: 'SOURCE_ILLISIBLE', motif: 'aucune URL de source' };
-  let lue = false;
+  let lue = false, motif;
   for (const url of urls) {
-    let d; try { d = await lireDocument(url, { reessayerEchecs: true }); } catch { d = { ok: false }; }
-    if (!d?.ok || d.acces === 'inaccessible') continue;
+    let d; try { d = await lireDocument(url, { reessayerEchecs: true }); } catch (e) { d = { ok: false, motif: String(e?.message).slice(0, 80) }; }
+    if (!d?.ok || d.acces === 'inaccessible') { motif = d?.motif; continue; }
     lue = true;
     const corps = norm(d.corps);
     if ((relire.attendu ?? []).every((c) => corps.includes(norm(c).slice(0, 120)))) return { ok: true, acces: d.acces, url };
   }
-  return { ok: false, statut: lue ? 'CITATION_NON_RETROUVEE' : 'SOURCE_ILLISIBLE' };
+  return { ok: false, statut: lue ? 'CITATION_NON_RETROUVEE' : 'SOURCE_ILLISIBLE', ...(!lue && motif ? { motif } : {}) };
 }
 
 /** Décisions déjà données ou en attente sur des faits d'un dossier : id de fait → libellé de la décision. */
