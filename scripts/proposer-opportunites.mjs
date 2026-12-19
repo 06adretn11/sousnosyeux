@@ -72,7 +72,12 @@ for (const s of signaux) {
 }
 // 4. Sources officielles des sujets (actualité institutionnelle) : relues, titre exact retrouvé — sinon aucune carte sur cette seule base.
 const officielles = new Map();
-for (const t of THEMES) for (const o of t.sources_officielles ?? []) officielles.set(o.url, await relireSource({ urls: [o.url, ...(o.replis ?? [])], attendu: [o.attendu] }, lireDocument));
+for (const t of THEMES) for (const o of t.sources_officielles ?? []) {
+  // La source déclarée, puis chaque repli avec SON attendu (la phrase qui établit le fait) : la première relue conforme fait foi.
+  let lu;
+  for (const x of [{ url: o.url, attendu: o.attendu }, ...(o.replis ?? [])]) { lu = await relireSource({ url: x.url, attendu: [x.attendu] }, lireDocument); if (lu.ok) break; }
+  officielles.set(o.url, lu);
+}
 // 5. Instruction
 const { cartes, rapport } = instruireOpportunites(signaux, { officielles });
 for (const r of rapport) console.log(`· sujet ${r.theme} : ${r.statut} — ${r.acteurs} compte(s), ${r.publications} publication(s), ${r.repartages} repartage(s) · ${r.motif}`);
