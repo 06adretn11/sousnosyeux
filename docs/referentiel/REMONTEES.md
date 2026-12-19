@@ -393,5 +393,18 @@ Types : `apport_documentaire` · `fiche_perimee` · `erreur_factuelle_editoriale
 - type : erreur_factuelle_editoriale
 - regle : E3
 - action : GO d'Adrien (18/12) : clé `corrections` du circuit d'enrichissement (lib/corrections-ciblees.mjs). Matière data/fiches-enrichissements/FR-2026-0002.json : « 14 octobre » → « 14 octobre 2025 » (faits, deroule[0].texte). Figaro lu le 18/12 (07/11/2025). « 16 octobre » (deroule[2], situation.suite) signalé, non corrigé. Après fusion : dispatch « enrichir », proposition Telegram, GO d'Adrien.
-- statut : en_correction
-- mis_a_jour_le : 2026-12-18
+- resultat : CAPACITÉ LIVRÉE, vérifiée en production le 19/12 : PR 227 (5ed8b2da) + PR 228 (033bd735, message Telegram) ; proposition 3e4be5a4 reçue sans doublon, approuvée, promue en 98f3665f. Deux valeurs changées seulement (faits, deroule[0].texte → « 14 octobre 2025 »), empreinte ab9ef095d6882e3c → fc6efbc379ad53d5 ; https://sousnosyeux.org/affaires/fr-2026-0002/ corrigée ; état judiciaire inchangé (enquête) ; X recomposé avec 2025, rien envoyé ; rejeu sans proposition. AMBIGUÏTÉ RÉSIDUELLE non corrigée (arbitrage du 18/12, sans PR dédiée) : « 16 octobre » sans année (deroule[2], situation.suite), toujours servi. Règle intérimaire maintenue. Limite Telegram : RM-20261219-01.
+- statut : verifiee
+- mis_a_jour_le : 2026-12-19
+
+### RM-20261219-01 · Telegram — proposition valide bloquée par la limite de 4096 caractères
+- emetteur : premier cas de recette de RM-20261218-03 (FR-2026-0002), 18-19/12/2026
+- recu_le : 2026-12-19
+- objet : composant:scripts/lib/discovery-messages.mjs
+- observation : La proposition 3e4be5a4 (correction ciblée FR-2026-0002) a été créée puis refusée par Telegram (« message is too long », 4 251 caractères) et retentée sans succès à chaque passage de sny-clics jusqu'à la PR 228. La PR 228 fait tenir le cas réel (3 800 caractères) : justification et source communes dites une fois, passages raccourcis par paliers avec « … » visible, modification exacte, justification et source jamais raccourcies. Limite résiduelle : plusieurs corrections aux justifications DISTINCTES et longues (ex. 2 × 500 caractères), ou une mise à jour dont les autres blocs sont déjà au plancher, peuvent encore dépasser 4096 caractères. Le refus est visible (« rien envoyé », journal du run) et retenté à chaque passage ; la proposition reste alors bloquée sans limite de temps, sans troncature silencieuse.
+- preuves : https://github.com/06adretn11/sousnosyeux/actions/runs/50391382597 (refus du 18/12) ; https://github.com/06adretn11/sousnosyeux/pull/228 (correctif, fusionné en 033bd735)
+- type : erreur_technique
+- regle : F2/F4
+- action : Besoin inscrit, non développé (arbitrage d'Adrien, 19/12). Cible à terme : aucune proposition valide ne reste indéfiniment bloquée pour une contrainte de mise en forme Telegram. Piste de repli à instruire : notification synthétique renvoyant vers l'aperçu complet de CETTE version (empreinte), sous réserve de préserver la qualité de la validation humaine (ce qui change, avant/après et justification restent consultables en entier avant le GO). PR dédiée seulement après GO d'Adrien.
+- statut : qualifiee
+- mis_a_jour_le : 2026-12-19
