@@ -111,5 +111,23 @@ t('bloc Suite : les lignes « mesure » sont recalculées depuis le déroulé r�
   assert.equal(apres.filter((l) => /^Mesure/.test(l)).length, mesures.length);
 });
 
+t('message Telegram : révision longue sans ajout ⇒ sous 4096 caractères, chaque retrait compté, aucun motif absent', () => {
+  const c = { case_id: 'FR-2026-0151', etablissement: 'école maternelle Vandrezanne', commune: 'Paris 13e', statut_judiciaire: 'enquête', sources: [] };
+  const long = (s) => `${s} ${'motif détaillé et justifié de la révision rédigée, '.repeat(6)}`;
+  const retirees = R.revision.retirees.map((r) => ({ ...r, motif: long(r.motif) }));
+  const inconnues = Array.from({ length: 5 }, (_, i) => long(`Inconnue ${i}`));
+  const generation = { contrat: 'enrichissement-redige-1', modele: 'aucun', genere_le: '2026-12-20', qualification: 'A_REVOIR', blocages: [], ecartes: [], sources: [],
+    attention: [{ niveau: 'majeur', texte: long('Point à trancher A') }, { niveau: 'majeur', texte: long('Point à trancher B') }],
+    acquis: { precedent_hash: R.base, inchange: false, retirees, conservees: [], references_ajoutees: [], devenues_secondaires: [], enrichies: [], divergences: [], ambigues: [], non_relues: [], reactions_conservees: 0, reactions_ajoutees: 0 } };
+  const d = { ...R.dossier, inconnues };
+  const payload = payloadFiche({ c, dossier: { hub: null, d, generation }, precedent: { hub: null, d: { ...D, inconnues: inconnues.map((i) => i + ' (avant)') } }, sourcesNeon: [], nbEvenements: 0, previewBase: 'https://exemple.org/', generation });
+  const msg = messageFiche(payload);
+  assert.ok(msg.length <= 4096, `longueur ${msg.length}`);
+  assert.equal((msg.match(/➖ Retirée/g) || []).length, Math.min(4, retirees.length));
+  if (retirees.length > 4) assert.match(msg, new RegExp(`\\+ ${retirees.length - 4} autre\\(s\\) retrait`));
+  assert.equal((msg.match(/⚠ À trancher/g) || []).length, 2);
+  assert.doesNotMatch(msg, /AUCUN MOTIF ÉTABLI/);
+});
+
 if (echecs) { console.log(`\n❌ ${echecs} contrôle(s) en échec — révision rédigée`); process.exit(1); }
 console.log('\nRÉVISION RÉDIGÉE OK');
