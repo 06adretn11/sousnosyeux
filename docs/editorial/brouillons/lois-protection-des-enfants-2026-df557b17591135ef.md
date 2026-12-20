@@ -1,5 +1,5 @@
 ---
-statut: brouillon — NON PUBLIÉ (aucune route, aucun post, aucun sitemap)
+statut: brouillon — NON PUBLIÉ en tant que fichier de travail (jamais servi) ; son texte 5bd8032aa69967bc est publié depuis la copie figée du 2026-12-20
 nature: article
 sujet: lois-protection-des-enfants-2026
 opportunite: df557b17591135ef
@@ -7,7 +7,7 @@ proposition: 1eaad9be
 version: 3
 redige_le: 2026-12-19
 remplace: fff7aaeaa56ea5be (citation 112-2 resourcée, fusionnée sur main, PR 236), b3e1e2ab30eff5b0 (revue ciblée, PR 235), fe9ad95a91a75068 (PR 234), c22acd72403e60e9 (v2, non fusionnée), a5c7f0f7939b0862 (NO GO éditorial du 19/12/2026)
-version_publique: fff7aaeaa56ea5be — servie à l'identique depuis docs/editorial/publies/loi-protection-des-enfants-2026/fff7aaeaa56ea5be.md ; ce brouillon n'est servi qu'après un GO distinct sur sa propre empreinte
+version_publique: 5bd8032aa69967bc — servie depuis docs/editorial/publies/loi-protection-des-enfants-2026/5bd8032aa69967bc.md (mise en ligne 2026-12-20) ; fff7aaeaa56ea5be historisée
 matrice: docs/editorial/matrices/lois-protection-des-enfants-2026.md
 recherche_reactions_le: 2026-12-19
 blocs_promis: L'essentiel en 30 secondes | Ce qui va changer dans le quotidien des enfants | Ce qui va changer pour les victimes et leurs familles | Les mesures encore en discussion | Les réactions des associations et collectifs | Les prochaines échéances que SousNosYeux suivra

@@ -1,11 +1,20 @@
 [
   {
     "slug": "loi-protection-des-enfants-2026",
-    "empreinte_go": "fff7aaeaa56ea5be",
-    "go_le": "2026-12-19",
-    "verifie_le": "2026-12-19",
+    "empreinte_go": "5bd8032aa69967bc",
+    "go_le": "2026-12-20",
+    "verifie_le": "2026-12-20",
     "brouillon": "docs/editorial/brouillons/lois-protection-des-enfants-2026-df557b17591135ef.md",
-    "historique": [],
-    "note": "GO éditorial d'Adrien du 19/12/2026 sur CETTE empreinte. Version servie : copie figée docs/editorial/publies/loi-protection-des-enfants-2026/fff7aaeaa56ea5be.md (identique au blob 3516e3e5 publié par la PR 240). Le brouillon de travail peut évoluer sans effet public ; une nouvelle version n'est servie qu'après un nouveau GO sur sa propre empreinte (scripts/lib/articles-publies.mjs, basculerVersion). Promulgation non intervenue au 19/12 (dossier Sénat pjl25-911, « La loi en clair »)."
+    "historique": [
+      {
+        "empreinte": "fff7aaeaa56ea5be",
+        "go_le": "2026-12-19",
+        "mis_en_ligne_le": "2026-12-19",
+        "remplacee_le": "2026-12-20"
+      }
+    ],
+    "note": "GO publication d'Adrien du 20/12/2026 sur l'empreinte 5bd8032aa69967bc (v3, validée éditorialement). Version servie : copie figée docs/editorial/publies/loi-protection-des-enfants-2026/5bd8032aa69967bc.md, mise en ligne le 20/12/2026 à la même URL. Version précédente fff7aaeaa56ea5be (GO du 19/12/2026) historisée, copie figée intacte (blob 3516e3e5). Statut législatif revérifié le 20/12/2026 : loi adoptée définitivement le 17/12, promulgation non intervenue (dossier Sénat pjl25-911, « La loi en clair », presse depuis le 17/12).",
+    "mis_en_ligne_le": "2026-12-20",
+    "premiere_publication_le": "2026-12-19"
   }
 ]

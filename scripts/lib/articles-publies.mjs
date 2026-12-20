@@ -52,11 +52,16 @@ export function resoudreArticles(registre, lire) {
       if (h.empreinte === a.empreinte_go) throw new Error(`article ${a.slug} : la version servie figure aussi dans l'historique`);
       lireVersion(a.slug, h.empreinte, lire);
     }
+    // Dates publiques : première mise en ligne de l'article (inchangée par les bascules) et mise en ligne EFFECTIVE de la version servie.
+    for (const k of ['premiere_publication_le', 'mis_en_ligne_le']) if (a[k] != null && !JOUR.test(String(a[k]))) throw new Error(`article ${a.slug} : ${k} invalide`);
+    const publie_le = a.premiere_publication_le ?? a.go_le;
+    const mis_a_jour_le = a.mis_en_ligne_le && a.mis_en_ligne_le !== publie_le ? a.mis_en_ligne_le : null;
+    if (mis_a_jour_le && mis_a_jour_le < publie_le) throw new Error(`article ${a.slug} : mise en ligne antérieure à la première publication`);
     const t = texte.replace(/\r\n/g, '\n');
     const corps = t.slice(t.indexOf('\n---\n', 4) + 5);
     const chapo = (corps.split('\n\n').find((b) => b.trim() && !b.startsWith('#')) ?? '').trim();
     const description = chapo.split(/(?<=\.)\s/).slice(0, 2).join(' ');
-    return { slug: a.slug, titre: e.titre, description, corps, go_le: a.go_le, empreinte_go: a.empreinte_go };
+    return { slug: a.slug, titre: e.titre, description, corps, go_le: a.go_le, publie_le, mis_a_jour_le, empreinte_go: a.empreinte_go };
   });
 }
 
@@ -65,8 +70,9 @@ export function resoudreArticles(registre, lire) {
  * `texteBrouillon` est le brouillon validé ; son empreinte calculée doit être exactement `empreinte` (jamais un ancien GO réutilisé).
  * Retourne aussi la copie figée à écrire : { registre, ecrire: { chemin, texte } }.
  */
-export function basculerVersion(registre, { slug, empreinte, go_le, texteBrouillon, brouillon = null }) {
-  if (!EMPREINTE.test(String(empreinte)) || !JOUR.test(String(go_le))) throw new Error('bascule : empreinte ou date du GO invalide');
+export function basculerVersion(registre, { slug, empreinte, go_le, mis_en_ligne_le = go_le, texteBrouillon, brouillon = null }) {
+  if (!EMPREINTE.test(String(empreinte)) || !JOUR.test(String(go_le)) || !JOUR.test(String(mis_en_ligne_le))) throw new Error('bascule : empreinte ou dates invalides');
+  if (mis_en_ligne_le < go_le) throw new Error('bascule : mise en ligne antérieure au GO');
   const e = empreinteBrouillon(texteBrouillon);
   if (!e.coherente || e.calculee !== empreinte) throw new Error(`bascule : le brouillon a l'empreinte ${e.calculee}, pas ${empreinte} — GO non applicable`);
   const i = registre.findIndex((a) => a.slug === slug);
@@ -74,7 +80,9 @@ export function basculerVersion(registre, { slug, empreinte, go_le, texteBrouill
   const a = registre[i];
   if (a.empreinte_go === empreinte) throw new Error(`bascule : ${empreinte} est déjà la version servie`);
   if ((a.historique ?? []).some((h) => h.empreinte === empreinte)) throw new Error(`bascule : ${empreinte} est une version antérieure — un ancien GO ne se réutilise pas`);
-  const suivant = { ...a, empreinte_go: empreinte, go_le, ...(brouillon ? { brouillon } : {}),
-    historique: [...(a.historique ?? []), { empreinte: a.empreinte_go, go_le: a.go_le, remplacee_le: go_le }] };
+  const precedente = a.mis_en_ligne_le ?? a.go_le;
+  const suivant = { ...a, empreinte_go: empreinte, go_le, mis_en_ligne_le, premiere_publication_le: a.premiere_publication_le ?? precedente,
+    ...(brouillon ? { brouillon } : {}),
+    historique: [...(a.historique ?? []), { empreinte: a.empreinte_go, go_le: a.go_le, mis_en_ligne_le: precedente, remplacee_le: mis_en_ligne_le }] };
   return { registre: registre.map((x, j) => (j === i ? suivant : x)), ecrire: { chemin: `${DOSSIER_PUBLIES}/${cheminVersion(slug, empreinte)}`, texte: texteBrouillon } };
 }
