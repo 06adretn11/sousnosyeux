@@ -181,6 +181,8 @@ Chaque post existe en version X (≤ 280 caractères, URL comptée 23), Facebook
   > SOS Périscolaire, collectif né en 2021, défend cinq priorités nationales pour le périscolaire. L'une d'elles, un fichier national transverse, a été recommandée par le Sénat le 14 octobre 2026. Le texte adopté le 17 décembre crée un fichier des interdictions d'exercer. Il ne couvre pas les suspensions conservatoires, et doit encore être promulgué. Nous suivons ce qu'il en advient, sources à l'appui.
 - **Instagram** : carrousel 4 vues **réalisé** (`docs/growth/visuels-campagne-paris/P1-01.png` à `P1-04.png` : proposition des collectifs dont SOS Périscolaire → recommandation du Sénat du 14 octobre 2026 → loi adoptée le 17 décembre 2026 → ce qui reste à vérifier) ; mention @sosperiscolaire dans la légende et en identification si accord. Légende :
   > Un fichier partagé des personnes écartées du contact des enfants. Les collectifs entendus au Sénat le demandaient ; SOS Périscolaire en fait l'une de ses cinq priorités. Le Sénat l'a recommandé le 14 octobre 2026. Le texte adopté le 17 décembre 2026 crée un fichier des interdictions d'exercer, sans couvrir les suspensions conservatoires, et doit encore être promulgué. Rapprocher ces dates ne dit pas que l'une a causé l'autre. Toutes les sources : lien en bio, page Paris, rubrique « Des propositions aux suites ».
+- **Variante « bilan de fin d'année » (30/12, calendrier C5)** — X (≈ 255 caractères, URL comptée 23) ; même carrousel :
+  > 2026 en un fil : les collectifs demandaient un fichier national des personnes écartées des enfants ; le Sénat l'a recommandé le 14 octobre ; le texte adopté le 17 décembre crée un fichier des interdictions d'exercer. Ce qui reste : https://sousnosyeux.org/territoires/paris/#suivi
 
 #### P2 — Utilité immédiate pour les parents
 
@@ -190,6 +192,11 @@ Chaque post existe en version X (≤ 280 caractères, URL comptée 23), Facebook
   > Pour préparer un échange avec l'école, la crèche ou le centre de loisirs : cinq questions simples, un modèle de message, et les contacts utiles (cellule d'écoute de l'OSE, numéros d'urgence). La page s'appuie sur le guide Protéger nos enfants, que nous créditons et vers lequel nous renvoyons.
 - **Instagram** : carrousel 7 vues **réalisé** (`P2-01.png` à `P2-07.png` : présentation, un sujet par vue, « En cas d'inquiétude » avec 17 ou 112 et 119, et la limite éditoriale de la page) ; mention @protegernosenfants.fr si accord ; @ose_france seulement si le numéro est confirmé. Légende :
   > Cinq sujets pour engager le dialogue avec l'école, la crèche ou le centre de loisirs : les vérifications des adultes, la prévention au quotidien, la formation, le signalement et l'écoute, l'information des familles. Ils sont tirés du guide Protéger nos enfants, qui propose des grilles détaillées. À imprimer ou à envoyer, avec un modèle de message : lien en bio. Danger immédiat : 17 ou 112. Enfant en danger : 119.
+- **Variante « vacances » (27 ou 28/12)** — X (≈ 222 caractères) ; Facebook et Instagram reprennent la même première phrase, puis le texte ci-dessus :
+  > Cette semaine, votre enfant est au centre de loisirs ? Cinq questions à poser à l'équipe, un modèle de message, et vers qui se tourner en cas de doute. Tirées du guide Protéger nos enfants, crédité. https://sousnosyeux.org/ressources/parents/
+- **Variante « rentrée » (4/01, X et Facebook seulement)** — X (≈ 192 caractères) :
+  > Premier échange de la rentrée avec l'école, la crèche ou le centre de loisirs : cinq questions à poser, à imprimer ou à envoyer, et vers qui se tourner en cas de doute. https://sousnosyeux.org/ressources/parents/
+- **Si l'OSE n'a pas confirmé** : le texte Facebook devient « … et les contacts utiles (numéros d'urgence, 119) ».
 
 #### P3 — Suivre une proposition jusqu'à ses suites
 
