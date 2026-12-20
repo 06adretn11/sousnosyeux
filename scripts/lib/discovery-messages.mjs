@@ -303,7 +303,7 @@ function messageFicheMiseAJour(p) {
   const motifCommun = corr.length > 1 && new Set(corr.map(motifDe)).size === 1;
   const lignesMotif = (k, pre) => [`${pre}Justification${motifCommun ? ` (commune aux ${corr.length} passages)` : ''} : ${esc(k.justification)}`,
     `${pre}Source : ${esc(k.source?.media || '')}${k.source?.publie_le ? ' (' + esc(k.source.publie_le) + ')' : ''} → ${esc(k.source?.url || '')}`];
-  const construire = ({ na, ca, att, ct, cp }) => [
+  const construire = ({ na, ca, att, ct, cp, cm = Infinity, ci = 330, resume = true }) => [
     `🔄 <b>MISE À JOUR DE FICHE À APPROUVER</b> · ${esc(x.case_id)}`,
     '',
     `<b>${esc(p.etablissement)}</b> · ${esc(p.commune)}`,
@@ -323,7 +323,9 @@ function messageFicheMiseAJour(p) {
         `  Modification : « ${esc(k.avant)} » → « ${esc(k.apres)} »`, ...(motifCommun ? [] : lignesMotif(k, '  '))]),
       ...(motifCommun ? lignesMotif(corr[0], '') : []), ''] : []),
     '<b>Retiré ou à trancher</b>',
-    ...(retirees.length ? retirees.slice(0, 4).map((e) => `➖ Retirée : ${esc(cut(e.texte, 130))}\n   Motif : ${esc(e.motif || 'AUCUN MOTIF ÉTABLI — à refuser')}`) : ['Aucune étape, source ni position de la version approuvée n’est retirée.']),
+    ...(retirees.length ? retirees.slice(0, 4).map((e) => `➖ Retirée : ${esc(cut(e.texte, 130))}\n   Motif : ${esc(e.motif ? cut(e.motif, cm) : 'AUCUN MOTIF ÉTABLI — à refuser')}`) : ['Aucune étape, source ni position de la version approuvée n’est retirée.']),
+    // Jamais de retrait passé sous silence (20/12/2026) : au-delà des 4 détaillés, le nombre est dit et renvoie à l'aperçu complet.
+    ...(Math.max(retirees.length, m.retirees_total ?? 0) > 4 ? [`➖ + ${Math.max(retirees.length, m.retirees_total ?? 0) - 4} autre(s) retrait(s) ou remplacement(s), chacun avec son motif : voir l’aperçu complet`] : []),
     ...(m.sources_retirees || []).slice(0, 2).map((s) => `➖ Source retirée : ${esc(s.media || '')} → ${esc(s.url)}`),
     ...aTrancher.slice(0, att).map((a) => `⚠ À trancher : ${esc(cut(a.texte, ct + 160))}`),
     '',
@@ -342,9 +344,9 @@ function messageFicheMiseAJour(p) {
     m.reformulees ? `✏️ ${m.reformulees} étape(s) reformulée(s) ou regroupée(s), même fait, sans perte de fond` : '',
     ...((m.inconnues_modifiees?.avant || []).length || (m.inconnues_modifiees?.apres || []).length ? [
       '<b>Inconnues modifiées</b> (page : « Ce que l’on ne sait pas »)',
-      ...(m.inconnues_modifiees.avant || []).map((i) => `➖ ${esc(cut(i, 230))}`),
-      ...(m.inconnues_modifiees.apres || []).map((i) => `➕ ${esc(cut(i, 330))}`)] : []),
-    '<b>Inconnues</b> : ' + (x.inconnues || []).slice(0, 2).map((i) => esc(cut(i, 110))).join(' · '),
+      ...(m.inconnues_modifiees.avant || []).map((i) => `➖ ${esc(cut(i, Math.min(230, ci)))}`),
+      ...(m.inconnues_modifiees.apres || []).map((i) => `➕ ${esc(cut(i, ci))}`)] : []),
+    resume ? '<b>Inconnues</b> : ' + (x.inconnues || []).slice(0, 2).map((i) => esc(cut(i, 110))).join(' · ') : '',
     '',
     '<b>Effet de l’approbation</b>',
     ...(effet.pages || [`page /affaires/${esc(String(x.case_id).toLowerCase())}/ : version remplacée`]).map((l) => `• ${esc(l)}`),
@@ -357,7 +359,10 @@ function messageFicheMiseAJour(p) {
     '🟡 REVIEW : rien publié, la version actuelle reste en ligne · ⛔ REJECT : cette mise à jour est écartée, la version actuelle reste en ligne.',
   ].filter((l, i, a) => l !== '' || a[i - 1] !== '').join('\n').replace(/\n{3,}/g, '\n\n');
   let msg = '';
-  for (const niveau of [{ na: 4, ca: 220, att: 4, ct: 200, cp: 420 }, { na: 3, ca: 160, att: 3, ct: 160, cp: 320 }, { na: 2, ca: 120, att: 3, ct: 130, cp: 240 }, { na: 1, ca: 90, att: 3, ct: 110, cp: 180 }, { na: 0, ca: 60, att: 3, ct: 90, cp: 140 }]) {
+  for (const niveau of [{ na: 4, ca: 220, att: 4, ct: 200, cp: 420 }, { na: 3, ca: 160, att: 3, ct: 160, cp: 320 }, { na: 2, ca: 120, att: 3, ct: 130, cp: 240 }, { na: 1, ca: 90, att: 3, ct: 110, cp: 180 }, { na: 0, ca: 60, att: 3, ct: 90, cp: 140 },
+    // Paliers ultimes (20/12/2026 : FR-2026-0153 refusée par Telegram, révision sans ajout aux motifs et inconnues longs) : motifs et inconnues modifiées
+    // raccourcis avec « … » visible, résumé des inconnues omis (redondant) ; chaque retrait et chaque point à trancher restent listés, l'aperçu complet est lié.
+    { na: 0, ca: 60, att: 3, ct: 90, cp: 140, cm: 170, ci: 170, resume: false }, { na: 0, ca: 60, att: 3, ct: 90, cp: 140, cm: 110, ci: 110, resume: false }, { na: 0, ca: 60, att: 3, ct: 50, cp: 120, cm: 80, ci: 90, resume: false }]) {
     msg = construire(niveau);
     if (msg.length <= 3900) break;
   }

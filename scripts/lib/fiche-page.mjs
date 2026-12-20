@@ -145,6 +145,8 @@ export function payloadFiche({ c, dossier, sourcesNeon, nbEvenements, previewBas
         // Retraits = ce que la comparaison des deux versions ne retrouve pas + les retraits MOTIVÉS de la fusion (étape ou position écartée par une garde : elle n'est plus dans la version, donc invisible au diff).
         retirees: [...ch.retirees.map((e) => ({ ...e, motif: generation?.acquis?.retirees?.find((r) => String(r.texte).slice(0, 120) === String(e.texte).slice(0, 120))?.motif ?? null })),
           ...(generation?.acquis?.retirees || []).filter((r) => !ch.retirees.some((e) => String(e.texte).slice(0, 120) === String(r.texte).slice(0, 120))).map((r) => ({ texte: r.texte, media: r.media ?? null, url: null, date: null, publie_le: null, motif: r.motif }))].slice(0, 6),
+        // Nombre RÉEL de retraits (20/12/2026) : la liste ci-dessus est bornée à 6, le message doit dire combien il en reste.
+        retirees_total: ch.retirees.length + (generation?.acquis?.retirees || []).filter((r) => !ch.retirees.some((e) => String(e.texte).slice(0, 120) === String(r.texte).slice(0, 120))).length,
         reformulees: ch.reformulees, devenues_secondaires: ch.devenues_secondaires.slice(0, 4), sources_nouvelles: ch.sources_nouvelles.slice(0, 4), sources_retirees: ch.sources_retirees.slice(0, 4),
         reactions_ajoutees: ch.reactions_ajoutees, reactions_retirees: ch.reactions_retirees, etat_change: ch.etat_change,
         acteurs_changes: ch.acteurs_changes, acteurs_points: ch.acteurs_points_apres - ch.acteurs_points_avant,
