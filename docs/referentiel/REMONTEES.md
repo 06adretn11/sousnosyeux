@@ -406,5 +406,18 @@ Types : `apport_documentaire` · `fiche_perimee` · `erreur_factuelle_editoriale
 - type : erreur_technique
 - regle : F2/F4
 - action : Besoin inscrit, non développé (arbitrage d'Adrien, 19/12). Cible à terme : aucune proposition valide ne reste indéfiniment bloquée pour une contrainte de mise en forme Telegram. Piste de repli à instruire : notification synthétique renvoyant vers l'aperçu complet de CETTE version (empreinte), sous réserve de préserver la qualité de la validation humaine (ce qui change, avant/après et justification restent consultables en entier avant le GO). PR dédiée seulement après GO d'Adrien.
+- resultat : 20/12/2026 — 2e cas (révision FR-2026-0153, proposition ad929656, sans ajout) traité par la PR 242 (GO d'Adrien, fusion 657f6545) : paliers ultimes raccourcissant motifs et inconnues (« … » visible), « + N autre(s) retrait(s) », aperçu complet lié ; 0151 et 0153 envoyées (messages 2330 et 2331, run 50628381840). Reste ouvert : corrections ciblées aux justifications distinctes et longues.
 - statut : qualifiee
-- mis_a_jour_le : 2026-12-19
+- mis_a_jour_le : 2026-12-20
+
+### RM-20261220-01 · Fiches — bloc Suite (lignes « mesure ») désaligné de la chronologie sur 22 fiches approuvées
+- emetteur : agent SNY — contrôle de non-régression de la PR 241 (20/12/2026)
+- recu_le : 2026-12-20
+- objet : composant:scripts/lib/enrichissement.mjs
+- observation : Sur 61 fiches approuvées avec un bloc Suite, 22 ont des lignes « Mesure institutionnelle / Mesure annoncée » différentes de ce que donne leur chronologie (lignesMesures, même règle que le composeur). 6 lignes sont PÉRIMÉES (texte absent de la chronologie approuvée) : POC-10 (Le Parisien 10/03, France Inter), FR-2026-0002 (Le Monde, réunion du 16 octobre), FR-2026-0005 (communication municipale, suspension), FR-2026-0144 (ICI, familles prévenues le 5 novembre), FR-2026-0146 (actu.fr, DASEN), FR-2026-0149 (parquet, suspension). Les 16 autres ne diffèrent que par la sélection ou l'ordre (ajouts d'étapes après approbation non répercutés), dont FR-2026-0024, d'abord comptée périmée puis reclassée : sa ligne, rédigée à la main, réunit deux étapes réelles. Cause : seule la révision rédigée recalcule le bloc Suite depuis la PR 241 ; les ajouts d'étapes, corrections ciblées et approbations antérieures ne le font pas.
+- preuves : https://github.com/06adretn11/sousnosyeux/pull/241 (correctif limité aux révisions) ; contrôle local sur data/hub-matiere/isoles.json de main 657f6545 (20/12/2026)
+- type : erreur_technique
+- regle : T4
+- action : [qualification automatique 2026-12-20] PR corrective + scénario au banc (scripts/qa/test-banc-reference.mjs) · — · suggestion de l’émetteur : Backlog de maintenance, hors périmètre de la livraison 0151/0153 (arbitrage d'Adrien, 20/12). Piste : recalculer les lignes « mesure » à chaque enrichissement (pas seulement en révision), puis traiter les 6 lignes périmées par le circuit enrichir (une proposition Telegram par fiche, GO d'Adrien). Aucune fiche modifiée à ce stade.
+- statut : qualifiee
+- mis_a_jour_le : 2026-12-20
