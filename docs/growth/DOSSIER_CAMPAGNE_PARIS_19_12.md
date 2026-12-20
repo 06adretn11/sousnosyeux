@@ -115,6 +115,17 @@ Conséquence : sur mobile, un parent sans compte Instagram/Facebook ne peut « s
 
 Canal recommandé : email de contact officiel quand il existe (plus traçable), sinon message privé Instagram depuis @sousnosyeux_org. Signature « Adrien & Ly, SousNosYeux ». Chaque message **demande une vérification** avant tout relais.
 
+**Pourquoi solliciter chaque acteur (raison factuelle, sans motivation prêtée)** — mise à jour du 20/12/2026 :
+
+| Acteur | Ce que SNY publie de lui (vérifiable sur la page) | Ce que nous lui demandons | Pilote où il apparaît | Compte(s) à mentionner si accord |
+|---|---|---|---|---|
+| SOS Périscolaire | présentation, 5 priorités, chiffre de sa carte (ses données), constat parisien ; cité dans 2 suivis | vérifier sa présentation et le chiffre ; lien vers sa carte souhaité ? | P1 (vue 1) | IG @sosperiscolaire · FB @sosperiscolaire |
+| Innocence en Danger | demande « permanent, quasi annuel » au Sénat ; permanence juridique | vérifier la citation ; comptes France | P3 (vue 1) | IG @innocenceendangerofficial · FB @ied.fr · X @innocencedanger (à confirmer) |
+| Protéger nos enfants | guide en vedette, 5 sujets tirés et crédités, BD avec Pif Gadget | vérifier la fidélité des 5 sujets et le crédit | P2 (vues 1 et 7) | IG @protegernosenfants.fr |
+| FCPE Paris | motion du 28 novembre ; représentants de parents cités sur la page parents | vérifier le résumé ; utilité pour les représentants | P2 (légende) | IG @fcpeparis · FB FCPE PARIS · X @FCPE_Paris |
+| OSE | cellule d'écoute (numéro, horaires), centre Boris Cyrulnik | confirmer numéro et horaires **avant** P2 | P2 (légende, si confirmé) | IG @ose_france · FB @OSEfrance |
+| MeTooEcole | demandes au Sénat, Carte Pro Enfance, rendez-vous du 12 janvier 2027 | vérifier ces passages et la présentation du 12 janvier | vague 2 | IG/FB @metooecole · X @MeTooEcole |
+
 **SOS Périscolaire** (Instagram DM ou formulaire du site)
 > Bonjour,
 > Nous sommes Adrien et Ly, deux parents parisiens à l'origine de SousNosYeux, qui recense les affaires publiées par la presse dans les lieux d'accueil des enfants.
@@ -168,7 +179,8 @@ Chaque post existe en version X (≤ 280 caractères, URL comptée 23), Facebook
   > Un fichier national des personnes interdites d'exercer auprès des enfants : une des cinq priorités de SOS Périscolaire. Recommandé par le Sénat le 14 octobre, prévu par le texte adopté le 17 décembre. Ce qui reste : https://sousnosyeux.org/territoires/paris/#suivi
 - **Facebook** (mention @SOS Périscolaire si accord) :
   > SOS Périscolaire, collectif né en 2021, défend cinq priorités nationales pour le périscolaire. L'une d'elles, un fichier national transverse, a été recommandée par le Sénat le 14 octobre 2026. Le texte adopté le 17 décembre crée un fichier des interdictions d'exercer. Il ne couvre pas les suspensions conservatoires, et doit encore être promulgué. Nous suivons ce qu'il en advient, sources à l'appui.
-- **Instagram** : carrousel 4 vues (priorité du collectif → recommandation du Sénat → texte adopté → « ce qui reste ») ; mention @sosperiscolaire dans la légende et en identification si accord.
+- **Instagram** : carrousel 4 vues **réalisé** (`docs/growth/visuels-campagne-paris/P1-01.png` à `P1-04.png` : proposition des collectifs dont SOS Périscolaire → recommandation du Sénat du 14 octobre 2026 → loi adoptée le 17 décembre 2026 → ce qui reste à vérifier) ; mention @sosperiscolaire dans la légende et en identification si accord. Légende :
+  > Un fichier partagé des personnes écartées du contact des enfants. Les collectifs entendus au Sénat le demandaient ; SOS Périscolaire en fait l'une de ses cinq priorités. Le Sénat l'a recommandé le 14 octobre 2026. Le texte adopté le 17 décembre 2026 crée un fichier des interdictions d'exercer, sans couvrir les suspensions conservatoires, et doit encore être promulgué. Rapprocher ces dates ne dit pas que l'une a causé l'autre. Toutes les sources : lien en bio, page Paris, rubrique « Des propositions aux suites ».
 
 #### P2 — Utilité immédiate pour les parents
 
@@ -176,7 +188,8 @@ Chaque post existe en version X (≤ 280 caractères, URL comptée 23), Facebook
   > Rendez-vous avec l'école, la crèche ou le centre de loisirs ? Cinq questions à poser, à imprimer ou à envoyer, et vers qui se tourner en cas de doute. Tirées du guide Protéger nos enfants, crédité. https://sousnosyeux.org/ressources/parents/
 - **Facebook** :
   > Pour préparer un échange avec l'école, la crèche ou le centre de loisirs : cinq questions simples, un modèle de message, et les contacts utiles (cellule d'écoute de l'OSE, numéros d'urgence). La page s'appuie sur le guide Protéger nos enfants, que nous créditons et vers lequel nous renvoyons.
-- **Instagram** : carrousel « 5 questions » (une par vue, fond sobre, logo discret), dernière vue = lien en bio ; mention @protegernosenfants.fr si accord ; @ose_france seulement si le numéro est confirmé.
+- **Instagram** : carrousel 7 vues **réalisé** (`P2-01.png` à `P2-07.png` : présentation, un sujet par vue, « En cas d'inquiétude » avec 17 ou 112 et 119, et la limite éditoriale de la page) ; mention @protegernosenfants.fr si accord ; @ose_france seulement si le numéro est confirmé. Légende :
+  > Cinq sujets pour engager le dialogue avec l'école, la crèche ou le centre de loisirs : les vérifications des adultes, la prévention au quotidien, la formation, le signalement et l'écoute, l'information des familles. Ils sont tirés du guide Protéger nos enfants, qui propose des grilles détaillées. À imprimer ou à envoyer, avec un modèle de message : lien en bio. Danger immédiat : 17 ou 112. Enfant en danger : 119.
 
 #### P3 — Suivre une proposition jusqu'à ses suites
 
@@ -185,7 +198,8 @@ Chaque post existe en version X (≤ 280 caractères, URL comptée 23), Facebook
   (≈ 270 caractères, URL comptée 23 ; mention @innocencedanger seulement si accord et compte France confirmé, en remplaçant le nom pour rester sous 280.)
 - **Facebook** :
   > Ce que deviennent les propositions. Le 1er juillet 2026, l'avocate d'Innocence en Danger demandait au Sénat un contrôle des antécédents des personnels « permanent, quasi annuel ». Le 14 octobre, le Sénat recommandait une vérification annuelle. Le 17 décembre, le Parlement a adopté un texte prévoyant ce contrôle « au minimum une fois par an ». Mettre ces dates côte à côte ne dit pas que l'une a causé l'autre : d'autres ont porté la même demande. Et une loi adoptée n'est pas encore appliquée : promulgation, décret, application au plus tard le 1er septembre 2028.
-- **Instagram** : carrousel « frise » 3 jalons + vue « ce qui reste » ; mention @innocenceendangerofficial si accord.
+- **Instagram** : carrousel 4 vues **réalisé** (`P3-01.png` à `P3-04.png` : proposition du 1er juillet 2026 → recommandation du 14 octobre 2026 → loi adoptée le 17 décembre 2026, « non promulguée au 19 décembre 2026 » → ce qui reste à vérifier, avec la note de non-causalité) ; mention @innocenceendangerofficial si accord. Légende :
+  > Contrôler les antécédents des adultes une seule fois, au recrutement, ou chaque année ? Le 1er juillet 2026, devant la mission d'information du Sénat, l'avocate d'Innocence en Danger demandait un contrôle « permanent, quasi annuel ». Le 14 octobre 2026, le Sénat recommandait une vérification annuelle. Le 17 décembre 2026, le Parlement a adopté un texte prévoyant ce contrôle « au minimum une fois par an ». Ces dates côte à côte ne disent pas que l'une a causé l'autre. Restent la promulgation, un décret et une application au plus tard le 1er septembre 2028. Sources : lien en bio.
 
 ### C3. Mentions natives par réseau (comptes vérifiés uniquement)
 
@@ -203,17 +217,18 @@ Règle : une mention = un accord reçu en réponse au message de vérification. 
 
 ### C4. Visuels et stories faciles à relayer
 
-- **Carrousels** P1/P2/P3 au format 1080 × 1350, typographie du site (Playfair titres, DM Sans texte), palette B2, mentions de source en bas de chaque vue. Pas de photo d'école ni d'enfant.
-- **Stories** (1080 × 1920) : une story par pilote avec autocollant lien vers la page ; version « à repartager » sans logo dominant, que l'acteur peut reposter en story.
-- **Image de partage** : les pages utilisent aujourd'hui l'image générique `og-sousnosyeux.png`. Proposition : deux images dédiées (« Paris — mesures, propositions et suites » ; « Parents — 5 questions à poser »), statiques, à ajouter par PR sur GO.
-- Les visuels sont à produire **à partir du texte relu** (pas de génération automatique non relue) ; le relais social existant (visuel Instagram joint à X+FB, PR 142) peut servir de gabarit.
+- **Carrousels réalisés le 20/12/2026** : 15 vues 1080 × 1350 dans `docs/growth/visuels-campagne-paris/` (index et empreintes dans son `README.md`), rendues par `node scripts/campagne-visuels.mjs` avec **le gabarit Instagram existant** (`scripts/lib/instagram-visuel.mjs` : identité du site, polices embarquées, texte refusé s'il ne tient pas, jamais coupé). Chaque texte est **copié** des pages publiées (`data/pages-editoriales/*.json`) : quand une page change, on relance le script et les visuels suivent. Aucune photo, aucun enfant, aucun lieu identifiable.
+- **Usage par réseau** : Instagram = carrousel complet ; Facebook = carrousel ou 1re et dernière vues ; X = 1re vue seule (une image par post, lien dans le texte).
+- **Stories** (1080 × 1920) : non produites. Le gabarit existant est au format 4:5 ; une story peut reprendre la vue 1 sur fond uni avec l'autocollant lien. À produire seulement si le GO Instagram est donné.
+- **À relayer par les acteurs** : la vue 1 de chaque carrousel porte le nom de l'acteur et sa source, sans logo dominant ; elle peut être repartagée en story telle quelle.
+- **Image de partage des pages** : toujours l'image générique `og-sousnosyeux.png`. Proposition maintenue : deux images dédiées, à ajouter par PR sur GO (hors de ce lot).
 
 ### C5. Calendrier des vagues (dates à confirmer au GO)
 
 | Date | Vague | Contenu | Condition |
 |---|---|---|---|
-| Dès la fusion de la PR | 0 | Messages de vérification aux 6 acteurs | GO par acteur |
-| Lundi 21 ou mardi 22 décembre 2026 | 1 | P3 (actualité : texte adopté le 17/12) | GO par réseau ; sans mention si pas de réponse |
+| Dès votre GO par acteur | 0 | Messages de vérification aux 6 acteurs | GO par acteur |
+| Mardi 22 décembre 2026 | 1 | P3 (actualité : texte adopté le 17 décembre) | GO par réseau ; sans mention si pas de réponse ; la vue 3 dit « non promulguée au 19 décembre 2026 » : la revérifier le jour J |
 | Lundi 4 janvier 2027 (rentrée) | 1 | P2 parents | GO par réseau ; OSE mentionnée seulement si numéro confirmé |
 | Mercredi 6 janvier 2027 | 1 | P1 SOS Périscolaire | réponse du collectif souhaitée avant publication |
 | Mardi 12 janvier 2027 | 2 | Rendez-vous MeTooEcole + « ce que prévoit le texte » | accord de MeTooEcole sur la présentation |
@@ -221,6 +236,17 @@ Règle : une mention = un accord reçu en réponse au message de vérification. 
 | Février 2027 | 3 | Bilan : réponses des acteurs, corrections faites, élargissement éventuel (élus : demande de vérification seulement) | lecture des mesures ci-dessous |
 
 ### C6. Dispositif de mesure
+
+**Trois objectifs, trois mesures** (mise à jour du 20/12/2026 ; outils existants uniquement, aucun traceur ajouté au site) :
+
+| Objectif | Indicateur | Source | Quand |
+|---|---|---|---|
+| Abonnements | abonnés X / Facebook / Instagram de SNY (écart à J0) | statistiques natives de chaque compte | J0, J+7, J+30 |
+| Relais | publications des acteurs qui reprennent ou mentionnent SNY ; repartages en story signalés | notifications de mention et d'identification des trois comptes SNY, relevées à la main (la lecture Business Discovery existante ne conserve pas les légendes : elle ne sait pas détecter une mention) | J+1, J+7 |
+| Adhésion | réponses aux messages de vérification, corrections reçues et appliquées, demandes de contact | boîte contact@ et messages privés, tenus à la main | au fil de l'eau |
+| Trafic | visites de /territoires/paris/ et /ressources/parents/ ; clics GSC | Cloudflare (analytics de zone, sans cookie) ; routine Growth & SEO (GSC lu en CI) | J0, J+7 |
+
+Tableau de suivi : `docs/growth/MESURE_CAMPAGNE_PARIS.csv` (une ligne par post et par relevé, sans donnée personnelle : comptes d'organisations, compteurs, dates).
 
 - **J0 (avant P3)** : relever les abonnés X / Facebook / Instagram de SNY, et le nombre de pages indexées et de clics GSC des deux pages (routine Growth & SEO existante, lue en CI).
 - **Par post (J+1, J+7)** : statistiques natives (impressions, clics sur lien, partages, enregistrements), relevées à la main dans un tableau.
