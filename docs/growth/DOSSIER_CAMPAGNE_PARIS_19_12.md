@@ -223,17 +223,35 @@ Règle : une mention = un accord reçu en réponse au message de vérification. 
 - **À relayer par les acteurs** : la vue 1 de chaque carrousel porte le nom de l'acteur et sa source, sans logo dominant ; elle peut être repartagée en story telle quelle.
 - **Image de partage des pages** : toujours l'image générique `og-sousnosyeux.png`. Proposition maintenue : deux images dédiées, à ajouter par PR sur GO (hors de ce lot).
 
-### C5. Calendrier des vagues (dates à confirmer au GO)
+### C5. Calendrier des vagues (dates à confirmer au GO) — révisé le 20/12/2026 : exploiter les fêtes
 
-| Date | Vague | Contenu | Condition |
-|---|---|---|---|
-| Dès votre GO par acteur | 0 | Messages de vérification aux 6 acteurs | GO par acteur |
-| Mardi 22 décembre 2026 | 1 | P3 (actualité : texte adopté le 17 décembre) | GO par réseau ; sans mention si pas de réponse ; la vue 3 dit « non promulguée au 19 décembre 2026 » : la revérifier le jour J |
-| Lundi 4 janvier 2027 (rentrée) | 1 | P2 parents | GO par réseau ; OSE mentionnée seulement si numéro confirmé |
-| Mercredi 6 janvier 2027 | 1 | P1 SOS Périscolaire | réponse du collectif souhaitée avant publication |
-| Mardi 12 janvier 2027 | 2 | Rendez-vous MeTooEcole + « ce que prévoit le texte » | accord de MeTooEcole sur la présentation |
-| À la promulgation de la loi | 2 | Mise à jour du suivi + post « la loi est promulguée : ce qui change, ce qui attend un décret » | texte au Journal officiel lu |
-| Février 2027 | 3 | Bilan : réponses des acteurs, corrections faites, élargissement éventuel (élus : demande de vérification seulement) | lecture des mesures ci-dessous |
+**Pourquoi ne pas attendre le 4 janvier.** La matière est prête : 15 vues rendues, légendes écrites, pages vérifiées en production. Les vacances de Noël (zone C : du samedi 19 décembre 2026 au lundi 4 janvier 2027 selon le calendrier scolaire national, à revérifier) ne sont pas un temps mort pour notre sujet. Les centres de loisirs accueillent les enfants pendant les vacances : c'est précisément le périscolaire et l'extrascolaire dont parlent nos pages. Les parents ont aussi plus de temps pour lire. Et le texte adopté le 17 décembre est une actualité qui vieillit vite.
+
+**Ce qui ne change pas.** On ne publie ni le 24, ni le 25, ni le 31 décembre, ni le 1er janvier : le sujet est grave, et ces jours-là donnent un mauvais ton et peu de lecture. Une mention = un accord reçu ; pendant les fêtes, les réponses des acteurs seront lentes, donc **les posts partent par défaut sans @, le nom en clair et sourcé** (règle C2). Pas plus d'un post tous les deux jours, pour pouvoir attribuer les mesures de J+1.
+
+| Date | Vague | Contenu | Angle testé | Condition |
+|---|---|---|---|---|
+| Lundi 21 décembre 2026 | 0 | Messages de vérification aux 6 acteurs (C1) | — | GO par acteur. Les envoyer tôt maximise les chances de réponse avant P1 |
+| Mardi 22 décembre 2026 | 1 | **P3** contrôle annuel (X + FB + IG) | **actualité** : « ce que prévoit le texte adopté » | GO par réseau ; vue 3 « non promulguée au 19 décembre 2026 » revérifiée le matin même (sinon relancer `campagne-visuels.mjs` avec la nouvelle mention) |
+| Dimanche 27 ou lundi 28 décembre 2026 | 1 | **P2** parents (X + FB + IG) | **vacances** : « votre enfant est au centre de loisirs cette semaine : cinq questions à poser » (accroche X/FB adaptée, carrousel inchangé) | GO par réseau ; OSE citée seulement si numéro confirmé, sinon retirer la phrase OSE du texte Facebook (17/112 et 119 restent) |
+| Mercredi 30 décembre 2026 | 1 | **P1** fichier national (X + FB + IG) | **bilan de fin d'année** : « 2026 : ce que les collectifs ont demandé, ce que le texte a retenu, ce qui reste » | Sans contestation de SOS Périscolaire. Avec @ seulement si le collectif a répondu favorablement ; sinon nom en clair |
+| Lundi 4 janvier 2027 | 1 bis | **P2 relancé** sur X et Facebook seulement (même carrousel, pas de nouveau post Instagram) | **rentrée** : « préparer le premier échange de la rentrée » | Mesurer face au 28/12 : même contenu, deux accroches |
+| Mardi 12 janvier 2027 | 2 | Rendez-vous MeTooEcole + « ce que prévoit le texte » | actualité (agenda d'un collectif) | Accord de MeTooEcole sur la présentation |
+| À la promulgation de la loi (peut tomber pendant les fêtes) | 2 | Mise à jour du suivi + post « la loi est promulguée : ce qui change, ce qui attend un décret » | actualité | Texte lu au Journal officiel ; si cela arrive avant le 30/12, P1 et P3 sont rendus de nouveau avant publication |
+| Février 2027 | 3 | Bilan : réponses des acteurs, corrections faites, élargissement éventuel (élus : demande de vérification seulement) | — | Lecture des mesures ci-dessous |
+
+**Les quatre angles comparés** (même dispositif de mesure, C6) :
+
+| Angle | Post | Ce qu'on cherche à apprendre |
+|---|---|---|
+| Actualité législative | P3 (22/12) | Le suivi « propositions → loi » intéresse-t-il au-delà des militants ? |
+| Utilité immédiate, vacances | P2 (28/12) | Un outil pratique génère-t-il plus d'enregistrements et de partages qu'une actualité ? |
+| Bilan de fin d'année | P1 (30/12) | Un récapitulatif crédité à un collectif déclenche-t-il un relais de ce collectif ? |
+| Utilité immédiate, rentrée | P2 bis (4/01) | À contenu égal, l'accroche « vacances » ou « rentrée » fonctionne-t-elle mieux ? |
+
+**Limites de la comparaison.** L'audience de SNY est petite : quelques dizaines d'impressions d'écart ne prouvent rien. Les dates et les angles se confondent (le 28/12 n'est pas le 4/01). On compare donc surtout les **signaux qualitatifs** (enregistrements, partages, relais d'acteurs, réponses) plutôt que les impressions, et on note dans le tableau de suivi tout événement extérieur qui fausse la lecture (actualité concurrente, promulgation).
+
+**Ce qui reste conservateur, volontairement.** MeTooEcole reste au 12 janvier (son propre rendez-vous). Les stories ne sont produites que sur GO Instagram. Aucun visuel nouveau n'est nécessaire : P1 sert l'angle « bilan » tel quel, puisque ses quatre vues racontent déjà « demandé → recommandé → adopté → reste ».
 
 ### C6. Dispositif de mesure
 
@@ -246,9 +264,9 @@ Règle : une mention = un accord reçu en réponse au message de vérification. 
 | Adhésion | réponses aux messages de vérification, corrections reçues et appliquées, demandes de contact | boîte contact@ et messages privés, tenus à la main | au fil de l'eau |
 | Trafic | visites de /territoires/paris/ et /ressources/parents/ ; clics GSC | Cloudflare (analytics de zone, sans cookie) ; routine Growth & SEO (GSC lu en CI) | J0, J+7 |
 
-Tableau de suivi : `docs/growth/MESURE_CAMPAGNE_PARIS.csv` (une ligne par post et par relevé, sans donnée personnelle : comptes d'organisations, compteurs, dates).
+Tableau de suivi : `docs/growth/MESURE_CAMPAGNE_PARIS.csv` (une ligne par post et par relevé, colonne `angle` : actualite | vacances | bilan | rentree, sans donnée personnelle : comptes d'organisations, compteurs, dates).
 
-- **J0 (avant P3)** : relever les abonnés X / Facebook / Instagram de SNY, et le nombre de pages indexées et de clics GSC des deux pages (routine Growth & SEO existante, lue en CI).
+- **J0 (lundi 21/12, avant P3)** : relever les abonnés X / Facebook / Instagram de SNY, et le nombre de pages indexées et de clics GSC des deux pages (routine Growth & SEO existante, lue en CI).
 - **Par post (J+1, J+7)** : statistiques natives (impressions, clics sur lien, partages, enregistrements), relevées à la main dans un tableau.
 - **Site** : Cloudflare (analytics de zone, sans cookie) pour les visites de /territoires/paris/ et /ressources/parents/ ; GSC pour les requêtes. Pas de script d'analytics ajouté (choix RGPD maintenu).
 - **UTM** (optionnel) : `?utm_source=x&utm_campaign=p3` — utile seulement si l'outil d'analyse les lit ; Cloudflare de zone ne les ventile pas. À ne pas mettre dans les liens envoyés aux acteurs.
