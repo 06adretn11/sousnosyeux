@@ -1,0 +1,57 @@
+{
+ "_meta": {
+  "role": "Échéances législatives qui conditionnent un texte éditorial (article, dossier). Lu par scripts/suivre-echeances-legislatives.mjs (scripts/lib/echeances-legislatives.mjs).",
+  "regles": [
+   "Une échéance PASSÉE sans « issue » renseignée est à vérifier : le brouillon qui la cite au futur est à revoir.",
+   "« annoncee » = date publiée par un média ou un ordre du jour prévisionnel ; « officielle » = date fixée par le texte adopté lui-même.",
+   "« issue » se renseigne à la main, avec sa source, après lecture. Le script ne déduit jamais une issue.",
+   "ouverte: true = surveillance sans terme (ex. promulgation, décrets) : reste « en cours » jusqu'à son issue."
+  ],
+  "origine": "NO GO éditorial du 19/12/2026 : le calendrier de l'article n'était suivi par aucun outil."
+ },
+ "echeances": [
+  {
+   "id": "ta53-promulgation",
+   "sujet": "lois-protection-enfants-2026",
+   "intitule": "Promulgation de la loi relative à la protection des enfants (texte adopté n° 53 du 17/12/2026), ou saisine du Conseil constitutionnel",
+   "du": "2026-12-17",
+   "ouverte": true,
+   "certitude": "a_verifier",
+   "source": "https://www.senat.fr/petite-loi-ameli/2026-2027/234.html",
+   "ancres_brouillon": ["promulg"],
+   "issue": null
+  },
+  {
+   "id": "ta53-decrets-application",
+   "sujet": "lois-protection-enfants-2026",
+   "intitule": "Décrets d'application du texte adopté n° 53 — dates non fixées (échéancier de mise en application à suivre sur Légifrance)",
+   "du": "2026-12-17",
+   "ouverte": true,
+   "certitude": "a_verifier",
+   "source": "https://www.senat.fr/petite-loi-ameli/2026-2027/234.html",
+   "ancres_brouillon": ["décret"],
+   "issue": null
+  },
+  {
+   "id": "ppl-integrale-senat-seance",
+   "sujet": "lois-protection-enfants-2026",
+   "intitule": "Examen en séance au Sénat de la proposition de loi intégrale contre les violences sexuelles et sexistes (à partir du 18 janvier, jusqu'au 21, peut-être le 22)",
+   "du": "2027-01-18",
+   "au": "2027-01-22",
+   "certitude": "annoncee",
+   "source": "https://www.leclubdesjuristes.com/en-bref/loi-integrale-vss-examen-par-les-senateurs-a-partir-du-18-janvier-18960",
+   "ancres_brouillon": ["18 janvier"],
+   "issue": null
+  },
+  {
+   "id": "ta53-art13-xii-honorabilite",
+   "sujet": "lois-protection-enfants-2026",
+   "intitule": "Article 13, XII du texte adopté n° 53 : échéance du 1er septembre 2028 (contrôle d'honorabilité)",
+   "du": "2028-09-01",
+   "certitude": "officielle",
+   "source": "https://www.senat.fr/petite-loi-ameli/2026-2027/234.html",
+   "ancres_brouillon": ["2028"],
+   "issue": null
+  }
+ ]
+}

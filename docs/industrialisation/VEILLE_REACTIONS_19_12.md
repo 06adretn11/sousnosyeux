@@ -1,0 +1,52 @@
+# Veille des réactions et des échéances — corrections génériques après le NO GO du 19/12/2026
+
+## Pourquoi
+
+La relecture de l'article « lois protection des enfants » a révélé trois réactions publiées et non détectées :
+- le communiqué commun CNAPE / UNICEF France / GEPSo du 18/12 ;
+- la réaction d'UNICEF du 9/12 ;
+- l'avis de la CNCDH du 10/11.
+
+Quatre causes, chacune générique :
+
+| Cause | Correction |
+|---|---|
+| Les organisations auteures de ces réactions n'étaient pas dans le registre des acteurs | Ajout de CNAPE, GEPSo, UNICEF France, CNCDH et Be Brave France dans `data/associations-watchlist.json`, lus par `--sources-suivies` |
+| Aucune recherche n'était relancée entre le GO rédaction et la relecture | `scripts/relancer-reactions.mjs` + `data/sujets-suivis.json` |
+| Muse n'a rien remonté | `scripts/diagnostic-muse.mjs` : aucun workflow ne fournit le jeton, donc Muse n'est jamais lu en CI |
+| Le calendrier cité par l'article n'était suivi par aucun outil | `scripts/suivre-echeances-legislatives.mjs` + `data/echeances-legislatives.json` |
+
+## Usage
+
+```
+node scripts/relancer-reactions.mjs --sujet lois-protection-enfants-2026
+node scripts/diagnostic-muse.mjs
+node scripts/suivre-echeances-legislatives.mjs            # ou --le AAAA-MM-JJ pour simuler
+```
+
+Quand les lancer :
+- **la relance**, après chaque GO rédaction et juste avant la relecture finale ;
+- **les échéances**, à chaque relecture et après chaque date du calendrier.
+
+## Garanties (vérifiées par `scripts/qa/test-veille-reactions.mjs`)
+
+- **Aucune écriture.** Les scripts ne publient rien et n'écrivent ni dans un brouillon, ni en base, ni dans Telegram. Ils *proposent* des documents à lire.
+- **Un échec n'est pas une absence.** Un flux illisible, une recherche en panne ou un **flux lisible mais périmé** (cas réel : le flux RSS de la CNCDH s'arrête en 2025) devient un incident. La couverture est alors déclarée PARTIELLE et conclure « pas de réaction » est interdit.
+- **Filtres de la relance :**
+  - les URL déjà citées par le brouillon, les documents sans date et ceux hors fenêtre sont écartés et comptés ;
+  - les médias payants exclus par la ligne éditoriale (Mediapart, Libération) sont écartés.
+- **Muse :** le diagnostic ne rapporte que la présence du jeton (oui/non), jamais sa valeur ni le contenu privé des fichiers. Raccorder le jeton dans un workflow reste un GO humain (`CIRCUIT_EDITORIAL_18_12.md` §7).
+- **Échéances :**
+  - une échéance passée n'a jamais d'issue déduite : elle reste « à vérifier » jusqu'à ce qu'une issue soit renseignée à la main, avec sa source ;
+  - un brouillon qui cite encore une échéance passée est signalé « à revoir ».
+
+## Premier passage réel (19/12/2026)
+
+La relance sur le sujet `lois-protection-enfants-2026` propose une trentaine de documents à lire, dont des réactions absentes de l'article :
+- le collectif SOS Périscolaire sur RMC, le 18/12 ;
+- l'entretien sur ici Lorraine, le 16/12 ;
+- Dalloz Actualité, le 10/12.
+
+Ces documents n'ont **pas** été lus ni ajoutés. Leur lecture relève de la relecture éditoriale.
+
+À lire à la main, faute de flux : GEPSo, UNICEF France, Be Brave France et Innocence en Danger.
