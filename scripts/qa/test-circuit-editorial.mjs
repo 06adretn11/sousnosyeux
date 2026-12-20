@@ -325,12 +325,16 @@ await t('CI : l’opportunité est proposée dans sny-clics avant l’envoi de l
 await t('aucune publication non autorisée : un article n’est servi qu’avec un GO consigné sur son empreinte exacte, aucun relais social ne lit les brouillons', () => {
   assert.ok(!src('scripts/publier-projection.sh').includes('web/src/pages/articles'));
   for (const r of ['web/src/pages/article', 'web/src/pages/brouillons/articles']) assert.ok(!existsSync(new URL(`../../${r}`, import.meta.url)), `aucune route ${r}`);
-  // La route ne lit que le registre des GO et refuse toute empreinte différente (échec du build).
+  // La route ne lit que le registre des GO et les VERSIONS FIGÉES (jamais les brouillons) ; toute empreinte différente fait échouer le build.
   const lib = src('web/src/lib/articles.ts');
-  assert.ok(lib.includes('articles-publies.json') && lib.includes('e.calculee !== a.empreinte_go') && lib.includes('throw new Error'));
+  assert.ok(lib.includes('articles-publies.json') && lib.includes('resoudreArticles') && lib.includes('docs/editorial/publies/') && !lib.includes('docs/editorial/brouillons'));
+  const res = src('scripts/lib/articles-publies.mjs');
+  assert.ok(res.includes('e.calculee !== empreinte') && res.includes('throw new Error'));
   for (const a of JSON.parse(src('data/articles-publies.json'))) {
-    const e = empreinteBrouillon(src(`docs/editorial/brouillons/${a.fichier}`));
-    assert.ok(e.coherente && e.calculee === a.empreinte_go, `${a.slug} : ${e.calculee} ≠ GO ${a.empreinte_go}`);
+    for (const v of [a.empreinte_go, ...(a.historique ?? []).map((h) => h.empreinte)]) {
+      const e = empreinteBrouillon(src(`docs/editorial/publies/${a.slug}/${v}.md`));
+      assert.ok(e.coherente && e.calculee === v, `${a.slug} : ${e.calculee} ≠ GO ${v}`);
+    }
     assert.match(a.go_le, /^\d{4}-\d{2}-\d{2}$/);
   }
   for (const f of ['scripts/relais-social.mjs', 'scripts/telegram-v0.mjs', 'web/astro.config.mjs']) {

@@ -152,7 +152,9 @@ export function redigerBrouillon(carte, { valide_le, proposition }) {
     '',
   ].join('\n');
   const empreinte = h(corps);
-  const tete = ['---', `statut: brouillon — NON PUBLIÉ (aucune route, aucun post, aucun sitemap)`, `sujet: ${carte.slug}`, `opportunite: ${carte.hash}`, `proposition: ${proposition}`,
+  // nature: ebauche — plan automatique, jamais relisible ni publiable en l'état (contrôles : lib/brouillon-article.mjs). L'article rédigé
+  // REMPLACE l'ébauche dans le même fichier (nature: article) ; il ne s'y ajoute jamais (NO GO du 19/12/2026 : ébauche + article dans un fichier).
+  const tete = ['---', `statut: brouillon — NON PUBLIÉ (aucune route, aucun post, aucun sitemap)`, 'nature: ebauche', `sujet: ${carte.slug}`, `opportunite: ${carte.hash}`, `proposition: ${proposition}`,
     `valide_le: ${valide_le}`, `empreinte_brouillon: ${empreinte}`, 'go_publication: requis sur CETTE empreinte — toute modification du texte exige un nouveau GO', '---', ''].join('\n');
   return { texte: tete + corps, empreinte, chemin: `docs/editorial/brouillons/${carte.slug}-${carte.hash}.md` };
 }
