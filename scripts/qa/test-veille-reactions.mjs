@@ -131,5 +131,34 @@ const s = E.suivre([e1], '2027-01-25', new Map([['s', 'La séance débute le 18 
 verifie('échéances : brouillon qui cite une échéance passée ⇒ à revoir', s.a_revoir === 1 && /texte à revoir/.test(E.rapportEcheances(s)));
 verifie('échéances : brouillon qui ne la cite pas ⇒ rien à revoir', E.suivre([e1], '2027-01-25', new Map([['s', 'rien']])).a_revoir === 0);
 
+// Articles publics : même surveillance, signal dédoublonné avec les brouillons (limite relevée au GO publication du 20/12/2026).
+const PREF = 'docs/editorial/brouillons/s-';
+const sujetsP = [{ id: 's', brouillon_prefixe: PREF }];
+const registreP = [{ slug: 'article-s', empreinte_go: 'aaaaaaaaaaaaaaaa', brouillon: `${PREF}x.md`, historique: [{ empreinte: 'bbbbbbbbbbbbbbbb' }] },
+  { slug: 'autre-sujet', empreinte_go: 'cccccccccccccccc', brouillon: 'docs/editorial/brouillons/autre-x.md' }];
+const lus = [];
+const lirePublie = (slug, emp) => { lus.push(`${slug}/${emp}`); return { 'article-s/aaaaaaaaaaaaaaaa': '---\nnote: 18 janvier\n---\nLe Sénat examinera le texte le 18 janvier.', 'autre-sujet/cccccccccccccccc': 'Le 18 janvier.' }[`${slug}/${emp}`]; };
+const txt = (b) => E.textesSuivis(sujetsP, { brouillons: new Map([['s', b]]), registre: registreP, lirePublie });
+const tPub = txt([]);
+verifie('échéances publiques : seul l’article rattaché au sujet est lu, et seulement sa version SERVIE (jamais l’historique)',
+  lus.join() === 'article-s/aaaaaaaaaaaaaaaa' && tPub.get('s').length === 1 && tPub.get('s')[0].origine === 'public');
+const sPub = E.suivre([e1], '2027-01-25', tPub);
+verifie('échéances publiques : article public seul qui cite une échéance passée ⇒ signal « public à revoir », rappel du GO',
+  sPub.a_revoir === 1 && sPub.publics_a_revoir === 1 && sPub.lignes[0].public_a_revoir && !sPub.lignes[0].brouillon_a_revoir
+  && /article PUBLIC \/articles\/article-s\//.test(E.rapportEcheances(sPub)) && /nouveau GO/.test(E.rapportEcheances(sPub)));
+const sDeux = E.suivre([e1], '2027-01-25', txt([{ ref: `${PREF}x.md`, texte: '---\nstatut: x\n---\nLe 18 janvier, le Sénat.' }]));
+verifie('échéances : brouillon ET article public qui la citent ⇒ UN seul signal, deux origines (dédoublonnage)',
+  sDeux.a_revoir === 1 && sDeux.lignes.filter((l) => l.a_revoir).length === 1 && sDeux.lignes[0].textes_a_revoir.length === 2
+  && sDeux.lignes[0].brouillon_a_revoir && sDeux.lignes[0].public_a_revoir && (E.rapportEcheances(sDeux).match(/⚠️/g) || []).length === 1);
+const sDouble = E.suivre([e1], '2027-01-25', new Map([['s', [{ origine: 'public', ref: 'r', texte: '18 janvier' }, { origine: 'public', ref: 'r', texte: '18 janvier' }]]]));
+verifie('échéances : un même texte fourni deux fois n’est compté qu’une fois', sDouble.lignes[0].textes_a_revoir.length === 1);
+const sEntete = E.suivre([e1], '2027-01-25', txt([{ ref: `${PREF}y.md`, texte: '---\nremarque: 18 janvier\n---\nRien de daté.' }]));
+verifie('échéances : une ancre présente seulement dans l’en-tête YAML (jamais lu par le public) ne déclenche rien',
+  sEntete.lignes[0].textes_a_revoir.every((x) => x.origine === 'public'));
+verifie('échéances publiques : version servie illisible ⇒ échec fermé, jamais « aucune échéance »',
+  leve(() => E.textesSuivis(sujetsP, { brouillons: new Map(), registre: registreP, lirePublie: () => undefined })));
+verifie('échéances : échéance ouverte (promulgation) citée par l’article public ⇒ suivie, mais rien « à revoir » tant qu’elle court',
+  E.suivre(ech({ au: undefined, ouverte: true, du: '2026-12-17', ancres_brouillon: ['Sénat'] }), '2027-01-25', tPub).a_revoir === 0);
+
 console.log(`\n${ok} OK · ${ko} échec(s)`);
 process.exit(ko ? 1 : 0);
