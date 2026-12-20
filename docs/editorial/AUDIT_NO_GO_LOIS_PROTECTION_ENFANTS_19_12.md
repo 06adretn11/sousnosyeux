@@ -1,6 +1,8 @@
 # Audit du NO GO éditorial du 19/12/2026 : article « lois protection des enfants »
 
 > Réponse aux lots 1 à 4 du NO GO du 19/12/2026. **Rien n'est publié** : aucune route, aucun sitemap, aucun post social. Le brouillon **v3** (finalisation du 19/12, section 7) attend un GO humain sur son empreinte.
+>
+> **Mise à jour du 20/12/2026 : la v3 `5bd8032aa69967bc` est publiée à la même URL après GO publication (PR 245), vérifiée en production ; chantier de rédaction clos (section 11).**
 
 ## 1. Livrables
 
@@ -137,3 +139,17 @@ La PR 240 a publié la version `fff7aaeaa56ea5be` (PR 236) à l'URL `/articles/l
 - **Bascule future** : après un GO distinct sur l'empreinte du brouillon, `basculerVersion` produit la nouvelle copie figée et déplace l'ancienne version dans l'historique ; le slug, donc l'URL, ne change pas.
 - **Brouillon v3** : deux formulations corrigées (« les personnes exerçant les activités concernées auprès d'enfants » ; « ce fichier vise à empêcher qu'une interdiction prononcée dans un secteur soit ignorée dans un autre »), historique limité à la première publication. Empreinte `5bd8032aa69967bc`, **non publiée**.
 - **Recette** : `scripts/qa/test-articles-publies.mjs` (8 contrôles) démontre les six propriétés demandées.
+
+## 11. Publication de la v3 et clôture du chantier (20/12/2026)
+
+- **GO publication** d'Adrien du 20/12/2026 sur l'empreinte exacte `5bd8032aa69967bc`.
+- **Statut législatif revérifié avant publication** : loi adoptée définitivement le 17/12 ; dossier Sénat pjl25-911 arrêté à la petite loi ; « La loi en clair » annonce une promulgation sous 15 jours ; aucune promulgation ni saisine du Conseil constitutionnel trouvée dans la presse depuis le 17/12. « pas encore promulgué » reste exact.
+- **PR 245** (fusion `d6568e8d`) : copie figée `docs/editorial/publies/loi-protection-des-enfants-2026/5bd8032aa69967bc.md` (corps identique au brouillon scellé), bascule du registre par `basculerVersion`, `fff7aaeaa56ea5be` historisée et intacte (blob `3516e3e5`). Métadonnées : `premiere_publication_le` 2026-12-19, `mis_en_ligne_le` 2026-12-20 ; page « publié le 19 décembre 2026 · mis à jour le 20 décembre 2026 » ; JSON-LD `datePublished` 2026-12-19, `dateModified` 2026-12-20.
+- **Vérifié en production** après déploiement Workers (succès) :
+  - page servie octet pour octet identique au build vérifié ; `data-empreinte` = `5bd8032aa69967bc` ; même URL ; canonical `https://sousnosyeux.org/articles/loi-protection-des-enfants-2026/` ;
+  - sitemap inchangé (91 URL, mêmes deux URL d'articles, pas de lastmod) ; `/articles/` liste le nouveau titre ;
+  - liens internes en 200 (dont `/territoires/paris/periscolaire/` et `/ressources/parents/`) ; sources en 200, sauf UNICEF (403 au script, page lue dans le navigateur : communiqué du 9/12) et Légifrance (vérification anti-robot, non contournée) ;
+  - rendu mobile (375 px) : aucun débordement horizontal, liens longs repliés, historique présent.
+- **Aucun relais social**, aucune notification externe.
+- **Veille** : la PR 238 surveille désormais aussi les échéances citées par les articles publics, avec un seul signal par échéance (origines brouillon + public). Non fusionnée, attend un GO.
+- **Chantier de rédaction clos.** Toute évolution future (promulgation, décrets, séance du Sénat du 18 janvier) = nouveau brouillon, nouvelle empreinte, nouveau GO, nouvelle bascule.
