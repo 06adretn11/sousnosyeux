@@ -2556,6 +2556,39 @@
       }
     },
     {
+      "id": "6dad1da5b599",
+      "nature": "parole",
+      "libelle": "Parole attribuée — l'association de parents d'élèves : « Nous avons regretté l'insuffisance de l'accompagnement des enfants et des familles par la direction de l'époque »",
+      "realisation": "inconnue",
+      "portee": "territoire",
+      "acteur": "l'association de parents d'élèves",
+      "territoire": "Bordeaux",
+      "date": null,
+      "periode": null,
+      "source": {
+        "media": "Actu.fr",
+        "url": "https://actu.fr/nouvelle-aquitaine/bordeaux_33063/viols-sur-des-enfants-a-bordeaux-l-ecole-saint-genes-n-est-pas-sortie-d-affaire-une-enquete-est-toujours-en-cours_65200712.html",
+        "publie_le": "2026-12-20"
+      },
+      "parole": {
+        "acteur": "l'association de parents d'élèves",
+        "qualite": null,
+        "citations": [
+          {
+            "texte": "Nous avons regretté l'insuffisance de l'accompagnement des enfants et des familles par la direction de l'époque"
+          }
+        ],
+        "extrait_partiel": false,
+        "contexte": "propos rapportés par le média, locuteur et qualité tels qu’écrits."
+      },
+      "case_id": "FR-2026-0061",
+      "event_id": null,
+      "destinations": {
+        "fiche": "FR-2026-0061",
+        "hubs": []
+      }
+    },
+    {
       "id": "6ecb33b283ba",
       "nature": "parole",
       "libelle": "Parole attribuée — Pénélope, maman d'une élève scolarisée, elle, à l'école Titon dans le 11ème arrondissement : « Alors qu'un casseur écope de dix mois de prison pour des dégâts matériels, ces hommes qui ont altéré la vie de nos enfants sont relaxés par la justice, institution d'une indulgence coupable. La justice accorde moins de valeurs aux enfants qu'aux objets »",
@@ -4479,6 +4512,39 @@
       "event_id": null,
       "destinations": {
         "fiche": "FR-2026-0137",
+        "hubs": []
+      }
+    },
+    {
+      "id": "f6090bf3e820",
+      "nature": "parole",
+      "libelle": "Parole attribuée — une personne citée par l’article : « En 2011, parler de certains thèmes comme les violences sexuelles n'était pas forcément abordé dans l'école et puis dans les familles on ne parlait pas autant de ces sujets qu'aujourd'hui »",
+      "realisation": "inconnue",
+      "portee": "territoire",
+      "acteur": "une personne citée par l’article",
+      "territoire": "Bordeaux",
+      "date": null,
+      "periode": null,
+      "source": {
+        "media": "Actu.fr",
+        "url": "https://actu.fr/nouvelle-aquitaine/bordeaux_33063/viols-sur-des-enfants-a-bordeaux-l-ecole-saint-genes-n-est-pas-sortie-d-affaire-une-enquete-est-toujours-en-cours_65200712.html",
+        "publie_le": "2026-12-20"
+      },
+      "parole": {
+        "acteur": "une personne citée par l’article",
+        "qualite": null,
+        "citations": [
+          {
+            "texte": "En 2011, parler de certains thèmes comme les violences sexuelles n'était pas forcément abordé dans l'école et puis dans les familles on ne parlait pas autant de ces sujets qu'aujourd'hui"
+          }
+        ],
+        "extrait_partiel": false,
+        "contexte": "propos rapportés par le média, locuteur et qualité tels qu’écrits."
+      },
+      "case_id": "FR-2026-0061",
+      "event_id": null,
+      "destinations": {
+        "fiche": "FR-2026-0061",
         "hubs": []
       }
     },
