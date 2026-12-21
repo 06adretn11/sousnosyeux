@@ -3,7 +3,7 @@
     "project": "sousnosyeux",
     "version": "projection",
     "seuil_publication": 8,
-    "total_cases": 91,
+    "total_cases": 92,
     "source": "neon",
     "note": "Artefact COMPILÉ depuis Neon par scripts/project-public.mjs. Ne pas éditer à la main.",
     "projection": "public-whitelist-v0",
@@ -3842,6 +3842,37 @@
           "url": "https://www.estrepublicain.fr/faits-divers-justice/2026/12/15/mort-d-un-animateur-au-periscolaire-d-etuz-des-investigations-en-cours",
           "media": "L'Est Républicain",
           "publication_date": "2026-12-15",
+          "source_type": "presse",
+          "is_primary": false
+        }
+      ]
+    },
+    {
+      "case_id": "FR-2026-0157",
+      "etablissement": "autre non nommée",
+      "commune": "La Bourboule",
+      "departement": "Puy-de-Dôme",
+      "type_structure": "autre",
+      "role_mis_en_cause": "direction",
+      "type_affaire": "agression sexuelle",
+      "statut_judiciaire": "condamnation non définitive",
+      "statut_des_faits": "retenu par jugement non définitif",
+      "enfants_concernes_public": "plusieurs enfants",
+      "lat": 45.581241,
+      "lng": 2.745899,
+      "geocode_source": "ban-commune",
+      "sources": [
+        {
+          "url": "https://www.20minutes.fr/justice/4270874-20261218-toulouse-directeur-colonie-vacances-condamne-agression-sexuelle-enfant-5-ans",
+          "media": "20 Minutes",
+          "publication_date": "2026-12-18",
+          "source_type": "presse",
+          "is_primary": true
+        },
+        {
+          "url": "https://www.ladepeche.fr/2026/12/16/on-ne-ma-jamais-dit-que-ce-netait-pas-autorise-a-toulouse-le-directeur-de-colonie-condamne-a-18-mois-de-prison-pour-lagression-sexuelle-dun-enfant-de-13707132.php",
+          "media": "La Dépêche",
+          "publication_date": "2026-12-16",
           "source_type": "presse",
           "is_primary": false
         }
