@@ -13,16 +13,16 @@ Mesure automatique (iframes à la taille exacte, polices chargées) : rectangles
 | 320 | OK (contact masqué) | OK |
 | 360–390 | **Bouton Menu hors écran** (droite à 404 px) | OK — logo + Menu |
 | 412–719 | OK, Articles + contact + Menu serrés | OK — logo + Menu |
-| 720–1080 | **En-tête déborde** jusqu'à 883 / 1 004 / 1 141 / 1 217 px, masqué par la carte | OK — compact jusqu'à 879, en ligne dès 880 |
+| 720–1080 | **En-tête déborde** jusqu'à 883 / 1 004 / 1 141 / 1 217 px, masqué par la carte | OK — compact jusqu'à 959, en ligne dès 960 |
 | 1280, 1440 | OK | OK |
 
 Largeurs mesurées : 320, 359, 360, 375, 390, 412, 719, 720, 768, 800, 844×390, 879, 880, 959, 960, 1024, 1080, 1280, 1440. **Après : 0 débordement, 0 chevauchement.** Les 92 pages du sitemap, à 320 et 768 px avec tous les `<details>` ouverts : **0 débordement** (un défaut trouvé et corrigé sur `/territoires/paris/` à 320 px : grilles `minmax(19rem, 1fr)` → `minmax(min(19rem, 100%), 1fr)`, CSS seule).
 
 Comportement retenu :
-- **Compact (< 880 px)** : logo + Menu. Panneau = 4 parcours, puis Le projet, Méthodologie, Mentions légales, Nous contacter, réseaux. Hauteur bornée à l'écran (`100dvh` − en-tête − zone sûre), défilement interne : à 844×390 le panneau défile et le dernier lien est atteignable. `aria-expanded`, Échap (focus rendu au bouton, vérifié), clic extérieur, sortie au clavier, fermeture au passage en large.
-- **Large (≥ 880 px)** : 4 parcours + Nous contacter + réseaux. Seuil mesuré : à 880 px il reste 84 px libres (marge pour une taille de texte agrandie) ; zoom 200 % sur 1280 px = 640 px → compact.
+- **Compact (< 960 px)** : logo + Menu. Panneau = 4 parcours, puis Le projet, Méthodologie, Mentions légales, Nous contacter, réseaux. Hauteur bornée à l'écran (`100dvh` − en-tête − zone sûre), défilement interne : à 844×390 le panneau défile et le dernier lien est atteignable. `aria-expanded`, Échap (focus rendu au bouton, vérifié), clic extérieur, sortie au clavier.
+- **Large (≥ 960 px)** : 4 parcours + Nous contacter + réseaux + Menu, qui n'ouvre alors que Le projet, Méthodologie, Mentions légales. Ajouté avant fusion : sur la carte en desktop, « Le projet » n'était plus qu'au pied de page, sous la ligne de flottaison et à **191 tabulations** ; il est désormais à 1 tabulation du bouton. Seuil mesuré : à 960 px il reste 92 px libres ; zoom 200 % sur 1280 px = 640 px → compact.
 - Le bandeau social de 41 px sous l'en-tête est supprimé (les réseaux sont dans le panneau) ; `index.astro` ne le mesure plus (`--above-map-h`, ResizeObserver inchangé pour la bande d'info et les filtres).
-- Le seuil vit **seulement en CSS** : le script ferme le panneau quand le bouton n'est plus affiché (plus de `matchMedia` dupliqué).
+- Le seuil vit **seulement en CSS** (plus de `matchMedia` dupliqué) : le même bouton et le même panneau servent aux deux formats.
 - Pied de page : même source de liens (4 parcours + secondaire), retour à la ligne autorisé (il était `nowrap` dès 720 px).
 
 ## 2. Parcours (URL inchangées)
@@ -57,20 +57,31 @@ Exploration des liens HTML depuis `/` : **92 pages atteintes = 92 URL du sitemap
 
 Depuis la carte, hors ouverture du menu : lectures et Paris en **2 choix** (Comprendre → article / dossier ; Territoires → Paris).
 
-Anomalie notée, non traitée (préexistante, sans effet) : le build journalise « HTML introuvable : 1 » pour le sitemap (même valeur sur main).
+« HTML introuvable : 1 » (présent sur main) : c'était la **404**, annoncée par Astro sous `404/` mais écrite en `404.html`. Elle sortait du sitemap **par absence** au lieu de sa règle. Corrigé avant fusion : la page est lue et exclue par règle. Journal final : `92 URL ; exclues : 2 (technique, noindex)`, aucune page introuvable ; les pages manquantes seraient désormais nommées.
 
-## 5. Production et Search Console
+## 5. Contrôle `Article` du test sitemap (non-assouplissement)
 
-- `scripts/seo/audit-servi.mjs` sur la production (22/12, 12:49 UTC) : 92 URL, 92 en 200, 0 non indexable servie, 0 orpheline, 0 page sans JSON-LD, profondeur max 2. 65 titres > 65 caractères (doctrine D-01, hors mandat).
-- Search Console : pas d'accès direct depuis ce poste (secrets en CI seulement, non utilisés). Lecture du rapport hebdomadaire S52 (PR 249, mesure GSC du run 50839486323, 21/12) : **89/92 indexées** ; hors index : `/territoires/landes/`, `/affaires/fr-2026-0157/` (inconnues), `/articles/` (**découverte, non indexée** — page de 94 mots à l'époque ; le sommaire Comprendre l'enrichit). **Canonique retenue par URL : inconnue** (non exposée par le rapport). Impressions/clics 7 j : 121 / 7 (12–18/12) contre 154 / 7 (05–11/12).
-- Le job `mesure-seo` échoue par délai : correctif en PR 248 (non doublé ici).
+`test-sitemap-canonical` échouait sur main depuis la publication du 19/12 : le type `Article` de `/articles/<slug>/` n'était pas prévu. Il est admis **seulement** sur une page d'article indexable, avec une liste fermée de propriétés, `url` = `mainEntityOfPage` = canonical, `headline` = H1 servi, `description` = meta description, dates ISO, éditeur = SNY. Les contrôles communs (og:url = canonical, Open Graph, polices) s'appliquent avant et ne sont levés pour aucun type ; le contrôle canonique/sitemap/noindex est inchangé.
 
-## 6. Captures
+## 6. Mise en production (22/12/2026)
 
-`docs/growth/navigation-22-12/` — avant (main) / après, carte et Comprendre, à 375×812, 390×844, 844×390, 1024×768, plus le menu ouvert. Capturées par émulation DevTools (la capture headless simple rognait les largeurs < 500 px).
+- **CI** : `sny-qa-pr` verte sur le SHA exact fusionné `62260777` (run 51067659537), après intégration de main (PR 248 et 251) ; `run-all` local : `QA_PASSED`. Fusion par `gh pr merge --match-head-commit`.
+- **SHA déployé** : `8d10375d` (merge de la PR 250), build Cloudflare Workers réussi à 13:23:49Z. Assets `/_astro/*` servis identiques au build local du même arbre ; **HTML servi identique au build, octet pour octet : 92/92 pages**.
+- **Contenus approuvés** : texte du `<main>` identique avant/après sur **90/92 pages** ; les 2 écarts sont voulus (`/articles/` refondue ; article loi : seul le fil « Articles » → « Comprendre » change, corps identique).
+- **URL historiques** : formes sans barre finale → 307 vers la forme canonique (comportement Cloudflare inchangé) ; Paris 11e, dossier périscolaire, Parents, fiches → 200 ; page inexistante → 404.
+- **SEO servi** (`audit-servi.mjs`, 13:25 UTC) : 92 URL, 92 en 200, 0 non indexable servie, 0 orpheline, 0 injoignable, H1 unique partout, 0 page sans JSON-LD. Exploration depuis `/` : 92/92 atteintes, 148 ancres OK, 0 canonique divergente ; Paris, dossier et article à profondeur 2. `robots.txt` : `User-agent: *` autorisé + `Sitemap` ; aucun `X-Robots-Tag`.
+- **`/articles/`** : title « Comprendre : articles et dossiers — sousnosyeux », description alignée (articles nationaux + dossiers locaux). Article loi : meta description = première phrase réelle.
+- **Navigation servie** (Carte, Territoires, Parents, Comprendre × 320, 390, 768, 1024, 1440 et 844×390) : 0 débordement, 0 chevauchement, rubrique active correcte, menu ouvert (11 liens en compact, 3 en large), dernier lien visible, défilement en paysage, Échap ferme et rend le focus — partout.
+- **Search Console** : accès direct indisponible depuis ce poste. Dernière mesure (S52, 21/12) : 89/92 indexées ; `/articles/` découverte non indexée ; canonique retenue par URL **inconnue**. Effet de la refonte non mesurable avant le contrôle du lundi 28/12.
 
-## 7. Décisions résiduelles
+## 7. Captures
 
-1. **Mise en ligne** : fusion de la PR (déploiement automatique). Après déploiement : relire les pages servies, refaire les parcours, puis feu vert technique par URL pour la campagne.
-2. **`/articles/` dans la Search Console** : après déploiement, demander son indexation (geste manuel, 1 min) — page désormais substantielle.
-3. Titres > 65 caractères : reste un arbitrage de doctrine (D-01).
+- `docs/growth/navigation-22-12/` — avant (main) / après en local, carte et Comprendre, 375×812, 390×844, 844×390, 1024×768, menu ouvert.
+- `docs/growth/navigation-22-12/production/` — **production**, 4 parcours × 320, 390, 768, 1024, 1440, plus le menu ouvert sur la carte.
+
+Émulation DevTools : la capture headless simple rognait les largeurs < 500 px.
+
+## 8. Reste à faire
+
+1. Search Console : demander l'indexation de `https://sousnosyeux.org/articles/` (geste manuel, 1 min).
+2. Titres > 65 caractères : arbitrage de doctrine (D-01), hors mandat.
