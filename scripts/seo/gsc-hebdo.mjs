@@ -121,13 +121,25 @@ try {
 try {
   const urls = [...(await (await fetch(SITEMAP)).text()).matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1].trim());
   const etats = {}; const nonIndexees = [];
-  for (const u of urls) {
-    const r = await api('https://searchconsole.googleapis.com/v1/urlInspection/index:inspect', { inspectionUrl: u, siteUrl: PROPRIETE });
-    const s = r.inspectionResult?.indexStatusResult || {};
+  // 22/12/2026 : l'inspection séquentielle (~6 s par URL) dépassait le délai du job à 92 URL
+  // (9 min 12 s le 16/12, 9 min 28 s le 17/12, annulée à 10 min le 21/12). 4 inspections en parallèle,
+  // bien sous le quota de l'API (600 par minute, 2 000 par jour et par propriété) ; ordre du sitemap conservé.
+  const resultats = new Array(urls.length);
+  let prochain = 0;
+  const ouvrier = async () => {
+    while (prochain < urls.length) {
+      const i = prochain++;
+      const r = await api('https://searchconsole.googleapis.com/v1/urlInspection/index:inspect', { inspectionUrl: urls[i], siteUrl: PROPRIETE });
+      resultats[i] = r.inspectionResult?.indexStatusResult || {};
+    }
+  };
+  await Promise.all(Array.from({ length: Math.min(4, urls.length) }, ouvrier));
+  urls.forEach((u, i) => {
+    const s = resultats[i];
     const etat = s.coverageState || 'inconnu';
     etats[etat] = (etats[etat] || 0) + 1;
     if (s.verdict !== 'PASS') nonIndexees.push(`${u.replace('https://sousnosyeux.org', '')} (${etat})`);
-  }
+  });
   const indexees = urls.length - nonIndexees.length;
   dire(`- **Indexation** : ${indexees}/${urls.length} URL du sitemap indexées (${urls.length ? Math.round((100 * indexees) / urls.length) : 0} %)`);
   for (const [k, v] of Object.entries(etats)) dire(`  - ${k} : ${v}`);
