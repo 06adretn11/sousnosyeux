@@ -3,7 +3,8 @@
 //   2. lecture ciblée des dossiers (lib/promouvoir-fiche : affairesAJour) : écarter les affaires à jour ne change JAMAIS le plan de promotion.
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { decider, principal, SANS_EFFET, MARQUEUR_RESTE } from '../garde-passage.mjs';
+import { decider, deciderQuotidien, principal, SANS_EFFET, MARQUEUR_RESTE } from '../garde-passage.mjs';
+import { FENETRE_UTC } from '../lib/reprise-bornee.mjs';
 import { hashDossier } from '../lib/fiche-page.mjs';
 import { evaluerPromotions, affairesAJour } from '../lib/promouvoir-fiche.mjs';
 
@@ -91,9 +92,11 @@ const simuler = ({ webhook = { url: 'https://w', pending_update_count: 0 }, marq
   if (url.includes('/runs/2/jobs')) return rep({ jobs: [{ name: 'garde', conclusion: 'success' }, { name: 'clics', conclusion: 'skipped' }] });
   if (url.includes('/runs/1/jobs')) return rep({ jobs: [{ name: 'clics', conclusion: 'success', started_at: a(0).toISOString(), steps: [{ name: 'Recevoir les clics Telegram', conclusion: 'success' }, { name: `${MARQUEUR_RESTE} (le prochain passage sera complet)`, conclusion: marqueur ? 'success' : 'skipped' }] }] });
   if (url.includes('/runs/7/jobs')) return rep({ jobs: [{ name: 'cycle', steps: [{ name: '0. garde-fou quotidien', conclusion: 'success' }, { name: 'A. veille (Google News)', conclusion: travailCycle ? 'success' : 'skipped' }] }] });
+  // Relais sauté par la garde « quotidien » : job de travail entier sauté (aucune étape), seule la garde a tourné.
+  if (url.includes('/runs/9/jobs')) return rep({ jobs: [{ name: 'garde', conclusion: 'success', steps: [{ name: 'Le passage du jour reste-t-il à faire ?', conclusion: 'success' }] }, { name: 'discovery', conclusion: 'skipped', steps: [] }] });
   if (url.includes('/runs/42/jobs')) return rep({ jobs: jobsSuite });
   if (url.includes('actions/runs?per_page=100')) {
-    const base = [{ ...run('sny-clics', { id: MOI, status: 'in_progress', conclusion: null, created_at: a(30).toISOString() }) }, run('sny-cycle', { id: 7, ...(cycleEchec ? { conclusion: 'failure' } : {}) }), run('sny-maj-fiches', { id: 8 })];
+    const base = [{ ...run('sny-clics', { id: MOI, status: 'in_progress', conclusion: null, created_at: a(30).toISOString() }) }, run('sny-cycle', { id: 7, ...(cycleEchec ? { conclusion: 'failure' } : {}) }), run('sny-maj-fiches', { id: 8 }), run('sny-discovery', { id: 9 })];
     const remplissage = pleine ? Array.from({ length: 97 }, (_, i) => run('sny-maj-fiches', { id: 100 + i, created_at: a(1).toISOString() })) : [];
     return rep({ workflow_runs: [...base, ...remplissage] });
   }
@@ -111,12 +114,85 @@ const R = {
   cycleEchec: await p({ cycleEchec: true }),
 };
 console.log = sortieConsole;
-t('collecte · passage calme : dernier passage COMPLET retrouvé derrière un passage sauté, run courant exclu, créneau sny-cycle à vide ignoré ⇒ sauté', () => assert.equal(R.calme, false));
+t('collecte · passage calme : dernier passage COMPLET retrouvé derrière un passage sauté, run courant exclu, créneau sny-cycle à vide et relais sny-discovery sauté par sa garde (aucune étape) ignorés ⇒ sauté', () => assert.equal(R.calme, false));
 t('collecte · marqueur « travail resté en plan », étape de travail de sny-cycle exécutée ⇒ complet', () => { assert.equal(R.marqueur, true); assert.equal(R.cycle, true); });
 t('collecte · sny-cycle en échec (étape A sautée mais C–F ont pu écrire) : jamais « sans travail » ⇒ complet (contre-audit m4)', () => assert.equal(R.cycleEchec, true));
 t('collecte · page d’historique pleine (100 runs, run courant compris) sans remonter au dernier passage complet ⇒ complet (contre-audit M1)', () => assert.equal(R.pleine, true));
 t('collecte · API GitHub en panne, webhook retiré, clics en attente de livraison ⇒ complet', () => { assert.equal(R.panne, true); assert.equal(R.polling, true); assert.equal(R.attente, true); });
 t('collecte · suite : sautée seulement si la garde du sny-clics a RÉUSSI et sauté le passage ; déclenchement direct ⇒ passage', () => { assert.equal(R.suiteSautee, false); assert.equal(R.suiteGardeEnPanne, true); assert.equal(R.suiteDirecte, true); });
+
+// ---------------------------------------------------------------- 1 ter. passage quotidien (audit des runs du 13 au 22/12/2026)
+// Le 13/12 (discovery) et le 15/12 (maintenance) : la seule occasion du jour, en attente dans le groupe sny-telegram, a été remplacée par le sny-clics
+// suivant du cœur de rythme ⇒ aucun passage productif. Correctif : relais de CHAQUE fin réussie de sny-clics, garde GitHub avant tout réveil de Neon,
+// groupe de concurrence porté par le job de travail (un relais sauté n'occupe plus la place d'attente — vérifié par expérience le 22/12).
+const J = '2026-12-15';
+const at = (hhmm) => new Date(`${J}T${hhmm}:00Z`);
+const consigne = (id) => ({ id, etapes: [{ name: '0. garde-fou quotidien', conclusion: 'success' }, { name: 'A. veille (Google News → data/watch-report.json)', conclusion: 'success' }, { name: 'Z. consigner le passage du jour', conclusion: 'success' }] });
+const aVide = (id) => ({ id, etapes: [{ name: '0. garde-fou quotidien', conclusion: 'success' }, { name: 'A. veille (Google News → data/watch-report.json)', conclusion: 'skipped' }, { name: 'Z. consigner le passage du jour', conclusion: 'skipped' }] });
+const incomplet = (id) => ({ id, etapes: [{ name: 'A. veille (Google News → data/watch-report.json)', conclusion: 'success' }, { name: 'Z. consigner le passage du jour', conclusion: 'skipped' }] });
+const q = (hhmm, passes) => deciderQuotidien({ maintenant: at(hhmm), fenetre: FENETRE_UTC, passes }).complet;
+
+t('quotidien · sauté seulement quand le garde-fou Neon sauterait à coup sûr : passage déjà consigné aujourd’hui, ou hors fenêtre', () => {
+  assert.equal(q('13:07', [aVide(1), consigne(2)]), false, 'Z réussi aujourd’hui = clé Neon du jour posée');
+  assert.equal(q('03:07', []), false, 'nuit : hors fenêtre');
+  assert.equal(q('19:07', []), false, 'fin de fenêtre exclue (comme decisionGarde)');
+});
+t('quotidien · 15/12 rejoué : occasions de 12:58 et 18:01 annulées, aucun run réussi ⇒ chaque relais suivant de la fenêtre travaille', () => {
+  assert.equal(q('13:07', []), true);
+  assert.equal(q('13:07', [aVide(1), aVide(2)]), true, 'créneaux à vide : rien de consigné');
+});
+t('quotidien · passage incomplet (veille interrompue, Z non consigné) ou historique illisible ⇒ le garde-fou Neon décide (reprise bornée inchangée)', () => {
+  assert.equal(q('13:07', [incomplet(1)]), true);
+  assert.equal(q('13:07', null), true);
+});
+
+const simulerQ = ({ runs = [], jobs = {}, panne = false, total = null } = {}) => async (url) => {
+  const rep = (o) => ({ ok: true, status: 200, json: async () => o });
+  if (panne) return { ok: false, status: 502, json: async () => ({}) };
+  if (url.includes('actions/workflows/sny-cycle.yml/runs')) {
+    assert.ok(new RegExp(`created=${encodeURIComponent(`${J}T05:00:00Z..${J}T`)}\\d\\d%3A\\d\\d%3A\\d\\dZ$`).test(url), `fenêtre du jour seulement (ouverture → maintenant) : ${url}`);
+    return rep({ total_count: total ?? runs.length, workflow_runs: runs });
+  }
+  const m = /\/runs\/(\d+)\/jobs/.exec(url);
+  if (m) return rep({ jobs: [{ name: 'cycle', steps: jobs[m[1]] || [] }] });
+  throw new Error(`URL non simulée ${url}`);
+};
+const rq = (id, hhmm, o = {}) => ({ id, status: 'completed', conclusion: 'success', created_at: `${J}T${hhmm}:00Z`, ...o });
+const pq = async (o, hhmm = '13:07') => (await principal(['quotidien', 'sny-cycle.yml'], { ...ENV, GITHUB_EVENT_NAME: 'workflow_run' }, simulerQ(o), at(hhmm))).complet;
+console.log = () => {};
+const Q = {
+  vide: await pq({}),
+  fait: await pq({ runs: [rq(3, '12:00'), rq(2, '08:00'), rq(1, '06:00', { conclusion: 'cancelled' })], jobs: { 2: consigne(2).etapes, 3: aVide(3).etapes } }),
+  annules: await pq({ runs: [rq(1, '12:58', { conclusion: 'cancelled' })] }),
+  courant: await pq({ runs: [rq(MOI, '13:07', { status: 'in_progress', conclusion: null })] }),
+  panne: await pq({ panne: true }),
+  tronque: await pq({ runs: [rq(1, '06:00')], total: 140 }),
+  nuit: await pq({ panne: true }, '02:00'),
+  mauvaisWf: (await principal(['quotidien', '../x'], ENV, simulerQ({}), at('13:07'))).complet,
+};
+console.log = sortieConsole;
+t('quotidien · collecte : run consigné retrouvé (annulés et créneaux à vide ignorés) ⇒ sauté ; rien de consigné, seulement des annulations ⇒ travaille', () => {
+  assert.equal(Q.fait, false); assert.equal(Q.vide, true); assert.equal(Q.annules, true); assert.equal(Q.courant, true);
+});
+t('quotidien · doute ⇒ travaille : API en panne, historique tronqué, workflow invalide ; la nuit, aucun appel (hors fenêtre)', () => {
+  assert.equal(Q.panne, true); assert.equal(Q.tronque, true); assert.equal(Q.mauvaisWf, true); assert.equal(Q.nuit, false);
+});
+t('quotidien · câblage : cycle et discovery relayés par CHAQUE sny-clics réussi, garde GitHub sans Neon, groupe sny-telegram porté par le job de travail', () => {
+  for (const [f, job] of [['sny-cycle.yml', 'cycle'], ['sny-discovery.yml', 'discovery']]) {
+    const y = readFileSync(new URL(`../../.github/workflows/${f}`, import.meta.url), 'utf8');
+    assert.ok(!/workflow_run\.event == 'schedule'/.test(y), `${f} : relais limité aux sny-clics planifiés (≈ 3 par jour)`);
+    assert.ok(!/^concurrency:/m.test(y), `${f} : groupe au niveau du workflow — un relais sauté y prendrait la place d'attente`);
+    const garde = y.split(/\n  garde:/)[1]?.split(new RegExp(`\\n  ${job}:`))[0] || '';
+    assert.match(garde, new RegExp(`node scripts/garde-passage\\.mjs quotidien ${f.replace('.', '\\.')}`), `${f} : garde quotidienne`);
+    assert.ok(!/NEON_DATABASE_URL|secrets\./.test(garde), `${f} : la garde ne reçoit aucun secret`);
+    assert.match(garde, /scripts\/lib\/reprise-bornee\.mjs/, `${f} : la garde extrait la fenêtre de travail partagée`);
+    const travail = y.split(new RegExp(`\\n  ${job}:`))[1] || '';
+    assert.match(travail, /^\s+needs: garde\r?\n/, `${f} : le travail attend la garde`);
+    assert.match(travail, /if: \$\{\{ !cancelled\(\) && \(github\.event_name != 'workflow_run' \|\| github\.event\.workflow_run\.conclusion == 'success'\) && needs\.garde\.outputs\.complet != 'false' \}\}/, `${f} : seul un « false » explicite saute (garde en panne ⇒ garde-fou Neon)`);
+    assert.match(travail, /concurrency:\r?\n\s+group: sny-telegram\r?\n\s+cancel-in-progress: false/, `${f} : exclusion mutuelle conservée`);
+    assert.match(travail, /garde-quotidien\.mjs verifier/, `${f} : le garde-fou quotidien (Neon) reste l'autorité`);
+  }
+});
 
 // ---------------------------------------------------------------- 2. lecture ciblée des dossiers
 const ID = 'FR-T-9';
