@@ -52,7 +52,8 @@ jobs:
   # Aucune dépendance npm. Job ROUGE sans lecture GSC réelle, avec un code explicite (GSC_SECRET_ABSENT, GSC_JSON_INVALIDE, GSC_AUTH_REFUSEE, GSC_AUCUNE_PROPRIETE, GSC_ERREUR_API). Aucune requête affichée (dépôt public).
   mesure-seo:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    # 15 min (et non 10) : marge pour l'inspection d'URL, qui croît avec le sitemap (annulée à 10 min le 21/12/2026).
+    timeout-minutes: 15
     env:
       GSC_SERVICE_ACCOUNT_JSON: ${{ secrets.GSC_SERVICE_ACCOUNT_JSON }}
     steps:
