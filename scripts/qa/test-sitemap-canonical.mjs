@@ -200,8 +200,15 @@ if (!existsSync(join(dist, 'sitemap.xml'))) {
       assert.equal(og('image'), `${SITE}/og-sousnosyeux.png`);
       for (const m of p.html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)) {
         const j = JSON.parse(m[1]);
-        assert.ok(['WebSite', 'BreadcrumbList', 'WebPage'].includes(j['@type']), `${qui} : type ${j['@type']} hors périmètre`);
+        assert.ok(['WebSite', 'BreadcrumbList', 'WebPage', 'Article'].includes(j['@type']), `${qui} : type ${j['@type']} hors périmètre`);
         if (j['@type'] === 'WebPage') { verifierWebPage(j, p.html, qui); continue; }
+        // Article (publié le 19/12, web/src/pages/articles/[slug].astro) : seulement sur un article servi, url = canonical, titre = H1 de la page.
+        if (j['@type'] === 'Article') {
+          assert.ok(/^articles\/[^/]+\/$/.test(p.pathname), `${qui} : Article hors d'une page d'article`);
+          assert.equal(j.url, can, `${qui} : Article.url = canonical`);
+          assert.ok(p.html.includes(j.headline), `${qui} : Article.headline absent de la page`);
+          continue;
+        }
         const cles = JSON.stringify(j).match(/"([^"]+)":/g).map((k) => k.slice(1, -2));
         assert.ok(cles.every((k) => ['@context', '@type', 'name', 'url', 'inLanguage', 'itemListElement', 'position', 'item'].includes(k)), `${qui} : propriété inattendue`);
         if (j['@type'] === 'BreadcrumbList') {
