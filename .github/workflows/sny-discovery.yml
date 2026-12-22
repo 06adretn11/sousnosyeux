@@ -8,8 +8,8 @@ on:
   # (scripts/garde-quotidien.mjs) n'en laisse passer qu'un par jour.
   schedule:
     - cron: '11,41 5-16 * * *'
-  # Relais : sny-clics reçoit ses déclenchements schedule (≈ toutes les 5 h). Chaque fin réussie d'un run planifié de sny-clics
-  # est une occasion supplémentaire de faire le passage du jour — même garde-fou, même fenêtre horaire.
+  # Relais : CHAQUE fin réussie de sny-clics (planifié ou cœur de rythme du Worker, toutes les 30 min) est une occasion de faire le passage
+  # du jour — même garde-fou, même fenêtre horaire. Avant le 22/12, seuls les sny-clics planifiés (≈ 3 par jour) relayaient : 13/12 perdu.
   workflow_run:
     workflows: [sny-clics]
     types: [completed]
@@ -23,14 +23,40 @@ on:
 permissions:
   contents: read
 
-# Un seul job SNY à la fois : Telegram refuse deux getUpdates simultanés.
-concurrency:
-  group: sny-telegram
-  cancel-in-progress: false
-
 jobs:
+  # Garde GitHub (jamais Neon, aucun secret) : saute le relais quand le passage du jour est déjà consigné ou hors fenêtre — ce que le garde-fou
+  # quotidien dirait de toute façon, sans réveiller Neon toutes les 30 min. En panne ⇒ sortie absente ⇒ le garde-fou quotidien décide.
+  garde:
+    if: ${{ github.event_name != 'workflow_dispatch' && (github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    permissions:
+      contents: read
+      actions: read
+    outputs:
+      complet: ${{ steps.garde.outputs.complet }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            scripts/garde-passage.mjs
+            scripts/lib/reprise-bornee.mjs
+          sparse-checkout-cone-mode: false
+      - name: Le passage du jour reste-t-il à faire ? (GitHub seulement, Neon non sollicité)
+        id: garde
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node scripts/garde-passage.mjs quotidien sny-discovery.yml
+
   discovery:
-    if: ${{ github.event_name != 'workflow_run' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'schedule') }}
+    needs: garde
+    if: ${{ !cancelled() && (github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success') && needs.garde.outputs.complet != 'false' }}
+    # Un seul job SNY à la fois : Telegram refuse deux getUpdates simultanés. Groupe porté par CE job, pas par le workflow : un relais que la garde
+    # saute n'entre jamais dans le groupe, donc ne remplace plus le run en attente (GitHub n'en garde qu'un par groupe — 13/12 10:00).
+    concurrency:
+      group: sny-telegram
+      cancel-in-progress: false
     runs-on: ubuntu-latest
     timeout-minutes: 40
     env:
