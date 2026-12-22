@@ -9,6 +9,14 @@
 //
 //   node scripts/garde-passage.mjs clics          → sny-clics : complet=true|false (GITHUB_OUTPUT) + motif
 //   node scripts/garde-passage.mjs suite <run_id> → sny-maj-fiches : complet seulement si le sny-clics déclencheur a fait un passage complet
+//   node scripts/garde-passage.mjs quotidien <sny-cycle.yml|sny-discovery.yml>
+//                                                 → passage quotidien : complet=false seulement si le garde-fou quotidien (Neon) dirait
+//                                                   « déjà passé » ou « hors fenêtre » ; il reste l'autorité, cette garde lui épargne les réveils.
+//
+// QUOTIDIEN (audit des runs du 13 au 22/12/2026). Le cycle et la discovery n'étaient relayés qu'après un sny-clics PLANIFIÉ (≈ 3 par jour), pas
+// après ceux du cœur de rythme du Worker (toutes les 30 min, ajouté le 27/11). Le 13/12 (discovery) et le 15/12 (maintenance), la seule occasion du
+// jour, mise en attente dans le groupe sny-telegram, a été remplacée par le sny-clics suivant (GitHub ne garde qu'un run en attente par groupe) :
+// aucun passage productif ces jours-là. Relayer chaque fin de sny-clics multiplie les occasions ; cette garde évite que chacune réveille Neon.
 // =====================================================================
 import { appendFileSync } from 'node:fs';
 
@@ -45,6 +53,22 @@ export function decider({ maintenant, force = null, dernier, headMain, runs, run
   if (ecrivains.length) return { complet: true, motif: `${ecrivains.length} workflow(s) terminé(s) depuis : ${[...new Set(ecrivains.map((r) => r.name))].join(', ')}` };
   if (!runsComplets) return { complet: true, motif: 'historique des workflows incomplet depuis le dernier passage complet' };
   return { complet: false, motif: `rien de nouveau depuis le passage complet du ${dernier.debut} (main ${String(headMain).slice(0, 7)})` };
+}
+
+/**
+ * Décision pure du mode « quotidien » : sautée seulement quand le garde-fou quotidien (Neon) sauterait à coup sûr.
+ * @param {{maintenant: Date, fenetre: {debut:number, fin:number}, passes: {id:number, etapes:{name:string, conclusion:string|null}[]}[]|null}} o
+ *   passes : runs réussis du workflow créés aujourd'hui (UTC) depuis l'ouverture de la fenêtre ; null = historique illisible ou incomplet.
+ * @returns {{complet: boolean, motif: string}}
+ */
+export function deciderQuotidien({ maintenant, fenetre, passes }) {
+  const h = maintenant.getUTCHours();
+  if (!(h >= fenetre.debut && h < fenetre.fin)) return { complet: false, motif: `hors fenêtre de travail (${fenetre.debut}h–${fenetre.fin}h UTC)` };
+  if (!Array.isArray(passes)) return { complet: true, motif: 'historique du jour illisible ou incomplet — le garde-fou quotidien décide' };
+  // « Z. consigner le passage du jour » réussi = clé Neon posée à la date du jour : le garde-fou quotidien dirait « déjà passé ».
+  const fait = passes.find((p) => (p.etapes || []).some((s) => /^Z\. /.test(s.name) && s.conclusion === 'success'));
+  if (fait) return { complet: false, motif: `passage du ${maintenant.toISOString().slice(0, 10)} déjà consigné (run ${fait.id})` };
+  return { complet: true, motif: 'aucun passage consigné aujourd’hui — le garde-fou quotidien décide' };
 }
 
 /** Collecte (GitHub + getWebhookInfo) puis décision. Injectable pour les tests : argv, env, fetch, horloge. */
@@ -98,11 +122,33 @@ export async function principal(argv = process.argv.slice(2), env = process.env,
         if (!A_ETAPE_DE_TRAVAIL.has(r.name) || r.status !== 'completed' || r.conclusion === 'skipped' || !dernier || new Date(r.updated_at) <= new Date(dernier.debut)) continue;
         const etapes = ((await api(`actions/runs/${r.id}/jobs?filter=latest`)).jobs || []).flatMap((j) => j.steps || []);
         const travail = etapes.filter((s) => /^A\. /.test(s.name));
-        r.sansTravail = r.conclusion === 'success' && travail.length > 0 && travail.every((s) => s.conclusion === 'skipped');
+        // Run réussi dont l'étape de travail n'a pas tourné : sautée par le garde-fou quotidien, OU job entier sauté par la garde « quotidien » (aucune étape A).
+        r.sansTravail = r.conclusion === 'success' && travail.every((s) => s.conclusion === 'skipped');
       }
       res = decider({ maintenant, force, dernier, headMain, runs, runsComplets, telegram });
+    } else if (mode === 'quotidien') {
+      if (!/^sny-[a-z-]{2,30}\.yml$/.test(String(runId || ''))) throw new Error('workflow attendu (sny-….yml)');
+      // Import local : la garde de sny-clics n'extrait que ce fichier (sparse-checkout).
+      const { FENETRE_UTC: fenetre } = await import('./lib/reprise-bornee.mjs');
+      const h = maintenant.getUTCHours();
+      let passes = [];
+      if (h >= fenetre.debut && h < fenetre.fin) {
+        const ouverture = `${maintenant.toISOString().slice(0, 10)}T${String(fenetre.debut).padStart(2, '0')}:00:00Z`;
+        const page = await api(`actions/workflows/${runId}/runs?per_page=100&created=${encodeURIComponent(`${ouverture}..${maintenant.toISOString().slice(0, 19)}Z`)}`);
+        const liste = page.workflow_runs || [];
+        if (liste.length >= 100 || (page.total_count ?? 0) > liste.length) passes = null;
+        else {
+          // Du plus ancien au plus récent : le passage productif est d'ordinaire l'un des premiers de la fenêtre ; arrêt au premier consigné.
+          for (const r of liste.filter((x) => x.id !== MOI && x.status === 'completed' && x.conclusion === 'success').sort((x, y) => x.created_at.localeCompare(y.created_at))) {
+            const etapes = ((await api(`actions/runs/${r.id}/jobs?filter=latest`)).jobs || []).flatMap((j) => j.steps || []);
+            passes.push({ id: r.id, etapes });
+            if (deciderQuotidien({ maintenant, fenetre, passes: [passes.at(-1)] }).complet === false) break;
+          }
+        }
+      }
+      res = deciderQuotidien({ maintenant, fenetre, passes });
     } else {
-      res = { complet: true, motif: 'usage : garde-passage.mjs clics | suite <run_id> — passage complet par prudence' };
+      res = { complet: true, motif: 'usage : garde-passage.mjs clics | suite <run_id> | quotidien <workflow.yml> — passage complet par prudence' };
     }
   } catch (e) {
     res = { complet: true, motif: `garde indisponible (${e.message}) — passage complet par prudence` };
