@@ -201,7 +201,7 @@ const sommaireDossier = [
   .texte, .commun { max-width: 780px; }
   .note { max-width: 780px; margin: 6px 0 10px; color: var(--muted); font-size: 0.84rem; }
   .src { color: var(--muted); font-size: 0.8rem; }
-  .affaires { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; grid-template-columns: repeat(auto-fit, minmax(18rem, 1fr)); }
+  .affaires { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; grid-template-columns: repeat(auto-fit, minmax(min(18rem, 100%), 1fr)); }
   .affaire { display: grid; grid-template-columns: 1fr auto; gap: 4px 10px; padding: 0.7rem 0.8rem; background: var(--bg-card); border: 1px solid var(--border); font-size: 0.9rem; align-items: start; }
   .affaire .nom { font-weight: 600; }
   .affaire .commune { color: var(--muted); font-size: 0.82rem; text-align: right; }
@@ -221,7 +221,7 @@ const sommaireDossier = [
   .groupe h3 { margin-top: 0.1rem; }
   .groupe ul { list-style: none; padding: 0; margin: 0; display: grid; gap: 10px; font-size: 0.9rem; line-height: 1.5; }
   .quand { margin: 0 0 2px; display: flex; flex-wrap: wrap; gap: 4px 8px; align-items: center; }
-  .attendu { display: grid; gap: 10px; grid-template-columns: repeat(auto-fit, minmax(18rem, 1fr)); }
+  .attendu { display: grid; gap: 10px; grid-template-columns: repeat(auto-fit, minmax(min(18rem, 100%), 1fr)); }
   .attendu h3 { margin-top: 0.1rem; }
   .liste, .sources { padding-left: 1.1rem; margin: 0; display: grid; gap: 6px; max-width: 880px; font-size: 0.9rem; line-height: 1.5; }
   .sources { font-size: 0.85rem; }

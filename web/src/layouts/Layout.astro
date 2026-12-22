@@ -56,18 +56,22 @@ const ldDefaut = noindex ? null : {
 const ld = jsonld ? jsonPourScript(jsonld) : ldDefaut ? jsonPourScript(ldDefaut) : null;
 
 // Liens internes sous leur forme canonique (barre finale) : aucune redirection 307 depuis le menu.
-// « Ressources parents » n'entre dans le menu qu'une fois la page servie (GO consigné) : jamais de lien public vers une page non générée.
+// Navigation principale : quatre parcours (Carte, Territoires, Parents, Comprendre), une seule source pour l'en-tête, le panneau et le pied de page.
+// « Parents » n'entre dans le menu qu'une fois la page servie (GO consigné) : jamais de lien public vers une page non générée.
 const navParents = lienPage('ressources-parents', pageParents);
 const nav = [
-  { href: '/', label: 'Carte', cta: false },
-  { href: '/territoires/', label: 'Territoires', cta: false },
-  ...(navParents ? [{ href: navParents, label: 'Ressources parents', cta: false }] : []),
-  ...(articlesPublies().length ? [{ href: '/articles/', label: 'Articles', cta: false }] : []),
-  { href: '/le-projet/', label: 'Le projet', cta: false },
-  { href: '/methodologie/', label: 'Méthodologie', cta: false },
-  { href: '/mentions-legales/', label: 'Mentions légales', cta: false },
-  { href: 'mailto:contact@sousnosyeux.org', label: 'Nous contacter', cta: true },
+  { href: '/', label: 'Carte' },
+  { href: '/territoires/', label: 'Territoires' },
+  ...(navParents ? [{ href: navParents, label: 'Parents' }] : []),
+  ...(articlesPublies().length ? [{ href: '/articles/', label: 'Comprendre' }] : []),
 ];
+// Navigation secondaire : dans le panneau (format compact) et le pied de page (tous formats).
+const navSecondaire = [
+  { href: '/le-projet/', label: 'Le projet' },
+  { href: '/methodologie/', label: 'Méthodologie' },
+  { href: '/mentions-legales/', label: 'Mentions légales' },
+];
+const CONTACT = 'mailto:contact@sousnosyeux.org';
 
 const isActive = (href: string) => {
   const h = href.replace(/\/+$/, '') || '/';
@@ -109,54 +113,35 @@ const isActive = (href: string) => {
           <span class="logo-bar" aria-hidden="true"></span>
           <span class="logo-text">sousnosyeux</span>
         </a>
-        <nav aria-label="Navigation principale">
+        {/* Large (≥ 880 px, largeur mesurée où logo + 4 parcours + contact + réseaux tiennent) : navigation en ligne. En dessous : logo + Menu seulement. */}
+        <nav class="nav-ligne" aria-label="Navigation principale">
           <ul>
-            {nav.map((n) => {
-              const liClass =
-                n.href === '/mentions-legales/' ? 'nav-mentions'
-                : n.href === '/' ? 'nav-carte'
-                : n.href === '/methodologie/' ? 'nav-methodo'
-                : n.href === '/territoires/' ? 'nav-methodo'
-                : n.href === '/ressources/parents/' ? 'nav-methodo'
-                : n.href === '/le-projet/' ? 'nav-methodo'
-                : undefined;
-              return (
-                <li class={liClass}>
-                  <a
-                    href={n.href}
-                    aria-current={(!n.cta && isActive(n.href)) ? 'page' : undefined}
-                    class={n.cta ? 'nav-cta' : undefined}
-                  >
-                    {n.label}
-                  </a>
-                </li>
-              );
-            })}
+            {nav.map((n) => (
+              <li><a href={n.href} aria-current={isActive(n.href) ? 'page' : undefined}>{n.label}</a></li>
+            ))}
+            <li><a href={CONTACT} class="nav-cta">Nous contacter</a></li>
           </ul>
         </nav>
         <Social variante="header" />
-        {/* Étroit (< 720 px) : la navigation complète s'ouvre dans un panneau sous l'en-tête (même tableau `nav`, même ordre). Masqué dès 720 px. */}
         <button type="button" class="menu-toggle" id="menu-toggle" aria-expanded="false" aria-controls="menu-mobile">Menu</button>
       </div>
-      {/* `hidden` : fermé, le panneau est hors de l'ordre de tabulation et de l'arbre d'accessibilité. Superposé (position absolue) : l'ouvrir ne change pas la hauteur de l'en-tête. */}
-      <div class="menu-mobile" id="menu-mobile" hidden>
-        <ul>
+      {/* `hidden` : fermé, le panneau est hors de l'ordre de tabulation et de l'arbre d'accessibilité. Superposé (position absolue) : l'ouvrir ne change pas
+          la hauteur de l'en-tête. Hauteur bornée à l'écran disponible, défilement interne (paysage, zoom 200 %). */}
+      <nav class="menu-mobile" aria-label="Menu" id="menu-mobile" hidden>
+        <ul class="menu-principal">
           {nav.map((n) => (
-            <li>
-              <a
-                href={n.href}
-                aria-current={(!n.cta && isActive(n.href)) ? 'page' : undefined}
-                class={n.cta ? 'menu-cta' : undefined}
-              >
-                {n.label}
-              </a>
-            </li>
+            <li><a href={n.href} aria-current={isActive(n.href) ? 'page' : undefined}>{n.label}</a></li>
           ))}
         </ul>
-      </div>
+        <ul class="menu-secondaire">
+          {navSecondaire.map((n) => (
+            <li><a href={n.href} aria-current={isActive(n.href) ? 'page' : undefined}>{n.label}</a></li>
+          ))}
+          <li><a href={CONTACT} class="menu-cta">Nous contacter</a></li>
+        </ul>
+        <Social variante="bar" />
+      </nav>
     </header>
-    {/* Étroit (< 800 px) : l'en-tête n'a pas la place (cibles tactiles) → même bloc, juste sous l'en-tête. Un seul des deux est affiché (display:none = hors arbre d'accessibilité). */}
-    <div class="social-bar"><Social variante="bar" /></div>
 
     <main><slot /></main>
 
@@ -164,12 +149,8 @@ const isActive = (href: string) => {
       <div class="footer-inner">
         <div class="footer-brand">sousnosyeux · carte citoyenne</div>
         <div class="footer-links">
-          <a href="/territoires/">Territoires</a>
-          {articlesPublies().length > 0 && <a href="/articles/">Articles</a>}
-          <a href="/le-projet/">Le projet</a>
-          <a href="/methodologie/">Méthodologie</a>
-          <a href="/mentions-legales/">Mentions légales</a>
-          <a href="mailto:contact@sousnosyeux.org">contact@sousnosyeux.org</a>
+          {[...nav, ...navSecondaire].map((n) => <a href={n.href}>{n.label}</a>)}
+          <a href={CONTACT}>contact@sousnosyeux.org</a>
           <a href="https://github.com/06adretn11/sousnosyeux" rel="noopener noreferrer" target="_blank">Code source (AGPL)</a>
         </div>
         <div class="footer-legal">
@@ -181,7 +162,7 @@ const isActive = (href: string) => {
     </footer>
 
     <script>
-      // Menu mobile : bouton natif (aria-expanded / aria-controls). Échap ferme et rend le focus au bouton.
+      // Menu compact : bouton natif (aria-expanded / aria-controls). Échap ferme et rend le focus au bouton.
       const bouton = document.getElementById('menu-toggle');
       const panneau = document.getElementById('menu-mobile');
       if (bouton && panneau) {
@@ -190,12 +171,16 @@ const isActive = (href: string) => {
         document.addEventListener('keydown', (e) => {
           if (e.key === 'Escape' && !panneau.hidden) { regler(false); bouton.focus(); }
         });
-        // Toucher en dehors du panneau le referme.
+        // Toucher en dehors du panneau, ou sortir au clavier de l'en-tête, le referme.
         document.addEventListener('click', (e) => {
           if (!panneau.hidden && e.target instanceof Node && !panneau.contains(e.target) && !bouton.contains(e.target)) regler(false);
         });
-        // Passage au gabarit large (≥ 720 px) : la navigation de l'en-tête reprend, le panneau est remis à l'état fermé.
-        window.matchMedia('(min-width: 720px)').addEventListener('change', (e) => { if (e.matches) regler(false); });
+        panneau.addEventListener('focusout', (e) => {
+          const vers = e.relatedTarget;
+          if (vers instanceof Node && !panneau.contains(vers) && !bouton.contains(vers)) regler(false);
+        });
+        // Passage au gabarit large (le bouton disparaît, CSS seule source du seuil) : le panneau est remis à l'état fermé.
+        new ResizeObserver(() => { if (!panneau.hidden && bouton.offsetParent === null) regler(false); }).observe(document.body);
       }
     </script>
 
@@ -295,7 +280,9 @@ const isActive = (href: string) => {
         letter-spacing: 0.5px;
       }
 
-      .site-header nav ul {
+      /* Format compact (< 880 px) : logo + Menu seulement ; la navigation en ligne et les réseaux de l'en-tête sont masqués. */
+      .nav-ligne { display: none; margin-left: auto; }
+      .nav-ligne ul {
         display: flex;
         flex-wrap: nowrap;
         gap: 0.15rem 0.15rem;
@@ -303,14 +290,10 @@ const isActive = (href: string) => {
         margin: 0; padding: 0;
         align-items: center;
       }
-      /* Sur mobile : seul le bouton CTA reste visible — les autres liens sont dans le footer */
-      .site-header nav li.nav-mentions,
-      .site-header nav li.nav-carte,
-      .site-header nav li.nav-methodo { display: none; }
-      .site-header nav a {
+      .site-header .nav-ligne a {
         display: inline-block;
-        padding: 0.3rem 0.5rem;
-        font-size: 0.78rem;
+        padding: 0.4rem 0.75rem;
+        font-size: 0.875rem;
         font-weight: 500;
         color: var(--muted);
         text-decoration: none;
@@ -318,32 +301,35 @@ const isActive = (href: string) => {
         transition: color 0.12s;
         white-space: nowrap;
       }
-      .site-header nav a[aria-current="page"] {
+      .site-header .nav-ligne a[aria-current="page"] {
         color: var(--text);
         border-bottom: 2px solid var(--red);
         border-radius: 0;
-        padding-bottom: calc(0.35rem - 2px);
+        padding-bottom: calc(0.4rem - 2px);
       }
-      .site-header nav a:hover:not([aria-current="page"]):not(.nav-cta) {
+      .site-header .nav-ligne a:hover:not([aria-current="page"]):not(.nav-cta) {
         color: var(--text);
         background: #F3F3F1;
       }
+      .site-header .nav-ligne a:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
       /* Bouton Contact dans le header */
-      .site-header nav a.nav-cta {
+      .site-header .nav-ligne a.nav-cta {
+        margin-left: 0.35rem;
         background: var(--red);
         color: white;
         border-radius: 4px;
         font-weight: 600;
         padding: 0.3rem 0.75rem;
       }
-      .site-header nav a.nav-cta:hover {
+      .site-header .nav-ligne a.nav-cta:hover {
         background: #CC2936;
         color: white;
       }
 
-      /* ── MENU MOBILE (< 720 px) ── */
+      /* ── MENU COMPACT (< 880 px) ── */
       .menu-toggle {
         flex-shrink: 0;
+        margin-left: auto;
         min-height: 44px;
         padding: 0 0.85rem;
         font: 600 0.8rem var(--sans);
@@ -354,22 +340,28 @@ const isActive = (href: string) => {
         cursor: pointer;
       }
       .menu-toggle[aria-expanded="true"] { border-color: var(--text); }
-      /* Logo + « Nous contacter » + « Menu » tiennent dès 360 px avec des marges et un écart resserrés ; plus étroit, « Nous contacter » reste dans le panneau. */
-      @media (max-width: 719px) { .header-inner { gap: 0.5rem; padding: 0 1rem; } }
-      @media (max-width: 359px) { .site-header nav { display: none; } .menu-toggle { margin-left: auto; } }
+      @media (max-width: 879px) { .header-inner { padding: 0 calc(1rem + var(--safe-r)) 0 calc(1rem + var(--safe-l)); } }
       .menu-toggle:focus-visible, .menu-mobile a:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
       .menu-mobile {
         position: absolute;
         top: 100%;
         left: 0;
         right: 0;
+        max-height: calc(100vh - var(--header-h) - var(--safe-t));
+        max-height: calc(100dvh - var(--header-h) - var(--safe-t));
+        overflow-y: auto;
+        overscroll-behavior: contain;
         background: var(--bg-card);
         border-bottom: 1px solid var(--border);
         box-shadow: 0 10px 18px rgba(0, 0, 0, 0.14);
-        padding: 0.25rem calc(1rem + var(--safe-r)) 0.5rem calc(1rem + var(--safe-l));
+        padding: 0.25rem calc(1rem + var(--safe-r)) calc(0.5rem + var(--safe-b)) calc(1rem + var(--safe-l));
       }
       .menu-mobile ul { list-style: none; margin: 0; padding: 0; }
       .menu-mobile li + li { border-top: 1px solid var(--border); }
+      .menu-mobile .menu-secondaire { margin-top: 0.25rem; border-top: 2px solid var(--border); }
+      .menu-mobile .menu-secondaire a { font-size: 0.9rem; color: var(--muted); min-height: 44px; }
+      .menu-mobile .menu-secondaire a.menu-cta { color: var(--red); }
+      .menu-mobile .social--bar { justify-content: flex-start; border-top: 1px solid var(--border); padding-top: 0.25rem; }
       .menu-mobile a {
         display: flex;
         align-items: center;
@@ -383,36 +375,27 @@ const isActive = (href: string) => {
       .menu-mobile a[aria-current="page"] { font-weight: 700; box-shadow: inset 3px 0 0 var(--red); padding-left: 0.75rem; }
       .menu-mobile a.menu-cta { color: var(--red); font-weight: 700; }
 
-      /* ── RÉSEAUX SOCIAUX (header) ── */
-      .site-header nav { margin-left: auto; }
+      /* ── RÉSEAUX SOCIAUX ── en-tête en format large, panneau du menu en format compact (un seul des deux est affiché). */
       .social {
         display: flex;
         align-items: center;
         flex-shrink: 0;
       }
-      /* Header : à partir de 800 px seulement (en dessous, le bandeau .social-bar prend le relais). */
       .social--header {
         display: none;
         padding-left: 0.5rem;
         border-left: 1px solid var(--border);
       }
-      .social-bar {
-        background: var(--bg-card);
-        border-bottom: 1px solid var(--border);
-        padding: 0 calc(1.25rem + var(--safe-r)) 0 calc(1.25rem + var(--safe-l));
-      }
       .social--bar {
-        justify-content: flex-end;
         gap: 0.25rem;
-        max-width: 1160px;
-        margin: 0 auto;
-        height: 40px;
+        min-height: 48px;
       }
       .social--bar .social-label { display: inline; margin-right: 0.35rem; }
-      .social--bar .social-link { width: 40px; height: 40px; }
-      @media (min-width: 800px) {
-        .social--header { display: flex; }
-        .social-bar { display: none; }
+      .social--bar .social-link { width: 44px; height: 44px; }
+      /* Seuil mesuré (polices chargées) : logo + 4 parcours + « Nous contacter » + réseaux tiennent sans chevauchement dès 880 px. */
+      @media (min-width: 880px) {
+        .nav-ligne, .social--header { display: flex; }
+        .menu-toggle, .menu-mobile { display: none; }
       }
       @media (min-width: 1080px) {
         .social--header .social-label { display: inline; padding-left: 0.25rem; }
@@ -460,11 +443,12 @@ const isActive = (href: string) => {
       .footer-links {
         display: flex;
         flex-wrap: wrap;
-        gap: 0.25rem 1.25rem;
+        gap: 0 1.25rem;
       }
       .footer-links a {
         color: #9CA3AF;
         text-decoration: none;
+        padding: 0.35rem 0;
       }
       .footer-links a:hover { color: white; }
       .footer-legal {
@@ -481,7 +465,6 @@ const isActive = (href: string) => {
           flex-wrap: wrap;
           gap: 0.75rem 1.5rem;
         }
-        .footer-links { flex-wrap: nowrap; }
       }
 
       /* ── PROSE (méthodologie, mentions légales) ── */
@@ -538,18 +521,8 @@ const isActive = (href: string) => {
       .prose .callout-danger { background: #FEF2F2; border-left-color: var(--red); }
 
       @media (min-width: 720px) {
-        :root { --header-h: 60px; }
-        .menu-toggle, .menu-mobile { display: none; }
-        .site-header nav li.nav-mentions,
-        .site-header nav li.nav-carte,
-        .site-header nav li.nav-methodo { display: list-item; }
-        .site-header nav a { font-size: 0.875rem; padding: 0.4rem 0.75rem; }
         .prose { padding: 2.5rem 1rem 4rem; }
         .prose h1 { font-size: 2.1rem; }
-      }
-      /* Largeur intermédiaire : le menu complet (6 entrées) + les réseaux sociaux ne tiennent pas ; « Mentions légales » reste dans le pied de page. */
-      @media (min-width: 720px) and (max-width: 959px) {
-        .site-header nav li.nav-mentions { display: none; }
       }
     </style>
   </body>
