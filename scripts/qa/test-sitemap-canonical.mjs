@@ -202,11 +202,23 @@ if (!existsSync(join(dist, 'sitemap.xml'))) {
         const j = JSON.parse(m[1]);
         assert.ok(['WebSite', 'BreadcrumbList', 'WebPage', 'Article'].includes(j['@type']), `${qui} : type ${j['@type']} hors périmètre`);
         if (j['@type'] === 'WebPage') { verifierWebPage(j, p.html, qui); continue; }
-        // Article (publié le 19/12, web/src/pages/articles/[slug].astro) : seulement sur un article servi, url = canonical, titre = H1 de la page.
+        // Article (publié le 19/12, web/src/pages/articles/[slug].astro) : périmètre strict — seulement sur un article servi et indexable, propriétés en
+        // liste fermée, url ET mainEntityOfPage = canonical, titre = H1 servi, description = meta description, dates ISO, éditeur = SNY. Les contrôles
+        // communs ci-dessus (og:url = canonical, OG, Google Fonts) s'appliquent avant ; aucun n'est levé pour ce type.
         if (j['@type'] === 'Article') {
           assert.ok(/^articles\/[^/]+\/$/.test(p.pathname), `${qui} : Article hors d'une page d'article`);
+          assert.ok(can, `${qui} : Article sur une page sans canonical`);
+          const autorisees = ['@context', '@type', 'headline', 'description', 'datePublished', 'dateModified', 'inLanguage', 'url', 'mainEntityOfPage', 'publisher', 'name'];
+          const cles = JSON.stringify(j).match(/"([^"]+)":/g).map((k) => k.slice(1, -2));
+          assert.ok(cles.every((k) => autorisees.includes(k)), `${qui} : propriété Article inattendue`);
           assert.equal(j.url, can, `${qui} : Article.url = canonical`);
-          assert.ok(p.html.includes(j.headline), `${qui} : Article.headline absent de la page`);
+          assert.equal(j.mainEntityOfPage, can, `${qui} : Article.mainEntityOfPage = canonical`);
+          const h1 = (p.html.match(/<h1[^>]*>([\s\S]*?)<\/h1>/) || [])[1]?.replace(/<[^>]+>/g, '').trim();
+          assert.equal(j.headline, h1, `${qui} : Article.headline = H1 servi`);
+          const desc = (p.html.match(/<meta name="description" content="([^"]*)"/) || [])[1];
+          assert.equal(j.description, desc?.replace(/&#39;/g, "'").replace(/&quot;/g, '"').replace(/&amp;/g, '&'), `${qui} : Article.description = meta description`);
+          for (const d of ['datePublished', 'dateModified']) if (j[d] !== undefined) assert.ok(/^\d{4}-\d{2}-\d{2}$/.test(j[d]), `${qui} : ${d} non ISO`);
+          assert.deepEqual(j.publisher, { '@type': 'Organization', name: 'sousnosyeux', url: `${SITE}/` }, `${qui} : éditeur`);
           continue;
         }
         const cles = JSON.stringify(j).match(/"([^"]+)":/g).map((k) => k.slice(1, -2));

@@ -113,7 +113,7 @@ const isActive = (href: string) => {
           <span class="logo-bar" aria-hidden="true"></span>
           <span class="logo-text">sousnosyeux</span>
         </a>
-        {/* Large (≥ 880 px, largeur mesurée où logo + 4 parcours + contact + réseaux tiennent) : navigation en ligne. En dessous : logo + Menu seulement. */}
+        {/* Large (≥ 960 px, largeur mesurée) : 4 parcours + contact + réseaux en ligne, Menu = navigation secondaire. En dessous : logo + Menu seulement. */}
         <nav class="nav-ligne" aria-label="Navigation principale">
           <ul>
             {nav.map((n) => (
@@ -179,8 +179,6 @@ const isActive = (href: string) => {
           const vers = e.relatedTarget;
           if (vers instanceof Node && !panneau.contains(vers) && !bouton.contains(vers)) regler(false);
         });
-        // Passage au gabarit large (le bouton disparaît, CSS seule source du seuil) : le panneau est remis à l'état fermé.
-        new ResizeObserver(() => { if (!panneau.hidden && bouton.offsetParent === null) regler(false); }).observe(document.body);
       }
     </script>
 
@@ -280,7 +278,7 @@ const isActive = (href: string) => {
         letter-spacing: 0.5px;
       }
 
-      /* Format compact (< 880 px) : logo + Menu seulement ; la navigation en ligne et les réseaux de l'en-tête sont masqués. */
+      /* Format compact (< 960 px) : logo + Menu seulement ; la navigation en ligne et les réseaux de l'en-tête sont masqués. */
       .nav-ligne { display: none; margin-left: auto; }
       .nav-ligne ul {
         display: flex;
@@ -326,7 +324,7 @@ const isActive = (href: string) => {
         color: white;
       }
 
-      /* ── MENU COMPACT (< 880 px) ── */
+      /* ── MENU COMPACT (< 960 px ; navigation secondaire en large) ── */
       .menu-toggle {
         flex-shrink: 0;
         margin-left: auto;
@@ -340,7 +338,7 @@ const isActive = (href: string) => {
         cursor: pointer;
       }
       .menu-toggle[aria-expanded="true"] { border-color: var(--text); }
-      @media (max-width: 879px) { .header-inner { padding: 0 calc(1rem + var(--safe-r)) 0 calc(1rem + var(--safe-l)); } }
+      @media (max-width: 959px) { .header-inner { padding: 0 calc(1rem + var(--safe-r)) 0 calc(1rem + var(--safe-l)); } }
       .menu-toggle:focus-visible, .menu-mobile a:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
       .menu-mobile {
         position: absolute;
@@ -392,10 +390,15 @@ const isActive = (href: string) => {
       }
       .social--bar .social-label { display: inline; margin-right: 0.35rem; }
       .social--bar .social-link { width: 44px; height: 44px; }
-      /* Seuil mesuré (polices chargées) : logo + 4 parcours + « Nous contacter » + réseaux tiennent sans chevauchement dès 880 px. */
-      @media (min-width: 880px) {
+      /* Seuil mesuré (polices chargées) : logo + 4 parcours + « Nous contacter » + réseaux + Menu tiennent sans chevauchement dès 960 px.
+         En large, Menu reste affiché et n'ouvre que la navigation secondaire (Le projet, Méthodologie, Mentions légales) : sur la carte, le pied de page
+         est sous la ligne de flottaison et derrière toute la liste des affaires au clavier. */
+      @media (min-width: 960px) {
         .nav-ligne, .social--header { display: flex; }
-        .menu-toggle, .menu-mobile { display: none; }
+        .menu-toggle { margin-left: 0.5rem; }
+        .menu-mobile { left: auto; right: max(1.25rem, calc((100% - 1160px) / 2 + 1.25rem)); width: 18rem; border: 1px solid var(--border); border-top: 0; }
+        .menu-mobile .menu-principal, .menu-mobile .social--bar, .menu-mobile .menu-secondaire li:has(.menu-cta) { display: none; }
+        .menu-mobile .menu-secondaire { margin-top: 0; border-top: 0; }
       }
       @media (min-width: 1080px) {
         .social--header .social-label { display: inline; padding-left: 0.25rem; }
