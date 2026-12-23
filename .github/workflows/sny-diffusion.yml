@@ -26,7 +26,7 @@ on:
         description: "appliquer-migration | verifier-connexion | sonder-api | plan | etat"
         required: true
         type: choice
-        options: [reconstituer, appliquer-migration, autotest-ecriture, inventaire-buffer, exclure-montpellier, controle-stock, initialiser-t0, initialiser-t0-instagram, essai-instagram, verifier-connexion, sonder-api, plan, etat]
+        options: [reconstituer, appliquer-migration, appliquer-migration-036, autotest-ecriture, inventaire-buffer, exclure-montpellier, controle-stock, initialiser-t0, initialiser-t0-instagram, essai-instagram, verifier-connexion, sonder-api, plan, etat]
       confirmation:
         description: "Pour initialiser-t0 : saisir GO-T0 · pour initialiser-t0-instagram : saisir GO-INSTAGRAM"
         required: false
@@ -67,7 +67,7 @@ jobs:
       # T3 / D10 : porte SOCIALE (tests social + commun) avant toute action qui ÉCRIT dans le journal du relais. Bloquante ici : un code social en régression
       # n'écrit rien. Les actions en LECTURE SEULE restent disponibles pour diagnostiquer. (La diffusion elle-même passe la même porte dans sny-telegram et sny-clics.)
       - name: QA du composant social (porte des actions d'écriture du relais)
-        if: ${{ contains(fromJSON('["appliquer-migration","autotest-ecriture","exclure-montpellier","initialiser-t0","initialiser-t0-instagram"]'), inputs.action) }}
+        if: ${{ contains(fromJSON('["appliquer-migration","appliquer-migration-036","autotest-ecriture","exclure-montpellier","initialiser-t0","initialiser-t0-instagram"]'), inputs.action) }}
         run: node scripts/qa/run-all.mjs --composant social
       - name: Exécuter l'action demandée (aucune publication)
         env:
@@ -76,6 +76,7 @@ jobs:
         run: |
           case "$ACTION" in
             appliquer-migration) node scripts/diffuser-social.mjs --appliquer-migration ;;
+            appliquer-migration-036) node scripts/diffuser-social.mjs --appliquer-migration --avec-036 ;;
             reconstituer)       node scripts/diffuser-social.mjs --reconstituer ;;
             autotest-ecriture)  node scripts/diffuser-social.mjs --autotest-ecriture ;;
             inventaire-buffer)  node scripts/diffuser-social.mjs --inventaire-buffer ;;

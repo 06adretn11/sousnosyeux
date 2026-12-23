@@ -37,6 +37,7 @@ import { portNeon, ledgerNeon } from './lib/relais-social-db.mjs';
 import { affairesAbonnement } from './lib/format-abonnement.mjs';
 import { verifierActivation, executerCycle, proposerNouveautes, evaluerCandidat, decouperInstructions, instructionDestructrice, empreinteTexte, CANAUX_RELAIS, bilanQualifications, persisterQualifications } from './lib/relais-social.mjs';
 import { cycleInstagram, verifierActivationInstagram, apresPointDepart, cleEvenementDe } from './lib/relais-instagram.mjs';
+import { cycleFond, actifFond } from './lib/relais-fond.mjs';
 import { rendreVisuel } from './lib/instagram-visuel.mjs';
 import { mediaGithub } from './lib/media-github.mjs';
 import { holdsPour } from './lib/holds.mjs';
@@ -71,7 +72,8 @@ const tablePresente = async () => (await sql`select to_regclass('public.diffusio
 
 // --- --appliquer-migration : 025 (journal), 026 (relais REVIEW), 027 (Instagram), 033 (qualifications par matière). Additives, idempotentes ; toute instruction destructrice est REFUSÉE avant exécution. -------------
 if (A.includes('--appliquer-migration')) {
-  for (const f of ['025_diffusions_sociales.sql', '026_relais_social_review.sql', '027_relais_social_instagram.sql', '033_relais_social_qualifications.sql']) {
+  // 036 (contenus de fond « Après les annonces ») n'est appliquée que sur demande explicite : --avec-036 (GO éditorial du circuit de fond).
+  for (const f of ['025_diffusions_sociales.sql', '026_relais_social_review.sql', '027_relais_social_instagram.sql', '033_relais_social_qualifications.sql', ...(A.includes('--avec-036') ? ['036_relais_fond_type_event.sql'] : [])]) {
     const instructions = decouperInstructions(readFileSync(new URL(`../supabase/migrations/${f}`, import.meta.url), 'utf8'));
     if (instructions.some(instructionDestructrice)) { console.error(`migration ${f} refusée : instruction destructrice`); process.exit(2); }
     for (const [i, ins] of instructions.entries()) { await sql.query(ins); log(`${f} : instruction ${i + 1}/${instructions.length} appliquée`); }
@@ -270,7 +272,7 @@ async function envoyerPhotoTelegram(urlImage, legende) {
 function imageInstagram() {
   const token = env('GITHUB_TOKEN'), depot = env('GITHUB_REPOSITORY');
   return {
-    rendre: ({ html }) => rendreVisuel({ html }),
+    rendre: ({ html, largeur, hauteur }) => rendreVisuel({ html, ...(largeur ? { largeur, hauteur } : {}) }),
     publier: async (a) => { if (!token || !depot) throw new Error('GITHUB_TOKEN / GITHUB_REPOSITORY absents : hébergement du visuel impossible'); return mediaGithub({ token, depot }).publier(a); },
     // redirect:'manual' : Buffer exige une URL directe ; une redirection est un échec, pas un succès.
     lire: async (url) => { const r = await fetch(url, { redirect: 'manual', headers: { 'cache-control': 'no-cache' }, signal: AbortSignal.timeout(30000) }); return { status: r.status, contentType: r.headers.get('content-type'), png: r.status === 200 ? Buffer.from(await r.arrayBuffer()) : Buffer.alloc(0) }; },
@@ -444,6 +446,18 @@ if (resultat.actif && INSTAGRAM_CONFIGURE) {
     if (!ECRIRE) log(`plan instagram : ${rIg.propositions.candidats} candidat(s), aucune écriture, aucun rendu, aucun message, aucun appel Buffer`);
   } catch (e) { erreursInstagram++; log(`instagram : erreur technique isolée (${String(e.message).slice(0, 100)})`); }
 }
+// CONTENUS DE FOND « Après les annonces » (relais-fond.mjs) : inertes sans SNY_RELAIS_FOND=1 ET migration 036. Isolés : une panne ici n'arrête jamais l'actualité.
+let erreursFond = 0;
+if (resultat.actif && actifFond(process.env)) {
+  try {
+    const lire = (f) => JSON.parse(readFileSync(new URL(`../data/${f}`, import.meta.url), 'utf8'));
+    await cycleFond({
+      env: process.env, port, now, ecrire: ECRIRE, log, alerter, paris: lire('pages-editoriales/paris.json'), muse: lire('social-calendrier-muse.json').sujets,
+      envoyer: envoyerTelegram, envoyerPhoto: envoyerPhotoTelegram, image: imageInstagram(), buffer, ledger, delaiMin: DELAI_MIN,
+      channelIds: Object.fromEntries(['x', 'facebook', 'instagram'].filter((k) => k === 'instagram' ? INSTAGRAM_CONFIGURE : CANAUX_ACTIFS.includes(k)).map((k) => [k, CANAL_ID[k]])),
+    });
+  } catch (e) { erreursFond++; log(`fond : erreur technique isolée (${String(e.message).slice(0, 100)})`); }
+}
 if (CI && !ECRIRE) log('plan : aucune écriture, aucun message, aucun appel Buffer');
 // OBSERVABILITÉ : bilan par classe (une matière = une clé d'événement de base) — journal public (compteurs seulement) et, en écriture, qualification persistée (033).
 const q = resultat.propositions?.qualifications ?? [];
@@ -458,4 +472,4 @@ if (q.length) {
 }
 // Travail resté en plan (envoi Telegram en échec, réclamation reprise) : le prochain passage de sny-clics doit être complet (garde-passage).
 if (process.env.GITHUB_OUTPUT && (resultat.propositions?.nonEnvoyees ?? 0) > 0) appendFileSync(process.env.GITHUB_OUTPUT, 'reste=true\n');
-process.exitCode = resultat.erreurs || erreursInstagram ? 1 : 0;
+process.exitCode = resultat.erreurs || erreursInstagram || erreursFond ? 1 : 0;

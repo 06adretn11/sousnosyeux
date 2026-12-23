@@ -83,7 +83,7 @@ export function portNeon(sql) {
     /** Propositions Instagram d'un événement (clé `<base>#instagram:<empreinte>`), de la plus ancienne à la plus récente. */
     async propositionsInstagramDeEvenement(k) { return (await sql`select * from relais_social_propositions where starts_with(event_key, ${k + '#instagram:'}) order by created_at, event_key`).map(prop); },
     /** GO Instagram à exécuter : décision GO_I, pas encore résolue. (Les GO X / Facebook ont leur propre lecture : propositionsAvecGo ne renvoie JAMAIS un GO_I.) */
-    async propositionsInstagramAvecGo() { return (await sql`select * from relais_social_propositions where decision = 'GO_I' and resolution is null order by decided_at`).map(prop); },
+    async propositionsInstagramAvecGo() { return (await sql`select * from relais_social_propositions where decision = 'GO_I' and type_event <> 'fond' and resolution is null order by decided_at`).map(prop); },
     /** Horloge de la base : seule source de T0. */
     async maintenantBase() { return new Date((await sql`select now() as n`)[0].n); },
     async initialiserT0(provenance) {
@@ -229,7 +229,17 @@ export function portNeon(sql) {
         where relais_social_qualifications.classe is distinct from excluded.classe or relais_social_qualifications.motif is distinct from excluded.motif`;
       return lignes.length;
     },
-    async propositionsAvecGo() { return (await sql`select * from relais_social_propositions where decision in ('GO_XF', 'GO_F', 'GO_X') and resolution is null order by decided_at`).map(prop); },
+    // --- Contenus de fond « Après les annonces » (relais-fond.mjs ; migration 036) ---------------------------------------------------------------
+    /** true si les deux contraintes type_event acceptent 'fond' (migration 036 appliquée). Lecture du catalogue seulement. */
+    async fondPossible() {
+      const r = await sql`select conname, pg_get_constraintdef(oid) d from pg_constraint where conname in ('relais_social_propositions_type_event_check', 'diffusions_sociales_type_event_check')`;
+      return r.length === 2 && r.every((x) => /'fond'/.test(x.d));
+    },
+    async propositionsFond(depuis) { return (await sql`select * from relais_social_propositions where type_event = 'fond' and created_at >= ${iso(depuis)}::timestamptz order by created_at`).map(prop); },
+    async propositionsFondAvecGo() { return (await sql`select * from relais_social_propositions where type_event = 'fond' and decision like 'GO_%' and resolution is null order by decided_at`).map(prop); },
+    /** Diffusions récentes, tous types (espacement) — canal, type, date seulement. */
+    async diffusionsRecentes(depuis) { return sql`select event_key, canal, type_event, etat, created_at from diffusions_sociales where created_at >= ${iso(depuis)}::timestamptz`; },
+    async propositionsAvecGo() { return (await sql`select * from relais_social_propositions where decision in ('GO_XF', 'GO_F', 'GO_X') and type_event <> 'fond' and resolution is null order by decided_at`).map(prop); },
     async resoudre(id, resolution) { await sql`update relais_social_propositions set resolution = ${resolution}, resolved_at = now() where proposal_id = ${id}::uuid and resolution is null`; },
     async noterNotif(id, quoi) {
       if (quoi === 'programme') await sql`update relais_social_propositions set notif_programme_at = now() where proposal_id = ${id}::uuid and notif_programme_at is null`;

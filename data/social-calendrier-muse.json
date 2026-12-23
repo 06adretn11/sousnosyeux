@@ -1,0 +1,22 @@
+{
+  "_meta": {
+    "role": "Calendrier PRÉVISIONNEL des vagues Muse (V1 V6.2, V2.1/V2.2, V3), lu par scripts/lib/apres-annonces.mjs pour éviter qu'une proposition automatique double un sujet que Muse diffuse à ±3 jours, et pour appliquer la règle de reprise (un sujet déjà traité ne revient qu'avec un élément nouveau).",
+    "limite": "Visibilité PARTIELLE : ce fichier reprend les calendriers transmis (dates prévues, heure de Paris), pas la programmation réelle de Buffer ni les décalages décidés par Muse. Il ne plafonne rien : il n'écarte que les doublons de thème. À mettre à jour à chaque vague (coordination humaine, Muse garde ses contacts).",
+    "source": "SNY_Muse_Vague_1_V6_2.zip, SNY_Muse_Vague_2_1.zip, SNY_Muse_Vague_2_2.zip, SNY_Muse_Vague_3.zip (transmis le 23/12/2026)",
+    "themes": "Noms exacts des thèmes du dossier Paris (tableau.themes[].theme ou suivi.items[].theme). Liste vide : aucun thème du dossier n'est doublé de façon certaine (on n'écarte rien sur une supposition)."
+  },
+  "sujets": [
+    { "sujet": "01", "titre": "Après la classe", "date": "2026-12-23", "themes": ["Prévention et organisation"] },
+    { "sujet": "02", "titre": "Signaler à Paris", "date": "2026-12-26", "themes": ["Signalement et accompagnement", "Contacts et orientation"] },
+    { "sujet": "03", "titre": "Observatoire Paris", "date": "2026-12-28", "themes": ["Évaluation"] },
+    { "sujet": "04", "titre": "Conseil d’école", "date": "2026-12-30", "themes": [] },
+    { "sujet": "05", "titre": "Deux livres pour en parler", "date": "2027-01-04", "themes": [] },
+    { "sujet": "06", "titre": "Qui lit le mot ?", "date": "2027-01-06", "themes": [] },
+    { "sujet": "07", "titre": "Paris • La cellule de l’OSE", "date": "2027-01-08", "themes": ["Signalement et accompagnement", "Publier les chiffres des alertes et de leurs suites"] },
+    { "sujet": "08", "titre": "Le pacte du 12 janvier", "date": "2027-01-10", "themes": [] },
+    { "sujet": "09", "titre": "Les contrôles à Paris", "date": "2027-01-12", "themes": ["Contrôle des structures", "Contrôler les écoles"] },
+    { "sujet": "10", "titre": "Un mail pour l’école", "date": "2027-01-14", "themes": [] },
+    { "sujet": "11", "titre": "Le premier mois", "date": "2027-01-16", "themes": ["Formation et effectifs", "Stabiliser et professionnaliser les équipes"] },
+    { "sujet": "12", "titre": "Un protocole public ?", "date": "2027-01-18", "themes": ["Information et restitution aux familles", "Informer les familles quand un adulte est mis en cause"] }
+  ]
+}

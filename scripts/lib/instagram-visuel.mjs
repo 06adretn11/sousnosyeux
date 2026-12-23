@@ -20,9 +20,17 @@ import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { ENTETE } from './diffusion-sociale.mjs';
 import { gardes } from './social-editorial.mjs';
+import { htmlCarte } from './visuels-sny.mjs';
 
-/** Version du gabarit : elle entre dans l'identité validée (un changement de mise en page invalide tout GO donné sur l'ancienne). */
-export const GABARIT_VISUEL = 'ig-v1';
+/**
+ * Version du gabarit : elle entre dans l'identité validée (un changement de mise en page invalide tout GO donné sur l'ancienne).
+ * 23/12/2026 : charte sociale V2 (« sny-v2 », scripts/lib/visuels-sny.mjs, famille N « actualité judiciaire ») — même contenu contrôlé, nouvelle mise en page ; X reçoit sa
+ * composition paysage propre (1600 × 900). Une spécification enregistrée SANS champ `gabarit` est de l'ancien gabarit (GABARIT_HISTORIQUE).
+ */
+export const GABARIT_VISUEL = 'sny-v2';
+export const GABARIT_HISTORIQUE = 'ig-v1';
+/** Pied fixe (liste blanche) de la carte d'actualité judiciaire. */
+export const PIED_ACTUALITE = 'Fiche affaire SousNosYeux';
 export const LARGEUR = 1080;
 export const HAUTEUR = 1350;
 export const SIGNATURE = 'sousnosyeux.org';
@@ -35,7 +43,7 @@ const sha256 = (x) => createHash('sha256').update(x).digest('hex');
 export const empreinteImage = (png) => sha256(png);
 const canon = (v) => (Array.isArray(v) ? v.map(canon) : v && typeof v === 'object' ? Object.fromEntries(Object.keys(v).sort().map((k) => [k, canon(v[k])])) : v);
 /** Gabarit d'une spécification : le standard (ig-v1), ou celui qu'elle déclare (format expérimental « abonnement », scripts/lib/format-abonnement.mjs). */
-export const gabaritDe = (spec) => spec?.gabarit ?? GABARIT_VISUEL;
+export const gabaritDe = (spec) => spec?.gabarit ?? GABARIT_HISTORIQUE;
 export const empreinteSpec = (spec) => sha256(JSON.stringify(canon({ gabarit: gabaritDe(spec), spec }))).slice(0, 16);
 
 /** Même convention de couleur que la carte du site (index.astro : statutCat). Décoratif : aucune information supplémentaire n'est portée par la couleur. */
@@ -51,6 +59,7 @@ export function specVisuel(type, post, statut = null) {
   const c = accroche?.champs ?? {};
   const val = (k) => (c[k]?.valeur != null ? String(c[k].valeur) : null);
   return {
+    gabarit: GABARIT_VISUEL, famille: 'N', mise: 'portrait', theme: 'papier', pied: PIED_ACTUALITE,
     kicker: ENTETE[type] ?? null,
     commune: val('commune'), departement: val('departement'), etablissement: val('etablissement'), libelle: val('libelle'), qualif: val('qualif'),
     couleur: COULEUR_STATUT[statut] ?? '#8B9BAD',
@@ -75,6 +84,7 @@ export function verifierVisuel(spec, post, type, entree = null) {
   const champ = (k) => (accroche?.champs?.[k]?.valeur != null ? String(accroche.champs[k].valeur) : null);
   ok('en-tête = libellé fixe de la liste blanche', spec.kicker === ENTETE[type], String(spec.kicker));
   ok('signature = libellé fixe', spec.signature === SIGNATURE);
+  ok('gabarit et pied = charte sociale V2, carte d’actualité (libellé fixe)', spec.gabarit === GABARIT_VISUEL && spec.famille === 'N' && spec.mise === 'portrait' && spec.pied === PIED_ACTUALITE, `${spec.gabarit}/${spec.famille}/${spec.mise}/${spec.pied}`);
   ok('lieu, établissement et pastille = champs de l’accroche de la légende', !!accroche && spec.commune === champ('commune') && spec.departement === champ('departement') && spec.etablissement === champ('etablissement') && spec.libelle === champ('libelle') && spec.qualif === champ('qualif') && !!spec.commune && !!spec.etablissement && !!spec.libelle,
     'un champ affiché diffère de la légende');
   const dans = (liste, role) => liste.every((t) => parRole(role).has(t));
@@ -108,6 +118,7 @@ export const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&am
 export const LOGO ='<svg xmlns="http://www.w3.org/2000/svg" viewBox="88 115 1071 1071" width="72" height="72"><g fill="#DC343C"><circle cx="308" cy="360" r="152"/><circle cx="947" cy="360" r="152"/><path d="M140 720C140 430 360 258 625 258C890 258 1108 430 1108 720C1108 930 960 1093 625 1093C290 1093 140 930 140 720Z"/></g><polygon points="566,441 686,441 660,715 595,715" fill="#FFFFFF" stroke="#FFFFFF" stroke-width="40" stroke-linejoin="round"/><circle cx="625" cy="853" r="86" fill="#FFFFFF"/></svg>';
 
 export function htmlVisuel(spec) {
+  if (spec?.gabarit === 'sny-v2') return htmlCarte(spec);
   const ctx = spec.contexte.map((t) => `<p class="ctx">${esc(t)}</p>`).join('');
   return `<!doctype html><html lang="fr" data-fit="mesure"><head><meta charset="utf-8"><title>sousnosyeux</title><style>
 ${faces()}
@@ -172,14 +183,14 @@ export function trouverChrome(env = process.env) {
 const lancer = (bin, args) => new Promise((resolve, reject) => execFile(bin, args, { timeout: 90000, maxBuffer: 16 * 1024 * 1024, windowsHide: true }, (e, stdout) => (e ? reject(e) : resolve(String(stdout)))));
 
 /** @returns {Promise<{png:Buffer, fit:{k:number, contexte:boolean}}>}  throws Error si le texte ne tient pas, si le navigateur manque ou si le format est inattendu. */
-export async function rendreVisuel({ html, chrome = trouverChrome(), lancerImpl = lancer, env = process.env }) {
+export async function rendreVisuel({ html, chrome = trouverChrome(), lancerImpl = lancer, env = process.env, largeur = LARGEUR, hauteur = HAUTEUR }) {
   if (!chrome) throw new Error('navigateur sans interface introuvable (SNY_CHROME_BIN)');
   const dir = mkdtempSync(join(tmpdir(), 'sny-ig-'));
   try {
     const page = join(dir, 'visuel.html'), sortie = join(dir, 'visuel.png');
     writeFileSync(page, html, 'utf8');
     const base = ['--headless=new', '--disable-gpu', '--hide-scrollbars', '--force-device-scale-factor=1', '--no-first-run', '--no-default-browser-check', '--disable-extensions',
-      '--disable-background-networking', `--user-data-dir=${join(dir, 'profil')}`, ...(env.CI || env.SNY_CHROME_NO_SANDBOX ? ['--no-sandbox'] : []), `--window-size=${LARGEUR},${HAUTEUR}`];
+      '--disable-background-networking', `--user-data-dir=${join(dir, 'profil')}`, ...(env.CI || env.SNY_CHROME_NO_SANDBOX ? ['--no-sandbox'] : []), `--window-size=${largeur},${hauteur}`];
     const url = pathToFileURL(page).href;
     const dom = await lancerImpl(chrome, [...base, '--virtual-time-budget=6000', '--dump-dom', url]);
     const m = /data-fit="([a-z]+)"/.exec(dom);
@@ -189,7 +200,7 @@ export async function rendreVisuel({ html, chrome = trouverChrome(), lancerImpl 
     await lancerImpl(chrome, [...base, '--virtual-time-budget=6000', `--screenshot=${sortie}`, url]);
     const png = readFileSync(sortie);
     const d = pngDimensions(png);
-    if (!d || d.largeur !== LARGEUR || d.hauteur !== HAUTEUR) throw new Error(`format inattendu : ${d ? `${d.largeur}×${d.hauteur}` : 'pas un PNG'} (attendu ${LARGEUR}×${HAUTEUR})`);
+    if (!d || d.largeur !== largeur || d.hauteur !== hauteur) throw new Error(`format inattendu : ${d ? `${d.largeur}×${d.hauteur}` : 'pas un PNG'} (attendu ${largeur}×${hauteur})`);
     return { png, fit: { k, contexte } };
   } finally { rmSync(dir, { recursive: true, force: true }); }
 }
