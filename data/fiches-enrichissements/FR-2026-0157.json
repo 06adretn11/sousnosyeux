@@ -1,0 +1,39 @@
+{
+  "case_id": "FR-2026-0157",
+  "base_hash": "631c7fb6b680a5af",
+  "redige_le": "2026-12-23",
+  "motif": "RM-20261223-01 : la décision est résumée par « une condamnation est rapportée », sans date, juridiction ni peine. La Dépêche (16/12/2026, déjà citée par la fiche, relue le 23/12) rapporte une peine de 18 mois d'emprisonnement AVEC SURSIS prononcée par le tribunal correctionnel de Toulouse ; la mention « dix-huit mois d'emprisonnement » sans sursis de la remontée est inexacte et n'est pas reprise. État de la carte inchangé (condamnation non définitive) ; appel non documenté.",
+  "etat": {
+    "statut_affiche": "condamnation non définitive",
+    "titre": "Condamnation en première instance",
+    "meta": "selon La Dépêche",
+    "cat": "red",
+    "texte": "Selon La Dépêche, le 16 décembre 2026, le tribunal correctionnel de Toulouse a condamné le directeur de colonie, en première instance, à 18 mois d'emprisonnement avec sursis, avec une obligation de soins et l'inscription au fichier judiciaire automatisé des auteurs d'infractions sexuelles (FIJAIS)."
+  },
+  "revision": {
+    "remplacer_etapes": [
+      {
+        "index": 6,
+        "texte_avant": "Selon 20 Minutes, une condamnation est rapportée.",
+        "etape": {
+          "date": "2026-12-16",
+          "date_nature": "evenement",
+          "type": "decision",
+          "acteur": "le tribunal correctionnel de Toulouse",
+          "texte": "Selon La Dépêche, le 16 décembre 2026, le tribunal correctionnel de Toulouse a condamné le directeur de colonie à 18 mois d'emprisonnement avec sursis, avec une obligation de soins et l'inscription au fichier judiciaire automatisé des auteurs d'infractions sexuelles (FIJAIS).",
+          "source": {
+            "url": "https://www.ladepeche.fr/2026/12/16/on-ne-ma-jamais-dit-que-ce-netait-pas-autorise-a-toulouse-le-directeur-de-colonie-condamne-a-18-mois-de-prison-pour-lagression-sexuelle-dun-enfant-de-13707132.php",
+            "acces": "libre",
+            "media": "La Dépêche",
+            "publie_le": "2026-12-16"
+          }
+        },
+        "justification": "Étape sans date, juridiction ni peine ; La Dépêche, déjà rattachée à la fiche, date la décision au 16/12/2026 et précise la peine (sursis)."
+      }
+    ],
+    "faits": {
+      "texte": "Selon 20 Minutes, des faits d'agression sexuelle sur plusieurs enfants lors d'un séjour en Auvergne en 2024 sont reprochés au directeur d'une colonie de vacances, qui a été condamné. Selon 20 Minutes, le prévenu est par ailleurs soupçonné d'avoir abusé un autre enfant pendant cette colonie, en février 2024 à La Bourboule (Puy-de-Dôme).",
+      "justification": "Texte approuvé conservé à l'identique : la clé « etat » réécrit « faits », ce rappel le restaure."
+    }
+  }
+}

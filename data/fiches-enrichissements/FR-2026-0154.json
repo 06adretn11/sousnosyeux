@@ -1,0 +1,35 @@
+{
+  "case_id": "FR-2026-0154",
+  "base_hash": "c1f8382ca284d731",
+  "redige_le": "2026-12-23",
+  "motif": "RM-20261218-05 et RM-20261216-03 : le même total de plaintes attribué au parquet de Tours figure deux fois (même article ici du 16/12) ; la fin du stage décidée par la municipalité (Seven Radio, 11/12, lu le 23/12) contredit la ligne « mesures non documentées » ; la note de sources sous-compte les articles lus. Révision soustractive + une étape de presse + inconnues réécrites. État de la carte inchangé (mise en examen).",
+  "revision": {
+    "retirer_etapes": [
+      {
+        "index": 13,
+        "texte_avant": "Le parquet de Tours a indiqué ce mercredi que quatre plaintes en tout ont été déposées contre l'adolescent.",
+        "justification": "Doublon de l'étape 11 (même déclaration du parquet de Tours, même article ici du 16/12), sans attribution « Selon »."
+      }
+    ]
+  },
+  "deroule_presse": [
+    {
+      "date": null,
+      "date_nature": "article",
+      "type": "mesure_collectivite",
+      "acteur": "la municipalité de Chambray-lès-Tours",
+      "texte": "Selon Seven Radio, la municipalité a mis fin au stage du jeune homme mis en cause et un signalement a été transmis au parquet.",
+      "source": {
+        "url": "https://sevenradio.fr/2026/12/11/enquete-ouverte-apres-des-faits-graves-visant-un-ecolier-pres-de-tours/",
+        "acces": "libre",
+        "media": "Seven Radio",
+        "publie_le": "2026-12-11"
+      }
+    }
+  ],
+  "inconnues": [
+    "Aucun jugement sur le fond n’est rapporté par les sources lues : la suite de la procédure est inconnue.",
+    "Mesures prises par l’établissement ou les autorités : selon Seven Radio, la municipalité a mis fin au stage ; procédure disciplinaire et accompagnement des familles non documentés dans les sources lues.",
+    "Le dossier repose sur les articles lus d’Actu.fr, de La Nouvelle République, d’ici et de Seven Radio."
+  ]
+}

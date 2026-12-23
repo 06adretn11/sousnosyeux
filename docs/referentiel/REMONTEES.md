@@ -39,10 +39,10 @@ Types : `apport_documentaire` · `fiche_perimee` · `erreur_factuelle_editoriale
 - preuves : https://www.ville-tarnos.fr/actualites/les-actions-de-la-municipalite-a-la-suite-de-laffaire-du-centre-de-loisirs/ (Ville de Tarnos, 12/10/2026, lu le 05/12 : « Le 15 juillet 2026, la Ville a organisé une réunion publique en présence de familles, de la gendarmerie… ») ; https://sousnosyeux.org/affaires/fr-2026-0115/ (page servie relue le 05/12)
 - type : fiche_perimee
 - regle : E3/F
-- action : Reprise ciblée de la fiche avec la source municipale : entrée FR-2026-0115 ajoutée à data/fiches-sources-extra.json (PR du référentiel), puis workflow sny-maj-fiches avec case=FR-2026-0115 et regenerer=true. Contrôle de la candidate : réunion dite tenue, fermeture du centre toujours non confirmée, aucun autre acquis perdu.
+- action : [instruction 23/12] Toujours servi au conditionnel (page relue le 23/12). La source Ville du 12/10 est dans data/fiches-sources-extra.json depuis le 05/12, mais la reprise n'a jamais été déclenchée. Communiqué du 17/07 ajouté le 23/12 (RM-20261207-01). GO : dispatch sny-maj-fiches case=FR-2026-0115 regenerer=true, puis GO Telegram de la MISE À JOUR. · avant : Reprise ciblée de la fiche avec la source municipale : entrée FR-2026-0115 ajoutée à data/fiches-sources-extra.json (PR du référentiel), puis workflow sny-maj-fiches avec case=FR-2026-0115 et regenerer=true. Contrôle de la candidate : r…
 - statut : en_correction
 - resultat : Source versionnée ajoutée ; reprise ciblée à déclencher après fusion, puis GO de la MISE À JOUR sur Telegram.
-- mis_a_jour_le : 2026-12-05
+- mis_a_jour_le : 2026-12-23
 
 ### RM-20261123-02 · Tarnos — avenant n° 1 à la délégation de service public (10/11)
 - emetteur : Dot, passe du 23/11/2026
@@ -52,9 +52,11 @@ Types : `apport_documentaire` · `fiche_perimee` · `erreur_factuelle_editoriale
 - preuves : https://www.ville-tarnos.fr/ma-mairie/conseil-municipal/seances-et-deliberations/ (index municipal, lu le 05/12 : séance du 10/11, point 06 « Adoption de l'avenant n°1 »)
 - type : preuve_insuffisante
 - regle : E2/E3
-- action : Ne pas publier « adopté » sur la seule ligne d'index (ordre du jour ou délibération adoptée ? doute de sens → corroboration, E2). Retrouver une source lisible : article Sud Ouest du 12/11 lu directement, compte rendu de séance ou délibération texte. Puis même circuit que RM-20261123-01. Signature et application restent non établies ; aucun effet sur l'état judiciaire.
-- statut : qualifiee
-- mis_a_jour_le : 2026-12-05
+- action : [instruction 23/12] Rapprochée de RM-20261130-01 : une seule correction, instruite sous ce dernier identifiant. · avant : Ne pas publier « adopté » sur la seule ligne d'index (ordre du jour ou délibération adoptée ? doute de sens → corroboration, E2). Retrouver une source lisible : article Sud Ouest du 12/11 lu directement, compte rendu de séance ou délibération texte. Puis même circuit que RM-20261123-01. Signature et application restent non établies ; aucun effet sur l'état judiciaire.
+- statut : doublon
+- resultat : Même objet (avenant n° 1 voté le 10/11) que RM-20261130-01, qui porte la délibération elle-même ; l'historique (index municipal du 05/12, PDF scanné, article Sud Ouest non lu) est conservé ici. Instruit le 23/12.
+- doublon_de : RM-20261130-01
+- mis_a_jour_le : 2026-12-23
 
 ### RM-20261126-03 · Tarnos — communiqué du parquet de Dax (actes d'enquête chiffrés)
 - emetteur : Dot, passe du 26/11/2026 (« Compléments documentaires distincts »)
@@ -64,9 +66,9 @@ Types : `apport_documentaire` · `fiche_perimee` · `erreur_factuelle_editoriale
 - preuves : https://www.estrepublicain.fr/faits-divers-justice/2026/11/10/violences-sexuelles-sur-mineurs-malgre-l-affaire-lyhanna-le-fleau-persistant-des-refus-de-plaintes (corps non relu par SNY)
 - type : regle_restrictive_ou_ambigue
 - regle : E5/E2
-- action : Arbitrage A1 (référentiel §7) : E5 du 01/12 admet des nombres établis et utiles, mais le code retire depuis le 04/12 tout décompte au rendu (PR 189) et bloque NOMBRE_ENFANTS_DANS_LA_FICHE. Rien n'est publié avant cet arbitrage. Ensuite seulement, relire le corps de l'article (E2) et formuler les actes sans laisser croire à un nombre de victimes.
+- action : [instruction 23/12] Inchangé : arbitrage d'Adrien sur les actes d'enquête chiffrés (E5). Page relue le 23/12 : le communiqué du parquet de Dax du 9/11 n'est pas repris ; ne pas l'intégrer avant l'arbitrage. · avant : Arbitrage A1 (référentiel §7) : E5 du 01/12 admet des nombres établis et utiles, mais le code retire depuis le 04/12 tout décompte au rendu (PR 189) et bloque NOMBRE_ENFANTS_DANS_LA_FICHE. Rien n'est publié avant cet arbitrage. Ensuite seulement, relire le corps de l'article (E2) et formuler les actes sans laisser croire à un nombre de victimes.
 - statut : attente_arbitrage
-- mis_a_jour_le : 2026-12-05
+- mis_a_jour_le : 2026-12-23
 
 ### RM-20261123-04 · Landes — audition du collectif de parents de Tarnos au Sénat (03/09)
 - emetteur : Dot, passe du 23/11/2026 (« Pistes documentaires distinctes »)
@@ -76,9 +78,9 @@ Types : `apport_documentaire` · `fiche_perimee` · `erreur_factuelle_editoriale
 - preuves : https://extranet.senat.fr/rap/r26-073/r26-073_mono.html (liste des personnes entendues)
 - type : apport_documentaire
 - regle : E2/E4/H
-- action : Complément de Hub (contexte territorial, mobilisation publique) préparé avant GO : preparer-hub.mjs landes --maj. Ne rien attribuer de l'audition elle-même ; aucun effet sur l'état. À coordonner avec le chantier Hubs en cours (autre conversation) : ne pas préparer en parallèle.
+- action : [instruction 23/12] Intégration proposée : complément de Hub (présence du collectif à l'audition du 03/09, contenu non publié, E2) dans data/hub-matiere/landes.json puis preparer-hub.mjs landes --maj. Matière non rédigée dans ce lot. Absent du Hub servi le 23/12. · avant : Complément de Hub (contexte territorial, mobilisation publique) préparé avant GO : preparer-hub.mjs landes --maj. Ne rien attribuer de l'audition elle-même ; aucun effet sur l'état. À coordonner avec le chantier Hubs en cours (autre conversation) : ne pas préparer en parallèle.
 - statut : qualifiee
-- mis_a_jour_le : 2026-12-05
+- mis_a_jour_le : 2026-12-23
 
 ### RM-20261126-05 · Montpellier — mise en examen du 19/11 et contrôle judiciaire
 - emetteur : Dot, passe du 26/11/2026
@@ -102,8 +104,9 @@ Types : `apport_documentaire` · `fiche_perimee` · `erreur_factuelle_editoriale
 - type : apport_documentaire
 - regle : E2/E1/H
 - action : Complément de Hub, la déclaration étant commune à plusieurs écoles (E1 : pas une mise à jour de la seule fiche POC-06). Formulation attribuée (« selon les parents élus… ») ; aucune décision présentée (E2 : une déclaration prouve qu'elle a été faite). À coordonner avec le chantier Hubs en cours.
-- statut : qualifiee
-- mis_a_jour_le : 2026-12-05
+- statut : non_retenue
+- resultat : Preuve insuffisante (instruction du 23/12) : saisine déclarée par les auteurs d'une tribune publiée sur un blog du Club Mediapart, sans article de presse ni confirmation du Défenseur des droits ; aucune réponse connue. Réouvrable sur une source de presse en accès libre.
+- mis_a_jour_le : 2026-12-23
 
 ### RM-20261123-07 · Bordeaux-Gironde — sensibilisation d'agents (L'Échoppe, 21/11)
 - emetteur : Dot, passe du 23/11/2026
@@ -114,8 +117,9 @@ Types : `apport_documentaire` · `fiche_perimee` · `erreur_factuelle_editoriale
 - type : apport_documentaire
 - regle : E1/E3/H
 - action : Relire le passage (E2), puis complément de contexte territorial du Hub si la réalisation est établie (E3 : annonce ≠ réalisation). Chantier Hubs.
-- statut : qualifiee
-- mis_a_jour_le : 2026-12-05
+- statut : non_retenue
+- resultat : Hors périmètre (instruction du 23/12) : sensibilisation d'agents rapportée par L'Échoppe sans rattachement à une affaire publiée ni à une structure d'accueil de mineurs. Absent du Hub servi le 23/12, à juste titre.
+- mis_a_jour_le : 2026-12-23
 
 ### RM-20261123-08 · Bordeaux-Gironde — Mérignac, chartes contre les violences (délibération du 16/11)
 - emetteur : Dot, passes du 23 et 26/11/2026 (« Réserve territoriale à réexaminer »)
@@ -126,8 +130,9 @@ Types : `apport_documentaire` · `fiche_perimee` · `erreur_factuelle_editoriale
 - type : apport_documentaire
 - regle : E1/E3/H
 - action : Complément de contexte territorial possible si le Hub couvre la prévention municipale sans affaire (E1 : sinon conserver sans publier). Formuler les annonces comme annonces. Chantier Hubs.
-- statut : qualifiee
-- mis_a_jour_le : 2026-12-05
+- statut : non_retenue
+- resultat : Hors périmètre (instruction du 23/12) : aucune affaire publiée rattachée à Mérignac ; la délibération 2026_174 autorise la signature de deux chartes, signature non prouvée. À rouvrir si une affaire de Mérignac est publiée.
+- mis_a_jour_le : 2026-12-23
 
 ### RM-20261123-09 · Rezé — publication du collectif Les Voix de Nos Enfants (20/06/2019)
 - emetteur : Dot, passe du 23/11/2026 (« Réserve généraliste »)
@@ -138,8 +143,9 @@ Types : `apport_documentaire` · `fiche_perimee` · `erreur_factuelle_editoriale
 - type : apport_documentaire
 - regle : E2/E4/E5
 - action : Lire la page (E2) ; si l'apport est utile, matière data/fiches-enrichissements/FR-2026-0046.json (étape « courrier » attribuée « Le collectif… » ou bloc Acteur de terrain), puis sny-maj-fiches case + enrichir. Vérifier qu'aucun nom ni décompte n'y figure (E5).
-- statut : qualifiee
-- mis_a_jour_le : 2026-12-05
+- statut : non_retenue
+- resultat : Preuve insuffisante (instruction du 23/12) : mise à jour d'une pétition en ligne (2019), auteur non vérifiable, sans article de presse. La fiche FR-2026-0046 n'est pas modifiée.
+- mis_a_jour_le : 2026-12-23
 
 ### RM-20261126-10 · Vic-la-Gardiole — accueil des familles par France Victimes annoncé (2025)
 - emetteur : Dot, passe du 26/11/2026
@@ -149,9 +155,9 @@ Types : `apport_documentaire` · `fiche_perimee` · `erreur_factuelle_editoriale
 - preuves : https://www.lagazettefrance.fr/article/herault-une-assistante-d-ecole-maternelle-ecrouee-pour-viols-et-agressions-sexuelles
 - type : apport_documentaire
 - regle : E3/E2/F
-- action : Bloc « Acteur de terrain » rédigé comme annonce attribuée (data/fiches-enrichissements/FR-2026-0027.json, sny-maj-fiches case + enrichir), ou attendre la réponse de France Victimes 34 au message préparé par Dot, qui dirait l'aide réellement disponible.
+- action : [instruction 23/12] Preuve à consolider : la dépêche AFP est lue via un site de reprise ; retrouver l'original ou une reprise de presse identifiée avant toute matière (mesure annoncée, réalisation non établie). Non intégrée. · avant : Bloc « Acteur de terrain » rédigé comme annonce attribuée (data/fiches-enrichissements/FR-2026-0027.json, sny-maj-fiches case + enrichir), ou attendre la réponse de France Victimes 34 au message préparé par Dot, qui dirait l'aide réellement disponible.
 - statut : qualifiee
-- mis_a_jour_le : 2026-12-05
+- mis_a_jour_le : 2026-12-23
 
 ### RM-20261205-01 · Refus de fiche réduit à un code ; incident technique présenté comme un refus
 - emetteur : audit du référentiel éditorial, 05/12/2026
@@ -161,10 +167,10 @@ Types : `apport_documentaire` · `fiche_perimee` · `erreur_factuelle_editoriale
 - preuves : scripts/proposer-premieres-fiches.mjs ; scripts/proposer-mises-a-jour-fiches.mjs ; scripts/lib/prevenir.mjs
 - type : erreur_technique
 - regle : T4/F4
-- action : Table unique scripts/lib/motifs.mjs (règle, classe, cause, correction) utilisée par les deux messages existants ; état lu dit (libellés fermés et média) ; incident technique nommé comme tel ; clé d'alerte incluant les codes. Aucune nouvelle notification.
+- action : [instruction 23/12] Aucun commit sur proposer-premieres-fiches.mjs depuis le 05/12. Lié à la cause racine des 404 (15 affaires sur la carte sans fiche servie) : voir docs/industrialisation/INSTRUCTION_REMONTEES_23_12.md. Correction de code décrite, non appliquée (hors périmètre de ce lot). · avant : Table unique scripts/lib/motifs.mjs (règle, classe, cause, correction) utilisée par les deux messages existants ; état lu dit (libellés fermés et média) ; incident technique nommé comme tel ; clé d'alerte incluant les codes. Aucune nouvelle notification.
 - statut : en_correction
 - resultat : Corrigé dans la PR du référentiel (QA : test-referentiel). À vérifier au premier message réel après fusion.
-- mis_a_jour_le : 2026-12-05
+- mis_a_jour_le : 2026-12-23
 
 ### RM-20261205-02 · Vérification du site : cause devinée
 - emetteur : audit du référentiel éditorial, 05/12/2026
@@ -174,10 +180,10 @@ Types : `apport_documentaire` · `fiche_perimee` · `erreur_factuelle_editoriale
 - preuves : scripts/verifier-site.mjs
 - type : erreur_technique
 - regle : T4
-- action : Motif choisi selon l'écart réel (injoignable/HTTP = échec externe ; sinon contenu différent, aucun « Publié »).
+- action : [instruction 23/12] Aucun commit sur verifier-site.mjs depuis le 05/12 : correction toujours à livrer (PR ordinaire). Hors périmètre de ce lot (code). · avant : Motif choisi selon l'écart réel (injoignable/HTTP = échec externe ; sinon contenu différent, aucun « Publié »).
 - statut : en_correction
 - resultat : Corrigé dans la PR du référentiel. À vérifier au prochain écart réel.
-- mis_a_jour_le : 2026-12-05
+- mis_a_jour_le : 2026-12-23
 
 ### RM-20261205-03 · Échecs Buffer sans classe ni action ; lien d'aide Buffer perdu
 - emetteur : audit du référentiel éditorial, 05/12/2026
@@ -187,9 +193,9 @@ Types : `apport_documentaire` · `fiche_perimee` · `erreur_factuelle_editoriale
 - preuves : scripts/lib/diffusion-sociale.mjs ; scripts/lib/diffusion-flux.mjs ; scripts/lib/relais-social.mjs ; scripts/lib/buffer.mjs
 - type : echec_publication_externe
 - regle : T4/S
-- action : Ajouter « échec de publication externe — vérifier ou reconnecter le canal dans Buffer ; relance par la liste versionnée » aux trois gabarits existants, avec expliquer() de scripts/lib/motifs.mjs. Fichiers du relais social travaillés par une autre conversation : non modifiés ici, à reprendre par elle.
+- action : [instruction 23/12] Hors périmètre de ce lot (code) : renvoyée à l'audit de maintenance. Aucun correctif identifié depuis le 05/12. · avant : Ajouter « échec de publication externe — vérifier ou reconnecter le canal dans Buffer ; relance par la liste versionnée » aux trois gabarits existants, avec expliquer() de scripts/lib/motifs.mjs. Fichiers du relais social travaillés par une autre conversation : non modifiés ici, à reprendre par elle.
 - statut : qualifiee
-- mis_a_jour_le : 2026-12-05
+- mis_a_jour_le : 2026-12-23
 
 ### RM-20261205-04 · Échec d'un workflow planifié sans message
 - emetteur : audit du référentiel éditorial, 05/12/2026
@@ -199,9 +205,9 @@ Types : `apport_documentaire` · `fiche_perimee` · `erreur_factuelle_editoriale
 - preuves : .github/workflows/sny-telegram.yml ; .github/workflows/sny-clics.yml ; scripts/garde-quotidien.mjs
 - type : erreur_technique
 - regle : T4/F4
-- action : Réutiliser l'étape existante node scripts/alerte-clic.mjs dans sny-clics.yml (même message, déjà dédoublonné sur 6 h). Changement de workflow de production : PR dédiée, après fusion de celle-ci.
+- action : [instruction 23/12] Hors périmètre de ce lot (workflow) : renvoyée à l'audit de maintenance. Aucun correctif identifié depuis le 05/12. · avant : Réutiliser l'étape existante node scripts/alerte-clic.mjs dans sny-clics.yml (même message, déjà dédoublonné sur 6 h). Changement de workflow de production : PR dédiée, après fusion de celle-ci.
 - statut : qualifiee
-- mis_a_jour_le : 2026-12-05
+- mis_a_jour_le : 2026-12-23
 
 ### RM-20261205-05 · Digest des éléments écartés (F6) inexistant
 - emetteur : audit du référentiel éditorial, 05/12/2026
@@ -211,9 +217,9 @@ Types : `apport_documentaire` · `fiche_perimee` · `erreur_factuelle_editoriale
 - preuves : scripts/lib/relais-social.mjs ; scripts/maintenance-cycle.mjs ; docs/industrialisation/RETABLISSEMENT_01_12.md
 - type : decision_humaine_manquante
 - regle : F6
-- action : Arbitrage A5 (référentiel §7) : la valeur 18 h est une proposition opérationnelle, jamais décidée. En attendant, `node scripts/remontees.mjs etat` donne le point des remontées sans notification.
+- action : [instruction 23/12] Inchangé : arbitrage d'Adrien (digest des non-propositions). Renvoyée à l'audit de maintenance (maintenance soustractive). · avant : Arbitrage A5 (référentiel §7) : la valeur 18 h est une proposition opérationnelle, jamais décidée. En attendant, `node scripts/remontees.mjs etat` donne le point des remontées sans notification.
 - statut : attente_arbitrage
-- mis_a_jour_le : 2026-12-05
+- mis_a_jour_le : 2026-12-23
 
 ### RM-20261126-11 · Montpellier — soutiens de la mobilisation des parents
 - emetteur : Dot, passe du 26/11/2026
@@ -237,8 +243,9 @@ Types : `apport_documentaire` · `fiche_perimee` · `erreur_factuelle_editoriale
 - type : erreur_factuelle_editoriale
 - regle : E3/E2
 - action : [qualification automatique 2026-12-15] fiche : sny-maj-fiches case=FR-2026-0151 regenerer=true → GO Telegram ; si l’erreur a été diffusée : retrait social (diffuser-social) · affaire publiée ; preuve nouvelle pour la fiche · suggestion de l’émetteur : Reprise ciblée : sources ajoutées à data/fiches-sources-extra.json puis sny-maj-fiches case=FR-2026-0151 regenerer=true. Contrôle de la candidate : situation judiciaire = procédure du parquet ; enquête de la Ville en mesure institutionnelle ; aucun acquis perdu. Remplace la proposition antérieure 262e2a0845e4557b si elle est encore ouverte.
-- statut : qualifiee
-- mis_a_jour_le : 2026-12-15
+- statut : deja_integree
+- resultat : Page servie relue le 23/12 : https://sousnosyeux.org/affaires/fr-2026-0151/ — « Situation judiciaire · Enquête » cite désormais le parquet de Paris (via ICI) sur l'enquête pénale ouverte après le signalement ; l'enquête administrative n'y figure plus comme situation judiciaire (révision 0151 du 19-20/12, PR 239/242).
+- mis_a_jour_le : 2026-12-23
 
 ### RM-20261215-02 · Vandrezanne — périmètre : centre de loisirs Tolbiac et neuf agents sur deux structures
 - emetteur : Dot, passes des 09 et 10/12/2026 ; audit SNY du 15/12
@@ -249,8 +256,9 @@ Types : `apport_documentaire` · `fiche_perimee` · `erreur_factuelle_editoriale
 - type : erreur_factuelle_editoriale
 - regle : E1/E2
 - action : [qualification automatique 2026-12-15] fiche : sny-maj-fiches case=FR-2026-0151 regenerer=true → GO Telegram ; si l’erreur a été diffusée : retrait social (diffuser-social) · affaire publiée ; preuve nouvelle pour la fiche ; preuve non lue par l’émetteur : relecture SNY obligatoire avant tout usage (E2) · suggestion de l’émetteur : Même reprise ciblée que la remontée précédente (une seule régénération). Contrôle : « neuf agents sur les deux structures » ; Tolbiac nommé comme lieu de la même procédure.
-- statut : qualifiee
-- mis_a_jour_le : 2026-12-15
+- statut : deja_integree
+- resultat : Page servie relue le 23/12 : https://sousnosyeux.org/affaires/fr-2026-0151/ — la suspension est rapportée pour des agents « employés à l'école Vandrezanne et au centre de loisirs Tolbiac » (ICI), sans ventilation.
+- mis_a_jour_le : 2026-12-23
 
 ### RM-20261215-03 · Vandrezanne — commune sans arrondissement dans les données
 - emetteur : audit SNY du 15/12/2026
@@ -261,8 +269,9 @@ Types : `apport_documentaire` · `fiche_perimee` · `erreur_factuelle_editoriale
 - type : erreur_factuelle_editoriale
 - regle : E1
 - action : [qualification automatique 2026-12-15] fiche : sny-maj-fiches case=FR-2026-0151 regenerer=true → GO Telegram ; si l’erreur a été diffusée : retrait social (diffuser-social) · affaire publiée ; preuve nouvelle pour la fiche · suggestion de l’émetteur : Donnée en base : commune « Paris 13e » par migration supabase/migrations/NNN_*.sql et workflow sny-correction-donnees (confirmation GO-NNN). Aucun effet sur l'état judiciaire.
-- statut : qualifiee
-- mis_a_jour_le : 2026-12-15
+- statut : deja_integree
+- resultat : data/cases.json porte « Paris 13e » ; https://sousnosyeux.org/territoires/paris/ range l'affaire en « Paris 13e » (page relue le 23/12).
+- mis_a_jour_le : 2026-12-23
 
 ### RM-20261215-04 · Lamarck — commune sans arrondissement dans les données
 - emetteur : audit SNY du 15/12/2026
@@ -273,8 +282,9 @@ Types : `apport_documentaire` · `fiche_perimee` · `erreur_factuelle_editoriale
 - type : erreur_factuelle_editoriale
 - regle : E1
 - action : [qualification automatique 2026-12-15] fiche : sny-maj-fiches case=FR-2026-0153 regenerer=true → GO Telegram ; si l’erreur a été diffusée : retrait social (diffuser-social) · affaire publiée ; preuve nouvelle pour la fiche · suggestion de l’émetteur : Même migration que FR-2026-0151 (commune « Paris 18e »), confirmation GO-NNN.
-- statut : qualifiee
-- mis_a_jour_le : 2026-12-15
+- statut : deja_integree
+- resultat : data/cases.json porte « Paris 18e » ; https://sousnosyeux.org/territoires/paris/ range l'affaire en « Paris 18e » (page relue le 23/12).
+- mis_a_jour_le : 2026-12-23
 
 ### RM-20261215-05 · Lamarck — confirmation nominative du parquet à vérifier ; état sans source
 - emetteur : Dot, réserve du 14/12/2026 ; audit SNY du 15/12
@@ -285,8 +295,9 @@ Types : `apport_documentaire` · `fiche_perimee` · `erreur_factuelle_editoriale
 - type : preuve_insuffisante
 - regle : E2/E3
 - action : [qualification automatique 2026-12-15] Maintenance : revue de la preuve (E2) ; HOLD de surface (data/publication-holds.json) si l’information servie est en cause · affaire publiée ; preuve nouvelle pour la fiche · suggestion de l’émetteur : Relire la source originale de la déclaration du parquet (E2). Si le parquet ne nomme pas l'école : reprise ciblée (sny-maj-fiches case=FR-2026-0153) avec l'attribution « selon BFMTV, qui rapproche… ». Source d'état à attacher par migration GO-NNN. Aucun changement d'état.
-- statut : qualifiee
-- mis_a_jour_le : 2026-12-15
+- statut : deja_integree
+- resultat : Page servie relue le 23/12 : https://sousnosyeux.org/affaires/fr-2026-0153/ — l'en-tête attribue au parquet de Paris (via BFMTV, 11/12) une enquête « dans une école maternelle du 18e arrondissement », sans lui attribuer le nom de l'école ; l'état « Enquête » est daté et sourcé.
+- mis_a_jour_le : 2026-12-23
 
 ### RM-20261215-06 · Saint-Dominique — sommation du 13/11 et plainte seulement annoncée
 - emetteur : Dot, complément du 14/12/2026 ; audit SNY du 15/12
@@ -296,9 +307,9 @@ Types : `apport_documentaire` · `fiche_perimee` · `erreur_factuelle_editoriale
 - preuves : https://www.franceinfo.fr/societe/education/violences-dans-le-periscolaire/periscolaire-a-paris-une-famille-de-l-ecole-saint-dominique-somme-la-mairie-de-fournir-les-plannings-des-animateurs_8282189.html (franceinfo/AFP, 14/11/2026, lu en entier)
 - type : apport_documentaire
 - regle : E4/E3
-- action : [qualification automatique 2026-12-15] fiche : matière data/fiches-enrichissements/FR-2026-0005.json puis sny-maj-fiches case={id} (enrichir) → GO Telegram · affaire publiée ; preuve nouvelle pour la fiche · suggestion de l’émetteur : Reprise ciblée : source ajoutée à data/fiches-sources-extra.json puis sny-maj-fiches case=FR-2026-0005 regenerer=true. Contrôle : sommation datée du 13/11 ; plainte au conditionnel ; réponse de la Ville attribuée.
-- statut : qualifiee
-- mis_a_jour_le : 2026-12-15
+- action : [instruction 23/12] Absent de la page servie le 23/12. La dépêche franceinfo/AFP du 14/11 (lue le 23/12 : sommation interpellative, plainte seulement annoncée) est déjà dans data/fiches-sources-extra.json. GO : dispatch sny-maj-fiches case=FR-2026-0005 regenerer=true, puis GO Telegram. Ne pas présenter la plainte comme déposée. · avant : [qualification automatique 2026-12-15] fiche : matière data/fiches-enrichissements/FR-2026-0005.json puis sny-maj-fiches case={id} (enrichir) → GO Telegram · affaire publiée ; preuve nouvelle pour la fiche · suggestion de l’émetteur : Reprise ciblée : source…
+- statut : en_correction
+- mis_a_jour_le : 2026-12-23
 
 ### RM-20261215-07 · Saint-Dominique — inspection générale : saisie, rapport et restitution réalisés
 - emetteur : Dot, complément du 14/12/2026 ; passage du Monde transmis par Adrien le 15/12
@@ -308,9 +319,9 @@ Types : `apport_documentaire` · `fiche_perimee` · `erreur_factuelle_editoriale
 - preuves : https://www.lemonde.fr/societe/article/2026/12/12/pourquoi-la-ville-de-paris-n-en-finit-pas-avec-le-scandale-des-violences-dans-le-periscolaire_6821114_3224.html (Le Monde, 12/12/2026, passage accessible, transmis) ; https://www.franceinfo.fr/societe/education/violences-dans-le-periscolaire/periscolaire-a-paris-une-famille-de-l-ecole-saint-dominique-somme-la-mairie-de-fournir-les-plannings-des-animateurs_8282189.html (franceinfo, 14/11/2026, lu en entier)
 - type : fiche_perimee
 - regle : E4/E2
-- action : [qualification automatique 2026-12-15] fiche : URL ajoutée à data/fiches-sources-extra.json puis sny-maj-fiches case=FR-2026-0005 regenerer=true → GO Telegram · affaire publiée ; preuve nouvelle pour la fiche · suggestion de l’émetteur : Même reprise ciblée que la remontée précédente. Requalifier l'annonce en réalisation (« restituée début novembre ») sur la foi de franceinfo ; les dates du 30/01 et de septembre seulement après relecture du Monde par Adrien.
+- action : [instruction 23/12] Rattachée à la même reprise que RM-20261215-06 (franceinfo 14/11 : présentation aux parents début novembre). Le passage du Monde (12/12) n'est pas lu par SNY et l'article est payant : il n'est pas cité. Inspection toujours « annoncée » sur la page servie le 23/12. · avant : [qualification automatique 2026-12-15] fiche : URL ajoutée à data/fiches-sources-extra.json puis sny-maj-fiches case=FR-2026-0005 regenerer=true → GO Telegram · affaire publiée ; preuve nouvelle pour la fiche · suggestion de l’émetteur : Même reprise ciblée que la remontée précédente. Requalifier l'ann…
 - statut : qualifiee
-- mis_a_jour_le : 2026-12-15
+- mis_a_jour_le : 2026-12-23
 
 ### RM-20261215-08 · Boulard — interpellation de parents du 7 juillet et réponse de la CASPE
 - emetteur : Dot, complément du 14/12/2026
@@ -321,8 +332,9 @@ Types : `apport_documentaire` · `fiche_perimee` · `erreur_factuelle_editoriale
 - type : preuve_insuffisante
 - regle : E2/E1
 - action : [qualification automatique 2026-12-15] Maintenance : revue de la preuve (E2) ; HOLD de surface (data/publication-holds.json) si l’information servie est en cause · affaire publiée ; preuve nouvelle pour la fiche ; preuve non lue par l’émetteur : relecture SNY obligatoire avant tout usage (E2) · suggestion de l’émetteur : Lecture du passage par Adrien (périmètre exact des propos). Ensuite seulement : étape d'acteur via data/fiches-enrichissements/FR-2026-0008.json et sny-maj-fiches, ou retour transversal au hub Paris. Aucune nouvelle affaire.
-- statut : qualifiee
-- mis_a_jour_le : 2026-12-15
+- statut : non_retenue
+- resultat : Preuve insuffisante (instruction du 23/12) : passage du Monde (12/12), article payant, lu par Dot seulement ; règle de vérifiabilité publique. Réouvrable sur une source en accès libre.
+- mis_a_jour_le : 2026-12-23
 
 ### RM-20261215-09 · Grands Champs — second dossier (directeur du périscolaire, 25/09) à qualifier comme affaire sœur
 - emetteur : audit SNY du 15/12/2026
@@ -330,11 +342,12 @@ Types : `apport_documentaire` · `fiche_perimee` · `erreur_factuelle_editoriale
 - objet : FR-2026-0003
 - observation : Le Parisien du 25/09 rapporte l'interpellation d'un directeur du périscolaire de l'école Grands Champs. Le rôle diffère de celui de FR-2026-0003 : par la règle de dédoublonnage (établissement + commune + rôle), ce serait une affaire distincte, pas une mise à jour de 0003. Absent des fichiers versionnés ; état de la file Discovery inconnu.
 - preuves : https://www.leparisien.fr/paris-75/paris-75020/paris-soupconne-de-violences-sexuelles-le-directeur-du-periscolaire-dune-ecole-interpelle-devant-parents-et-enfants-25-09-2026-P6L3G7CRURADVFHDMLALWVEPBI.php (Le Parisien, 25/09/2026, non lu : index seulement)
-- type : a_qualifier
+- type : apport_documentaire
 - regle : E1
 - action : [qualification automatique 2026-12-15] circuit à déterminer · affaire publiée ; preuve nouvelle pour la fiche ; preuve non lue par l’émetteur : relecture SNY obligatoire avant tout usage (E2) · suggestion de l’émetteur : Discovery : vérifier dans la file (signaux et propositions de nouvelles affaires) par alias « Grands Champs », « 20e », « directeur du périscolaire ». Si absente, lecture manuelle puis passage en revue Discovery (affaire sœur). Ne jamais fusionner avec 0003 ni créer de fiche directement.
-- statut : recue
-- mis_a_jour_le : 2026-12-15
+- statut : non_retenue
+- resultat : Hors périmètre de la Maintenance (instruction du 23/12) : rôle différent (directeur du périscolaire), donc affaire distincte de FR-2026-0003 par la règle de dédoublonnage ; relève de la Discovery. Preuve non lue (Le Parisien, index seulement). Page https://sousnosyeux.org/affaires/fr-2026-0003/ inchangée.
+- mis_a_jour_le : 2026-12-23
 
 ### RM-20261215-10 · Sarrette, Gutenberg, Alleray — trois pistes parisiennes hors carte
 - emetteur : Dot, passes des 11 et 14/12/2026 ; audit SNY du 15/12
@@ -342,11 +355,12 @@ Types : `apport_documentaire` · `fiche_perimee` · `erreur_factuelle_editoriale
 - objet : hub:paris-11e
 - observation : Trois pistes absentes des fichiers versionnés : Sarrette (14e, suspension rapportée le 03/12 ; la mairie distingue deux maternelles Sarrette, ne pas deviner laquelle) ; Gutenberg (15e, selon Le Monde une enquête lancée en novembre pour des faits signalés en mai, nature et établissement exact à confirmer) ; Alleray (15e, maternelle, signalement fin septembre, franceinfo du 19/10 lu). Ne pas fusionner Sarrette avec Boulard.
 - preuves : https://www.leparisien.fr/paris-75/il-y-aura-toujours-des-signalements-limpuissance-de-la-ville-de-paris-apres-un-nouveau-scandale-a-lecole-sarrette-10-12-2026-K6WZKEJABFB6JMMWL6CBMIXNIQ.php (Le Parisien, 10/12/2026, passage accessible lu par Dot) ; https://www.franceinfo.fr/societe/education/violences-dans-le-periscolaire/info-radio-france-des-violences-sexuelles-signalees-dans-le-periscolaire-d-une-maternelle-du-15e-arrondissement-apres-une-premiere-alerte-en-septembre_8243788.html (franceinfo, 19/10/2026, lu en entier) ; https://www.lemonde.fr/societe/article/2026/12/12/pourquoi-la-ville-de-paris-n-en-finit-pas-avec-le-scandale-des-violences-dans-le-periscolaire_6821114_3224.html (Le Monde, passage transmis)
-- type : a_qualifier
+- type : apport_documentaire
 - regle : E1
 - action : [qualification automatique 2026-12-15] Hub : node scripts/preparer-hub.mjs paris-11e --maj → GO Telegram · — · suggestion de l’émetteur : Discovery, une piste à la fois : vérifier la file par alias (Sarrette, rue Sarrette, Gutenberg, Alleray, arrondissement) avant toute nouvelle recherche ; sinon revue Discovery. Aucune fiche créée directement ; destination hub Paris seulement après publication d'une affaire.
-- statut : recue
-- mis_a_jour_le : 2026-12-15
+- statut : non_retenue
+- resultat : Hors périmètre de la Maintenance (instruction du 23/12) : trois pistes d'affaires nouvelles, à instruire par la Discovery ; établissements exacts non établis (deux maternelles Sarrette). Aucune entrée en base dans ce lot.
+- mis_a_jour_le : 2026-12-23
 
 ### RM-20261215-11 · Paris — plan sanitaires : ligne budgétaire 2027 (projet)
 - emetteur : Dot, passe du 13/12/2026
@@ -356,9 +370,9 @@ Types : `apport_documentaire` · `fiche_perimee` · `erreur_factuelle_editoriale
 - preuves : https://cdn.paris.fr/paris/2026/12/10/20261209_budget_primitif_2027_ville_de_paris_investissements_localises-vXi2.PDF (Ville de Paris, 09/12/2026, p. 43, lu par Dot, non lu par SNY)
 - type : apport_documentaire
 - regle : E2/E4
-- action : [qualification automatique 2026-12-15] Hub : node scripts/preparer-hub.mjs paris-11e --maj → GO Telegram · preuve non lue par l’émetteur : relecture SNY obligatoire avant tout usage (E2) · suggestion de l’émetteur : Complément de Hub (dossier_editorial.reponses, référentiel unique lu par le hub Paris) : preparer-hub.mjs paris-11e --maj après le vote, un seul jalon attribué, niveau « décision » seulement si le vote est confirmé.
+- action : [instruction 23/12] Preuve à relire : PDF du budget primitif 2027 (p. 43) lu par Dot seulement ; ligne en projet, soumise au Conseil de Paris des 15–18/12, vote non vérifié. Intégration à la page Paris proposée après relecture et vote constaté ; absent de la page servie le 23/12. · avant : [qualification automatique 2026-12-15] Hub : node scripts/preparer-hub.mjs paris-11e --maj → GO Telegram · preuve non lue par l’émetteur : relecture SNY obligatoire avant tout usage (E2) · suggestion de l’émetteur : Complément de Hub (dossier_editorial.reponses, référentiel unique lu par le hub Paris) : pr…
 - statut : qualifiee
-- mis_a_jour_le : 2026-12-15
+- mis_a_jour_le : 2026-12-23
 
 ### RM-20261218-01 · QA — régressions introduites directement sur main non détectées (constats invisibles, échec hérité attribué à une PR)
 - emetteur : réception de la PR 218, 18/12/2026
@@ -369,8 +383,9 @@ Types : `apport_documentaire` · `fiche_perimee` · `erreur_factuelle_editoriale
 - type : erreur_technique
 - regle : T4
 - action : Échecs corrigés par la PR 224 (fusionnée le 18/12). GO d'Adrien du 18/12 sur les trois orientations, mises en œuvre par la PR 225 sans nouveau workflow : (1) constats du banc joints à l'alerte existante, jamais répétés sans constat nouveau ; (2) commits possibles situés : suspect principal, hypothèses ou cause indéterminée ; « établi » réservé à une reproduction avant/après (lecture GitHub, aucune base, pas de bisection) ; (3) sny-qa-pr dit « hérité de main » en cas d'échec. Banc maintenu non bloquant. Vérifier en production au premier constat réel.
-- statut : en_correction
-- mis_a_jour_le : 2026-12-18
+- statut : deja_integree
+- resultat : Correctif sur main : commits 6782d315 (régressions de main rendues visibles, GO du 18/12) et 299e2998 (attribution sur quatre niveaux). Comportement en CI non revérifié dans ce lot.
+- mis_a_jour_le : 2026-12-23
 
 ### RM-20261218-02 · QA — distinguer tests fonctionnels sur données stables et contrôles de conformité sur le corpus réel
 - emetteur : arbitrage d'Adrien sur RM-20261218-01, 18/12/2026
@@ -380,9 +395,9 @@ Types : `apport_documentaire` · `fiche_perimee` · `erreur_factuelle_editoriale
 - preuves : https://github.com/06adretn11/sousnosyeux/commit/e722bfb9 (mise à jour de FR-2026-0154 du 17/12) ; https://github.com/06adretn11/sousnosyeux/pull/224 (échec n° 1 : test obsolète, réaligné sur la règle)
 - type : regle_restrictive_ou_ambigue
 - regle : T4
-- action : Besoin inscrit, non développé. À instruire : inventaire des tests qui lisent le corpus réel, puis pour chacun fixture figée (fonctionnel, bloquant) ou contrôle de conformité (constat, non bloquant). Aucun test désactivé ni affaibli. PR dédiée après GO d'Adrien.
+- action : [instruction 23/12] Hors périmètre de ce lot (code QA) : renvoyée à l'audit de maintenance. Pas de commit dédié identifié depuis le 18/12. · avant : Besoin inscrit, non développé. À instruire : inventaire des tests qui lisent le corpus réel, puis pour chacun fixture figée (fonctionnel, bloquant) ou contrôle de conformité (constat, non bloquant). Aucun test désactivé ni affaibli. PR dédiée après GO d'Adrien.
 - statut : qualifiee
-- mis_a_jour_le : 2026-12-18
+- mis_a_jour_le : 2026-12-23
 
 ### RM-20261218-03 · Aqueduc — X du signalement « du 14 octobre » sans année (2025), lisible comme 2026
 - emetteur : réception de la PR 224 (S11), 18/12/2026
@@ -406,9 +421,9 @@ Types : `apport_documentaire` · `fiche_perimee` · `erreur_factuelle_editoriale
 - type : erreur_technique
 - regle : F2/F4
 - action : Besoin inscrit, non développé (arbitrage d'Adrien, 19/12). Cible à terme : aucune proposition valide ne reste indéfiniment bloquée pour une contrainte de mise en forme Telegram. Piste de repli à instruire : notification synthétique renvoyant vers l'aperçu complet de CETTE version (empreinte), sous réserve de préserver la qualité de la validation humaine (ce qui change, avant/après et justification restent consultables en entier avant le GO). PR dédiée seulement après GO d'Adrien.
-- resultat : 20/12/2026 — 2e cas (révision FR-2026-0153, proposition ad929656, sans ajout) traité par la PR 242 (GO d'Adrien, fusion 657f6545) : paliers ultimes raccourcissant motifs et inconnues (« … » visible), « + N autre(s) retrait(s) », aperçu complet lié ; 0151 et 0153 envoyées (messages 2330 et 2331, run 50628381840). Reste ouvert : corrections ciblées aux justifications distinctes et longues.
-- statut : qualifiee
-- mis_a_jour_le : 2026-12-20
+- statut : deja_integree
+- resultat : Correctifs sur main : 287f9cb9 (PR 228, correction ciblée sous la limite) puis 2ed5d36e (PR 242 : message de mise à jour jamais refusé pour longueur, retraits comptés). Instruit le 23/12.
+- mis_a_jour_le : 2026-12-23
 
 ### RM-20261220-01 · Fiches — bloc Suite (lignes « mesure ») désaligné de la chronologie sur 22 fiches approuvées
 - emetteur : agent SNY — contrôle de non-régression de la PR 241 (20/12/2026)
@@ -418,9 +433,9 @@ Types : `apport_documentaire` · `fiche_perimee` · `erreur_factuelle_editoriale
 - preuves : https://github.com/06adretn11/sousnosyeux/pull/241 (correctif limité aux révisions) ; contrôle local sur data/hub-matiere/isoles.json de main 657f6545 (20/12/2026)
 - type : erreur_technique
 - regle : T4
-- action : [qualification automatique 2026-12-20] PR corrective + scénario au banc (scripts/qa/test-banc-reference.mjs) · — · suggestion de l’émetteur : Backlog de maintenance, hors périmètre de la livraison 0151/0153 (arbitrage d'Adrien, 20/12). Piste : recalculer les lignes « mesure » à chaque enrichissement (pas seulement en révision), puis traiter les 6 lignes périmées par le circuit enrichir (une proposition Telegram par fiche, GO d'Adrien). Aucune fiche modifiée à ce stade.
+- action : [instruction 23/12] Correctif partiel sur main (be07b4ff, PR 241) : bloc Suite recalculé après une révision seulement. Les fiches approuvées avant restent désalignées tant qu'elles ne sont pas révisées ; FR-2026-0061 est couverte par la matière de ce lot. Le reste est renvoyé à l'audit de maintenance. · avant : [qualification automatique 2026-12-20] PR corrective + scénario au banc (scripts/qa/test-banc-reference.mjs) · — · suggestion de l’émetteur : Backlog de maintenance, hors périmètre de la livraison 0151/0153 (arbitrage d'Adrien, 20/12). Piste : recalculer les lignes « mesure » à chaque…
 - statut : qualifiee
-- mis_a_jour_le : 2026-12-20
+- mis_a_jour_le : 2026-12-23
 
 ### RM-20261216-01 · Saint-Genès — détention provisoire au présent en tête de fiche après la condamnation
 - emetteur : Dot, passe du 16/12/2026 (page relue par l'agent SNY le 23/12)
@@ -430,8 +445,8 @@ Types : `apport_documentaire` · `fiche_perimee` · `erreur_factuelle_editoriale
 - preuves : https://www.sudradio.fr/societe/viols-dans-une-ecole-catholique-lex-instituteur-condamne-a-20-ans-de-reclusion (Sud Radio, 10/12/2026, lu en entier par Dot) ; https://sousnosyeux.org/affaires/fr-2026-0061/ (page servie relue le 23/12)
 - type : fiche_perimee
 - regle : E3
-- action : [qualification automatique 2026-12-23] fiche : URL ajoutée à data/fiches-sources-extra.json puis sny-maj-fiches case=FR-2026-0061 regenerer=true → GO Telegram · affaire publiée ; preuve nouvelle pour la fiche · suggestion de l’émetteur : Retirer la ligne de l'en-tête et du bloc mesures ; la conserver datée (avril 2025) dans la chronologie seulement. Ne pas inférer la situation de détention actuelle. Garder « appel annoncé » sans le dire formé. Reprise ciblée sny-maj-fiches.
-- statut : qualifiee
+- action : [instruction 23/12] Matière data/fiches-enrichissements/FR-2026-0061.json (révision : retrait des étapes 15 et 28, détention au présent antérieure au jugement), validée en plan : d92edd38f09a6d49 → 52214d7537c30400 ; bloc Suite recalculé. GO : fusion de la PR, puis dispatch sny-maj-fiches case=FR-2026-0061 enrichir, puis GO Telegram. · avant : [qualification automatique 2026-12-23] fiche : URL ajoutée à data/fiches-sources-extra.json puis sny-maj-fiches case=FR-2026-0061 regenerer=true → GO Telegram · affaire publiée ; preuve nouvelle pour la fiche · suggestion de l’émetteur : Retirer la lig…
+- statut : en_correction
 - mis_a_jour_le : 2026-12-23
 
 ### RM-20261218-04 · Soyaux — audience du 8 décembre toujours annoncée au futur, en triple
@@ -442,8 +457,8 @@ Types : `apport_documentaire` · `fiche_perimee` · `erreur_factuelle_editoriale
 - preuves : https://my-angers.info/12/03/soyaux-linstituteur-soupconne-dagressions-sexuelles-remis-en-liberte/203344 (Angers Info, 03/12/2026, passage lu par Dot) ; https://sousnosyeux.org/affaires/fr-2026-0137/ (page servie relue le 23/12)
 - type : fiche_perimee
 - regle : E3
-- action : [qualification automatique 2026-12-23] fiche : URL ajoutée à data/fiches-sources-extra.json puis sny-maj-fiches case=FR-2026-0137 regenerer=true → GO Telegram · affaire publiée ; preuve nouvelle pour la fiche · suggestion de l’émetteur : Fusionner les trois entrées en une seule : « Audience annoncée pour le 8 décembre ; sa tenue et son issue ne sont pas confirmées dans les sources consultées. » Retirer le futur de l'en-tête. Aucun changement d'état sans source sur l'issue. Ne pas assimiler date de publication et date de la mobilisation du 10/12.
-- statut : qualifiee
+- action : [instruction 23/12] Matière FR-2026-0137.json (révision : 3 étapes du 8/12 → 1 au passé, issue non rapportée), validée en plan 55a7f154f8e2dd0b → 75f42d80ebc920a3. Issue de l'appel non trouvée en source primaire (ici 16/12 relu). Limite : la ligne « Évolution rapportée » de l'en-tête n'est pas recalculée par une révision. GO : fusion PR, dispatch enrichir, GO Telegram. · avant : [qualification automatique 2026-12-23] fiche : URL ajoutée à data/fiches-sources-extra.json puis sny-maj-fiches case=FR-2026-0137 regenerer=true → GO Telegram · affaire publiée ; preuve nouvelle pour la fiche · sugge…
+- statut : en_correction
 - mis_a_jour_le : 2026-12-23
 
 ### RM-20261216-02 · Étuz — en-tête « Enquête / Issue à documenter » alors que le volet violences est clôturé
@@ -454,8 +469,8 @@ Types : `apport_documentaire` · `fiche_perimee` · `erreur_factuelle_editoriale
 - preuves : https://www.estrepublicain.fr/faits-divers-justice/2026/12/15/mort-d-un-animateur-au-periscolaire-d-etuz-des-investigations-en-cours (L'Est Républicain, 15/12/2026, lu en entier par Dot) ; https://sousnosyeux.org/affaires/fr-2026-0155/ (page servie relue le 23/12)
 - type : erreur_factuelle_editoriale
 - regle : E3/E1
-- action : [qualification automatique 2026-12-23] fiche : sny-maj-fiches case=FR-2026-0155 regenerer=true → GO Telegram ; si l’erreur a été diffusée : retrait social (diffuser-social) · affaire publiée ; 1/1 preuve(s) déjà citée(s) par la fiche : vérifier si l’élément y figure (déjà intégrée ?) · suggestion de l’émetteur : Séparer les deux procédures jusque dans l'en-tête et la carte : volet violences clôturé le 28/01/2026 (réponse pénale alternative, attribuée au parquet) ; enquête distincte sur les causes du décès, sans lien établi. Arbitrage humain sur l'état affiché sur la carte. Reprise ciblée sny-m
-- statut : qualifiee
+- action : [instruction 23/12] Deux procédures distinctes confirmées : violences de 2025 closes par une alternative aux poursuites (contribution citoyenne payée le 28/01/2026) ; enquête en recherche des causes de la mort (COB de Marnay), sans lien établi selon le parquet. L'en-tête (situation) n'est pas corrigeable par un enrichissement. GO : dispatch sny-maj-fiches case=FR-2026-0155 regenerer=true ; arbitrage d'Adrien sur l'état de la carte (« enquête ») avant toute migration. · avant : [qualification automatique 2026-12-23] fiche : sny-maj-fiches case=FR-2026-0155 regenerer=true → GO Telegram ; si l’…
+- statut : attente_arbitrage
 - mis_a_jour_le : 2026-12-23
 
 ### RM-20261130-01 · Tarnos — avenant n° 1 voté le 10/11 : délibération officielle lisible (lève le blocage de RM-20261123-02)
@@ -466,8 +481,8 @@ Types : `apport_documentaire` · `fiche_perimee` · `erreur_factuelle_editoriale
 - preuves : https://www.ville-tarnos.fr/wp-content/uploads/2026/11/06-Delegation-de-Service-Public-relative-a-la-gestion-et-a-lexploitation-de-laccueil-de-loisirs-sans-hebergement-%E2%80%93-Adoption-de-lavenant-n%C2%B01.pdf (Ville de Tarnos, délibération du 10/11/2026, p. 1–3 lues par Dot) ; https://sousnosyeux.org/affaires/fr-2026-0115/ (page servie relue le 23/12)
 - type : fiche_perimee
 - regle : E2/E3
-- action : [qualification automatique 2026-12-23] fiche : URL ajoutée à data/fiches-sources-extra.json puis sny-maj-fiches case=FR-2026-0115 regenerer=true → GO Telegram · affaire publiée ; preuve nouvelle pour la fiche · suggestion de l’émetteur : Remplacer « sera soumis au vote » par « adopté le 10 novembre selon la délibération municipale » ; ne publier ni signature ni application ni contenu de l'annexe. Clore RM-20261123-02 sur cette remontée. Source à ajouter à data/fiches-sources-extra.json, puis sny-maj-fiches (case + regenerer).
-- statut : qualifiee
+- action : [instruction 23/12] Bloquée : la délibération 2026-11-164 est un PDF scanné (3 pages sans texte) — illisible par le circuit de reprise et non relue par SNY ; les articles Sud Ouest (12/11, 16/12) sont réservés aux abonnés. GO demandé : Adrien relit p. 1–3 et décide de rattacher la délibération comme source (migration, GO-NNN), condition d'une révision de l'étape « sera soumis au vote ». Historique : RM-20261123-02 (doublon). · avant : [qualification automatique 2026-12-23] fiche : URL ajoutée à data/fiches-sources-extra.json puis sny-maj-fiches case=FR-2026-0115 regenerer=true → GO Telegram …
+- statut : attente_arbitrage
 - mis_a_jour_le : 2026-12-23
 
 ### RM-20261223-01 · La Bourboule — décision du 16/12 sans juridiction ni peine dans la synthèse
@@ -478,8 +493,8 @@ Types : `apport_documentaire` · `fiche_perimee` · `erreur_factuelle_editoriale
 - preuves : https://www.tf1info.fr/justice-faits-divers/toulouse-un-directeur-de-colonie-de-vacances-condamne-pour-agression-sexuelle-sur-un-enfant-de-5-ans-2483084.html (TF1 Info/AFP, 16/12/2026, lu par Dot) ; https://www.ladepeche.fr/2026/12/16/on-ne-ma-jamais-dit-que-ce-netait-pas-autorise-a-toulouse-le-directeur-de-colonie-condamne-a-18-mois-de-prison-pour-lagression-sexuelle-dun-enfant-de-5-ans-13707132.php (La Dépêche, 16/12/2026, lu par Dot) ; https://sousnosyeux.org/affaires/fr-2026-0157/ (page servie relue le 23/12)
 - type : apport_documentaire
 - regle : E2/E3
-- action : [qualification automatique 2026-12-23] fiche : matière data/fiches-enrichissements/FR-2026-0157.json puis sny-maj-fiches case={id} (enrichir) → GO Telegram · affaire publiée ; preuve nouvelle pour la fiche · suggestion de l’émetteur : Dater la décision du 16/12, nommer la juridiction (tribunal correctionnel de Toulouse, première instance) et la peine telle que rapportée, attribuée aux deux médias. Mentionner « recours non documenté ». Ne pas reprendre l'âge de l'enfant au-delà de ce que E5 admet.
-- statut : qualifiee
+- action : [instruction 23/12] CORRECTION de la remontée : la peine est de 18 mois d'emprisonnement AVEC SURSIS (La Dépêche 16/12, déjà citée, relue le 23/12 ; TF1 Info idem). Matière FR-2026-0157.json : etat + étape datée du 16/12 (tribunal correctionnel de Toulouse, sursis, soins, FIJAIS), validée en plan 631c7fb6b680a5af → 2e22b574e4780818. GO : fusion PR, dispatch enrichir, GO Telegram. · avant : [qualification automatique 2026-12-23] fiche : matière data/fiches-enrichissements/FR-2026-0157.json puis sny-maj-fiches case={id} (enrichir) → GO Telegram · affaire publiée ; preuve nouvelle pour la fiche…
+- statut : en_correction
 - mis_a_jour_le : 2026-12-23
 
 ### RM-20261220-02 · Paris — puce du 17/12 : l'échéance 2028 attachée à l'information des parents
@@ -490,8 +505,8 @@ Types : `apport_documentaire` · `fiche_perimee` · `erreur_factuelle_editoriale
 - preuves : https://www.senat.fr/petite-loi-ameli/2026-2027/234.html (Sénat, texte adopté, art. 13 et 47 lus par Dot) ; https://sousnosyeux.org/territoires/paris/ (page servie relue le 23/12)
 - type : erreur_factuelle_editoriale
 - regle : E2
-- action : [qualification automatique 2026-12-23] page éditoriale : data/pages-editoriales/paris.json — bloc concerné (cette_semaine, suivi, collectifs, maj, journal), PR contrôlée par scripts/qa/test-pages-editoriales.mjs → GO par la fusion · — · suggestion de l’émetteur : Réécrire la puce : 2028 rattaché aux seuls contrôles d'antécédents ; information des parents décrite avec son périmètre (accueils couverts par l'article 47), sans date d'application. Promulgation toujours non confirmée. Circuit de la page éditoriale, GO avant publication.
-- statut : qualifiee
+- action : [instruction 23/12] Texte adopté relu (senat.fr, petite loi 234) : l'échéance du 1/09/2028 relève de l'art. 13 seul ; l'art. 47 n'a pas de date propre. CORRECTION de la remontée : l'art. 47 couvre bien le périscolaire (L. 551-3), étendu à certains accueils organisés par ou pour une collectivité, vacances comprises. Puce du 17/12 réécrite dans data/pages-editoriales/paris.json (QA 26/26). GO : fusion de la PR. · avant : [qualification automatique 2026-12-23] page éditoriale : data/pages-editoriales/paris.json — bloc concerné (cette_semaine, suivi, collectifs, maj, journal), PR contrôlée par s…
+- statut : en_correction
 - mis_a_jour_le : 2026-12-23
 
 ### RM-20261208-01 · Montauban — carte « Mis en examen », fiche introuvable, jugement du 1/12 sur un volet distinct
@@ -500,10 +515,10 @@ Types : `apport_documentaire` · `fiche_perimee` · `erreur_factuelle_editoriale
 - objet : FR-2026-0150
 - observation : La carte publique affiche le 23/12 une entrée « maternelle non nommée, Montauban, Mis en examen » ; l'URL /affaires/fr-2026-0150/ répond 404. Radio Totem (1/12) rapporte une condamnation en première instance à deux ans d'emprisonnement ferme avec incarcération immédiate d'un ancien animateur de maternelle pour détention d'images pédopornographiques, appel annoncé, dépôt non confirmé. Le même média rapporte que la jonction avec l'autre procédure a été refusée : le jugement porte donc sur un volet distinct, pas nécessairement sur l'objet de la fiche. France 3 (transmis par Adrien) non lu directement.
 - preuves : https://www.radiototem.net/ancien-animateur-d-ecole-maternelle-deux-ans-de-prison-ferme-et-incarceration-immediate-pour-247-images-pedopornographiques (Radio Totem, 01/12/2026, lu par Dot) ; https://sousnosyeux.org/ (carte relue le 23/12)
-- type : a_qualifier
+- type : decision_humaine_manquante
 - regle : E1/E3
-- action : [qualification automatique 2026-12-23] circuit à déterminer · affaire publiée ; aucune fiche servie · suggestion de l’émetteur : Qualifier d'abord le rattachement : même personne, procédure distincte ? Ne pas changer l'état « Mis en examen » de l'affaire d'office. Si le volet images est retenu, jalon daté et attribué, recours non documenté. Décider aussi de la publication de la fiche (404 alors que l'entrée est sur la carte).
-- statut : recue
+- action : [instruction 23/12] Radio Totem (1/12) relu : condamnation d'un ancien animateur pour détention d'images et tentative de corruption de mineur, procédure ouverte sur un signalement extérieur ; une information judiciaire distincte suit les plaintes de parents de la maternelle. Deux procédures : l'état « Mis en examen » n'est pas modifié. Arbitrages : 1) GO dispatch case=FR-2026-0150 designee=true (première fiche) ; 2) mentionner ou non le jugement comme étape distincte ; 3) libellé « maternelle non nommée ». · avant : [qualification automatique 2026-12-23] circuit à déterminer · affaire publié…
+- statut : attente_arbitrage
 - mis_a_jour_le : 2026-12-23
 
 ### RM-20261217-01 · Courbevoie — vœu du 7/12 et mission d'information du 14/12 ; fiche introuvable
@@ -514,8 +529,8 @@ Types : `apport_documentaire` · `fiche_perimee` · `erreur_factuelle_editoriale
 - preuves : https://www.ville-courbevoie.fr/fileadmin/www.ville-courbevoie.fr/MEDIA/Publications_legales/Actes/Ville/Deliberation/2026/12/07_12_26_-_DEL_3_-_Voeu_elaboration_d_un_plan_municipal_de_protection_des_enfants.pdf (Ville de Courbevoie, 07/12/2026, p. 2–3 lues) ; https://www.lefigaro.fr/actualite-france/scandale-du-periscolaire-la-mairie-de-courbevoie-lance-une-mission-d-information-et-d-evaluation-20261214 (Le Figaro, 14/12/2026, passage accessible)
 - type : apport_documentaire
 - regle : E1/E3/E4
-- action : [qualification automatique 2026-12-23] fiche : matière data/fiches-enrichissements/FR-2026-0143.json puis sny-maj-fiches case={id} (enrichir) → GO Telegram · affaire publiée ; aucune fiche servie · suggestion de l’émetteur : Décider la publication de la fiche (entrée sur la carte sans page). Puis ajouter deux jalons municipaux distincts et attribués (vœu du 7/12, mission du 14/12), formulés comme décision ou demande, sans exécution. Rapprocher cette entrée plutôt que créer une affaire.
-- statut : qualifiee
+- action : [instruction 23/12] Le Figaro (14/12) relu : quatre animateurs suspendus depuis octobre, mission d'information validée le 14/12, enquête judiciaire en cours. Matière validée les 27/11 (107ce96e, 7e837dd9) perdue en NO_DESTINATION. Vœu du 7/12 non relu par SNY. GO : dispatch sny-maj-fiches case=FR-2026-0143 designee=true (première fiche), puis jalons municipaux en enrichissement. Libellé « centre de loisirs » vs « école maternelle » à arbitrer. · avant : [qualification automatique 2026-12-23] fiche : matière data/fiches-enrichissements/FR-2026-0143.json puis sny-maj-fiches case={id} (enrichir…
+- statut : attente_arbitrage
 - mis_a_jour_le : 2026-12-23
 
 ### RM-20261218-05 · Chambray-lès-Tours — « quatre plaintes » en double et note de sources inexacte
@@ -526,8 +541,8 @@ Types : `apport_documentaire` · `fiche_perimee` · `erreur_factuelle_editoriale
 - preuves : https://sevenradio.fr/2026/12/17/chambray-les-tours-de-nouvelles-plaintes-visant-un-ancien-stagiaire-decole-maternelle/ (Seven Radio, 17/12/2026, lu par Dot) ; https://sousnosyeux.org/affaires/fr-2026-0154/ (page servie relue le 23/12)
 - type : erreur_factuelle_editoriale
 - regle : E2/E4
-- action : [qualification automatique 2026-12-23] fiche : sny-maj-fiches case=FR-2026-0154 regenerer=true → GO Telegram ; si l’erreur a été diffusée : retrait social (diffuser-social) · affaire publiée ; preuve nouvelle pour la fiche · suggestion de l’émetteur : Fusionner en un seul jalon « quatre plaintes au total selon le parquet », sans extrapoler le nombre d'enfants ni étendre la mise en examen de novembre aux nouvelles plaintes. Recalculer la note de pied sur les sources effectivement lues. Reprise ciblée sny-maj-fiches.
-- statut : qualifiee
+- action : [instruction 23/12] Matière data/fiches-enrichissements/FR-2026-0154.json : retrait du doublon (étape 13), note de sources réécrite sans décompte inexact ; validée en plan c1f8382ca284d731 → 7fad90db9b6cafef (avec RM-20261216-03). GO : fusion PR, dispatch sny-maj-fiches case=FR-2026-0154 enrichir, GO Telegram. · avant : [qualification automatique 2026-12-23] fiche : sny-maj-fiches case=FR-2026-0154 regenerer=true → GO Telegram ; si l’erreur a été diffusée : retrait social (diffuser-social) · affaire publiée ; preuve nouvelle pour la fiche · suggestion de l’émetteur : Fusionner en un seul jal…
+- statut : en_correction
 - mis_a_jour_le : 2026-12-23
 
 ### RM-20261216-03 · Chambray-lès-Tours — fin du stage décidée par la Ville, fiche « mesures non documentées »
@@ -538,8 +553,8 @@ Types : `apport_documentaire` · `fiche_perimee` · `erreur_factuelle_editoriale
 - preuves : https://sevenradio.fr/2026/12/11/enquete-ouverte-apres-des-faits-graves-visant-un-ecolier-pres-de-tours/ (Seven Radio, 11/12/2026, lu par Dot) ; https://sevenradio.fr/2026/12/12/chambray-les-tours-un-mineur-en-stage-mis-en-examen-pour-atteinte-sexuelle-sur-une-ecoliere/ (Seven Radio, 12/12/2026, lu par Dot)
 - type : apport_documentaire
 - regle : E2/E3
-- action : [qualification automatique 2026-12-23] fiche : matière data/fiches-enrichissements/FR-2026-0154.json puis sny-maj-fiches case={id} (enrichir) → GO Telegram · affaire publiée ; preuve nouvelle pour la fiche · suggestion de l’émetteur : Ajouter « Selon Seven Radio, la Ville a mis fin au stage » en mesure de la collectivité, datée de l'article ; mentionner la réunion comme annoncée seulement. Retirer « non documentées ». Reprise ciblée sny-maj-fiches.
-- statut : qualifiee
+- action : [instruction 23/12] Seven Radio (11/12) relu : la municipalité a mis fin au stage. Étape mesure_collectivite attribuée + inconnues réécrites dans la même matière que RM-20261218-05 (FR-2026-0154.json, validée en plan). Réunion d'information (12/12) non relue : non reprise. GO : fusion PR, dispatch enrichir, GO Telegram. · avant : [qualification automatique 2026-12-23] fiche : matière data/fiches-enrichissements/FR-2026-0154.json puis sny-maj-fiches case={id} (enrichir) → GO Telegram · affaire publiée ; preuve nouvelle pour la fiche · suggestion de l’émetteur : Ajouter « Selon Seven Radio, la…
+- statut : en_correction
 - mis_a_jour_le : 2026-12-23
 
 ### RM-20261217-02 · Vandrezanne — « Cette mère » et l'entrée sous pseudonyme : même personne, dates à distinguer
@@ -550,8 +565,8 @@ Types : `apport_documentaire` · `fiche_perimee` · `erreur_factuelle_editoriale
 - preuves : https://www.franceinfo.fr/societe/education/violences-dans-le-periscolaire/temoignages-realiser-que-quelqu-un-a-brise-ton-enfant-c-est-impardonnable-la-colere-des-parents-apres-de-nouvelles-accusations-de-violences-sexuelles-dans-le-periscolaire-a-paris_8327787.html (Franceinfo, 13/12/2026, extrait transmis par Adrien, original non lu) ; https://sousnosyeux.org/affaires/fr-2026-0151/ (page servie relue le 23/12)
 - type : preuve_insuffisante
 - regle : E2/E5
-- action : [qualification automatique 2026-12-23] Maintenance : revue de la preuve (E2) ; HOLD de surface (data/publication-holds.json) si l’information servie est en cause · affaire publiée ; 1/1 preuve(s) déjà citée(s) par la fiche : vérifier si l’élément y figure (déjà intégrée ?) ; preuve non lue par l’émetteur : relecture SNY obligatoire avant tout usage (E2) · suggestion de l’émetteur : Après lecture humaine du passage complet : regrouper les attributions sous une même personne sans fusionner les verbatims, et dater séparément chaque fait rapporté. Ne rien changer avant cette lecture.
-- statut : qualifiee
+- action : [instruction 23/12] Original franceinfo (13/12) lu par SNY le 23/12 : « cette mère » est la mère citée sous pseudonyme, même personne ; la période « septembre 2026 » est fausse (mail reçu mi-novembre ; fils scolarisé depuis septembre). La parole vient de data/evenements.json (événement 0cfab5504386), hors du périmètre de ce lot : correction de l'événement (fusion avec l'entrée sous pseudonyme, période retirée) à décider par Adrien. · avant : [qualification automatique 2026-12-23] Maintenance : revue de la preuve (E2) ; HOLD de surface (data/publication-holds.json) si l’information servie est…
+- statut : attente_arbitrage
 - mis_a_jour_le : 2026-12-23
 
 ### RM-20261223-02 · Vandrezanne — rassemblement du 18/12 réduit à « des parents ont tenu un rassemblement »
@@ -562,7 +577,7 @@ Types : `apport_documentaire` · `fiche_perimee` · `erreur_factuelle_editoriale
 - preuves : https://www.lefigaro.fr/actualite-france/violences-sexuelles-dans-le-periscolaire-a-paris-plus-d-une-centaine-de-parents-se-rassemblent-pour-clamer-leur-colere-et-denoncer-la-culture-du-deni-20261218 (Le Figaro/AFP, 18/12/2026, lu par Dot) ; https://www.rtl.fr/actu/justice-faits-divers/il-faut-arreter-les-discours-a-paris-la-colere-des-parents-face-aux-violences-sexuelles-dans-le-periscolaire-7900709098 (RTL, 18/12/2026, recoupement)
 - type : apport_documentaire
 - regle : E2/E4
-- action : [qualification automatique 2026-12-23] fiche : matière data/fiches-enrichissements/FR-2026-0151.json puis sny-maj-fiches case={id} (enrichir) → GO Telegram · affaire publiée ; 1/2 preuve(s) déjà citée(s) par la fiche : vérifier si l’élément y figure (déjà intégrée ?) · suggestion de l’émetteur : Préciser le jalon : 18/12, place d'Italie, à l'appel des parents de l'école, prise de parole du collectif des 5e et 13e, participation attribuée à l'AFP. Aucun nom de particulier. Reprise ciblée sny-maj-fiches (enrichir).
+- action : [instruction 23/12] Intégration proposée : étape de presse attribuée (rassemblement place d'Italie, 18/12, à l'appel des parents) dans data/fiches-enrichissements/FR-2026-0151.json, après lecture du Figaro/AFP par SNY ; sans décompte. Non rédigée dans ce lot. La page servie le 23/12 garde « des parents ont tenu un rassemblement ». · avant : [qualification automatique 2026-12-23] fiche : matière data/fiches-enrichissements/FR-2026-0151.json puis sny-maj-fiches case={id} (enrichir) → GO Telegram · affaire publiée ; 1/2 preuve(s) déjà citée(s) par la fiche : vérifier si l’élément y figure (déjà…
 - statut : qualifiee
 - mis_a_jour_le : 2026-12-23
 
@@ -574,8 +589,8 @@ Types : `apport_documentaire` · `fiche_perimee` · `erreur_factuelle_editoriale
 - preuves : https://www.lefigaro.fr/actualite-france/je-n-ai-jamais-vu-ca-vives-tensions-au-perreux-sur-marne-apres-des-soupcons-d-agressions-sexuelles-dans-le-periscolaire-20261127 (Le Figaro/AFP, 27/11/2026, lu par Dot) ; https://sousnosyeux.org/affaires/fr-2026-0148/ (page servie relue le 23/12)
 - type : apport_documentaire
 - regle : E2/E4
-- action : [qualification automatique 2026-12-23] fiche : matière data/fiches-enrichissements/FR-2026-0148.json puis sny-maj-fiches case={id} (enrichir) → GO Telegram · affaire publiée ; preuve nouvelle pour la fiche · suggestion de l’émetteur : Ajouter un jalon daté du 18/11, attribué à l'AFP, en distinguant le retrait collectif du retrait individuel du 12/11. Vérifier le périmètre exact (commune, écoles). Reprise ciblée sny-maj-fiches.
-- statut : qualifiee
+- action : [instruction 23/12] La dépêche AFP reprise par Le Figaro (27/11) est déjà dans data/fiches-sources-extra.json (FR-2026-0148), mais la reprise n'a pas été faite : absent de la page servie le 23/12. GO : dispatch sny-maj-fiches case=FR-2026-0148 regenerer=true, puis GO Telegram. Distinguer le retrait collectif du 18/11 du droit de retrait individuel du 12/11. · avant : [qualification automatique 2026-12-23] fiche : matière data/fiches-enrichissements/FR-2026-0148.json puis sny-maj-fiches case={id} (enrichir) → GO Telegram · affaire publiée ; preuve nouvelle pour la fiche · suggestion de l’émet…
+- statut : en_correction
 - mis_a_jour_le : 2026-12-23
 
 ### RM-20261128-02 · Le Perreux-sur-Marne — engagements de la mairie rapportés le 27/11
@@ -586,8 +601,8 @@ Types : `apport_documentaire` · `fiche_perimee` · `erreur_factuelle_editoriale
 - preuves : https://www.lefigaro.fr/actualite-france/je-n-ai-jamais-vu-ca-vives-tensions-au-perreux-sur-marne-apres-des-soupcons-d-agressions-sexuelles-dans-le-periscolaire-20261127 (Le Figaro/AFP, 27/11/2026, lu par Dot)
 - type : apport_documentaire
 - regle : E2/E3
-- action : [qualification automatique 2026-12-23] fiche : matière data/fiches-enrichissements/FR-2026-0148.json puis sny-maj-fiches case={id} (enrichir) → GO Telegram · affaire publiée ; preuve nouvelle pour la fiche · suggestion de l’émetteur : Ajouter une entrée « Mesure annoncée, sans confirmation de sa réalisation » attribuée, datée du 27/11. Suivre la parution du guide.
-- statut : qualifiee
+- action : [instruction 23/12] Même reprise que RM-20261128-01 (même dépêche, déjà en sources extra) : engagements rapportés, exécution non vérifiée. Absent de la page servie le 23/12. GO : dispatch regenerer FR-2026-0148. · avant : [qualification automatique 2026-12-23] fiche : matière data/fiches-enrichissements/FR-2026-0148.json puis sny-maj-fiches case={id} (enrichir) → GO Telegram · affaire publiée ; preuve nouvelle pour la fiche · suggestion de l’émetteur : Ajouter une entrée « Mesure annoncée, sans confirmation de sa réalisation » attribuée, datée du 27/11. Suivre la parution du guide.
+- statut : en_correction
 - mis_a_jour_le : 2026-12-23
 
 ### RM-20261128-03 · Beauvais — six familles reçues par la Ville et saisine du SDJES
@@ -598,8 +613,8 @@ Types : `apport_documentaire` · `fiche_perimee` · `erreur_factuelle_editoriale
 - preuves : https://www.lobservateurdebeauvais.fr/animateur-periscolaire-enqupete-suspension-soutien/ (L'Observateur de Beauvais, 20/11/2026, lu par Dot) ; https://sousnosyeux.org/affaires/fr-2026-0149/ (page servie relue le 23/12)
 - type : apport_documentaire
 - regle : E2/E5
-- action : [qualification automatique 2026-12-23] fiche : matière data/fiches-enrichissements/FR-2026-0149.json puis sny-maj-fiches case={id} (enrichir) → GO Telegram · affaire publiée ; preuve nouvelle pour la fiche · suggestion de l’émetteur : Ajouter deux mesures de la collectivité attribuées à la Ville via le média (familles reçues ; saisine du SDJES). Ne pas publier le nombre de familles si E5 l'exclut (arbitrage A1). Reprise ciblée sny-maj-fiches.
-- statut : qualifiee
+- action : [instruction 23/12] L'Observateur de Beauvais (20/11) ajouté à data/fiches-sources-extra.json (FR-2026-0149), page lisible par le circuit (vérifié le 23/12). GO : dispatch sny-maj-fiches case=FR-2026-0149 regenerer=true, puis GO Telegram. Rapporter « selon la Ville », sans décompte de familles. · avant : [qualification automatique 2026-12-23] fiche : matière data/fiches-enrichissements/FR-2026-0149.json puis sny-maj-fiches case={id} (enrichir) → GO Telegram · affaire publiée ; preuve nouvelle pour la fiche · suggestion de l’émetteur : Ajouter deux mesures de la collectivité attribuées à la V…
+- statut : en_correction
 - mis_a_jour_le : 2026-12-23
 
 ### RM-20261128-04 · Beauvais — lieu d'exercice : centre L'Astuce
@@ -610,8 +625,8 @@ Types : `apport_documentaire` · `fiche_perimee` · `erreur_factuelle_editoriale
 - preuves : https://www.lobservateurdebeauvais.fr/animateur-periscolaire-enqupete-suspension-soutien/ (L'Observateur de Beauvais, 20/11/2026, lu par Dot) ; https://www.beauvaisis.fr/app/uploads/1/2025/08/A4_-_VIE_EDUCATIVE_-_Reglement_interieur_2025-2026-1-1.pdf (règlement intérieur, Ville de Beauvais)
 - type : apport_documentaire
 - regle : E1/E2
-- action : [qualification automatique 2026-12-23] fiche : matière data/fiches-enrichissements/FR-2026-0149.json puis sny-maj-fiches case={id} (enrichir) → GO Telegram · affaire publiée ; preuve nouvelle pour la fiche · suggestion de l’émetteur : Arbitrage humain sur le nommage de l'établissement (lieu d'exercice vs lieu des faits). Si retenu : préciser le lieu d'exercice attribué, sans le présenter comme lieu des faits.
-- statut : qualifiee
+- action : [instruction 23/12] Même source que RM-20261128-03. Nommer L'Astuce comme lieu d'exercice change le libellé de la carte (« périscolaire non nommée ») : décision de données (migration, GO) à arbitrer par Adrien ; le lieu des faits n'est pas établi. · avant : [qualification automatique 2026-12-23] fiche : matière data/fiches-enrichissements/FR-2026-0149.json puis sny-maj-fiches case={id} (enrichir) → GO Telegram · affaire publiée ; preuve nouvelle pour la fiche · suggestion de l’émetteur : Arbitrage humain sur le nommage de l'établissement (lieu d'exercice vs lieu des faits). Si retenu : préci…
+- statut : attente_arbitrage
 - mis_a_jour_le : 2026-12-23
 
 ### RM-20261129-01 · Bénézet — courrier d'une ancienne directrice de CLAE sur les visites de secteur, et réponse de la Ville
@@ -623,7 +638,8 @@ Types : `apport_documentaire` · `fiche_perimee` · `erreur_factuelle_editoriale
 - type : apport_documentaire
 - regle : E2/E4
 - action : [qualification automatique 2026-12-23] fiche : matière data/fiches-enrichissements/FR-2026-0048.json puis sny-maj-fiches case={id} (enrichir) → GO Telegram · affaire publiée ; preuve nouvelle pour la fiche · suggestion de l’émetteur : Présenter les deux positions ensemble, attribuées, sans nom de personne ni manquement établi sur un site. Ne pas reprendre la partie payante. Reprise ciblée sny-maj-fiches.
-- statut : qualifiee
+- statut : non_retenue
+- resultat : Non retenue (instruction du 23/12) : Mediacités est un média payant ; seule la partie publique a été lue, et la règle de vérifiabilité publique écarte les articles payants. Courrier d'une ancienne directrice non publié par ailleurs.
 - mis_a_jour_le : 2026-12-23
 
 ### RM-20261130-02 · Colombes — réservation obligatoire du soir et du mercredi à compter du 1er décembre
@@ -635,7 +651,8 @@ Types : `apport_documentaire` · `fiche_perimee` · `erreur_factuelle_editoriale
 - type : apport_documentaire
 - regle : E1/E3
 - action : [qualification automatique 2026-12-23] fiche : matière data/fiches-enrichissements/FR-2026-0124.json puis sny-maj-fiches case={id} (enrichir) → GO Telegram · affaire publiée ; preuve nouvelle pour la fiche · suggestion de l’émetteur : Arbitrer le rattachement (E1 : mesure communale générale). Si retenu, ligne de contexte municipal distincte, sans lien causal avec l'affaire ni extension à l'accueil du matin.
-- statut : qualifiee
+- statut : non_retenue
+- resultat : Hors périmètre (instruction du 23/12) : réservation obligatoire générale sur toute la commune ; aucune source ne la rattache à l'affaire FR-2026-0124. Page https://sousnosyeux.org/affaires/fr-2026-0124/ inchangée.
 - mis_a_jour_le : 2026-12-23
 
 ### RM-20261203-01 · Alphonse-Baudin — recommandation de l'inspection municipale sur les comptes rendus de recadrage
@@ -646,7 +663,7 @@ Types : `apport_documentaire` · `fiche_perimee` · `erreur_factuelle_editoriale
 - preuves : https://www.senat.fr/rap/r26-073/r26-0733.html (Sénat, rapport du 14/10/2026, lu par Dot) ; https://sousnosyeux.org/affaires/poc-05/ (page servie relue le 23/12)
 - type : apport_documentaire
 - regle : E2/E3
-- action : [qualification automatique 2026-12-23] fiche : matière data/fiches-enrichissements/POC-05.json puis sny-maj-fiches case={id} (enrichir) → GO Telegram · affaire publiée ; preuve nouvelle pour la fiche · suggestion de l’émetteur : Ajouter un jalon attribué au rapport du Sénat citant l'inspection : constat et recommandation, sans preuve d'application ni de restitution aux familles. Reprise ciblée sny-maj-fiches.
+- action : [instruction 23/12] Rapport du Sénat relu le 23/12 : constat général sur l'absence de compte rendu des recadrages, mais les passages relus ne nomment pas l'école ; le rattachement à POC-05 reste à établir avant tout ajout aux sources extra. Non intégrée. · avant : [qualification automatique 2026-12-23] fiche : matière data/fiches-enrichissements/POC-05.json puis sny-maj-fiches case={id} (enrichir) → GO Telegram · affaire publiée ; preuve nouvelle pour la fiche · suggestion de l’émetteur : Ajouter un jalon attribué au rapport du Sénat citant l'inspection : constat et recommandation, sans preu…
 - statut : qualifiee
 - mis_a_jour_le : 2026-12-23
 
@@ -658,8 +675,8 @@ Types : `apport_documentaire` · `fiche_perimee` · `erreur_factuelle_editoriale
 - preuves : https://www.ville-tarnos.fr/wp-content/uploads/2026/08/2026-301-Constitution-de-partie-civile-Faits-presumes-Centre-de-Loisirs.pdf (Ville de Tarnos, décision du 24/08/2026) ; https://www.ville-tarnos.fr/wp-content/uploads/2026/11/Proces-Verbal.pdf (PV du conseil, p. 2 et 7, lu par Dot)
 - type : apport_documentaire
 - regle : E2/E3
-- action : [qualification automatique 2026-12-23] fiche : matière data/fiches-enrichissements/FR-2026-0115.json puis sny-maj-fiches case={id} (enrichir) → GO Telegram · affaire publiée ; preuve nouvelle pour la fiche · suggestion de l’émetteur : Ajouter le jalon du 24/08 (décision municipale), garder la confirmation du 22/09 comme déclaration. Ne pas dater le dépôt judiciaire. Même circuit que RM-20261123-01.
-- statut : qualifiee
+- action : [instruction 23/12] Rattachée à l'arbitrage Tarnos (RM-20261130-01) : décision municipale 2026-301 et PV en PDF, non relus par SNY ; même condition (relecture par Adrien, rattachement de la pièce). La page servie le 23/12 date toujours la partie civile du conseil du 22/09. · avant : [qualification automatique 2026-12-23] fiche : matière data/fiches-enrichissements/FR-2026-0115.json puis sny-maj-fiches case={id} (enrichir) → GO Telegram · affaire publiée ; preuve nouvelle pour la fiche · suggestion de l’émetteur : Ajouter le jalon du 24/08 (décision municipale), garder la confirmation du 22/0…
+- statut : attente_arbitrage
 - mis_a_jour_le : 2026-12-23
 
 ### RM-20261207-01 · Tarnos — cellule médico-psychologique et permanences ADAVEM annoncées le 17/07
@@ -670,8 +687,8 @@ Types : `apport_documentaire` · `fiche_perimee` · `erreur_factuelle_editoriale
 - preuves : https://www.ville-tarnos.fr/actualites/communique/ (Ville de Tarnos, 17/07/2026, lu par Dot) ; https://www.ville-tarnos.fr/actualites/les-actions-de-la-municipalite-a-la-suite-de-laffaire-du-centre-de-loisirs/ (Ville de Tarnos, 12/10/2026)
 - type : apport_documentaire
 - regle : E2/E3
-- action : [qualification automatique 2026-12-23] fiche : matière data/fiches-enrichissements/FR-2026-0115.json puis sny-maj-fiches case={id} (enrichir) → GO Telegram · affaire publiée ; preuve nouvelle pour la fiche · suggestion de l’émetteur : Ajouter à la chronologie, attribué à la Ville : cellule active le 17/07, permanences annoncées dès le 18/07 avec l'ADAVEM, entretiens et groupes de parole déclarés le 12/10. Ne publier ni coordonnées temporaires ni fréquentation ni durée.
-- statut : qualifiee
+- action : [instruction 23/12] Communiqué municipal du 17/07 relu le 23/12 (permanences ADAVEM en mairie, sur rendez-vous) et ajouté à data/fiches-sources-extra.json (FR-2026-0115). Même reprise que RM-20261123-01 : dispatch regenerer FR-2026-0115, puis GO Telegram. Annonce ≠ réalisation. · avant : [qualification automatique 2026-12-23] fiche : matière data/fiches-enrichissements/FR-2026-0115.json puis sny-maj-fiches case={id} (enrichir) → GO Telegram · affaire publiée ; preuve nouvelle pour la fiche · suggestion de l’émetteur : Ajouter à la chronologie, attribué à la Ville : cellule active le 17/07, p…
+- statut : en_correction
 - mis_a_jour_le : 2026-12-23
 
 ### RM-20261203-03 · Paris 11e — ateliers « C'est MON corps ! » en périscolaire maternel (Mille Miettes)
@@ -682,7 +699,7 @@ Types : `apport_documentaire` · `fiche_perimee` · `erreur_factuelle_editoriale
 - preuves : https://ws-paris-v4.paris.fr/pages/education-a-la-vie-affective-et-relationnelle-des-ateliers-pour-accompagner-votre-enfant-37384 (Ville de Paris, mise à jour du 02/12/2026, lu par Dot)
 - type : apport_documentaire
 - regle : E2/E3/H
-- action : [qualification automatique 2026-12-23] Hub : node scripts/preparer-hub.mjs paris-11e --maj → GO Telegram · — · suggestion de l’émetteur : Complément de Hub : dispositif annoncé par la Ville, sans séance vérifiée à Baudin, Bullourde ou Parmentier. preparer-hub.mjs paris-11e --maj, GO avant publication.
+- action : [instruction 23/12] Intégration proposée : complément du Hub Paris 11e (data/hub-matiere/paris-11e.json, preparer-hub --maj), source Ville de Paris à relire par SNY ; mesure proposée, fréquentation non établie. Absent du Hub servi le 23/12. Non rédigée dans ce lot. · avant : [qualification automatique 2026-12-23] Hub : node scripts/preparer-hub.mjs paris-11e --maj → GO Telegram · — · suggestion de l’émetteur : Complément de Hub : dispositif annoncé par la Ville, sans séance vérifiée à Baudin, Bullourde ou Parmentier. preparer-hub.mjs paris-11e --maj, GO avant publication.
 - statut : qualifiee
 - mis_a_jour_le : 2026-12-23
 
@@ -694,7 +711,7 @@ Types : `apport_documentaire` · `fiche_perimee` · `erreur_factuelle_editoriale
 - preuves : https://a06-v7.apps.paris.fr/a06/jsp/site/Portal.jsp?fq=type%3AD%C3%A9bat&id_document=187476&items_per_page=20&page=ods-solr.display_document&query=2009+PP+3-7&sort_name=score&sort_order=asc&terms=2009+PP+3-7 (Conseil de Paris, débat de juillet 2026, lu par Dot)
 - type : apport_documentaire
 - regle : E2/H
-- action : [qualification automatique 2026-12-23] Hub : node scripts/preparer-hub.mjs paris-11e --maj → GO Telegram · — · suggestion de l’émetteur : Complément de Hub attribué, avec son périmètre (11e) et sa date ; pas de détail par école. preparer-hub.mjs paris-11e --maj.
+- action : [instruction 23/12] Intégration proposée au Hub Paris 11e (même circuit que RM-20261203-03), preuve à relire par SNY. Ne jamais l'additionner aux 216 vacataires de RM-20261128-05 (périmètres différents). Absent du Hub servi le 23/12. · avant : [qualification automatique 2026-12-23] Hub : node scripts/preparer-hub.mjs paris-11e --maj → GO Telegram · — · suggestion de l’émetteur : Complément de Hub attribué, avec son périmètre (11e) et sa date ; pas de détail par école. preparer-hub.mjs paris-11e --maj.
 - statut : qualifiee
 - mis_a_jour_le : 2026-12-23
 
@@ -706,7 +723,7 @@ Types : `apport_documentaire` · `fiche_perimee` · `erreur_factuelle_editoriale
 - preuves : https://cdn.paris.fr/paris/2026/11/17/retranscription-pv-2026_09_29-ods-mfAO.pdf (conseil du 12e, 29/09/2026, p. 156, lu par Dot)
 - type : apport_documentaire
 - regle : E2/H
-- action : [qualification automatique 2026-12-23] Hub : node scripts/preparer-hub.mjs paris-11e --maj → GO Telegram · — · suggestion de l’émetteur : Point d'étape attribué, périmètre circonscription 11e–12e, sans confirmer de prise de poste dans le 11e ni de déploiement complet. preparer-hub.mjs paris-11e --maj.
+- action : [instruction 23/12] Intégration proposée au Hub Paris 11e, preuve (PV, p. 156) à relire par SNY ; sans dénominateur. Distincte de RM-20261204-01. Absent du Hub servi le 23/12. Non rédigée dans ce lot. · avant : [qualification automatique 2026-12-23] Hub : node scripts/preparer-hub.mjs paris-11e --maj → GO Telegram · — · suggestion de l’émetteur : Point d'étape attribué, périmètre circonscription 11e–12e, sans confirmer de prise de poste dans le 11e ni de déploiement complet. preparer-hub.mjs paris-11e --maj.
 - statut : qualifiee
 - mis_a_jour_le : 2026-12-23
 
@@ -718,6 +735,6 @@ Types : `apport_documentaire` · `fiche_perimee` · `erreur_factuelle_editoriale
 - preuves : https://cdn.paris.fr/paris/2026/11/10/ca-03-11-2026-tableau-des-deliberations-aorO.pdf (conseil du 10e, 03/11/2026, p. 5, lu par Dot) ; https://cdn.paris.fr/paris/2026/11/10/ca-03-11-2026-liste-des-deliberations_compressed-1-QlMv.pdf (texte du vœu, p. 67)
 - type : apport_documentaire
 - regle : E1/E2
-- action : [qualification automatique 2026-12-23] page éditoriale : data/pages-editoriales/paris.json — bloc concerné (cette_semaine, suivi, collectifs, maj, journal), PR contrôlée par scripts/qa/test-pages-editoriales.mjs → GO par la fusion · — · suggestion de l’émetteur : Jalon de portée d'arrondissement (E1 : pas une mise à jour des seules fiches Aqueduc/Belzunce) dans la section « Des propositions aux suites » de la page Paris, formulé comme proposition rejetée. GO avant publication.
+- action : [instruction 23/12] Intégration proposée à la page Paris (data/pages-editoriales/paris.json) après relecture du tableau des délibérations (p. 5) par SNY : vœu rejeté le 03/11, demande et non décision. Absent de la page servie le 23/12. Non rédigée dans ce lot. · avant : [qualification automatique 2026-12-23] page éditoriale : data/pages-editoriales/paris.json — bloc concerné (cette_semaine, suivi, collectifs, maj, journal), PR contrôlée par scripts/qa/test-pages-editoriales.mjs → GO par la fusion · — · suggestion de l’émetteur : Jalon de portée d'arrondissement (E1 : pas une mise à jour des …
 - statut : qualifiee
 - mis_a_jour_le : 2026-12-23
