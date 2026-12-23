@@ -1,0 +1,27 @@
+{
+  "_meta": {
+    "objet": "Affaires publiées sur la carte pour lesquelles une décision éditoriale ÉCRITE suspend la première fiche (pas de fiche, ou arbitrage en attente). Lu par scripts/lib/couverture-fiches.mjs : une affaire listée ici n'est jamais proposée par le rattrapage automatique ; elle reste visible dans le constat hebdomadaire. Une désignation explicite de l'éditeur (sny-maj-fiches case=<ID> designee=true) lève la réserve pour ce passage.",
+    "regle": "Chaque entrée cite la décision qui la fonde (fichier:ligne). Ajouter ou retirer une entrée est une décision éditoriale (Adrien) ; une entrée incomplète vaut réserve (échec fermé).",
+    "etabli_le": "2026-12-23"
+  },
+  "reserves": [
+    {
+      "case_id": "FR-2026-0013",
+      "motif": "Décision « Conserver plainte ; pas de fiche » : aucune décision judiciaire, « enquêteurs saisis » n'est pas une déclaration du parquet",
+      "reference": "docs/industrialisation/CLOTURE_LOT_01_11.md:25 ; docs/industrialisation/REVUE_GLOBALE_STOCK_2.md:183",
+      "levee": "Source établissant une suite judiciaire, ou décision d'Adrien d'appliquer la règle P (plainte relayée) à cette affaire, puis dispatch designee"
+    },
+    {
+      "case_id": "FR-2026-0026",
+      "motif": "REVIEW — pas de fiche : état « procès » (2021) non étayé, source d'origine inaccessible, antécédents identifiants ; patronyme exposé dans une URL de source (D6)",
+      "reference": "docs/industrialisation/CLOTURE_LOT_01_11.md:27 ; docs/industrialisation/DECISION_PACK.md:224",
+      "levee": "Article d'origine retrouvé et état de la carte corrigé, puis dispatch designee"
+    },
+    {
+      "case_id": "FR-2026-0016",
+      "motif": "Arbitrage d'Adrien en attente : approuver la fiche courte issue du Hub (une source lue en partie) ou attendre une source qui nomme la crèche. Circuit propre : proposer-fiche (matière du Hub), pas une génération",
+      "reference": "docs/industrialisation/DOSSIERS_EDITORIAUX_GO.md:18-59 ; docs/industrialisation/REVUE_GLOBALE_STOCK_2.md:184",
+      "levee": "Décision d'Adrien ; option 1 : node scripts/proposer-fiche.mjs FR-2026-0016 --ecrire puis telegram-v0 nouvelle <id>"
+    }
+  ]
+}

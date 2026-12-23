@@ -23,6 +23,8 @@ import { lireBlocs, etat, TERMINAUX } from '../lib/remontees.mjs';
 import { gardes } from '../lib/social-editorial.mjs';
 import { decompte, neutraliserDecomptes } from '../lib/garde-publique.mjs';
 import { createHash } from 'node:crypto';
+import { affairesSansFiche, constatSansFiche, datesEntreeCarte, ligneConstat, lireReserves, reservesPour } from '../lib/couverture-fiches.mjs';
+import { holdsPour } from '../lib/holds.mjs';
 
 const RACINE = new URL('../../', import.meta.url);
 const lireTxt = (p) => readFileSync(new URL(p, RACINE), 'utf8');
@@ -81,6 +83,17 @@ export function changements() {
   } catch { return null; }
 }
 
+/**
+ * Couverture en fiches (23/12/2026) : affaires publiées sur la carte SANS fiche servie (URL /affaires/<id>/ en 404), depuis quand (git : premier commit de
+ * data/cases.json qui les porte ; historique absent → « non datée »), et pourquoi (HOLD, réserve éditoriale écrite, à rattraper). Lecture seule.
+ */
+export function couvertureFiches({ aujourdhui = jour() } = {}) {
+  try {
+    const liste = affairesSansFiche({ cases: JSON.parse(lireTxt('data/cases.json')), evenements: JSON.parse(lireTxt('data/evenements.json')), holdsFiche: holdsPour('fiche'), reserves: reservesPour(lireReserves()) });
+    return constatSansFiche(liste, { dates: datesEntreeCarte(liste.map((x) => x.case_id), { cwd: fileURLToPath(RACINE) }), aujourdhui });
+  } catch { return null; }
+}
+
 async function mesuresNeon() {
   if (!process.env.NEON_DATABASE_URL) return null;
   try { const { connecter } = await import('../lib/neon.mjs'); const { sql } = connecter(); const { mesurer } = await import('./mesures-production.mjs'); return await mesurer(sql); }
@@ -91,7 +104,7 @@ const ETAPES = ['detectees', 'qualifiees', 'ecartees', 'proposees', 'approuvees'
 const liste = (o, max = 8) => Object.entries(o instanceof Map ? Object.fromEntries(o) : o || {}).sort((a, b) => b[1] - a[1]).slice(0, max).map(([k, v]) => `${k} ${v}`).join(' · ') || '—';
 
 /** Rapport Markdown A–G. Toutes les entrées sont injectables (tests). */
-export function rapport({ reg = vue(), ecarts = verifier({}).ecarts, b = banc(), rm = null, m = null, cov = null, ech = null, chg = null, attendus = DECISIONS_ATTENDUES }) {
+export function rapport({ reg = vue(), ecarts = verifier({}).ecarts, b = banc(), rm = null, m = null, cov = null, ech = null, chg = null, cf = null, attendus = DECISIONS_ATTENDUES }) {
   const cycles = reg.reduce((x, r) => x.set(r.cycle, (x.get(r.cycle) || 0) + 1), new Map());
   const hyp = REGLES.flatMap((r) => (r.hypotheses || []).filter((x) => x.nature === 'hypothese').map((x) => ({ id: r.id, ...x })));
   const L = [`## Rapport éditorial — semaine du ${jour()}`, '', `Doctrine ${VERSION_DOCTRINE} · ${m ? `mesures de production du ${String(m.mesure_le).slice(0, 10)}` : 'mesures de production NON LUES (Neon absent de cet environnement) : toute valeur de production est « n/m »'}`, ''];
@@ -134,6 +147,8 @@ export function rapport({ reg = vue(), ecarts = verifier({}).ecarts, b = banc(),
   const jourC = (() => { try { return readFileSync(new URL('../../.cache-controle.txt', import.meta.url), 'utf8').split(/\r?\n/).filter((l) => /^contrôle des productions :|^défauts de sûreté servis/.test(l)).join(' · '); } catch { return null; } })();
   L.push(`- **Contrôle du jour (site servi, propositions et posts des 3 derniers jours)** : ${jourC ?? 'n/m (contrôle non exécuté dans ce passage)'}`);
   L.push(`- Alertes de sûreté envoyées sur 7 j (historique, possiblement corrigées depuis) : ${m ? `${nm(m.qualite?.constats)} — ${liste(m.qualite?.par_regle || {})}${m.qualite?.ids?.length ? ` — affaires : ${m.qualite.ids.join(', ')}` : ''}` : 'n/m'}`);
+  // Une affaire visible sur la carte sans page de fiche ne doit plus redevenir silencieuse (constat du 23/12 : 15 affaires, URL directes en 404).
+  L.push(`- **Couverture en fiches** : ${cf ? ligneConstat(cf) : 'n/m (constat non calculé)'}${cf?.au_dela?.length ? ` — sans fiche depuis plus de ${cf.seuil} j : ${cf.au_dela.join(', ')}` : ''}`);
   if (ech) L.push(`- **Échantillon de contenus ACCEPTÉS relus par les gardes** (${ech.ids.length}/${ech.servies} fiches servies) : ${ech.ids.join(', ')} — ${ech.anomalies.length ? `**${ech.anomalies.length} anomalie(s)** : ${ech.anomalies.map((a) => `${a.id} (${a.motifs.join(', ')})`).join(' ; ')}` : 'aucune anomalie détectable par les gardes'} ; relecture humaine de ces fiches recommandée (sens, attribution)`);
   L.push('');
 
@@ -174,7 +189,7 @@ export async function collecter({ mesuresFichier = null } = {}) {
   const blocs = lireBlocs(lireTxt('docs/referentiel/REMONTEES.md')).filter((x) => x.id);
   const rm = { ...etat(blocs, jour()), blocs };
   const m = mesuresFichier ? JSON.parse(readFileSync(mesuresFichier, 'utf8')) : await mesuresNeon();
-  return { rm, m, cov: await couverture(), ech: echantillon(fichesServies()), chg: changements() };
+  return { rm, m, cov: await couverture(), ech: echantillon(fichesServies()), chg: changements(), cf: couvertureFiches() };
 }
 
 const direct = /rapport-hebdo\.mjs$/.test(String(process.argv[1] || '').replace(/\\/g, '/'));
