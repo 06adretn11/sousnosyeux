@@ -1,0 +1,40 @@
+{
+  "case_id": "FR-2026-0137",
+  "base_hash": "55a7f154f8e2dd0b",
+  "redige_le": "2026-12-23",
+  "motif": "RM-20261218-04 : trois étapes répètent au futur l'audience du 8 décembre 2026 (article ici du 2 décembre). Ni sa tenue ni son issue ne sont rapportées par une source primaire lue au 23 décembre. Révision : une seule étape, au passé, qui dit ce qui n'est pas établi.",
+  "revision": {
+    "remplacer_etapes": [
+      {
+        "index": 52,
+        "texte_avant": "Selon ici, une audience est annoncée pour le 8 décembre afin d'étudier l'appel du parquet.",
+        "etape": {
+          "date": "2026-12-08",
+          "date_nature": "evenement",
+          "type": "audience",
+          "acteur": "la cour d'appel de Bordeaux",
+          "texte": "Selon ici, dans un article du 2 décembre, une audience était annoncée pour le 8 décembre afin d'étudier l'appel du parquet ; sa tenue et son issue ne sont pas rapportées par les sources lues.",
+          "source": {
+            "url": "https://www.ici.fr/nouvelle-aquitaine/charente-16/soyaux/soyaux-l-instituteur-poursuivi-pour-agressions-sexuelles-sur-des-mineurs-d-une-ecole-maternelle-remis-en-liberte-9373900",
+            "acces": "libre",
+            "media": "ici",
+            "publie_le": "2026-12-02"
+          }
+        },
+        "justification": "Étape au futur alors que la date est passée ; aucune source primaire lue (ici du 16/12 compris) ne rapporte l'issue de l'appel du parquet."
+      }
+    ],
+    "retirer_etapes": [
+      {
+        "index": 55,
+        "texte_avant": "Selon ici, une audience aura lieu le 8 décembre pour étudier l'appel du parquet.",
+        "justification": "Doublon de l'étape 52 (même article ici du 2 décembre, même audience), au futur."
+      },
+      {
+        "index": 56,
+        "texte_avant": "Selon ici, une audience doit se tenir le 8 décembre pour étudier l'appel du parquet.",
+        "justification": "Doublon de l'étape 52 (même article ici du 2 décembre, même audience), au futur."
+      }
+    ]
+  }
+}
