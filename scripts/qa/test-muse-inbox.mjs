@@ -127,7 +127,7 @@ verifie('simple repartage d\'un article DÉJÀ source de la fiche ⇒ REPARTAGE_
 verifie('repartage d\'un article que la fiche ne porte pas ⇒ à examiner par la veille de presse, aucune parole', (await run({ texte: fichierDe([pub('REPART001', { provenance: 'repartage', source_primaire_url: 'https://autre-journal.test/article' })]) })).signaux[0].destination === 'REPARTAGE_ARTICLE_A_EXAMINER');
 verifie('original INACCESSIBLE ⇒ ORIGINAL_INACCESSIBLE : aucune proposition, NON mémorisé (relu au cycle suivant)', parLien.TESTMUSE003.destination === 'ORIGINAL_INACCESSIBLE' && parLien.TESTMUSE003.memoire === undefined);
 verifie('compte NON VÉRIFIÉ ⇒ piste consignée, aucune proposition, original jamais lu', parLien.TESTMUSE004.destination === 'PISTE_COMPTE_NON_VERIFIE' && parLien.TESTMUSE004.identite_compte === 'NON_VERIFIEE' && !parLien.TESTMUSE004.verification.original_lu && parLien.TESTMUSE004.memoire === undefined);
-verifie('annonce sans affaire ⇒ aucune candidate, aucun rattachement forcé, aucune proposition', ['POSITION_GENERALE', 'ANNONCE_TRANSVERSALE_A_EXAMINER'].includes(parLien.TESTMUSE005.destination) && parLien.TESTMUSE005.rattachement.case_id === null && R1.ports._propositions.size === 1);
+verifie('annonce sans affaire (pétition nationale) ⇒ aucune candidate, aucun rattachement forcé, aucune proposition ; au plus une PISTE thématique à qualifier', (['POSITION_GENERALE', 'ANNONCE_TRANSVERSALE_A_EXAMINER'].includes(parLien.TESTMUSE005.destination) || (parLien.TESTMUSE005.destination === 'PISTE_A_QUALIFIER' && parLien.TESTMUSE005.piste?.destination === 'THEMATIQUE')) && parLien.TESTMUSE005.rattachement.case_id === null && R1.ports._propositions.size === 1);
 verifie('permalien invalide dans le fichier ⇒ rejeté et consigné ; le reste traité', R1.enregs[0].rejetees.length === 1 && R1.signaux.length === 5);
 const pasInstagram = await run({ texte: fichierDe([pub('TESTMUSE001', { permalien: 'https://exemple.invalid/p/TESTMUSE001/' })]) });
 verifie('permalien hors instagram.com ⇒ aucun signal (jamais d\'adresse arbitraire suivie)', pasInstagram.signaux.length === 0);
@@ -221,11 +221,48 @@ verifie('REJEU du dépôt contenant la correction : même résultat, toujours vi
 verifie('les trois formes précédentes (`correction_de`, `correction: true`, `erreurs[].type`) ne sont plus reconnues : publication ordinaire (DEJA_TRAITE) ou motif de collecte', (await run({ texte: fichierDe([pub('CORRIGE001', { correction_de: 'https://www.instagram.com/p/CORRIGE001/' })]), jour: '2026-12-12', ports: portsK() })).signaux[0].destination === 'DEJA_TRAITE' && (await run({ texte: fichierDe([pub('CORRIGE001', { correction: true })]), jour: '2026-12-12', ports: portsK() })).signaux[0].destination === 'DEJA_TRAITE' && (await run({ texte: fichierDe([], 'ok', { erreurs: [{ type: 'correction', permalien: 'https://www.instagram.com/p/CORRIGE001/' }] }), jour: '2026-12-12', ports: portsK() })).signaux.length === 0);
 verifie('traçabilité de TOUTE proposition : permalien d\'origine, fichier, commit, sha256 du fichier ; l\'article de la proposition porte aussi le permalien', [...magK.values(), ...R1.ports._propositions.values(), ...magP.values()].every((x) => /^https:\/\/www\.instagram\.com\/(p|reel)\//.test(x.muse.permalien) && x.muse.fichier === 'instagram/2026-12-10.md' && /^[0-9a-f]{40}$/.test(x.muse.commit) && /^[0-9a-f]{64}$/.test(x.muse.sha256_fichier)) && k0.signaux[0].article.url === k0.signaux[0].permalien);
 
-console.log('\nL. ACTIVATION — désactivée par défaut');
+console.log('\nL. ACTIVATION — dans le seul cycle quotidien, secret dédié, jamais ailleurs');
 const wf = existsSync(new URL('../../.github/workflows/', import.meta.url)) ? readdirSync(new URL('../../.github/workflows/', import.meta.url)).filter((f) => /\.ya?ml$/.test(f)) : [];
-verifie('aucun workflow ne passe `--muse-inbox`, `--muse-fichier` ni n\'expose SNY_MUSE_INBOX_TOKEN : l\'étape ne tourne pas tant qu\'elle n\'est pas activée par un GO', wf.length > 0 && wf.every((f) => !/muse-inbox|muse-fichier|SNY_MUSE_INBOX_TOKEN/.test(readFileSync(new URL(`../../.github/workflows/${f}`, import.meta.url), 'utf8'))), `${wf.length} workflow(s)`);
+const wfTxt = Object.fromEntries(wf.map((f) => [f, readFileSync(new URL(`../../.github/workflows/${f}`, import.meta.url), 'utf8')]));
+verifie('seul sny-cycle.yml passe `--muse-inbox` (aucun `--muse-fichier` en CI) et lit SNY_MUSE_INBOX_TOKEN depuis les secrets, dans la seule étape B', wf.length > 0 && Object.entries(wfTxt).every(([f, t]) => f === 'sny-cycle.yml' || !/muse-inbox|muse-fichier|SNY_MUSE_INBOX_TOKEN/.test(t)) && !/muse-fichier/.test(wfTxt['sny-cycle.yml'] ?? '') && (wfTxt['sny-cycle.yml'] ?? '').match(/SNY_MUSE_INBOX_TOKEN: \$\{\{ secrets\.SNY_MUSE_INBOX_TOKEN \}\}/g)?.length === 1 && /maintenance-cycle\.mjs[^\n]*--muse-inbox --muse-jours 14/.test(wfTxt['sny-cycle.yml'] ?? ''), `${wf.length} workflow(s)`);
 const cycle = readFileSync(new URL('../maintenance-cycle.mjs', import.meta.url), 'utf8');
 verifie('dans le cycle : l\'étape exige `--muse-inbox`, est enveloppée (une panne ne l\'arrête pas) et n\'imprime en CI ni résumé, ni légende, ni compte', /const MUSE_INBOX = A\.includes\('--muse-inbox'\)/.test(cycle) && /if \(MUSE_INBOX\) \{\s*try \{ await etapeMuseInbox\(\); \}\s*catch/.test(cycle) && !/console\.log\([^)]*synthese/.test(cycle));
+
+console.log('\nM. RACCORDEMENT 23/12 — pistes, veille, provenance, garde de commune');
+{
+  const r = M.parserFichierMuse(fichierDe([pub('REPRISE01', { provenance: 'reprise' })]));
+  verifie('provenance « reprise » (forme réelle de Muse) lue comme « repartage », plus jamais rejetée', r.ok && r.fichier.publications.length === 1 && r.fichier.publications[0].provenance === 'repartage' && r.rejetees.length === 0, JSON.stringify(r.rejetees));
+  verifie('garde de commune : Paris 15e ≠ Liévin ; Paris ~ Paris 15e ; commune absente ⇒ pas de filtre', !M.communeCompatible('Paris 15e', 'Liévin') && M.communeCompatible('Paris 15e', 'Paris') && M.communeCompatible(null, 'Liévin') && M.communeCompatible('Paris 15e', null));
+  // acte judiciaire sur une affaire publiée ⇒ question remise à la veille de l'affaire (preuve de presse exigée en aval), jamais une publication
+  const v = await run({ texte: fichierDe([pub('VEILLE001', { compte_auteur: 'compte_hors_registre', synthese: "Un compte relaie l'appel interjeté après la mise en examen d'un animateur de l'école maternelle Les Glycines, à Ville-Exemple." })]), originaux: {} });
+  const sv = de(v, 'VEILLE001');
+  verifie('compte hors registre + acte judiciaire sur une affaire publiée ⇒ signal remis à la veille de CETTE affaire, aucune proposition', v.ports._veille.length >= 1 && v.ports._veille.every((x) => x.case_id === ID && x.url.endsWith('/VEILLE001/')) && v.ports._propositions.size === 0, `${sv?.destination} ${JSON.stringify(v.ports._veille)}`);
+  // faux rattachement observé en rejeu réel (« violences volontaires » ≠ établissement « Volontaires ») : la garde de commune l'écarte
+  const ficheV = { ...fiche, case_id: 'TEST-VOLONTAIRES', etablissement: 'École des Volontaires', commune: 'Paris 15e' };
+  const fv = await run({ fiches: [fiche, ficheV], publiques: new Set([ID, 'TEST-VOLONTAIRES']), texte: fichierDe([pub('RIAUMONT1', { compte_auteur: 'compte_hors_registre', synthese: "Un ancien élève d'un internat de Liévin dénonce des violences volontaires ; une plainte a été déposée.", etablissement: 'Internat Exemple', commune: 'Liévin' })]), originaux: {} });
+  const sf = de(fv, 'RIAUMONT1');
+  verifie('« violences volontaires » à Liévin n\'est JAMAIS rattaché à une fiche « Volontaires » de Paris 15e', fv.ports._veille.every((x) => x.case_id !== 'TEST-VOLONTAIRES') && (sf.rattachement?.case_id ?? null) === null && fv.ports._propositions.size === 0, `${sf.destination} ${JSON.stringify(sf.rattachement)} ${JSON.stringify([...fv.ports._pistes.values()].map((p) => p.motif))}`);
+  // mesure institutionnelle sans affaire ⇒ piste (jamais publiée, jamais proposée), idempotente
+  const mi = () => fichierDe([pub('MESURE001', { synthese: "La mairie de Ville-Exemple annonce un audit de tous les accueils périscolaires et une formation annuelle des animateurs.", etablissement: null, commune: 'Ville-Exemple' })]);
+  const ports = mkPorts({ originaux: {} });
+  const m1 = await run({ texte: mi(), ports });
+  const m2 = await run({ texte: mi(), ports });
+  const p1 = [...ports._pistes.values()];
+  verifie('mesure institutionnelle (mairie + audit) ⇒ PISTE_A_QUALIFIER « MESURE_INSTITUTIONNELLE », aucune proposition', de(m1, 'MESURE001').destination === 'PISTE_A_QUALIFIER' && p1.length === 1 && p1[0].motif === 'MESURE_INSTITUTIONNELLE' && p1[0].emetteur.includes('repéré par Muse') && ports._propositions.size === 0, `${de(m1, 'MESURE001').destination} ${JSON.stringify(p1.map((p) => p.motif))}`);
+  verifie('rejeu du même dépôt : même permalien ⇒ DEJA_TRAITE, aucune piste ni notification en double', de(m2, 'MESURE001').destination === 'DEJA_TRAITE' && ports._pistes.size === 1, de(m2, 'MESURE001').destination);
+  // écriture de piste en échec ⇒ non définitif (relu au passage suivant), jamais perdu
+  const pe = mkPorts({ originaux: {} }); pe.ecrirePiste = async () => 'erreur';
+  const e1 = await run({ texte: mi(), ports: pe });
+  verifie('piste non écrite (panne) ⇒ PISTE_NON_ECRITE, non mémorisée : reprise au passage suivant', de(e1, 'MESURE001').destination === 'PISTE_NON_ECRITE' && de(e1, 'MESURE001').memoire === undefined, `${de(e1, 'MESURE001').destination} ${JSON.stringify(de(e1, 'MESURE001').memoire)}`);
+}
+
+  // Requalification manuelle du 23/12 : précision des candidates et pistes reliées aux affaires publiées
+  verifie('type de structure en mot entier : « violence institutionnelle » n\'est pas une « institution »', M.typesDe('une violence institutionnelle').length === 0 && M.typesDe('Institution Saint-Exemple').includes('institution') && M.typesDe('enfants de maternelle').includes('maternelle'));
+  const ficheM = { ...fiche, case_id: 'TEST-SD-MAT', etablissement: 'École maternelle Saint-Exemple', commune: 'Paris 7e' };
+  const ficheI = { ...fiche, case_id: 'TEST-SD-INST', etablissement: 'Institution Saint-Exemple', commune: 'Neuilly-sur-Seine' };
+  const ctxSD = mkCtx({ fiches: [ficheM, ficheI] });
+  verifie('pistes reliées : un nom propre d\'établissement publié écrit dans la publication ⇒ affaire citée (commune compatible), sinon rien', M.fichesCitees({ synthese: 'des cloisons à Saint-Exemple, maternelle', commune: 'Paris' }, ctxSD, new Set(['TEST-SD-MAT', 'TEST-SD-INST'])).includes('TEST-SD-MAT') && M.fichesCitees({ synthese: 'des cloisons dans les écoles', commune: 'Paris' }, ctxSD, new Set(['TEST-SD-MAT'])).length === 0);
+  verifie('état du passage : fichier en retard ⇒ DEFAUT_RACCORDEMENT ; rien de neuf ⇒ AUCUN_NOUVEAU_SIGNAL ; position générale ⇒ LUS_NON_PERTINENTS ; piste ⇒ PERTINENTS_EN_ATTENTE', M.etatMuse({ enregs: [{ resultat: 'EN_RETARD' }], signaux: [] }) === 'DEFAUT_RACCORDEMENT' && M.etatMuse({ enregs: [], signaux: [] }) === 'DEFAUT_RACCORDEMENT' && M.etatMuse({ enregs: [{ resultat: 'LU' }], signaux: [{ destination: 'DEJA_TRAITE' }] }) === 'AUCUN_NOUVEAU_SIGNAL' && M.etatMuse({ enregs: [{ resultat: 'LU' }, { resultat: 'PAS_ENCORE_ATTENDU' }], signaux: [{ destination: 'POSITION_GENERALE' }] }) === 'LUS_NON_PERTINENTS' && M.etatMuse({ enregs: [{ resultat: 'LU' }], signaux: [{ destination: 'PISTE_A_QUALIFIER' }] }) === 'PERTINENTS_EN_ATTENTE' && M.etatMuse({ enregs: [{ resultat: 'LU' }], signaux: [{ destination: 'PISTE_NON_ECRITE' }] }) === 'DEFAUT_RACCORDEMENT');
 
 console.log(ko ? `\n❌ ${ko} vérification(s) en échec` : '\n✅ Lecture Muse et enrichissement : toutes les vérifications passent');
 process.exit(ko ? 1 : 0);

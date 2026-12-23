@@ -240,12 +240,17 @@ export function natureDocument(doc, page, organisme) {
 // 5. CLASSEMENT (déterministe, sans modèle)
 // ---------------------------------------------------------------------
 // Lien thématique : violences et protection des mineurs. « victimes » seul (un incendie, un accident) ne suffit pas.
-const THEME = /(violences?|agressions? sexuel|abus sexuel|atteintes? sexuel|maltraitance|pedocrimin|inceste|harcelement|protection de l'?enfance|periscolaire|\bviols?\b|enfance en danger|recueil de (?:la )?parole|protection de l'?enfant\b|(?:depot|refus) de plaintes?|signalements?|centres? de loisirs|tout[- ]petits|appel a temoins)/;
+// « protection des enfants / des mineurs » (intitulé de la loi du 17/12/2026), antécédents judiciaires, honorabilité, imprescriptibilité : mesuré le 23/12 sur
+// l'archive Muse, ces publications (loi, contrôle des intervenants) sortaient « hors périmètre ».
+const THEME = /(violences?|agressions? sexuel|abus sexuel|atteintes? sexuel|maltraitance|pedocrimin|inceste|harcelement|protection de l'?enfance|periscolaire|\bviols?\b|enfance en danger|recueil de (?:la )?parole|protection de l'?enfant\b|protection des (?:enfants|mineurs)\b|antecedents judiciaires|honorabilite|imprescriptib|(?:depot|refus) de plaintes?|signalements?|centres? de loisirs|tout[- ]petits|droits de l'?enfant|enfants? victimes|cellules? d'ecoute|appel a temoins)/;
 // Thème des FAITS (sans les termes de structure) : exigé pour qu'une publication d'un compte devienne un signal « à confirmer » — nommer un centre de loisirs ne suffit pas.
 const THEME_FAITS = /(violences?|agressions? sexuel|abus sexuel|atteintes? sexuel|maltraitance|pedocrimin|inceste|harcelement|protection de l'?enfan(?:ce|t)\b|\bviols?\b|enfance en danger|recueil de (?:la )?parole|(?:depot|refus) de plaintes?|signalements?|appel a temoins)/;
 // Garde thématique des pistes : le THEME sans « appel à témoins » seul (un appel à témoins pour un objet perdu n'est pas le sujet).
 const THEME_PISTES = new RegExp(THEME.source.replace('|appel a temoins', ''));
 const JUDICIAIRE = /(plainte|mis(?:e)? en examen|garde a vue|ecroue|condamn|proces|audience|tribunal|parquet|enquete|signalement|suspendu)/;
+// Publication Instagram d'un compte suivi : lue par Business Discovery (pilote) OU repérée par Muse (résumé d'une publication, repérage seulement).
+// Mêmes règles de piste et d'« affaire à confirmer » : sans cela, aucune publication Muse ne pouvait devenir une piste (mesuré le 23/12 : 0 sur 55).
+const estInstagram = (doc) => doc?.extraction === 'instagram-business-discovery' || doc?.extraction === 'muse-reperage';
 
 /**
  * Indices d'une affaire nommée dont l'établissement manque au texte. Le résolveur partagé accepte « Paris » pour toute affaire d'un
@@ -294,7 +299,7 @@ export function zonePertinente(doc, organisme) {
   }
   const communal = /^communale:(.+)$/.exec(organisme?.portee || '')?.[1];
   // jamais pour une légende Instagram : « Commune de Tarnos » rattacherait une offre d'emploi du centre de loisirs à l'affaire
-  return communal && doc.extraction !== 'instagram-business-discovery' ? `Commune de ${communal}.\n\n${z}` : z;
+  return communal && !estInstagram(doc) ? `Commune de ${communal}.\n\n${z}` : z;
 }
 
 // Gazetteer de SNY (communes et départements des fiches, couverture des hubs de data/hub-matiere), construit une fois par jeu de fiches.
@@ -309,7 +314,7 @@ export function classer({ doc, page, organisme, fiches, pisteOuverte = false }) 
   const corps = zonePertinente(doc, organisme).normalize('NFKC'); // « 11ᵉ » = « 11e » pour le résolveur aussi
   // Une piste à qualifier ne naît que d'une publication d'un acteur SUIVI : un compte Instagram, ou une publication PROPRE (blog, communiqué, mise à jour de pétition) — jamais d'un article de presse référencé.
   const pistePossible = () => {
-    const ig = doc.extraction === 'instagram-business-discovery';
+    const ig = estInstagram(doc);
     // Hors Instagram : seulement les acteurs qui l'ont explicitement demandé (pistes_propres) ; « article de presse cité » est la norme sur le site d'une association, jamais une piste.
     if (!ig && !(pisteOuverte && organisme?.pistes_propres === true)) return null;
     const piste = pisteDuTexte({ doc, organisme, ctx: contexteTerritoire(fiches) });
@@ -348,7 +353,7 @@ export function classer({ doc, page, organisme, fiches, pisteOuverte = false }) 
   // elle n'est donc pas affectée par la dispersion des indices.
   const pEnsemble = nonPlein ? pistePossible() : null;
   // Diagnostic lisible dans le motif d'un rattachement suspendu d'un document éligible à une piste : combien de structures, y a-t-il un signal public retenu.
-  const diag = nonPlein && (pisteOuverte || doc.extraction === 'instagram-business-discovery') ? `[structures=${structures.size} ; signal public=${pEnsemble ? 'oui' : 'non'}] ` : '';
+  const diag = nonPlein && (pisteOuverte || estInstagram(doc)) ? `[structures=${structures.size} ; signal public=${pEnsemble ? 'oui' : 'non'}] ` : '';
   if (nonPlein && structures.size >= 2) { // STRUCTURES distinctes : une même structure à deux affaires (deux rôles) reste un arbitrage humain
     const p = pEnsemble;
     if (p) return { destination: 'PISTE_A_QUALIFIER', motif: `${MOTIFS_PISTES[p.motif_code]} ; ${p.classement} ; ${structures.size} structures rapprochées par le texte : déclaration d’ensemble, aucun rattachement à une affaire`, case_ids: [], suspendus: [], piste: p, structures_nommees: structures.size };
@@ -361,7 +366,7 @@ export function classer({ doc, page, organisme, fiches, pisteOuverte = false }) 
   if (douteux.length > 10) return { ...classerSansAffaire({ titre, corps, page }), indices_disperses: douteux.length };
   // Publication d'un COMPTE suivi qui nomme, par son ALIAS PROPRE, la structure d'UNE seule affaire (commune présente, rôle de la personne non précisé) : ce n'est pas un
   // rattachement (aucun case_id), c'est un SIGNAL À EXAMINER — une proposition d'information sans bouton, rattachement dit « à confirmer », jamais une affaire forcée.
-  if (doc.extraction === 'instagram-business-discovery' && douteux.length === 1 && (THEME_FAITS.test(aplatir(`${titre} ${corps.slice(0, 3000)}`)) || JUDICIAIRE.test(aplatir(`${titre} ${corps.slice(0, 3000)}`))) && (r.evidence || []).some((e) => e.startsWith(`${douteux[0]} — `) && e.includes('alias d\'établissement'))) {
+  if (estInstagram(doc) && douteux.length === 1 && (THEME_FAITS.test(aplatir(`${titre} ${corps.slice(0, 3000)}`)) || JUDICIAIRE.test(aplatir(`${titre} ${corps.slice(0, 3000)}`))) && (r.evidence || []).some((e) => e.startsWith(`${douteux[0]} — `) && e.includes('alias d\'établissement'))) {
     return { destination: 'AFFAIRE_A_CONFIRMER', motif: 'la publication nomme la structure de cette affaire par son alias propre ; le rôle de la personne mise en cause n\'est pas précisé : rattachement À CONFIRMER, aucun lien établi', case_ids: [], suspendus: douteux, zone: corps };
   }
   if (douteux.length) return { destination: 'RATTACHEMENT_SUSPENDU', motif: `${diag}établissement nommé mais identification incomplète (commune ou rôle) : aucun lien sans arbitrage`, case_ids: [], suspendus: douteux };
@@ -376,7 +381,7 @@ export function classer({ doc, page, organisme, fiches, pisteOuverte = false }) 
   const piste = pistePossible();
   const sans = classerSansAffaire({ titre, corps, page });
   // Hors Instagram, un signal d'affaire possible (structure × fait localisé, sans affaire connue) reste plus spécifique qu'une piste : il garde sa destination.
-  if (piste && !(doc.extraction !== 'instagram-business-discovery' && sans.destination === 'SIGNAL_AFFAIRE_POSSIBLE')) return { destination: 'PISTE_A_QUALIFIER', motif: `${MOTIFS_PISTES[piste.motif_code]} ; ${piste.classement} ; aucun rattachement à une affaire`, case_ids: [], suspendus: [], piste };
+  if (piste && !(!estInstagram(doc) && sans.destination === 'SIGNAL_AFFAIRE_POSSIBLE')) return { destination: 'PISTE_A_QUALIFIER', motif: `${MOTIFS_PISTES[piste.motif_code]} ; ${piste.classement} ; aucun rattachement à une affaire`, case_ids: [], suspendus: [], piste };
   return { ...sans, ...(vois.length ? { indices_disperses: vois.length } : {}) };
 }
 
