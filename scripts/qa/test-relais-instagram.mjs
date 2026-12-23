@@ -58,8 +58,8 @@ const candEvolution = (t0, igT0, { apresIg = true } = {}) => ({ type: 'case_upda
   propose_at: new Date(t0.getTime() + 1 * H), decide_at: new Date(igT0.getTime() + (apresIg ? 1 : -1) * H), evenement_enregistre_at: new Date(igT0.getTime() + (apresIg ? 2 : -1) * H), ps: 'publiée', retire: false });
 
 // PNG minimal VALIDE pour l'en-tête (signature + IHDR 1080×1350) : le test ne rend rien, il vérifie les contrôles qui entourent le rendu.
-function faussePng(graine = 'a') {
-  const ihdr = Buffer.alloc(25); ihdr.writeUInt32BE(13, 0); ihdr.write('IHDR', 4, 'ascii'); ihdr.writeUInt32BE(LARGEUR, 8); ihdr.writeUInt32BE(HAUTEUR, 12); ihdr[16] = 8; ihdr[17] = 2;
+function faussePng(graine = 'a', largeur = LARGEUR, hauteur = HAUTEUR) {
+  const ihdr = Buffer.alloc(25); ihdr.writeUInt32BE(13, 0); ihdr.write('IHDR', 4, 'ascii'); ihdr.writeUInt32BE(largeur, 8); ihdr.writeUInt32BE(hauteur, 12); ihdr[16] = 8; ihdr[17] = 2;
   return Buffer.concat([Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]), ihdr, Buffer.from(`SNY-${graine}`.padEnd(200, '.'))]);
 }
 
@@ -111,7 +111,7 @@ function monde({ t0, igT0 = undefined, candidats = [], ps = {}, retire = {} } = 
     supprimerPost: async (id) => { w.appelsBuffer.push({ op: 'supprimerPost', id }); const p = w.posts.find((x) => x.id === id); if (p?.status === 'sent') throw new ErreurBuffer('refus', 'déjà publié'); w.posts = w.posts.filter((x) => x.id !== id); return true; },
   };
   w.image = {
-    rendre: async ({ html }) => { if (w.pannes.rendu) throw new Error('le texte ne tient pas dans le gabarit'); w.rendus++; w.dernierHtml = html; return { png: faussePng(sha256(html).slice(0, 8)), fit: { k: 1, contexte: true } }; },
+    rendre: async ({ html, largeur, hauteur }) => { if (w.pannes.rendu) throw new Error('le texte ne tient pas dans le gabarit'); w.rendus++; w.dernierHtml = html; return { png: faussePng(sha256(html).slice(0, 8), largeur, hauteur), fit: { k: 1, contexte: true } }; },
     publier: async ({ chemin, png }) => { if (w.pannes.hebergement) throw new Error('dépôt du média refusé (HTTP 403)'); const url = urlMedia('06adretn11/sousnosyeux', chemin); w.medias.set(url, { status: 200, contentType: 'image/png', png }); return { url }; },
     lire: async (url) => w.medias.get(url) ?? { status: 404, contentType: 'text/html', png: Buffer.alloc(0) },
   };
@@ -341,8 +341,8 @@ console.log('\nF. Publication : un GO Instagram valide → UN post Instagram, ri
   await enregistrerDecision({ port: wx.port, action: 'XF', cle: px.proposal_id.slice(0, 8), now, actif: true });
   const dx2 = deps(wx, new Date(now.getTime() + 6e4)); await executerCycle(dx2); await cycleInstagram(dx2);
   verifie('2. GO X + Facebook donné, aucun GO Instagram → X et Facebook partent, AUCUN post Instagram', wx.creations('x') === 1 && wx.creations('facebook') === 1 && wx.creations('instagram') === 0 && igProps(wx)[0].decision === null);
-  verifie('2b. X et Facebook portent le MÊME visuel que la proposition Instagram (même URL, même fichier), avec son texte alternatif ; aucun ne passe par le canal Instagram',
-    wx.appelsBuffer.filter((a) => a.op === 'creerPost').every((a) => a.imageUrl === igProps(wx)[0].identite.canaux.instagram.image.url && !!a.altText && a.channelId !== 'chI') && wx.rendus === 1, `rendus=${wx.rendus}`);
+  verifie('2b. Facebook porte le MÊME visuel portrait que la proposition Instagram (même URL, même fichier) ; X porte SA composition paysage ; texte alternatif joint ; aucun ne passe par le canal Instagram',
+    wx.appelsBuffer.filter((a) => a.op === 'creerPost').every((a) => a.imageUrl === (a.canal === 'x' ? px.identite.image_x?.url : igProps(wx)[0].identite.canaux.instagram.image.url) && !!a.altText && a.channelId !== 'chI') && wx.rendus === 2, `rendus=${wx.rendus}`);
   // GO Instagram valide
   const wg = prepare(); await executerCycle(deps(wg, now)); await cycleInstagram(deps(wg, now));
   await decisionIG(wg, 'I', 0, now);
@@ -498,22 +498,22 @@ console.log('\nI. UN message pour les trois réseaux : le visuel, les textes Fac
   const xfDe = (w) => w.props.find((p) => !p.event_key.includes('#instagram:'));
   const w = prepare(); await executerCycle(joint(w, now)); await cycleInstagram(joint(w, now));
   const xf = xfDe(w), ig = igProps(w)[0], msgs = propositionsTg(w);
-  verifie('I1. UN seul message et UN seul visuel pour l’événement : Instagram n’envoie pas de second message', msgs.length === 1 && w.photos.length === 1 && w.props.length === 2, JSON.stringify([msgs.length, w.photos.length, w.props.length]));
+  verifie('I1. UN seul message et UN seul visuel pour l’événement : Instagram n’envoie pas de second message', msgs.length === 1 && w.photos.length === 2 && w.props.length === 2, JSON.stringify([msgs.length, w.photos.length, w.props.length]));
   const m = msgs[0], igTexte = ig?.identite.canaux.instagram.texte ?? '';
   verifie('I2. le message porte les trois textes EXACTS : Facebook, Instagram et X', sansHtml(m.texte).includes(xf.texte_facebook) && sansHtml(m.texte).includes(igTexte) && sansHtml(m.texte).includes(xf.texte_x) && /<b>Instagram<\/b>/.test(m.texte));
   const b = m.markup.inline_keyboard;
   verifie('I3. UNE ligne de boutons « GO Facebook · GO Instagram · GO X » (aucun « Refuser ») ; GO Instagram porte l’identifiant de la proposition Instagram', b.length === 1 && b[0].map((x) => x.text).join() === 'GO Facebook,GO Instagram,GO X' && b[0][1].callback_data === `sny:SG:I:${ig.proposal_id.slice(0, 8)}` && b[0][0].callback_data === `sny:SG:F:${xf.proposal_id.slice(0, 8)}` && b[0][2].callback_data === `sny:SG:X:${xf.proposal_id.slice(0, 8)}`, JSON.stringify(b));
-  verifie('I4. le MÊME visuel (même fichier, même empreinte) pour les trois réseaux, rendu UNE seule fois', ig.identite.canaux.instagram.image.url === xf.identite.image.url && ig.identite.canaux.instagram.image.sha256 === xf.identite.image.sha256 && w.rendus === 1 && w.photos[0].url === xf.identite.image.url);
+  verifie('I4. le MÊME visuel portrait (même fichier, même empreinte) pour Facebook et Instagram, la composition paysage pour X ; chacun rendu UNE seule fois', ig.identite.canaux.instagram.image.url === xf.identite.image.url && ig.identite.canaux.instagram.image.sha256 === xf.identite.image.sha256 && w.rendus === 2 && w.photos[0].url === xf.identite.image.url && w.photos[1].url === xf.identite.image_x?.url);
   verifie('I5. les deux propositions portent le MÊME numéro de message Telegram (aucun renvoi) et la marque « commune »', xf.telegram_message_id > 0 && xf.telegram_message_id === ig.telegram_message_id && xf.identite.commun === true && ig.identite.commun === true);
   await executerCycle(joint(w, plus(6e4))); await cycleInstagram(joint(w, plus(6e4)));
-  verifie('I6. cycles répétés : ni nouveau message, ni nouveau visuel, ni nouvelle proposition', propositionsTg(w).length === 1 && w.photos.length === 1 && w.props.length === 2 && w.rendus === 1);
+  verifie('I6. cycles répétés : ni nouveau message, ni nouveau visuel, ni nouvelle proposition', propositionsTg(w).length === 1 && w.photos.length === 2 && w.props.length === 2 && w.rendus === 2);
   // GO indépendants : Instagram, puis X ; Facebook, sans GO, n'est jamais publié
   const ri = await enregistrerDecision({ port: w.port, action: 'I', cle: ig.proposal_id.slice(0, 8), now: plus(10 * 6e4), actif: true });
   await executerCycle(joint(w, plus(15 * 6e4))); await cycleInstagram(joint(w, plus(15 * 6e4)));
   verifie('I7. GO Instagram seul → UN post Instagram (légende exacte, visuel du message), rien sur X ni Facebook', ri.issue === 'enregistree' && w.creations('instagram') === 1 && w.creations() === 1 && w.appelsBuffer.find((a) => a.op === 'creerPost').texte === igTexte && w.appelsBuffer.find((a) => a.op === 'creerPost').imageUrl === xf.identite.image.url);
   const rx = await enregistrerDecision({ port: w.port, action: 'X', cle: xf.proposal_id.slice(0, 8), now: plus(20 * 6e4), actif: true });
   await executerCycle(joint(w, plus(25 * 6e4))); await cycleInstagram(joint(w, plus(25 * 6e4)));
-  verifie('I8. GO X ensuite sur le même message → UN post X avec le même visuel ; Facebook, sans GO, n’est jamais publié', rx.issue === 'enregistree' && w.creations() === 2 && w.creations('x') === 1 && w.creations('facebook') === 0 && w.appelsBuffer.filter((a) => a.op === 'creerPost').every((a) => a.imageUrl === xf.identite.image.url));
+  verifie('I8. GO X ensuite sur le même message → UN post X avec le même visuel ; Facebook, sans GO, n’est jamais publié', rx.issue === 'enregistree' && w.creations() === 2 && w.creations('x') === 1 && w.creations('facebook') === 0 && w.appelsBuffer.filter((a) => a.op === 'creerPost').every((a) => a.imageUrl === (a.canal === 'x' ? xf.identite.image_x?.url : xf.identite.image.url)));
   // Instagram hors périmètre (fiche approuvée avant le point de départ du canal) : le message ne l'offre pas
   const wh = monde({ t0, igT0, candidats: [candNouvelle(t0, igT0, { approuveeApresIg: false })] }); await executerCycle(joint(wh, now)); await cycleInstagram(joint(wh, now));
   verifie('I9. événement hors périmètre d’Instagram : message X / Facebook sans Instagram (deux boutons), aucune proposition Instagram', propositionsTg(wh).length === 1 && propositionsTg(wh)[0].markup.inline_keyboard[0].length === 2 && igProps(wh).length === 0 && !/<b>Instagram<\/b>/.test(propositionsTg(wh)[0].texte));
@@ -526,9 +526,9 @@ console.log('\nI. UN message pour les trois réseaux : le visuel, les textes Fac
   verifie('I11. (point de départ) deux anciens messages, deux propositions ouvertes', propositionsTg(wr).length === 2 && wr.props.length === 2);
   await executerCycle({ ...joint(wr, plus(6e4)), reproposer: new Set([KEY_NOUVELLE]) }); await cycleInstagram(joint(wr, plus(6e4)));
   const anciennes = wr.props.slice(0, 2), nouvelles = wr.props.slice(2), nm = propositionsTg(wr).slice(2), dernier = nm[nm.length - 1];
-  verifie('I12. reproposition : les deux anciennes sont refermées « remplacee » SANS décision ; UNE proposition commune X / Facebook + UNE Instagram les remplacent, dans UN seul envoi (un visuel, les textes — éventuellement sur deux messages si la taille l’exige —, les trois boutons sur le dernier)', anciennes.every((p) => !p.decision && /^remplacee:/.test(p.resolution ?? '')) && nouvelles.length === 2 && wr.photos.length === 3 && nm.length >= 1 && nm.slice(0, -1).every((x) => !x.markup) && dernier.markup.inline_keyboard[0].length === 3 && /Remplace les propositions/.test(nm.map((x) => x.texte).join(" ")) && nouvelles.some((p) => p.event_key.includes('#commun:')) && nouvelles.some((p) => p.event_key.includes('#instagram:')) && wr.rendus === 1, JSON.stringify(wr.props.map((p) => [p.event_key.slice(-22), p.resolution?.slice(0, 9) ?? null])));
+  verifie('I12. reproposition : les deux anciennes sont refermées « remplacee » SANS décision ; UNE proposition commune X / Facebook + UNE Instagram les remplacent, dans UN seul envoi (un visuel, les textes — éventuellement sur deux messages si la taille l’exige —, les trois boutons sur le dernier)', anciennes.every((p) => !p.decision && /^remplacee:/.test(p.resolution ?? '')) && nouvelles.length === 2 && wr.photos.length === 5 && nm.length >= 1 && nm.slice(0, -1).every((x) => !x.markup) && dernier.markup.inline_keyboard[0].length === 3 && /Remplace les propositions/.test(nm.map((x) => x.texte).join(" ")) && nouvelles.some((p) => p.event_key.includes('#commun:')) && nouvelles.some((p) => p.event_key.includes('#instagram:')) && wr.rendus === 2, JSON.stringify(wr.props.map((p) => [p.event_key.slice(-22), p.resolution?.slice(0, 9) ?? null])));
   await executerCycle({ ...joint(wr, plus(12e4)), reproposer: new Set([KEY_NOUVELLE]) }); await cycleInstagram(joint(wr, plus(12e4)));
-  verifie('I13. la reproposition ne se répète pas (cycles suivants : rien de plus)', wr.props.length === 4 && wr.photos.length === 3);
+  verifie('I13. la reproposition ne se répète pas (cycles suivants : rien de plus)', wr.props.length === 4 && wr.photos.length === 5);
   const ancienClic = await enregistrerDecision({ port: wr.port, action: 'I', cle: anciennes[1].proposal_id.slice(0, 8), now: plus(15e4), actif: true });
   verifie('I14. un clic sur le bouton d’un ANCIEN message remplacé n’enregistre rien (« expirée »), aucun post', ancienClic.issue === 'expiree' && wr.creations() === 0);
 }
@@ -549,13 +549,13 @@ console.log('\nJ. X seul : la rédaction de X devient publiable APRÈS la propos
   await executerCycle(joint(w, plus(120e3), { reproposer: nomme }));
   const xs = w.props.find((p) => p.event_key.includes('#x:'));
   const m2 = propositionsTg(w)[1];
-  verifie('J2. X devenu publiable : UNE proposition « X seul » (clé #x:, canal X), même visuel (aucun nouveau rendu), un seul bouton « GO X »', !!xs && xs.canaux_proposes.join() === 'x' && xs.texte_facebook === null && xs.identite.image.url === xf.identite.image.url && w.rendus === 1 && m2?.markup.inline_keyboard.flat().length === 1 && m2.markup.inline_keyboard[0][0].text === 'GO X' && /X seul/.test(m2.texte), JSON.stringify(w.props.map((p) => p.event_key.slice(-18))));
+  verifie('J2. X devenu publiable : UNE proposition « X seul » (clé #x:, canal X), même visuel (aucun nouveau rendu), un seul bouton « GO X »', !!xs && xs.canaux_proposes.join() === 'x' && xs.texte_facebook === null && xs.identite.image.url === xf.identite.image.url && xs.identite.image_x?.url === xf.identite.image_x?.url && w.rendus === 2 && m2?.markup.inline_keyboard.flat().length === 1 && m2.markup.inline_keyboard[0][0].text === 'GO X' && /X seul/.test(m2.texte), JSON.stringify(w.props.map((p) => p.event_key.slice(-18))));
   await executerCycle(joint(w, plus(180e3), { reproposer: nomme }));
   verifie('J3. cycles suivants : pas de seconde proposition X', w.props.filter((p) => p.event_key.includes('#x:')).length === 1 && propositionsTg(w).length === 2);
   const rx = await enregistrerDecision({ port: w.port, action: 'X', cle: xs.proposal_id.slice(0, 8), now: plus(240e3), actif: true });
   await executerCycle(joint(w, plus(15 * 6e4), { reproposer: nomme }));
   const postX = w.appelsBuffer.find((a) => a.op === 'creerPost' && a.canal === 'x');
-  verifie('J4. GO X → UN post X, texte exact de la proposition, avec le visuel', rx.issue === 'enregistree' && w.creations('x') === 1 && postX?.texte === xs.texte_x && postX?.imageUrl === xf.identite.image.url, JSON.stringify([rx.issue, w.creations('x')]));
+  verifie('J4. GO X → UN post X, texte exact de la proposition, avec le visuel', rx.issue === 'enregistree' && w.creations('x') === 1 && postX?.texte === xs.texte_x && postX?.imageUrl === xf.identite.image_x?.url, JSON.stringify([rx.issue, w.creations('x')]));
   const wn = prepare();
   await executerCycle(joint(wn, now, { canauxConfigures: ['facebook'] }));
   await executerCycle(joint(wn, plus(120e3)));

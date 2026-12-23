@@ -102,7 +102,7 @@ for (const id of autres) {
   const a = composerEvenement(cand(id), base), b = composerEvenement(cand(id), avec);
   const sa = specPartagee(cand(id), base), sb = specPartagee(cand(id), avec);
   comparees++;
-  if (JSON.stringify(a.canaux) !== JSON.stringify(b.canaux) || (sa.spec && empreinteSpec(sa.spec) !== empreinteSpec(sb.spec)) || (sb.spec && sb.spec.gabarit)) differentes.push(id);
+  if (JSON.stringify(a.canaux) !== JSON.stringify(b.canaux) || (sa.spec && empreinteSpec(sa.spec) !== empreinteSpec(sb.spec)) || (sb.spec && sb.spec.gabarit !== GABARIT_VISUEL)) differentes.push(id);
 }
 verifie(`${comparees} affaires non listées : textes X / Facebook et visuel identiques, gabarit standard ${GABARIT_VISUEL}`, comparees > 0 && !differentes.length, differentes.join(', '));
 const sans = composerEvenement(cand(ID), base);

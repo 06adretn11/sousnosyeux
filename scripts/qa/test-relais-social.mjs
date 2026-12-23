@@ -116,7 +116,7 @@ function monde({ t0, candidats = [], exclusions = [], ps = {}, retire = {}, fich
   };
   // Rendu, hébergement et relecture distante SIMULÉS (le rendu réel par un navigateur est vérifié à part : essai-rendu-instagram.mjs). Rendu déterministe : même HTML ⇒ mêmes octets.
   w.image = {
-    rendre: async ({ html }) => { if (w.pannes.rendu) throw new Error('le texte ne tient pas dans le gabarit'); w.rendus++; return { png: faussePng(sha256(html).slice(0, 8)), fit: { k: 1, contexte: true } }; },
+    rendre: async ({ html, largeur, hauteur }) => { if (w.pannes.rendu) throw new Error('le texte ne tient pas dans le gabarit'); w.rendus++; return { png: faussePng(sha256(html).slice(0, 8), largeur, hauteur), fit: { k: 1, contexte: true } }; },
     publier: async ({ chemin, png }) => { if (w.pannes.hebergement) throw new Error('dépôt du média refusé (HTTP 403)'); const url = urlMedia('06adretn11/sousnosyeux', chemin); w.medias.set(url, { status: 200, contentType: 'image/png', png }); return { url }; },
     lire: async (url) => w.medias.get(url) ?? { status: 404, contentType: 'text/html', png: Buffer.alloc(0) },
   };
@@ -126,8 +126,8 @@ function monde({ t0, candidats = [], exclusions = [], ps = {}, retire = {}, fich
 }
 
 // PNG minimal VALIDE pour l'en-tête (signature + IHDR 1080×1350) : le test ne rend rien, il vérifie les contrôles qui entourent le rendu.
-function faussePng(graine = 'a') {
-  const ihdr = Buffer.alloc(25); ihdr.writeUInt32BE(13, 0); ihdr.write('IHDR', 4, 'ascii'); ihdr.writeUInt32BE(LARGEUR, 8); ihdr.writeUInt32BE(HAUTEUR, 12); ihdr[16] = 8; ihdr[17] = 2;
+function faussePng(graine = 'a', largeur = LARGEUR, hauteur = HAUTEUR) {
+  const ihdr = Buffer.alloc(25); ihdr.writeUInt32BE(13, 0); ihdr.write('IHDR', 4, 'ascii'); ihdr.writeUInt32BE(largeur, 8); ihdr.writeUInt32BE(hauteur, 12); ihdr[16] = 8; ihdr[17] = 2;
   return Buffer.concat([Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]), ihdr, Buffer.from(`SNY-${graine}`.padEnd(200, '.'))]);
 }
 const env = (t0, extra = {}) => ({ SNY_DIFFUSION_ACTIVE: '1', SNY_DIFFUSION_MODE: 'review', SNY_DIFFUSION_DEPUIS: t0.toISOString(), ...extra });
@@ -525,13 +525,15 @@ console.log('\nG. Visuel commun X · Facebook · Instagram, texte X court, meill
   const p = w.props[0], im = p.identite?.image, msg = propositions(w)[0];
   verifie('G1. la proposition porte UN visuel hébergé et relu : HTTPS, 1080×1350, < 5 Mo, empreinte du contenu, spécification et gabarit (couverts par le GO)', !!im && /^https:\/\//.test(im.url) && im.largeur === LARGEUR && im.hauteur === HAUTEUR && /^[0-9a-f]{64}$/.test(im.sha256) && im.octets < 5 * 1024 * 1024 && !!im.spec_hash && !!im.gabarit, JSON.stringify(im));
   verifie('G1b. l’empreinte de CHAQUE canal couvre le visuel (autre visuel ⇒ autre empreinte)', p.identite.canaux.x.empreinte !== p.identite.canaux.facebook.empreinte && w.props.length === 1 && !!p.empreinte_x && !!p.empreinte_facebook);
-  verifie('G2. aperçu Telegram : le visuel EXACT part d’abord (photo), puis le message — compteur X, textes intégraux, adresse du visuel, texte alternatif', w.photos.length === 1 && w.photos[0].url === im.url && /\/280 car\./.test(msg.texte) && msg.texte.includes(im.url) && /Texte alternatif joint/.test(msg.texte) && sansHtml(msg.texte).includes(p.texte_x) && sansHtml(msg.texte).includes(p.texte_facebook), msg.texte.slice(0, 200));
+  const imX = p.identite?.image_x;
+  verifie('G1c. X porte SA composition paysage (1600×900, même gabarit sny-v2, autre spécification) — jamais un recadrage du portrait', !!imX && imX.largeur === 1600 && imX.hauteur === 900 && imX.gabarit === im.gabarit && imX.spec_hash !== im.spec_hash && /^[0-9a-f]{64}$/.test(imX.sha256), JSON.stringify(imX));
+  verifie('G2. aperçu Telegram : les visuels EXACTS partent d’abord (portrait puis X), puis le message — compteur X, textes intégraux, adresses des visuels, texte alternatif', w.photos.length === 2 && w.photos[0].url === im.url && w.photos[1].url === imX?.url && /\/280 car\./.test(msg.texte) && msg.texte.includes(im.url) && /paysage X 1600×900/.test(msg.texte) && /Texte alternatif joint/.test(msg.texte) && sansHtml(msg.texte).includes(p.texte_x) && sansHtml(msg.texte).includes(p.texte_facebook), msg.texte.slice(0, 200));
   verifie('G3. le texte Facebook proposé est STRICTEMENT celui d’avant l’évolution (fixture figée, composée par main avant le visuel partagé)', p.texte_facebook === FB_FIGE['FR-2026-0146 nouvelle'].texte);
   verifie('G4. texte X : « lieu : fait (selon média). réserve », l’adresse de l’article (pied compact : la ligne « Source : » ne tient pas), puis « A suivre sur SNY : fiche » — une ligne chacun ; ≤ 280 (comptage pondéré)', /^Montpellier · .+ \(selon Actu\.fr\)\. .*ne vaut pas culpabilité\.\nhttps:\/\/actu\.fr\/\S+\nA suivre sur SNY : https:\/\/sousnosyeux\.org\/affaires\/fr-2026-0146\/\S*$/s.test(p.texte_x) && !/\n\n/.test(p.texte_x) && poidsX(p.texte_x) <= 280, p.texte_x);
   await go(w, 'XF');
   await executerCycle(deps(w, apres(15)));
   const pX = w.appelsBuffer.find((a) => a.op === 'creerPost' && a.canal === 'x'), pF = w.appelsBuffer.find((a) => a.op === 'creerPost' && a.canal === 'facebook');
-  verifie('G5. le MÊME visuel (même adresse, même fichier) est joint aux posts X et Facebook, avec son texte alternatif dérivé du contenu validé', pX?.imageUrl === im.url && pF?.imageUrl === im.url && !!im.alt && pX.altText === im.alt && pF.altText === im.alt && w.rendus === 1 && w.medias.size === 1, JSON.stringify({ x: pX?.imageUrl, f: pF?.imageUrl, rendus: w.rendus }));
+  verifie('G5. chaque post part avec LE visuel validé de son réseau (Facebook : portrait ; X : paysage), avec le texte alternatif dérivé du contenu validé ; deux rendus, deux fichiers', pX?.imageUrl === imX?.url && pF?.imageUrl === im.url && !!im.alt && pX.altText === im.alt && pF.altText === im.alt && w.rendus === 2 && w.medias.size === 2, JSON.stringify({ x: pX?.imageUrl, f: pF?.imageUrl, rendus: w.rendus }));
   verifie('G6. texte Facebook posté = fixture figée ; texte X posté = celui de la proposition', pF.texte === FB_FIGE['FR-2026-0146 nouvelle'].texte && pX.texte === p.texte_x);
 
   // --- E7 : GO distincts par réseau, chacun avec le visuel
@@ -578,7 +580,7 @@ console.log('\nG. Visuel commun X · Facebook · Instagram, texte X court, meill
   await executerCycle(deps(wph, now));
   verifie('G11b. photo Telegram refusée → proposition conservée, message NON envoyé (il part, une seule fois, au passage suivant)', wph.props.length === 1 && wph.props[0].telegram_message_id == null && propositions(wph).length === 0);
   wph.pannes.photo = false; await executerCycle(deps(wph, apres(1))); await executerCycle(deps(wph, apres(2)));
-  verifie('G11c. passage suivant : UN message, UNE photo, aucun doublon', propositions(wph).length === 1 && wph.photos.length === 1);
+  verifie('G11c. passage suivant : UN message, UNE série de visuels (portrait + X), aucun doublon', propositions(wph).length === 1 && wph.photos.length === 2);
 
   // --- E12 : GO périmé ⇒ rien n'est envoyé, l'échec est remonté, la proposition est CONSERVÉE (résolue, jamais effacée)
   const perime = async (nom, alterer, motif) => {
@@ -657,22 +659,22 @@ console.log('\nH. Pare-feu éditorial (1 changement judiciaire + 1 prise de paro
   await executerCycle({ ...deps(wR, apresR(1)), reproposer: new Set([cle]) });
   const [vieille, neuve] = wR.props;
   verifie('H15. événement nommé : la proposition antérieure est REFERMÉE sans décision (« remplacee ») et une proposition commune AVEC visuel la remplace', wR.props.length === 2 && vieille.decision === null && /^remplacee:/.test(vieille.resolution ?? '') && neuve.event_key === `${cle}#commun:${vieille.proposal_id.slice(0, 8)}` && !!neuve.identite.image && neuve.canaux_proposes.join() === 'x,facebook', JSON.stringify(wR.props.map((p) => [p.event_key, p.resolution])));
-  verifie('H16. la remplaçante est envoyée avec le visuel exact (photo puis message) ; textes X et Facebook = ceux de la proposition normale', wR.photos.length === 1 && propositions(wR).length === 1 && neuve.texte_facebook === lire('scripts/qa/fixtures/facebook-textes-figes.json')['FR-2026-0146 nouvelle'].texte && propositions(wR)[0].texte.includes(`Remplace la proposition ${vieille.proposal_id.slice(0, 8)}`));
+  verifie('H16. la remplaçante est envoyée avec les visuels exacts (portrait + X, puis message) ; textes X et Facebook = ceux de la proposition normale', wR.photos.length === 2 && propositions(wR).length === 1 && neuve.texte_facebook === lire('scripts/qa/fixtures/facebook-textes-figes.json')['FR-2026-0146 nouvelle'].texte && propositions(wR)[0].texte.includes(`Remplace la proposition ${vieille.proposal_id.slice(0, 8)}`));
   const reproposable = JSON.parse(readFileSync(join(racine, 'data/relais-reproposer.json'), 'utf8'));
   verifie('H16b. data/relais-reproposer.json : liste explicite de clés d’événement valides (aucun joker)', Array.isArray(reproposable.evenements) && reproposable.evenements.every((k) => /^(new_case\|FR-\d{4}-\d{4}|case_update\|FR-\d{4}-\d{4}\|[a-z0-9-]+)$/.test(k)), JSON.stringify(reproposable));
   await executerCycle({ ...deps(wR, apresR(2)), reproposer: new Set([cle]) }); await executerCycle({ ...deps(wR, apresR(3)), reproposer: new Set([cle]) });
-  verifie('H17. passages répétés : ni doublon, ni second message', wR.props.length === 2 && propositions(wR).length === 1 && wR.photos.length === 1);
+  verifie('H17. passages répétés : ni doublon, ni second message', wR.props.length === 2 && propositions(wR).length === 1 && wR.photos.length === 2);
   const clicVieux = await enregistrerDecision({ port: wR.port, action: 'XF', cle: vieille.proposal_id.slice(0, 8), now: apresR(5), actif: true });
   verifie('H18. un clic sur l’ancienne proposition refermée n’enregistre AUCUNE décision', clicVieux.issue === 'expiree' && vieille.decision === null);
   await enregistrerDecision({ port: wR.port, action: 'XF', cle: neuve.proposal_id.slice(0, 8), now: apresR(10), actif: true });
   await executerCycle({ ...deps(wR, apresR(30)), reproposer: new Set([cle]) });
-  verifie('H19. GO sur la remplaçante : X et Facebook partent AVEC le visuel ; le journal porte la clé de la remplaçante', wR.creations() === 2 && wR.appelsBuffer.filter((a) => a.op === 'creerPost').every((a) => a.imageUrl === neuve.identite.image.url) && wR.ledger.every((l) => l.event_key === neuve.event_key), JSON.stringify(wR.ledger.map((l) => l.event_key)));
+  verifie('H19. GO sur la remplaçante : X et Facebook partent AVEC le visuel ; le journal porte la clé de la remplaçante', wR.creations() === 2 && wR.appelsBuffer.filter((a) => a.op === 'creerPost').every((a) => a.imageUrl === (a.canal === 'x' ? neuve.identite.image_x.url : neuve.identite.image.url)) && wR.ledger.every((l) => l.event_key === neuve.event_key), JSON.stringify(wR.ledger.map((l) => l.event_key)));
   // remplaçante dont le message n'est pas parti (photo Telegram refusée) : renvoyée au passage suivant, une seule fois
   const wP = await anterieure(); wP.pannes.photo = true;
   await executerCycle({ ...deps(wP, apresR(1)), reproposer: new Set([cle]) });
   const sansMessage = wP.props.length === 2 && wP.props[1].telegram_message_id == null && propositions(wP).length === 0;
   wP.pannes.photo = false; await executerCycle({ ...deps(wP, apresR(2)), reproposer: new Set([cle]) }); await executerCycle({ ...deps(wP, apresR(3)), reproposer: new Set([cle]) });
-  verifie('H20. remplaçante créée mais non envoyée (photo refusée) : renvoyée au passage suivant, une seule fois', sansMessage && propositions(wP).length === 1 && wP.photos.length === 1);
+  verifie('H20. remplaçante créée mais non envoyée (photo refusée) : renvoyée au passage suivant, une seule fois', sansMessage && propositions(wP).length === 1 && wP.photos.length === 2);
   // 15/12/2026 (FR-2026-0154, c3a989dd) : une proposition d'ORIGINE déjà « commune » (visuel, drapeau commun — cas de toutes les propositions récentes), ouverte et jamais décidée,
   // est elle aussi REMPLACÉE quand l'événement est nommé ; non nommé, rien ne change ; la remplaçante n'est jamais remplacée à son tour.
   const recente = async () => { const w = monde({ t0: t0R, candidats: [candNouvelle(t0R)] }); await executerCycle(deps(w, nowR)); w.photos.length = 0; w.telegram.length = 0; w.rendus = 0; return w; };
@@ -683,7 +685,7 @@ console.log('\nH. Pare-feu éditorial (1 changement judiciaire + 1 prise de paro
   const origine = wN.props[0];
   await executerCycle({ ...deps(wN, apresR(1)), reproposer: new Set([cle]) });
   verifie('H20c. proposition commune récente, ouverte, jamais décidée, événement NOMMÉ : refermée « remplacee » sans décision, UNE remplaçante (#commun:) envoyée avec le visuel',
-    wN.props.length === 2 && origine.decision === null && /^remplacee:/.test(origine.resolution ?? '') && wN.props[1].event_key === `${cle}#commun:${origine.proposal_id.slice(0, 8)}` && propositions(wN).length === 1 && wN.photos.length === 1,
+    wN.props.length === 2 && origine.decision === null && /^remplacee:/.test(origine.resolution ?? '') && wN.props[1].event_key === `${cle}#commun:${origine.proposal_id.slice(0, 8)}` && propositions(wN).length === 1 && wN.photos.length === 2,
     JSON.stringify(wN.props.map((p) => [p.event_key, p.resolution])));
   await executerCycle({ ...deps(wN, apresR(2)), reproposer: new Set([cle]) });
   verifie('H20d. passage suivant : la remplaçante n’est pas remplacée à son tour (aucune boucle, aucun second message)', wN.props.length === 2 && propositions(wN).length === 1);
@@ -726,8 +728,8 @@ console.log('\nF. Aucun contournement : seuls les chemins protégés atteignent 
   parcourir('scripts'); parcourir('.github/workflows'); parcourir('workers'); parcourir('web/src');
   const appelants = (motif) => fichiers.filter((f) => motif.test(readFileSync(join(racine, f), 'utf8'))).sort();
   verifie('createPost n’est appelé que par le flux idempotent (diffusion-flux) ; plus aucune sonde de création', appelants(/\.creerPost\(/).join() === 'scripts/lib/diffusion-flux.mjs', appelants(/\.creerPost\(/).join());
-  // Deux appelants, tous deux des RELAIS REVIEW soumis à un GO humain : X / Facebook (relais-social) et Instagram (relais-instagram, proposition et GO propres). Aucun troisième.
-  verifie('diffuserCanal n’est appelé que depuis le relais REVIEW (relais-social) et le relais REVIEW Instagram (relais-instagram)', appelants(/[^a-zA-Z]diffuserCanal\(/).filter((f) => f !== 'scripts/lib/diffusion-flux.mjs').join() === 'scripts/lib/relais-instagram.mjs,scripts/lib/relais-social.mjs', appelants(/[^a-zA-Z]diffuserCanal\(/).join());
+  // Trois appelants, tous des RELAIS REVIEW soumis à un GO humain par réseau : X / Facebook (relais-social), Instagram (relais-instagram) et les contenus de fond « Après les annonces » (relais-fond, 23/12). Aucun quatrième.
+  verifie('diffuserCanal n’est appelé que depuis les relais REVIEW (relais-social, relais-instagram, relais-fond)', appelants(/[^a-zA-Z]diffuserCanal\(/).filter((f) => f !== 'scripts/lib/diffusion-flux.mjs').join() === 'scripts/lib/relais-fond.mjs,scripts/lib/relais-instagram.mjs,scripts/lib/relais-social.mjs', appelants(/[^a-zA-Z]diffuserCanal\(/).join());
   verifie('l’ancien chemin « GO de publication ⇒ post automatique » n’existe plus (evaluerEvenement / composerMessage non appelés par le script)', !/evaluerEvenement\(|composerMessage\(|goPublication\(/.test(readFileSync(join(racine, 'scripts/diffuser-social.mjs'), 'utf8')));
   const dsrc = readFileSync(join(racine, 'scripts/diffuser-social.mjs'), 'utf8');
   verifie('suppression Buffer : flux de retrait + UNE sonde manuelle sur un identifiant inexistant (rien à supprimer), aucun autre appel', appelants(/\.supprimerPost\(/).join() === 'scripts/diffuser-social.mjs,scripts/lib/diffusion-flux.mjs' && (dsrc.match(/\.supprimerPost\(/g) || []).length === 1 && /supprimerPost\(INEXISTANT\)/.test(dsrc), appelants(/\.supprimerPost\(/).join());

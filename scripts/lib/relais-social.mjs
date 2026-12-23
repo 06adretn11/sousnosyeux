@@ -21,6 +21,7 @@ import { MEDIAS_PAYANTS as PAYANTS_COMMENTAIRE } from './fiche-page.mjs';
 import { cleEvenement, evolutionSignificative, ageJours, FENETRE_SOURCE_JOURS, STATUTS_DIFFUSABLES, statutDiffusable, lienDiffusion } from './diffusion-sociale.mjs';
 import { diffuserCanal } from './diffusion-flux.mjs';
 import { dateEcriteDans } from './fiche-extraction.mjs';
+import { estJourDePause, pauseEntre, MOTIF_PAUSE, MOTIF_GO_PAUSE } from './pauses-sociales.mjs';
 import { visuelPartage, recontroleVisuel, imagesDeProps, examinerInstagram, dansPerimetreInstagram, creerPropositionInstagram, verifierActivationInstagram, cleProposition as cleInstagramDe } from './relais-instagram.mjs';
 
 // X et Facebook : propositions jumelées. Instagram a SA proposition indépendante (scripts/lib/relais-instagram.mjs) : il n'entre jamais dans cette liste, donc jamais dans
@@ -128,7 +129,7 @@ export function decouperInstructions(texte) {
 export const instructionDestructrice = (ins) => /^\s*(drop\b|truncate\b|delete\s+from\b|update\b|alter\s+table\s+\S+\s+drop\b)/i.test(ins) && !CONTRAINTE_ELARGIE.test(ins);
 // SEULE exception, nominative : lever la contrainte CHECK qu'une migration additive ÉLARGIT aussitôt (027 : décision « GO_I », ligne de configuration n° 2). Une contrainte CHECK ne porte
 // aucune donnée ; nulle autre instruction « alter table … drop » n'est tolérée.
-const CONTRAINTE_ELARGIE = /^\s*alter\s+table\s+relais_social_(?:propositions|config)\s+drop\s+constraint\s+if\s+exists\s+relais_social_(?:propositions_decision|config_id)_check\s*$/i;
+const CONTRAINTE_ELARGIE = /^\s*alter\s+table\s+(?:relais_social_(?:propositions|config)\s+drop\s+constraint\s+if\s+exists\s+relais_social_(?:propositions_decision|config_id|propositions_type_event)_check|diffusions_sociales\s+drop\s+constraint\s+if\s+exists\s+diffusions_sociales_type_event_check)\s*$/i;
 
 // ---------------------------------------------------------------------
 // ACTIVATION : coupe-circuit, T0 verrouillé en base, témoin de configuration. Tout doute ⇒ inactif (échec fermé).
@@ -513,14 +514,17 @@ export function identiteDe(c, comp, visuel = null) {
   const base = { case_id: c.case_id, event_key: c.event_key, type: c.type, event_id: c.event_id ?? null, statut_apres: c.statut_apres ?? null, fiche_hash: comp.fiche_hash };
   // VISUEL PARTAGÉ (le même fichier sur X, Facebook et Instagram) : adresse, empreinte du CONTENU, spécification et gabarit sont couverts par le GO.
   const im = visuel?.image ? { url: visuel.image.url, sha256: visuel.image.sha256, largeur: visuel.image.largeur, hauteur: visuel.image.hauteur, octets: visuel.image.octets, spec_hash: visuel.spec_hash, gabarit: visuel.gabarit, alt: visuel.alt ?? null } : null;
+  // X : composition PAYSAGE propre (1600 × 900, charte sny-v2 — jamais un recadrage du portrait). Absente (ancien gabarit) ⇒ X garde le visuel commun.
+  const imX = im && visuel?.image_x ? { url: visuel.image_x.url, sha256: visuel.image_x.sha256, largeur: visuel.image_x.largeur, hauteur: visuel.image_x.hauteur, octets: visuel.image_x.octets, spec_hash: visuel.spec_x_hash, gabarit: visuel.gabarit, alt: visuel.alt ?? null } : null;
   const parCanal = {};
   for (const canal of CANAUX_RELAIS) {
     const k = comp.canaux[canal];
     if (!k?.ok) continue;
-    parCanal[canal] = { texte: k.texte, urls: k.urls, source: k.source, empreinte: sha256(jsonCanonique({ ...base, canal, texte: k.texte, urls: k.urls, source: k.source, ...(im ? { image_sha256: im.sha256, image_url: im.url, spec_hash: im.spec_hash, gabarit: im.gabarit } : {}) })) };
+    const vu = canal === 'x' && imX ? imX : im;
+    parCanal[canal] = { texte: k.texte, urls: k.urls, source: k.source, empreinte: sha256(jsonCanonique({ ...base, canal, texte: k.texte, urls: k.urls, source: k.source, ...(vu ? { image_sha256: vu.sha256, image_url: vu.url, spec_hash: vu.spec_hash, gabarit: vu.gabarit } : {}) })) };
   }
   // Premier commentaire (format « abonnement ») : conservé avec la proposition pour l'afficher à l'identique, HORS empreinte (dépôt manuel, non couvert par le GO).
-  return { ...base, canaux: parCanal, liens: comp.lien, ...(im ? { image: im } : {}), ...(parCanal.facebook && comp.premierCommentaire ? { premier_commentaire: comp.premierCommentaire } : {}) };
+  return { ...base, canaux: parCanal, liens: comp.lien, ...(im ? { image: im } : {}), ...(imX ? { image_x: imX } : {}), ...(parCanal.facebook && comp.premierCommentaire ? { premier_commentaire: comp.premierCommentaire } : {}) };
 }
 
 // ---------------------------------------------------------------------
@@ -528,6 +532,11 @@ export function identiteDe(c, comp, visuel = null) {
 // ---------------------------------------------------------------------
 export const esc = (s) => String(s ?? '').replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[c]);
 const jourFr = (iso) => (iso ? new Date(`${String(iso).slice(0, 10)}${/^\d{4}-\d{2}$/.test(String(iso)) ? '-15' : ''}T12:00:00Z`).toLocaleDateString('fr-FR', { ...(/^\d{4}-\d{2}$/.test(String(iso)) ? {} : { day: 'numeric' }), month: 'long', year: 'numeric', timeZone: 'UTC' }) : 'date inconnue'); // mois seul : jamais un jour
+/** Ligne compacte d'une actualité judiciaire : type, apport SNY, nouveau ou reproposition (une seule ligne : jamais de surcharge). PURE. */
+export function ligneAngleActualite(c, ident) {
+  const reprise = /#(reprise|relance|commun):/.test(ident?.event_key ?? c.event_key ?? '') ? 'reproposé' : 'nouveau';
+  return `🧭 Actualité · apport SNY : fiche datée, sourcée · ${reprise}`;
+}
 export const TAILLE_MESSAGE = 4090; // l'API Telegram refuse plus de 4096 caractères (comptés après analyse du HTML : la longueur brute, balises comprises, est une borne sûre)
 /** Regroupe les blocs dans le moins de messages possible (un bloc n'est jamais coupé) ; le DERNIER message porte les boutons. */
 export function regrouper(blocs, taille = TAILLE_MESSAGE) {
@@ -556,6 +565,7 @@ export function messagesProposition({ id8, c, comp, ident, expire_at, site, now,
   const reserves = [...new Set([...['facebook', 'x'].flatMap((k) => comp.canaux[k]?.reserves ?? []), ...(ig?.affichage?.reserves ?? [])])];
   const bloques = CANAUX_RELAIS.filter((k) => !comp.canaux[k]?.ok && (!ident.complementX || k === 'x')).map((k) => `${NOM_RESEAU[k]} BLOQUÉ : ${esc((comp.canaux[k]?.motifs || []).join(' ; ').slice(0, 300))}`);
   const tete = `📣 <b>RELAIS SOCIAL — proposition</b> (${id8})\n<b>${esc(e.etablissement)} — ${esc(e.commune)}</b>\n${evenement}\n`
+    + `${ligneAngleActualite(c, ident)}\n`
     + `Source : ${esc(src.media)}, ${jourFr(src.publie_le)}${age != null ? ` (il y a ${Math.max(0, Math.floor(age))} j)` : ''} — ${esc(src.url)}\n`
     + (comp.priorite ? `${esc(comp.priorite.rang)}${comp.priorite.rang === 'P0' ? '' : ` (${esc(comp.priorite.rang === 'P1' ? 'selon l’apport' : 'ajout SNY')})`} · horloge : ${esc(horlogeDe(comp, now))}\n` : '')
     + `Fiche SNY : ${site}/affaires/${esc(c.case_id.toLowerCase())}/\n`
@@ -574,10 +584,13 @@ export function messagesProposition({ id8, c, comp, ident, expire_at, site, now,
     const alt = ident.image.alt ? `Texte alternatif joint (${[...ident.image.alt].length} car.) : ${esc(ident.image.alt)}` : 'Texte alternatif : aucun (le contenu validé dépasse 1000 caractères)';
     const resume = ident.image.alt ? `Texte alternatif joint : ${[...ident.image.alt].length} car. (dérivé du visuel validé)` : alt;
     // Le texte alternatif n'est écrit en entier que s'il ne force pas un second message (les textes des posts, eux, ne sont jamais abrégés).
-    const entete = `<b>Visuel commun</b> (envoyé juste avant ; joint tel quel aux posts ${reseaux}) : ${esc(ident.image.url)}\n`;
+    // Avec la composition X (sny-v2) : deux visuels envoyés juste avant (légende de chaque photo : réseau, format, empreinte) ; l'adresse du visuel X est dans l'identité validée.
+    const entete = ident.image_x
+      ? `<b>Visuels</b> (ci-dessus, tels quels) : portrait ${[fb && 'Facebook', igc && 'Instagram'].filter(Boolean).join(' + ') || '—'}${x ? ` · paysage X ${ident.image_x.largeur}×${ident.image_x.hauteur}` : ''} : ${esc(ident.image.url)}\n`
+      : `<b>Visuel commun</b> (envoyé juste avant ; joint tel quel aux posts ${reseaux}) : ${esc(ident.image.url)}\n`;
     blocs.push(entete + (blocs.join('\n').length + entete.length + alt.length + 450 <= TAILLE_MESSAGE ? alt : resume));
   }
-  blocs.push(`Valable jusqu’au ${new Date(expire_at).toLocaleString('fr-FR', { timeZone: 'Europe/Paris', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' })}. Chaque bouton vaut pour SON réseau, CE texte et CE visuel (tout changement l’annule). Sans GO, rien n’est publié. Tout est revérifié avant l’envoi ; publication programmée avec délai d’annulation.`);
+  blocs.push(`Valable jusqu’au ${new Date(expire_at).toLocaleString('fr-FR', { timeZone: 'Europe/Paris', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' })}. Un bouton = SON réseau, CE texte, CE visuel (tout changement l’annule). Sans GO, rien n’est publié. Revérifié avant l’envoi, avec délai d’annulation.`);
   const msgs = regrouper(blocs);
   // Les réserves sont abrégées en dernier recours (jamais les textes des posts, jamais les contrôles bloquants).
   return msgs.map((m) => (m.length > 4090 ? m.replace(/\n⚠️ Réserves : [^\n]*/, '\n⚠️ Réserves : voir la fiche et le contrôleur (liste trop longue pour ce message)') : m));
@@ -656,6 +669,13 @@ export async function proposerNouveautes(deps) {
   }
   const candidats = await port.candidats(activation.t0);
   bilan.candidats = candidats.length;
+  // PAUSE ÉDITORIALE (data/social-pauses.json, heure de Paris) : aucune proposition ce jour-là. La matière reste qualifiée « en attente » et sera réévaluée à la reprise
+  // (fraîcheur habituelle) — rien de ce qui est trouvé pendant la pause n'est perdu, rien n'est reproposé automatiquement s'il a expiré entre-temps.
+  if (estJourDePause(now, deps.pauses)) {
+    for (const c of candidats) { c.event_key = c.type === 'new_case' ? cleEvenement('new_case', c.case_id) : cleEvenement('case_update', c.case_id, c.statut_apres); qualifier(c, 'attente', MOTIF_PAUSE, 'pause'); }
+    log(`pause éditoriale : ${candidats.length} candidat(s) en attente, aucune proposition aujourd’hui`);
+    return bilan;
+  }
   for (const c of candidats) {
     c.event_key = c.type === 'new_case' ? cleEvenement('new_case', c.case_id) : cleEvenement('case_update', c.case_id, c.statut_apres);
     const relanceListe = deps.relancer?.get(c.event_key) ?? null;
@@ -814,7 +834,8 @@ async function envoyerProposition({ prop, deps, c, comp = null, ident = null, ig
     // Le visuel EXACT (celui qui sera joint aux posts) : Telegram le télécharge à l'adresse publique, preuve de plus qu'elle est servie.
     if (reconstruit?.image?.url) {
       if (!deps.envoyerPhoto) throw new Error('envoi du visuel impossible');
-      await deps.envoyerPhoto(reconstruit.image.url, `Visuel commun — ${reconstruit.image.largeur}×${reconstruit.image.hauteur}, empreinte ${reconstruit.image.sha256.slice(0, 12)}`);
+      await deps.envoyerPhoto(reconstruit.image.url, `Visuel ${reconstruit.image_x ? 'Facebook + Instagram' : 'commun'} — ${reconstruit.image.largeur}×${reconstruit.image.hauteur}, empreinte ${reconstruit.image.sha256.slice(0, 12)}`);
+      if (reconstruit.image_x?.url) await deps.envoyerPhoto(reconstruit.image_x.url, `Visuel X (composition paysage propre) — ${reconstruit.image_x.largeur}×${reconstruit.image_x.hauteur}, empreinte ${reconstruit.image_x.sha256.slice(0, 12)}`);
     }
     const boutons = boutonsProposition(id8, prop.canaux_proposes, igProp ? String(igProp.proposal_id).slice(0, 8) : null);
     let mid = null;
@@ -868,10 +889,18 @@ export async function publierDecisions(deps) {
   bilan.expirees += ex.expirees; bilan.expireesNonNotifiees = ex.nonNotifiees;
   const aTraiter = await port.propositionsAvecGo();
   if (!aTraiter.length) return bilan;
+  // PAUSE ÉDITORIALE : aucun GO exécuté un jour de pause (ni publication programmée qui y tomberait) ; il attend la reprise.
+  if (estJourDePause(now, deps.pauses) || estJourDePause(new Date(now.getTime() + delaiMin * 6e4), deps.pauses)) { log(`pause éditoriale : ${aTraiter.length} GO en attente de la reprise, aucune publication`); bilan.enPause = aTraiter.length; return bilan; }
   const candidats = await port.candidats(activation.t0);
   for (const p of aTraiter) {
     bilan.go++;
     const id8 = String(p.proposal_id).slice(0, 8);
+    // Un GO donné AVANT une pause n'est jamais exécuté APRÈS elle : refermé (obsolète), l'événement est reproposé s'il reste éligible (nouveau GO).
+    if (p.decided_at && pauseEntre(p.decided_at, now, deps.pauses)) {
+      await port.resoudre(p.proposal_id, MOTIF_GO_PAUSE); bilan.obsoletes++;
+      await alerter(`🛑 <b>GO social non exécuté</b> (${id8}) : pause éditoriale entre le GO et la publication. Aucune publication. Une nouvelle proposition sera faite si l’événement reste éligible.`);
+      log(`· proposition ${id8} : ${MOTIF_GO_PAUSE}`); continue;
+    }
     const autorises = (p.canaux_autorises || []).filter((k) => CANAUX_RELAIS.includes(k) && p.canaux_proposes.includes(k));
     const dejaCrees = [];
     for (const k of autorises) { const l = await ledger.lire(p.event_key, k); if (l && l.etat !== 'reserve') dejaCrees.push(k); } // une ligne « reserve » = réponse incertaine : réconciliée par diffuserCanal, après recontrôle
@@ -889,8 +918,9 @@ export async function publierDecisions(deps) {
         else {
           const comp = composerEvenement(c, compo);
           const stock = p.identite?.image;
-          const rv = await recontroleVisuel({ c, compo, stock, imageDeps: deps.image });
-          const ident = identiteDe(c, comp, rv.motif ? null : { image: rv.image, spec_hash: stock.spec_hash, gabarit: stock.gabarit, alt: stock.alt });
+          const stockX = p.identite?.image_x ?? null;
+          const rv = await recontroleVisuel({ c, compo, stock, stockX, imageDeps: deps.image });
+          const ident = identiteDe(c, comp, rv.motif ? null : { image: rv.image, image_x: rv.image_x ?? null, spec_hash: stock.spec_hash, spec_x_hash: stockX?.spec_hash ?? null, gabarit: stock.gabarit, alt: stock.alt });
           const exclus = await port.exclusionsDe(cleBase(p.event_key));
           const pfDiffusions = rv.motif ? [] : await port.diffusionsDeAffaire(c.case_id, new Date(now.getTime() - 36 * HEURE));
           const pf = rv.motif ? [] : aCreer.flatMap((k) => controlerPareFeu({ event_key: p.event_key, canal: k, diffusions: pfDiffusions, now }));
@@ -918,7 +948,7 @@ export async function publierDecisions(deps) {
     for (const k of aCreer) {
       const texte = k === 'x' ? p.texte_x : p.texte_facebook;
       try {
-        const r = await diffuserCanal({ ev: { event_key: p.event_key, type: p.type_event, case_id: p.case_id }, canal: k, texte, channelId: channelIds[k], imageUrl: p.identite?.image?.url ?? null, altText: p.identite?.image?.alt ?? null, lien: p.identite?.liens?.[k] ?? null, ledger, buffer, now, delaiMin, alerter });
+        const r = await diffuserCanal({ ev: { event_key: p.event_key, type: p.type_event, case_id: p.case_id }, canal: k, texte, channelId: channelIds[k], imageUrl: (k === 'x' ? p.identite?.image_x?.url : null) ?? p.identite?.image?.url ?? null, altText: (k === 'x' ? p.identite?.image_x?.alt : null) ?? p.identite?.image?.alt ?? null, lien: p.identite?.liens?.[k] ?? null, ledger, buffer, now, delaiMin, alerter });
         log(`· proposition ${id8} [${k}] : ${r.action}${r.etat ? ` (${r.etat})` : ''}`);
         if (r.action === 'echec') await alerter(`⚠️ <b>Diffusion sociale refusée par Buffer</b> (${k}, ${id8}) : ${esc(r.erreur)}`);
         if (['incertain', 'attente'].includes(r.action)) incertain = true;
@@ -944,7 +974,7 @@ export async function confirmerPublications({ port, ledger, alerter }) {
     for (const k of p.canaux_autorises || []) lignes.push(await ledger.lire(p.event_key, k));
     if (!lignes.length || !lignes.every((l) => l && ['envoye', 'verifie'].includes(l.etat))) continue;
     await port.noterNotif(p.proposal_id, 'publie');
-    await alerter(`📣 <b>Publié</b> (${String(p.proposal_id).slice(0, 8)}) :\n${lignes.map((l) => `• ${l.canal === 'x' ? 'X' : 'Facebook'} : ${l.permalien ? esc(l.permalien) : 'envoyé (permalien non encore disponible)'}`).join('\n')}`);
+    await alerter(`📣 <b>Publié</b> (${String(p.proposal_id).slice(0, 8)}) :\n${lignes.map((l) => `• ${NOM_RESEAU[l.canal] ?? l.canal} : ${l.permalien ? esc(l.permalien) : 'envoyé (permalien non encore disponible)'}`).join('\n')}`);
     n++;
   }
   return n;
@@ -962,7 +992,8 @@ export async function suivreEtRetirer({ port, compo, holds, buffer, ledger, chan
   for (const row of ouvertes) {
     try {
       const e = etats.get(row.case_id);
-      const motif = !e || e.ps !== 'publiée' ? 'affaire retirée' : e.retire ? 'revue « retirer »' : holds.has(row.case_id) ? 'HOLD de publication' : !compo.cases.has(row.case_id) ? 'absente de l’artefact public' : null;
+      // Contenu de fond (« Après les annonces », relais-fond.mjs) : il ne dépend d'aucune fiche affaire — jamais retiré pour une raison d'affaire, suivi normalement.
+      const motif = row.type_event === 'fond' ? null : !e || e.ps !== 'publiée' ? 'affaire retirée' : e.retire ? 'revue « retirer »' : holds.has(row.case_id) ? 'HOLD de publication' : !compo.cases.has(row.case_id) ? 'absente de l’artefact public' : null;
       if (motif) { const r = await retirerLigne({ row, motif, channelId: channelIds[row.canal], ledger, buffer, alerter }); log(`· retrait ${row.case_id} [${row.canal}] : ${r.action}`); continue; }
       if (row.etat === 'reserve') { const r = await reconcilierSansCreer({ row, channelId: channelIds[row.canal], ledger, buffer, now, alerter }); log(`· réconciliation ${row.case_id} [${row.canal}] : ${r.action}`); continue; }
       if (row.etat !== 'verifie') { const r = await suivreLigne({ row, ledger, buffer, now, alerter }); if (r.action !== 'inchange' && r.action !== 'rien') log(`· suivi ${row.case_id} [${row.canal}] : ${r.action}${r.etat ? ` (${r.etat})` : ''}`); }
