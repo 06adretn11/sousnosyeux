@@ -19,6 +19,10 @@ on:
         description: "À blanc : calcule tout, n'écrit rien dans Neon, n'envoie rien sur Telegram"
         type: boolean
         default: false
+      reprise_saturation:
+        description: "Reprise des pertes de la saturation (scripts/reprendre-discovery.mjs) au lieu du passage : avec « à blanc », plan seulement"
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -84,10 +88,14 @@ jobs:
 
       # Dépôt public => logs publics : le script n'affiche que des compteurs (jamais un titre, un lieu, une URL).
       - name: A. discovery (presse récente → déduplication → qualification → propositions)
-        if: ${{ steps.garde.outputs.skip != 'true' }}
+        if: ${{ steps.garde.outputs.skip != 'true' && !inputs.reprise_saturation }}
         env:
           SNY_DIAG_NEON: ${{ inputs.dry_run && '1' || '' }}
         run: node scripts/discovery-quotidien.mjs ${{ inputs.dry_run && '--dry-run' || '' }}
+      # Déclenchement manuel seulement. Même job, même groupe sny-telegram que le passage : jamais en parallèle d'un passage Discovery.
+      - name: A'. reprise des pertes de la saturation (expirés sans réexamen, candidats jamais consignés)
+        if: ${{ github.event_name == 'workflow_dispatch' && inputs.reprise_saturation }}
+        run: node scripts/reprendre-discovery.mjs ${{ !inputs.dry_run && '--ecrire' || '' }}
       - name: "B. notifier (Telegram : seulement les propositions jamais envoyées)"
         if: ${{ (!cancelled() && !inputs.dry_run) && steps.garde.outputs.skip != 'true' }}
         run: node scripts/telegram-v0.mjs notifier-nouvelles 5

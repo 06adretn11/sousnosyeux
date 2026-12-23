@@ -891,7 +891,7 @@ async function etapeSourcesSuivies() {
       publie_le: d.publie_le || null, extraction: d.extraction || d.doc?.extraction || null, caracteres: d.doc?.corps?.length || d.caracteres || null,
       empreinte: d.empreinte || null, empreinte_precedente: d.empreinte_precedente || null, contacts: d.contacts, rss: d.rss, liens: d.liens, couverture: d.couverture, piste: d.piste ? { motif_code: d.piste.motif_code, destination: d.piste.destination, hub_id: d.piste.hub_id } : undefined,
       titre: d.doc?.titre || d.titre_index || null, indices_disperses: d.indices_disperses || null, propositions: [] };
-    if (['ECHEC', 'NON_DUE', 'CONNU_RECENT'].includes(d.issue)) { lignes.push(ligne); continue; }
+    if (['ECHEC', 'NON_DUE', 'CONNU_RECENT', 'SUSPENDU', 'LIEN_MORT'].includes(d.issue)) { lignes.push(ligne); continue; }
     // Inchangé : rien à examiner, sauf un document rattaché à une affaire — sa proposition doit rester décidable (continuité, jamais de doublon).
     if (d.issue === 'INCHANGE' && d.destination !== 'AFFAIRE') { memoire.toucher(k, maintenant); lignes.push(ligne); continue; }
     // NOUVEAU / MODIFIE : examen. La mémoire n'est notée qu'APRÈS l'examen (une écriture ratée laisse le document à réexaminer).
