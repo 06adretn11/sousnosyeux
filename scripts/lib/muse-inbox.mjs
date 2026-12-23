@@ -19,8 +19,8 @@ import { postVersDocument } from './veille-instagram.mjs';
 import { validerPseudo } from './business-discovery.mjs';
 import { fingerprint } from './etat-affaire.mjs';
 import { NOM_INITIALE, NOMBRE_ENFANTS } from './paroles-attribuees.mjs';
-import { relaisPresse } from './pistes-a-qualifier.mjs';
-import { jetonsEtab } from './routage-veille.mjs';
+import { relaisPresse, pisteId } from './pistes-a-qualifier.mjs';
+import { jetonsEtab, actes } from './routage-veille.mjs';
 import { aplatir } from './capteurs.mjs';
 import { expressionPresente } from './alias-etablissements.mjs';
 import { dejaConnu } from './nouveaute.mjs';
@@ -65,14 +65,16 @@ function validerPublication(p) {
   if (typeof p.publie_le !== 'string' || !RE_ISO.test(p.publie_le) || Number.isNaN(Date.parse(p.publie_le))) return { motif: 'DATE_PUBLICATION_INVALIDE' };
   const synthese = typeof p.synthese === 'string' ? p.synthese.normalize('NFC').trim() : '';
   if (!synthese || synthese.length > 2000) return { motif: 'SYNTHESE_ABSENTE_OU_TROP_LONGUE' };
-  if (!PROVENANCES.includes(p.provenance)) return { motif: 'PROVENANCE_INCONNUE' };
+  // « reprise » : libellé employé par Muse depuis le 16/12 pour un relais sans légende = « repartage » du contrat (même sens). Toute autre valeur reste refusée.
+  const provenance = p.provenance === 'reprise' ? 'repartage' : p.provenance;
+  if (!PROVENANCES.includes(provenance)) return { motif: 'PROVENANCE_INCONNUE' };
   const court = (v, max) => v == null || (typeof v === 'string' && v.length <= max);
   if (!court(p.etablissement, 200) || !court(p.commune, 120)) return { motif: 'LOCALISATION_INVALIDE' };
   if (p.source_primaire_url != null && !(typeof p.source_primaire_url === 'string' && /^https:\/\/\S{4,480}$/.test(p.source_primaire_url))) return { motif: 'SOURCE_PRIMAIRE_INVALIDE' };
   if (p.date_du_fait != null && !/^\d{4}(?:-\d{2}(?:-\d{2})?)?$/.test(String(p.date_du_fait))) return { motif: 'DATE_DU_FAIT_INVALIDE' };
   return { pub: {
     permalien: permalienCanonique(permalien), compte_auteur: compte, publie_le: p.publie_le, jour_publication: jourParis(p.publie_le), date_du_fait: p.date_du_fait ?? null,
-    synthese, etablissement: p.etablissement?.trim() || null, commune: p.commune?.trim() || null, source_primaire_url: p.source_primaire_url ? canonique(p.source_primaire_url) : null, provenance: p.provenance,
+    synthese, etablissement: p.etablissement?.trim() || null, commune: p.commune?.trim() || null, source_primaire_url: p.source_primaire_url ? canonique(p.source_primaire_url) : null, provenance,
   } };
 }
 
@@ -274,6 +276,12 @@ export function reperer(pub, fiches) {
   return classer({ doc, page: { type: 'document', url: pub.permalien }, organisme: null, fiches });
 }
 const DEST_TRANSVERSALE = new Set(['SIGNAL_AFFAIRE_POSSIBLE', 'PISTE_A_QUALIFIER']);
+/** Commune de la fiche compatible avec celle indiquée par Muse (« Paris 13e » / « Paris ») ; sans commune de part ou d'autre : compatible (rien à opposer). */
+export const communeCompatible = (fiche, muse) => {
+  if (!fiche || !muse) return true;
+  const a = aplatir(String(fiche)), b = aplatir(String(muse));
+  return a.startsWith(b) || b.startsWith(a);
+};
 
 /**
  * Ports (tout accès extérieur) :
@@ -301,6 +309,41 @@ export async function traiterPublication(pub, ctx, ports) {
   const rep = reperer(pub, ctx.fiches);
   sig.reperage = { destination: rep.destination, motif: rep.motif, case_ids: rep.case_ids || [], suspendus: rep.suspendus || [] };
   const empreinteReperage = sha256(`${pub.permalien}|${pub.synthese}`).slice(0, 16);
+
+  // (b2) SIGNAL DE RECHERCHE — un signal suffisant pour chercher n'est pas une preuve pour publier. Deux briques EXISTANTES, aucune nouvelle :
+  //   · acte judiciaire énoncé pour UNE affaire publiée (rattachement plein, « à confirmer » ou suspendu sur une seule affaire) → veille de l'affaire
+  //     (chaîne par claim) : l'acte n'y devient une proposition que prouvé par une source de presse, comme pour les sources suivies ;
+  //   · action ou déclaration publique concrète sans affaire → piste à qualifier (table pistes_a_qualifier, notification groupée telegram-v0).
+  //   Candidates : l'affaire du rattachement plein, ou 1 à 3 affaires « à confirmer » / suspendues (même nom d'établissement dans deux communes, deux écoles citées) :
+  //   la chaîne par claim exige une source de presse qui nomme l'établissement ET la commune — une candidate erronée ne trouve aucune preuve, rien n'est proposé.
+  const candidates = (rep.destination === 'AFFAIRE' && rep.case_ids.length === 1 ? rep.case_ids
+    : ['AFFAIRE_A_CONFIRMER', 'RATTACHEMENT_SUSPENDU'].includes(rep.destination) && (rep.suspendus || []).length <= 3 ? rep.suspendus || [] : [])
+    .filter((id) => ports.fichesPubliques.has(id))
+    // Commune indiquée par Muse : une candidate d'une autre commune est écartée (mesuré : « violences volontaires » à Liévin rapprochait l'école des Volontaires, Paris 15e).
+    .filter((id) => rep.destination === 'AFFAIRE' || communeCompatible(ctx.parId.get(id)?.commune, pub.commune));
+  const actesEnonces = candidates.length ? actes(pub.synthese) : [];
+  if (actesEnonces.length && ports.signalerVeille) {
+    sig.veille = { case_ids: candidates, actes: actesEnonces, issues: [] };
+    for (const id of candidates) sig.veille.issues.push(await ports.signalerVeille({ case_id: id, titre: pub.synthese, publie_le: pub.jour_publication, url: pub.permalien }));
+    if (rep.destination !== 'AFFAIRE') {
+      sig.rattachement = { case_id: null, statut: 'SUSPENDU', motif: 'repérage par le résumé de Muse : affaire(s) candidate(s), rattachement non établi' };
+      return fin('SIGNAL_VEILLE_AFFAIRE', `acte judiciaire énoncé (${actesEnonces.join(', ')}) : remis à la veille de ${candidates.length} affaire(s) candidate(s) (${candidates.join(', ')}), qui exige une source de presse avant toute proposition`, { case_ids: candidates, empreinte: empreinteReperage });
+    }
+  }
+  // Structure nommée + acte judiciaire, sans affaire de SNY qui corresponde : affaire POSSIBLE hors carte → piste (Discovery n'a pas de relais propre : la piste en tient lieu).
+  const horsCarte = !candidates.length && pub.etablissement && ['RATTACHEMENT_SUSPENDU', 'AFFAIRE_A_CONFIRMER', 'SIGNAL_AFFAIRE_POSSIBLE'].includes(rep.destination) && actes(pub.synthese).length;
+  if (horsCarte) rep.piste = { motif_code: 'AFFAIRE_POSSIBLE_HORS_CARTE', passage: cut(`${pub.etablissement}${pub.commune ? `, ${pub.commune}` : ''} — ${actes(pub.synthese).join(', ')}`, 300),
+    destination: pub.commune ? 'HUB' : 'THEMATIQUE', territoire: pub.commune || null, hub_id: null,
+    classement: `structure et lieu indiqués par Muse (${pub.commune || 'commune non indiquée'}) ; aucune affaire de SNY ne correspond : à instruire comme affaire possible (Discovery)` };
+  if ((rep.destination === 'PISTE_A_QUALIFIER' || horsCarte) && rep.piste && ports.ecrirePiste) {
+    const p = rep.piste;
+    const issue = await ports.ecrirePiste({ piste_id: pisteId(pub.permalien, empreinteReperage), doc_key: cleDocument(pub.permalien), emetteur: `@${pub.compte_auteur} (repéré par Muse)`,
+      compte_url: `https://www.instagram.com/${pub.compte_auteur}/`, url: pub.permalien, publie_le: pub.jour_publication, motif: p.motif_code, destination: p.destination,
+      territoire: p.territoire, hub_id: p.hub_id, classement: p.classement, extrait: p.passage });
+    sig.piste = { motif: p.motif_code, destination: p.destination, hub_id: p.hub_id || null, issue };
+    if (issue === 'ecrite' || issue === 'a_blanc') return fin('PISTE_A_QUALIFIER', `${p.motif_code} ; ${p.classement} : piste écrite pour revue humaine (aucune affaire, aucune publication)`, { empreinte: empreinteReperage });
+    return fin('PISTE_NON_ECRITE', `piste non écrite (${issue}) : publication laissée à réexaminer`, { definitif: false });
+  }
   if (rep.destination !== 'AFFAIRE' || rep.case_ids.length !== 1) {
     if (rep.destination === 'RATTACHEMENT_SUSPENDU' || rep.destination === 'AFFAIRE_A_CONFIRMER' || (rep.destination === 'AFFAIRE')) {
       sig.rattachement = { case_id: null, statut: 'SUSPENDU', motif: 'plusieurs affaires, ou identification incomplète : aucun lien forcé, arbitrage humain' };
@@ -490,8 +533,12 @@ export function rendreParoles(matiere) {
 // ---------------------------------------------------------------------
 export function portsMemoire({ publiques, holds = new Set(), sources = {}, dossiers = {}, faits = {}, originaux = {}, memoire = null, maintenant = new Date().toISOString(), magasin = new Map(), autresPropositions = [] }) {
   const propositions = magasin, articles = new Map();   // `magasin` : propositions déjà écrites (partageable entre passages : simule la base)
+  const pistes = new Map(), veille = [];                // pistes (clé piste_id, « on conflict do nothing » simulé) et signaux remis à la veille des affaires
   return {
     fichesPubliques: publiques, holds,
+    ecrirePiste: async (p) => { if (!pistes.has(p.piste_id)) pistes.set(p.piste_id, p); return 'ecrite'; },
+    signalerVeille: async (s) => { veille.push(s); return 'injecte'; },
+    _pistes: pistes, _veille: veille,
     connu: (p) => memoire?.get(cleDocument(p))?.fetch_status === 'OK',
     noter: (p, ligne) => memoire?.noterSucces(ligneMemoire(p, ligne, maintenant)),
     sourcesDe: (id) => sources[id] || [], dossierDe: (id) => dossiers[id] || null,
@@ -513,10 +560,11 @@ export function portsMemoire({ publiques, holds = new Set(), sources = {}, dossi
 // 10. PORTS DE PRODUCTION — Neon (lecture/écriture des propositions) et Business Discovery (lecture de l'original)
 // ---------------------------------------------------------------------
 /** Ports Maintenance. `assurerArticle` / `enregistrerProposition` : fonctions de persist-etat-affaire.mjs, injectées (ce module n'ouvre aucune connexion lui-même). */
-export function portsNeon({ sql, publiques, holds, fiches, dossierDe, memoire, lireOriginal, assurerArticle, enregistrerProposition, maintenant }) {
+export function portsNeon({ sql, publiques, holds, fiches, dossierDe, memoire, lireOriginal, assurerArticle, enregistrerProposition, maintenant, ecrirePiste = null, signalerVeille = null }) {
   const parId = new Map(fiches.map((f) => [f.case_id, f]));
   return {
     fichesPubliques: publiques, holds,
+    ecrirePiste, signalerVeille,   // injectés par la Maintenance : P.ecrirePiste(sql, …) et la veille de l'affaire (rapport.results) — mêmes briques que les sources suivies
     connu: (p) => memoire.get(cleDocument(p))?.fetch_status === 'OK',
     noter: (p, ligne) => memoire.noterSucces(ligneMemoire(p, ligne, maintenant)),
     sourcesDe: (id) => parId.get(id)?.sources || [],

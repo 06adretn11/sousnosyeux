@@ -26,6 +26,8 @@ export const MOTIFS = Object.freeze({
   LETTRE_OU_DEMANDE_PUBLIQUE: 'lettre ouverte, pétition ou demande publique du compte',
   APPEL_A_TEMOINS: 'appel à témoins lancé par le compte',
   MOBILISATION_OU_DEMARCHE: 'mobilisation ou démarche publique du compte (rassemblement, conférence de presse, saisine, rencontre avec une institution)',
+  AFFAIRE_POSSIBLE_HORS_CARTE: 'structure et acte judiciaire nommés par le compte, sans affaire de SousNosYeux qui corresponde : affaire possible à instruire (Discovery), rien n’est établi',
+  MESURE_INSTITUTIONNELLE:'mesure, décision ou engagement d’une institution rapporté par le compte (à vérifier à la source officielle : ce que le compte en dit ne prouve ni la décision ni son application)',
 });
 
 // ---------------------------------------------------------------------
@@ -103,7 +105,12 @@ const DEMANDE = /\bnous (?:attendons|demandons|exigeons|reclamons) (?:des |de la
 const ANCRAGE = /(?:\ba annonce\b|\bont annonce\b|\bannonces?\b|\bplan d'action\b|\bapres les faits\b|\bsuite a\b|\bconseil municipal\b|\brapport\b|\bdecision\b)/;
 const TEMOINS = /\bappels? a temoins\b/;
 const INSTITUTION = '(?:maire|mairie|prefet|prefecture|rectorat|inspection|academie|ministre|ministere|procureur|parquet|defenseur des droits|elus|conseil municipal|conseil departemental|departement|region|deputes?|senat(?:eur|rice)?s?)';
-const MOBILISATION = new RegExp(`(?:\\b(?:rassemblement|marche blanche|manifestation|conference de presse)\\b|\\bcourrier (?:a|au|aux)\\b|\\b(?:rencontre|rencontres|recu|recue|recus|recues) (?:avec |par )?(?:le |la |les |l')?${INSTITUTION}\\b|\\bauditionn\\w+|\\bavons saisi\\b|\\bsaisi(?:r|e|es)? (?:le|la|les) (?:procureur|defenseur|prefet|rectorat|ministre|maire)\\b)`);
+// Mesuré le 23/12 sur l'archive Muse : « se mobilisent », « grève du périscolaire », « appelle à rejoindre une Opération doudou », « a de nouveau écrit au ministre » n'étaient pas reconnus.
+const MOBILISATION = new RegExp(`(?:\\b(?:rassemblement|marche blanche|manifestation|conference de presse|greve)\\b|\\bmobilis(?:ation|ent|ons|e)\\b|\\bappel(?:le|lent)? a (?:rejoindre|se rassembler|manifester)\\b|\\b(?:ecrit|ecrire|a ecrit) (?:a|au|aux) (?:la |le |l')?${INSTITUTION}\\b|\\bcourrier (?:a|au|aux)\\b|\\b(?:rencontre|rencontres|recu|recue|recus|recues) (?:avec |par )?(?:le |la |les |l')?${INSTITUTION}\\b|\\bauditionn\\w+|\\bavons saisi\\b|\\bsaisi(?:r|e|es)? (?:le|la|les) (?:procureur|defenseur|prefet|rectorat|ministre|maire)\\b)`);
+
+// Mesure institutionnelle RAPPORTÉE par le compte : une institution (au sens large) ET une mesure concrète dans la MÊME phrase. Signal de recherche seulement.
+const ACTEUR_PUBLIC = new RegExp(`\\b(?:${INSTITUTION}|ville|commune|municipalite|direction des affaires scolaires|dasco|conseil de paris|gouvernement|parlement|assemblee nationale)\\b`);
+const MESURE = /\b(?:audits?|suspension|suspendus?|cellule (?:de crise|d'ecoute|psychologique)|inspections? surprises?|controles? (?:inopines?|quotidiens?|des animateurs)|observatoire|plan (?:de protection|municipal|d'action)|budget|recrutements?|trombinoscopes?|obligation legale|charte|protocole|guide pour les parents|cloisons|reamenagements?|formation annuelle|antecedents judiciaires)\b/;
 
 /** Phrases du texte, à plat, avec leur paragraphe */
 const plat = (paragraphes) => paragraphes.flatMap((para, p) => phrasesDe(para).map((texte) => ({ texte, p })));
@@ -139,6 +146,7 @@ export function detecterSignal({ doc, organisme }) {
     || trouve('LETTRE_OU_DEMANDE_PUBLIQUE', premiere(phrases, LETTRE) || demandeAncree(phrases))
     || trouve('APPEL_A_TEMOINS', premiere(phrases, TEMOINS))
     || trouve('MOBILISATION_OU_DEMARCHE', premiere(phrases, MOBILISATION))
+    || trouve('MESURE_INSTITUTIONNELLE', phrases.find((s) => { const a = aplati(s.texte); return MESURE.test(a) && ACTEUR_PUBLIC.test(a); })?.texte || null)
     || trouve('ARTICLE_PRESSE_CITE', phrases.find((s) => relaisPresse(s.texte))?.texte || null);
 }
 

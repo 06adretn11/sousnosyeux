@@ -83,6 +83,8 @@ const INSTAGRAM_PILOTE = A.includes('--instagram-pilote');
 // LECTURE de l'archive Muse (dépôt privé sny-muse-inbox, lecture seule) : DÉSACTIVÉE par défaut, aucun workflow ne la passe (docs/industrialisation/MUSE_ENRICHISSEMENT_1.md).
 //   --muse-inbox  active l'étape · --muse-fichier <fichier.md>  rejeu depuis un fichier local (nom AAAA-MM-JJ.md) · --muse-commit <sha>  commit dont il provient
 //   --muse-originaux <fichier.json>  originaux des publications (rejeu : aucun appel Instagram) · --muse-budget <n>  appels Instagram de l'étape (défaut 6)
+//   --muse-jours <n>  jours d'archive relus à chaque passage (défaut 2, borné à 31) : les permaliens déjà traités sont reconnus par la mémoire, jamais retraités
+//                     (une fenêtre large rattrape un retard ou une panne sans rejeu manuel ; coût : un appel GitHub par jour lu)
 const MUSE_INBOX = A.includes('--muse-inbox');
 // `rules` = déterministe local. Toute autre valeur = modèle OpenRouter.
 // Mesuré sur `docs/industrialisation/gold-set-v1.json` : rules 4/12,
@@ -809,7 +811,7 @@ async function etapeMuseInbox() {
     jours = [jourLocal];
     lire = async (j) => M.lireFichierLocal(readFileSync(resolve(ROOT, local), 'utf8'), `instagram/${j}.md`, val('--muse-commit'));
   } else {
-    jours = M.joursALire(maintenant);
+    jours = M.joursALire(maintenant, Math.min(Math.max(Number(val('--muse-jours')) || 2, 1), 31));
     lire = (j) => M.lireDepotMuse({ jour: j, jeton: process.env.SNY_MUSE_INBOX_TOKEN });
   }
   const enregs = await M.lireFichiersMuse({ jours, lire, maintenant });
@@ -822,7 +824,18 @@ async function etapeMuseInbox() {
     let cfg = null; try { cfg = V.chargerConfigInstagram(registreChemin); } catch { cfg = null; }
     lireOriginal = M.lecteurOriginalInstagram({ jeton: process.env.META_GRAPH_TOKEN, cfg, budget: Math.min(Number(val('--muse-budget') || 6), V.BUDGET_CYCLE_MAX), V });
   }
-  const ports = M.portsNeon({ sql, publiques, holds: holdsPour('enrichissement'), fiches: fichesMuse, dossierDe: (id) => dossierFiche(id)?.d ?? null, memoire, lireOriginal, assurerArticle, enregistrerProposition, maintenant });
+  // Signaux de RECHERCHE (jamais des preuves) : mêmes briques que l'étape « sources suivies ».
+  //   piste → table pistes_a_qualifier (notification groupée telegram-v0) ; dry-run : rien écrit ;
+  //   acte judiciaire énoncé pour une affaire → veille de l'affaire (chaîne par claim : preuve de presse exigée avant toute proposition).
+  const P = await import('./lib/pistes-a-qualifier.mjs');
+  const ecrirePiste = async (p) => (DRY ? 'a_blanc' : P.ecrirePiste(sql, p));
+  const signalerVeille = async ({ case_id, titre, publie_le, url }) => {
+    let res = rapport.results.find((x) => x.case_id === case_id);
+    if (!res) rapport.results.push(res = { case_id, query: 'archive Muse', new_articles: [] });
+    res.new_articles = [...(res.new_articles || []), { title: titre, published: publie_le || null, source_domain: 'instagram.com', url, media: 'Instagram (repéré par Muse)', via: 'muse' }];
+    return 'injecte';
+  };
+  const ports = M.portsNeon({ sql, publiques, holds: holdsPour('enrichissement'), fiches: fichesMuse, dossierDe: (id) => dossierFiche(id)?.d ?? null, memoire, lireOriginal, assurerArticle, enregistrerProposition, maintenant, ecrirePiste, signalerVeille });
   const ctx = { fiches: fichesMuse, parId: new Map(fichesMuse.map((f) => [f.case_id, f])), comptes: M.indexComptes(registre), dry: DRY, vusCycle: new Map(), maintenant };
   const signaux = await M.traiterFichiers({ enregs, ctx, ports });
   const R = M.rapportMuse({ enregs, signaux, dry: DRY });
