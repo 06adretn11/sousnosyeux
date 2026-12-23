@@ -1,0 +1,9 @@
+{
+  "_meta": {
+    "role": "Jours de pause éditoriale des réseaux sociaux (heure de Paris), lus par scripts/lib/pauses-sociales.mjs. Ces jours-là : aucune proposition sociale, aucune publication, aucune story, aucune reprise, aucun contact public. Discovery, maintenance, qualification, préparation et mesure continuent ; rien de ce qui est trouvé pendant la pause n'est perdu (réévalué à la reprise, avec les règles de fraîcheur habituelles).",
+    "decide_par": "Adrien — mission « Évolution éditoriale et graphique des propositions sociales », §13 (23/12/2026)",
+    "regle": "Liste fermée : ne pas l'étendre à d'autres jours fériés sans décision explicite. Un GO donné avant une pause et non exécuté n'est jamais exécuté après elle : il est refermé (obsolète) et l'événement, s'il reste éligible, est reproposé pour un nouveau GO."
+  },
+  "fuseau": "Europe/Paris",
+  "jours": ["2026-12-24", "2026-12-25", "2026-12-31", "2027-01-01"]
+}

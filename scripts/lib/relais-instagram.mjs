@@ -22,6 +22,8 @@ import { versInstagram } from './social-editorial.mjs';
 import { cleEvenement, ageJours, FENETRE_SOURCE_JOURS } from './diffusion-sociale.mjs';
 import { diffuserCanal } from './diffusion-flux.mjs';
 import { specVisuel, verifierVisuel, empreinteSpec, empreinteImage, pngDimensions, gabaritDe, LARGEUR, HAUTEUR } from './instagram-visuel.mjs';
+import { estJourDePause, pauseEntre, MOTIF_GO_PAUSE } from './pauses-sociales.mjs';
+import { MISES } from './visuels-sny.mjs';
 import { formatAbonnementPour, specAbonnement, verifierVisuelAbonnement, texteAlternatifAbonnement, htmlDe } from './format-abonnement.mjs';
 
 export const CANAL_INSTAGRAM = 'instagram';
@@ -126,20 +128,22 @@ export function identiteInstagram(c, ig, image) {
 // IMAGE : rendu → hébergement → relecture DISTANTE (c'est cette relecture, pas le rendu local, qui prouve que Buffer verra bien ces octets). Échec ⇒ silence.
 // ---------------------------------------------------------------------
 /** @param {{rendre:Function, publier:Function, lire:Function}} imageDeps */
+export const dimensionsDe = (spec) => (spec?.gabarit === 'sny-v2' && MISES[spec.mise] ? MISES[spec.mise] : { largeur: LARGEUR, hauteur: HAUTEUR });
 export async function produireImage(spec, c, imageDeps) {
-  const { png } = await imageDeps.rendre({ html: htmlDe(spec) });
+  const { largeur, hauteur } = dimensionsDe(spec);
+  const { png } = await imageDeps.rendre({ html: htmlDe(spec), largeur, hauteur });
   const sha = empreinteImage(png);
   const { url } = await imageDeps.publier({ chemin: `ig/${c.case_id.toLowerCase()}/${sha.slice(0, 16)}.png`, png });
-  return controlerImageDistante({ url, attendu: sha, imageDeps });
+  return controlerImageDistante({ url, attendu: sha, imageDeps, largeur, hauteur });
 }
-/** Relit l'URL publique : HTTP 200, type image/png, 1080×1350, octets dont l'empreinte est CELLE attendue. @returns {Promise<{url,sha256,largeur,hauteur,octets}>} throws Error */
-export async function controlerImageDistante({ url, attendu, imageDeps }) {
+/** Relit l'URL publique : HTTP 200, type image/png, format attendu (1080×1350 par défaut ; 1600×900 pour le visuel X), octets dont l'empreinte est CELLE attendue. @returns {Promise<{url,sha256,largeur,hauteur,octets}>} throws Error */
+export async function controlerImageDistante({ url, attendu, imageDeps, largeur = LARGEUR, hauteur = HAUTEUR }) {
   if (!/^https:\/\/[^\s]+$/.test(String(url))) throw new Error('URL du média non HTTPS');
   const r = await imageDeps.lire(url);
   if (r.status !== 200) throw new Error(`média injoignable (HTTP ${r.status})`);
   if (!/^image\/png\b/i.test(String(r.contentType || ''))) throw new Error(`type de média inattendu (${String(r.contentType).slice(0, 40)})`);
   const d = pngDimensions(r.png);
-  if (!d || d.largeur !== LARGEUR || d.hauteur !== HAUTEUR) throw new Error('format du média inattendu (attendu 1080×1350)');
+  if (!d || d.largeur !== largeur || d.hauteur !== hauteur) throw new Error(`format du média inattendu (attendu ${largeur}×${hauteur})`);
   if (r.png.length > LIMITE_OCTETS_IMAGE) throw new Error(`média trop lourd (${Math.round(r.png.length / 1024)} Ko > 5 Mo, plafond de X)`);
   const sha = empreinteImage(r.png);
   if (attendu && sha !== attendu) throw new Error('empreinte du média distant différente de celle validée');
@@ -166,14 +170,14 @@ export function texteAlternatif(spec) {
 // ---------------------------------------------------------------------
 /** Images déjà validées dans des propositions (X / Facebook : identite.image ; Instagram : identite.canaux.instagram). */
 export function imagesDeProps(props) {
-  return (props || []).flatMap((p) => [p.identite?.image, p.identite?.canaux?.instagram ? { ...p.identite.canaux.instagram.image, spec_hash: p.identite.canaux.instagram.spec_hash, gabarit: p.identite.canaux.instagram.gabarit } : null])
+  return (props || []).flatMap((p) => [p.identite?.image, p.identite?.image_x, p.identite?.canaux?.instagram ? { ...p.identite.canaux.instagram.image, spec_hash: p.identite.canaux.instagram.spec_hash, gabarit: p.identite.canaux.instagram.gabarit } : null])
     .filter((i) => i?.url && i.sha256 && i.spec_hash);
 }
 /** Réutilise une image déjà hébergée ET relue à l'identique pour la même spécification ; sinon rend et héberge. throws Error */
 export async function produireOuReutiliser(spec, specHash, c, imageDeps, existantes = []) {
   for (const e of existantes) {
     if (e.spec_hash !== specHash || e.gabarit !== gabaritDe(spec)) continue;
-    try { return await controlerImageDistante({ url: e.url, attendu: e.sha256, imageDeps }); } catch { /* absente ou altérée : on passe à la suivante, puis au rendu */ }
+    try { return await controlerImageDistante({ url: e.url, attendu: e.sha256, imageDeps, ...dimensionsDe(spec) }); } catch { /* absente ou altérée : on passe à la suivante, puis au rendu */ }
   }
   return produireImage(spec, c, imageDeps);
 }
@@ -185,23 +189,36 @@ export async function produireOuReutiliser(spec, specHash, c, imageDeps, existan
 export async function visuelPartage({ c, compo, imageDeps, ecrire, existantes = [] }) {
   const ig = specPartagee(c, compo);
   if (!ig.ok) return { ok: false, motifs: ig.motifs.map((m) => `visuel : ${m}`) };
-  const v = { ok: true, spec: ig.spec, spec_hash: ig.specHash, gabarit: gabaritDe(ig.spec), alt: texteAlternatif(ig.spec), image: null };
+  // X : composition paysage PROPRE (charte sny-v2, 1600 × 900) — même contenu contrôlé, autre mise en page ; jamais un recadrage du portrait.
+  const specX = specPaysage(ig.spec);
+  const v = { ok: true, spec: ig.spec, spec_hash: ig.specHash, gabarit: gabaritDe(ig.spec), alt: texteAlternatif(ig.spec), image: null, ...(specX ? { spec_x: specX, spec_x_hash: empreinteSpec(specX), image_x: null } : {}) };
   if (!ecrire) return v;
   if (!imageDeps) return { ok: false, motifs: ['visuel : rendu et hébergement non configurés'] };
-  try { return { ...v, image: await produireOuReutiliser(ig.spec, ig.specHash, c, imageDeps, existantes) }; }
+  try {
+    const image = await produireOuReutiliser(ig.spec, ig.specHash, c, imageDeps, existantes);
+    return { ...v, image, ...(specX ? { image_x: await produireOuReutiliser(specX, v.spec_x_hash, c, imageDeps, existantes) } : {}) };
+  }
   catch (e) { return { ok: false, motifs: [`visuel indisponible : ${String(e.message).slice(0, 160)}`] }; }
 }
 /**
  * Recontrôle, juste avant l'envoi, du visuel VALIDÉ par le GO : la spécification recomposée est celle de la proposition ET le fichier est toujours servi à l'identique.
  * @returns {Promise<{motif?:string, image?:object, alt?:string|null}>} motif = « obsolete: … » | « bloque: … »
  */
-export async function recontroleVisuel({ c, compo, stock, imageDeps }) {
+/** Mise en page paysage (X) d'une spécification sny-v2 ; null pour les gabarits antérieurs (un seul visuel commun). PURE. */
+export const specPaysage = (spec) => (spec?.gabarit === 'sny-v2' && spec.mise === 'portrait' ? { ...spec, mise: 'paysage' } : null);
+export async function recontroleVisuel({ c, compo, stock, stockX = null, imageDeps }) {
   if (!stock?.url || !stock?.sha256 || !stock?.spec_hash) return { motif: 'obsolete: proposition antérieure au visuel partagé (aucune image validée par le GO)' };
   const ig = specPartagee(c, compo);
   if (!ig.ok) return { motif: `bloque: le visuel n’est plus composable (${ig.motifs.join(' ; ').slice(0, 160)})` };
   if (ig.specHash !== stock.spec_hash || stock.gabarit !== gabaritDe(ig.spec)) return { motif: 'obsolete: le visuel validé a changé (spécification ou gabarit)' };
   if (!imageDeps) return { motif: 'bloque: contrôle de l’image impossible (hébergement non configuré)' };
-  try { return { image: await controlerImageDistante({ url: stock.url, attendu: stock.sha256, imageDeps }), alt: texteAlternatif(ig.spec) }; }
+  const specX = specPaysage(ig.spec);
+  if (specX && (!stockX?.url || stockX.spec_hash !== empreinteSpec(specX))) return { motif: 'obsolete: le visuel X validé a changé (ou est absent de la proposition)' };
+  try {
+    const image = await controlerImageDistante({ url: stock.url, attendu: stock.sha256, imageDeps, ...dimensionsDe(ig.spec) });
+    const image_x = specX ? await controlerImageDistante({ url: stockX.url, attendu: stockX.sha256, imageDeps, ...dimensionsDe(specX) }) : null;
+    return { image, image_x, alt: texteAlternatif(ig.spec) };
+  }
   catch (e) { return { motif: `bloque: le visuel validé n’est plus servi à l’identique (${String(e.message).slice(0, 120)})` }; }
 }
 
@@ -295,6 +312,7 @@ export async function proposerInstagram(deps) {
   const act = verifierActivationInstagram({ activation, igRow: deps.igRow, now: compo.now, canalConfigure: deps.canalConfigure });
   if (!act.actif) { log(`instagram inactif : ${act.raisons.join(' ; ')}`); return bilan; }
   const now = compo.now;
+  if (estJourDePause(now, deps.pauses)) { log('instagram : pause éditoriale — aucune proposition aujourd’hui (matière réévaluée à la reprise)'); bilan.en_pause = true; return bilan; }
   const candidats = await port.candidats(activation.t0);
   bilan.candidats = candidats.length;
   for (const c of candidats) {
@@ -360,10 +378,16 @@ export async function publierInstagram(deps) {
   const aTraiter = await port.propositionsInstagramAvecGo();
   if (!aTraiter.length) return bilan;
   const now = compo.now;
+  if (estJourDePause(now, deps.pauses) || estJourDePause(new Date(now.getTime() + delaiMin * 6e4), deps.pauses)) { log(`instagram : pause éditoriale — ${aTraiter.length} GO en attente de la reprise`); bilan.enPause = aTraiter.length; return bilan; }
   const candidats = await port.candidats(activation.t0);
   for (const p of aTraiter) {
     bilan.go++;
     const id8 = String(p.proposal_id).slice(0, 8);
+    if (p.decided_at && pauseEntre(p.decided_at, now, deps.pauses)) {
+      await port.resoudre(p.proposal_id, MOTIF_GO_PAUSE); bilan.obsoletes++;
+      await alerter(`🛑 <b>GO Instagram non exécuté</b> (${id8}) : pause éditoriale entre le GO et la publication. Aucune publication. Une nouvelle proposition sera faite si l’événement reste éligible.`);
+      log(`· instagram ${id8} : ${MOTIF_GO_PAUSE}`); continue;
+    }
     const base = cleBase(p.event_key);
     const stock = p.identite?.canaux?.instagram;
     const ligne = await ledger.lire(base, CANAL_INSTAGRAM);

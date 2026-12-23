@@ -427,6 +427,12 @@ export const ETAPES = [
     bloquant: true,
   },
   {
+    nom: 'Après les annonces (23/12) — 20 cas de la mission : angles A–I, réponse qui remplace la question, absences, reprises, pause, acteur sensible, Muse, circuit de fond de bout en bout (GO par réseau, recontrôle, média identique) ; essai à sec sur la matière Paris réelle (doubles : aucune base, aucune publication)',
+    script: 'scripts/qa/test-apres-annonces.mjs',
+    composant: 'social',
+    bloquant: true,
+  },
+  {
     nom: 'Relais social — doctrine du 11/12 (A–F) : 24 scénarios de recette, cohérence X / Facebook / Instagram, rejeu temporel SOC-NON-DATE (fixtures : aucune base, aucune publication)',
     script: 'scripts/qa/test-doctrine-sociale.mjs',
     composant: 'social',
