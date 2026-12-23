@@ -222,7 +222,7 @@ Je vérifie les points 1 à 9 sur les journaux du passage (`gh run view --log` :
 - 5 : vérifier `envoyee_le`.
 
 **Coût :**
-- 14 appels GitHub au 1er passage, puis environ 2 par jour (fenêtre de 14 jours, fichiers déjà connus relus mais non retraités) ;
+- 14 appels GitHub par passage quotidien, toujours (fenêtre glissante de 14 jours : un fichier déposé en retard est rattrapé ; un fichier déjà lu est relu mais ses publications ne sont pas retraitées) — négligeable, hors Neon ;
 - 0 appel modèle côté Muse ;
 - les veilles d'affaire passent par la chaîne existante, au plus 4 affaires une fois.
 
