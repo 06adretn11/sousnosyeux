@@ -1,13 +1,15 @@
 #!/usr/bin/env node
 // =====================================================================
-// scripts/referentiel/rapport-hebdo.mjs — RAPPORT ÉDITORIAL HEBDOMADAIRE UNIQUE (sections A–G), lundi, job `controle` de sny-controle.yml.
+// scripts/referentiel/rapport-hebdo.mjs — RAPPORT ÉDITORIAL HEBDOMADAIRE UNIQUE (sections A–I), lundi, job `controle` de sny-controle.yml.
 //
-// Même passage que la mesure SEO lue par la routine de pilotage du lundi : pas de nouveau digest, pas de message Telegram (alertes urgentes et GO restent
-// dans leurs circuits). Données RÉELLES seulement : registre des règles, couverture des décisions, banc, remontées, journal et tables Neon (lecture seule,
+// Même passage que la mesure SEO lue par la routine de pilotage du lundi. Pas de second rapport : depuis le 15/12 (incident du 14/12, docs/referentiel/
+// INCIDENT_RAPPORT_14_12.md), CE rapport est transmis à Adrien par UN message Telegram hebdomadaire (transmettre-rapport.mjs), et son échec de production
+// ou de transmission est alerté. Les alertes urgentes et les GO restent dans leurs circuits. G : HOLD actifs + décisions ; I : couverture documentaire. Données RÉELLES seulement : registre des règles, couverture des décisions, banc, remontées, journal et tables Neon (lecture seule,
 // scripts/referentiel/mesures-production.mjs). Une donnée non disponible s'écrit « n/m » (non mesurée) et son trou est nommé : jamais 0.
 // Dépôt PUBLIC : comptes, codes et identifiants seulement — jamais d'extrait, de nom ni de donnée personnelle.
 //
-//   node scripts/referentiel/rapport-hebdo.mjs                              Markdown (CI : | tee -a "$GITHUB_STEP_SUMMARY")
+//   node scripts/referentiel/rapport-hebdo.mjs                              Markdown (CI : > rapport-hebdo.md, puis résumé du job et transmission)
+//   node scripts/referentiel/rapport-hebdo.mjs --remontees <fichier>        registre des remontées lu hors dépôt (rattrapage ; nommé dans la section F)
 //   node scripts/referentiel/rapport-hebdo.mjs --mesures .cache/m.json      mesures relues d'un passage CI (sinon : Neon si joignable)
 //   node scripts/referentiel/rapport-hebdo.mjs --html .cache/cockpit.html   COCKPIT interne (poste de l'éditeur, dossier ignoré par git)
 // =====================================================================
@@ -23,6 +25,7 @@ import { lireBlocs, etat, TERMINAUX } from '../lib/remontees.mjs';
 import { gardes } from '../lib/social-editorial.mjs';
 import { decompte, neutraliserDecomptes } from '../lib/garde-publique.mjs';
 import { createHash } from 'node:crypto';
+import { holdsActifs, sectionHolds, sectionCouverture, suiviRemontees } from './gouvernance.mjs';
 
 const RACINE = new URL('../../', import.meta.url);
 const lireTxt = (p) => readFileSync(new URL(p, RACINE), 'utf8');
@@ -91,7 +94,7 @@ const ETAPES = ['detectees', 'qualifiees', 'ecartees', 'proposees', 'approuvees'
 const liste = (o, max = 8) => Object.entries(o instanceof Map ? Object.fromEntries(o) : o || {}).sort((a, b) => b[1] - a[1]).slice(0, max).map(([k, v]) => `${k} ${v}`).join(' · ') || '—';
 
 /** Rapport Markdown A–G. Toutes les entrées sont injectables (tests). */
-export function rapport({ reg = vue(), ecarts = verifier({}).ecarts, b = banc(), rm = null, m = null, cov = null, ech = null, chg = null, attendus = DECISIONS_ATTENDUES }) {
+export function rapport({ reg = vue(), ecarts = verifier({}).ecarts, b = banc(), rm = null, m = null, cov = null, ech = null, chg = null, attendus = DECISIONS_ATTENDUES, holds = [] }) {
   const cycles = reg.reduce((x, r) => x.set(r.cycle, (x.get(r.cycle) || 0) + 1), new Map());
   const hyp = REGLES.flatMap((r) => (r.hypotheses || []).filter((x) => x.nature === 'hypothese').map((x) => ({ id: r.id, ...x })));
   const L = [`## Rapport éditorial — semaine du ${jour()}`, '', `Doctrine ${VERSION_DOCTRINE} · ${m ? `mesures de production du ${String(m.mesure_le).slice(0, 10)}` : 'mesures de production NON LUES (Neon absent de cet environnement) : toute valeur de production est « n/m »'}`, ''];
@@ -141,14 +144,18 @@ export function rapport({ reg = vue(), ecarts = verifier({}).ecarts, b = banc(),
   if (rm) {
     const semaine = (rm.blocs || []).filter((x) => (x.champs.mis_a_jour_le || x.champs.recu_le || '') >= new Date(Date.now() - 7 * 864e5).toISOString().slice(0, 10));
     L.push(`- ${rm.total} remontées · **${rm.ouvertes.length} ouvertes** (plus ancienne ${rm.ouvertes[0]?.age ?? 0} j) · ${liste(rm.parStatut)}`,
-      `- Mouvements de la semaine : ${semaine.length} (${semaine.filter((x) => TERMINAUX.includes(x.champs.statut)).length} closes) · récurrence par règle : ${liste(rm.parRegle, 5)}`);
+      `- Mouvements de la semaine : ${semaine.length} (${semaine.filter((x) => TERMINAUX.includes(x.champs.statut)).length} closes) · récurrence par règle : ${liste(rm.parRegle, 5)}`,
+      ...suiviRemontees(rm.blocs || []));
+    if (rm.source) L.push(`- Registre lu : ${rm.source}`);
   } else L.push('- n/m');
   L.push('');
 
-  L.push('### G. Décisions attendues d’Adrien (priorisées)', '');
+  L.push('### G. Décisions attendues d’Adrien (priorisées)', '', ...sectionHolds(holds), '');
   const sansSuite = Object.entries(m?.dossiers || {}).filter(([, d]) => d.sans_suite_14j);
   if (sansSuite.length) L.push(`0. **Propositions de mise à jour de dossier sans suite depuis plus de 14 jours** : ${sansSuite.map(([k, d]) => `${k} (${d.ids_sans_suite.join(', ') || d.sans_suite_14j})`).join(' ; ')} — rédiger dans le dossier ou laisser l’information à la fiche.`);
-  for (const d of [...attendus].sort((x, y) => x.priorite - y.priorite)) L.push(`${d.priorite}. **${d.question}** — *Recommandation* : ${d.recommandation} *Conséquences* : ${d.consequences}${d.exemples?.length ? ` *Exemples* : ${d.exemples.join(', ')}` : ''}`);
+  // Les décisions de HOLD sont restituées ci-dessus avec leurs options ; une décision de HOLD dont le HOLD n'est plus actif reste listée ici.
+  const actifs = new Set(holds.map((h) => h.case_id));
+  for (const d of [...attendus].filter((x) => !actifs.has(x.hold)).sort((x, y) => x.priorite - y.priorite)) L.push(`${d.priorite}. **${d.question}** — *Recommandation* : ${d.recommandation} *Conséquences* : ${d.consequences}${d.exemples?.length ? ` *Exemples* : ${d.exemples.join(', ')}` : ''}`);
   L.push('');
 
   L.push('### H. Dette éditoriale priorisée (backlog)', '');
@@ -165,16 +172,25 @@ export function rapport({ reg = vue(), ecarts = verifier({}).ecarts, b = banc(),
       `- **Hypothèses non validées** (${hyp.length}, jamais en bloc) : ${hyp.map((x) => `${x.id} · ${x.quoi}`).join(' ; ')}`, '');
   }
 
+  L.push(...sectionCouverture({ m, rm, holds, jour: jour() }));
+
   const trous = [...(m?.trous || []), ...(m ? [] : ['mesures de production : Neon non lu dans cet environnement'])];
   L.push('### Trous d’observabilité', '', ...(trous.length ? trous.slice(0, 12).map((t) => `- ${t}`) : ['- aucun']), trous.length > 12 ? `- … +${trous.length - 12}` : '');
   return L.filter((x, i, a) => !(x === '' && a[i - 1] === '')).join('\n');
 }
 
-export async function collecter({ mesuresFichier = null } = {}) {
-  const blocs = lireBlocs(lireTxt('docs/referentiel/REMONTEES.md')).filter((x) => x.id);
-  const rm = { ...etat(blocs, jour()), blocs };
+/** HOLD actifs enrichis (data/publication-holds.json, data/cases.json, data/evenements.json) — lecture du dépôt seulement. */
+export function holdsDuDepot(attendus = DECISIONS_ATTENDUES) {
+  const lire = (p) => { try { return JSON.parse(lireTxt(p)); } catch { return null; } };
+  return holdsActifs({ doc: lire('data/publication-holds.json'), cases: lire('data/cases.json')?.cases || [], evenements: lire('data/evenements.json'), attendus, jour: jour() });
+}
+
+/** `remonteesFichier` : registre lu ailleurs que dans le dépôt (rattrapage : branche non fusionnée exportée en fichier), nommé dans la section F. */
+export async function collecter({ mesuresFichier = null, remonteesFichier = null } = {}) {
+  const blocs = lireBlocs(remonteesFichier ? readFileSync(remonteesFichier, 'utf8') : lireTxt('docs/referentiel/REMONTEES.md')).filter((x) => x.id);
+  const rm = { ...etat(blocs, jour()), blocs, source: remonteesFichier ? `${remonteesFichier} (hors dépôt : branche non fusionnée)` : null };
   const m = mesuresFichier ? JSON.parse(readFileSync(mesuresFichier, 'utf8')) : await mesuresNeon();
-  return { rm, m, cov: await couverture(), ech: echantillon(fichesServies()), chg: changements() };
+  return { rm, m, cov: await couverture(), ech: echantillon(fichesServies()), chg: changements(), holds: holdsDuDepot() };
 }
 
 const direct = /rapport-hebdo\.mjs$/.test(String(process.argv[1] || '').replace(/\\/g, '/'));
@@ -202,7 +218,7 @@ if (direct) {
     writeFileSync(mesuresFichier, JSON.stringify(JSON.parse(brut), null, 1));
     console.error(`mesures du passage sny-controle ${run.databaseId} (${run.headBranch}, ${run.createdAt.slice(0, 10)}) → .cache/mesures.json`);
   }
-  const donnees = await collecter({ mesuresFichier });
+  const donnees = await collecter({ mesuresFichier, remonteesFichier: arg('--remontees') });
   const md = rapport(donnees);
   if (process.argv.includes('--html')) {
     const { ecrireCockpit } = await import('./cockpit.mjs');
