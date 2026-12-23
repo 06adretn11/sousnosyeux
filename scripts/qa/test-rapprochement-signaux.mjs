@@ -20,7 +20,7 @@ import {
   ENUMS, verifier, valeurEnum, analyseEnum, periodeAttestee, evaluer, memeAffaire, chercherJumelle, chercherDansMemoire, decisionJumelle, changementMateriel, cleVersion,
   fusionner, formeComparable, MACHINE_RE, DECIDEUR_MACHINE, entreeDepuisStock,
 } from '../lib/qualifier-signal.mjs';
-import { composerFile } from '../lib/discovery-file.mjs';
+import { composerFile, PLAFOND, PART_REEXAMEN, ATTENTE_JOURS } from '../lib/discovery-file.mjs';
 import { estDecisionMachine } from '../lib/decision-machine.mjs';
 import { selectionnerMisesAJour } from '../lib/fiche-miseajour.mjs';
 import { comparerSignaux, comparerEtablissements, rapprochementEtaye, niveauGeo } from '../lib/rapprochement-garde.mjs';
@@ -398,7 +398,8 @@ await t('ancien ordre (première apparition) : les huit mêmes occupaient chaque
   assert.deepEqual(ancien(1), ancien(2));
 });
 await t('les signaux jamais vus passent d’abord ; un dossier en échec technique dont l’examen est consigné cède sa place ; expiration à 21 jours inchangée', () => {
-  const att = attenteSynth(12);
+  // dossiers DÉJÀ examinés (un « attente » jamais examiné est un neuf reporté : il passe avant le neuf du jour — voir SATURATION)
+  const att = attenteSynth(12).map((r) => ({ ...r, last_checked: new Date(T0 - 2 * jour).toISOString() }));
   const neufs = [{ cle: 'f'.repeat(20), titre: 'Une histoire toute nouvelle sur un fait divers inconnu', urls: [] }];
   const f = composerFile({ candidatsNeufs: neufs, attente: att, maintenant: T0 });
   assert.equal(f.grappes[0].rep.cle, 'f'.repeat(20));
@@ -409,9 +410,90 @@ await t('les signaux jamais vus passent d’abord ; un dossier en échec techniq
 });
 await t('le runner consigne l’examen d’un échec technique et utilise composerFile (pas une copie du tri)', () => {
   const r = src('scripts/discovery-quotidien.mjs');
-  assert.ok(r.includes('composerFile({ candidatsNeufs, attente })'));
+  assert.ok(r.includes('composerFile({ candidatsNeufs, attente, plafond: MAX, ...(CLES ? { attenteJours: Infinity } : {}) })'));
   assert.ok(r.includes("update discovery_signaux set last_checked = now() where cle = any(${g.membres.map((m) => m.cle)}) and statut = 'attente'"));
-  assert.ok(r.includes('const MAX = Number(arg(\'--max\', 8))'), 'plafond inchangé');
+  assert.ok(r.includes('const MAX = Number(arg(\'--max\', PLAFOND))'), 'plafond lu dans lib/discovery-file.mjs');
+});
+
+// =====================================================================  SATURATION (23/12/2026) : plafond 16, reportés consignés, part de réexamen
+console.log('\n  SATURATION — plafond 16, neufs reportés consignés, part réservée aux réexamens (arbitrage du 23/12/2026)');
+await t('plafond 16, part de réexamen 4, expiration 21 jours (inchangée)', () => {
+  assert.equal(PLAFOND, 16); assert.equal(PART_REEXAMEN, 4); assert.equal(ATTENTE_JOURS, 21);
+});
+// Simulation de N passages AUTOUR de la sélection exécutée (composerFile) : chaque histoire qualifiée sort de la file (proposée/écartée) une fois sur
+// trois, sinon reste « en attente » examinée ; les neufs au-delà du plafond sont consignés « reportés » (nouveau) ou perdus à la sortie de la fenêtre
+// de 7 jours (ancien comportement). Une histoire par signal (mots tous distincts).
+function simuler({ arrivees, plafond, partReexamen, consigner }) {
+  const stock = new Map(); const vu = new Map(); const fenetre = []; let perdus = 0, expSansExamen = 0, expApresExamen = 0, n = 0, ageMaxInedit = 0, ecartMaxReexamen = 0;
+  for (let d = 0; d < arrivees.length; d++) {
+    const now = T0 + d * jour;
+    const neufs = Array.from({ length: arrivees[d] }, () => { const i = n++; return { cle: 'n' + String(i).padStart(19, '0'), titre: [0, 1, 2, 3].map((j) => `neuf${i}y${j}`).join(' '), urls: [], jour: d }; });
+    fenetre.push(...neufs);
+    // ancien comportement : un neuf jamais consigné reste « neuf » tant qu'il est dans la fenêtre de 7 jours, puis disparaît sans trace
+    const candidats = consigner ? neufs : fenetre.filter((s) => d - s.jour < 7 && !stock.has(s.cle) && !vu.has(s.cle));
+    if (!consigner) perdus += fenetre.filter((s) => d - s.jour === 7 && !stock.has(s.cle) && !vu.has(s.cle)).length;
+    const f = composerFile({ candidatsNeufs: candidats, attente: [...stock.values()], maintenant: now, plafond, partReexamen });
+    for (const e of f.expires) { (e.last_checked == null ? expSansExamen++ : expApresExamen++); stock.delete(e.cle); }
+    f.grappes.forEach((g, k) => {
+      for (const m of g.membres) {
+        if (k < plafond) {
+          if (m.requalif && m.last_checked != null) ecartMaxReexamen = Math.max(ecartMaxReexamen, (now - Date.parse(m.last_checked)) / jour);
+          vu.set(m.cle, true);
+          if (Number.parseInt(m.cle.slice(1), 10) % 3 === 0) stock.delete(m.cle);   // proposée ou écartée
+          else stock.set(m.cle, { ...(stock.get(m.cle) || { cle: m.cle, titre: m.titre, first_seen: new Date(now).toISOString() }), last_checked: new Date(now).toISOString() });
+        } else if (consigner && !m.requalif) stock.set(m.cle, { cle: m.cle, titre: m.titre, first_seen: new Date(now).toISOString(), last_checked: null, urls: [] });
+      }
+    });
+    for (const r of stock.values()) if (r.last_checked == null) ageMaxInedit = Math.max(ageMaxInedit, (now - Date.parse(r.first_seen)) / jour);
+  }
+  return { perdus, expSansExamen, expApresExamen, ageMaxInedit, ecartMaxReexamen, jamaisExamines: [...stock.values()].filter((r) => r.last_checked == null).length };
+}
+// Afflux mesuré (14–22/12 : 25, 11, 13, 38, 31, 35, 27, 21, 13 candidats neufs) puis 25 jours > 16 : la file doit tenir.
+const MESURE = [25, 11, 13, 38, 31, 35, 27, 21, 13];
+await t('AVANT (plafond 8, neufs d’abord, reportés non consignés) : des candidats sortent de la fenêtre sans trace et des dossiers expirent sans réexamen', () => {
+  const r = simuler({ arrivees: [...MESURE, ...Array(21).fill(12)], plafond: 8, partReexamen: 0, consigner: false });
+  assert.ok(r.perdus > 0, `perdus ${r.perdus}`);
+  assert.ok(r.expApresExamen > 0, 'dossiers examinés une fois puis expirés sans second examen');
+});
+await t('APRÈS, afflux mesuré puis 12/jour : aucun candidat perdu, aucun expiré sans examen, chaque dossier réexaminé en moins de 21 jours', () => {
+  const r = simuler({ arrivees: [...MESURE, ...Array(21).fill(12)], plafond: PLAFOND, partReexamen: PART_REEXAMEN, consigner: true });
+  assert.equal(r.perdus, 0); assert.equal(r.expSansExamen, 0);
+  assert.ok(r.ecartMaxReexamen < ATTENTE_JOURS, `écart max entre deux examens ${r.ecartMaxReexamen} j`);
+});
+await t('APRÈS, plus de 16 neufs 5 jours de suite (25/jour) puis 8/jour : le surplus est consigné, puis résorbé sans expiration ; les dossiers gardent leur part', () => {
+  const r = simuler({ arrivees: [...Array(5).fill(25), ...Array(25).fill(8)], plafond: PLAFOND, partReexamen: PART_REEXAMEN, consigner: true });
+  assert.equal(r.perdus, 0); assert.equal(r.expSansExamen, 0); assert.equal(r.jamaisExamines, 0, 'surplus résorbé');
+  assert.ok(r.ageMaxInedit < 7, `le plus ancien jamais examiné attend ${r.ageMaxInedit} j`);
+  assert.ok(r.ecartMaxReexamen < ATTENTE_JOURS);
+});
+await t('afflux DURABLE très au-delà du plafond (30/jour pendant 60 jours) : l’excédent finit par expirer sans examen — compté, jamais caché (arbitrage, pas un défaut silencieux)', () => {
+  const r = simuler({ arrivees: Array(60).fill(30), plafond: PLAFOND, partReexamen: PART_REEXAMEN, consigner: true });
+  assert.equal(r.perdus, 0); assert.ok(r.expSansExamen > 0);
+});
+await t('ordre : un reporté d’hier passe avant un neuf du jour ; une place réservée inutilisée revient aux inédits', () => {
+  const hier = { cle: 'r'.repeat(20), titre: 'alpha beta gamma delta', first_seen: new Date(T0 - jour).toISOString(), last_checked: null };
+  const neuf = { cle: 'f'.repeat(20), titre: 'epsilon zeta theta kappa', urls: [] };
+  assert.deepEqual(composerFile({ candidatsNeufs: [neuf], attente: [hier], maintenant: T0 }).grappes.map((g) => g.rep.cle), [hier.cle, neuf.cle]);
+  const neufs = Array.from({ length: 20 }, (_, i) => ({ cle: 'm' + String(i).padStart(19, '0'), titre: `omega${i} sigma${i} lambda${i} delta${i}`, urls: [] }));
+  assert.equal(composerFile({ candidatsNeufs: neufs, attente: [], maintenant: T0 }).grappes.slice(0, 16).length, 16);
+  const examine = { cle: 'e'.repeat(20), titre: 'iota kappa mu nu', first_seen: new Date(T0 - 3 * jour).toISOString(), last_checked: new Date(T0 - jour).toISOString() };
+  assert.ok(composerFile({ candidatsNeufs: neufs, attente: [examine], maintenant: T0 }).grappes.slice(0, 16).some((g) => g.rep.cle === examine.cle), 'le dossier a sa place réservée');
+});
+await t('le runner consigne les neufs reportés « attente », jamais examinés, avec provenance ; passage ciblé sans expiration ; compteurs de file', () => {
+  const r = src('scripts/discovery-quotidien.mjs');
+  assert.ok(r.includes("insert into discovery_signaux (cle, titre, media, published, statut, motif, urls)"));
+  assert.ok(r.includes("'attente', 'reporté : plafond du passage atteint (jamais examiné)'"));
+  assert.ok(r.includes('on conflict (cle) do nothing returning cle'), 'jamais d’écrasement d’un signal connu');
+  assert.ok(r.includes('reportesNeufs.push(...g.membres.filter((m) => !m.requalif))'));
+  assert.ok(/expiré\(s\) sans aucun examen/.test(r) && /réexamen\(s\) de dossiers/.test(r) && /jamais examinés ; plus ancienne détection/.test(r));
+  assert.ok(!/last_checked\)\s*\n?\s*select x\./.test(r), 'un reporté n’a pas de date d’examen');
+});
+await t('la reprise est manuelle, à blanc par défaut, bornée, et n’ouvre aucun canal nouveau', () => {
+  const r = src('scripts/reprendre-discovery.mjs'); const w = src('.github/workflows/sny-discovery.yml');
+  assert.ok(r.includes("const ECRIRE = A.includes('--ecrire')") && r.includes('const REPRISE_MAX = 40'));
+  assert.ok(r.includes("'--max', '0'") && r.includes("...(ECRIRE ? [] : ['--dry-run'])"));
+  assert.ok(w.includes("if: ${{ github.event_name == 'workflow_dispatch' && inputs.reprise_saturation }}"));
+  assert.ok(w.includes("if: ${{ steps.garde.outputs.skip != 'true' && !inputs.reprise_saturation }}"));
 });
 
 console.log('\n  DOSSIER ANCIEN — un article nouveau rejoint un dossier en attente, même loin dans la file, sans nouvel appel modèle');

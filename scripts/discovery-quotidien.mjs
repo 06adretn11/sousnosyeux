@@ -6,10 +6,12 @@
 //   node scripts/discovery-quotidien.mjs --dry-run    # tout calculer, ne rien écrire (ni Neon, ni Telegram)
 //   node scripts/discovery-quotidien.mjs              # run nominal
 //
-//   options : --lookback N (jours, défaut 7) · --max N (signaux qualifiés par run, défaut 8)
+//   options : --lookback N (jours, défaut 7) · --max N (histoires qualifiées par run, défaut PLAFOND = 16 depuis le 23/12/2026 ; 8 avant)
 //             --moteur <slug OpenRouter> · --verbose (poste local UNIQUEMENT) · --apres/--avant AAAA-MM-JJ (fenêtre de test)
 //             --cles <clé,clé…> : PASSAGE CIBLÉ — ne réexamine que ces signaux (déjà consignés « attente »), sans nouvelle recherche presse
-//                                 (reprise après une correction du moteur ; voir scripts/reprendre-rapprochement.mjs)
+//                                 (reprise après une correction du moteur ; voir scripts/reprendre-rapprochement.mjs, scripts/reprendre-discovery.mjs).
+//                                 Un signal désigné explicitement reçoit son examen même au-delà du délai d'expiration ; resté « attente »,
+//                                 il expire au passage quotidien suivant (règle inchangée).
 //
 // Chaîne : recherche presse sur une fenêtre glissante → déduplication persistante (discovery_signaux)
 //          → filtre déterministe → grappes (même histoire) → qualification (qualifier-signal.mjs)
@@ -26,7 +28,7 @@ import { aplatir, filtrer } from './lib/capteurs.mjs';
 import { construireIndex, resoudre } from './lib/resolver.mjs';
 import { evaluer, DECIDEUR_MACHINE, entreeDepuisStock } from './lib/qualifier-signal.mjs';
 import { messageDecision } from './lib/discovery-messages.mjs';
-import { composerFile } from './lib/discovery-file.mjs';
+import { composerFile, PLAFOND } from './lib/discovery-file.mjs';
 
 const A = process.argv.slice(2);
 const flag = (n) => A.includes(n);
@@ -35,7 +37,9 @@ const DRY = flag('--dry-run');
 const BASELINE = flag('--baseline');
 const VERBOSE = flag('--verbose') && !process.env.CI;
 const LOOKBACK = Number(arg('--lookback', 7));
-const MAX = Number(arg('--max', 8));
+const MAX = Number(arg('--max', PLAFOND));
+// --max 0 : INVENTAIRE — aucune qualification, chaque candidat jamais vu est consigné « reporté » (reprise d'une fenêtre passée : reprendre-discovery.mjs).
+if (!(Number.isInteger(MAX) && MAX >= 0 && MAX <= 60)) { console.error('--max : entier de 0 à 60 attendu'); process.exit(1); }
 const MODELE = arg('--moteur', 'deepseek/deepseek-v4.1-flash');
 const CLES = arg('--cles', null) ? String(arg('--cles', '')).split(',').filter((x) => /^[0-9a-f]{20}$/.test(x)) : null; // passage ciblé (signaux déjà consignés)
 const iso = (d) => d.toISOString().slice(0, 10);
@@ -103,8 +107,26 @@ const attente = DRY && !wm ? [] : CLES
   : await sql`select cle, titre, media, published::text published, first_seen, last_checked, urls from discovery_signaux where statut = 'attente'`;
 
 // --- 4. la file : jamais vus d'abord, puis les « en attente » dans l'ordre de leur DERNIER EXAMEN (lib/discovery-file.mjs, testée) ; grappes ---------
-const { expires, aReexaminer, file, grappes } = composerFile({ candidatsNeufs, attente });
+// Passage ciblé : les signaux désignés sont examinés même au-delà du délai d'expiration (reprise explicite) ; le passage quotidien n'est pas concerné.
+const { expires, aReexaminer, file, grappes } = composerFile({ candidatsNeufs, attente, plafond: MAX, ...(CLES ? { attenteJours: Infinity } : {}) });
+// Expirés sans AUCUN examen (reportés jamais qualifiés) : compteur indispensable — c'est la perte que le plafond doit rendre nulle.
+const expiresSansExamen = expires.filter((r) => r.last_checked == null).length;
 if (!DRY && expires.length) await sql`update discovery_signaux set statut = 'expire', last_checked = now() where cle = any(${expires.map((r) => r.cle)})`;
+// Stock au départ du passage (hors expirés) : taille, jamais examinés, ancienneté de la plus ancienne première détection.
+const stockAttente = aReexaminer.length, stockInedits = aReexaminer.filter((r) => r.last_checked == null).length;
+const stockAgeMax = aReexaminer.reduce((m, r) => Math.max(m, (Date.now() - new Date(r.first_seen).getTime()) / 864e5), 0);
+
+// Neufs reportés faute de place : consignés « attente », jamais examinés (last_checked nul), avec leur provenance — ils ne sont plus perdus.
+async function consignerReportes(rows) {
+  if (DRY || !rows.length) return 0;
+  const ins = await sql`insert into discovery_signaux (cle, titre, media, published, statut, motif, urls)
+            select x.cle, x.titre, x.media, x.published, 'attente', 'reporté : plafond du passage atteint (jamais examiné)', x.urls::jsonb
+              from unnest(${rows.map((r) => r.cle)}::text[], ${rows.map((r) => r.titre)}::text[], ${rows.map((r) => r.media || null)}::text[],
+                          ${rows.map((r) => r.published || null)}::date[], ${rows.map((r) => JSON.stringify(r.urls || []))}::text[]) as x(cle, titre, media, published, urls)
+            on conflict (cle) do nothing returning cle`;
+  return ins.length;
+}
+const reportesNeufs = [];
 
 // --- 5. qualification -------------------------------------------------------------
 // Les affaires écartées ET anonymes (« École non nommée, XIIIe arrondissement ») ne servent à rien au rapprochement : leur commune
@@ -132,6 +154,7 @@ for (const g of grappes) {
     // Un report s'explique : plafond atteint ; l'ancienneté du dernier examen du plus délaissé est dite (jamais examiné = depuis la première apparition).
     const depuis = (Date.now() - new Date(s.last_checked || s.first_seen || Date.now()).getTime()) / 864e5;
     if (s.requalif) cp.reporteMaxJours = Math.max(cp.reporteMaxJours || 0, depuis);
+    reportesNeufs.push(...g.membres.filter((m) => !m.requalif));
     continue;
   }
   // Titre qui nomme déjà une affaire suivie (publiée, en réexamen) ou écartée : inutile de dépenser un appel.
@@ -140,10 +163,13 @@ for (const g of grappes) {
     const [k] = await sql`select c.publication_status::text p, exists (select 1 from reviews r where r.case_id = c.case_id and r.next_review_at is not null and r.decision <> 'retirer') re from cases c where c.case_id = ${pre.matched_case_id}`;
     if (k && (k.p === 'publiée' || k.p === 'retirée' || k.re)) {
       await consigner(g.membres.filter((m) => !m.requalif), 'ecarte', () => 'connu au titre');
+      // Les membres déjà consignés « attente » (reportés, dossiers) : même issue, sinon ils attendraient l'expiration sans raison.
+      if (!DRY && g.membres.some((m) => m.requalif)) await sql`update discovery_signaux set statut = 'ecarte', motif = 'connu au titre', last_checked = now() where cle = any(${g.membres.filter((m) => m.requalif).map((m) => m.cle)}) and statut = 'attente'`;
       cp.ecartes++; continue;
     }
   }
   cp.evalues++;
+  if (s.requalif) cp[s.last_checked == null ? 'reportesExamines' : 'reexamines'] = (cp[s.last_checked == null ? 'reportesExamines' : 'reexamines'] || 0) + 1;
   const r = await evaluer({ sql, index, signal: s, modele: MODELE, cache, contexte });
   cp.cout += Number(r.cout?.cout_usd) || 0;
   if (r.regroupes?.length) cp.regroupes++;
@@ -225,7 +251,10 @@ for (const g of grappes) {
   } else await oublier([...new Set([s.cle, ...g.membres.map((m) => m.cle), ...(r.regroupes || [])])]);
 }
 
+const reportesConsignes = await consignerReportes(reportesNeufs);
 console.log(`signaux : ${neufs.length} jamais vus (${filtres.length} filtrés, ${candidatsNeufs.length} candidats) · ${aReexaminer.length} en attente réexaminés · ${expires.length} expirés`);
+// Compteurs de la file (23/12/2026) : « en attente réexaminés » ci-dessus est la taille de la file, pas le nombre d'examens faits.
+console.log(`file : stock en attente ${stockAttente} au départ (dont ${stockInedits} jamais examinés ; plus ancienne détection il y a ${stockAgeMax.toFixed(1)} j) · examens faits : ${cp.reexamines || 0} réexamen(s) de dossiers, ${cp.reportesExamines || 0} reporté(s) enfin examiné(s) · ${DRY ? reportesNeufs.length + ' neuf(s) reporté(s) seraient consignés' : reportesConsignes + ' neuf(s) reporté(s) consigné(s) « attente »'} · ${expiresSansExamen} expiré(s) sans aucun examen`);
 console.log(`qualification : ${cp.grappes} histoires, ${cp.evalues} évaluées (plafond ${MAX}), ${cp.reportes} reportées${cp.reporteMaxJours ? ` (le plus délaissé : sans examen depuis ${cp.reporteMaxJours.toFixed(1)} j ; file par ancienneté du dernier examen)` : ''}, ${stocks.length} dossier(s) en attente avec analyse conservée au départ · propositions : ${cp.propose_new} nouvelle(s), ${cp.propose_review} à revoir, ${cp.propose_attach} rapprochement(s) · ${cp.fusionnes} fusionnée(s) dans une proposition ouverte, ${cp.remplaces} nouvelle(s) version(s) d'une proposition déjà envoyée, ${cp.silencieux} sans fait nouveau (silence) · ${cp.regroupes} réunie(s) avec un autre signal du passage · ${cp.attente} en attente de recoupement, ${cp.ecartes} écartées, ${cp.dejaPropose} déjà proposées, ${cp.incidents} incident(s), ${cp.geo_ecartes} rapprochement(s) écarté(s) (contradiction géographique) · coût modèle ${cp.cout.toFixed(4)} $`);
 if (DRY) {
   // Diagnostic privé : le dépôt est public, les logs CI ne montrent que des compteurs. Avec SNY_DIAG_NEON=1, les propositions

@@ -731,6 +731,9 @@ export async function parcourirSources({ registre, memoire, fiches, lire = lireD
     const k = cleDocument(page.url);
     const memo = memoire.get(k);
     const etat = { url: page.url, organismes: page.organismes, type: page.type, emetteur: page.emetteur, repli: !!page.repli };
+    // VEILLE SUSPENDUE (arbitrage d'Adrien, registre : `suspendu: { depuis, motif }`) : la page n'est plus lue, ni comptée en échec ; elle reste au
+    // registre et dans le compteur « SUSPENDU ». La ressource éditoriale (pages publiques de SNY) n'est PAS concernée : suspendre ≠ retirer.
+    if (page.suspendu) { pagesEtat.push({ ...etat, issue: 'SUSPENDU', motif: `veille suspendue depuis le ${page.suspendu.depuis} : ${page.suspendu.motif}` }); continue; }
     if (!aRelire(page, memo, Date.parse(maintenant))) { pagesEtat.push({ ...etat, issue: 'NON_DUE', verifie_le: memo.checked_at }); continue; }
 
     // Flux RSS déclaré : validé à chaque lecture (entrées réelles), sinon l'index HTML prend le relais.
@@ -803,6 +806,10 @@ export async function parcourirSources({ registre, memoire, fiches, lire = lireD
     // Un document rattaché à une affaire est relu à chaque cycle (rares, bornés) : sa proposition doit rester décidable et à jour sans réimport ; les autres : au plus 1×/semaine.
     const rattache = (memo?.resolution_method || '').endsWith('/AFFAIRE');
     // Un document déjà lu (Instagram) ne coûte rien à comparer : sa légende modifiée est vue tout de suite, sans attendre la semaine.
+    // LIEN MORT : un document signalé par un index qui a déjà répondu 404/410 au cycle précédent n'est plus relu (aucune requête) ; son dernier état
+    // réussi éventuel est conservé, il est compté à part (« LIEN_MORT »), jamais comme une panne de la source. Seuls les documents : une page du
+    // registre en 404 reste un ÉCHEC visible (elle se suspend par arbitrage), et un document RATTACHÉ à une affaire aussi (son retrait est une information).
+    if (!d.doc && memo && !rattache && /^HTTP 4(04|10)$/.test(memo.fetch_status || '')) { sortie.push({ ...d, issue: 'LIEN_MORT', motif: `lien mort (${memo.fetch_status} au cycle précédent)`, dernier_succes: memo.resolved_at || null }); continue; }
     if (!d.doc && memo && !rattache && !aRelire({ cadence: 'hebdomadaire' }, memo, Date.parse(maintenant))) { sortie.push({ ...d, issue: 'CONNU_RECENT', verifie_le: memo.checked_at, destination: memo.resolution_method?.split('/')[1] || null }); continue; }
     let doc;
     if (d.doc) doc = d.doc; else { requetes++; doc = await lire(d.url, {}); }
