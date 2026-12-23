@@ -63,3 +63,72 @@ Rejeu de la garde sur l'historique **réel** (API GitHub, lecture seule) : 5 dé
 - **Discovery saturée** : 30 à 56 histoires reportées chaque jour, la plus délaissée sans examen depuis environ 20 jours. Relever le plafond de 8 est un arbitrage de coût et de charge éditoriale.
 - **Sources suivies** : 9 à 10 issues `ECHEC` à chaque passage, de façon constante. Les logs publics ne donnent que les compteurs ; la cause n'est pas établie ici.
 - **Mails de notification** : non rapprochés. Les traces GitHub suffisent à couvrir toute la période.
+
+Les deux premiers reliquats sont traités par la suite du 23/12 ci-dessous.
+
+## Suite et clôture (23/12/2026)
+
+Arbitrages d'Adrien du 22/12 (GO conditionnel de fusion de la PR 251) et du 23/12 (GO correctifs, puis clôture). Le chantier est **clos** le 23/12.
+
+### PR 251 et PR 248 : vérifiées en production, closes
+
+- **PR 251.**
+  - Le 22/12, de 13:35 à 14:30 UTC, les relais et la planification ont répondu « déjà consigné », travail sauté, Neon non sollicité. Le battement sny-clics de 14:30 a sauté (« rien de nouveau ») : un relais sauté ne le réveille plus.
+  - Le 23/12, cycle et Discovery ont été consignés à 05:01 UTC, dès l'ouverture de la fenêtre. Le bilan du cycle est « complet », aucune étape n'a échoué. La nuit, toutes les gardes ont sauté sans requête.
+- **`queue: max`** : disponible, mais écartée. Un job en attente avec `queue` est quand même évincé par un nouveau job sans `queue` (démontré par un essai). Il faudrait la poser sur les ~10 workflows du groupe `sny-telegram`.
+- **PR 248.** `sny-controle`, déclenché le 23/12 avec `rapport_seul=true` (lecture seule, aucune alerte possible) : `mesure-seo` a tourné en 2 min 46 (annulé à 10 min le 21/12), `GSC_LECTURE_OK`, 91/92 URL du sitemap indexées.
+
+### Discovery (PR 254, main 19158943)
+
+**Mesuré du 14 au 22/12, plafond 8 :**
+- au moins 11 candidats neufs par jour occupaient les 8 places ;
+- aucun dossier en attente n'était réexaminé, et 20 ont expiré sans réexamen ;
+- un neuf reporté n'était consigné nulle part et pouvait sortir de la fenêtre de 7 jours sans trace.
+
+**Correctif :**
+- plafond **16** ;
+- un neuf reporté est consigné `attente`, jamais examiné (`last_checked` nul), avec sa clé, sa première détection et sa provenance — aucune migration ;
+- les signaux jamais examinés passent par ordre de détection ;
+- **4 places sont réservées** aux dossiers déjà examinés ;
+- critères éditoriaux et expiration (21 jours) **inchangés** ;
+- compteurs ajoutés au journal (ligne `file :`) : stock, jamais examinés, ancienneté, réexamens faits, reportés consignés, expirés sans aucun examen.
+
+**Reprise (`sny-discovery`, `reprise_saturation`)**, plan à blanc puis exécution le 23/12 (run 51286005608) :
+
+| Catégorie | Résultat |
+|---|---|
+| Expirés depuis le 14/12, réexaminés | **20 signaux** (titres), formant **19 histoires** : deux titres de la même histoire ont été qualifiés ensemble et partagent son issue. Les 19 histoires ont été évaluées : 15 restent en attente de recoupement, 4 sont écartées, 0 proposition. Coût : 0,028 $. |
+| Réconciliation au niveau des signaux | **16 signaux en attente + 4 écartés = 20.** Les 16 ont été ré-expirés au sous-passage suivant, après leur examen, selon la règle des 21 jours. Preuve : ce sous-passage compte 16 expirés pour un stock initial de 46, identique au plan de 08:20, où la plus ancienne détection datait de 20,8 jours et où il n'y avait aucun expiré. Les 16 expirés sont donc tous des signaux repris, et « 0 expiré sans aucun examen ». |
+| Candidats historiques jamais consignés | 4, retrouvés dans la presse du 23/11 au 17/12 (Google, 119 à 129 titres relus), consignés « reportés ». Le passage à blanc qui a suivi sur main les examine en premier. |
+| Contrôle du plafond 16 sur les données réelles | Passage à blanc, run 51287628622 : 16 histoires évaluées (4 reportés, 10 réexamens, 2 neufs) ; le plus délaissé est passé de 20,6 à 13,1 jours sans examen. |
+
+**Inconnues résiduelles (non reprises, arbitrage du 23/12) :**
+- **47 expirations du 23/11 au 11/12**, antérieures à la période mesurée : on ne peut pas établir si elles ont été réexaminées. Elles ne sont pas reprises à ce stade.
+- **Candidats que seul Bing fournissait** : Bing ne cherche pas dans le passé.
+- **Éventuel reste au-delà du plafond de résultats de Google** sur la fenêtre passée.
+
+### Sources suivies (PR 254)
+
+- **Suspension de veille** : champ `suspendu: { depuis, motif }` au registre (`data/associations-watchlist.json`). La page n'est plus lue et elle est comptée `SUSPENDU`, jamais `ECHEC`. **Suspendre n'est pas retirer** : aucune ressource éditoriale publiée n'est modifiée.
+- **Lien mort** : un document d'index qui répond 404/410 deux cycles de suite devient `LIEN_MORT` et n'est plus relu. Un document rattaché à une affaire reste relu, car son retrait est une information.
+
+| Source | Décision (approuvée le 23/12) | Veille conservée |
+|---|---|---|
+| FCPE Paris | 2 documents morts sortent de la veille (`LIEN_MORT`) | Les deux rubriques |
+| ADAVEM JP40 (Landes) | 3 pages suspendues : le domaine n'a plus d'adresse IP. Les annuaires officiels indiquent toujours adavem40.fr ; le domaine de messagerie adavemjp40.fr ne sert aucun site. | Fiche France Victimes |
+| Paris Aide aux Victimes | Page suspendue tant que le HTTPS est en panne côté serveur ; jamais de repli en HTTP | Fiche France Victimes |
+| MeTooEcole | 2 pages suspendues : le blocage anti-robot en CI est respecté, jamais contourné | Instagram (quotidien) et recherche presse quotidienne sur le collectif. Muse ne collecte qu'Instagram et n'est pas raccordé : il n'ajoute rien. Aucune tâche manuelle. |
+| SOS Périscolaire | Page suspendue : application JavaScript, aucun texte lisible | Instagram (quotidien) |
+
+**Essai à blanc sur main** (run 51286068010) :
+- `ECHEC` 9 → 0 ;
+- `SUSPENDU` 7, `LIEN_MORT` 2 ;
+- 38 → 29 requêtes par passage ;
+- « AUCUNE écriture » en base.
+
+**Réactivation** : retirer `suspendu` de la page au registre (par exemple quand le HTTPS de PAV est rétabli).
+
+### Suite convenue
+
+- **Revue des sept passages productifs du 24 au 30/12** : lecture des lignes `file :` et `qualification :` de Discovery, et des issues des sources suivies dans le bilan du cycle.
+- D'ici là, **aucun nouveau développement ni monitoring spécifique**, sauf incident avéré. Tout nouvel arbitrage sur le plafond attend cette revue.
