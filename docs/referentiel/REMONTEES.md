@@ -469,7 +469,7 @@ Types : `apport_documentaire` · `fiche_perimee` · `erreur_factuelle_editoriale
 - preuves : https://www.estrepublicain.fr/faits-divers-justice/2026/12/15/mort-d-un-animateur-au-periscolaire-d-etuz-des-investigations-en-cours (L'Est Républicain, 15/12/2026, lu en entier par Dot) ; https://sousnosyeux.org/affaires/fr-2026-0155/ (page servie relue le 23/12)
 - type : erreur_factuelle_editoriale
 - regle : E3/E1
-- action : [instruction 23/12] Deux procédures distinctes confirmées : violences de 2025 closes par une alternative aux poursuites (contribution citoyenne payée le 28/01/2026) ; enquête en recherche des causes de la mort (COB de Marnay), sans lien établi selon le parquet. L'en-tête (situation) n'est pas corrigeable par un enrichissement. GO : dispatch sny-maj-fiches case=FR-2026-0155 regenerer=true ; arbitrage d'Adrien sur l'état de la carte (« enquête ») avant toute migration. · avant : [qualification automatique 2026-12-23] fiche : sny-maj-fiches case=FR-2026-0155 regenerer=true → GO Telegram ; si l’…
+- action : [instruction 23/12] Deux procédures distinctes confirmées (procédure de 2025 close le 28/01/2026 par une alternative aux poursuites ; enquête sur les causes de la mort, COB de Marnay). La carte porte déjà « relaxe / non-lieu / classement », la fiche « Enquête ». Matière FR-2026-0155.json (etat rejoint la carte, faits conservés) validée en plan 1173e8cef8e914d4 → ee027e8fa53f1290. ARBITRAGE avant dispatch enrichir : libellé « relaxe / non-lieu / classement » pour une alternative aux poursuites.
 - statut : attente_arbitrage
 - mis_a_jour_le : 2026-12-23
 

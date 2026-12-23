@@ -1,0 +1,19 @@
+{
+  "case_id": "FR-2026-0155",
+  "base_hash": "1173e8cef8e914d4",
+  "redige_le": "2026-12-23",
+  "motif": "RM-20261216-02 : la fiche affiche « Situation judiciaire · Enquête » (enquête sur les causes de la mort) alors que la carte porte déjà « relaxe / non-lieu / classement » et que la fiche elle-même date au 28/01/2026 la clôture de la procédure de 2025 (L'Est Républicain citant le parquet de Vesoul). La fiche rejoint l'état de la carte ; l'enquête sur les causes de la mort reste au déroulé comme procédure distincte. Soumis à l'arbitrage d'Adrien avant dispatch.",
+  "etat": {
+    "statut_affiche": "relaxe / non-lieu / classement",
+    "titre": "Procédure de 2025 close (alternative aux poursuites)",
+    "meta": "selon L'Est Républicain, citant le parquet de Vesoul",
+    "cat": "blue",
+    "texte": "Selon L'Est Républicain, citant le parquet de Vesoul, la procédure ouverte en 2025 a été clôturée le 28 janvier 2026 après le paiement d'une contribution citoyenne, sans jugement ; une enquête distincte, en recherche des causes de la mort de l'animateur, a été confiée aux gendarmes de la communauté de brigades de Marnay."
+  },
+  "revision": {
+    "faits": {
+      "texte": "Selon Police & Réalités, un animateur du périscolaire d'Étuz a été découvert sans vie dans les locaux de son établissement. Selon Police & Réalités, l'animateur était visé par une plainte pour agression sexuelle déposée en 2025 envers une stagiaire mineure dont il assurait le tutorat.",
+      "justification": "Texte approuvé conservé à l'identique : la clé « etat » réécrit « faits », ce rappel le restaure."
+    }
+  }
+}
