@@ -92,9 +92,58 @@ Les pistes couvrent notamment :
 - l'observatoire de la DASCO et la grève du 14e ;
 - Riaumont/Liévin, affaire possible hors carte.
 
-**Faux négatifs restants**
-- 1 seul identifié de façon certaine : Saint-Ouen, protocole LUCIDE, toujours classé hors périmètre.
-- Les 30 « positions générales » n'ont pas été requalifiées une à une après correctif. Le taux de faux négatifs n'est donc pas calculé.
+### Requalification manuelle des 57 publications (clôture, 23/12)
+
+Chaque publication a été relue et confrontée à une appréciation indépendante. Le détail par publication reste **privé**, dans `.cache/muse-requalification-23-12.md` (ignoré par git), parce que son contenu vient du dépôt privé de Muse. Seuls les agrégats figurent ici.
+
+| Appréciation indépendante | Nombre |
+|---|---|
+| Signal utile à instruire (preuve insuffisante pour publier) | 20 |
+| Information déjà connue, ou doublon d'un autre post | 13 |
+| Preuve suffisante pour une proposition éditoriale à partir du post seul | **0** |
+| Preuve insuffisante et inexploitable en l'état (cartographies associatives sans source par établissement) | 2 |
+| Hors périmètre ou position générale | 22 |
+| **Total** | **57** |
+
+| Code | Utiles instruits (sur 20) | Faux négatifs | Faux positifs | Doublons instruits (bruit) |
+|---|---|---|---|---|
+| main | 0 | 20 | 0 | 0 |
+| PR 257, 1er correctif | 14 | 6 | 0 | 2 |
+| PR 257, après requalification | **18** | **2** | **0** | 2 |
+
+**Faux négatifs corrigés par la requalification** (règles de lexique, sans abaisser aucune exigence de publication) :
+- plainte collective rejointe par une association ;
+- Saint-Ouen, formation des agents et des animateurs (programme LUCIDE) ;
+- cellule d'écoute et 600 k€ débloqués par la Ville de Paris ;
+- relais d'un article de presse sur cette cellule.
+
+**Faux négatifs restants, acceptés :**
+- un 3e post sur la même cellule d'écoute, déjà couverte par deux pistes ;
+- un mémo pratique pour les vacances, qui relève de la page « ressources parents » et non de la maintenance.
+
+**Précision corrigée :** Saint-Dominique visait 2 affaires, la maternelle de Paris 7e et l'Institution de Neuilly. Le type de structure écrit dans le résumé (« maternelle ») départage désormais, en mot entier : « violence institutionnelle » n'est pas une « institution ».
+
+**Réconciliation des verdicts :**
+- main : 55 verdicts et 2 rejets de format.
+- PR 257, 1er correctif : 57 verdicts, dont 14 pistes, 2 veilles, 30 positions générales, 8 hors périmètre, 2 annonces transversales et 1 rattachement suspendu.
+- PR 257, final : 18 pistes, 2 veilles, 31 positions générales, 4 hors périmètre, 1 annonce transversale et 1 rattachement suspendu.
+- Les jointures avant et après, permalien par permalien, sont dans le document privé.
+
+### Consommation des pistes : le risque de stock dormant (constat et correctif)
+
+**Constat :** une piste écrite est notifiée une fois, en message groupé sans bouton, puis **plus rien**. Aucune brique ne la reprend et la base n'a pas d'état « qualifiée ». C'est un stock dormant par construction.
+
+**Correctif (briques existantes) :**
+1. Une piste « mesure » ou « mobilisation » qui nomme un établissement publié est aussi remise à la **veille de l'affaire**. La chaîne par claim y cherche alors une preuve de presse. Rejeu : la piste « cloisons » part vers Vandrezanne et Lamarck.
+2. L'état de chaque passage Muse est consigné chaque jour (`discovery_etat`, `muse:etat:AAAA-MM-JJ`). Le **rapport du lundi (§E2)** affiche les 7 états et le stock de pistes : écrites, notifiées, en attente, ancienneté, motifs. Les quatre états :
+   - `DEFAUT_RACCORDEMENT` ;
+   - `AUCUN_NOUVEAU_SIGNAL` ;
+   - `LUS_NON_PERTINENTS` ;
+   - `PERTINENTS_EN_ATTENTE`.
+   - Un passage absent est un **trou**, jamais « aucun signal ».
+   - Rejeu des 13 jours : 10 `PERTINENTS_EN_ATTENTE`, 2 `LUS_NON_PERTINENTS`, 1 `AUCUN_NOUVEAU_SIGNAL`.
+
+**Limite assumée :** les pistes sans affaire (réponses institutionnelles parisiennes, mobilisations nationales) restent instruites par l'éditeur. La revue du lundi les tranche : source de presse trouvée, destination (page Paris, hub, article loi), ou abandon motivé. Une recherche de presse automatique pour ces pistes serait une chaîne nouvelle : à arbitrer, non construite.
 
 **Faux positif corrigé :** « violences volontaires » à Liévin était rattaché à la fiche « Volontaires » de Paris 15e. Une garde de commune l'écarte désormais.
 
@@ -148,6 +197,36 @@ Les pistes couvrent notamment :
 - Discovery, Telegram, publication et social : aucun fichier touché par la PR 257.
 - **Réveils Neon :** la lecture de Muse se fait dans l'étape B, déjà gardée par `garde-passage`. Aucun réveil supplémentaire.
 - **Reprise des signaux :** un échec d'écriture de piste n'est pas mémorisé et le signal est relu au passage suivant. La fenêtre de 14 jours rattrape le stock une fois.
+
+## 5 bis. Recette réelle de Muse après raccordement (à exécuter après fusion et création du secret)
+
+**Cadence.** La recette est le **passage quotidien nominal** : aucun déclenchement supplémentaire. Le garde-fou quotidien n'autorise qu'un passage par jour, et Neon est réveillé une seule fois. Rien n'est lancé à la main.
+
+| # | Contrôle | Où le lire | Attendu au 1er passage | Attendu au 2e passage |
+|---|---|---|---|---|
+| 1 | Accès au dépôt | Journal de l'étape B (`Archive Muse : …`) | 14 fichiers `→ LU`, aucun `INACCESSIBLE` ni `ACCES_DEPOT_ABSENT` | Idem |
+| 2 | Lecture effective | Même ligne | Environ 57 signaux, 0 rejet de format | Signaux du jour seulement |
+| 3 | Qualification | `par_destination` | Environ 18 `PISTE_A_QUALIFIER` et 2 `SIGNAL_VEILLE_AFFAIRE` (± les dépôts postérieurs au 23/12) | Le reste en `DEJA_TRAITE` |
+| 4 | Pistes écrites | Rapport du lundi §E2 (`pistes_muse`) | Environ 18 | +0 pour l'historique |
+| 5 | Notification des pistes | Telegram, un message groupé par jour | 8 pistes au plus par jour, soit environ 3 jours pour écouler le stock | Pas de doublon (`on conflict do nothing`, marquage après envoi) |
+| 6 | Veille d'affaire | Funnel `results` de la requête « archive Muse » | 0151 (deux fois : suspension, cloisons), 0153, 0005 | Aucune réinjection |
+| 7 | Recherche de preuve | Chaîne par claim (Bing) pour ces affaires | Une proposition **seulement si** un article de presse prouve le fait | — |
+| 8 | Proposition Telegram | Plafond existant `notifier 10` | Le cas échéant, au plus le plafond | — |
+| 9 | État du passage | `muse:etat:<jour>` et §E2 | `PERTINENTS_EN_ATTENTE` | `AUCUN_NOUVEAU_SIGNAL` ou `LUS_NON_PERTINENTS` |
+
+Je vérifie les points 1 à 9 sur les journaux du passage (`gh run view --log` : les journaux ne contiennent que des compteurs) et sur le rapport du lundi.
+
+**Échec à l'un des points :**
+- 1 ou 2 : vérifier le secret ;
+- 3 : comparer avec le rejeu à sec ;
+- 5 : vérifier `envoyee_le`.
+
+**Coût :**
+- 14 appels GitHub au 1er passage, puis environ 2 par jour (fenêtre de 14 jours, fichiers déjà connus relus mais non retraités) ;
+- 0 appel modèle côté Muse ;
+- les veilles d'affaire passent par la chaîne existante, au plus 4 affaires une fois.
+
+**Retour arrière :** retirer `--muse-inbox` de l'étape B, aucune suppression d'historique.
 
 ## 6. GO groupés
 
