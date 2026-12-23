@@ -277,6 +277,20 @@ export function reperer(pub, fiches) {
 }
 const DEST_TRANSVERSALE = new Set(['SIGNAL_AFFAIRE_POSSIBLE', 'PISTE_A_QUALIFIER']);
 /** Commune de la fiche compatible avec celle indiquée par Muse (« Paris 13e » / « Paris ») ; sans commune de part ou d'autre : compatible (rien à opposer). */
+const TYPES_STRUCTURE = ['maternelle', 'elementaire', 'primaire', 'college', 'lycee', 'creche', 'institution', 'internat', 'centre de loisirs', 'periscolaire', 'colonie'];
+// Mot entier sur texte aplati (« violence institutionnelle » n'est pas une « institution »).
+export const typesDe = (texte) => { const t = ` ${aplatir(String(texte ?? '')).replace(/[^a-z0-9]+/g, ' ')} `; return TYPES_STRUCTURE.filter((x) => t.includes(` ${x} `)); };
+// Affaires PUBLIÉES dont le nom propre d'établissement est écrit dans la publication (« Vandrezanne », « Lamarck ») : au plus 3, commune compatible.
+// Sert à remettre une piste (mesure, mobilisation) à la VEILLE de ces affaires — recherche de preuve de presse par la chaîne existante — en plus de la piste.
+const MOTS_GENERIQUES = new Set(['ecole', 'ecoles', 'maternelle', 'elementaire', 'primaire', 'groupe', 'scolaire', 'college', 'lycee', 'creche', 'nommee', 'nomme', 'centre', 'loisirs', 'accueil', 'periscolaire', 'institution', 'saint', 'sainte', 'privee', 'publique', 'internat']);
+export function fichesCitees(pub, ctx, publiques) {
+  const texte = ` ${aplatir(`${pub.synthese} ${pub.etablissement ?? ''}`).replace(/[^a-z0-9]+/g, ' ')} `;
+  const hits = (ctx.fiches || []).filter((f) => publiques.has(f.case_id) && communeCompatible(f.commune, pub.commune)).filter((f) => {
+    const mots = aplatir(String(f.etablissement ?? '')).replace(/[^a-z0-9]+/g, ' ').split(' ').filter((m) => m.length >= 5 && !MOTS_GENERIQUES.has(m));
+    return mots.length > 0 && mots.every((m) => texte.includes(` ${m} `));
+  });
+  return hits.length <= 3 ? hits.map((f) => f.case_id) : [];
+}
 export const communeCompatible = (fiche, muse) => {
   if (!fiche || !muse) return true;
   const a = aplatir(String(fiche)), b = aplatir(String(muse));
@@ -320,7 +334,10 @@ export async function traiterPublication(pub, ctx, ports) {
     : ['AFFAIRE_A_CONFIRMER', 'RATTACHEMENT_SUSPENDU'].includes(rep.destination) && (rep.suspendus || []).length <= 3 ? rep.suspendus || [] : [])
     .filter((id) => ports.fichesPubliques.has(id))
     // Commune indiquée par Muse : une candidate d'une autre commune est écartée (mesuré : « violences volontaires » à Liévin rapprochait l'école des Volontaires, Paris 15e).
-    .filter((id) => rep.destination === 'AFFAIRE' || communeCompatible(ctx.parId.get(id)?.commune, pub.commune));
+    .filter((id) => rep.destination === 'AFFAIRE' || communeCompatible(ctx.parId.get(id)?.commune, pub.commune))
+    // Plusieurs candidates sans commune (Saint-Dominique : maternelle Paris 7e ET Institution de Neuilly) : on garde celles dont le TYPE de structure est écrit dans le résumé.
+    .filter((id, _i, toutes) => toutes.length < 2 || !typesDe(ctx.parId.get(id)?.etablissement).length || typesDe(ctx.parId.get(id)?.etablissement).some((t) => typesDe(pub.synthese).includes(t))
+      || !toutes.some((x) => typesDe(ctx.parId.get(x)?.etablissement).some((t) => typesDe(pub.synthese).includes(t))));
   const actesEnonces = candidates.length ? actes(pub.synthese) : [];
   if (actesEnonces.length && ports.signalerVeille) {
     sig.veille = { case_ids: candidates, actes: actesEnonces, issues: [] };
@@ -337,6 +354,12 @@ export async function traiterPublication(pub, ctx, ports) {
     classement: `structure et lieu indiqués par Muse (${pub.commune || 'commune non indiquée'}) ; aucune affaire de SNY ne correspond : à instruire comme affaire possible (Discovery)` };
   if ((rep.destination === 'PISTE_A_QUALIFIER' || horsCarte) && rep.piste && ports.ecrirePiste) {
     const p = rep.piste;
+    // Une piste qui nomme une affaire publiée n'est pas laissée dormante : elle est AUSSI remise à la veille de cette affaire (preuve de presse exigée en aval).
+    const citees = ['MESURE_INSTITUTIONNELLE', 'MOBILISATION_OU_DEMARCHE'].includes(p.motif_code) && ports.signalerVeille ? fichesCitees(pub, ctx, ports.fichesPubliques) : [];
+    if (citees.length) {
+      sig.veille = { case_ids: citees, actes: [], motif: p.motif_code, issues: [] };
+      for (const id of citees) sig.veille.issues.push(await ports.signalerVeille({ case_id: id, titre: pub.synthese, publie_le: pub.jour_publication, url: pub.permalien }));
+    }
     const issue = await ports.ecrirePiste({ piste_id: pisteId(pub.permalien, empreinteReperage), doc_key: cleDocument(pub.permalien), emetteur: `@${pub.compte_auteur} (repéré par Muse)`,
       compte_url: `https://www.instagram.com/${pub.compte_auteur}/`, url: pub.permalien, publie_le: pub.jour_publication, motif: p.motif_code, destination: p.destination,
       territoire: p.territoire, hub_id: p.hub_id, classement: p.classement, extrait: p.passage });
@@ -484,13 +507,30 @@ export function rapportMuse({ enregs, signaux, dry }) {
       comptes_consultes: e.fichier?.comptes_consultes ?? null, comptes_inaccessibles: e.fichier?.comptes_inaccessibles ?? null, comptes_inaccessibles_liste: e.fichier?.comptes_inaccessibles_liste ?? [], erreurs_collecte: e.fichier?.erreurs_collecte ?? [],
       publications: e.fichier?.publications.length ?? 0, corrections: e.fichier?.corrections.length ?? 0, rejetees: e.rejetees ?? [] })),
     signaux: signaux.map((s) => ({ fichier: s.fichier, permalien: s.permalien, compte: s.compte, acteur_id: s.acteur_id ?? null, identite_compte: s.identite_compte ?? null, provenance: s.provenance ?? null,
-      verification: s.verification, rattachement: s.rattachement, destination: s.destination, motif: s.motif, proposition: s.proposition, ...(s.correction ? { correction: s.correction } : {}) })),
+      verification: s.verification, rattachement: s.rattachement, destination: s.destination, motif: s.motif, proposition: s.proposition, ...(s.veille ? { veille: { case_ids: s.veille.case_ids, actes: s.veille.actes, motif: s.veille.motif ?? null } } : {}), ...(s.correction ? { correction: s.correction } : {}) })),
     par_destination,
     corrections_a_reexaminer: signaux.filter((s) => s.destination === 'CORRECTION_A_REEXAMINER' || s.destination === 'CORRECTION_PERMALIEN_NON_TRAITE').length,
     propositions_nouvelles: signaux.filter((s) => s.destination === 'PROPOSITION_ENRICHISSEMENT' && !dry).length,
     propositions_deja_presentes: signaux.filter((s) => s.destination === 'PROPOSITION_DEJA_PRESENTE').length,
     propositions_a_ecrire: signaux.filter((s) => s.destination === 'PROPOSITION_ENRICHISSEMENT' && dry).length,
+    pistes: signaux.filter((s) => s.destination === 'PISTE_A_QUALIFIER').length,
+    veilles: signaux.filter((s) => s.veille?.case_ids?.length).length,
+    etat: etatMuse({ enregs, signaux }),
   };
+}
+
+// ÉTAT DU PASSAGE (audit du 23/12) : distinguer l'absence de signal de l'absence de traitement — jamais « rien » quand le circuit est en panne.
+//   DEFAUT_RACCORDEMENT    un fichier dû n'a pas été lu (accès absent, dépôt inaccessible, fichier invalide) ou un signal n'a pas pu être traité
+//   AUCUN_NOUVEAU_SIGNAL   fichiers lus, aucune publication nouvelle (tout déjà traité)
+//   LUS_NON_PERTINENTS     publications nouvelles lues, aucune ne mérite instruction (position générale, hors périmètre, doublon)
+//   PERTINENTS_EN_ATTENTE  au moins une piste, une veille d'affaire ou une proposition en attente d'instruction humaine
+export function etatMuse({ enregs, signaux }) {
+  // Un fichier du jour pas encore dû n'est pas une panne ; un fichier en retard, inaccessible ou invalide en est une, comme un signal qui n'a pas pu être écrit.
+  const panne = enregs.some((e) => ['EN_RETARD', 'INACCESSIBLE', 'INVALIDE'].includes(e.resultat)) || signaux.some((s) => ['PISTE_NON_ECRITE', 'ORIGINAL_INACCESSIBLE'].includes(s.destination));
+  if (!enregs.length || panne) return 'DEFAUT_RACCORDEMENT';
+  const nouveaux = signaux.filter((s) => s.destination !== 'DEJA_TRAITE');
+  if (!nouveaux.length) return 'AUCUN_NOUVEAU_SIGNAL';
+  return nouveaux.some((s) => ['PISTE_A_QUALIFIER', 'SIGNAL_VEILLE_AFFAIRE', 'PROPOSITION_ENRICHISSEMENT'].includes(s.destination) || s.veille?.case_ids?.length) ? 'PERTINENTS_EN_ATTENTE' : 'LUS_NON_PERTINENTS';
 }
 
 // ---------------------------------------------------------------------

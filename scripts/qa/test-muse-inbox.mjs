@@ -256,5 +256,13 @@ console.log('\nM. RACCORDEMENT 23/12 — pistes, veille, provenance, garde de co
   verifie('piste non écrite (panne) ⇒ PISTE_NON_ECRITE, non mémorisée : reprise au passage suivant', de(e1, 'MESURE001').destination === 'PISTE_NON_ECRITE' && de(e1, 'MESURE001').memoire === undefined, `${de(e1, 'MESURE001').destination} ${JSON.stringify(de(e1, 'MESURE001').memoire)}`);
 }
 
+  // Requalification manuelle du 23/12 : précision des candidates et pistes reliées aux affaires publiées
+  verifie('type de structure en mot entier : « violence institutionnelle » n\'est pas une « institution »', M.typesDe('une violence institutionnelle').length === 0 && M.typesDe('Institution Saint-Exemple').includes('institution') && M.typesDe('enfants de maternelle').includes('maternelle'));
+  const ficheM = { ...fiche, case_id: 'TEST-SD-MAT', etablissement: 'École maternelle Saint-Exemple', commune: 'Paris 7e' };
+  const ficheI = { ...fiche, case_id: 'TEST-SD-INST', etablissement: 'Institution Saint-Exemple', commune: 'Neuilly-sur-Seine' };
+  const ctxSD = mkCtx({ fiches: [ficheM, ficheI] });
+  verifie('pistes reliées : un nom propre d\'établissement publié écrit dans la publication ⇒ affaire citée (commune compatible), sinon rien', M.fichesCitees({ synthese: 'des cloisons à Saint-Exemple, maternelle', commune: 'Paris' }, ctxSD, new Set(['TEST-SD-MAT', 'TEST-SD-INST'])).includes('TEST-SD-MAT') && M.fichesCitees({ synthese: 'des cloisons dans les écoles', commune: 'Paris' }, ctxSD, new Set(['TEST-SD-MAT'])).length === 0);
+  verifie('état du passage : fichier en retard ⇒ DEFAUT_RACCORDEMENT ; rien de neuf ⇒ AUCUN_NOUVEAU_SIGNAL ; position générale ⇒ LUS_NON_PERTINENTS ; piste ⇒ PERTINENTS_EN_ATTENTE', M.etatMuse({ enregs: [{ resultat: 'EN_RETARD' }], signaux: [] }) === 'DEFAUT_RACCORDEMENT' && M.etatMuse({ enregs: [], signaux: [] }) === 'DEFAUT_RACCORDEMENT' && M.etatMuse({ enregs: [{ resultat: 'LU' }], signaux: [{ destination: 'DEJA_TRAITE' }] }) === 'AUCUN_NOUVEAU_SIGNAL' && M.etatMuse({ enregs: [{ resultat: 'LU' }, { resultat: 'PAS_ENCORE_ATTENDU' }], signaux: [{ destination: 'POSITION_GENERALE' }] }) === 'LUS_NON_PERTINENTS' && M.etatMuse({ enregs: [{ resultat: 'LU' }], signaux: [{ destination: 'PISTE_A_QUALIFIER' }] }) === 'PERTINENTS_EN_ATTENTE' && M.etatMuse({ enregs: [{ resultat: 'LU' }], signaux: [{ destination: 'PISTE_NON_ECRITE' }] }) === 'DEFAUT_RACCORDEMENT');
+
 console.log(ko ? `\n❌ ${ko} vérification(s) en échec` : '\n✅ Lecture Muse et enrichissement : toutes les vérifications passent');
 process.exit(ko ? 1 : 0);
