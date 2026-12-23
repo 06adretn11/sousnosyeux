@@ -53,6 +53,11 @@ jobs:
         run: |
           npm ci --ignore-scripts
           npm run build
+      # 23/12/2026 : la QA ci-dessus tourne AVANT le build, donc sans web/dist — son contrôle exhaustif (sitemap = pages générées, liens internes vers des
+      # pages générées, aucune URL de fiche sans fiche) était ignoré en CI. Rejoué ici sur le HTML produit.
+      - name: Sitemap, canonicals et liens internes sur le build produit
+        if: always()
+        run: node scripts/qa/test-sitemap-canonical.mjs
       # RM-20261218-01 (18/12/2026) : SEULEMENT si une étape a échoué, la QA est rejouée sur la base (HEAD^1 = main) et le résumé du check dit,
       # échec par échec, « hérité de main » ou « introduit par la PR ». Informatif : sort toujours 0, le check reste rouge par ses propres étapes.
       - name: Échec hérité de main ? (rejeu sur la base, seulement en cas d'échec)
