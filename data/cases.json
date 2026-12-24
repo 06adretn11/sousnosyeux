@@ -7,7 +7,7 @@
     "source": "neon",
     "note": "Artefact COMPILÉ depuis Neon par scripts/project-public.mjs. Ne pas éditer à la main.",
     "projection": "public-whitelist-v0",
-    "generated_at": "2026-12-22"
+    "generated_at": "2026-12-24"
   },
   "cases": [
     {
@@ -4219,8 +4219,22 @@
           "is_primary": true
         },
         {
+          "url": "https://www.bfmtv.com/police-justice/periscolaire-a-paris-un-animateur-de-21-ans-ecroue-apres-des-soupcons-d-abus-sexuels-sur-trois-enfants-dans-une-ecole-maternelle_AN-202605120597.html",
+          "media": "BFMTV",
+          "publication_date": "2026-05-12",
+          "source_type": "presse",
+          "is_primary": false
+        },
+        {
           "url": "https://www.ici.fr/ile-de-france/paris-75/paris/violences-sexuelles-dans-le-periscolaire-a-paris-un-animateur-d-une-ecole-maternelle-mis-en-examen-et-ecroue-3298366",
           "media": "ICI (France Bleu)",
+          "publication_date": "2026-05-12",
+          "source_type": "presse",
+          "is_primary": false
+        },
+        {
+          "url": "https://www.ledauphine.com/faits-divers-justice/2026/05/12/un-animateur-d-une-ecole-maternelle-mis-en-examen-pour-violences-sexuelles-sur-trois-enfants",
+          "media": "Le Dauphiné Libéré",
           "publication_date": "2026-05-12",
           "source_type": "presse",
           "is_primary": false
