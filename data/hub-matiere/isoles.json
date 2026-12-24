@@ -8237,6 +8237,19 @@
         },
         {
           "date": "2026-09-29",
+          "type": "mesure_etablissement",
+          "texte": "La mairie a averti les familles par mail le 29 septembre.",
+          "acteur": "mairie de Rots",
+          "source": {
+            "url": "https://actu.fr/normandie/rots_14543/apres-des-signalements-dagressions-sexuelles-un-animateur-de-centre-de-loisirs-suspendu-pres-de-caen_64893972.html",
+            "acces": "libre",
+            "media": "Actu.fr",
+            "publie_le": "2026-10-07"
+          },
+          "date_nature": "evenement"
+        },
+        {
+          "date": "2026-09-29",
           "type": "mesure_collectivite",
           "texte": "Selon ici, la maire de Rots a envoyé un mail aux parents d'élèves le 29 septembre 2026 pour les informer de la suspension de l'animateur.",
           "acteur": "mairie de Rots",
@@ -8367,6 +8380,18 @@
               "acces": "libre",
               "media": "Actu.fr",
               "publie_le": "2026-11-24"
+            },
+            {
+              "url": "https://actu.fr/normandie/rots_14543/enfants-agresses-au-centre-de-loisirs-de-rots-les-parents-manifestent-et-demandent-des-comptes-a-la-maire_65064968.html",
+              "acces": "libre",
+              "media": "Actu.fr",
+              "publie_le": "2026-11-17"
+            },
+            {
+              "url": "https://www.ouest-france.fr/faits-divers/violence-sexuelle/soupcons-de-violences-sexuelles-dans-un-centre-de-loisirs-pres-de-caen-lanimateur-interroge-na-pas-ete-mis-en-examen-ae448dac-e42d-11f1-9a72-32f9104dab1b",
+              "acces": "libre",
+              "media": "Ouest-France",
+              "publie_le": "2026-11-20"
             }
           ]
         },
@@ -8431,6 +8456,45 @@
               "acces": "libre",
               "media": "Actu.fr",
               "publie_le": "2026-11-17"
+            }
+          ]
+        },
+        {
+          "date": null,
+          "type": "plainte",
+          "texte": "Selon Actu.fr, plusieurs autres familles auraient déposé plainte après les premiers signalements.",
+          "acteur": null,
+          "source": {
+            "url": "https://actu.fr/normandie/rots_14543/apres-des-signalements-dagressions-sexuelles-un-animateur-de-centre-de-loisirs-suspendu-pres-de-caen_64893972.html",
+            "acces": "libre",
+            "media": "Actu.fr",
+            "publie_le": "2026-10-07"
+          },
+          "date_nature": "article",
+          "sources_complementaires": [
+            {
+              "url": "https://www.ici.fr/normandie/calvados-14/rots/soupcons-de-violences-sexuelles-a-rots-pres-de-caen-l-animateur-n-a-pas-ete-mis-en-examen-le-procureur-fait-appel-1773345",
+              "acces": "libre",
+              "media": "ici",
+              "publie_le": "2026-11-20"
+            },
+            {
+              "url": "https://www.ici.fr/emissions/l-info-d-ici-ici-normandie-calvados-orne/un-animateur-du-centre-de-loisirs-de-rots-dans-le-calvados-suspendu-pour-agression-sexuelle-4108671",
+              "acces": "libre",
+              "media": "ici",
+              "publie_le": "2026-10-07"
+            },
+            {
+              "url": "https://www.ici.fr/normandie/calvados-14/rots/info-ici-normandie-un-animateur-du-centre-de-loisirs-de-rots-dans-le-calvados-suspendu-pour-agression-sexuelle-8073918",
+              "acces": "libre",
+              "media": "ici",
+              "publie_le": "2026-10-07"
+            },
+            {
+              "url": "https://www.franceinfo.fr/societe/harcelement-sexuel/un-animateur-de-centre-de-loisirs-dans-le-calvados-vise-par-une-enquete-pour-agression-sexuelle-deux-plaintes-deposees_8226919.html",
+              "acces": "libre",
+              "media": "France Info",
+              "publie_le": "2026-10-07"
             }
           ]
         },
@@ -8619,6 +8683,53 @@
           "date_nature": "article"
         },
         {
+          "date": null,
+          "type": "signalement",
+          "texte": "Selon les familles, une mère avait signalé dès le printemps à la municipalité de Rots de premiers faits similaires.",
+          "acteur": "une mère (selon les familles)",
+          "source": {
+            "url": "https://www.ici.fr/emissions/l-info-d-ici-ici-normandie-calvados-orne/qu-est-ce-qu-ils-attendent-ses-filles-de-3-et-5-ans-accusent-un-animateur-de-rots-de-viols-la-revolte-d-un-pere-9757940",
+            "acces": "libre",
+            "media": "ici",
+            "publie_le": "2026-11-15"
+          },
+          "date_nature": "article"
+        },
+        {
+          "date": null,
+          "type": "plainte",
+          "texte": "Selon ici, plusieurs familles ont déposé plainte contre l'animateur de Rots, les premières plaintes ayant été déposées fin septembre.",
+          "acteur": "des familles",
+          "source": {
+            "url": "https://www.ici.fr/emissions/l-info-d-ici-ici-normandie-calvados-orne/qu-est-ce-qu-ils-attendent-ses-filles-de-3-et-5-ans-accusent-un-animateur-de-rots-de-viols-la-revolte-d-un-pere-9757940",
+            "acces": "libre",
+            "media": "ici",
+            "publie_le": "2026-11-15"
+          },
+          "date_nature": "article",
+          "sources_complementaires": [
+            {
+              "url": "https://france3-regions.franceinfo.fr/normandie/calvados/caen/suspicion-de-viol-ou-de-violence-comment-un-parent-peut-il-en-parler-avec-son-enfant-3450876.html",
+              "acces": "libre",
+              "media": "france3-regions.franceinfo",
+              "publie_le": "2026-11-16"
+            }
+          ]
+        },
+        {
+          "date": null,
+          "type": "mesure_etablissement",
+          "texte": "Selon la maire de Rots, l'animateur avait été « recadré » en raison de « comportements de camaraderie ».",
+          "acteur": "mairie de Rots",
+          "source": {
+            "url": "https://www.ici.fr/emissions/l-info-d-ici-ici-normandie-calvados-orne/qu-est-ce-qu-ils-attendent-ses-filles-de-3-et-5-ans-accusent-un-animateur-de-rots-de-viols-la-revolte-d-un-pere-9757940",
+            "acces": "libre",
+            "media": "ici",
+            "publie_le": "2026-11-15"
+          },
+          "date_nature": "article"
+        },
+        {
           "date": "2026-11-16",
           "type": "fait_rapporte",
           "texte": "Selon Actu.fr, une centaine de parents et soutiens se sont rassemblés devant le centre d'animation de Rots le lundi 16 novembre 2026 pour dénoncer la gestion par la mairie des signalements.",
@@ -8656,7 +8767,15 @@
             "media": "Actu.fr",
             "publie_le": "2026-11-24"
           },
-          "date_nature": "evenement"
+          "date_nature": "evenement",
+          "sources_complementaires": [
+            {
+              "url": "https://actu.fr/normandie/rots_14543/enfants-agresses-au-centre-de-loisirs-de-rots-les-parents-manifestent-et-demandent-des-comptes-a-la-maire_65064968.html",
+              "acces": "libre",
+              "media": "Actu.fr",
+              "publie_le": "2026-11-17"
+            }
+          ]
         },
         {
           "date": null,
@@ -8670,6 +8789,33 @@
             "publie_le": "2026-11-16"
           },
           "date_nature": "article"
+        },
+        {
+          "date": "2026-11-16",
+          "type": "fait_rapporte",
+          "texte": "Selon ici, des parents ont manifesté lundi 16 novembre au soir, en marge du conseil municipal, dans un contexte d'émoi considérable à Rots.",
+          "acteur": null,
+          "source": {
+            "url": "https://www.ici.fr/normandie/calvados-14/rots/soupcons-de-violences-sexuelles-a-rots-pres-de-caen-l-animateur-n-a-pas-ete-mis-en-examen-le-procureur-fait-appel-1773345",
+            "acces": "libre",
+            "media": "ici",
+            "publie_le": "2026-11-20"
+          },
+          "date_nature": "evenement",
+          "sources_complementaires": [
+            {
+              "url": "https://www.ici.fr/emissions/l-info-d-ici-ici-normandie-calvados-orne/qu-est-ce-qu-ils-attendent-ses-filles-de-3-et-5-ans-accusent-un-animateur-de-rots-de-viols-la-revolte-d-un-pere-9757940",
+              "acces": "libre",
+              "media": "ici",
+              "publie_le": "2026-11-15"
+            },
+            {
+              "url": "https://www.ici.fr/emissions/l-info-d-ici-ici-normandie-calvados-orne/un-animateur-du-centre-de-loisirs-de-rots-dans-le-calvados-suspendu-pour-agression-sexuelle-4108671",
+              "acces": "libre",
+              "media": "ici",
+              "publie_le": "2026-10-07"
+            }
+          ]
         },
         {
           "date": null,
@@ -8936,7 +9082,7 @@
           "date_nature": "article"
         },
         {
-          "date": null,
+          "date": "2026-10-07",
           "type": "mesure_collectivite",
           "texte": "Mesure annoncée, sans confirmation de sa réalisation dans les sources lues : selon Actu.fr, la maire de Rots assure qu'elle entend envoyer de nouveau, ce mercredi soir, des informations aux familles des enfants inscrits au centre de loisirs.",
           "acteur": "mairie de Rots",
@@ -8946,7 +9092,55 @@
             "media": "Actu.fr",
             "publie_le": "2026-10-07"
           },
-          "date_nature": "article"
+          "date_nature": "evenement"
+        },
+        {
+          "date": "2026-11-19",
+          "type": "decision",
+          "texte": "Selon Ouest-France, après sa présentation au tribunal judiciaire de Caen, le juge d'instruction n'a pas mis en examen l'animateur, au vu des premiers éléments recueillis.",
+          "acteur": "juge d'instruction",
+          "source": {
+            "url": "https://www.ouest-france.fr/faits-divers/violence-sexuelle/soupcons-de-violences-sexuelles-dans-un-centre-de-loisirs-pres-de-caen-lanimateur-interroge-na-pas-ete-mis-en-examen-ae448dac-e42d-11f1-9a72-32f9104dab1b",
+            "acces": "libre",
+            "media": "Ouest-France",
+            "publie_le": "2026-11-20"
+          },
+          "date_nature": "evenement",
+          "sources_complementaires": [
+            {
+              "url": "https://www.ici.fr/normandie/calvados-14/rots/soupcons-de-violences-sexuelles-a-rots-pres-de-caen-l-animateur-n-a-pas-ete-mis-en-examen-le-procureur-fait-appel-1773345",
+              "acces": "libre",
+              "media": "ici",
+              "publie_le": "2026-11-20"
+            },
+            {
+              "url": "https://www.ici.fr/normandie/calvados-14/rots/info-ici-normandie-un-animateur-du-centre-de-loisirs-de-rots-dans-le-calvados-suspendu-pour-agression-sexuelle-8073918",
+              "acces": "libre",
+              "media": "ici",
+              "publie_le": "2026-10-07"
+            }
+          ]
+        },
+        {
+          "date": null,
+          "type": "plainte",
+          "texte": "Selon ICI, plusieurs plaintes pour des soupçons de violences sexuelles sur des enfants ont été déposées, entraînant la suspension d'un animateur du centre de loisirs.",
+          "acteur": null,
+          "source": {
+            "url": "https://www.ici.fr/normandie/calvados-14/rots/soupcons-de-violences-sexuelles-a-rots-pres-de-caen-l-animateur-n-a-pas-ete-mis-en-examen-le-procureur-fait-appel-1773345",
+            "acces": "libre",
+            "media": "ici",
+            "publie_le": "2026-11-20"
+          },
+          "date_nature": "article",
+          "sources_complementaires": [
+            {
+              "url": "https://actu.fr/normandie/rots_14543/enfants-agresses-au-centre-de-loisirs-de-rots-les-parents-manifestent-et-demandent-des-comptes-a-la-maire_65064968.html",
+              "acces": "libre",
+              "media": "Actu.fr",
+              "publie_le": "2026-11-17"
+            }
+          ]
         },
         {
           "date": null,
@@ -9046,7 +9240,7 @@
           ]
         },
         {
-          "date": null,
+          "date": "2026-11-17",
           "type": "mesure_collectivite",
           "texte": "Mesure annoncée, sans confirmation de sa réalisation dans les sources lues : la mairie de Rots organise une réunion avec les familles le mardi 17 novembre pour parler des problématiques liées au périscolaire.",
           "acteur": "mairie de Rots",
@@ -9056,7 +9250,7 @@
             "media": "ici",
             "publie_le": "2026-11-15"
           },
-          "date_nature": "article"
+          "date_nature": "evenement"
         },
         {
           "date": "2026-10",
@@ -9140,6 +9334,12 @@
               "acces": "libre",
               "media": "ici",
               "publie_le": "2026-11-20"
+            },
+            {
+              "url": "https://www.ici.fr/emissions/l-info-d-ici-ici-normandie-calvados-orne/un-animateur-du-centre-de-loisirs-de-rots-dans-le-calvados-suspendu-pour-agression-sexuelle-4108671",
+              "acces": "libre",
+              "media": "ici",
+              "publie_le": "2026-10-07"
             }
           ]
         },
@@ -9234,7 +9434,7 @@
         {
           "date": "2026-11-19",
           "type": "enquete",
-          "texte": "Selon Ouest-France, l'animateur a été présenté à un juge d'instruction du tribunal judiciaire de Caen le 19 novembre 2026, à l'issue de sa garde à vue.",
+          "texte": "Selon Ouest-France, l'animateur a été conduit au tribunal judiciaire de Caen et présenté à un juge d'instruction le 19 novembre 2026 ; le juge ne l'a pas mis en examen au vu des premiers éléments recueillis.",
           "acteur": "juge d'instruction",
           "source": {
             "url": "https://www.ouest-france.fr/faits-divers/violence-sexuelle/soupcons-de-violences-sexuelles-dans-un-centre-de-loisirs-pres-de-caen-lanimateur-interroge-na-pas-ete-mis-en-examen-ae448dac-e42d-11f1-9a72-32f9104dab1b",

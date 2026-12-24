@@ -438,9 +438,42 @@
           ]
         },
         {
+          "date": "2026-04-28",
+          "type": "garde_a_vue",
+          "texte": "Selon Le Figaro, le suspect a été interpellé le 28 avril dernier, avant d'être déféré devant le juge d'instruction deux jours plus tard.",
+          "acteur": null,
+          "source": {
+            "url": "https://www.lefigaro.fr/actualite-france/violences-sexuelles-dans-le-periscolaire-un-animateur-de-l-ecole-parisienne-servan-mis-en-examen-20260512",
+            "acces": "libre",
+            "media": "Le Figaro",
+            "publie_le": "2026-05-12"
+          },
+          "date_nature": "evenement",
+          "sources_complementaires": [
+            {
+              "url": "https://www.bfmtv.com/police-justice/periscolaire-a-paris-un-animateur-de-21-ans-ecroue-apres-des-soupcons-d-abus-sexuels-sur-trois-enfants-dans-une-ecole-maternelle_AN-202605120597.html",
+              "acces": "libre",
+              "media": "BFMTV",
+              "publie_le": "2026-05-12"
+            },
+            {
+              "url": "https://www.ici.fr/ile-de-france/paris-75/paris/violences-sexuelles-dans-le-periscolaire-a-paris-un-animateur-d-une-ecole-maternelle-mis-en-examen-et-ecroue-3298366",
+              "acces": "libre",
+              "media": "ICI (France Bleu)",
+              "publie_le": "2026-05-12"
+            },
+            {
+              "url": "https://www.ledauphine.com/faits-divers-justice/2026/05/12/un-animateur-d-une-ecole-maternelle-mis-en-examen-pour-violences-sexuelles-sur-trois-enfants",
+              "acces": "libre",
+              "media": "Le Dauphiné Libéré",
+              "publie_le": "2026-05-12"
+            }
+          ]
+        },
+        {
           "date": "2026-04-30",
           "type": "mise_en_examen",
-          "texte": "Selon le parquet de Paris, un animateur de l'école maternelle Servan a été mis en examen et placé en détention provisoire pour des \"gestes de nature sexuelle\".",
+          "texte": "Selon ICI Paris Île-de-France, l'animateur de l'école maternelle Servan, dans le 11e arrondissement de Paris, a été mis en examen jeudi 30 avril et placé en détention provisoire pour des gestes de nature sexuelle.",
           "acteur": null,
           "source": {
             "url": "https://www.ici.fr/ile-de-france/paris-75/paris/violences-sexuelles-dans-le-periscolaire-a-paris-un-animateur-d-une-ecole-maternelle-mis-en-examen-et-ecroue-3298366",
@@ -461,6 +494,24 @@
               "acces": "libre",
               "media": "Le Dauphiné Libéré",
               "publie_le": "2026-05-12"
+            },
+            {
+              "url": "https://www.humanite.fr/societe/agressions-sexuelles/agressions-sexuelles-dans-le-periscolaire-a-paris-un-animateur-mis-en-examen",
+              "acces": "libre",
+              "media": "L'Humanité",
+              "publie_le": "2026-05-13"
+            },
+            {
+              "url": "https://www.lefigaro.fr/actualite-france/violences-sexuelles-dans-le-periscolaire-un-animateur-de-l-ecole-parisienne-servan-mis-en-examen-20260512",
+              "acces": "libre",
+              "media": "Le Figaro",
+              "publie_le": "2026-05-12"
+            },
+            {
+              "url": "https://www.sudouest.fr/ile-de-france/paris/scandale-du-periscolaire-a-paris-trois-informations-judiciaires-cinq-proces-et-un-delibere-attendus-ou-en-est-on-dans-l-enquete-29177629.php",
+              "acces": "libre",
+              "media": "Sud Ouest",
+              "publie_le": "2026-05-22"
             }
           ]
         },
@@ -488,10 +539,42 @@
             "media": "BFMTV",
             "publie_le": "2026-05-12"
           },
-          "date_nature": "article"
+          "date_nature": "article",
+          "sources_complementaires": [
+            {
+              "url": "https://www.sudouest.fr/ile-de-france/paris/scandale-du-periscolaire-a-paris-trois-informations-judiciaires-cinq-proces-et-un-delibere-attendus-ou-en-est-on-dans-l-enquete-29177629.php",
+              "acces": "libre",
+              "media": "Sud Ouest",
+              "publie_le": "2026-05-22"
+            },
+            {
+              "url": "https://www.lefigaro.fr/actualite-france/violences-sexuelles-dans-le-periscolaire-un-animateur-de-l-ecole-parisienne-servan-mis-en-examen-20260512",
+              "acces": "libre",
+              "media": "Le Figaro",
+              "publie_le": "2026-05-12"
+            },
+            {
+              "url": "https://www.ledauphine.com/faits-divers-justice/2026/05/12/un-animateur-d-une-ecole-maternelle-mis-en-examen-pour-violences-sexuelles-sur-trois-enfants",
+              "acces": "libre",
+              "media": "Le Dauphiné Libéré",
+              "publie_le": "2026-05-12"
+            },
+            {
+              "url": "https://www.ici.fr/ile-de-france/paris-75/paris/violences-sexuelles-dans-le-periscolaire-a-paris-un-animateur-d-une-ecole-maternelle-mis-en-examen-et-ecroue-3298366",
+              "acces": "libre",
+              "media": "ICI (France Bleu)",
+              "publie_le": "2026-05-12"
+            },
+            {
+              "url": "https://www.humanite.fr/societe/agressions-sexuelles/agressions-sexuelles-dans-le-periscolaire-a-paris-un-animateur-mis-en-examen",
+              "acces": "libre",
+              "media": "L'Humanité",
+              "publie_le": "2026-05-13"
+            }
+          ]
         },
         {
-          "date": null,
+          "date": "2025-11",
           "type": "plainte",
           "texte": "Selon BFMTV, une première plainte déposée par la mère d'un enfant en novembre a attiré l'attention sur l'animateur.",
           "acteur": "la mère d'un enfant",
@@ -501,13 +584,82 @@
             "media": "BFMTV",
             "publie_le": "2026-05-12"
           },
-          "date_nature": "article",
+          "date_nature": "approximative",
           "sources_complementaires": [
             {
               "url": "https://www.ici.fr/ile-de-france/paris-75/paris/violences-sexuelles-dans-le-periscolaire-a-paris-un-animateur-d-une-ecole-maternelle-mis-en-examen-et-ecroue-3298366",
               "acces": "libre",
               "media": "ICI (France Bleu)",
               "publie_le": "2026-05-12"
+            },
+            {
+              "url": "https://www.humanite.fr/societe/agressions-sexuelles/agressions-sexuelles-dans-le-periscolaire-a-paris-un-animateur-mis-en-examen",
+              "acces": "libre",
+              "media": "L'Humanité",
+              "publie_le": "2026-05-13"
+            },
+            {
+              "url": "https://www.sudouest.fr/ile-de-france/paris/scandale-du-periscolaire-a-paris-trois-informations-judiciaires-cinq-proces-et-un-delibere-attendus-ou-en-est-on-dans-l-enquete-29177629.php",
+              "acces": "libre",
+              "media": "Sud Ouest",
+              "publie_le": "2026-05-22"
+            },
+            {
+              "url": "https://www.lefigaro.fr/actualite-france/violences-sexuelles-dans-le-periscolaire-un-animateur-de-l-ecole-parisienne-servan-mis-en-examen-20260512",
+              "acces": "libre",
+              "media": "Le Figaro",
+              "publie_le": "2026-05-12"
+            },
+            {
+              "url": "https://www.ledauphine.com/faits-divers-justice/2026/05/12/un-animateur-d-une-ecole-maternelle-mis-en-examen-pour-violences-sexuelles-sur-trois-enfants",
+              "acces": "libre",
+              "media": "Le Dauphiné Libéré",
+              "publie_le": "2026-05-12"
+            }
+          ]
+        },
+        {
+          "date": null,
+          "type": "signalement",
+          "texte": "Selon BFMTV, un second signalement, deux mois plus tard, rapporte des faits qui ont pu être commis sur d'autres enfants de l'école Servan à l'automne 2025.",
+          "acteur": null,
+          "source": {
+            "url": "https://www.bfmtv.com/police-justice/periscolaire-a-paris-un-animateur-de-21-ans-ecroue-apres-des-soupcons-d-abus-sexuels-sur-trois-enfants-dans-une-ecole-maternelle_AN-202605120597.html",
+            "acces": "libre",
+            "media": "BFMTV",
+            "publie_le": "2026-05-12"
+          },
+          "date_nature": "article",
+          "sources_complementaires": [
+            {
+              "url": "https://www.sudouest.fr/ile-de-france/paris/scandale-du-periscolaire-a-paris-trois-informations-judiciaires-cinq-proces-et-un-delibere-attendus-ou-en-est-on-dans-l-enquete-29177629.php",
+              "acces": "libre",
+              "media": "Sud Ouest",
+              "publie_le": "2026-05-22"
+            },
+            {
+              "url": "https://www.lefigaro.fr/actualite-france/violences-sexuelles-dans-le-periscolaire-un-animateur-de-l-ecole-parisienne-servan-mis-en-examen-20260512",
+              "acces": "libre",
+              "media": "Le Figaro",
+              "publie_le": "2026-05-12"
+            },
+            {
+              "url": "https://www.ledauphine.com/faits-divers-justice/2026/05/12/un-animateur-d-une-ecole-maternelle-mis-en-examen-pour-violences-sexuelles-sur-trois-enfants",
+              "acces": "libre",
+              "media": "Le Dauphiné Libéré",
+              "publie_le": "2026-05-12"
+            },
+            {
+              "url": "https://www.ici.fr/ile-de-france/paris-75/paris/violences-sexuelles-dans-le-periscolaire-a-paris-un-animateur-d-une-ecole-maternelle-mis-en-examen-et-ecroue-3298366",
+              "acces": "libre",
+              "media": "ICI (France Bleu)",
+              "publie_le": "2026-05-12"
+            },
+            {
+              "url": "https://www.humanite.fr/societe/agressions-sexuelles/agressions-sexuelles-dans-le-periscolaire-a-paris-un-animateur-mis-en-examen",
+              "acces": "libre",
+              "media": "L'Humanité",
+              "publie_le": "2026-05-13"
             }
           ]
         },
@@ -535,6 +687,18 @@
               "acces": "libre",
               "media": "Le Dauphiné Libéré",
               "publie_le": "2026-05-12"
+            },
+            {
+              "url": "https://www.humanite.fr/societe/agressions-sexuelles/agressions-sexuelles-dans-le-periscolaire-a-paris-un-animateur-mis-en-examen",
+              "acces": "libre",
+              "media": "L'Humanité",
+              "publie_le": "2026-05-13"
+            },
+            {
+              "url": "https://www.lefigaro.fr/actualite-france/violences-sexuelles-dans-le-periscolaire-un-animateur-de-l-ecole-parisienne-servan-mis-en-examen-20260512",
+              "acces": "libre",
+              "media": "Le Figaro",
+              "publie_le": "2026-05-12"
             }
           ]
         },
@@ -561,6 +725,33 @@
               "url": "https://www.bfmtv.com/police-justice/periscolaire-a-paris-un-animateur-de-21-ans-ecroue-apres-des-soupcons-d-abus-sexuels-sur-trois-enfants-dans-une-ecole-maternelle_AN-202605120597.html",
               "acces": "libre",
               "media": "BFMTV",
+              "publie_le": "2026-05-12"
+            },
+            {
+              "url": "https://www.lefigaro.fr/actualite-france/violences-sexuelles-dans-le-periscolaire-un-animateur-de-l-ecole-parisienne-servan-mis-en-examen-20260512",
+              "acces": "libre",
+              "media": "Le Figaro",
+              "publie_le": "2026-05-12"
+            }
+          ]
+        },
+        {
+          "date": null,
+          "type": "enquete",
+          "texte": "Selon BFMTV, plusieurs employés de l'école maternelle ont été entendus au cours des investigations, et leurs déclarations ont permis d'identifier le même mis en cause.",
+          "acteur": "les enquêteurs",
+          "source": {
+            "url": "https://www.bfmtv.com/police-justice/periscolaire-a-paris-un-animateur-de-21-ans-ecroue-apres-des-soupcons-d-abus-sexuels-sur-trois-enfants-dans-une-ecole-maternelle_AN-202605120597.html",
+            "acces": "libre",
+            "media": "BFMTV",
+            "publie_le": "2026-05-12"
+          },
+          "date_nature": "article",
+          "sources_complementaires": [
+            {
+              "url": "https://www.lefigaro.fr/actualite-france/violences-sexuelles-dans-le-periscolaire-un-animateur-de-l-ecole-parisienne-servan-mis-en-examen-20260512",
+              "acces": "libre",
+              "media": "Le Figaro",
               "publie_le": "2026-05-12"
             }
           ]
@@ -637,6 +828,12 @@
               "acces": "libre",
               "media": "Le Dauphiné Libéré",
               "publie_le": "2026-05-12"
+            },
+            {
+              "url": "https://www.lefigaro.fr/actualite-france/violences-sexuelles-dans-le-periscolaire-un-animateur-de-l-ecole-parisienne-servan-mis-en-examen-20260512",
+              "acces": "libre",
+              "media": "Le Figaro",
+              "publie_le": "2026-05-12"
             }
           ]
         },
@@ -685,6 +882,18 @@
               "acces": "libre",
               "media": "BFMTV",
               "publie_le": "2026-05-12"
+            },
+            {
+              "url": "https://www.sudouest.fr/ile-de-france/paris/scandale-du-periscolaire-a-paris-trois-informations-judiciaires-cinq-proces-et-un-delibere-attendus-ou-en-est-on-dans-l-enquete-29177629.php",
+              "acces": "libre",
+              "media": "Sud Ouest",
+              "publie_le": "2026-05-22"
+            },
+            {
+              "url": "https://www.lefigaro.fr/actualite-france/violences-sexuelles-dans-le-periscolaire-un-animateur-de-l-ecole-parisienne-servan-mis-en-examen-20260512",
+              "acces": "libre",
+              "media": "Le Figaro",
+              "publie_le": "2026-05-12"
             }
           ]
         },
@@ -703,6 +912,27 @@
         },
         {
           "date": null,
+          "type": "decision",
+          "texte": "Selon Le Figaro, l'animateur a été placé en détention provisoire, selon le parquet de Paris.",
+          "acteur": null,
+          "source": {
+            "url": "https://www.lefigaro.fr/actualite-france/violences-sexuelles-dans-le-periscolaire-un-animateur-de-l-ecole-parisienne-servan-mis-en-examen-20260512",
+            "acces": "libre",
+            "media": "Le Figaro",
+            "publie_le": "2026-05-12"
+          },
+          "date_nature": "article",
+          "sources_complementaires": [
+            {
+              "url": "https://www.ledauphine.com/faits-divers-justice/2026/05/12/un-animateur-d-une-ecole-maternelle-mis-en-examen-pour-violences-sexuelles-sur-trois-enfants",
+              "acces": "libre",
+              "media": "Le Dauphiné Libéré",
+              "publie_le": "2026-05-12"
+            }
+          ]
+        },
+        {
+          "date": null,
           "type": "contexte",
           "texte": "Contexte distinct : selon ICI, dans la même école, un autre membre de l'équipe d'animation est lui aussi suspendu, après une plainte pour des faits à caractère sexuel visant un enfant. Cette procédure n'est pas rattachée aux étapes ci-dessus : les sources lues n'en précisent pas le lien.",
           "acteur": "Autre membre de l'équipe d'animation",
@@ -713,12 +943,26 @@
             "publie_le": "2026-05-12"
           },
           "date_nature": "inconnue"
+        },
+        {
+          "date": null,
+          "type": "decision",
+          "texte": "Selon Sud Ouest, l'animateur a été placé sous contrôle judiciaire avec interdiction d'entrer en contact avec les victimes, de paraître dans cette école et d'exercer une activité professionnelle impliquant un contact habituel avec des mineurs.",
+          "acteur": null,
+          "source": {
+            "url": "https://www.sudouest.fr/ile-de-france/paris/scandale-du-periscolaire-a-paris-trois-informations-judiciaires-cinq-proces-et-un-delibere-attendus-ou-en-est-on-dans-l-enquete-29177629.php",
+            "acces": "libre",
+            "media": "Sud Ouest",
+            "publie_le": "2026-05-22"
+          },
+          "date_nature": "article"
         }
       ],
       "inconnues": [
         "Aucune suite postérieure à mai 2026 n'a été trouvée (clôture d'instruction, remise en liberté, recours).",
         "Le lien procédural entre la procédure visant l'animateur mis en examen et celle visant un autre membre de l'équipe d'animation n'est pas précisé : la seconde n'est pas rattachée à la première.",
-        "La date de la décision de mise en examen est donnée par un seul article (ICI)."
+        "La date de la décision de mise en examen est donnée par un seul article (ICI).",
+        "Divergence entre sources — mise en examen : dates divergentes selon les sources (30 avril 2026 / 12 mai 2026)."
       ],
       "reactions": [
         {
