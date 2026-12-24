@@ -2958,9 +2958,9 @@
           "is_primary": true
         },
         {
-          "url": "https://actu.fr/normandie/rots_14543/soupcons-dagressions-sexuelles-sur-des-enfants-pres-de-caen-ou-en-est-lenquete_65094458.html",
+          "url": "https://actu.fr/normandie/rots_14543/enfants-agresses-au-centre-de-loisirs-de-rots-les-parents-manifestent-et-demandent-des-comptes-a-la-maire_65064968.html",
           "media": "Actu.fr",
-          "publication_date": "2026-11-24",
+          "publication_date": "2026-11-17",
           "source_type": "presse",
           "is_primary": false
         },
@@ -2972,16 +2972,9 @@
           "is_primary": false
         },
         {
-          "url": "https://actu.fr/normandie/rots_14543/enfants-agresses-au-centre-de-loisirs-de-rots-les-parents-manifestent-et-demandent-des-comptes-a-la-maire_65064968.html",
+          "url": "https://actu.fr/normandie/rots_14543/soupcons-dagressions-sexuelles-sur-des-enfants-pres-de-caen-ou-en-est-lenquete_65094458.html",
           "media": "Actu.fr",
-          "publication_date": "2026-11-17",
-          "source_type": "presse",
-          "is_primary": false
-        },
-        {
-          "url": "https://www.ouest-france.fr/faits-divers/violence-sexuelle/suspicions-datteinte-sexuelle-dans-un-centre-de-loisirs-pres-de-caen-un-animateur-suspendu-une-enquete-ouverte-7b2184f4-c234-11f1-a107-88e926908e5f",
-          "media": "Ouest-France",
-          "publication_date": "2026-10-07",
+          "publication_date": "2026-11-24",
           "source_type": "presse",
           "is_primary": false
         },
@@ -2993,9 +2986,23 @@
           "is_primary": false
         },
         {
+          "url": "https://www.ouest-france.fr/faits-divers/violence-sexuelle/suspicions-datteinte-sexuelle-dans-un-centre-de-loisirs-pres-de-caen-un-animateur-suspendu-une-enquete-ouverte-7b2184f4-c234-11f1-a107-88e926908e5f",
+          "media": "Ouest-France",
+          "publication_date": "2026-10-07",
+          "source_type": "presse",
+          "is_primary": false
+        },
+        {
           "url": "https://france3-regions.franceinfo.fr/normandie/calvados/caen/suspicion-de-viol-ou-de-violence-comment-un-parent-peut-il-en-parler-avec-son-enfant-3450876.html",
           "media": "france3-regions.franceinfo",
           "publication_date": "2026-11-16",
+          "source_type": "presse",
+          "is_primary": false
+        },
+        {
+          "url": "https://www.ici.fr/emissions/l-info-d-ici-ici-normandie-calvados-orne/un-animateur-du-centre-de-loisirs-de-rots-dans-le-calvados-suspendu-pour-agression-sexuelle-4108671",
+          "media": "ici",
+          "publication_date": "2026-10-07",
           "source_type": "presse",
           "is_primary": false
         },
@@ -3007,13 +3014,6 @@
           "is_primary": false
         },
         {
-          "url": "https://www.ici.fr/emissions/l-info-d-ici-ici-normandie-calvados-orne/qu-est-ce-qu-ils-attendent-ses-filles-de-3-et-5-ans-accusent-un-animateur-de-rots-de-viols-la-revolte-d-un-pere-9757940",
-          "media": "ici",
-          "publication_date": "2026-11-15",
-          "source_type": "presse",
-          "is_primary": false
-        },
-        {
           "url": "https://www.ici.fr/normandie/calvados-14/rots/soupcons-de-violences-sexuelles-a-rots-pres-de-caen-l-animateur-n-a-pas-ete-mis-en-examen-le-procureur-fait-appel-1773345",
           "media": "ici",
           "publication_date": "2026-11-20",
@@ -3021,9 +3021,9 @@
           "is_primary": false
         },
         {
-          "url": "https://www.ici.fr/emissions/l-info-d-ici-ici-normandie-calvados-orne/un-animateur-du-centre-de-loisirs-de-rots-dans-le-calvados-suspendu-pour-agression-sexuelle-4108671",
+          "url": "https://www.ici.fr/emissions/l-info-d-ici-ici-normandie-calvados-orne/qu-est-ce-qu-ils-attendent-ses-filles-de-3-et-5-ans-accusent-un-animateur-de-rots-de-viols-la-revolte-d-un-pere-9757940",
           "media": "ici",
-          "publication_date": "2026-10-07",
+          "publication_date": "2026-11-15",
           "source_type": "presse",
           "is_primary": false
         }
@@ -4233,9 +4233,30 @@
           "is_primary": false
         },
         {
+          "url": "https://www.humanite.fr/societe/agressions-sexuelles/agressions-sexuelles-dans-le-periscolaire-a-paris-un-animateur-mis-en-examen",
+          "media": "L'Humanité",
+          "publication_date": "2026-05-13",
+          "source_type": "presse",
+          "is_primary": false
+        },
+        {
           "url": "https://www.ledauphine.com/faits-divers-justice/2026/05/12/un-animateur-d-une-ecole-maternelle-mis-en-examen-pour-violences-sexuelles-sur-trois-enfants",
           "media": "Le Dauphiné Libéré",
           "publication_date": "2026-05-12",
+          "source_type": "presse",
+          "is_primary": false
+        },
+        {
+          "url": "https://www.lefigaro.fr/actualite-france/violences-sexuelles-dans-le-periscolaire-un-animateur-de-l-ecole-parisienne-servan-mis-en-examen-20260512",
+          "media": "Le Figaro",
+          "publication_date": "2026-05-12",
+          "source_type": "presse",
+          "is_primary": false
+        },
+        {
+          "url": "https://www.sudouest.fr/ile-de-france/paris/scandale-du-periscolaire-a-paris-trois-informations-judiciaires-cinq-proces-et-un-delibere-attendus-ou-en-est-on-dans-l-enquete-29177629.php",
+          "media": "Sud Ouest",
+          "publication_date": "2026-05-22",
           "source_type": "presse",
           "is_primary": false
         }
