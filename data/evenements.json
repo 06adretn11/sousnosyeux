@@ -628,6 +628,21 @@
         }
       }
     ],
+    "POC-07": [
+      {
+        "event_id": "ab53fb98-6164-4edd-b69a-d6df596ca680",
+        "date": null,
+        "type": "mesure_procédurale",
+        "statut": null,
+        "libelle": "Selon la presse, la personne mise en cause a été placée en détention provisoire.",
+        "realisation": "réalisée",
+        "source": {
+          "media": "Le Figaro",
+          "url": "https://www.lefigaro.fr/actualite-france/violences-sexuelles-dans-le-periscolaire-un-animateur-de-l-ecole-parisienne-servan-mis-en-examen-20260512",
+          "publie_le": "2026-05-12"
+        }
+      }
+    ],
     "POC-08": [
       {
         "event_id": "89d4b062-0915-4e74-a353-5ac3aa4cdbdb",
@@ -1426,6 +1441,29 @@
       "event_id": null,
       "destinations": {
         "fiche": "POC-06",
+        "hubs": []
+      }
+    },
+    {
+      "id": "21468a781a61",
+      "nature": "mobilisation",
+      "libelle": "Selon la presse, des parents ont annoncé un rassemblement.",
+      "realisation": "annoncée",
+      "portee": "établissement",
+      "acteur": "parents",
+      "territoire": null,
+      "date": "2026-08-02",
+      "periode": null,
+      "source": {
+        "media": "Actu.fr",
+        "url": "https://actu.fr/normandie/rots_14543",
+        "publie_le": "2026-11-27"
+      },
+      "etablissement": "centre de loisirs de Rots",
+      "case_id": "FR-2026-0133",
+      "event_id": null,
+      "destinations": {
+        "fiche": "FR-2026-0133",
         "hubs": []
       }
     },
