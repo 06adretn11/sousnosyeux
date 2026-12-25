@@ -10642,6 +10642,19 @@
       "deroule": [
         {
           "date": null,
+          "type": "fait_rapporte",
+          "texte": "Selon ELLE, l'animateur de l'école Volontaires exerçait auparavant à l'école maternelle Saint-Dominique, dont il avait été exclu après des signalements concernant son comportement violent et psychologiquement agressif envers des enfants.",
+          "acteur": null,
+          "source": {
+            "url": "https://www.elle.fr/Societe/News/Violences-sexuelles-dans-le-periscolaire-quelles-sont-les-ecoles-parisiennes-les-plus-touchees-4459600",
+            "acces": "libre",
+            "media": "ELLE",
+            "publie_le": "2026-03-16"
+          },
+          "date_nature": "article"
+        },
+        {
+          "date": null,
           "type": "plainte",
           "texte": "Selon ELLE, trois plaintes pour viol et agressions sexuelles sur mineur ont été déposées contre un animateur de l'école Volontaires du 15e arrondissement.",
           "acteur": null,
@@ -10691,6 +10704,45 @@
             "publie_le": "2026-10-11"
           },
           "date_nature": "article"
+        },
+        {
+          "date": "2026-12-16",
+          "type": "appel",
+          "texte": "Selon Le Figaro, la section des mineurs du parquet de Paris avait interjeté appel le 16 décembre de la remise en liberté de ce mis en examen.",
+          "acteur": "parquet de Paris",
+          "source": {
+            "url": "https://www.lefigaro.fr/actualite-france/periscolaire-parisien-un-animateur-poursuivi-pour-viol-sur-mineur-remis-en-liberte-sous-bracelet-20261224",
+            "acces": "libre",
+            "media": "Le Figaro",
+            "publie_le": "2026-12-24"
+          },
+          "date_nature": "evenement"
+        },
+        {
+          "date": null,
+          "type": "mise_en_examen",
+          "texte": "Selon Le Figaro, le mis en cause est mis en examen des chefs de viol, agression sexuelle et exhibition sur mineur de moins de 15 ans.",
+          "acteur": null,
+          "source": {
+            "url": "https://www.lefigaro.fr/actualite-france/periscolaire-parisien-un-animateur-poursuivi-pour-viol-sur-mineur-remis-en-liberte-sous-bracelet-20261224",
+            "acces": "libre",
+            "media": "Le Figaro",
+            "publie_le": "2026-12-24"
+          },
+          "date_nature": "article"
+        },
+        {
+          "date": null,
+          "type": "decision",
+          "texte": "Selon Le Figaro, la cour d'appel de Paris a ordonné la remise en liberté sous bracelet électronique de l'animateur du périscolaire poursuivi notamment pour viols sur mineur de moins de 15 ans.",
+          "acteur": "cour d'appel de Paris",
+          "source": {
+            "url": "https://www.lefigaro.fr/actualite-france/periscolaire-parisien-un-animateur-poursuivi-pour-viol-sur-mineur-remis-en-liberte-sous-bracelet-20261224",
+            "acces": "libre",
+            "media": "Le Figaro",
+            "publie_le": "2026-12-24"
+          },
+          "date_nature": "article"
         }
       ],
       "synthese": {
@@ -10722,6 +10774,98 @@
             }
           ],
           "paraphrase": "Contexte dans l’article (Le Parisien) : la famille d’un enfant scolarisé à l’école Volontaires, qui a porté plainte mi-février, réclame la désignation d’un juge d’instruction ; son avocat appelle à « l’ouverture d’une information judiciaire dans les plus brefs délais ».",
+          "validation": "POSITION_ATTRIBUEE",
+          "attribution": "POSITION_ATTRIBUEE",
+          "date_nature": "article"
+        },
+        {
+          "date": "2026-10-11",
+          "acteur": "Me Louis Cailliez, avocat des familles",
+          "etabli": "Établi : propos rapportés par ici. Une prise de parole n’établit pas son contenu.",
+          "portee": "affaire",
+          "source": {
+            "url": "https://www.ici.fr/ile-de-france/paris-75/paris/periscolaire-a-paris-de-nouvelles-familles-portent-plainte-dans-le-cadre-de-l-enquete-sur-les-violences-sexuelles-9444315",
+            "acces": "libre",
+            "media": "ici",
+            "publie_le": "2026-10-11"
+          },
+          "qualite": "propos rapportés par ici",
+          "a_propos": "la responsabilité pénale des responsables et le refus de l'impunité",
+          "citations": [
+            {
+              "pour": "la responsabilité pénale des responsables et le refus de l'impunité",
+              "texte": "On ne parle pas d'une impéritie sans conséquence, mais de viols de tous petits enfants qui auraient dû être évités"
+            }
+          ],
+          "validation": "POSITION_ATTRIBUEE",
+          "attribution": "POSITION_ATTRIBUEE",
+          "date_nature": "article"
+        },
+        {
+          "date": "2026-12-24",
+          "acteur": "Me Louis Cailliez, avocat de familles parties civiles des écoles Volontaires et Saint-Dominique",
+          "etabli": "Établi : propos rapportés par Le Figaro. Une prise de parole n’établit pas son contenu.",
+          "portee": "affaire",
+          "source": {
+            "url": "https://www.lefigaro.fr/actualite-france/periscolaire-parisien-un-animateur-poursuivi-pour-viol-sur-mineur-remis-en-liberte-sous-bracelet-20261224",
+            "acces": "libre",
+            "media": "Le Figaro",
+            "publie_le": "2026-12-24"
+          },
+          "qualite": "propos rapportés par Le Figaro",
+          "a_propos": "la remise en liberté du mis en cause",
+          "citations": [
+            {
+              "pour": "la remise en liberté du mis en cause",
+              "texte": "C'est une gifle au pied du sapin pour les familles, qui finissent l'année comme elles l'avaient commencée : un cauchemar"
+            }
+          ],
+          "validation": "POSITION_ATTRIBUEE",
+          "attribution": "POSITION_ATTRIBUEE",
+          "date_nature": "article"
+        },
+        {
+          "date": "2026-12-24",
+          "acteur": "Un parent d’enfant concerné",
+          "etabli": "Établi : propos rapportés par Le Figaro. Une prise de parole n’établit pas son contenu.",
+          "portee": "affaire",
+          "source": {
+            "url": "https://www.lefigaro.fr/actualite-france/periscolaire-parisien-un-animateur-poursuivi-pour-viol-sur-mineur-remis-en-liberte-sous-bracelet-20261224",
+            "acces": "libre",
+            "media": "Le Figaro",
+            "publie_le": "2026-12-24"
+          },
+          "qualite": "propos rapportés par Le Figaro",
+          "a_propos": "la remise en liberté du mis en cause et l'attente des familles",
+          "citations": [
+            {
+              "pour": "la remise en liberté du mis en cause et l'attente des familles",
+              "texte": "On espérait avoir une espèce de trêve de Noël, on espérait pouvoir se reposer et souffler un peu : on entame ces vacances avec cette info et c'est difficile à digérer"
+            }
+          ],
+          "validation": "POSITION_ATTRIBUEE",
+          "attribution": "POSITION_ATTRIBUEE",
+          "date_nature": "article"
+        },
+        {
+          "date": "2026-12-24",
+          "acteur": "Un parent d’enfant concerné",
+          "etabli": "Établi : propos rapportés par Le Figaro. Une prise de parole n’établit pas son contenu.",
+          "portee": "affaire",
+          "source": {
+            "url": "https://www.lefigaro.fr/actualite-france/periscolaire-parisien-un-animateur-poursuivi-pour-viol-sur-mineur-remis-en-liberte-sous-bracelet-20261224",
+            "acces": "libre",
+            "media": "Le Figaro",
+            "publie_le": "2026-12-24"
+          },
+          "qualite": "propos rapportés par Le Figaro",
+          "a_propos": "la réaction à la décision de remise en liberté",
+          "citations": [
+            {
+              "pour": "la réaction à la décision de remise en liberté",
+              "texte": "On se doutait du résultat mais on est quand même choqués"
+            }
+          ],
           "validation": "POSITION_ATTRIBUEE",
           "attribution": "POSITION_ATTRIBUEE",
           "date_nature": "article"
