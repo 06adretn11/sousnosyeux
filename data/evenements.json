@@ -682,6 +682,34 @@
           "publie_le": "2026-06-16"
         }
       }
+    ],
+    "POC-10": [
+      {
+        "event_id": "85049eb7-313b-4845-b69a-a8fac682b4c5",
+        "date": "2026-12-16",
+        "type": "voie_de_recours",
+        "statut": null,
+        "libelle": "Selon la presse, le parquet a fait appel de la décision.",
+        "realisation": "réalisée",
+        "source": {
+          "media": "Le Figaro",
+          "url": "https://www.lefigaro.fr/actualite-france/periscolaire-parisien-un-animateur-poursuivi-pour-viol-sur-mineur-remis-en-liberte-sous-bracelet-20261224",
+          "publie_le": "2026-12-24"
+        }
+      },
+      {
+        "event_id": "f869806f-73af-4633-8f75-ee1bb463fd99",
+        "date": "2026-12-24",
+        "type": "mesure_procédurale",
+        "statut": null,
+        "libelle": "Selon la presse, la personne mise en cause a été remise en liberté.",
+        "realisation": "réalisée",
+        "source": {
+          "media": "Le Figaro",
+          "url": "https://www.lefigaro.fr/actualite-france/periscolaire-parisien-un-animateur-poursuivi-pour-viol-sur-mineur-remis-en-liberte-sous-bracelet-20261224",
+          "publie_le": "2026-12-24"
+        }
+      }
     ]
   },
   "fiches_approuvees": {
