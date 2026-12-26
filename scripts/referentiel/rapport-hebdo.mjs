@@ -23,6 +23,7 @@ import { lireBlocs, etat, TERMINAUX } from '../lib/remontees.mjs';
 import { gardes } from '../lib/social-editorial.mjs';
 import { decompte, neutraliserDecomptes } from '../lib/garde-publique.mjs';
 import { createHash } from 'node:crypto';
+import { agreger, lignesDigest } from '../lib/digest-ecartes.mjs';
 
 const RACINE = new URL('../../', import.meta.url);
 const lireTxt = (p) => readFileSync(new URL(p, RACINE), 'utf8');
@@ -87,11 +88,20 @@ async function mesuresNeon() {
   catch { return null; }
 }
 
+/** Digests des écartés des 7 derniers jours (discovery_etat, écrits par maintenance-cycle). Neon absent → null (n/m). */
+async function digestsNeon() {
+  if (!process.env.NEON_DATABASE_URL) return null;
+  try { const { connecter } = await import('../lib/neon.mjs'); const { sql } = connecter();
+    const rows = await sql`select valeur from discovery_etat where cle like 'digest-ecartes:%' and maj > now() - interval '7 days'`;
+    return agreger(rows.map((r) => { try { return JSON.parse(r.valeur); } catch { return null; } })); }
+  catch { return null; }
+}
+
 const ETAPES = ['detectees', 'qualifiees', 'ecartees', 'proposees', 'approuvees', 'publiees', 'verifiees'];
 const liste = (o, max = 8) => Object.entries(o instanceof Map ? Object.fromEntries(o) : o || {}).sort((a, b) => b[1] - a[1]).slice(0, max).map(([k, v]) => `${k} ${v}`).join(' · ') || '—';
 
 /** Rapport Markdown A–G. Toutes les entrées sont injectables (tests). */
-export function rapport({ reg = vue(), ecarts = verifier({}).ecarts, b = banc(), rm = null, m = null, cov = null, ech = null, chg = null, attendus = DECISIONS_ATTENDUES }) {
+export function rapport({ reg = vue(), ecarts = verifier({}).ecarts, b = banc(), rm = null, m = null, cov = null, ech = null, chg = null, attendus = DECISIONS_ATTENDUES, dg = null }) {
   const cycles = reg.reduce((x, r) => x.set(r.cycle, (x.get(r.cycle) || 0) + 1), new Map());
   const hyp = REGLES.flatMap((r) => (r.hypotheses || []).filter((x) => x.nature === 'hypothese').map((x) => ({ id: r.id, ...x })));
   const L = [`## Rapport éditorial — semaine du ${jour()}`, '', `Doctrine ${VERSION_DOCTRINE} · ${m ? `mesures de production du ${String(m.mesure_le).slice(0, 10)}` : 'mesures de production NON LUES (Neon absent de cet environnement) : toute valeur de production est « n/m »'}`, ''];
@@ -124,6 +134,9 @@ export function rapport({ reg = vue(), ecarts = verifier({}).ecarts, b = banc(),
     L.push(`- **Par classe** : ${liste(pc)}`, `- **Codes les plus fréquents** : ${liste(m.motifs?.par_code || {}, 10)}`,
       `- **Faux rejets possibles** (classe « règle restrictive ») : ${nm(pc.regle_restrictive ?? (Object.keys(pc).length ? 0 : null))} — à relire en priorité : une règle trop restrictive écarte des matières intéressantes`, '');
   }
+
+  // Digest des écartés (GO du 26/12/2026) : par motif, compteurs et exemples masqués (lib/digest-ecartes.mjs) — pour challenger les décisions de la maintenance.
+  L.push('### C2. Digest des éléments écartés par la maintenance (7 j)', '', ...lignesDigest(dg ?? m?.digest_ecartes ?? null), '');
 
   L.push('### D. Exécution des décisions humaines (GO)', '');
   if (!m) L.push('n/m', '');
@@ -185,7 +198,9 @@ export async function collecter({ mesuresFichier = null } = {}) {
   const blocs = lireBlocs(lireTxt('docs/referentiel/REMONTEES.md')).filter((x) => x.id);
   const rm = { ...etat(blocs, jour()), blocs };
   const m = mesuresFichier ? JSON.parse(readFileSync(mesuresFichier, 'utf8')) : await mesuresNeon();
-  return { rm, m, cov: await couverture(), ech: echantillon(fichesServies()), chg: changements() };
+  const dg = await digestsNeon();
+  if (m && dg) m.digest_ecartes = dg;   // repris par le bloc « Mesures brutes » : la revue locale (--depuis-ci) le relit sans Neon
+  return { rm, m, dg, cov: await couverture(), ech: echantillon(fichesServies()), chg: changements() };
 }
 
 const direct = /rapport-hebdo\.mjs$/.test(String(process.argv[1] || '').replace(/\\/g, '/'));

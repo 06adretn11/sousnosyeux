@@ -58,6 +58,11 @@ export const ETAPES = [
     bloquant: true,
   },
   {
+    nom: 'Angle mort institutionnel (audit du 23/12) — requête institutionnelle bornée, repli des affaires anonymes, vocabulaire fermé, digest des écartés sans nom',
+    script: 'scripts/qa/test-angle-mort-institutionnel.mjs',
+    bloquant: true,
+  },
+  {
     nom: 'Sens des actes — négation, portée, rappel (« n’a pas été mis en examen » n’est pas une mise en examen)',
     script: 'scripts/qa/test-negation-actes.mjs',
     bloquant: true,

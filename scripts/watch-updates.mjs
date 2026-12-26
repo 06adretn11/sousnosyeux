@@ -224,6 +224,9 @@ const VIDES_AVANT_SANS_REPLI = 3;
 // article déjà cité alors que l'article du 11/11 n'apparaissait qu'avec les mots distinctifs. À partir de SEUIL_MAIGRE résultats la requête a prouvé qu'elle atteint le sujet :
 // pas de repli. Le repli ne part donc ni à chaque absence de nouveauté, ni quand la recherche est riche.
 const SEUIL_MAIGRE = 3;
+// Plafond de la requête institutionnelle par passage (affaires actives : 13 le 26/12/2026) : la fenêtre quotidienne ne s'allonge que de ce nombre de requêtes au plus.
+const INSTITUTION_MAX_PAR_PASSAGE = 20;
+let institutionsFaites = 0;
 
 /**
  * Recherche d'UNE affaire : « avant » + « ouverte » ; REPLI (mots distinctifs sans guillemets) seulement si la recherche est maigre ET n'a rien de nouveau, sans erreur.
@@ -231,27 +234,30 @@ const SEUIL_MAIGRE = 3;
  * @param q  requêtes {avant, ouverte, repli}
  * @param sources  sources déjà citées (pour savoir si un résultat est nouveau)
  */
-async function chercherAffaire(q, sources = [], { repli: repliAutorise = true } = {}) {
+async function chercherAffaire(q, sources = [], { repli: repliAutorise = true, institution: institutionAutorisee = true } = {}) {
   const articles = parseRssItems(await fetchRss(googleNewsRssUrl(q.avant)));
   await sleep(DELAY_BETWEEN_SEARCHES_MS);
   const ouverts = parseRssItems(await fetchRss(googleNewsRssUrl(q.ouverte)));
   // Union dédupliquée par (titre, média) : la requête ouverte n'ajoute que ce que la requête « en avant » n'a pas remonté.
   const vus = new Set(articles.map((a) => `${a.title}|${a.media}`));
   for (const a of ouverts) if (!vus.has(`${a.title}|${a.media}`)) articles.push(a);
-  let repli = false;
+  let repli = false, institution = false;
   const maigre = () => rechercheMaigre({ articles, nouveaux: filterNewArticles(articles, sources).length, sources, fenetreJours: FENETRE, seuil: SEUIL_MAIGRE });
   // Repli 1 : mots distinctifs du nom, sans guillemets. Repli 2 (communes sans arrondissement) : commune + rôle, borné dans le temps. Chacun seulement si la recherche reste maigre et sans nouveauté.
-  for (const [forme, requete] of [['distinctif', q.repli], ['commune', q.repliCommune]]) {
+  // + forme « institution » (affaires actives, voir requetesVeille) : TOUJOURS tentée, la recherche judiciaire « riche » ne dit rien des réponses publiques (audit du 23/12/2026).
+  // Établissement anonyme : le repli commune part même si la recherche n'est pas maigre (sa requête « en avant » n'est que la commune : elle n'est jamais maigre, seulement bruitée).
+  for (const [forme, requete] of [['distinctif', q.repli], ['commune', q.repliCommune], ['institution', q.institutionnelle]]) {
     // Jamais de repli pendant une rafale de flux vides (≥ VIDES_AVANT_SANS_REPLI consécutifs) : ce serait doubler la charge au moment même où une limitation est suspectée (12/10/2026).
-    if (!repliAutorise || !requete || !maigre()) continue;
+    const toujours = forme === 'institution' || (forme === 'commune' && q.anonyme);
+    if (!repliAutorise || !requete || (!toujours && !maigre()) || (forme === 'institution' && !institutionAutorisee)) continue;
     await sleep(DELAY_BETWEEN_SEARCHES_MS);
     const vusRepli = new Set(articles.map((a) => `${a.title}|${a.media}`));
     const ajout = parseRssItems(await fetchRss(googleNewsRssUrl(requete)));
     // Seuls les résultats dont le TITRE parle de cette affaire sont gardés (titreDeRepli) : le repli ne déverse pas le bruit de la commune dans le routage.
-    for (const a of ajout) if (!vusRepli.has(`${a.title}|${a.media}`) && titreDeRepli(a.title, forme, q.repliCtx)) articles.push(a);
-    repli = true;
+    for (const a of ajout) if (!vusRepli.has(`${a.title}|${a.media}`) && titreDeRepli(a.title, forme, q.repliCtx)) articles.push(forme === 'institution' ? { ...a, via: 'institution' } : a);
+    if (forme === 'institution') institution = true; else repli = true;
   }
-  return { articles, ouverts, repli };
+  return { articles, ouverts, repli, institution };
 }
 
 async function analyzeArticle(url, caseContext) {
@@ -463,7 +469,7 @@ async function main() {
     }
     let rech = null, derniereErreur = null;
     for (let essai = 1; essai <= 2 && !rech; essai++) {
-      try { rech = await chercherAffaire(queries, c.sources || [], { repli: videsConsecutifs < VIDES_AVANT_SANS_REPLI }); }
+      try { rech = await chercherAffaire(queries, c.sources || [], { repli: videsConsecutifs < VIDES_AVANT_SANS_REPLI, institution: institutionsFaites < INSTITUTION_MAX_PAR_PASSAGE }); if (rech.institution) institutionsFaites++; }
       catch (err) { derniereErreur = err; console.log(`   ⚠️  Erreur recherche (essai ${essai}/2) : ${err.message}`); if (essai === 1) await sleep(REPRISE_PAUSE_MS); }
     }
     if (!rech) {

@@ -59,6 +59,7 @@ import { trouverSources, canonique, lirePage } from './lib/preuve-claim.mjs';
 import { suivrePistes, estFaitDeTerritoireNomme, PISTES_PAR_SOURCE } from './lib/pistes.mjs';
 import { extraireReactions, dateEcrite, separerParPortee } from './lib/evenement-institutionnel.mjs';
 import { dejaConnu, dejaConnuChezVoisines } from './lib/nouveaute.mjs';
+import { digestEcartes } from './lib/digest-ecartes.mjs';
 import { extraireParoles, PAROLES_VERSION } from './lib/paroles-attribuees.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
@@ -1209,7 +1210,7 @@ for (const r of rapport.results) {
     for (const cl of claims) {
       const s = { acte: cl.acte, debut: cl.debut, fin: cl.fin, redites: cl.items.length,
         titres: cl.items.map((i) => `${i.published} ${i.title}`).slice(0, 4), statut: cl.statut || null,
-        evenement_connu: cl.evenement_connu || null };
+        evenement_connu: cl.evenement_connu || null, media: cl.items[0]?.media || null, via_veille: cl.items.some((i) => i.via === 'institution') ? 'institution' : null };
       clesParClaim.set(s, cl.items.map((i) => i.cle));
       if (!aProuver.includes(cl)) { sorties.push({ claim: s }); continue; }
       if (SANS_PREUVE) { sorties.push({ claim: s, sortie: 'CLAIM_NON_PROUVE_PAR_CHOIX' }); continue; }
@@ -1324,7 +1325,7 @@ for (const r of rapport.results) {
     for (const x of sorties) {
       if (x.claim?.verdict) vusCeRun.push(`${cleClaim(r.case_id, { acte: x.claim.acte, debut: x.claim.debut, fin: x.claim.fin })}|${x.claim.verdict}|${ROUTAGE_VERSION}`);
     }
-    if (ecartes.length) sorties.push({ ecartes: ecartes.map((e) => ({ route: e.route, regle: e.regle, published: e.published, titre: e.title, raisons: e.raisons })) });
+    if (ecartes.length) sorties.push({ ecartes: ecartes.map((e) => ({ route: e.route, regle: e.regle, published: e.published, titre: e.title, media: e.media || null, via: e.via || null, raisons: e.raisons })) });
   }
 
   // Un résultat qui ne ment pas. Une affaire dont rien n'a été lu n'a PAS
@@ -1426,6 +1427,13 @@ ligne('coût réel', `$${F.cout_usd.toFixed(6)}`);
 ligne('pages récupérées', `${F.fetches} (${Math.round(F.octets / 1024)} Kio)`);
 ligne('pages connues inaccessibles (non rouvertes)', F.pages_deja_inaccessibles);
 ligne('durée', `${duree} ms`);
+// DIGEST DES ÉCARTÉS (GO du 26/12/2026, lib/digest-ecartes.mjs) : compteurs par motif dans ce journal (public) ; exemples masqués rangés dans discovery_etat, relus par le rapport du lundi.
+if (!LEGACY) {
+  const dg = digestEcartes(detail, fiches);
+  ligne('écartés (digest) · dont institutionnels', `${dg.total} · ${dg.institutionnels}`);
+  for (const [k, m] of Object.entries(dg.motifs).sort((a, b) => b[1].n - a[1].n).slice(0, 8)) ligne(`  · ${k}`.slice(0, 38), `${m.n}${m.institutionnels ? ` (inst. ${m.institutionnels})` : ''}`);
+  if (!DRY) { try { await sql`insert into discovery_etat (cle, valeur) values (${`digest-ecartes:${new Date().toISOString().slice(0, 10)}`}, ${JSON.stringify(dg).slice(0, 20000)}) on conflict (cle) do update set valeur = excluded.valeur`; } catch { console.log('  digest des écartés non consigné (écriture refusée)'); } }
+}
 console.log('');
 
 // Le funnel était écrasé à chaque cycle : les chiffres du cycle 1
