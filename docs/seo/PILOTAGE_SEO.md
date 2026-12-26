@@ -16,9 +16,18 @@ Rythme et budget (décision d'Adrien du 26/12/2026 : « accélérer, 2 routines 
 5. **Distinguer** dans chaque rapport ce qui est **mesuré**, ce qui est **estimé** et ce qui est **indisponible**.
 6. **Au plus 3 actions et 2 décisions SNY par passe**, soit 6 actions par semaine (4 décisions au total dans le dossier commun de chaque créneau). Le silence d'Adrien ne vaut jamais accord.
 7. **Autorisations.** La routine peut préparer des diffs, ouvrir des PR et faire des vérifications en lecture. Elle ne peut pas, sans GO d'Adrien : fusionner, publier, envoyer un message, modifier un compte externe (GSC, Bing, Cloudflare, réseaux) ou ajouter un secret.
-8. **Relais de terrain.** Les acteurs de terrain (associations, collectifs, professionnels) sont le levier d'autorité du site. La routine peut repérer des relais, préparer des messages et des pages qui les citent (stratégie, étape 3), et suivre les retours. Elle n'envoie rien : chaque prise de contact reste un GO individuel d'Adrien, sur le message et le destinataire exacts. Le dépôt étant public, on n'y versionne que des **décomptes** (sollicités, réponses, relais publiés, liens obtenus) et des noms d'organisations qui ont déjà relayé publiquement. Aucun nom de personne ni aucune coordonnée n'est versionné.
-   - **Base : la veille Instagram de Muse** (dépôt privé `06adretn11/sny-muse-inbox`, un fichier `instagram/AAAA-MM-JJ.md` par jour, lecture seule). À chaque passe, la routine y lit ce qui est paru depuis la passe précédente : comptes suivis et actifs, publications d'acteurs sur un sujet que SNY couvre (pour proposer un relais avec la page SNY correspondante), et toute mention de SousNosYeux. Rien n'en est copié dans ce dépôt : ni compte, ni synthèse, ni permalien, seulement des décomptes.
-   - **Limite connue (26/12/2026)** : la veille recense ce que les acteurs publient, pas leurs réponses à SNY. Du 11 au 26/12, elle compte 70 publications de 22 comptes actifs sur 54 suivis, et 0 mention de SousNosYeux. Les réponses aux messages privés, les commentaires et les partages de stories n'y figurent pas : tant que Muse ne les collecte pas, ils viennent du relevé d'Adrien.
+8. **Veille thématique des acteurs (Muse) : matière et relations.** Décision d'Adrien du 26/12/2026 : la veille ne porte pas sur SousNosYeux, mais sur **ce que disent les acteurs du thème** (associations, collectifs, professionnels, élus). Elle sert à trois choses.
+   - **Base.** La veille Instagram de Muse est dans le dépôt privé `06adretn11/sny-muse-inbox` : un fichier `instagram/AAAA-MM-JJ.md` par jour, lu en lecture seule. À chaque passe, la routine lit les fichiers parus depuis la passe précédente.
+   - **1. Matière éditoriale.** Les publications d'acteurs alimentent :
+     - l'enrichissement des fiches : c'est le circuit Muse → Maintenance (`scripts/lib/muse-inbox.mjs`, pistes à qualifier, veille d'affaire), que la routine ne double pas ;
+     - l'enrichissement des pages existantes ;
+     - la création de pages de demande générique (stratégie, étape 3), à partir des positions générales et des mesures institutionnelles.
+
+     Une publication Instagram est une **piste**, jamais une source suffisante. Tout fait passe par la doctrine (CLAUDE.md §4) et le circuit habituel : proposition, GO, projection, vérification. Une position d'acteur se cite comme telle (« selon … »).
+   - **2. Matière pour les réseaux sociaux.** La routine propose des posts qui s'appuient sur une page SNY et citent ou mentionnent l'acteur dont la publication les a inspirés. Elle ne publie rien : chaque post est soumis au GO d'Adrien, réseau par réseau.
+   - **3. Base de relations influentes.** La routine tient une carte des acteurs du thème, classés selon leur activité et leur proximité avec les sujets de SNY. Elle repère qui relaie qui et qui serait un premier relais naturel des posts d'Adrien. Elle prépare un message par destinataire, avec la page visée. Elle n'envoie rien : chaque prise de contact est un GO individuel d'Adrien, sur le message et le destinataire exacts.
+   - **Confidentialité.** La carte des relations et les messages restent hors des dépôts, dans `C:\dev\qgmc-scratch\sny-muse\`. Le dépôt SNY étant public, il ne reçoit que des **décomptes** : comptes suivis et actifs, publications lues, pistes produites, relais sollicités, réponses, relais obtenus. Aucun compte, aucune synthèse, aucun permalien, aucun nom de personne ni aucune coordonnée n'y est versionné. La routine n'écrit jamais dans `sny-muse-inbox`.
+   - **Prérequis.** Le circuit Muse → Maintenance n'est pas raccordé au 26/12 : il faut fusionner #257, créer le secret `SNY_MUSE_INBOX_TOKEN` (lecture seule, limité à `sny-muse-inbox`), puis fusionner #261 (rattrapage depuis le 11/12). La routine lit la veille avec l'accès `gh` du poste et n'en dépend pas.
 
 ## Procédure du lundi
 
@@ -26,7 +35,7 @@ Rythme et budget (décision d'Adrien du 26/12/2026 : « accélérer, 2 routines 
    - `gh run list -R 06adretn11/sousnosyeux --workflow sny-controle.yml --limit 1`, puis `gh run view <id> -R 06adretn11/sousnosyeux --log` et lire le job `mesure-seo`. GSC donne 7 j contre 7 j, 28 j contre 28 j, les pages d'entrée, les sitemaps et la couverture d'indexation.
    - Localement, dans un worktree de `origin/main` : `NODE_TLS_REJECT_UNAUTHORIZED=0 node scripts/seo/audit-servi.mjs`, l'audit technique du site servi (le proxy du poste impose cette variable).
    - Relais : rechercher `"sousnosyeux.org"` sur le web, hors github.com, pour repérer de nouveaux domaines référents.
-   - Veille Muse (`sny-muse-inbox`, 7 derniers fichiers) : comptes actifs, publications d'acteurs à relayer, mentions de SousNosYeux (règle 8).
+   - Veille thématique Muse (`sny-muse-inbox`, fichiers parus depuis la passe précédente) : ce que disent les acteurs du thème, comme matière éditoriale, matière pour les réseaux sociaux et carte des relations (règle 8).
 2. **Diagnostiquer.** Comparer avec la ligne précédente du journal des KPI. Repérer les pages non indexées à potentiel, les pages à impressions dont le CTR est faible, les défauts techniques avérés, le maillage interne, les affaires dont l'intérêt monte et les relais possibles.
 3. **Agir.** Choisir au plus 3 actions, classées selon le rapport entre impact probable et effort. Préparer les diffs et les PR.
 4. **Restituer.**
@@ -42,11 +51,11 @@ Passe d'action. Elle ne remplace pas la mesure du lundi et n'ajoute pas de ligne
 1. **Mesure de contrôle.**
    - `gh workflow run sny-controle.yml -R 06adretn11/sousnosyeux -f rapport_seul=true`, puis lire le job `mesure-seo` de ce run. Les fenêtres GSC sont glissantes : on les compare au lundi en le disant (« jeudi, 7 j glissants »).
    - Audit local et recherche de relais, comme le lundi.
-   - Veille Muse (`sny-muse-inbox`) depuis le lundi : publications d'acteurs à relayer, et mentions de SousNosYeux.
+   - Veille thématique Muse (`sny-muse-inbox`) depuis le lundi (règle 8).
 2. **Suivre les décisions du lundi.** Vérifier en ligne ce qui a été mergé ou publié depuis, vérifier les URL soumises à la main, constater ce qui attend encore un GO.
 3. **Agir.** Au plus 3 actions nouvelles, en priorité :
    - les pages de demande générique et les pages territoriales qui peuvent citer des acteurs de terrain (stratégie, étape 3) ;
-   - les messages de relais prêts à envoyer, un par destinataire, avec la page visée (GO individuel d'Adrien) ;
+   - les posts pour les réseaux sociaux tirés de la veille thématique, et les messages aux relais influents, un par destinataire, avec la page visée (GO d'Adrien par réseau et par destinataire) ;
    - les défauts techniques ou d'indexation avérés.
 4. **Restituer.** Section « SNY — Growth & SEO (jeudi) » du dossier du jeudi : actions faites avec leurs preuves, décisions (2 au plus), blocages. Copie dans `docs/seo/rapports/AAAA-Sxx-jeudi.md` via une PR documentaire `ops/seo-rapport-AAAA-Sxx-jeudi`. Le rapport QGMC ne contient qu'un renvoi d'une ligne.
 
