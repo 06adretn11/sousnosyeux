@@ -248,5 +248,31 @@ verifie('le script ne fait appel qu\'à ces pièces (aucune requête de vérific
   verifie('« 11ᵉ » (exposant) et « 11e » donnent le même résultat de classement (NFKC à l’entrée de classer)', classeDoc('Un animateur périscolaire de l’école maternelle Bullourde (Paris 11ᵉ) a été suspendu pour violences sexuelles ; nous avons saisi le Défenseur des droits.').destination === classeDoc('Un animateur périscolaire de l’école maternelle Bullourde (Paris 11e) a été suspendu pour violences sexuelles ; nous avons saisi le Défenseur des droits.').destination);
 }
 
+// ---- Suivi jusqu'à décision (26/12) : une piste notifiée reste ouverte tant que data/pistes-decisions.json ne la tranche pas ----
+{
+  const { pistesOuvertes, chargerDecisionsPistes, destinationEnvisagee, DECISION_ATTENDUE } = await import('../lib/pistes-a-qualifier.mjs');
+  const { writeFileSync: ecrire, mkdtempSync } = await import('node:fs'); const { tmpdir } = await import('node:os');
+  const dir = mkdtempSync(join(tmpdir(), 'pistes-dec-'));
+  const f = join(dir, 'd.json');
+  ecrire(f, JSON.stringify({ decisions: [
+    { ref: 'aaaaaaaa', decision: 'REJETEE', motif: 'hors périmètre', le: '2026-12-26' },
+    { ref: 'bbbbbbbb', decision: 'TRAITEE', motif: '', le: '2026-12-26' },
+    { ref: 'cccccccc', decision: 'PEUT-ETRE', motif: 'x', le: '2026-12-26' },
+  ] }));
+  const dec = chargerDecisionsPistes(f);
+  verifie('décisions : seules les entrées complètes comptent (motif vide ou décision inconnue ⇒ ignorée, piste ouverte)', dec.size === 1 && dec.has('aaaaaaaa'), JSON.stringify([...dec.keys()]));
+  verifie('décisions : fichier absent ⇒ aucune décision (fail closed, rien n\'est « traité » par défaut)', chargerDecisionsPistes(join(dir, 'absent.json')).size === 0);
+  const rows = [
+    { piste_id: 'aaaaaaaa11112222', envoyee_le: '2026-12-20', decouvert_le: '2026-12-19', motif: 'MOBILISATION_OU_DEMARCHE', territoire: null, hub_id: null, message_id: 1 },
+    { piste_id: 'bbbbbbbb11112222', envoyee_le: '2026-12-21', decouvert_le: '2026-12-12', motif: 'MESURE_INSTITUTIONNELLE', territoire: 'Paris', hub_id: null, message_id: 2 },
+    { piste_id: 'dddddddd11112222', envoyee_le: null, decouvert_le: '2026-12-25', motif: 'ARTICLE_PRESSE_CITE', territoire: null, hub_id: null, message_id: null },
+  ];
+  const ouv = pistesOuvertes(rows, dec, { hubs: ['landes', 'paris-11e'] });
+  verifie('ouvertes = notifiées et non tranchées, la plus ancienne d\'abord ; jamais d\'adresse ni de contenu', ouv.length === 1 && ouv[0].ref === 'bbbbbbbb' && ouv[0].message_id === 2 && !JSON.stringify(ouv).includes('http'), JSON.stringify(ouv));
+  verifie('mesure institutionnelle à Paris ⇒ dossier périscolaire parisien ; décision attendue = lecture de la source officielle d\'origine (presse non exigée)', /periscolaire/.test(ouv[0].destination) && /source officielle/.test(ouv[0].decision_attendue) && /presse n.est pas exigée/.test(DECISION_ATTENDUE.MESURE_INSTITUTIONNELLE), JSON.stringify(ouv[0]));
+  verifie('destination : Hub nommé > territoire couvert par un Hub > hub à orienter > dossier de fond / revue', destinationEnvisagee({ hub_id: 'somme' }) === 'Hub somme' && destinationEnvisagee({ territoire: 'Landes' }, { hubs: ['landes'] }) === 'Hub landes' && /hub à orienter/.test(destinationEnvisagee({ territoire: 'Brest' }, { hubs: ['landes'] })) && /dossier de fond/.test(destinationEnvisagee({ motif: 'MESURE_INSTITUTIONNELLE' })) && /revue humaine/.test(destinationEnvisagee({ motif: 'APPEL_A_TEMOINS' })));
+  verifie('message Telegram : la référence courte de chaque piste est donnée (pour la trancher)', messagePistes([{ piste_id: 'eeeeeeee11112222', url: 'https://www.instagram.com/p/X/', emetteur: 'compte fictif', motif: 'MOBILISATION_OU_DEMARCHE', destination: 'THEMATIQUE' }]).includes('<code>eeeeeeee</code>'));
+}
+
 console.log(ko ? `\n${ko} échec(s)` : '\nTous les contrôles passent (légendes FICTIVES, sql SIMULÉ).');
 process.exit(ko ? 1 : 0);
