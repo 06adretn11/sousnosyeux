@@ -1,19 +1,11 @@
 {
   "case_id": "FR-2026-0155",
   "base_hash": "1173e8cef8e914d4",
-  "redige_le": "2026-12-23",
-  "motif": "RM-20261216-02 : la fiche affiche « Situation judiciaire · Enquête » (enquête sur les causes de la mort) alors que la carte porte déjà « relaxe / non-lieu / classement » et que la fiche elle-même date au 28/01/2026 la clôture de la procédure de 2025 (L'Est Républicain citant le parquet de Vesoul). La fiche rejoint l'état de la carte ; l'enquête sur les causes de la mort reste au déroulé comme procédure distincte. Soumis à l'arbitrage d'Adrien avant dispatch.",
-  "etat": {
-    "statut_affiche": "relaxe / non-lieu / classement",
-    "titre": "Procédure de 2025 close (alternative aux poursuites)",
-    "meta": "selon L'Est Républicain, citant le parquet de Vesoul",
-    "cat": "blue",
-    "texte": "Selon L'Est Républicain, citant le parquet de Vesoul, la procédure ouverte en 2025 a été clôturée le 28 janvier 2026 après le paiement d'une contribution citoyenne, sans jugement ; une enquête distincte, en recherche des causes de la mort de l'animateur, a été confiée aux gendarmes de la communauté de brigades de Marnay."
-  },
-  "revision": {
-    "faits": {
-      "texte": "Selon Police & Réalités, un animateur du périscolaire d'Étuz a été découvert sans vie dans les locaux de son établissement. Selon Police & Réalités, l'animateur était visé par une plainte pour agression sexuelle déposée en 2025 envers une stagiaire mineure dont il assurait le tutorat.",
-      "justification": "Texte approuvé conservé à l'identique : la clé « etat » réécrit « faits », ce rappel le restaure."
-    }
-  }
+  "redige_le": "2026-12-26",
+  "motif": "RM-20261216-02, arbitrage d'Adrien du 26/12 : distinguer strictement les deux procédures et ne jamais assimiler une alternative aux poursuites à une relaxe. La matière du 23/12 (clé etat « relaxe / non-lieu / classement ») est abandonnée : elle aurait affiché ce libellé sur la fiche. Seules les inconnues sont réécrites : la fiche dit que l'« Enquête » affichée est l'enquête sur les causes de la mort, distincte de la procédure de 2025 close par une alternative aux poursuites. Le libellé de la carte relève d'une correction de code (voir docs/industrialisation/ARBITRAGES_26_12.md).",
+  "inconnues": [
+    "Deux procédures distinctes : selon L'Est Républicain, citant le parquet de Vesoul, la procédure ouverte en 2025 a été clôturée le 28 janvier 2026 après le paiement d'une contribution citoyenne (alternative aux poursuites), sans jugement ; l'enquête affichée en tête porte sur la recherche des causes de la mort ; aucun lien entre les deux n'est établi dans les sources lues.",
+    "Résultat de l'enquête sur les causes de la mort : non connu dans les sources lues.",
+    "Le dossier repose sur les articles lus de Police & Réalités, d'Actu.fr et de L'Est Républicain."
+  ]
 }

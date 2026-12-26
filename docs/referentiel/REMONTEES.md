@@ -39,10 +39,10 @@ Types : `apport_documentaire` · `fiche_perimee` · `erreur_factuelle_editoriale
 - preuves : https://www.ville-tarnos.fr/actualites/les-actions-de-la-municipalite-a-la-suite-de-laffaire-du-centre-de-loisirs/ (Ville de Tarnos, 12/10/2026, lu le 05/12 : « Le 15 juillet 2026, la Ville a organisé une réunion publique en présence de familles, de la gendarmerie… ») ; https://sousnosyeux.org/affaires/fr-2026-0115/ (page servie relue le 05/12)
 - type : fiche_perimee
 - regle : E3/F
-- action : [instruction 23/12] Toujours servi au conditionnel (page relue le 23/12). La source Ville du 12/10 est dans data/fiches-sources-extra.json depuis le 05/12, mais la reprise n'a jamais été déclenchée. Communiqué du 17/07 ajouté le 23/12 (RM-20261207-01). GO : dispatch sny-maj-fiches case=FR-2026-0115 regenerer=true, puis GO Telegram de la MISE À JOUR. · avant : Reprise ciblée de la fiche avec la source municipale : entrée FR-2026-0115 ajoutée à data/fiches-sources-extra.json (PR du référentiel), puis workflow sny-maj-fiches avec case=FR-2026-0115 et regenerer=true. Contrôle de la candidate : r…
+- action : [arbitrage 26/12] La reprise passe par la matière d'enrichissement FR-2026-0115 (plan 05f44d68 → d362869b), qui remplace le regenerer : la réunion du 15/07 devient une étape tenue (source Ville du 12/10), l'étape « annoncée » est retirée. GO : sny-maj-fiches case=FR-2026-0115 enrichir=true. · avant : [instruction 23/12] Toujours servi au conditionnel (page relue le 23/12). La source Ville du 12/10 est dans data/fiches-sources-extra.json depuis le 05/12, mais la reprise n'a jamais été déclenchée. Communiqué du 17/07 ajouté le 23/12 (RM-20261207-01). GO : dispatch sny-maj-fiches case=FR-2026-0…
 - statut : en_correction
 - resultat : Source versionnée ajoutée ; reprise ciblée à déclencher après fusion, puis GO de la MISE À JOUR sur Telegram.
-- mis_a_jour_le : 2026-12-23
+- mis_a_jour_le : 2026-12-26
 
 ### RM-20261123-02 · Tarnos — avenant n° 1 à la délégation de service public (10/11)
 - emetteur : Dot, passe du 23/11/2026
@@ -66,9 +66,9 @@ Types : `apport_documentaire` · `fiche_perimee` · `erreur_factuelle_editoriale
 - preuves : https://www.estrepublicain.fr/faits-divers-justice/2026/11/10/violences-sexuelles-sur-mineurs-malgre-l-affaire-lyhanna-le-fleau-persistant-des-refus-de-plaintes (corps non relu par SNY)
 - type : regle_restrictive_ou_ambigue
 - regle : E5/E2
-- action : [instruction 23/12] Inchangé : arbitrage d'Adrien sur les actes d'enquête chiffrés (E5). Page relue le 23/12 : le communiqué du parquet de Dax du 9/11 n'est pas repris ; ne pas l'intégrer avant l'arbitrage. · avant : Arbitrage A1 (référentiel §7) : E5 du 01/12 admet des nombres établis et utiles, mais le code retire depuis le 04/12 tout décompte au rendu (PR 189) et bloque NOMBRE_ENFANTS_DANS_LA_FICHE. Rien n'est publié avant cet arbitrage. Ensuite seulement, relire le corps de l'article (E2) et formuler les actes sans laisser croire à un nombre de victimes.
-- statut : attente_arbitrage
-- mis_a_jour_le : 2026-12-23
+- action : [arbitrage 26/12] Étape servie du parquet de Dax : aucun chiffre (vérifié). L'inconnue servie qui comptait les chefs de mise en examen est remplacée par une formulation sans nombre dans la matière FR-2026-0115 (plan d362869b). Résiduel non corrigeable par ce circuit : le slug de l'URL La Provence contient un nombre ; la source porte l'étape [4] et ne peut être retirée. · avant : [instruction 23/12] Inchangé : arbitrage d'Adrien sur les actes d'enquête chiffrés (E5). Page relue le 23/12 : le communiqué du parquet de Dax du 9/11 n'est pas repris ; ne pas l'intégrer avant l'arbitrage. · avant :…
+- statut : en_correction
+- mis_a_jour_le : 2026-12-26
 
 ### RM-20261123-04 · Landes — audition du collectif de parents de Tarnos au Sénat (03/09)
 - emetteur : Dot, passe du 23/11/2026 (« Pistes documentaires distinctes »)
@@ -469,9 +469,9 @@ Types : `apport_documentaire` · `fiche_perimee` · `erreur_factuelle_editoriale
 - preuves : https://www.estrepublicain.fr/faits-divers-justice/2026/12/15/mort-d-un-animateur-au-periscolaire-d-etuz-des-investigations-en-cours (L'Est Républicain, 15/12/2026, lu en entier par Dot) ; https://sousnosyeux.org/affaires/fr-2026-0155/ (page servie relue le 23/12)
 - type : erreur_factuelle_editoriale
 - regle : E3/E1
-- action : [instruction 23/12] Deux procédures distinctes confirmées (procédure de 2025 close le 28/01/2026 par une alternative aux poursuites ; enquête sur les causes de la mort, COB de Marnay). La carte porte déjà « relaxe / non-lieu / classement », la fiche « Enquête ». Matière FR-2026-0155.json (etat rejoint la carte, faits conservés) validée en plan 1173e8cef8e914d4 → ee027e8fa53f1290. ARBITRAGE avant dispatch enrichir : libellé « relaxe / non-lieu / classement » pour une alternative aux poursuites.
-- statut : attente_arbitrage
-- mis_a_jour_le : 2026-12-23
+- action : [arbitrage 26/12] Matière etat du 23/12 abandonnée (elle aurait affiché « relaxe / non-lieu / classement »). Nouvelle matière FR-2026-0155 limitée aux inconnues (plan 1173e8ce → 4694b495) : deux procédures distinctes, la clôture du 28/01 par contribution citoyenne (alternative aux poursuites) et l'enquête sur les causes de la mort. Carte : la valeur servie « relaxe / non-lieu / classement » (« Classé / Relaxé ») est trompeuse ; aucune valeur exacte n'existe dans l'enum ; changement de code à arbitrer (docs/industrialisation/ARBITRAGES_26_12.md §1).
+- statut : en_correction
+- mis_a_jour_le : 2026-12-26
 
 ### RM-20261130-01 · Tarnos — avenant n° 1 voté le 10/11 : délibération officielle lisible (lève le blocage de RM-20261123-02)
 - emetteur : Dot, passe du 30/11/2026 (page relue par l'agent SNY le 23/12)
@@ -481,9 +481,9 @@ Types : `apport_documentaire` · `fiche_perimee` · `erreur_factuelle_editoriale
 - preuves : https://www.ville-tarnos.fr/wp-content/uploads/2026/11/06-Delegation-de-Service-Public-relative-a-la-gestion-et-a-lexploitation-de-laccueil-de-loisirs-sans-hebergement-%E2%80%93-Adoption-de-lavenant-n%C2%B01.pdf (Ville de Tarnos, délibération du 10/11/2026, p. 1–3 lues par Dot) ; https://sousnosyeux.org/affaires/fr-2026-0115/ (page servie relue le 23/12)
 - type : fiche_perimee
 - regle : E2/E3
-- action : [instruction 23/12] Bloquée : la délibération 2026-11-164 est un PDF scanné (3 pages sans texte) — illisible par le circuit de reprise et non relue par SNY ; les articles Sud Ouest (12/11, 16/12) sont réservés aux abonnés. GO demandé : Adrien relit p. 1–3 et décide de rattacher la délibération comme source (migration, GO-NNN), condition d'une révision de l'étape « sera soumis au vote ». Historique : RM-20261123-02 (doublon). · avant : [qualification automatique 2026-12-23] fiche : URL ajoutée à data/fiches-sources-extra.json puis sny-maj-fiches case=FR-2026-0115 regenerer=true → GO Telegram …
-- statut : attente_arbitrage
-- mis_a_jour_le : 2026-12-23
+- action : [arbitrage 26/12] PV du conseil du 10/11 (texte, ville-tarnos.fr/wp-content/uploads/2026/12/03-Proces-Verbal-10-11-2026.pdf, point 2026-11-164, p. 14-24) lu : avenant n° 1 approuvé (26 pour, 6 abstentions), maire autorisé à signer. Matière data/fiches-enrichissements/FR-2026-0115.json : retire « sera soumis au vote », ajoute le vote ; signature et application non affirmées. Plan 05f44d68 → d362869b. GO : sny-maj-fiches case=FR-2026-0115 enrichir=true puis clic Telegram. · avant : [instruction 23/12] Bloquée : la délibération 2026-11-164 est un PDF scanné (3 pages sans texte) — illisible par …
+- statut : en_correction
+- mis_a_jour_le : 2026-12-26
 
 ### RM-20261223-01 · La Bourboule — décision du 16/12 sans juridiction ni peine dans la synthèse
 - emetteur : Dot, passe du 23/12/2026 (page relue par l'agent SNY le 23/12)
@@ -517,9 +517,9 @@ Types : `apport_documentaire` · `fiche_perimee` · `erreur_factuelle_editoriale
 - preuves : https://www.radiototem.net/ancien-animateur-d-ecole-maternelle-deux-ans-de-prison-ferme-et-incarceration-immediate-pour-247-images-pedopornographiques (Radio Totem, 01/12/2026, lu par Dot) ; https://sousnosyeux.org/ (carte relue le 23/12)
 - type : decision_humaine_manquante
 - regle : E1/E3
-- action : [instruction 23/12] Radio Totem (1/12) relu : condamnation d'un ancien animateur pour détention d'images et tentative de corruption de mineur, procédure ouverte sur un signalement extérieur ; une information judiciaire distincte suit les plaintes de parents de la maternelle. Deux procédures : l'état « Mis en examen » n'est pas modifié. Arbitrages : 1) GO dispatch case=FR-2026-0150 designee=true (première fiche) ; 2) mentionner ou non le jugement comme étape distincte ; 3) libellé « maternelle non nommée ». · avant : [qualification automatique 2026-12-23] circuit à déterminer · affaire publié…
-- statut : attente_arbitrage
-- mis_a_jour_le : 2026-12-23
+- action : [arbitrage 26/12] Première fiche par sny-maj-fiches case=FR-2026-0150 designee=true (sources Neon : Le Figaro, France 24, InfOccitanie, Le Dauphiné, Ouest-France, 20-21/11, mise en examen). Aucun mécanisme d'exclusion de source : garde au clic, rejeter toute proposition qui attribue la décision du 1/12 ou l'audience renvoyée à la procédure de la maternelle. FR-2026-0150 n'est pas réservée dans la PR 259. · avant : [instruction 23/12] Radio Totem (1/12) relu : condamnation d'un ancien animateur pour détention d'images et tentative de corruption de mineur, procédure ouverte sur un signalement …
+- statut : attente_go
+- mis_a_jour_le : 2026-12-26
 
 ### RM-20261217-01 · Courbevoie — vœu du 7/12 et mission d'information du 14/12 ; fiche introuvable
 - emetteur : Dot, passes des 15 et 17/12/2026 (page relue par l'agent SNY le 23/12)
@@ -529,9 +529,9 @@ Types : `apport_documentaire` · `fiche_perimee` · `erreur_factuelle_editoriale
 - preuves : https://www.ville-courbevoie.fr/fileadmin/www.ville-courbevoie.fr/MEDIA/Publications_legales/Actes/Ville/Deliberation/2026/12/07_12_26_-_DEL_3_-_Voeu_elaboration_d_un_plan_municipal_de_protection_des_enfants.pdf (Ville de Courbevoie, 07/12/2026, p. 2–3 lues) ; https://www.lefigaro.fr/actualite-france/scandale-du-periscolaire-la-mairie-de-courbevoie-lance-une-mission-d-information-et-d-evaluation-20261214 (Le Figaro, 14/12/2026, passage accessible)
 - type : apport_documentaire
 - regle : E1/E3/E4
-- action : [instruction 23/12] Le Figaro (14/12) relu : quatre animateurs suspendus depuis octobre, mission d'information validée le 14/12, enquête judiciaire en cours. Matière validée les 27/11 (107ce96e, 7e837dd9) perdue en NO_DESTINATION. Vœu du 7/12 non relu par SNY. GO : dispatch sny-maj-fiches case=FR-2026-0143 designee=true (première fiche), puis jalons municipaux en enrichissement. Libellé « centre de loisirs » vs « école maternelle » à arbitrer. · avant : [qualification automatique 2026-12-23] fiche : matière data/fiches-enrichissements/FR-2026-0143.json puis sny-maj-fiches case={id} (enrichir…
-- statut : attente_arbitrage
-- mis_a_jour_le : 2026-12-23
+- action : [arbitrage 26/12] Le Figaro (14/12, lu) : « une enquête judiciaire est en cours » ; état « enquête » toujours exact ; mission d'information validée le 14/12 ; quatre animateurs suspendus (périmètre à vérifier, la fiche vise un animateur). Vœu du 7/12 : PDF scanné, non lu. Première fiche par sny-maj-fiches case=FR-2026-0143 designee=true ; compléments ensuite par enrichissement. · avant : [instruction 23/12] Le Figaro (14/12) relu : quatre animateurs suspendus depuis octobre, mission d'information validée le 14/12, enquête judiciaire en cours. Matière validée les 27/11 (107ce96e, 7e837dd9) pe…
+- statut : attente_go
+- mis_a_jour_le : 2026-12-26
 
 ### RM-20261218-05 · Chambray-lès-Tours — « quatre plaintes » en double et note de sources inexacte
 - emetteur : Dot, passe du 18/12/2026 (page relue par l'agent SNY le 23/12)
@@ -565,9 +565,9 @@ Types : `apport_documentaire` · `fiche_perimee` · `erreur_factuelle_editoriale
 - preuves : https://www.franceinfo.fr/societe/education/violences-dans-le-periscolaire/temoignages-realiser-que-quelqu-un-a-brise-ton-enfant-c-est-impardonnable-la-colere-des-parents-apres-de-nouvelles-accusations-de-violences-sexuelles-dans-le-periscolaire-a-paris_8327787.html (Franceinfo, 13/12/2026, extrait transmis par Adrien, original non lu) ; https://sousnosyeux.org/affaires/fr-2026-0151/ (page servie relue le 23/12)
 - type : preuve_insuffisante
 - regle : E2/E5
-- action : [instruction 23/12] Original franceinfo (13/12) lu par SNY le 23/12 : « cette mère » est la mère citée sous pseudonyme, même personne ; la période « septembre 2026 » est fausse (mail reçu mi-novembre ; fils scolarisé depuis septembre). La parole vient de data/evenements.json (événement 0cfab5504386), hors du périmètre de ce lot : correction de l'événement (fusion avec l'entrée sous pseudonyme, période retirée) à décider par Adrien. · avant : [qualification automatique 2026-12-23] Maintenance : revue de la preuve (E2) ; HOLD de surface (data/publication-holds.json) si l’information servie est…
+- action : [arbitrage 26/12] Preuve lue en entier : franceinfo du 14/12 (« explique cette mère », puis « poursuit Cassandre » : même personne ; témoignage situé mi-novembre). Correction bloquée : la parole vit dans state_proposals (ACCEPT) et aucun circuit ne la modifie (sny-correction-donnees : cases, sources, reviews). Proposition non applicable : docs/industrialisation/propositions/037_fr_2026_0151_parole_doublon.sql.txt. · avant : [instruction 23/12] Original franceinfo (13/12) lu par SNY le 23/12 : « cette mère » est la mère citée sous pseudonyme, même personne ; la période « septembre 2026 » est …
 - statut : attente_arbitrage
-- mis_a_jour_le : 2026-12-23
+- mis_a_jour_le : 2026-12-26
 
 ### RM-20261223-02 · Vandrezanne — rassemblement du 18/12 réduit à « des parents ont tenu un rassemblement »
 - emetteur : Dot, passe du 23/12/2026 (page relue par l'agent SNY le 23/12)
@@ -613,9 +613,9 @@ Types : `apport_documentaire` · `fiche_perimee` · `erreur_factuelle_editoriale
 - preuves : https://www.lobservateurdebeauvais.fr/animateur-periscolaire-enqupete-suspension-soutien/ (L'Observateur de Beauvais, 20/11/2026, lu par Dot) ; https://sousnosyeux.org/affaires/fr-2026-0149/ (page servie relue le 23/12)
 - type : apport_documentaire
 - regle : E2/E5
-- action : [instruction 23/12] L'Observateur de Beauvais (20/11) ajouté à data/fiches-sources-extra.json (FR-2026-0149), page lisible par le circuit (vérifié le 23/12). GO : dispatch sny-maj-fiches case=FR-2026-0149 regenerer=true, puis GO Telegram. Rapporter « selon la Ville », sans décompte de familles. · avant : [qualification automatique 2026-12-23] fiche : matière data/fiches-enrichissements/FR-2026-0149.json puis sny-maj-fiches case={id} (enrichir) → GO Telegram · affaire publiée ; preuve nouvelle pour la fiche · suggestion de l’émetteur : Ajouter deux mesures de la collectivité attribuées à la V…
+- action : [arbitrage 26/12] Le regenerer est remplacé par une matière d'enrichissement FR-2026-0149 (plan e01f1cc2 → 909e156e) : saisine du SDJES, familles reçues, numéro vert, référent, psychologue, sans nombre de familles ni nom de centre ; la source est retirée de data/fiches-sources-extra.json (elle nomme le centre et compte les familles). GO : sny-maj-fiches case=FR-2026-0149 enrichir=true. · avant : [instruction 23/12] L'Observateur de Beauvais (20/11) ajouté à data/fiches-sources-extra.json (FR-2026-0149), page lisible par le circuit (vérifié le 23/12). GO : dispatch sny-maj-fiches case=FR-2026…
 - statut : en_correction
-- mis_a_jour_le : 2026-12-23
+- mis_a_jour_le : 2026-12-26
 
 ### RM-20261128-04 · Beauvais — lieu d'exercice : centre L'Astuce
 - emetteur : Dot, passe du 28/11/2026 (page relue par l'agent SNY le 23/12)
@@ -625,9 +625,10 @@ Types : `apport_documentaire` · `fiche_perimee` · `erreur_factuelle_editoriale
 - preuves : https://www.lobservateurdebeauvais.fr/animateur-periscolaire-enqupete-suspension-soutien/ (L'Observateur de Beauvais, 20/11/2026, lu par Dot) ; https://www.beauvaisis.fr/app/uploads/1/2025/08/A4_-_VIE_EDUCATIVE_-_Reglement_interieur_2025-2026-1-1.pdf (règlement intérieur, Ville de Beauvais)
 - type : apport_documentaire
 - regle : E1/E2
-- action : [instruction 23/12] Même source que RM-20261128-03. Nommer L'Astuce comme lieu d'exercice change le libellé de la carte (« périscolaire non nommée ») : décision de données (migration, GO) à arbitrer par Adrien ; le lieu des faits n'est pas établi. · avant : [qualification automatique 2026-12-23] fiche : matière data/fiches-enrichissements/FR-2026-0149.json puis sny-maj-fiches case={id} (enrichir) → GO Telegram · affaire publiée ; preuve nouvelle pour la fiche · suggestion de l’émetteur : Arbitrage humain sur le nommage de l'établissement (lieu d'exercice vs lieu des faits). Si retenu : préci…
-- statut : attente_arbitrage
-- mis_a_jour_le : 2026-12-23
+- action : [arbitrage 26/12] Décision appliquée : pas de migration ; la matière FR-2026-0149 indique « Lieu des faits allégués : non établi par les sources lues ». · avant : [instruction 23/12] Même source que RM-20261128-03. Nommer L'Astuce comme lieu d'exercice change le libellé de la carte (« périscolaire non nommée ») : décision de données (migration, GO) à arbitrer par Adrien ; le lieu des faits n'est pas établi. · avant : [qualification automatique 2026-12-23] fiche : matière data/fiches-enrichissements/FR-2026-0149.json puis sny-maj-fiches case={id} (enrichir) → GO Telegram · affaire publiée ; p…
+- statut : non_retenue
+- resultat : Arbitrage d'Adrien du 26/12 : le lieu des faits reste « non nommé ». Aucune matière préparée ne nomme le centre (vérifié : matière FR-2026-0149, data/fiches-sources-extra.json).
+- mis_a_jour_le : 2026-12-26
 
 ### RM-20261129-01 · Bénézet — courrier d'une ancienne directrice de CLAE sur les visites de secteur, et réponse de la Ville
 - emetteur : Dot, passe du 29/11/2026 (page relue par l'agent SNY le 23/12)
@@ -675,9 +676,9 @@ Types : `apport_documentaire` · `fiche_perimee` · `erreur_factuelle_editoriale
 - preuves : https://www.ville-tarnos.fr/wp-content/uploads/2026/08/2026-301-Constitution-de-partie-civile-Faits-presumes-Centre-de-Loisirs.pdf (Ville de Tarnos, décision du 24/08/2026) ; https://www.ville-tarnos.fr/wp-content/uploads/2026/11/Proces-Verbal.pdf (PV du conseil, p. 2 et 7, lu par Dot)
 - type : apport_documentaire
 - regle : E2/E3
-- action : [instruction 23/12] Rattachée à l'arbitrage Tarnos (RM-20261130-01) : décision municipale 2026-301 et PV en PDF, non relus par SNY ; même condition (relecture par Adrien, rattachement de la pièce). La page servie le 23/12 date toujours la partie civile du conseil du 22/09. · avant : [qualification automatique 2026-12-23] fiche : matière data/fiches-enrichissements/FR-2026-0115.json puis sny-maj-fiches case={id} (enrichir) → GO Telegram · affaire publiée ; preuve nouvelle pour la fiche · suggestion de l’émetteur : Ajouter le jalon du 24/08 (décision municipale), garder la confirmation du 22/0…
-- statut : attente_arbitrage
-- mis_a_jour_le : 2026-12-23
+- action : [arbitrage 26/12] PV du conseil du 22/09 (texte, ville-tarnos.fr/wp-content/uploads/2026/11/Proces-Verbal.pdf) : la liste des décisions du maire porte « 301 24/08 Constitution de partie civile » au sujet du centre de loisirs ; le maire y dit s'être porté partie civile « dans le courant du mois d'août ». La décision 2026-301 elle-même est scannée (non lue). Étape datée du 24/08 dans la matière FR-2026-0115 (plan d362869b). · avant : [instruction 23/12] Rattachée à l'arbitrage Tarnos (RM-20261130-01) : décision municipale 2026-301 et PV en PDF, non relus par SNY ; même condition (relecture par…
+- statut : en_correction
+- mis_a_jour_le : 2026-12-26
 
 ### RM-20261207-01 · Tarnos — cellule médico-psychologique et permanences ADAVEM annoncées le 17/07
 - emetteur : Dot, passe du 07/12/2026 (page relue par l'agent SNY le 23/12)
@@ -687,9 +688,9 @@ Types : `apport_documentaire` · `fiche_perimee` · `erreur_factuelle_editoriale
 - preuves : https://www.ville-tarnos.fr/actualites/communique/ (Ville de Tarnos, 17/07/2026, lu par Dot) ; https://www.ville-tarnos.fr/actualites/les-actions-de-la-municipalite-a-la-suite-de-laffaire-du-centre-de-loisirs/ (Ville de Tarnos, 12/10/2026)
 - type : apport_documentaire
 - regle : E2/E3
-- action : [instruction 23/12] Communiqué municipal du 17/07 relu le 23/12 (permanences ADAVEM en mairie, sur rendez-vous) et ajouté à data/fiches-sources-extra.json (FR-2026-0115). Même reprise que RM-20261123-01 : dispatch regenerer FR-2026-0115, puis GO Telegram. Annonce ≠ réalisation. · avant : [qualification automatique 2026-12-23] fiche : matière data/fiches-enrichissements/FR-2026-0115.json puis sny-maj-fiches case={id} (enrichir) → GO Telegram · affaire publiée ; preuve nouvelle pour la fiche · suggestion de l’émetteur : Ajouter à la chronologie, attribué à la Ville : cellule active le 17/07, p…
+- action : [arbitrage 26/12] Intégré à la matière FR-2026-0115 (plan d362869b) : cellule médico-psychologique et permanences ADAVEM annoncées par le communiqué du 17/07 ; leur tenue n'est pas affirmée. · avant : [instruction 23/12] Communiqué municipal du 17/07 relu le 23/12 (permanences ADAVEM en mairie, sur rendez-vous) et ajouté à data/fiches-sources-extra.json (FR-2026-0115). Même reprise que RM-20261123-01 : dispatch regenerer FR-2026-0115, puis GO Telegram. Annonce ≠ réalisation. · avant : [qualification automatique 2026-12-23] fiche : matière data/fiches-enrichissements/FR-2026-0115.json puis sn…
 - statut : en_correction
-- mis_a_jour_le : 2026-12-23
+- mis_a_jour_le : 2026-12-26
 
 ### RM-20261203-03 · Paris 11e — ateliers « C'est MON corps ! » en périscolaire maternel (Mille Miettes)
 - emetteur : Dot, passe du 03/12/2026 (page relue par l'agent SNY le 23/12)
