@@ -229,8 +229,8 @@ export function portNeon(sql) {
         where relais_social_qualifications.classe is distinct from excluded.classe or relais_social_qualifications.motif is distinct from excluded.motif`;
       return lignes.length;
     },
-    // --- Contenus de fond « Après les annonces » (relais-fond.mjs ; migration 036) ---------------------------------------------------------------
-    /** true si les deux contraintes type_event acceptent 'fond' (migration 036 appliquée). Lecture du catalogue seulement. */
+    // --- Contenus de fond « Après les annonces » (relais-fond.mjs ; migration 037) ---------------------------------------------------------------
+    /** true si les deux contraintes type_event acceptent 'fond' (migration 037 appliquée). Lecture du catalogue seulement. */
     async fondPossible() {
       const r = await sql`select conname, pg_get_constraintdef(oid) d from pg_constraint where conname in ('relais_social_propositions_type_event_check', 'diffusions_sociales_type_event_check')`;
       return r.length === 2 && r.every((x) => /'fond'/.test(x.d));
@@ -275,6 +275,14 @@ export function portNeon(sql) {
       const d = await sql`select canal, etat, count(*)::int n from diffusions_sociales group by 1, 2 order by 1, 2`;
       const x = await sql`select event_key, canal from relais_social_exclusions order by 1, 2`;
       return { propositions: p, resolutions: r, diffusions: d, exclusions: x };
+    },
+    /** LECTURE SEULE — ce qui est EN VOL au moment d'une fusion : propositions ouvertes (non expirées) et GO non encore exécutés, par type et gabarit du visuel validé. */
+    async attenteDeploiement() {
+      return sql`select type_event, case when decision like 'GO_%' then 'GO_EN_ATTENTE' else 'OUVERTE' end etat,
+        coalesce(identite->'canaux'->'instagram'->>'gabarit', identite->>'gabarit', identite->'visuel'->>'gabarit', identite->'image'->>'gabarit', case when identite ? 'images' then 'sny-v2' end, '(non précisé)') gabarit,
+        count(*)::int n, min(coalesce(decided_at, created_at)) plus_ancienne
+        from relais_social_propositions where resolution is null and (decision like 'GO_%' or (decision is null and expire_at > now()))
+        group by 1, 2, 3 order by 1, 2, 3`;
     },
   };
 }

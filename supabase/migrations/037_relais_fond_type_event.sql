@@ -1,4 +1,4 @@
--- 036 — Relais social : contenus de fond « Après les annonces » (mission du 23/12/2026).
+-- 037 — Relais social : contenus de fond « Après les annonces » (mission du 23/12/2026).
 -- NON APPLIQUÉE. À appliquer seulement sur GO explicite, par `sny-diffusion` → action `appliquer-migration`.
 --
 -- ADDITIVE et idempotente : élargit les deux contraintes CHECK sur type_event pour accepter 'fond' (proposition sociale qui ne porte sur aucune

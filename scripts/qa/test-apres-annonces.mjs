@@ -7,9 +7,9 @@
 // =====================================================================
 import { readFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
-import { sujetsDepuisMatiere, qualifierSujet, composerSujet, verifierComposition, selectionnerDuJour, residu, PHRASES_FIXES, LIMITE_X } from '../lib/apres-annonces.mjs';
-import { proposerFond, publierFond, controlerCadenceFond, historiqueDe, boutonsFond, PARE_FEU_FOND_PAR_JOUR, TYPE_FOND } from '../lib/relais-fond.mjs';
-import { estJourDePause, pauseEntre, chargerPauses, MOTIF_GO_PAUSE } from '../lib/pauses-sociales.mjs';
+import { sujetsDepuisMatiere, qualifierSujet, composerSujet, verifierComposition, selectionnerDuJour, residu, PHRASES_FIXES, LIMITE_X, DELAIS_REPRISE_J, VALIDITE_MATIERE_J, HASHTAGS_PARENTS } from '../lib/apres-annonces.mjs';
+import { proposerFond, publierFond, controlerCadenceFond, historiqueDe, boutonsFond, diffusionsFond, cleFond, PARE_FEU_FOND_PAR_JOUR, TYPE_FOND } from '../lib/relais-fond.mjs';
+import { estJourDePause, pauseEntre, chargerPauses, NOTE_GO_PAUSE } from '../lib/pauses-sociales.mjs';
 import { verifierCarte, htmlCarte, LIBELLES_FIXES } from '../lib/visuels-sny.mjs';
 import { empreinteSpec, specVisuel, GABARIT_VISUEL, GABARIT_HISTORIQUE } from '../lib/instagram-visuel.mjs';
 import { poidsX } from '../lib/social-editorial.mjs';
@@ -107,6 +107,7 @@ const avecBilan = () => { const m = matiere(); m.tableau.themes[0].ville.complem
   verifie('5b. la réponse REMPLACE la question : « Combien de contrôles… ? » n’apparaît plus nulle part', !tousTextes(c).some((t) => t.includes('Combien de contrôles')));
   verifie('5c. la réponse est attribuée (média et date)', c.textes.instagram.includes('paris.fr — communiqué') && c.textes.instagram.includes('4 janvier 2027'));
   verifie('5d. contrôleur : conforme', ctl(c, s).ok, KO(ctl(c, s)));
+  verifie('5e. carte B : le pied attribue le chiffre à SA source et à sa date (jamais au document d’origine)', c.cartes.portrait.famille === 'B' && c.cartes.portrait.pied === 'paris.fr — communiqué · 04.01.2027' && c.cartes.paysage.pied === 'paris.fr — communiqué · 04.01.2027', `${c.cartes.portrait.pied} / ${c.cartes.paysage.pied}`);
 }
 
 console.log('\n— Cas 6 : recrutement autorisé sans confirmation de postes pourvus —');
@@ -162,11 +163,89 @@ console.log('\n— Cas 11–13 : question obsolète, reprise pertinente, reprise
   verifie('12a. reprise pertinente : élément nouveau daté APRÈS la publication précédente ⇒ type reprise, « Mise à jour de notre publication du 20 décembre 2026 »', q.type === 'reprise' && c.textes.instagram.includes('Mise à jour de notre publication du 20 décembre 2026'), q.type);
   verifie('12b. contrôleur : conforme', ctl(c, s).ok, KO(ctl(c, s)));
   const identique = qualifierSujet(avant, { aujourdhui: J, historique: hist });
-  verifie('13a. même empreinte ⇒ refusé (« déjà proposé à l’identique »)', !identique.ok && /à l’identique/.test(identique.motifs.join()), identique.motifs);
+  verifie('13a. analyse diffusée il y a 16 jours, rien de nouveau ⇒ refusé, avec la date d’éligibilité (diffusion + 30 j)', !identique.ok && /reprise possible à partir du 19 janvier 2027/.test(identique.motifs.join()), identique.motifs);
+  const apres = comp(avant, { aujourdhui: '2027-01-20', historique: hist });
+  const ref = comp(avant, { aujourdhui: '2027-01-20' });
+  verifie('13a2. délai atteint ⇒ reprise À L’IDENTIQUE permise : mêmes textes et cartes (aucune réécriture artificielle), motif et garde-fous dans la présentation', apres.q.ok && apres.q.type === 'reprise_identique' && apres.c.textes.instagram === ref.c.textes.instagram && JSON.stringify(apres.c.cartes) === JSON.stringify(ref.c.cartes) && /délai de 30 jours atteint/.test(apres.c.presentation.pourquoi_aujourdhui) && apres.c.presentation.reserves.some((r) => /un GO par réseau/.test(r)), JSON.stringify(apres.q.motifs));
   const reform = qualifierSujet(avant, { aujourdhui: J, historique: [{ ...hist[0], empreinte: 'autre' }] });
-  verifie('13b. empreinte différente mais aucun élément daté après ⇒ refusé (reformulation ≠ information)', !reform.ok && /reformulation/.test(reform.motifs.join()), reform.motifs);
+  verifie('13b. empreinte différente mais aucun élément daté après ⇒ jamais présenté comme nouveau : même délai que l’identique', !reform.ok && reform.type !== 'reprise' && /reprise possible/.test(reform.motifs.join()), reform.motifs);
   const { dejaVues, publiees } = historiqueDe([{ proposal_id: 'a', resolution: 'expiree', identite: { sujet_id: 'x', empreinte_matiere: 'e1' }, created_at: '2026-12-20T10:00:00Z' }, { proposal_id: 'b', resolution: 'publie', decided_at: '2026-12-21T10:00:00Z', identite: { sujet_id: 'y', empreinte_matiere: 'e2' } }]);
   verifie('13c. une proposition restée sans GO ne fonde jamais « notre publication du… » ; elle bloque seulement le renvoi à l’identique', dejaVues.has('e1') && publiees.length === 1 && publiees[0].sujet_id === 'y');
+}
+
+console.log('\n— Arbitrage 26/12 : délais de reprise, comptés depuis la dernière diffusion EFFECTIVE, réseau par réseau —');
+{
+  verifie('D1. délais expérimentaux exacts : contacts 21, conseils 21, association 30, méthodologie 30, analyse 30 ; actualité : aucun', JSON.stringify(DELAIS_REPRISE_J) === JSON.stringify({ contacts: 21, conseils: 21, association: 30, methodologie: 30, analyse: 30 }) && DELAIS_REPRISE_J.parole === undefined);
+  const s = parId(matiere(), 'paris/ressource/contacts', '2027-01-12');
+  const d = [{ sujet_id: s.id, canal: 'facebook', date: '2026-12-20', empreinte: s.empreinte }, { sujet_id: s.id, canal: 'instagram', date: '2027-01-01', empreinte: s.empreinte }];
+  const d3 = [...d, { sujet_id: s.id, canal: 'x', date: '2027-01-05', empreinte: s.empreinte }];
+  const q = qualifierSujet(s, { aujourdhui: '2027-01-12', diffusions: d });
+  verifie('D2. par réseau : Facebook (23 j ≥ 21) et X (jamais diffusé) éligibles, Instagram (11 j) non', q.ok && q.type === 'reprise_identique' && q.canaux.join() === 'facebook,x', JSON.stringify({ c: q.canaux, m: q.motifs }));
+  const q0 = qualifierSujet(s, { aujourdhui: '2027-01-12', diffusions: [], historique: [{ sujet_id: s.id, date: '2027-01-10', empreinte: s.empreinte }] });
+  verifie('D3. compté depuis la diffusion EFFECTIVE (journal), jamais depuis une proposition : journal vide ⇒ aucun délai', q0.ok && q0.type === 'fond' && q0.canaux.length === 3, JSON.stringify(q0.motifs));
+  const tot = qualifierSujet(s, { aujourdhui: '2027-01-12', diffusions: d3.map((x) => ({ ...x, date: '2027-01-05' })) });
+  verifie('D4. seuil non atteint sur tous les réseaux ⇒ écarté avec la prochaine date d’éligibilité (seuil, jamais obligation)', !tot.ok && tot.prochaine === '2027-01-26' && /seuil et non obligation/.test(tot.motifs.join()), JSON.stringify(tot));
+  const mp = matiere(); mp.tableau.themes[2].retours[0].sources[0].url = U('parole'); mp.cette_semaine.items.push({ date: '2026-11-20', texte: 'Une représentante estime que « les contrôles restent trop rares » à Paris.', sources: [{ media: 'Radio fictive', publie_le: '2026-11-20', url: U('parole') }] });
+  const sp = sujetsDe(mp, '2027-03-01').find((x) => x.origine === 'parole');
+  const qp = qualifierSujet(sp, { aujourdhui: '2027-03-01', diffusions: [{ sujet_id: sp.id, canal: 'x', date: '2026-11-21' }] });
+  verifie('D5. prise de parole / actualité : jamais reprise sans évolution significative, même 100 jours après', !qp.ok && /évolution significative/.test(qp.motifs.join()), qp.motifs);
+  const vieux = matiere(); vieux.verifie_le = '2026-09-01';
+  const sv = parId(vieux, 'paris/ressource/contacts', '2027-01-12');
+  const qv = qualifierSujet(sv, { aujourdhui: '2027-01-12', diffusions: [{ sujet_id: sv.id, canal: 'facebook', date: '2026-12-01' }] });
+  verifie(`D6. validité : page vérifiée il y a plus de ${VALIDITE_MATIERE_J} jours ⇒ aucune reprise (contacts et liens à revérifier)`, !qv.ok && /à revérifier/.test(qv.motifs.join()), qv.motifs);
+  const lignes = [{ event_key: 'fond|paris/ressource/contacts|abcdef123456', canal: 'facebook', type_event: 'fond', etat: 'envoye', created_at: '2026-12-20T10:00:00Z' }, { event_key: 'fond|paris/ressource/contacts|abcdef123456', canal: 'x', type_event: 'fond', etat: 'annule', created_at: '2026-12-20T10:00:00Z' }, { event_key: 'case_update|FR-2026-0001|x', canal: 'x', type_event: 'case_update', etat: 'envoye', created_at: '2026-12-20T10:00:00Z' }];
+  const df = diffusionsFond(lignes);
+  verifie('D7. journal : seules les diffusions de fond EFFECTIVES comptent (annulée ou actualité ignorées) ; sujet et empreinte lus dans la clé', df.length === 1 && df[0].sujet_id === 'paris/ressource/contacts' && df[0].canal === 'facebook' && df[0].date === '2026-12-20' && df[0].empreinte === 'abcdef123456', JSON.stringify(df));
+  verifie('D8. une reprise à l’identique a sa propre clé (jamais confondue avec la première diffusion dans le journal)', cleFond(s, { type: 'reprise_identique' }, '2027-01-12') === `${cleFond(s)}|r2027-01-12` && cleFond(s, { type: 'fond' }, '2027-01-12') === cleFond(s));
+}
+
+console.log('\n— Arbitrage 26/12 : coordination Muse (donnée de campagne, statuts) —');
+{
+  const s = parId(matiere(), 'paris/tableau/evaluation');
+  const mu = (x) => [{ sujet: '99', titre: 'Sujet fictif', themes: ['Évaluation'], ...x }];
+  const a = qualifierSujet(s, { aujourdhui: J, muse: mu({ date: '2027-01-06' }) });
+  verifie('M1. statut absent ⇒ incertain : opportunité CONSERVÉE avec alerte de coordination (jamais de report sur une supposition)', a.ok && !a.report && a.alertes.some((x) => /statut inconnu/.test(x)), JSON.stringify(a.alertes));
+  const b = qualifierSujet(s, { aujourdhui: J, muse: mu({ date: '2026-12-20', statut: 'prevue' }) });
+  verifie('M2. prévue à une date passée, non confirmée ⇒ conservée avec alerte « jamais supposé publié »', b.ok && !b.report && b.alertes.some((x) => /jamais supposé publié/.test(x)), JSON.stringify(b));
+  const c = qualifierSujet(s, { aujourdhui: J, muse: mu({ date: '2026-12-20', statut: 'diffusee' }) });
+  verifie('M3. « diffusee » = diffusion effective : délai de reprise appliqué depuis cette date (analyse : 30 j)', !c.ok && /reprise possible à partir du 19 janvier 2027/.test(c.motifs.join()), c.motifs);
+  const d = qualifierSujet(s, { aujourdhui: J, muse: mu({ date: '2027-01-06', statut: 'annulee' }) });
+  verifie('M4. « annulee » ⇒ ignorée', d.ok && !d.report && !d.alertes.length);
+  const e = qualifierSujet(s, { aujourdhui: J, muse: mu({ date: '2026-12-01', statut: 'reportee', nouvelle_date: '2027-01-07' }) });
+  verifie('M5. « reportee » avec nouvelle date à ±3 j ⇒ report (doublon évité)', !!e.report && /reporté par Muse le 7 janvier 2027/.test(e.report), e.report);
+  const f = qualifierSujet(s, { aujourdhui: J, muse: mu({ date: '2027-01-06', statut: 'prevue' }) });
+  verifie('M6. prévue à ±3 j ⇒ report', !!f.report);
+  const cal = readFileSync(new URL('../../data/social-calendrier-muse.json', import.meta.url), 'utf8');
+  const code = readFileSync(new URL('../lib/apres-annonces.mjs', import.meta.url), 'utf8');
+  verifie('M7. aucune date de campagne codée dans le moteur ; chaque sujet du calendrier porte un statut connu', !/2027-01-(0[4-9]|1\d)|Observatoire Paris|Signaler à Paris/.test(code) && JSON.parse(cal).sujets.every((x) => ['prevue', 'proposee', 'reportee', 'diffusee', 'annulee', 'incertain'].includes(x.statut)));
+}
+
+console.log('\n— Arbitrage 26/12 : matière « Ressources pour les parents » (données de la page, jamais son HTML) —');
+{
+  const rp = JSON.parse(readFileSync(new URL('../../data/pages-editoriales/ressources-parents.json', import.meta.url), 'utf8'));
+  const ss = sujetsDepuisMatiere({ paris: null, ressources: rp, aujourdhui: '2027-01-20' });
+  const ids = ss.map((x) => x.id);
+  verifie('F1. sujets pérennes lus dans la page publiée : interlocuteurs, cinq questions, initiative présentée, BD, collectifs', ['parents/vers-qui', 'parents/cinq-questions', 'parents/proteger-nos-enfants', 'parents/parler-avec-son-enfant', 'parents/sos-periscolaire'].every((i) => ids.includes(i)), ids.join());
+  const res = ss.map((x) => ({ x, ...comp(x, { aujourdhui: '2027-01-20' }) }));
+  const ko = res.filter((r) => !r.c?.ok || !ctl(r.c, r.x).ok);
+  verifie('F2. chaque sujet compose et passe le contrôleur indépendant (textes et cartes)', !ko.length, ko.map((r) => `${r.x.id}: ${r.c?.ok ? KO(ctl(r.c, r.x)) : r.c?.motifs ?? r.q.motifs}`).join(' || '));
+  const asso = res.filter((r) => r.x.nature === 'association');
+  verifie('F3. une initiative présentée ne l’est jamais comme partenaire ; hashtags sans « #Paris » ; renvoi vers la page Ressources', asso.length >= 2 && asso.every((r) => r.c.textes.instagram.includes('ne fait pas d’elle un partenaire')) && res.every((r) => r.c.textes.instagram.includes(HASHTAGS_PARENTS) && !/#Paris/.test(r.c.textes.instagram) && r.c.textes.instagram.includes('https://sousnosyeux.org/ressources/parents/')));
+  const vq = res.find((r) => r.x.id === 'parents/vers-qui');
+  verifie('F4. interlocuteurs : carte E (ressource pratique), numéros affichés tels que publiés', vq.c.cartes.portrait.famille === 'E' && vq.c.cartes.portrait.bande.valeur === '17' && vq.c.cartes.portrait.contacts.some((k) => k.valeur === '119'), JSON.stringify(vq.c.cartes.portrait.bande));
+  const rp2 = JSON.parse(JSON.stringify(rp)); rp2.themes.items[0].a_verifier = true; rp2.parler.ressource.sources = [{ media: 'X', url: 'https://exemple.test/x', acces: 'lecture' }];
+  const s2 = sujetsDepuisMatiere({ ressources: rp2, aujourdhui: '2027-01-20' });
+  verifie('F5. élément « a_verifier » ou source non librement lisible ⇒ écarté', s2.find((x) => x.id === 'parents/cinq-questions').segments.every((g) => g.acteur !== rp.themes.items[0].titre) && !s2.some((x) => x.id === 'parents/parler-avec-son-enfant'));
+  verifie('F6. page non publiée ⇒ aucun sujet', sujetsDepuisMatiere({ ressources: { ...rp, statut: 'brouillon' }, aujourdhui: '2027-01-20' }).length === 0);
+  const bd = res.find((r) => r.x.id === 'parents/parler-avec-son-enfant');
+  verifie('F7. un « … » cité tel quel reste dans le texte mais jamais sur une carte (signal de troncature)', bd.c.textes.instagram.includes('…') && !JSON.stringify(bd.c.cartes).includes('…'));
+  const fb = { ...vq.c, textes: { ...vq.c.textes, facebook: `${vq.c.textes.facebook}\nDétails ci-dessous.` } };
+  verifie('F8. Facebook doit rester compréhensible sans le premier commentaire (publié à la main) : un renvoi « ci-dessous » est refusé', !verifierComposition(fb, vq.x).ok);
+  // Révélé par la simulation du 26/12 : un réseau jamais diffusé mais sans format (X sans variante ≤ 280) rendait le sujet « éligible » chaque jour.
+  const sansX = res.find((r) => r.c.ok && !r.c.textes.x);
+  const dd = ['facebook', 'instagram'].map((canal) => ({ sujet_id: sansX.x.id, canal, date: '2027-01-15', empreinte: sansX.x.empreinte }));
+  const selX = selectionnerDuJour([sansX.x], { aujourdhui: '2027-01-20', diffusions: dd });
+  verifie('F9. aucun réseau proposable (délai non atteint là où le format existe) ⇒ écarté, jamais une proposition vide quotidienne', !selX.retenus.length && /aucun réseau proposable/.test(selX.ecartes[0]?.motif || ''), `${sansX?.x.id} ${JSON.stringify(selX.ecartes)}`);
 }
 
 console.log('\n— Cas 14–15 : plusieurs actualités le même jour ; fond et actualité —');
@@ -200,7 +279,8 @@ console.log('\n— Cas 16–17 : jours de pause ; information trouvée pendant l
   const s = parId(m, 'paris/suivi/recrutement', '2026-12-26');
   const q = qualifierSujet(s, { aujourdhui: '2026-12-26' });
   verifie('17a. information publiée pendant la pause : rien n’est perdu, elle est une actualité à la reprise (fenêtre 7 j)', q.ok && q.type === 'suivi' && q.declencheur?.date === '2026-12-25', JSON.stringify({ t: q.type, d: q.declencheur?.date }));
-  verifie('17b. un GO donné avant une pause n’est jamais exécuté après', pauseEntre(new Date('2026-12-23T18:00:00Z'), new Date('2026-12-26T09:00:00Z'), P));
+  const relais = ['../lib/relais-social.mjs', '../lib/relais-instagram.mjs', '../lib/relais-fond.mjs'].map((f) => readFileSync(new URL(f, import.meta.url), 'utf8')).join('\n');
+  verifie('17b. un GO antérieur à une pause est TRACÉ, jamais invalidé par la seule pause (les trois relais)', pauseEntre(new Date('2026-12-23T18:00:00Z'), new Date('2026-12-26T09:00:00Z'), P) && /NOTE_GO_PAUSE/.test(relais) && !/resoudre\([^)]*PAUSE/.test(relais) && !/MOTIF_GO_PAUSE/.test(relais));
 }
 
 console.log('\n— Cas 18 : acteur sensible sans accord de diffusion —');
@@ -244,11 +324,12 @@ console.log('\n— Circuit de fond de bout en bout (doubles : aucune base, aucun
   const b = await proposerFond(w.deps());
   const p = w.props[0];
   verifie('E1. inerte sans drapeau', (await proposerFond({ ...w.deps(), env: {} })).actif === false);
-  verifie('E2. inerte sans migration 036', (await proposerFond({ ...w.deps(), port: { ...w.port, fondPossible: async () => false } })).actif === false);
+  verifie('E2. inerte sans migration 037', (await proposerFond({ ...w.deps(), port: { ...w.port, fondPossible: async () => false } })).actif === false);
   verifie('E3. une à deux propositions créées, type_event fond, case_id territoire:paris, expiration 48 h', b.proposees >= 1 && b.proposees <= 2 && p.type_event === 'fond' && p.case_id === 'territoire:paris' && new Date(p.expire_at) - w.now === 48 * 3600e3, JSON.stringify(b));
   verifie('E4. visuels EXACTS envoyés d’abord : portrait 1080×1350 puis paysage 1600×900 (X)', w.photos[0]?.url === p.identite.images.portrait.url && w.photos[1]?.url === p.identite.images.paysage?.url && p.identite.images.portrait.largeur === 1080 && p.identite.images.paysage.largeur === 1600);
   const t = w.messages.filter((m) => m.pid === p.proposal_id || true).map((m) => m.texte).join('\n');
-  verifie('E5. message : pourquoi aujourd’hui, déclencheur, type, angle, apport SNY, question, nouveau/reprise, destination, visuel, textes exacts', ['Pourquoi aujourd’hui', 'Déclencheur', 'Type', 'Angle', 'Apport SNY', 'Question', 'Nouveau ou reprise', 'Destination', 'Visuel'].every((k) => t.includes(`<b>${k}</b>`)) && t.includes('Premier commentaire Facebook'), t.slice(0, 300));
+  verifie('E5. message : pourquoi aujourd’hui, déclencheur, type, angle, apport SNY, question, nouveau/reprise, destination, visuel, textes exacts', ['Pourquoi aujourd’hui', 'Déclencheur', 'Type', 'Angle', 'Apport SNY', 'Question', 'Nouveau ou reprise', 'Destination', 'Visuel'].every((k) => t.includes(`<b>${k}</b>`)), t.slice(0, 300));
+  verifie('E5b. premier commentaire Facebook : signalé « À PUBLIER MANUELLEMENT (Muse) », texte exact prêt à copier, hors GO', t.includes('À PUBLIER MANUELLEMENT (Muse) — premier commentaire Facebook') && t.includes(`<pre>${p.identite.textes.facebook_commentaire.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')}</pre>`));
   const k = w.boutons.find((b) => b.inline_keyboard[0].every((x) => x.callback_data.endsWith(String(p.proposal_id).slice(0, 8))))?.inline_keyboard?.[0] ?? [];
   verifie('E6. un bouton par réseau proposé (Facebook, Instagram, X), tous sur la MÊME proposition', p.canaux_proposes.join() === 'facebook,instagram,x' && k.map((x) => x.text).join() === 'GO Facebook,GO Instagram,GO X', `${p.canaux_proposes} / ${k.map((x) => x.text)}`);
   verifie('E7. boutonsFond sans X : Facebook + Instagram seulement', boutonsFond('abcdef12', ['facebook', 'instagram']).inline_keyboard[0].map((x) => x.text).join() === 'GO Facebook,GO Instagram');
@@ -275,11 +356,26 @@ console.log('\n— Circuit de fond de bout en bout (doubles : aucune base, aucun
   w3.go(w3.props[0], ['facebook']);
   w3.now = new Date('2026-12-26T10:00:00Z');
   await publierFond(w3.deps());
-  verifie('E12. GO donné le 23/12, pause le 24-25 : refermé à la reprise, rien publié', w3.posts.length === 0 && w3.props[0].resolution === MOTIF_GO_PAUSE, w3.props[0].resolution);
+  verifie('E12. GO donné le 23/12, pause le 24-25 : NON invalidé ; recontrôlé et exécuté à la reprise, avec le visuel montré', w3.posts.length === 1 && w3.posts[0].imageUrl === w3.props[0].identite.images.portrait.url && !/pause/.test(w3.props[0].resolution || ''), w3.props[0].resolution);
+  const w5 = monde(avecBilan(), { now: new Date('2026-12-23T10:00:00Z') });
+  await proposerFond(w5.deps());
+  w5.go(w5.props[0], ['facebook']);
+  w5.now = new Date('2026-12-25T10:00:00Z');
+  await publierFond(w5.deps());
+  verifie('E12b. pendant la pause : rien n’est publié, le GO reste en attente (non refermé)', w5.posts.length === 0 && !w5.props[0].resolution);
+  w5.matiere.verifie_le = '2026-12-26';   // « Sources consultées le … » change : textes validés ≠ textes recomposés
+  w5.now = new Date('2026-12-26T10:00:00Z');
+  await publierFond(w5.deps());
+  verifie('E12c. à la reprise, un GO devenu obsolète (matière modifiée) est refermé et non publié — motif éditorial, pas la pause', w5.posts.length === 0 && /^obsolete: /.test(w5.props[0].resolution || ''), w5.props[0].resolution);
   const w4 = monde(avecBilan());
-  await proposerFond(w4.deps()); const n1 = w4.props.length;
+  for (let i = 0; i < 3; i++) await proposerFond(w4.deps());
+  const n1 = w4.props.length;
+  verifie('E13. pas d’empilement : au plus 2 propositions de fond créées par jour et 2 ouvertes, quel que soit le nombre de passages', n1 >= 1 && n1 <= 2, n1);
+  for (const p of w4.props) { p.decision = 'NON'; p.resolution = 'refuse'; }
+  w4.horloge(24);
   await proposerFond(w4.deps());
-  verifie('E13. pas d’empilement : tant que des propositions de fond sont ouvertes, aucune nouvelle', w4.props.length === n1);
+  const nouveaux = w4.props.slice(n1);
+  verifie('E13b. l’opportunité conservée n’est pas perdue : elle est proposée au passage suivant, sans renvoyer à l’identique ce qui a été refusé', nouveaux.length >= 1 && nouveaux.every((p) => !w4.props.slice(0, n1).some((a) => a.identite.empreinte_matiere === p.identite.empreinte_matiere)), `${n1} puis ${nouveaux.length}`);
 }
 
 console.log('\n— Cas limites —');
@@ -308,8 +404,9 @@ console.log('\n— Matière RÉELLE (data/pages-editoriales/paris.json, lecture 
 {
   const paris = JSON.parse(readFileSync(new URL('../../data/pages-editoriales/paris.json', import.meta.url), 'utf8'));
   const muse = JSON.parse(readFileSync(new URL('../../data/social-calendrier-muse.json', import.meta.url), 'utf8')).sujets;
+  const ressources = JSON.parse(readFileSync(new URL('../../data/pages-editoriales/ressources-parents.json', import.meta.url), 'utf8'));
   for (const jour of ['2026-12-23', '2026-12-26', '2027-01-02']) {
-    const ss = sujetsDepuisMatiere({ paris, aujourdhui: jour });
+    const ss = sujetsDepuisMatiere({ paris, ressources, aujourdhui: jour });
     const res = ss.map((s) => { const q = qualifierSujet(s, { aujourdhui: jour }); const c = q.ok ? composerSujet(s, { aujourdhui: jour, qualification: q }) : null; return { s, q, c, v: c?.ok ? verifierComposition(c, s) : null }; });
     const ko = res.filter((r) => r.v && !r.v.ok);
     verifie(`R-${jour}. ${ss.length} sujets ; toute composition produite passe le contrôleur indépendant`, ss.length > 0 && !ko.length, ko.map((r) => `${r.s.id}: ${KO(r.v)}`).join(' || '));

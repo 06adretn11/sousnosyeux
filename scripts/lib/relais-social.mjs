@@ -21,7 +21,7 @@ import { MEDIAS_PAYANTS as PAYANTS_COMMENTAIRE } from './fiche-page.mjs';
 import { cleEvenement, evolutionSignificative, ageJours, FENETRE_SOURCE_JOURS, STATUTS_DIFFUSABLES, statutDiffusable, lienDiffusion } from './diffusion-sociale.mjs';
 import { diffuserCanal } from './diffusion-flux.mjs';
 import { dateEcriteDans } from './fiche-extraction.mjs';
-import { estJourDePause, pauseEntre, MOTIF_PAUSE, MOTIF_GO_PAUSE } from './pauses-sociales.mjs';
+import { estJourDePause, pauseEntre, MOTIF_PAUSE, NOTE_GO_PAUSE } from './pauses-sociales.mjs';
 import { visuelPartage, recontroleVisuel, imagesDeProps, examinerInstagram, dansPerimetreInstagram, creerPropositionInstagram, verifierActivationInstagram, cleProposition as cleInstagramDe } from './relais-instagram.mjs';
 
 // X et Facebook : propositions jumelées. Instagram a SA proposition indépendante (scripts/lib/relais-instagram.mjs) : il n'entre jamais dans cette liste, donc jamais dans
@@ -895,12 +895,8 @@ export async function publierDecisions(deps) {
   for (const p of aTraiter) {
     bilan.go++;
     const id8 = String(p.proposal_id).slice(0, 8);
-    // Un GO donné AVANT une pause n'est jamais exécuté APRÈS elle : refermé (obsolète), l'événement est reproposé s'il reste éligible (nouveau GO).
-    if (p.decided_at && pauseEntre(p.decided_at, now, deps.pauses)) {
-      await port.resoudre(p.proposal_id, MOTIF_GO_PAUSE); bilan.obsoletes++;
-      await alerter(`🛑 <b>GO social non exécuté</b> (${id8}) : pause éditoriale entre le GO et la publication. Aucune publication. Une nouvelle proposition sera faite si l’événement reste éligible.`);
-      log(`· proposition ${id8} : ${MOTIF_GO_PAUSE}`); continue;
-    }
+    // Un GO donné AVANT une pause n'est pas invalidé par elle : il passe le recontrôle COMPLET ci-dessous, comme tout GO (arbitrage du 26/12/2026).
+    if (p.decided_at && pauseEntre(p.decided_at, now, deps.pauses)) log(`· proposition ${id8} : ${NOTE_GO_PAUSE}`);
     const autorises = (p.canaux_autorises || []).filter((k) => CANAUX_RELAIS.includes(k) && p.canaux_proposes.includes(k));
     const dejaCrees = [];
     for (const k of autorises) { const l = await ledger.lire(p.event_key, k); if (l && l.etat !== 'reserve') dejaCrees.push(k); } // une ligne « reserve » = réponse incertaine : réconciliée par diffuserCanal, après recontrôle

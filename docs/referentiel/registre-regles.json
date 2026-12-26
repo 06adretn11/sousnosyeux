@@ -1329,6 +1329,120 @@
     "par": "recette ciblée avant fusion (plus-que-parfait, republication) ; doctrine sociale du 11/12 (A–F) : composants, tests et recette (24 scénarios, rejeux avant/après) revus — PR doctrine sociale"
    },
    "ouverte": true
+  },
+  {
+   "id": "E4-SOCIAL-FOND-PERENNE",
+   "regle": "E4",
+   "profils": [
+    "S"
+   ],
+   "divergence": null,
+   "decision": {
+    "ref": "P9 (référentiel 1.4) ; arbitrages d’Adrien du 26/12/2026 (reprises)",
+    "le": "2026-12-26",
+    "texte": "Le relais de fond peut lire les contenus pérennes publiés et validés, indépendamment de la publication automatique des pages ; cela ne modifie pas les critères de publication des fiches et ne vaut pas autorisation de diffusion sociale. Reformuler une ancienne actualité judiciaire reste interdit. Un contenu pratique, pédagogique ou institutionnel peut être reproposé après un délai expérimental compté depuis sa dernière diffusion effective sur chaque réseau : contacts 21 jours, conseils 21 jours, association 30 jours, méthodologie 30 jours, analyse institutionnelle 30 jours ou élément nouveau ; actualité judiciaire : évolution significative. Les délais sont des seuils, jamais des obligations ; une reprise à l’identique est permise quand la stabilité fait la valeur ; chaque reprise exige validité actuelle, contacts et liens vérifiés, publications et sujets Muse vérifiés, intérêt justifié et un nouveau GO par réseau."
+   },
+   "attendu": "Page non publiée → aucun sujet ; élément a_verifier ou source acces → écarté ; délai non atteint sur un réseau → ce réseau n’a pas de bouton ; aucun réseau → motif avec la prochaine date ; parole/actualité → jamais sans évolution datée ; page vérifiée il y a > 90 j → aucune reprise ; Muse « diffusee » compte comme diffusion, statut inconnu → alerte, jamais supposé publié.",
+   "mode": "deterministe",
+   "surfaces": [
+    "social"
+   ],
+   "composants": [
+    "scripts/lib/apres-annonces.mjs",
+    "scripts/lib/relais-fond.mjs",
+    "scripts/diffuser-social.mjs",
+    "data/social-calendrier-muse.json"
+   ],
+   "controles": [
+    "sujetsDepuisMatiere()",
+    "qualifierSujet : délais de reprise et coordination Muse",
+    "diffusionsFond()",
+    "publierFond : réseau non éligible"
+   ],
+   "instructions": [
+    "docs/referentiel/REFERENTIEL_EDITORIAL.md (P9)"
+   ],
+   "tests": {
+    "scripts": [
+     "scripts/qa/test-apres-annonces.mjs",
+     "scripts/qa/test-pages-editoriales.mjs"
+    ],
+    "banc": []
+   },
+   "cycle": "testee_local",
+   "hypotheses": [
+    {
+     "quoi": "proposition restée sans GO",
+     "valeur": "n’ouvre aucun délai de diffusion ; n’est pas renvoyée à l’identique avant le délai de sa nature (30 j par défaut)",
+     "effet": "aucune relance déguisée d’un contenu refusé ou laissé expirer",
+     "nature": "hypothese"
+    },
+    {
+     "quoi": "validité de la matière",
+     "valeur": "verifie_le de la page ≤ 90 jours pour toute reprise",
+     "effet": "une page non revérifiée n’est jamais reprise",
+     "nature": "hypothese"
+    },
+    {
+     "quoi": "volume",
+     "valeur": "au plus 2 propositions de fond ouvertes et 2 créées par jour ; le surplus reste dans le stock et est réexaminé au passage suivant",
+     "effet": "aucune opportunité perdue par plafond, aucun empilement Telegram",
+     "nature": "hypothese"
+    }
+   ],
+   "empreinte": "66cb2527d992",
+   "evalue": {
+    "empreinte": "66cb2527d992",
+    "le": "2026-12-26",
+    "par": "consolidation PR 260 (GO P9 et reprises du 26/12) : apres-annonces.mjs, relais-fond.mjs, diffuser-social.mjs, calendrier Muse, test-apres-annonces (D1–D8, M1–M7, F1–F8) et test-pages-editoriales revus"
+   },
+   "ouverte": true
+  },
+  {
+   "id": "E4-SOCIAL-PAUSES",
+   "regle": "E4",
+   "profils": [
+    "S"
+   ],
+   "divergence": null,
+   "decision": {
+    "ref": "Arbitrages d’Adrien des 23/12 et 26/12/2026 (pauses)",
+    "le": "2026-12-26",
+    "texte": "Les 24/12, 25/12, 31/12 et 01/01 : aucune diffusion publique ni prise de contact ; découverte, maintenance, qualification, préparation, génération des médias, revue privée et mesure continuent. Un GO antérieur à une pause n’est pas annulé du seul fait de la pause : il conserve les protections de validité, de fraîcheur, de durée de vie et d’identité ; expiré, modifié ou obsolète, il est reproposé ; aucun rattrapage automatique de publication."
+   },
+   "attendu": "Jour de pause → aucune proposition sociale, aucun GO exécuté ; à la reprise, un GO encore valable suit le flux normal (recontrôle complet, espacement) ; un GO devenu obsolète est refermé pour ce motif, jamais pour la pause.",
+   "mode": "deterministe",
+   "surfaces": [
+    "social"
+   ],
+   "composants": [
+    "scripts/lib/pauses-sociales.mjs",
+    "data/social-pauses.json",
+    "scripts/lib/relais-social.mjs",
+    "scripts/lib/relais-instagram.mjs",
+    "scripts/lib/relais-fond.mjs"
+   ],
+   "controles": [
+    "estJourDePause()",
+    "NOTE_GO_PAUSE (trace, jamais invalidation)"
+   ],
+   "instructions": [],
+   "tests": {
+    "scripts": [
+     "scripts/qa/test-apres-annonces.mjs",
+     "scripts/qa/test-relais-social.mjs",
+     "scripts/qa/test-relais-instagram.mjs"
+    ],
+    "banc": []
+   },
+   "cycle": "testee_local",
+   "empreinte": "e289cf11143e",
+   "evalue": {
+    "empreinte": "e289cf11143e",
+    "le": "2026-12-26",
+    "par": "consolidation PR 260 (arbitrage pauses du 26/12) : pauses-sociales.mjs et les trois relais revus ; test-apres-annonces (16–17b, E12–E12c) revu"
+   },
+   "ouverte": true
   }
  ]
 }

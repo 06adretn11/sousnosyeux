@@ -39,14 +39,14 @@ Les critères de publication des fiches **n'ont pas été touchés** (consigne �
 
 **Circuit (même chaîne, aucun dispositif nouveau)**
 - Actualité : visuel `sny-v2` famille N ; **X reçoit sa composition 1600×900** (plus de recadrage) ; Telegram montre les deux visuels exacts et une ligne d'angle.
-- `scripts/lib/pauses-sociales.mjs` + `data/social-pauses.json` : 24/12, 25/12, 31/12, 01/01 (heure de Paris). Aucune proposition, aucun GO exécuté ; un GO donné avant une pause est refermé à la reprise (nouveau GO nécessaire) ; la matière est réévaluée à la reprise.
-- `scripts/lib/relais-fond.mjs` (**inerte** : `SNY_RELAIS_FOND=1` + migration 036) : proposition `type_event 'fond'`, `case_id 'territoire:paris'`, un bouton GO par réseau sur la même proposition, expiration 48 h, une passe par jour, jamais plus de 2 ouvertes ; publication après **recontrôle complet** (matière identique, recomposition aux mêmes empreintes, image distante aux mêmes octets et dimensions), pare-feu 2/réseau/jour, espacement 4 h par réseau, même journal `diffusions_sociales`, même `diffuserCanal`.
-- `supabase/migrations/036_relais_fond_type_event.sql` — **non appliquée** ; appliquée seulement par l'action manuelle `appliquer-migration-036` du workflow `sny-diffusion` (porte QA sociale d'abord), soit `diffuser-social.mjs --appliquer-migration --avec-036`.
+- `scripts/lib/pauses-sociales.mjs` + `data/social-pauses.json` : 24/12, 25/12, 31/12, 01/01 (heure de Paris). Aucune proposition, aucun GO exécuté ; **un GO donné avant une pause n'est pas annulé par elle** (arbitrage du 26/12) : il attend, puis passe le recontrôle habituel ; la matière est réévaluée à la reprise.
+- `scripts/lib/relais-fond.mjs` (**inerte** : `SNY_RELAIS_FOND=1` + migration 037) : proposition `type_event 'fond'`, `case_id 'territoire:paris'`, un bouton GO par réseau sur la même proposition, expiration 48 h, au plus 2 propositions ouvertes et 2 créées par jour (le surplus reste dans le stock, réexaminé au passage suivant) ; publication après **recontrôle complet** (matière identique, recomposition aux mêmes empreintes, image distante aux mêmes octets et dimensions), pare-feu 2/réseau/jour, espacement 4 h par réseau, même journal `diffusions_sociales`, même `diffuserCanal`.
+- `supabase/migrations/037_relais_fond_type_event.sql` — **non appliquée** ; appliquée seulement par l'action manuelle `appliquer-migration-037` du workflow `sny-diffusion` (porte QA sociale d'abord), soit `diffuser-social.mjs --appliquer-migration --avec-037`.
 - Workflow `sny-clics` : la variable GitHub `SNY_RELAIS_FOND` est transmise à l'étape du relais ; **absente ⇒ inerte**.
-- `data/social-calendrier-muse.json` — calendrier **prévisionnel** des vagues (visibilité partielle, voir I).
+- `data/social-calendrier-muse.json` — donnée de **campagne** temporaire, avec un statut par sujet (prevue, proposee, reportee, diffusee, annulee, incertain) ; rien n'est codé dans le moteur.
 
 **Doctrine**
-- `REFERENTIEL_EDITORIAL.md` 1.4 / **P9** : le relais de fond est le **seul** moteur social autorisé à lire la matière publiée des pages pérennes ; P2 inchangé (le GO d'une page ne vaut jamais GO social). Garanties A–F inchangées. **À valider à la fusion.**
+- `REFERENTIEL_EDITORIAL.md` 1.4 / **P9** : le relais de fond est le **seul** moteur social autorisé à lire la matière publiée des pages pérennes ; P2 inchangé (le GO d'une page ne vaut jamais GO social). Garanties A–F inchangées. **GO d'Adrien du 26/12/2026** ; registre `E4-SOCIAL-FOND-PERENNE` et `E4-SOCIAL-PAUSES`.
 
 ## D. Recette — démontré
 
@@ -73,14 +73,14 @@ Galerie : **48 rendus réels** (4 avant, 44 après) — `PR/apres-les-annonces/S
 - **Volume** : sur la matière actuelle (vérifiée le 19/12), le fond produit 5 propositions puis s'arrête. C'est voulu (§11 : une reprise exige une information nouvelle) ; la cadence 8–12/semaine dépendra de la matière nouvelle (Dot, veille, mises à jour de la page) et de l'actualité.
 - **Mix** : ressources et acteurs = 0 % sur la période, parce que Muse traite les contacts (26/12) et la parole (sujet 07). Voir la décision G2.
 - **Premier commentaire** : non publié par le circuit (Buffer, client du dépôt).
-- **Muse** : visibilité partielle (calendriers transmis, pas la programmation Buffer réelle). Les CSV V1 contiennent des relances J+1/J+3 calculées sur des jours de pause : **à corriger côté Muse**.
-- **GO pendant une pause** : refermé à la reprise (prudence). Une proposition du 23/12 expire le 25/12 : sans GO le 23, elle est perdue et la matière est reproposée le 26.
+- **Muse** : visibilité partielle (calendriers transmis, pas la programmation Buffer réelle). ~~Les CSV V1 contiennent des relances J+1/J+3 sur des jours de pause : à corriger côté Muse.~~ **Corrigé le 26/12 : erreur d'interprétation.** Les colonnes J+1/J+3 sont des **mesures de performance privées**, pas des publications (24/12 : 3 mesures, 31/12 : 6) ; aucune publication n'est prévue sur les 4 dates exclues ; aucune correction Muse n'est nécessaire.
+- **GO pendant une pause** : ~~refermé à la reprise~~ **conservé** (arbitrage du 26/12) : il attend la reprise et passe le recontrôle complet ; seul un GO expiré, modifié ou devenu obsolète est refermé et reproposé.
 - **Instagram** : la proposition de fond porte son propre bouton Instagram ; le circuit Instagram d'actualité ne lit jamais une ligne de fond.
 
 ## G. Choix éditoriaux à trancher (Adrien)
 
-1. **P9** (lecture des pages pérennes par le relais de fond) — proposé, à valider à la fusion.
-2. **Ressources « intemporelles »** : faut-il autoriser la reprise à l'identique d'une ressource pratique (contacts) après un délai, contrairement à §11 ? Non implémenté.
+1. **P9** — **tranché le 26/12 : GO** (voir K).
+2. **Ressources « intemporelles »** — **tranché le 26/12 : GO**, délais expérimentaux par nature (voir K).
 3. **Tampon FAIT** : réservé à un statut écrit par la Ville, daté, périmètre non mixte. Aucun FAIT n'est apposé sur un statut rapporté par un tiers.
 
 ## H. Non-régression
@@ -91,13 +91,62 @@ Actualité : mêmes critères, mêmes pare-feux, même GO par réseau ; seuls ch
 
 - Premier passage réel : deux photos dans Telegram (portrait puis X), X publié avec l'image 1600×900, Buffer accepte l'image paysage.
 - Pause du 24/12 observée dans le journal (`pause éditoriale`).
-- Fond (seulement après 036 + drapeau) : un message, trois boutons, un post par GO, espacement visible dans le journal.
+- Fond (seulement après 037 + drapeau) : un message, trois boutons, un post par GO, espacement visible dans le journal.
 
 ## J. Recommandation de mise en production
 
-1. Fusionner la branche **sans** le drapeau : l'actualité passe en `sny-v2` + image X dédiée ; la pause protège le 24–25/12 et le 31/12–01/01. Prévenir que les GO en attente au moment du déploiement seront reproposés.
-2. Après observation d'un passage réel : lancer l'action `appliquer-migration-036` (sny-diffusion), puis créer la variable GitHub `SNY_RELAIS_FOND = 1` — de préférence **après** la pause du 1er janvier.
-3. Transmettre à Muse : jours de pause (relances V1), et le calendrier prévisionnel à tenir à jour dans `data/social-calendrier-muse.json`.
+Remplacée par K.6 (deux décisions séparées).
+
+## K. Consolidation du 26/12/2026 (arbitrages d'Adrien)
+
+### K.1 Arbitrages intégrés
+| # | Arbitrage | Exécution | Preuve |
+|---|---|---|---|
+| 1 | P9 : GO | Référentiel 1.4 (P9 réécrit, GO daté), registre `E4-SOCIAL-FOND-PERENNE` ; la règle exécutée est vérifiée contre la règle écrite (le lecteur ne charge que `paris.json` et `ressources-parents.json`, statut `publie`). Aucun changement des critères de publication des fiches ; aucune autorisation de diffusion. | `test-pages-editoriales`, `test-registre-regles`, F1–F6 |
+| 2 | Élargir la matière | Inventaire (K.2) ; `ressources-parents.json` lu **directement** (aucune lecture de HTML) : interlocuteurs (carte E), cinq questions, initiative présentée, BD de prévention, collectifs et associations. | F1–F9 |
+| 3 | Reprises | `DELAIS_REPRISE_J` : contacts 21, conseils 21, association 30, méthodologie 30, analyse 30 (ou élément nouveau) ; actualité / parole : jamais sans évolution datée. Comptés depuis la dernière diffusion **effective** (journal `diffusions_sociales`, ou Muse « diffusee »), **réseau par réseau** ; seuils, jamais obligations ; reprise à l'identique (mêmes textes, mêmes cartes) ; page vérifiée il y a > 90 j ⇒ aucune reprise ; garde-fous rappelés dans Telegram ; un GO par réseau. | D1–D8, 13a–13b |
+| 4 | Volume | « Une passe par jour » remplacée par : au plus 2 ouvertes et 2 créées par jour ; le surplus est **conservé** et réexaminé (jamais perdu). Simulations K.3. | E13, E13b |
+| 5 | Pauses | Aucun GO annulé du seul fait d'une pause (trois relais) ; trace `NOTE_GO_PAUSE` ; recontrôle complet à la reprise ; aucun rattrapage. Correction de mon interprétation Muse (F). | 17b, E12–E12c |
+| 6 | Muse | Statuts par sujet dans la donnée de campagne ; statut inconnu ou date passée non confirmée ⇒ opportunité **conservée** avec alerte de coordination ; « diffusee » ⇒ délai de reprise ; « annulee » ignorée ; rien de codé dans le moteur. | M1–M7 |
+| 7 | Premier commentaire | Bloc Telegram « ✍️ À PUBLIER MANUELLEMENT (Muse) — premier commentaire Facebook », texte exact prêt à copier ; le contrôleur refuse un post Facebook qui renverrait « ci-dessous » / « en commentaire » hors de la phrase fixe. | E5b, F8 |
+| 8 | Validation graphique | Galerie régénérée par le moteur modifié (K.4). | PDF + archive |
+| 9 | Sûreté du déploiement | Numéro 036 pris par la PR 223 ⇒ migration renommée **037** ; rebase sur `main` ; contrôle « en vol » en lecture seule (K.5). | K.5 |
+| 10 | QA | Suite complète sur le SHA final (K.7). | |
+
+**Défauts trouvés pendant la consolidation et corrigés** : (1) un réseau jamais diffusé mais **sans format** (X sans variante ≤ 280) rendait un sujet « éligible » chaque jour — révélé par la simulation (37 « reprises » fantômes sur 27 jours) ; (2) la carte B (réponse chiffrée) attribuait en pied le chiffre à la source du **document**, pas à la sienne — révélé par la galerie ; (3) un détail « ou le 112 » produisait « 17. ou le 112 ».
+
+### K.2 Inventaire de la matière éditoriale
+| Source | Structure | Matière exploitable | Priorité | Décision |
+|---|---|---|---|---|
+| `data/pages-editoriales/ressources-parents.json` (publie, vérifiée 19/12) | blocs typés : urgence, vers_qui (situations → contacts), themes (5), vedette, parler, complementaires | 6 sujets pérennes, sources librement lisibles, numéros vérifiés | 1 | **intégrée** |
+| `data/pages-editoriales/paris.json` (publie) | tableau, suivi, cette_semaine, contacts | 17 sujets (inchangés) | — | déjà intégrée |
+| `data/articles-publies.json` + `docs/editorial/publies/…/5bd8032aa69967bc.md` (loi, GO 20/12) | Markdown figé sous empreinte ; GO de publication sur CETTE empreinte | « L'essentiel en 30 secondes » | 2 | **non intégrée** : texte figé non structuré (exigerait un découpage Markdown) et sujet couvert par les vagues Muse ; à brancher via un champ structuré si souhaité |
+| `data/hub-matiere/*.json` (paris-11e publie ; autres sans statut ou « a_valider ») | dossier_editorial, reponses | réponses institutionnelles et judiciaires d'un arrondissement | 3 | **non intégrée** : majoritairement judiciaire (protections de l'actualité) et redondante avec la page Paris ; les autres hubs ne sont pas publiés |
+| `web/src/pages/methodologie.astro` | page Astro, sans donnée structurée | méthode SNY | 4 | **non intégrée** : aucune donnée source (il faudrait interpréter le HTML) ; délai « méthodologie 30 j » prêt si un JSON est créé |
+| `data/chronologie-reperes.json` | reperes[30], paroles[2] | chronologies d'affaires | — | **exclue** : actualité judiciaire, relayée par le circuit d'actualité (aucune reformulation) |
+| `data/associations-watchlist.json` | 31 organismes, règle « référencé ≠ partenaire » | veille | — | **exclue** comme matière : une présentation n'est publiée que si elle figure sur une page servie (c'est le cas des 3 organismes de la page parents) |
+
+### K.3 Audit et simulations
+Détail complet : `docs/industrialisation/APRES_LES_ANNONCES_SIMULATIONS_26_12.md` (sections A–E, audit sujet par sujet : origine, nature, angle, présence Muse, éligibilité au 26/12, motif exact, première proposition simulée, reprise suivante).
+- **27 jours (23/12 → 18/01)** : **12** propositions de fond (8 nouvelles, 1 suivi, 3 reprises à l'identique), au lieu de 5 avant consolidation ; Ressources parents : 6 sur 12.
+- **Jusqu'au 28/02/2027** : **46** propositions (37 reprises à l'identique) ; aucune n'est une reformulation d'actualité.
+- **Doublons légitimes** : 9 sujets Paris + 2 sujets parents laissés aux sujets Muse (report ±3 j ou thème réservé) ; **restriction technique** : « conservé, 2 par jour » — sans perte (proposé les jours suivants).
+- **Cible 8–12 / semaine / réseau** (A Muse + B fond) : **atteinte 1 semaine sur 10** (22/02), 3 à 8 les autres semaines. Le manque vient de la **matière**, pas d'un plafond. Le relais d'actualité (D : ≈ 2,3 événements réels qualifiables par semaine observés du 25/11 au 22/12) s'ajoute selon l'actualité ; rien n'est inventé après le 26/12.
+- Variante sans mise à jour du calendrier Muse : 20 propositions sur 27 jours dont 10 avec alerte de coordination (opportunité conservée, jamais supposée publiée).
+
+### K.4 Galerie de validation
+`PR/apres-les-annonces/` (dossier local, non versionné) : `SNY_Apres_les_annonces_galerie_mobile.pdf` et `SNY_Apres_les_annonces_medias.zip` — **71 rendus du moteur modifié + 4 « avant » (ig-v1) + 5 références Muse = 80 fichiers**, 34 sections : actualité judiciaire (N, avant/après), dossier Paris (tampon FAIT, question ouverte, chronologie D, écrans de Reel), Ressources parents (E, initiative, BD, collectifs), réponse obtenue (B) et reprise contextualisée (G) **sur matière fictive de recette**, X paysage, textes longs (longueur affichée), premier commentaire, comparaison côte à côte avec les vagues Muse.
+**45 / 48** : au premier rendu du 23/12, 45 « après » + 4 « avant » ; le correctif « X d'un suivi = étape la plus récente » a rendu le X de `suivi/controle-annuel` non composable (aucune variante ≤ 280 avec cette étape) : 44 + 4 = **48** au rapport. Aucun rendu n'a été retiré à la main.
+
+### K.5 Sûreté du déploiement
+- `main` à jour (c58cc0d6) ; branche rebasée sans conflit. PR ouvertes touchant les mêmes fichiers : 259 et 220 (`run-all.mjs` : conflit trivial d'une ligne), 258 (une ligne de `paris.json`), 210 (`relais-social.mjs`), 257 (`muse-inbox.mjs` : autre notion de « Muse », sans lien), 255 (docs). **036 est pris par la PR 223** ⇒ notre migration est **037** (additive : ajoute la valeur `fond` à deux contraintes).
+- **Sans moteur de fond et sans migration**, la nouvelle charte fonctionne : `proposerFond`/`publierFond` s'arrêtent sans `SNY_RELAIS_FOND=1` (E1) ou sans 037 (`fondPossible()`, E2) ; l'actualité n'en dépend pas (appel isolé en try/catch).
+- **En vol au déploiement** : aucune lecture de Neon n'est possible depuis le poste (secrets GitHub). Contrôle **lecture seule** ajouté à l'action `etat` (`diffuser-social.mjs --etat` : section « en vol », par type et gabarit, aucun contenu). À lancer **avant fusion** sur la branche : `gh workflow run sny-diffusion.yml --ref feat/apres-les-annonces -f action=etat`. Un GO sur visuel ig-v1 n'est jamais publié avec un autre visuel : refermé au recontrôle **avec alerte Telegram** et reproposé en sny-v2 si l'événement reste éligible — aucune perte silencieuse.
+- **Désactivation** : supprimer la variable GitHub `SNY_RELAIS_FOND` (effet au passage suivant ; les GO de fond en attente restent en base, non exécutés). **Retour arrière** : `git revert` du commit de fusion ; la migration 037 peut rester (elle n'ajoute qu'une valeur permise) ; les propositions sny-v2 en vol seraient alors refermées au recontrôle (empreinte) et reproposées en ig-v1.
+
+### K.6 Deux décisions séparées
+- **(a) GO fusion** de la nouvelle charte sny-v2 (actualité N + X paysage), des pauses (GO conservés), du contrôle « en vol », et du code de fond **inerte**. Préalable recommandé : lancer l'action `etat` sur la branche (K.5).
+- **(b) GO activation du moteur de fond** : action `appliquer-migration-037` (sny-diffusion), puis variable `SNY_RELAIS_FOND = 1` — à décider après (a) et l'observation d'un passage réel ; mettre à jour les statuts Muse au fil des vagues.
 
 ---
 *Sécurité* : aucun secret, aucune donnée personnelle dans les journaux ou le code ; aucun accès réseau nouveau (rendu local, hébergement et Buffer existants) ; rien au démarrage ; aucune élévation de privilèges.

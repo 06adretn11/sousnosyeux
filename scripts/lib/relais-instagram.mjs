@@ -22,7 +22,7 @@ import { versInstagram } from './social-editorial.mjs';
 import { cleEvenement, ageJours, FENETRE_SOURCE_JOURS } from './diffusion-sociale.mjs';
 import { diffuserCanal } from './diffusion-flux.mjs';
 import { specVisuel, verifierVisuel, empreinteSpec, empreinteImage, pngDimensions, gabaritDe, LARGEUR, HAUTEUR } from './instagram-visuel.mjs';
-import { estJourDePause, pauseEntre, MOTIF_GO_PAUSE } from './pauses-sociales.mjs';
+import { estJourDePause, pauseEntre, NOTE_GO_PAUSE } from './pauses-sociales.mjs';
 import { MISES } from './visuels-sny.mjs';
 import { formatAbonnementPour, specAbonnement, verifierVisuelAbonnement, texteAlternatifAbonnement, htmlDe } from './format-abonnement.mjs';
 
@@ -383,11 +383,7 @@ export async function publierInstagram(deps) {
   for (const p of aTraiter) {
     bilan.go++;
     const id8 = String(p.proposal_id).slice(0, 8);
-    if (p.decided_at && pauseEntre(p.decided_at, now, deps.pauses)) {
-      await port.resoudre(p.proposal_id, MOTIF_GO_PAUSE); bilan.obsoletes++;
-      await alerter(`🛑 <b>GO Instagram non exécuté</b> (${id8}) : pause éditoriale entre le GO et la publication. Aucune publication. Une nouvelle proposition sera faite si l’événement reste éligible.`);
-      log(`· instagram ${id8} : ${MOTIF_GO_PAUSE}`); continue;
-    }
+    if (p.decided_at && pauseEntre(p.decided_at, now, deps.pauses)) log(`· instagram ${id8} : ${NOTE_GO_PAUSE}`);   // recontrôle complet ci-dessous, jamais invalidé par la seule pause
     const base = cleBase(p.event_key);
     const stock = p.identite?.canaux?.instagram;
     const ligne = await ledger.lire(base, CANAL_INSTAGRAM);

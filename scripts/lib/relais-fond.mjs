@@ -3,15 +3,16 @@
 // Même circuit que l'actualité, sans dispositif nouveau : une proposition (relais_social_propositions, type_event 'fond'), un message Telegram avec les visuels
 // EXACTS, un bouton GO par réseau, un recontrôle complet avant l'envoi, le même journal diffusions_sociales et le même diffuserCanal (Buffer).
 //
-// Inerte par défaut : rien ne se passe sans SNY_RELAIS_FOND=1 ET la migration 036 appliquée (port.fondPossible()). Les jours de pause, rien n'est proposé ni publié.
-// La matière vient UNIQUEMENT de data/pages-editoriales/<territoire>.json (statut publie) ; l'éditorial (angles, textes, cartes) est dans apres-annonces.mjs (pur).
+// Inerte par défaut : rien ne se passe sans SNY_RELAIS_FOND=1 ET la migration 037 appliquée (port.fondPossible()). Les jours de pause, rien n'est proposé ni publié.
+// La matière vient UNIQUEMENT des pages publiées et validées : data/pages-editoriales/paris.json et ressources-parents.json (statut publie, règle P9 du référentiel),
+// indépendamment de la publication automatique des pages. L'éditorial (angles, textes, cartes, délais de reprise) est dans apres-annonces.mjs (pur).
 //
 // Jamais : publication sans GO, média différent de celui montré, reformulation présentée comme nouveauté, acteur sensible sans accord, message privé ou relance.
-import { sujetsDepuisMatiere, qualifierSujet, composerSujet, verifierComposition, selectionnerDuJour } from './apres-annonces.mjs';
+import { sujetsDepuisMatiere, qualifierSujet, composerSujet, verifierComposition, selectionnerDuJour, DELAIS_REPRISE_J } from './apres-annonces.mjs';
 import { htmlCarte, texteAlternatifCarte, MISES } from './visuels-sny.mjs';
 import { controlerImageDistante } from './relais-instagram.mjs';
 import { empreinteImage } from './instagram-visuel.mjs';
-import { estJourDePause, pauseEntre, MOTIF_GO_PAUSE } from './pauses-sociales.mjs';
+import { estJourDePause, pauseEntre, NOTE_GO_PAUSE } from './pauses-sociales.mjs';
 import { esc, regrouper, boutonsProposition, refermerExpirees, jourParis, VALIDITE_PROPOSITION_H } from './relais-social.mjs';
 import { diffuserCanal } from './diffusion-flux.mjs';
 
@@ -19,13 +20,20 @@ export const TYPE_FOND = 'fond';
 export const CANAUX_FOND = Object.freeze(['facebook', 'instagram', 'x']);
 export const PARE_FEU_FOND_PAR_JOUR = 2;          // au plus 2 contenus de fond par réseau et par jour (heure de Paris) ; l'actualité n'est jamais comptée ici
 export const ESPACEMENT_MIN_H = 4;                // 4 à 6 h entre deux posts d'un même réseau quand c'est possible : un fond attend, une actualité jamais
-export const FENETRE_HISTORIQUE_J = 30;
+export const FENETRE_HISTORIQUE_J = 45;               // > plus long délai de reprise (30 j)
+export const MAX_FOND_OUVERTES = 2, MAX_FOND_PAR_JOUR = 2;   // anti-empilement Telegram ; le surplus est CONSERVÉ et réexaminé au passage suivant, jamais perdu
+const ETATS_NON_EFFECTIFS = ['annule', 'echec', 'reserve'];
 const HEURE = 3600e3;
 const NOM = { facebook: 'Facebook', instagram: 'Instagram', x: 'X' };
 
 export const actifFond = (env) => String(env?.SNY_RELAIS_FOND ?? '') === '1';
 export const caseIdFond = (territoire) => `territoire:${territoire}`;
-export const cleFond = (sujet) => `fond|${sujet.id}|${String(sujet.empreinte).slice(0, 12)}`;
+export const cleFond = (sujet, q = null, jour = null) => `fond|${sujet.id}|${String(sujet.empreinte).slice(0, 12)}${q?.type === 'reprise_identique' && jour ? `|r${jour}` : ''}`;
+/** Diffusions EFFECTIVES de fond, lues dans le journal : le sujet et l'empreinte sont dans la clé (fond|<sujet>|<empreinte12>[|r<jour>]). */
+export function diffusionsFond(lignes, { sauf = null } = {}) {
+  return lignes.filter((d) => d.type_event === TYPE_FOND && !ETATS_NON_EFFECTIFS.includes(d.etat) && d.event_key !== sauf && String(d.event_key).startsWith('fond|'))
+    .map((d) => { const [, sujet_id, empreinte] = String(d.event_key).split('|'); return { sujet_id, empreinte, canal: d.canal, date: jourParis(d.created_at) }; });
+}
 const slugMedia = (territoire) => `territoire-${territoire}`.replace(/[^a-z0-9-]/g, '-').slice(0, 30);
 
 /**
@@ -33,13 +41,13 @@ const slugMedia = (territoire) => `territoire-${territoire}`.replace(/[^a-z0-9-]
  * bloquent seulement le re-envoi de la même empreinte (aucune relance déguisée).
  */
 export function historiqueDe(props, { sauf = null } = {}) {
-  const publiees = [], dejaVues = new Set();
+  const publiees = [], dejaVues = new Map();
   for (const p of props) {
     if (sauf && p.proposal_id === sauf) continue;
     const i = p.identite || {};
     if (!i.sujet_id) continue;
     if (p.resolution === 'publie') publiees.push({ sujet_id: i.sujet_id, date: jourParis(p.decided_at ?? p.created_at), empreinte: i.empreinte_matiere, question: i.question ?? null, angle: i.angle ?? null, categorie: i.categorie ?? null });
-    else dejaVues.add(i.empreinte_matiere);
+    else dejaVues.set(i.empreinte_matiere, jourParis(p.created_at));
   }
   return { publiees, dejaVues };
 }
@@ -64,7 +72,7 @@ export function messagesFond({ id8, comp, sujet, ident, expire_at, now }) {
     const t = ident.textes[k];
     if (t) blocs.push(`<b>${NOM[k]}</b> — texte exact${k === 'x' ? ' (visuel paysage 1600×900)' : ' (visuel portrait 1080×1350)'} :\n<pre>${esc(t)}</pre>`);
   }
-  if (ident.textes.facebook_commentaire) blocs.push(`<b>Premier commentaire Facebook</b> (hors GO : le circuit Buffer ne le publie pas — à poster à la main si souhaité) :\n<pre>${esc(ident.textes.facebook_commentaire)}</pre>`);
+  if (ident.textes.facebook_commentaire) blocs.push(`✍️ <b>À PUBLIER MANUELLEMENT (Muse) — premier commentaire Facebook</b>, sous le post une fois en ligne. Non publié par le circuit ; le post reste compréhensible sans lui. Texte exact à copier :\n<pre>${esc(ident.textes.facebook_commentaire)}</pre>`);
   blocs.push(`Valable jusqu’au ${esc(new Date(expire_at).toLocaleString('fr-FR', { timeZone: 'Europe/Paris', dateStyle: 'short', timeStyle: 'short' }))}. Un bouton = SON réseau, CE texte, CE visuel (tout changement l’annule). Sans GO, rien n’est publié. Revérifié avant l’envoi, avec délai d’annulation.${ident.revue_humaine ? '\n<b>Relecture humaine obligatoire</b> : prise de parole publique.' : ''}`);
   void sujet; void now;
   return regrouper(blocs);
@@ -77,25 +85,31 @@ export function messagesFond({ id8, comp, sujet, ident, expire_at, now }) {
 export async function proposerFond(deps) {
   const { port, now, log, ecrire } = deps;
   const territoire = deps.territoire ?? 'paris';
-  const bilan = { actif: false, sujets: 0, retenus: 0, proposees: 0, ecartes: [] };
+  const bilan = { actif: false, sujets: 0, retenus: 0, proposees: 0, ecartes: [], conserves: 0 };
   if (!actifFond(deps.env)) { log('fond : SNY_RELAIS_FOND ≠ 1 — circuit de fond inactif'); return bilan; }
-  if (!(await port.fondPossible())) { log('fond : migration 036 non appliquée — rien n’est proposé'); return bilan; }
+  if (!(await port.fondPossible())) { log('fond : migration 037 non appliquée — rien n’est proposé'); return bilan; }
   bilan.actif = true;
   const aujourdhui = jourParis(now);
   if (estJourDePause(now, deps.pauses)) { log(`fond : pause éditoriale (${aujourdhui}) — rien n’est proposé ; la matière trouvée sera réévaluée à la reprise`); bilan.pause = true; return bilan; }
-  if (deps.paris?.statut !== 'publie') { log('fond : matière du territoire non publiée — rien n’est proposé'); return bilan; }
+  if (deps.paris?.statut !== 'publie' && deps.ressources?.statut !== 'publie') { log('fond : aucune page éditoriale publiée — rien n’est proposé'); return bilan; }
   const props = await port.propositionsFond(new Date(now.getTime() - FENETRE_HISTORIQUE_J * 24 * HEURE));
-  // UNE passe de proposition par jour (la meilleure, plus une seconde distincte) ; jamais plus de 2 propositions de fond ouvertes à la fois.
+  // Anti-empilement, sans perte : au plus 2 propositions de fond ouvertes et 2 créées par jour ; une opportunité de plus reste dans le stock et sera réexaminée.
   const ouvertes = props.filter((p) => !p.decision && !p.resolution && new Date(p.expire_at) > now);
-  if (props.some((p) => jourParis(p.created_at) === aujourdhui) || ouvertes.length >= 2) { log(`fond : ${ouvertes.length >= 2 ? '2 propositions encore ouvertes' : 'propositions du jour déjà faites'} — aucune nouvelle (pas d’empilement)`); return bilan; }
+  const duJour = props.filter((p) => jourParis(p.created_at) === aujourdhui).length;
+  const max = Math.max(0, Math.min(MAX_FOND_OUVERTES - ouvertes.length, MAX_FOND_PAR_JOUR - duJour));
+  if (!max) { log(`fond : ${ouvertes.length} proposition(s) ouverte(s), ${duJour} créée(s) aujourd’hui — aucune nouvelle maintenant ; le stock est réexaminé au passage suivant`); return bilan; }
   const { publiees, dejaVues } = historiqueDe(props);
-  const sujets = sujetsDepuisMatiere({ paris: deps.paris, aujourdhui }).filter((s) => {
-    if (!dejaVues.has(s.empreinte)) return true;
-    bilan.ecartes.push({ id: s.id, motif: 'déjà proposé à l’identique sans GO (aucune relance)' }); return false;
+  const diffusions = diffusionsFond(await port.diffusionsRecentes(new Date(now.getTime() - FENETRE_HISTORIQUE_J * 24 * HEURE)));
+  const sujets = sujetsDepuisMatiere({ paris: deps.paris, ressources: deps.ressources, aujourdhui }).filter((s) => {
+    // Une proposition restée SANS GO (refusée ou expirée) n'ouvre aucun délai de diffusion, mais n'est pas renvoyée à l'identique avant le délai de sa nature (aucune relance).
+    const vu = dejaVues.get(s.empreinte);
+    if (!vu || (Date.parse(aujourdhui) - Date.parse(vu)) / 864e5 >= (DELAIS_REPRISE_J[s.nature] ?? FENETRE_HISTORIQUE_J)) return true;
+    bilan.ecartes.push({ id: s.id, motif: `déjà proposé à l’identique le ${vu} sans GO (aucune relance avant ${DELAIS_REPRISE_J[s.nature] ?? FENETRE_HISTORIQUE_J} jours)` }); return false;
   });
   bilan.sujets = sujets.length;
-  const sel = selectionnerDuJour(sujets, { aujourdhui, historique: publiees, muse: deps.muse, max: Math.max(0, 2 - ouvertes.length) });
+  const sel = selectionnerDuJour(sujets, { aujourdhui, historique: publiees, diffusions, muse: deps.muse, max });
   bilan.ecartes.push(...sel.ecartes);
+  bilan.conserves = sel.ecartes.filter((e) => e.conserve).length;
   bilan.retenus = sel.retenus.length;
   for (const e of bilan.ecartes) log(`· fond écarté ${e.id} : ${String(e.motif).slice(0, 160)}`);
   if (!ecrire) { for (const r of sel.retenus) log(`plan fond : ${r.sujet.id} (${r.q.type}, carte ${r.comp.cartes.portrait.famille}) — aucune écriture, aucun rendu, aucun message`); return bilan; }
@@ -104,15 +118,16 @@ export async function proposerFond(deps) {
     try {
       const portrait = await produireCarte(comp.cartes.portrait, territoire, deps.image);
       const paysage = comp.textes.x ? await produireCarte(comp.cartes.paysage, territoire, deps.image) : null;
-      const canaux = CANAUX_FOND.filter((k) => (k === 'x' ? !!paysage && !!comp.textes.x : !!comp.textes[k]));
+      const canaux = CANAUX_FOND.filter((k) => (k === 'x' ? !!paysage && !!comp.textes.x : !!comp.textes[k]) && (r.q.canaux ?? CANAUX_FOND).includes(k));
+      if (!canaux.length) { log(`· fond ${sujet.id} : aucun réseau éligible`); continue; }
       const ident = {
         sujet_id: sujet.id, territoire, categorie: sujet.categorie, empreinte_matiere: sujet.empreinte, angle: comp.qualification.angle, type: comp.qualification.type,
-        question: comp.qualification.questions[0] ?? null, revue_humaine: !!sujet.revue_humaine,
+        question: comp.qualification.questions[0] ?? null, revue_humaine: !!sujet.revue_humaine, nature: sujet.nature ?? null, canaux_eligibles: canaux,
         textes: { facebook: comp.textes.facebook, instagram: comp.textes.instagram, x: comp.textes.x, facebook_commentaire: comp.textes.facebook_commentaire },
         empreintes: comp.empreintes, images: { portrait, paysage }, storyboard: comp.storyboard, presentation: comp.presentation,
       };
       const expire_at = new Date(now.getTime() + VALIDITE_PROPOSITION_H * HEURE);
-      const prop = await port.creerProposition({ event_key: cleFond(sujet), case_id: caseIdFond(territoire), type_event: TYPE_FOND, identite: ident, texte_x: comp.textes.x, texte_facebook: comp.textes.facebook,
+      const prop = await port.creerProposition({ event_key: cleFond(sujet, r.q, aujourdhui), case_id: caseIdFond(territoire), type_event: TYPE_FOND, identite: ident, texte_x: comp.textes.x, texte_facebook: comp.textes.facebook,
         canaux_proposes: canaux, empreinte_x: comp.empreintes.x, empreinte_facebook: comp.empreintes.facebook, expire_at });
       if (!prop) { log(`· fond ${sujet.id} : déjà proposé (clé existante)`); continue; }
       const id8 = String(prop.proposal_id).slice(0, 8);
@@ -164,8 +179,9 @@ export async function publierFond(deps) {
   if (estJourDePause(now, deps.pauses) || estJourDePause(new Date(now.getTime() + delaiMin * 6e4), deps.pauses)) { log(`fond : pause éditoriale — ${aTraiter.length} GO en attente de la reprise, aucune publication`); bilan.attente = aTraiter.length; return bilan; }
   const aujourdhui = jourParis(now);
   const props = await port.propositionsFond(new Date(now.getTime() - FENETRE_HISTORIQUE_J * 24 * HEURE));
-  const sujets = sujetsDepuisMatiere({ paris: deps.paris, aujourdhui });
-  const diffusions = await port.diffusionsRecentes(new Date(now.getTime() - 24 * HEURE));
+  const sujets = sujetsDepuisMatiere({ paris: deps.paris, ressources: deps.ressources, aujourdhui });
+  const journal = await port.diffusionsRecentes(new Date(now.getTime() - FENETRE_HISTORIQUE_J * 24 * HEURE));
+  const diffusions = journal.filter((d) => now.getTime() - new Date(d.created_at).getTime() <= 24 * HEURE);
   for (const p of aTraiter) {
     bilan.go++;
     const id8 = String(p.proposal_id).slice(0, 8);
@@ -176,12 +192,13 @@ export async function publierFond(deps) {
       await alerter(`🛑 <b>GO de fond non exécuté</b> (${id8}) : ${esc(motif.replace(/^(obsolete|bloque): /, ''))}. Aucune publication. Le GO donné ne vaut plus.`);
       log(`· fond ${id8} : ${motif.slice(0, 160)}`);
     };
-    if (p.decided_at && pauseEntre(p.decided_at, now, deps.pauses)) { await fermer(MOTIF_GO_PAUSE); continue; }
+    if (p.decided_at && pauseEntre(p.decided_at, now, deps.pauses)) log(`· fond ${id8} : ${NOTE_GO_PAUSE}`);
     // Recontrôle de la matière : le sujet existe toujours, à l'identique, et sa composition redonne EXACTEMENT les textes et cartes validés.
     const sujet = sujets.find((s) => s.id === i.sujet_id);
     if (!sujet || sujet.empreinte !== i.empreinte_matiere) { await fermer('obsolete: la matière validée a changé depuis la proposition'); continue; }
     const { publiees } = historiqueDe(props, { sauf: p.proposal_id });
-    const q = qualifierSujet(sujet, { aujourdhui, historique: publiees, muse: deps.muse });
+    // Diffusions effectives AUTRES que celles de cette proposition (un premier réseau déjà parti ne rend pas le second inéligible).
+    const q = qualifierSujet(sujet, { aujourdhui, historique: publiees, diffusions: diffusionsFond(journal, { sauf: p.event_key }), muse: deps.muse });
     if (!q.ok) { await fermer(`bloque: ${q.motifs.join(' ; ')}`); continue; }
     if (q.report) { await fermer(`bloque: ${q.report}`); continue; }
     const comp = composerSujet(sujet, { aujourdhui, qualification: q });
@@ -190,6 +207,7 @@ export async function publierFond(deps) {
     const autorises = (p.canaux_autorises || []).filter((k) => CANAUX_FOND.includes(k) && (p.canaux_proposes || []).includes(k));
     let motif = null;
     for (const k of autorises) {
+      if (!(q.canaux ?? CANAUX_FOND).includes(k)) { motif = `bloque: ${NOM[k]} n’est plus éligible (délai de reprise non atteint sur ce réseau)`; break; }
       if (comp.empreintes[k] !== i.empreintes?.[k] || comp.textes[k] !== i.textes?.[k]) { motif = `obsolete: le texte ou le visuel validé a changé pour ${NOM[k]}`; break; }
       if (!deps.channelIds?.[k]) { motif = `bloque: canal ${NOM[k]} non configuré`; break; }
     }

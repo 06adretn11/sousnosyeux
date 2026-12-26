@@ -33,10 +33,22 @@ export const ANGLES = Object.freeze({
   A: 'mesure annoncée', B: 'demande de parents ou d’association', C: 'décision', D: 'financement ou recrutement autorisé', E: 'mesure déclarée mise en œuvre',
   F: 'premier bilan', G: 'réponse à un engagement antérieur', H: 'écart rapporté entre annonce et mise en œuvre', I: 'information indéterminée',
 });
-export const TYPES = Object.freeze({ actualite: 'actualité récente', fond: 'contenu de fond', reprise: 'reprise contextualisée', suivi: 'suivi d’engagement', reponse: 'nouvelle réponse documentée' });
+export const TYPES = Object.freeze({ actualite: 'actualité récente', fond: 'contenu de fond', reprise: 'reprise contextualisée', reprise_identique: 'reprise à l’identique d’un contenu pérenne', suivi: 'suivi d’engagement', reponse: 'nouvelle réponse documentée' });
+/**
+ * Délais EXPÉRIMENTAUX de reprise (arbitrage du 26/12/2026), en jours, comptés depuis la dernière diffusion EFFECTIVE sur CHAQUE réseau (jamais depuis une proposition).
+ * Ce sont des seuils, jamais des obligations : rien n'est reproposé du seul fait que le délai est atteint si le sujet n'est pas retenu par la sélection du jour.
+ * Sans délai (null) : une actualité ne revient qu'avec une évolution significative datée ; la reformuler reste interdit.
+ */
+export const DELAIS_REPRISE_J = Object.freeze({ contacts: 21, conseils: 21, association: 30, methodologie: 30, analyse: 30 });
+/** Une page dont la vérification date de plus de 90 jours n'est jamais reprise : contacts et liens doivent d'abord être revérifiés (verifie_le). */
+export const VALIDITE_MATIERE_J = 90;
+export const CANAUX_SOCIAUX = Object.freeze(['facebook', 'instagram', 'x']);
+/** Statuts d'un sujet Muse (donnée de campagne temporaire, data/social-calendrier-muse.json). Statut absent ou inconnu = incertain : alerte, jamais supposé publié. */
+export const STATUTS_MUSE = Object.freeze(['prevue', 'proposee', 'reportee', 'diffusee', 'annulee', 'incertain']);
 /** Répartition souple du fond (aucun quota bloquant) : sert seulement à départager deux sujets de fond. */
 export const MIX_FOND = Object.freeze({ analyse: 0.5, ressource: 0.25, acteurs: 0.25 });
 export const HASHTAGS = '#Paris #périscolaire';
+export const HASHTAGS_PARENTS = '#périscolaire #protectiondelenfance';
 
 /** Phrases fixes (liste fermée). Chacune décrit un travail visible sur le site ; aucune n'affirme un fait sur un tiers. */
 export const PHRASES_FIXES = Object.freeze({
@@ -53,6 +65,9 @@ export const PHRASES_FIXES = Object.freeze({
   apportTableau: 'Notre dossier Paris distingue les mesures annoncées des éléments de mise en œuvre disponibles.',
   apportRessource: 'Nous avons rassemblé ces contacts sur une seule page, avec leurs sources.',
   apportCitation: 'Nous relayons cette prise de parole avec sa source ; notre dossier Paris la replace à côté des engagements publiés.',
+  apportFiche: 'Nous avons rassemblé ces repères sur notre page Ressources pour les parents, avec leurs sources.',
+  apportAssociation: 'Nous présentons cette initiative sur notre page Ressources pour les parents ; la référencer ne fait pas d’elle un partenaire de SousNosYeux.',
+  piedFiche: 'Ressources parents · SousNosYeux',
   suivi: 'Notre suivi :', dossier: 'Le dossier Paris :', parents: 'Ressources pour les parents :',
 });
 const RE_FIXES_DYNAMIQUES = [/^Sources consultées le \d{1,2}(?:er)? \p{L}+ \d{4}\.$/u, /^Mise à jour de notre publication du \d{1,2}(?:er)? \p{L}+ \d{4}\.$/u, /^Notre publication du \d{1,2}(?:er)? \p{L}+ \d{4}$/u];
@@ -89,15 +104,17 @@ const RE_NOMBRE_COMPTE = /(?:plus de |près de |au moins )?(\d{1,3}(?:[  \u202F]
  * @returns {object[]} sujets
  */
 export function sujetsDepuisMatiere({ paris, ressources = null, aujourdhui }) {
-  if (!paris || paris.statut !== 'publie') return [];
-  const consulte = paris.verifie_le ?? null;
   const out = [];
-  for (const t of paris.tableau?.themes || []) { const s = sujetTheme(t, consulte); if (s) out.push(s); }
-  for (const i of paris.suivi?.items || []) { const s = sujetSuivi(i, consulte); if (s) out.push(s); }
-  for (const s of sujetsCitations(paris, consulte)) out.push(s);
-  const r = sujetContacts(paris, consulte); if (r) out.push(r);
+  if (paris?.statut === 'publie') {
+    const consulte = paris.verifie_le ?? null;
+    for (const t of paris.tableau?.themes || []) { const s = sujetTheme(t, consulte); if (s) out.push(s); }
+    for (const i of paris.suivi?.items || []) { const s = sujetSuivi(i, consulte); if (s) out.push(s); }
+    for (const s of sujetsCitations(paris, consulte)) out.push(s);
+    const r = sujetContacts(paris, consulte); if (r) out.push(r);
+  }
+  out.push(...sujetsRessources(ressources));
   for (const s of out) s.empreinte = sha({ id: s.id, segments: s.segments.map((x) => [x.texte, x.date, x.media]), question: s.questions, tampon: s.tampon }).slice(0, 16);
-  void ressources; void aujourdhui;
+  void aujourdhui;
   return out;
 }
 
@@ -128,7 +145,7 @@ function sujetTheme(t, consulte) {
   const auteurVille = /paris\.fr|Ville de Paris/i.test(src.media);
   const terme = v.statut === 'fait_selon_ville' ? 'FAIT' : v.statut === 'en_cours_selon_ville' ? 'EN COURS' : null;
   const tampon = terme && auteurVille && !mixte && datePoint(src.publie_le) ? { terme, attribution: `selon la Ville de Paris · ${datePoint(src.publie_le)}` } : null;
-  return { id: `paris/tableau/${slug(t.theme)}`, origine: 'tableau', territoire: 'paris', theme: t.theme, categorie: 'analyse', statut_ville: v.statut,
+  return { id: `paris/tableau/${slug(t.theme)}`, origine: 'tableau', territoire: 'paris', theme: t.theme, categorie: 'analyse', nature: 'analyse', statut_ville: v.statut,
     segments, questions, constats, tampon, destination: DESTINATIONS.paris, consulte, illustration: illustrationPour(t.theme) };
 }
 
@@ -145,7 +162,7 @@ function sujetSuivi(i, consulte) {
   }
   if (segments.length < 2) return null;
   const reste = i.reste ? phrases(i.reste) : [];
-  return { id: `paris/suivi/${slug(i.id)}`, origine: 'suivi', territoire: 'paris', theme: i.theme, categorie: 'analyse', segments,
+  return { id: `paris/suivi/${slug(i.id)}`, origine: 'suivi', territoire: 'paris', theme: i.theme, categorie: 'analyse', nature: 'analyse', segments,
     questions: reste.filter((x) => /\?$/.test(x)), constats: reste.filter((x) => !/\?$/.test(x)), tampon: null, destination: DESTINATIONS.paris, consulte,
     illustration: illustrationPour(i.theme) };
 }
@@ -174,9 +191,58 @@ function sujetContacts(paris, consulte) {
   const src = premiereSourceLibre(ville.sources);
   if (!src) return null;
   const autres = items.filter((x) => x !== ville && /^(17|112|119)$/.test(x.valeurs?.[0]?.texte ?? '')).slice(0, 2);
-  return { id: 'paris/ressource/contacts', origine: 'contacts', territoire: 'paris', theme: paris.contacts.titre, categorie: 'ressource',
+  return { id: 'paris/ressource/contacts', origine: 'contacts', territoire: 'paris', theme: paris.contacts.titre, categorie: 'ressource', nature: 'contacts',
     segments: [seg('contact', ville.libelle, src)], contacts: { ville, autres }, questions: [], constats: [], tampon: null, destination: DESTINATIONS.paris, consulte, illustration: null };
 }
+
+/**
+ * RESSOURCES POUR LES PARENTS (data/pages-editoriales/ressources-parents.json, statut publie) : lecture DIRECTE des blocs structurés de la page, sans
+ * interprétation de HTML. Contenus pérennes, jamais judiciaires : interlocuteurs, questions à poser, présentation d'initiatives (jamais présentées comme partenaires).
+ * Un élément `a_verifier` ou dont une source n'est pas librement lisible est écarté, comme pour la page Paris.
+ */
+function sujetsRessources(rp) {
+  if (!rp || rp.statut !== 'publie') return [];
+  const c = rp.verifie_le ?? null;
+  const ok = (x) => x && !x.a_verifier && (x.sources || []).every((s) => !s.acces);
+  const out = [];
+  const vq = rp.vers_qui;
+  if (vq?.situations?.length) {
+    const items = vq.situations.filter(ok).map((s) => {
+      const cs = (s.contacts || []).filter(ok);
+      return cs.length ? { titre: s.titre, texte: cs.map((k) => `${k.nom}${k.valeur ? ` : ${k.valeur}` : ''}${k.detail ? `${/^\p{Ll}/u.test(k.detail) && k.valeur ? ' ' : '. '}${sansPointFinal(k.detail)}` : ''}.`).join(' '), sources: cs.flatMap((k) => k.sources || []), contacts: cs } : null;
+    }).filter(Boolean);
+    out.push(sujetFiche({ id: 'parents/vers-qui', theme: vq.titre, nature: 'contacts', intros: [rp.urgence?.texte, vq.intro], items, notes: [], consulte: c, sources: [...(rp.urgence?.sources || []), ...items.flatMap((i) => i.sources)] }));
+  }
+  if (rp.themes?.items?.length) out.push(sujetFiche({ id: 'parents/cinq-questions', theme: rp.themes.titre, nature: 'conseils', intros: [rp.preparer?.intro], items: rp.themes.items.filter(ok), notes: [rp.themes.limite], consulte: c, sources: rp.vedette?.sources }));
+  const v = rp.vedette;
+  if (ok(v) && v.presentation) out.push(sujetFiche({ id: `parents/${slug(v.nom)}`, theme: v.titre, nature: 'association', intros: [], items: [{ titre: v.type, texte: v.presentation }, ...(v.grilles?.texte ? [{ titre: v.nom, texte: v.grilles.texte }] : [])], notes: [v.credit], consulte: c, sources: v.sources }));
+  const r = rp.parler?.ressource;
+  if (ok(r) && r.presentation) out.push(sujetFiche({ id: 'parents/parler-avec-son-enfant', theme: r.titre, nature: 'conseils', intros: [rp.parler.intro], items: [{ titre: r.type, texte: r.presentation }, ...(r.details || []).map((d) => ({ titre: null, texte: d }))], notes: [r.credit], consulte: c, sources: r.sources ?? rp.vedette?.sources }));
+  for (const a of (rp.complementaires?.items || []).filter(ok)) out.push(sujetFiche({ id: `parents/${slug(a.nom)}`, theme: a.nom, nature: 'association', intros: [rp.complementaires.intro], items: [{ titre: a.type, texte: a.texte }], notes: [], consulte: c, sources: a.sources }));
+  return out.filter(Boolean);
+}
+function sujetFiche({ id, theme, nature, intros, items, notes, consulte, sources }) {
+  const src = premiereSourceLibre(sources);
+  if (!src || !items?.length || !theme) return null;
+  const segments = [
+    ...intros.filter(Boolean).map((t) => seg('intro', t, src)),
+    ...items.map((it) => seg('fiche', it.texte, premiereSourceLibre(it.sources) ?? src, it.titre ? { acteur: it.titre } : {})),
+    ...notes.filter(Boolean).map((t) => seg('note', t, src)),
+  ];
+  return { id, origine: 'fiche', territoire: 'france', theme, categorie: nature === 'association' ? 'acteurs' : 'ressource', nature, segments,
+    annuaire: nature === 'contacts' ? items.flatMap((i) => i.contacts || []).filter((k) => k.valeur) : null, questions: [], constats: [], tampon: null,
+    destination: DESTINATIONS.parents, consulte, illustration: null };
+}
+
+/** Diffusions EFFECTIVES connues d'un sujet : journal des diffusions (ctx.diffusions), à défaut l'historique publié ; plus les sujets Muse marqués « diffusee ». */
+function diffusionsDuSujet(sujet, ctx) {
+  const out = ctx.diffusions ? ctx.diffusions.filter((d) => d.sujet_id === sujet.id).map((d) => ({ canal: d.canal, date: d.date, empreinte: d.empreinte ?? null, par: 'SNY' }))
+    : (ctx.historique || []).filter((h) => h.sujet_id === sujet.id).flatMap((h) => CANAUX_SOCIAUX.map((canal) => ({ canal, date: h.date, empreinte: h.empreinte ?? null, par: 'SNY' })));
+  for (const mu of ctx.muse || []) if (mu.statut === 'diffusee' && concerneMuse(mu, sujet) && RE_ISO.test(mu.date || '')) for (const canal of CANAUX_SOCIAUX) out.push({ canal, date: mu.date, empreinte: null, par: `Muse (sujet ${mu.sujet})` });
+  return out.filter((d) => RE_ISO.test(d.date || ''));
+}
+const concerneMuse = (mu, sujet) => (mu.themes || []).includes(sujet.theme) || (mu.sujets || []).includes(sujet.id);
+const plusJours = (iso, n) => new Date(Date.parse(`${iso}T12:00:00Z`) + n * 864e5).toISOString().slice(0, 10);
 
 // ---------------------------------------------------------------------
 // QUALIFICATION : angle et type, réponse éventuelle à la question, garde-fous. PURE.
@@ -244,39 +310,58 @@ export function qualifierSujet(sujet, ctx) {
       : der?.nature === 'mise_en_oeuvre' && RE_ECART.test(der.texte) ? 'H' : NATURE_ANGLE[der?.nature] ?? 'G';
     if (angle === 'C' && sujet.segments[0]?.role === 'demande') angle = 'G';           // décision qui répond à une demande publiée : réponse à un engagement antérieur
   } else if (sujet.origine === 'parole') angle = 'B';
-  else if (sujet.origine === 'contacts') angle = null;
+  else if (sujet.origine === 'contacts' || sujet.origine === 'fiche') angle = null;
   // Type
   let type = recent ? 'actualite' : 'fond';
   if (sujet.origine === 'suivi' && recent) type = reponse ? 'reponse' : 'suivi';
   if (sujet.origine === 'tableau' && reponse && recent) type = 'reponse';
-  // Reprise : même sujet déjà proposé — seule une information NOUVELLE (datée après la précédente proposition) la justifie. Reformuler n'est pas informer.
-  let reprise = null;
-  const prec = (ctx.historique || []).filter((h) => h.sujet_id === sujet.id).sort((a, b) => String(a.date).localeCompare(String(b.date))).slice(-1)[0];
-  if (prec) {
-    if (prec.empreinte === sujet.empreinte) motifs.push(`déjà proposé à l’identique le ${dateLongue(prec.date) ?? prec.date} (aucune information nouvelle)`);
+  // Reprise : comptée depuis la dernière diffusion EFFECTIVE (journal, ou Muse « diffusee »), réseau par réseau.
+  //  - un élément NOUVEAU (daté après cette diffusion) : reprise contextualisée « mise à jour de notre publication du … », sur tous les réseaux ;
+  //  - sinon, contenu pérenne : reprise À L'IDENTIQUE permise sur les seuls réseaux dont le délai de sa nature est atteint (la stabilité fait la valeur, aucune réécriture) ;
+  //  - sinon (actualité, prise de parole) : jamais ; la reformuler n'est pas informer.
+  let reprise = null, repriseIdentique = null, prochaine = null, canaux = [...CANAUX_SOCIAUX];
+  const alertes = [];
+  const diffs = diffusionsDuSujet(sujet, ctx);
+  if (diffs.length) {
+    const ref = diffs.map((d) => d.date).sort().at(-1);
+    const prec = (ctx.historique || []).filter((h) => h.sujet_id === sujet.id).sort((a, b) => String(a.date).localeCompare(String(b.date))).at(-1) ?? null;
+    const nouveaux = sujet.segments.filter((s) => RE_ISO.test(s.date || '') && s.date > ref && s.date <= aujourdhui);
+    const delai = DELAIS_REPRISE_J[sujet.nature] ?? null;
+    if (nouveaux.length) { reprise = { date_origine: ref, nouveaux, obsolete: prec?.question && !questions.includes(prec.question) ? prec.question : null, angle_origine: prec?.angle ?? null }; type = 'reprise'; }
+    else if (delai == null) motifs.push(`déjà diffusé le ${dateLongue(ref)} : ne revient qu’avec une évolution significative datée (aucune reformulation)`);
     else {
-      const nouveaux = sujet.segments.filter((s) => RE_ISO.test(s.date || '') && s.date > prec.date);
-      if (!nouveaux.length) motifs.push(`reprise sans élément nouveau depuis la proposition du ${dateLongue(prec.date) ?? prec.date} (reformulation)`);
+      const derniere = (k) => diffs.filter((d) => d.canal === k).map((d) => d.date).sort().at(-1) ?? null;
+      const ouvre = (k) => (derniere(k) ? plusJours(derniere(k), delai) : null);
+      canaux = CANAUX_SOCIAUX.filter((k) => !ouvre(k) || ouvre(k) <= aujourdhui);
+      if (!canaux.length) { prochaine = CANAUX_SOCIAUX.map(ouvre).sort()[0]; motifs.push(`contenu pérenne diffusé le ${dateLongue(ref)} : reprise possible à partir du ${dateLongue(prochaine)} (délai de ${delai} jours, seuil et non obligation)`); }
       else {
-        reprise = { date_origine: prec.date, nouveaux, obsolete: prec.question && !questions.includes(prec.question) ? prec.question : null, angle_origine: prec.angle ?? null };
-        type = 'reprise';
+        const modifie = diffs.some((d) => d.date === ref && d.empreinte && !String(sujet.empreinte).startsWith(String(d.empreinte).slice(0, 12)));
+        repriseIdentique = { derniere: ref, delai, canaux, par: [...new Set(diffs.map((d) => d.par))], modifie, diffuses: CANAUX_SOCIAUX.filter((k) => derniere(k)) };
+        type = 'reprise_identique';
       }
+      if (sujet.consulte && jours(sujet.consulte, aujourdhui) > VALIDITE_MATIERE_J) motifs.push(`page vérifiée le ${dateLongue(sujet.consulte)}, il y a plus de ${VALIDITE_MATIERE_J} jours : contacts et liens à revérifier avant toute reprise`);
     }
   }
-  // Coordination Muse (calendrier des vagues, visibilité partielle) : un sujet que Muse traite à ±3 jours est REPORTÉ ; déjà traité par Muse, il ne revient qu'avec un élément nouveau.
+  // Coordination Muse : donnée de CAMPAGNE (data/social-calendrier-muse.json), jamais codée dans le moteur. « diffusee » compte comme une diffusion (ci-dessus) ;
+  // « annulee » est ignorée ; prévue, proposée ou reportée à ±3 jours : REPORT ; plus tard : thème réservé au fond Muse ; date passée sans confirmation, ou statut
+  // inconnu : l'opportunité est CONSERVÉE avec une alerte de coordination — jamais supposée publiée.
   let report = null;
   for (const mu of ctx.muse || []) {
-    if (!(mu.themes || []).includes(sujet.theme) && !(mu.sujets || []).includes(sujet.id)) continue;
-    const ecart = jours(aujourdhui, mu.date);
-    if (Math.abs(ecart) <= 3) report = `sujet programmé par Muse le ${dateLongue(mu.date)} (sujet ${mu.sujet}, ${mu.titre}) : reporté pour éviter le doublon`;
+    if (!concerneMuse(mu, sujet)) continue;
+    const statut = STATUTS_MUSE.includes(mu.statut) ? mu.statut : 'incertain';
+    if (statut === 'annulee' || statut === 'diffusee') continue;
+    const date = statut === 'reportee' ? mu.nouvelle_date ?? null : mu.date;
+    if (statut === 'incertain' || !RE_ISO.test(date || '')) { alertes.push(`coordination Muse : sujet ${mu.sujet} (${mu.titre}) au statut ${statut === 'reportee' ? 'reporté sans nouvelle date' : 'inconnu'} — vérifier avec Muse avant tout GO`); continue; }
+    const ecart = jours(aujourdhui, date);
+    if (Math.abs(ecart) <= 3) report = `sujet ${statut === 'proposee' ? 'proposé' : statut === 'reportee' ? 'reporté' : 'prévu'} par Muse le ${dateLongue(date)} (sujet ${mu.sujet}, ${mu.titre}) : reporté pour éviter le doublon`;
     // Un contenu de FOND sur un thème que Muse traitera plus tard lui est laissé (l'actualité, elle, ne l'attend pas).
-    else if (ecart > 3 && type === 'fond') report = `thème réservé au sujet Muse ${mu.sujet} du ${dateLongue(mu.date)} (${mu.titre}) : un contenu de fond le doublerait`;
-    else if (ecart < -3 && !sujet.segments.some((s) => RE_ISO.test(s.date || '') && s.date > mu.date)) report = `déjà traité par Muse le ${dateLongue(mu.date)} (sujet ${mu.sujet}) sans élément nouveau depuis`;
+    else if (ecart > 3 && ['fond', 'reprise_identique'].includes(type)) report = `thème réservé au sujet Muse ${mu.sujet} du ${dateLongue(date)} (${mu.titre}) : un contenu de fond le doublerait`;
+    else if (ecart < -3) alertes.push(`coordination Muse : sujet ${mu.sujet} (${mu.titre}) prévu le ${dateLongue(date)}, diffusion non confirmée dans nos données — vérifier avec Muse avant tout GO (jamais supposé publié)`);
   }
   if (ctx.pause) report = report ?? 'pause éditoriale';
   if (!sujet.segments.length) motifs.push('aucun segment validé');
   if (sujet.origine === 'tableau' && !questions.length && !reponse && !constats.length && sujet.segments.length < 2) motifs.push('ni question, ni réponse, ni constat : apport insuffisant');
-  return { ok: !motifs.length, motifs, angle, type, declencheur, reponse, questions, constats, contredites, reprise, report };
+  return { ok: !motifs.length, motifs, angle, type, declencheur, reponse, questions, constats, contredites, reprise, reprise_identique: repriseIdentique, prochaine, canaux, alertes, report };
 }
 
 // ---------------------------------------------------------------------
@@ -296,6 +381,7 @@ function apportDe(sujet, q) {
   if (sujet.origine === 'tableau') return sujet.segments.some((s) => s.role === 'retour') ? PHRASES_FIXES.apportRapproche : PHRASES_FIXES.apportTableau;
   if (sujet.origine === 'parole') return PHRASES_FIXES.apportCitation;
   if (sujet.origine === 'contacts') return PHRASES_FIXES.apportRessource;
+  if (sujet.origine === 'fiche') return sujet.nature === 'association' ? PHRASES_FIXES.apportAssociation : PHRASES_FIXES.apportFiche;
   return null;
 }
 
@@ -310,6 +396,11 @@ function blocsLongs(sujet, q, nActeurs) {
     const { ville, autres } = sujet.contacts;
     b.push([`${ville.libelle} : ${ville.valeurs.map((v) => v.texte).join(' · ')} ${attr(sujet.segments[0])}.`]);
     for (const a of autres) b.push([`${a.libelle} : ${a.valeurs.map((v) => v.texte).join(' · ')}.`]);
+  } else if (sujet.origine === 'fiche') {
+    for (const s of sujet.segments.filter((x) => x.role === 'intro')) b.push([s.texte]);
+    b.push(sujet.segments.filter((x) => x.role === 'fiche').map((s) => (s.acteur ? `• ${s.acteur} — ${s.texte}` : `• ${s.texte}`)));
+    const notes = sujet.segments.filter((x) => x.role === 'note').map((s) => s.texte);
+    if (notes.length) b.push(notes);
   } else if (sujet.origine === 'suivi') {
     b.push([PHRASES_FIXES.etapes, ...sujet.segments.map(ligneEtape)]);
     if (q.constats.length) b.push([PHRASES_FIXES.reste, ...q.constats.filter((c) => !q.contredites.includes(c))]);
@@ -326,7 +417,7 @@ function blocsLongs(sujet, q, nActeurs) {
 
 function piedDe(sujet, reseau) {
   const lien = sujet.origine === 'contacts' ? DESTINATIONS.paris : sujet.destination;
-  const p = [`${PHRASES_FIXES.dossier} ${lien}`, PHRASES_FIXES.abonnement];
+  const p = [`${sujet.origine === 'fiche' ? PHRASES_FIXES.parents : PHRASES_FIXES.dossier} ${lien}`, PHRASES_FIXES.abonnement];
   if (reseau === 'facebook') p.push(PHRASES_FIXES.commentaire);
   return p;
 }
@@ -334,6 +425,7 @@ function piedDe(sujet, reseau) {
 /** Texte Instagram ou Facebook : accroche, faits attribués, apport SNY, question restante, renvoi, invitation à suivre, sources. Jamais coupé : on retire des acteurs, puis des compléments. */
 function composerLong(sujet, q, reseau) {
   const accroche = q.questions[0] ?? (sujet.origine === 'parole' || sujet.origine === 'contacts' ? null : sujet.theme);
+  const hashtags = sujet.origine === 'fiche' ? HASHTAGS_PARENTS : HASHTAGS;
   for (let nActeurs = 2; nActeurs >= 0; nActeurs--) {
     const paras = [];
     if (accroche) paras.push([accroche]);
@@ -344,7 +436,7 @@ function composerLong(sujet, q, reseau) {
     if (q.questions.length > 1) paras.push(q.questions.slice(1));
     paras.push(piedDe(sujet, reseau));
     if (sujet.consulte) paras.push([`Sources consultées le ${dateLongue(sujet.consulte)}.`]);
-    paras.push([HASHTAGS]);
+    paras.push([hashtags]);
     const texte = paras.map((p) => p.join('\n')).join('\n\n');
     if ([...texte].length <= LIMITE_IG) return { ok: true, texte, acteurs: nActeurs };
   }
@@ -370,17 +462,18 @@ function composerX(sujet, q) {
   // Suivi : X ne porte QUE l'étape la plus récente (celle qui justifie le post) ; une étape plus ancienne présentée seule serait un contresens d'actualité. Trop longue ⇒ X non proposé.
   if (sujet.origine === 'suivi') { const s = q.declencheur ?? sujet.segments.at(-1); variantesFait.push(`${dateLongue(s.date)} — ${s.acteur ?? s.media} : ${minusculeInitiale(sansPointFinal(s.texte))}.`); }
   if (sujet.origine === 'parole') variantesFait.push(`« ${sujet.citation.texte} » — ${sujet.citation.acteur} ${attr(sujet.segments[0])}.`);
+  if (sujet.origine === 'fiche') for (const s of sujet.segments.filter((x) => x.role === 'intro')) phrases(s.texte).forEach((p) => variantesFait.push(p));
   if (sujet.origine === 'contacts') { const { ville } = sujet.contacts; variantesFait.push(`${ville.libelle} : ${ville.valeurs.map((v) => v.texte).join(' · ')} ${attr(sujet.segments[0])}.`, `${ville.libelle} : ${ville.valeurs[0].texte} ${attr(sujet.segments[0])}.`); }
-  if (doc && sujet.origine !== 'suivi') {
+  if (doc && sujet.origine !== 'suivi' && sujet.origine !== 'fiche') {
     variantesFait.push(avecAttribution(doc));
     const ph = phrases(doc.texte);
     if (ph.length > 1 && !ph.slice(1).some((x) => RE_ABSENCE.test(x) || /\bpas\b|\bni\b|\bnon\b/.test(x))) variantesFait.push(avecAttribution(doc, ph[0]));
   }
-  const question = q.questions[0] ?? null;
+  const question = q.questions[0] ?? (sujet.origine === 'fiche' ? sujet.theme : null);
   const essais = [];
   for (const fait of variantesFait) {
     for (const avecQ of [true, false]) {
-      for (const pied of [`${PHRASES_FIXES.suivi} ${url}`, url]) {
+      for (const pied of [`${sujet.origine === 'fiche' ? PHRASES_FIXES.parents : PHRASES_FIXES.suivi} ${url}`, url]) {
         const lignes = [avecQ && question ? question : null, fait, sujet.origine === 'parole' ? PHRASES_FIXES.propos : null, pied].filter(Boolean);
         const t = lignes.join('\n');
         const n = poidsX(t);
@@ -394,10 +487,10 @@ function composerX(sujet, q) {
 
 /** Cartes (charte sny-v2) : diapositive principale (A illustrée ou C), carte détail (D), puis écrans de reel. Toutes ne montrent que des segments ou des libellés fixes. */
 function cartesDe(sujet, q) {
-  const kicker = `${sujet.territoire === 'paris' ? 'Paris' : sujet.territoire} / ${sujet.theme}`;
+  const kicker = sujet.origine === 'fiche' ? `Ressources parents / ${sujet.theme}` : `${sujet.territoire === 'paris' ? 'Paris' : sujet.territoire} / ${sujet.theme}`;
   const doc = sujet.segments.find((s) => s.role === 'document');
   const src = doc ?? q.declencheur ?? sujet.segments[0];
-  const pied = src?.media ? `${src.media} · ${datePoint(src.date) ?? ''}`.replace(/ · $/, '') : 'Dossier Paris · SousNosYeux';
+  const pied = sujet.origine === 'fiche' ? PHRASES_FIXES.piedFiche : src?.media ? `${src.media} · ${datePoint(src.date) ?? ''}`.replace(/ · $/, '') : 'Dossier Paris · SousNosYeux';
   const base = { gabarit: GABARIT_SNY, theme: 'papier', kicker, pied };
   const question = q.questions[0] ?? null;
   const ph1 = doc ? phrases(doc.texte) : [];
@@ -407,8 +500,16 @@ function cartesDe(sujet, q) {
   } else if (sujet.origine === 'contacts') {
     const { ville, autres } = sujet.contacts;
     principale = { ...base, famille: 'E', titre: sujet.theme, bande: { label: 'Ville de Paris', valeur: ville.valeurs[0].texte, sous: ville.valeurs[1]?.texte ?? null }, contacts: autres.map((a) => ({ label: a.libelle, valeur: a.valeurs.map((v) => v.texte).join(' ou ') })) };
+  } else if (sujet.origine === 'fiche' && sujet.annuaire?.length) {
+    const [k0, ...ks] = sujet.annuaire;
+    principale = { ...base, famille: 'E', titre: sujet.theme, bande: { label: k0.nom, valeur: k0.valeur, sous: null }, contacts: ks.slice(0, 3).map((k) => ({ label: k.nom, valeur: k.valeur })) };
+  } else if (sujet.origine === 'fiche') {
+    const fiches = sujet.segments.filter((s) => s.role === 'fiche' && !/…|\.\.\./.test(s.texte));
+    principale = { ...base, famille: 'C', titre: sujet.theme, lignes: fiches.slice(0, 3).map((s) => ({ label: s.acteur ?? null, texte: s.texte })) };
   } else if (q.reponse) {
-    principale = { ...base, famille: 'B', theme: 'noir', chiffre: { valeur: q.reponse.valeur, unite: q.reponse.unite }, chapo: q.reponse.segment.texte, question: question };
+    // Le pied attribue le CHIFFRE : source et date du segment qui le porte (jamais celles du document d'origine).
+    const sr = q.reponse.segment;
+    principale = { ...base, famille: 'B', theme: 'noir', pied: `${sr.media} · ${datePoint(sr.date) ?? ''}`.replace(/ · $/, ''), chiffre: { valeur: q.reponse.valeur, unite: q.reponse.unite }, chapo: sr.texte, question: question };
   } else if (sujet.origine === 'suivi') {
     principale = { ...base, famille: 'D', titre: sujet.theme, lignes: sujet.segments.slice(-3).map((s) => ({ label: dateLongue(s.date), texte: `${s.acteur} : ${minusculeInitiale(sansPointFinal(s.texte))}.` })) };
   } else if (sujet.illustration && question) {
@@ -417,12 +518,14 @@ function cartesDe(sujet, q) {
     principale = { ...base, famille: 'C', titre: question ?? sujet.theme, ...(sujet.tampon ? { tampon: sujet.tampon } : {}),
       lignes: [doc ? { label: LIBELLES_FIXES[1], texte: doc.texte } : null, q.constats[0] ? { label: LIBELLES_FIXES[2], texte: q.constats[0] } : null].filter(Boolean) };
   }
-  if (q.reprise) principale = { ...base, famille: 'G', titre: `Notre publication du ${dateLongue(q.reprise.date_origine)}`, lignes: [
+  if (q.reprise) principale = { ...base, famille: 'G', pied: PIED_COURT, titre: `Notre publication du ${dateLongue(q.reprise.date_origine)}`, lignes: [
     q.reprise.obsolete ? { label: LIBELLES_FIXES[3], texte: q.reprise.obsolete } : null,
     ...q.reprise.nouveaux.slice(-2).map((s) => ({ label: LIBELLES_FIXES[4], texte: avecAttribution(s) })),
     question ? { label: LIBELLES_FIXES[2], texte: question } : null].filter(Boolean) };
   // Carte détail (carrousel) : chronologie D pour un suivi, sinon document + question (C).
-  const detail = sujet.origine === 'suivi' || sujet.origine === 'contacts' || sujet.origine === 'parole' ? null
+  const fichesSuite = sujet.origine === 'fiche' ? sujet.segments.filter((s) => s.role === 'fiche' && !/…|\.\.\./.test(s.texte)).slice(sujet.annuaire?.length ? 0 : 3) : [];
+  const detail = sujet.origine === 'fiche' ? (fichesSuite.length ? { ...base, famille: 'C', titre: sujet.theme, lignes: fichesSuite.slice(0, 3).map((s) => ({ label: s.acteur ?? null, texte: s.texte })) } : null)
+    : sujet.origine === 'suivi' || sujet.origine === 'contacts' || sujet.origine === 'parole' ? null
     : { ...base, famille: 'C', titre: sujet.theme, ...(sujet.tampon && principale.famille !== 'A' && principale.famille !== 'C' ? { tampon: sujet.tampon } : {}),
       lignes: [doc ? { label: LIBELLES_FIXES[1], texte: doc.texte } : null, question ? { label: LIBELLES_FIXES[0], texte: question } : null].filter(Boolean) };
   // Écrans de reel (10–15 s, 3 temps, lisibles sans le son).
@@ -464,6 +567,7 @@ function autorisesDe(sujet, q, cartes) {
   if (sujet.tampon) { ajoute(sujet.tampon.terme); ajoute(sujet.tampon.attribution); }
   if (sujet.citation) { ajoute(sujet.citation.texte); ajoute(`${sujet.citation.acteur} · ${sujet.segments[0].media} · ${datePoint(sujet.segments[0].date)}`); }
   if (sujet.contacts) { const { ville, autres } = sujet.contacts; ville.valeurs.forEach((v) => ajoute(v.texte)); autres.forEach((x) => { ajoute(x.libelle); ajoute(x.valeurs.map((v) => v.texte).join(' ou ')); }); }
+  if (sujet.origine === 'fiche') { ajoute(`Ressources parents / ${sujet.theme}`); ajoute(PHRASES_FIXES.piedFiche); sujet.segments.forEach((s) => ajoute(s.acteur)); (sujet.annuaire || []).forEach((k) => { ajoute(k.nom); ajoute(k.valeur); }); }
   if (q.reponse) { ajoute(q.reponse.valeur); ajoute(q.reponse.unite); }
   if (q.reprise) ajoute(`Notre publication du ${dateLongue(q.reprise.date_origine)}`);
   void cartes;
@@ -493,18 +597,21 @@ export function composerSujet(sujet, ctx) {
 }
 
 function presentationDe(sujet, q, x, cartes) {
-  const pourquoi = q.type === 'reprise' ? `élément nouveau depuis notre publication du ${dateLongue(q.reprise.date_origine)}`
+  const ri = q.reprise_identique;
+  const pourquoi = q.type === 'reprise_identique' ? `contenu pérenne : dernière diffusion le ${dateLongue(ri.derniere)} (${ri.par.join(', ')}), délai de ${ri.delai} jours atteint sur ${ri.canaux.join(', ')} ; repris à l’identique, sa stabilité en fait la valeur`
+    : q.type === 'reprise' ? `élément nouveau depuis notre publication du ${dateLongue(q.reprise.date_origine)}`
     : q.type === 'actualite' || q.type === 'suivi' || q.type === 'reponse' ? `élément publié le ${dateLongue(q.declencheur?.date)} (${q.declencheur?.media}), il y a moins de ${FENETRE_ACTUALITE_J} jours`
       : 'contenu de fond (aucun élément de moins de 7 jours) : présenté comme tel, jamais comme une actualité';
   return {
-    titre: `${sujet.territoire === 'paris' ? 'Paris' : sujet.territoire} — ${sujet.theme}`,
+    titre: `${sujet.origine === 'fiche' ? 'Ressources parents' : sujet.territoire === 'paris' ? 'Paris' : sujet.territoire} — ${sujet.theme}`,
     pourquoi_aujourdhui: pourquoi,
     declencheur: q.declencheur ? `${q.declencheur.media}, ${dateLongue(q.declencheur.date)}` : null,
-    type: TYPES[q.type], angle: q.angle ? `${q.angle} — ${ANGLES[q.angle]}` : 'ressource pratique',
+    type: TYPES[q.type], angle: q.angle ? `${q.angle} — ${ANGLES[q.angle]}` : sujet.nature === 'association' ? 'présentation d’initiative' : sujet.nature === 'conseils' ? 'conseils aux parents' : 'ressource pratique',
     apport_sny: apportDe(sujet, q) ?? (q.reprise ? `mise à jour de notre publication du ${dateLongue(q.reprise.date_origine)}` : null),
     question: q.questions[0] ?? null, reponse: q.reponse ? avecAttribution(q.reponse.segment) : null,
-    nouveau: q.reprise ? `reprise contextualisée — publication d’origine du ${dateLongue(q.reprise.date_origine)} ; nouveau : ${q.reprise.nouveaux.map((s) => `${s.media} (${dateLongue(s.date)})`).join(', ')}${q.reprise.obsolete ? ` ; question devenue obsolète : « ${q.reprise.obsolete} »` : ''}` : 'nouveau',
-    reserves: [...(sujet.revue_humaine ? ['prise de parole publique : relecture humaine obligatoire avant tout GO'] : []), ...(q.contredites.length ? ['phrase d’absence retirée : l’information figure dans une autre source'] : []), ...(x.ok ? [] : x.motifs)],
+    nouveau: ri ? `reprise à l’identique — dernière diffusion le ${dateLongue(ri.derniere)}${ri.modifie ? ' ; la page a été mise à jour depuis' : ''}` : q.reprise ? `reprise contextualisée — publication d’origine du ${dateLongue(q.reprise.date_origine)} ; nouveau : ${q.reprise.nouveaux.map((s) => `${s.media} (${dateLongue(s.date)})`).join(', ')}${q.reprise.obsolete ? ` ; question devenue obsolète : « ${q.reprise.obsolete} »` : ''}` : 'nouveau',
+    reserves: [...(sujet.revue_humaine ? ['prise de parole publique : relecture humaine obligatoire avant tout GO'] : []), ...(q.alertes || []),
+      ...(ri ? [`reprise : avant GO, vérifier contacts et liens (page vérifiée le ${dateLongue(sujet.consulte) ?? '—'}), les publications déjà faites ou confiées à Muse, et l’intérêt de la reprise aujourd’hui ; un GO par réseau`] : []), ...(q.contredites.length ? ['phrase d’absence retirée : l’information figure dans une autre source'] : []), ...(x.ok ? [] : x.motifs)],
     destination: sujet.destination, illustration: cartes?.portrait?.illustration ? `illustration réutilisée : ${cartes.portrait.illustration}` : 'composition typographique (aucune illustration ne correspond au sens : opportunité à signaler à Muse)',
   };
 }
@@ -535,7 +642,7 @@ export function residu(texte, sujet, q) {
   if (sujet.contacts) { const { ville, autres } = sujet.contacts; morceaux.add(ville.libelle); ville.valeurs.forEach((v) => morceaux.add(v.texte)); autres.forEach((a) => { morceaux.add(a.libelle); a.valeurs.forEach((v) => morceaux.add(v.texte)); }); }
   for (const f of Object.values(PHRASES_FIXES)) morceaux.add(f);
   for (const u of [...Object.values(DESTINATIONS), ...sujet.segments.map((s) => s.url).filter(Boolean)]) morceaux.add(u);
-  morceaux.add(HASHTAGS); morceaux.add('Sources :'); morceaux.add('date non indiquée');
+  morceaux.add(HASHTAGS); morceaux.add(HASHTAGS_PARENTS); morceaux.add('Sources :'); morceaux.add('date non indiquée');
   if (q?.reprise) morceaux.add(`Mise à jour de notre publication du ${dateLongue(q.reprise.date_origine)}.`);
   if (sujet.consulte) morceaux.add(`Sources consultées le ${dateLongue(sujet.consulte)}.`);
   for (const m of [...morceaux].filter(Boolean).sort((a, b) => b.length - a.length)) t = t.split(m).join(' ');
@@ -556,18 +663,21 @@ export function verifierComposition(comp, sujet) {
   ok('X ≤ 280 caractères (comptage pondéré, URL = 23), jamais coupé', !comp.textes.x || poidsX(comp.textes.x) <= LIMITE_X, comp.textes.x ? poidsX(comp.textes.x) : '');
   ok('Instagram et Facebook ≤ 2200 caractères', [comp.textes.instagram, comp.textes.facebook].every((t) => [...t].length <= LIMITE_IG));
   ok('au plus deux hashtags par texte', textes.every((t) => (t.match(/(^|\s)#\p{L}/gu) || []).length <= MAX_HASHTAGS));
-  ok('aucun emoji, aucun « … »', textes.every((t) => !RE_EMOJI.test(t) && !/…|\.\.\./.test(t)));
+  const horsSegments = (t) => sujet.segments.reduce((a, s) => a.split(s.texte).join(' '), t);
+  ok('aucun emoji, aucun « … » hors citation exacte d’un segment', textes.every((t) => !RE_EMOJI.test(t) && !/…|\.\.\./.test(horsSegments(t))));
   const urls = textes.flatMap((t) => t.match(/https?:\/\/\S+/g) || []);
   const permises = new Set([...Object.values(DESTINATIONS), ...sujet.segments.map((s) => s.url).filter(Boolean)]);
   ok('liens : destinations SNY et sources citées seulement', urls.every((u) => permises.has(u)), urls.filter((u) => !permises.has(u)).join(' '));
   ok('liens des textes publiés : uniquement SousNosYeux (les sources vont en premier commentaire)', [comp.textes.instagram, comp.textes.facebook, comp.textes.x].filter(Boolean).every((t) => (t.match(/https?:\/\/\S+/g) || []).every((u) => u.startsWith(SITE))));
-  ok('chaque fait est attribué (média et date) dans les textes longs', sujet.origine === 'contacts' || sujet.segments.filter((s) => s.role !== 'retour' || comp.textes.instagram.includes(s.acteur)).every((s) => !comp.textes.instagram.includes(sansPointFinal(s.texte)) || comp.textes.instagram.includes(s.media)));
+  ok('chaque fait est attribué (média et date) dans les textes longs', sujet.origine === 'contacts' || sujet.origine === 'fiche' || sujet.segments.filter((s) => s.role !== 'retour' || comp.textes.instagram.includes(s.acteur)).every((s) => !comp.textes.instagram.includes(sansPointFinal(s.texte)) || comp.textes.instagram.includes(s.media)));
   ok('une réponse documentée remplace la question devenue obsolète', !q.reponse || ![comp.textes.instagram, comp.textes.facebook, comp.textes.x].filter(Boolean).some((t) => t.includes(sujet.questions[0])));
   ok('aucune phrase d’absence contredite par une autre source', !q.contredites.some((p) => textes.some((t) => t.includes(sansPointFinal(p)))));
   const cartes = [comp.cartes.portrait, comp.cartes.paysage, comp.cartes.detail, ...comp.cartes.reel].filter(Boolean);
   for (const k of cartes) { const v = verifierCarte(k, comp.autorises); ok(`carte ${k.famille}/${k.mise} : ${v.ok ? 'conforme' : 'non conforme'}`, v.ok, v.controles.filter((x) => !x.ok).map((x) => `${x.nom} ${x.detail}`).join(' ; ')); }
   ok('tampon de statut : seulement un statut déclaré par la Ville, périmètre clair, auteur et date', cartes.every((k) => !k.tampon || (sujet.tampon && k.tampon.terme === sujet.tampon.terme && ['fait_selon_ville', 'en_cours_selon_ville'].includes(sujet.statut_ville))));
   ok('prise de parole publique : marquée pour relecture humaine', sujet.origine !== 'parole' || (sujet.revue_humaine && comp.presentation.reserves.some((r) => /relecture humaine/.test(r))));
+  // Le premier commentaire (sources) est publié À LA MAIN : le post Facebook doit rester compréhensible s'il n'est pas encore visible.
+  ok('Facebook compréhensible sans le premier commentaire (aucun renvoi hors de la phrase fixe)', !/ci-dessous|en commentaire|voir commentaire/i.test(comp.textes.facebook.split(PHRASES_FIXES.commentaire).join('')));
   ok('cartes distinctes (aucun visuel identique répété)', new Set(cartes.map((k) => JSON.stringify(k))).size === cartes.length);
   return { ok: c.every((x) => x.ok), controles: c };
 }
@@ -575,7 +685,7 @@ export function verifierComposition(comp, sujet) {
 // ---------------------------------------------------------------------
 // SÉLECTION DU JOUR. PURE. Une meilleure proposition ; une seconde seulement si elle apporte une valeur distincte (autre catégorie ET autre famille de carte).
 // ---------------------------------------------------------------------
-const RANG_TYPE = { reponse: 0, actualite: 1, suivi: 1, reprise: 2, fond: 3 };
+const RANG_TYPE = { reponse: 0, actualite: 1, suivi: 1, reprise: 2, fond: 3, reprise_identique: 4 };
 /**
  * @param {object[]} sujets
  * @param {{aujourdhui:string, historique?:object[], muse?:object[], pause?:boolean, max?:number}} ctx
@@ -595,9 +705,13 @@ export function selectionnerDuJour(sujets, ctx) {
     if (!comp.ok) { ecartes.push({ id: s.id, motif: comp.motifs.join(' ; ') }); continue; }
     const v = verifierComposition(comp, s);
     if (!v.ok) { ecartes.push({ id: s.id, motif: `contrôleur : ${v.controles.filter((x) => !x.ok).map((x) => x.nom).join(' ; ')}` }); continue; }
+    // Réseaux réellement proposables : éligibles (délais) ET composables (X exige une variante ≤ 280). Aucun ⇒ écarté : un réseau sans format ne rend jamais un sujet éligible.
+    const canaux = (q.canaux ?? CANAUX_SOCIAUX).filter((k) => k !== 'x' || !!comp.textes.x);
+    if (!canaux.length) { ecartes.push({ id: s.id, motif: `aucun réseau proposable : délai de reprise non atteint là où le format existe${q.reprise_identique ? ` (dernière diffusion le ${dateLongue(q.reprise_identique.derniere)})` : ''}` }); continue; }
+    q.canaux = canaux;
     const deficit = (MIX_FOND[s.categorie] ?? 0) - parts[s.categorie] / total;     // fond : catégorie sous-représentée d'abord (souple)
     const dernier = recents.filter((h) => h.sujet_id === s.id).length;
-    prets.push({ sujet: s, q, comp, v, cle: [RANG_TYPE[q.type] ?? 9, q.type === 'fond' ? -deficit : 0, dernier, q.declencheur?.date ? -Date.parse(q.declencheur.date) : 0, s.id] });
+    prets.push({ sujet: s, q, comp, v, cle: [RANG_TYPE[q.type] ?? 9, ['fond', 'reprise_identique'].includes(q.type) ? -deficit : 0, dernier, q.declencheur?.date ? -Date.parse(q.declencheur.date) : 0, s.id] });
   }
   prets.sort((a, b) => { for (let i = 0; i < a.cle.length; i++) { if (a.cle[i] < b.cle[i]) return -1; if (a.cle[i] > b.cle[i]) return 1; } return 0; });
   const retenus = [];
@@ -609,7 +723,7 @@ export function selectionnerDuJour(sujets, ctx) {
     const memeDeclencheur = !!p.q.declencheur?.url && p.q.declencheur.url === r0.q.declencheur?.url;
     const distinct = p.comp.cartes.portrait.famille !== r0.comp.cartes.portrait.famille && p.sujet.theme !== r0.sujet.theme && !communes.length && !memeDeclencheur;
     if (retenus.length < (ctx.max ?? 2) && distinct) retenus.push(p);
-    else ecartes.push({ id: p.sujet.id, motif: retenus.length >= (ctx.max ?? 2) ? 'une meilleure proposition est déjà retenue aujourd’hui' : 'valeur trop proche de la proposition retenue (même famille de carte, même thème ou même source récente)' });
+    else ecartes.push({ id: p.sujet.id, conserve: true, motif: retenus.length >= (ctx.max ?? 2) ? 'conservé pour un prochain passage (au plus 2 propositions de fond ouvertes et 2 par jour)' : 'valeur trop proche de la proposition retenue (même famille de carte, même thème ou même source récente)' });
   }
   return { retenus, ecartes };
 }
