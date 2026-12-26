@@ -250,6 +250,9 @@ console.log('\nM. RACCORDEMENT 23/12 — pistes, veille, provenance, garde de co
   const m2 = await run({ texte: mi(), ports });
   const p1 = [...ports._pistes.values()];
   verifie('mesure institutionnelle (mairie + audit) ⇒ PISTE_A_QUALIFIER « MESURE_INSTITUTIONNELLE », aucune proposition', de(m1, 'MESURE001').destination === 'PISTE_A_QUALIFIER' && p1.length === 1 && p1[0].motif === 'MESURE_INSTITUTIONNELLE' && p1[0].emetteur.includes('repéré par Muse') && ports._propositions.size === 0, `${de(m1, 'MESURE001').destination} ${JSON.stringify(p1.map((p) => p.motif))}`);
+  // faux négatif du dépôt du 25/12 : acte judiciaire sur un animateur sans mot « violences » ⇒ dans le thème (le dépôt réel, qui porte une demande publique, devient une piste), jamais HORS_PERIMETRE
+  const an = await run({ texte: fichierDe([pub('ANIMLIB1', { synthese: "Selon le collectif, un deuxième animateur a été remis en liberté sous bracelet électronique ; trois écoles sont concernées ; le collectif demande des garanties concrètes et des actes au plus haut sommet de l'État.", etablissement: null, commune: null })]), originaux: {} });
+  verifie('animateur remis en liberté (aucun terme « violences ») ⇒ dans le thème (jamais HORS_PERIMETRE), aucune proposition', ['PISTE_A_QUALIFIER', 'POSITION_GENERALE'].includes(de(an, 'ANIMLIB1').destination) && an.ports._propositions.size === 0, de(an, 'ANIMLIB1').destination);
   verifie('rejeu du même dépôt : même permalien ⇒ DEJA_TRAITE, aucune piste ni notification en double', de(m2, 'MESURE001').destination === 'DEJA_TRAITE' && ports._pistes.size === 1, de(m2, 'MESURE001').destination);
   // écriture de piste en échec ⇒ non définitif (relu au passage suivant), jamais perdu
   const pe = mkPorts({ originaux: {} }); pe.ecrirePiste = async () => 'erreur';
