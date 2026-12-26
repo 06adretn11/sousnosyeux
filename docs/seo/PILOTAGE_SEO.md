@@ -7,7 +7,7 @@ Budget : moins de 10 minutes de pilotage par semaine pour Adrien, en plus des 30
 ## Règles
 
 1. **La doctrine éditoriale prime** (CLAUDE.md §4 ; méthodologie). On ne modifie jamais une fiche, un titre ou un wording pour répondre à une requête Google. Une évolution éditoriale suit le circuit habituel : proposition, GO, projection, vérification.
-2. **Pas de nouvelle infrastructure.** Les mesures passent par le job `mesure-seo` de `sny-controle.yml` (lundi 06:30 UTC) et par `scripts/seo/audit-servi.mjs`. On n'ajoute ni dashboard, ni cron, ni secret, sauf décision d'Adrien.
+2. **Pas de nouvelle infrastructure.** Les mesures passent par le job `mesure-seo` de `sny-controle.yml` (lundi 06:17 UTC depuis le 15/12 ; aussi déclenché par le Worker `sny-telegram`, voir `docs/referentiel/INCIDENT_RAPPORT_14_12.md`) et par `scripts/seo/audit-servi.mjs`. On n'ajoute ni dashboard, ni cron, ni secret, sauf décision d'Adrien.
 3. **Indexation.** On n'utilise pas l'API Indexing de Google, qui est réservée aux offres d'emploi et aux diffusions en direct, et on n'automatise aucune soumission. La routine fournit une liste courte d'URL justifiées, qu'Adrien soumet à la main avec l'outil d'inspection d'URL de GSC.
 4. **Données personnelles.** Les requêtes de recherche peuvent contenir des noms de personnes. Elles n'apparaissent donc jamais en clair dans un fichier versionné, un résumé de CI ou un rapport, puisque le dépôt est public. On publie seulement des décomptes, et les pages concernées, qui sont déjà publiques.
 5. **Distinguer** dans chaque rapport ce qui est **mesuré**, ce qui est **estimé** et ce qui est **indisponible**.
