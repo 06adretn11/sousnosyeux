@@ -85,6 +85,9 @@ const INSTAGRAM_PILOTE = A.includes('--instagram-pilote');
 //   --muse-originaux <fichier.json>  originaux des publications (rejeu : aucun appel Instagram) · --muse-budget <n>  appels Instagram de l'étape (défaut 6)
 //   --muse-jours <n>  jours d'archive relus à chaque passage (défaut 2, borné à 31) : les permaliens déjà traités sont reconnus par la mémoire, jamais retraités
 //                     (une fenêtre large rattrape un retard ou une panne sans rejeu manuel ; coût : un appel GitHub par jour lu)
+//   --muse-depuis <AAAA-MM-JJ>  rattrapage UNIQUE : tant que discovery_etat ne porte pas « muse:rattrapage:<date> », la fenêtre
+//                     est élargie jusqu'à cette date (31 jours max) ; la clé n'est consignée qu'après un passage sans
+//                     DEFAUT_RACCORDEMENT, puis la fenêtre nominale (--muse-jours) reprend d'elle-même
 const MUSE_INBOX = A.includes('--muse-inbox');
 // `rules` = déterministe local. Toute autre valeur = modèle OpenRouter.
 // Mesuré sur `docs/industrialisation/gold-set-v1.json` : rules 4/12,
@@ -790,6 +793,7 @@ if (MUSE_INBOX) {
 }
 
 async function etapeMuseInbox() {
+  let museRattrapage = null;
   const M = await import('./lib/muse-inbox.mjs');
   const S = await import('./lib/sources-suivies.mjs');
   const V = await import('./lib/veille-instagram.mjs');
@@ -811,7 +815,22 @@ async function etapeMuseInbox() {
     jours = [jourLocal];
     lire = async (j) => M.lireFichierLocal(readFileSync(resolve(ROOT, local), 'utf8'), `instagram/${j}.md`, val('--muse-commit'));
   } else {
-    jours = M.joursALire(maintenant, Math.min(Math.max(Number(val('--muse-jours')) || 2, 1), 31));
+    const nominal = Math.min(Math.max(Number(val('--muse-jours')) || 2, 1), 31);
+    let n = nominal;
+    // RATTRAPAGE UNIQUE (--muse-depuis AAAA-MM-JJ, audit du 26/12) : tant qu'il n'est pas consigné (discovery_etat « muse:rattrapage:<date> »), la fenêtre remonte
+    // jusqu'à cette date (31 jours au plus) ; ensuite, fenêtre nominale. La mémoire par permalien garantit qu'aucune publication n'est traitée deux fois.
+    const depuis = /^\d{4}-\d{2}-\d{2}$/.test(String(val('--muse-depuis') || '')) ? val('--muse-depuis') : null;
+    if (depuis) {
+      let fait = false;
+      try { fait = (await sql`select 1 from discovery_etat where cle = ${`muse:rattrapage:${depuis}`}`).length > 0; } catch { fait = false; }
+      if (!fait) {
+        const ecart = Math.floor((Date.parse(maintenant) - Date.parse(`${depuis}T00:00:00Z`)) / 864e5) + 1;
+        n = Math.max(nominal, Math.min(31, ecart));
+        museRattrapage = depuis;
+        console.log(`  Archive Muse : rattrapage depuis le ${depuis} (${n} jours lus)${ecart > 31 ? ` — ATTENTION : ${ecart - 31} jour(s) au-delà de la borne de 31 jours ne sont pas relus` : ''}`);
+      }
+    }
+    jours = M.joursALire(maintenant, n);
     lire = (j) => M.lireDepotMuse({ jour: j, jeton: process.env.SNY_MUSE_INBOX_TOKEN });
   }
   const enregs = await M.lireFichiersMuse({ jours, lire, maintenant });
@@ -845,6 +864,11 @@ async function etapeMuseInbox() {
     const jourEtat = new Date().toISOString().slice(0, 10);
     try { await sql`insert into discovery_etat (cle, valeur) values (${`muse:etat:${jourEtat}`}, ${`${R.etat}:lus=${R.signaux.length}:pistes=${R.pistes}:veilles=${R.veilles}`}) on conflict (cle) do update set valeur = excluded.valeur`; }
     catch { console.error('  ! archive Muse : état du passage non consigné'); }
+  }
+  // Rattrapage consigné seulement si TOUT a été lu et traité : un fichier en panne ou une piste non écrite le laisse ouvert (relu au passage suivant).
+  if (!DRY && museRattrapage && R.etat !== 'DEFAUT_RACCORDEMENT') {
+    try { await sql`insert into discovery_etat (cle, valeur) values (${`muse:rattrapage:${museRattrapage}`}, ${new Date().toISOString().slice(0, 10)}) on conflict (cle) do nothing`; console.log(`  Archive Muse : rattrapage depuis le ${museRattrapage} consigné — fenêtre nominale dès le prochain passage`); }
+    catch { console.error('  ! archive Muse : rattrapage non consigné (relu au passage suivant)'); }
   }
   F.muse_inbox = { version: R.version, fichiers: R.fichiers.map((f) => ({ chemin: f.chemin, commit: f.commit, sha256: f.sha256, resultat: f.resultat, motif: f.motif, statut_collecte: f.statut_collecte, comptes_inaccessibles: f.comptes_inaccessibles, corrections: f.corrections })), signaux: R.signaux.length, par_destination: R.par_destination,
     corrections_a_reexaminer: R.corrections_a_reexaminer, propositions_nouvelles: R.propositions_nouvelles, propositions_deja_presentes: R.propositions_deja_presentes, propositions_a_ecrire: R.propositions_a_ecrire, etat: R.etat, pistes: R.pistes, veilles: R.veilles };
