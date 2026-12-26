@@ -1,18 +1,22 @@
 # Pilotage Growth & SEO — sousnosyeux.org
 
-Sous-routine hebdomadaire (lundi) du pilote planifié `qgmc-pilote`, qui partage le créneau du lundi 08:40 et la méthode d'analyse avec QGMC. SNY garde **son dépôt, ses données, ses secrets, ses permissions et sa doctrine** : aucune donnée, aucun fichier, aucune clé n'est partagé entre les deux projets. Ce fichier est la source de référence de la sous-routine.
+Sous-routine **bihebdomadaire (lundi et jeudi)** du pilote planifié `qgmc-pilote`, qui partage ses créneaux de 08:40 et la méthode d'analyse avec QGMC. SNY garde **son dépôt, ses données, ses secrets, ses permissions et sa doctrine** : aucune donnée, aucun fichier, aucune clé n'est partagé entre les deux projets. Ce fichier est la source de référence de la sous-routine.
 
-Budget : moins de 10 minutes de pilotage par semaine pour Adrien, en plus des 30 minutes consacrées à QGMC.
+Rythme et budget (décision d'Adrien du 26/12/2026 : « accélérer, 2 routines par semaine », motivée par les premières réactions des acteurs de terrain qu'il a sollicités) :
+- lundi : passe de **mesure et de décision** (procédure du lundi) ;
+- jeudi : passe d'**action** (procédure du jeudi) ;
+- moins de **20 minutes** de pilotage par semaine pour Adrien sur SNY, en plus des 30 minutes consacrées à QGMC.
 
 ## Règles
 
 1. **La doctrine éditoriale prime** (CLAUDE.md §4 ; méthodologie). On ne modifie jamais une fiche, un titre ou un wording pour répondre à une requête Google. Une évolution éditoriale suit le circuit habituel : proposition, GO, projection, vérification.
-2. **Pas de nouvelle infrastructure.** Les mesures passent par le job `mesure-seo` de `sny-controle.yml` (lundi 06:30 UTC) et par `scripts/seo/audit-servi.mjs`. On n'ajoute ni dashboard, ni cron, ni secret, sauf décision d'Adrien.
+2. **Pas de nouvelle infrastructure.** Les mesures passent par le job `mesure-seo` de `sny-controle.yml` (lundi 06:30 UTC) et par `scripts/seo/audit-servi.mjs`. Le jeudi, la routine relance ce même workflow à la main avec `rapport_seul=true` : la mesure SEO tourne, mais aucun contrôle n'est exécuté et aucune alerte Telegram n'est possible. On n'ajoute ni dashboard, ni cron, ni secret, sauf décision d'Adrien.
 3. **Indexation.** On n'utilise pas l'API Indexing de Google, qui est réservée aux offres d'emploi et aux diffusions en direct, et on n'automatise aucune soumission. La routine fournit une liste courte d'URL justifiées, qu'Adrien soumet à la main avec l'outil d'inspection d'URL de GSC.
 4. **Données personnelles.** Les requêtes de recherche peuvent contenir des noms de personnes. Elles n'apparaissent donc jamais en clair dans un fichier versionné, un résumé de CI ou un rapport, puisque le dépôt est public. On publie seulement des décomptes, et les pages concernées, qui sont déjà publiques.
 5. **Distinguer** dans chaque rapport ce qui est **mesuré**, ce qui est **estimé** et ce qui est **indisponible**.
-6. **Au plus 3 actions par semaine et 2 décisions SNY** (4 au total dans le dossier commun). Le silence d'Adrien ne vaut jamais accord.
+6. **Au plus 3 actions et 2 décisions SNY par passe**, soit 6 actions par semaine (4 décisions au total dans le dossier commun de chaque créneau). Le silence d'Adrien ne vaut jamais accord.
 7. **Autorisations.** La routine peut préparer des diffs, ouvrir des PR et faire des vérifications en lecture. Elle ne peut pas, sans GO d'Adrien : fusionner, publier, envoyer un message, modifier un compte externe (GSC, Bing, Cloudflare, réseaux) ou ajouter un secret.
+8. **Relais de terrain.** Les acteurs de terrain (associations, collectifs, professionnels) sont le levier d'autorité du site. La routine peut repérer des relais, préparer des messages et des pages qui les citent (stratégie, étape 3), et suivre les retours. Elle n'envoie rien : chaque prise de contact reste un GO individuel d'Adrien, sur le message et le destinataire exacts. Le dépôt étant public, on n'y versionne que des **décomptes** (sollicités, réponses, relais publiés, liens obtenus) et des noms d'organisations qui ont déjà relayé publiquement. Aucun nom de personne ni aucune coordonnée n'est versionné.
 
 ## Procédure du lundi
 
@@ -27,6 +31,20 @@ Budget : moins de 10 minutes de pilotage par semaine pour Adrien, en plus des 30
    - La copier dans `docs/seo/rapports/AAAA-Sxx.md` via une PR documentaire `ops/seo-rapport-AAAA-Sxx` sur ce dépôt.
    - Ajouter une ligne au journal des KPI ci-dessous.
    - Le rapport QGMC ne contient qu'un renvoi d'une ligne vers ce rapport.
+
+## Procédure du jeudi
+
+Passe d'action. Elle ne remplace pas la mesure du lundi et n'ajoute pas de ligne au journal des KPI.
+
+1. **Mesure de contrôle.**
+   - `gh workflow run sny-controle.yml -R 06adretn11/sousnosyeux -f rapport_seul=true`, puis lire le job `mesure-seo` de ce run. Les fenêtres GSC sont glissantes : on les compare au lundi en le disant (« jeudi, 7 j glissants »).
+   - Audit local et recherche de relais, comme le lundi.
+2. **Suivre les décisions du lundi.** Vérifier en ligne ce qui a été mergé ou publié depuis, vérifier les URL soumises à la main, constater ce qui attend encore un GO.
+3. **Agir.** Au plus 3 actions nouvelles, en priorité :
+   - les pages de demande générique et les pages territoriales qui peuvent citer des acteurs de terrain (stratégie, étape 3) ;
+   - les messages de relais prêts à envoyer, un par destinataire, avec la page visée (GO individuel d'Adrien) ;
+   - les défauts techniques ou d'indexation avérés.
+4. **Restituer.** Section « SNY — Growth & SEO (jeudi) » du dossier du jeudi : actions faites avec leurs preuves, décisions (2 au plus), blocages. Copie dans `docs/seo/rapports/AAAA-Sxx-jeudi.md` via une PR documentaire `ops/seo-rapport-AAAA-Sxx-jeudi`. Le rapport QGMC ne contient qu'un renvoi d'une ligne.
 
 ## Stratégie d'impressions (décisions d'Adrien du 14/12/2026)
 
