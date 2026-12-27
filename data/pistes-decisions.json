@@ -1,0 +1,4 @@
+{
+  "_lisez_moi": "Décisions sur les pistes à qualifier (table pistes_a_qualifier). Une piste notifiée reste listée « ouverte » au rapport du lundi (§E2) tant qu'elle ne figure pas ici. ref = les 8 premiers caractères de la référence donnée dans le message Telegram ; decision = TRAITEE (rédigée ou rattachée : préciser la destination) ou REJETEE (motif obligatoire) ; le = AAAA-MM-JJ. Ne jamais recopier le contenu de la publication, ni de nom de personne mise en cause ou de nombre d'enfants. Une entrée invalide est ignorée et la piste reste ouverte.",
+  "decisions": []
+}

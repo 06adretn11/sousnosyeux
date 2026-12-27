@@ -226,6 +226,50 @@ export function pisteDuTexte({ doc, organisme, ctx }) {
 export const pisteId = (url, empreinte) => createHash('sha256').update(`${url}|${empreinte}`).digest('hex').slice(0, 16);
 
 // ---------------------------------------------------------------------
+// Suivi jusqu'à décision (26/12) : une piste notifiée reste OUVERTE tant que data/pistes-decisions.json ne la tranche pas.
+// Aucune table, aucun bouton : la décision est un fichier versionné (référence courte + décision + motif, jamais de contenu).
+// ---------------------------------------------------------------------
+/** Décision attendue par motif. Doctrine : une source officielle d'origine, lue, peut établir une décision ou une mesure institutionnelle ;
+ *  les faits allégués, procédures et mises en cause restent soumis aux exigences de presse habituelles. */
+export const DECISION_ATTENDUE = Object.freeze({
+  MESURE_INSTITUTIONNELLE: 'lire la source officielle d’origine (délibération, communiqué, arrêté) : si elle documente la décision ou sa mise en œuvre, la rédiger dans la destination — la presse n’est pas exigée pour un acte institutionnel ; sinon rejet motivé',
+  AFFAIRE_POSSIBLE_HORS_CARTE: 'chercher un article de presse qui nomme la structure : nouvelle affaire par Discovery, ou rejet motivé (le compte n’établit rien)',
+  ARTICLE_PRESSE_CITE: 'retrouver et lire l’article cité : il devient la preuve dans la destination, ou rejet motivé',
+  MOBILISATION_OU_DEMARCHE: 'mentionner la démarche datée dans la destination si une source lisible la rapporte, ou rejet motivé',
+  LETTRE_OU_DEMANDE_PUBLIQUE: 'citer la demande publique dans la destination si une source lisible la rapporte, ou rejet motivé',
+  APPEL_A_TEMOINS: 'rejet motivé, sauf affaire publiée concernée (la veille de l’affaire suffit)',
+  PLAINTE_ACCUEIL: 'chercher une source presse ou officielle sur l’accueil des plaintes : dossier de fond, ou rejet motivé',
+});
+const DOSSIER_PARIS = 'dossier « périscolaire parisien » (/territoires/paris/periscolaire/)';
+/** Destination éditoriale envisagée, par les mécanismes EXISTANTS : hub nommé, page Paris, Hub d'un territoire couvert, sinon dossier de fond ou revue. */
+export function destinationEnvisagee(p, { hubs = [] } = {}) {
+  if (p.hub_id) return `Hub ${p.hub_id}`;
+  const t = aplatir(String(p.territoire || '')).replace(/[^a-z0-9]+/g, '-');
+  if (/^paris\b|^paris-/.test(t) || t === 'paris') return DOSSIER_PARIS;
+  const hub = t && hubs.find((h) => h.startsWith(t) || t.startsWith(h.split('-')[0]));
+  if (hub) return `Hub ${hub}`;
+  if (t) return `hub à orienter (${p.territoire}) — aucun Hub ne couvre ce territoire`;
+  return p.motif === 'MESURE_INSTITUTIONNELLE' || p.motif === 'PLAINTE_ACCUEIL' ? 'dossier de fond national (réponses institutionnelles)' : 'revue humaine (aucun territoire dans le texte)';
+}
+/** Décisions versionnées. Entrée invalide ⇒ ignorée : la piste reste ouverte (fail closed, jamais « traitée » par défaut). */
+export function chargerDecisionsPistes(chemin = 'data/pistes-decisions.json') {
+  const m = new Map();
+  let brut; try { brut = JSON.parse(readFileSync(chemin, 'utf8')); } catch { return m; }
+  for (const d of Array.isArray(brut?.decisions) ? brut.decisions : []) {
+    if (!/^[0-9a-f]{8,16}$/.test(String(d?.ref || '')) || !['TRAITEE', 'REJETEE'].includes(d?.decision) || !String(d?.motif || '').trim() || !/^\d{4}-\d{2}-\d{2}$/.test(String(d?.le || ''))) continue;
+    m.set(d.ref.slice(0, 8), { decision: d.decision, motif: String(d.motif).slice(0, 200), le: d.le, destination: d.destination ? String(d.destination).slice(0, 120) : null });
+  }
+  return m;
+}
+/** Pistes notifiées et non tranchées, plus anciennes d'abord, avec destination et décision attendue (aucun contenu, aucune adresse). */
+export function pistesOuvertes(rows, decisions, { hubs = [] } = {}) {
+  return rows.filter((p) => p.envoyee_le && !decisions.has(String(p.piste_id).slice(0, 8)))
+    .sort((a, b) => String(a.decouvert_le).localeCompare(String(b.decouvert_le)))
+    .map((p) => ({ ref: String(p.piste_id).slice(0, 8), message_id: p.message_id ?? null, decouvert_le: String(p.decouvert_le).slice(0, 10), motif: /^[A-Z_]{3,40}$/.test(p.motif) ? p.motif : 'INCONNU',
+      destination: destinationEnvisagee(p, { hubs }), decision_attendue: DECISION_ATTENDUE[p.motif] || 'à qualifier, ou rejet motivé' }));
+}
+
+// ---------------------------------------------------------------------
 // Message groupé
 // ---------------------------------------------------------------------
 const esc = (s) => String(s ?? '').replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[c]);
@@ -255,7 +299,8 @@ export function composerPistes(pistes, { max = 8, maxChars = LONGUEUR_MESSAGE_MA
       `Signal : ${esc(MOTIFS[p.motif] || 'à qualifier')}.`,
       `Destination proposée : ${libelleDestination(p)}.`,
       ...(p.extrait ? [`« ${esc(couper(String(p.extrait).replace(/\s+/g, ' '), 240))} »`] : []),
-      `Source : <a href="${esc(p.url).replace(/"/g, '&quot;')}">publication du compte</a>`, ''].join('\n');
+      `Source : <a href="${esc(p.url).replace(/"/g, '&quot;')}">publication du compte</a>`,
+      ...(p.piste_id ? [`Réf. <code>${esc(String(p.piste_id).slice(0, 8))}</code> — reste ouverte au rapport du lundi tant qu’elle n’est pas tranchée dans data/pistes-decisions.json.`] : []), ''].join('\n');
   };
   let n = 0; let corps = '';
   const entete = (k) => `🔄 <b>MAINTENANCE</b> · 🧭 <b>PISTES À QUALIFIER</b> (${k}${entrees.length > k ? ` sur ${entrees.length}` : ''})\n\n`;

@@ -21,6 +21,8 @@ import { expliquer, cleMotif } from '../lib/motifs.mjs';
 import { DECIDEUR_MACHINE } from '../lib/decision-machine.mjs';
 import { cleEvenement } from '../lib/diffusion-sociale.mjs';
 import { typeEtapeRelayee } from '../lib/social-editorial.mjs';
+import { readdirSync } from 'node:fs';
+import { chargerDecisionsPistes, pistesOuvertes } from '../lib/pistes-a-qualifier.mjs';
 
 export const FENETRE = '7 days';
 const ETAPES = ['detectees', 'qualifiees', 'ecartees', 'proposees', 'approuvees', 'publiees', 'verifiees'];
@@ -118,7 +120,7 @@ export async function mesurer(sql) {
     motifs: { par_code: {}, par_classe: {}, sources: [] },
     qualite: { constats: null, par_regle: {}, recidives: null },
     dossiers: null,
-    muse: { jours: [], par_etat: {}, pistes_ecrites: null, pistes_muse: null, pistes_notifiees: null, pistes_en_attente: null, attente_max_jours: null, pistes_par_motif: {} },
+    muse: { jours: [], par_etat: {}, pistes_ecrites: null, pistes_muse: null, pistes_notifiees: null, pistes_en_attente: null, attente_max_jours: null, pistes_par_motif: {}, ouvertes: [], decisions: null },
     trous,
   };
   const F = sortie.flux;
@@ -483,8 +485,16 @@ export async function mesurer(sql) {
     if (r) Object.assign(sortie.muse, { pistes_ecrites: n(r.ecrites), pistes_muse: n(r.muse), pistes_notifiees: n(r.notifiees), pistes_en_attente: n(r.attente), attente_max_jours: n(r.attente_max) });
     const motifs = await lire(trous, 'pistes : motifs', () => sql`/* m:pistes_motifs */ select motif, count(*)::int n from pistes_a_qualifier where created_at > now() - ${FENETRE}::interval group by 1`);
     if (motifs) for (const x of motifs) if (/^[A-Z_]{3,40}$/.test(String(x.motif))) sortie.muse.pistes_par_motif[x.motif] = n(x.n);
+    // pistes OUVERTES : notifiées, pas encore tranchées dans data/pistes-decisions.json — visibles jusqu'à décision (aucune adresse, aucun contenu)
+    const notifiees = await lire(trous, 'pistes : ouvertes', () => sql`/* m:pistes_ouvertes */ select piste_id, message_id, decouvert_le::text decouvert_le, motif, territoire, hub_id, envoyee_le from pistes_a_qualifier where envoyee_le is not null`);
+    if (notifiees) {
+      const decisions = chargerDecisionsPistes();
+      let hubs = []; try { hubs = readdirSync('data/hub-matiere').filter((f) => /^[a-z0-9-]+\.json$/.test(f) && f !== 'isoles.json').map((f) => f.slice(0, -5)); } catch { hubs = []; }
+      sortie.muse.ouvertes = pistesOuvertes(notifiees, decisions, { hubs });
+      sortie.muse.decisions = decisions.size;
+    }
   }
-  trous.push('pistes : une piste notifiée n\'a pas d\'état « qualifiée » en base (notification sans bouton) — le stock dormant se lit par la revue humaine, pas par une mesure');
+  trous.push('pistes : la décision (traitée / rejetée) vit dans data/pistes-decisions.json, pas en base — une piste reste ouverte tant qu\'elle n\'y figure pas');
   trous.push('qualite.recidives : controle-productions ne journalise une clé qu’une fois (contrôle « deja » avant insertion) ; une récidive n’écrit rien — non mesurable depuis le journal');
   trous.push('qualite : seuls les défauts de SÛRETÉ visibles sur le site, dont l’alerte Telegram est partie, sont journalisés ; les constats édito et hors site ne vont qu’au résumé du job');
 

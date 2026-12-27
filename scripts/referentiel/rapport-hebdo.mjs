@@ -144,7 +144,10 @@ export function rapport({ reg = vue(), ecarts = verifier({}).ecarts, b = banc(),
     L.push(`- Passages Muse consignés (7 j) : ${joursMuse.length}/7 — ${joursMuse.length ? liste(mu.par_etat || {}) : '**aucun** : lecture non raccordée ou étape en panne (≠ « aucun signal »)'}`);
     if (joursMuse.length) L.push(`- Détail : ${joursMuse.map((j) => `${j.jour} ${j.etat} (lus ${nm(j.lus)}, pistes ${nm(j.pistes)}, veilles ${nm(j.veilles)})`).join(' · ')}`);
     L.push(`- Pistes écrites (7 j) ${nm(mu.pistes_ecrites)} dont Muse ${nm(mu.pistes_muse)} · notifiées (7 j) ${nm(mu.pistes_notifiees)} · **en attente de notification ${nm(mu.pistes_en_attente)}** (la plus ancienne : ${nm(mu.attente_max_jours)} j) · motifs : ${liste(mu.pistes_par_motif || {})}`);
-    L.push('- Une piste notifiée attend une qualification humaine (sans bouton) : la revue du lundi tranche celles de la semaine — source de presse trouvée, destination, ou abandon motivé.');
+    const ouv = mu.ouvertes || [];
+    L.push(`- **Pistes ouvertes (notifiées, non tranchées) : ${ouv.length}** · décisions consignées : ${nm(mu.decisions)} — une piste reste ici jusqu’à son entrée dans \`data/pistes-decisions.json\` (TRAITEE ou REJETEE, avec motif).`);
+    for (const p of ouv.slice(0, 25)) L.push(`  - \`${p.ref}\` · notifiée (message ${p.message_id ?? 'n/m'}) · découverte le ${p.decouvert_le} · ${p.motif} → **${p.destination}** — décision attendue : ${p.decision_attendue}`);
+    if (ouv.length > 25) L.push(`  - … et ${ouv.length - 25} autre(s), plus récentes.`);
   }
   L.push('');
 
