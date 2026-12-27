@@ -182,7 +182,8 @@ export function trouverChrome(env = process.env) {
 }
 const lancer = (bin, args) => new Promise((resolve, reject) => execFile(bin, args, { timeout: 90000, maxBuffer: 16 * 1024 * 1024, windowsHide: true }, (e, stdout) => (e ? reject(e) : resolve(String(stdout)))));
 
-/** @returns {Promise<{png:Buffer, fit:{k:number, contexte:boolean}}>}  throws Error si le texte ne tient pas, si le navigateur manque ou si le format est inattendu. */
+/** @returns {Promise<{png:Buffer, fit:{k:number, contexte:boolean, secours:boolean}}>}  throws Error si le texte ne tient pas (ou si des blocs se chevauchent), si le navigateur manque ou si le format est inattendu.
+ *  secours = disposition typographique de secours (illustration retirée faute de place sans chevauchement). */
 export async function rendreVisuel({ html, chrome = trouverChrome(), lancerImpl = lancer, env = process.env, largeur = LARGEUR, hauteur = HAUTEUR }) {
   if (!chrome) throw new Error('navigateur sans interface introuvable (SNY_CHROME_BIN)');
   const dir = mkdtempSync(join(tmpdir(), 'sny-ig-'));
@@ -194,14 +195,14 @@ export async function rendreVisuel({ html, chrome = trouverChrome(), lancerImpl 
     const url = pathToFileURL(page).href;
     const dom = await lancerImpl(chrome, [...base, '--virtual-time-budget=6000', '--dump-dom', url]);
     const m = /data-fit="([a-z]+)"/.exec(dom);
-    if (!m || m[1] !== 'ok') throw new Error(m?.[1] === 'debordement' ? 'le texte ne tient pas dans le gabarit au plus petit corps toléré : aucun visuel (jamais de texte coupé)' : 'mesure du gabarit impossible');
+    if (!m || m[1] !== 'ok') throw new Error(m?.[1] === 'debordement' ? `le texte ne tient pas dans le gabarit au plus petit corps toléré : aucun visuel (jamais de texte coupé)${/data-cause="([^"]+)"/.exec(dom)?.[1] ? ` — ${/data-cause="([^"]+)"/.exec(dom)[1]}` : ''}` : 'mesure du gabarit impossible');
     const k = Number(/data-k="([0-9.]+)"/.exec(dom)?.[1]);
-    const contexte = /data-ctx="oui"/.test(dom);
+    const contexte = /data-ctx="oui"/.test(dom), secours = /data-secours="sans-illustration"/.test(dom);
     await lancerImpl(chrome, [...base, '--virtual-time-budget=6000', `--screenshot=${sortie}`, url]);
     const png = readFileSync(sortie);
     const d = pngDimensions(png);
     if (!d || d.largeur !== largeur || d.hauteur !== hauteur) throw new Error(`format inattendu : ${d ? `${d.largeur}×${d.hauteur}` : 'pas un PNG'} (attendu ${largeur}×${hauteur})`);
-    return { png, fit: { k, contexte } };
+    return { png, fit: { k, contexte, secours } };
   } finally { rmSync(dir, { recursive: true, force: true }); }
 }
 

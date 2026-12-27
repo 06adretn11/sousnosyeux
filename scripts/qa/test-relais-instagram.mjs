@@ -604,5 +604,55 @@ console.log('\nK. Remplacement d’une proposition commune RÉCENTE (cas FR-2026
   }
 }
 
+// =====================================================================
+console.log('\nL. Changement de gabarit ig-v1 → sny-v2 (fusion PR 260) : comportement établi passage par passage (contre-recette du 27/12)');
+// =====================================================================
+// Une proposition « d'avant la fusion » est modélisée en lui donnant l'identité d'un visuel ig-v1 (gabarit, spécification et contenu antérieurs) ; le code fusionné compose en sny-v2.
+{
+  // Comme en production, la clé d'une proposition ig-v1 dérive de SON contenu (`#instagram:<empreinte ig-v1>`), distinct du contenu sny-v2.
+  const ancien = (w) => { const p = igProps(w)[0], ig = p.identite.canaux.instagram; ig.gabarit = 'ig-v1'; ig.spec_hash = 'ancien-spec-ig-v1'; ig.contenu = 'ancien-contenu-ig-v1'; p.event_key = p.event_key.replace(/#instagram:[0-9a-f]{8}$/, '#instagram:a1b2c3d4'); p.proposal_id = 'a1b2c3d4-0000-4000-8000-000000000000'; };
+  const T = (min) => new Date(now.getTime() + min * 6e4);
+  const expirer = (w, i, t) => w.port.decider(igProps(w)[i].proposal_id, { decision: 'EXPIREE', canaux: [], now: t, resolution: 'expiree' });
+  const passe = (w, t) => cycleInstagram(deps(w, t));
+  const base = async () => { const w = prepare(); await passe(w, now); ancien(w); return w; };
+  const etat = (w) => JSON.stringify({ props: igProps(w).map((p) => [p.identite.canaux.instagram.gabarit, p.decision, p.resolution?.slice(0, 16) ?? null]), posts: w.creations() });
+  {
+    const w = await base(); await passe(w, T(1)); const n1 = igProps(w).length; await passe(w, T(2));
+    verifie('L1. ig-v1 ouverte sans décision : 1er passage → rien de nouveau (en attente de clic) ; passage suivant → idem ; aucun post', n1 === 1 && igProps(w).length === 1 && !igProps(w)[0].decision && w.creations() === 0, etat(w));
+  }
+  {
+    const w = await base(); await expirer(w, 0, T(1)); await passe(w, T(2)); const n1 = igProps(w).length, nouv = igProps(w)[1], d1 = nouv?.decision ?? null;
+    await passe(w, T(3)); const n2 = igProps(w).length;
+    if (nouv) await expirer(w, 1, T(4)); await passe(w, T(5)); await passe(w, T(6));
+    verifie('L2. ig-v1 expirée AVANT la fusion : 1er passage → UNE reproposition sny-v2 (nouvelle clé, aucune décision) ; passage suivant → rien ; expirée à son tour → jamais reproposée (aucune boucle)',
+      n1 === 2 && nouv?.identite.canaux.instagram.gabarit === GABARIT_VISUEL && d1 === null && n2 === 2 && igProps(w).length === 2 && w.creations() === 0, etat(w));
+  }
+  {
+    const w = await base(); await passe(w, T(1)); const n0 = igProps(w).length; await expirer(w, 0, T(2)); await passe(w, T(3)); const n1 = igProps(w).length; await passe(w, T(4));
+    verifie('L3. ig-v1 expirée APRÈS la fusion : ouverte → rien ; après expiration → UNE reproposition sny-v2 ; passage suivant → rien (même issue que L2 : l’instant de l’expiration est indifférent)',
+      n0 === 1 && n1 === 2 && igProps(w).length === 2 && !igProps(w)[1].decision && w.creations() === 0, etat(w));
+  }
+  {
+    const w = await base(); await decisionIG(w, 'R', 0, T(1)); await passe(w, T(2)); await passe(w, T(3));
+    verifie('L4. ig-v1 explicitement refusée : 1er passage et suivants → jamais reproposée, aucun post (le refus est respecté)', igProps(w).length === 1 && igProps(w)[0].decision === 'REFUS' && w.creations() === 0, etat(w));
+  }
+  {
+    const w = prepare(); await passe(w, now); await decisionIG(w, 'I', 0, now); await passe(w, T(1)); const pub = w.creations('instagram'); ancien(w); await passe(w, T(2)); await passe(w, T(3));
+    verifie('L5. ig-v1 déjà publiée : 1er passage et suivants → jamais reproposée, aucune seconde publication', pub === 1 && w.creations('instagram') === 1 && igProps(w).length === 1, etat(w));
+  }
+  {
+    const w = await base(); await decisionIG(w, 'I', 0, T(1)); await passe(w, T(2));
+    const r1 = igProps(w)[0].resolution ?? '', n1 = igProps(w).length, alerte = w.telegram.some((m) => m.alerte && /GO Instagram non exécuté/.test(m.alerte));
+    await passe(w, T(3)); const n2 = igProps(w).length;
+    const rejoue = await decisionIG(w, 'I', 0, T(4)); await passe(w, T(5));
+    verifie('L6. GO donné sur ig-v1, non exécuté avant la fusion : 1er passage → GO refermé « obsolète » avec alerte, aucun post ; passage suivant → reproposition sny-v2 SANS décision ; l’ancien GO (même rejoué) n’autorise jamais le nouveau visuel',
+      /^obsolete/.test(r1) && alerte && n1 === 1 && n2 === 2 && rejoue.issue !== 'enregistree' && !igProps(w)[1].decision && igProps(w)[0].decision === 'GO_I' && w.creations() === 0, etat(w) + ' ' + JSON.stringify(rejoue.issue));
+  }
+  {
+    const w = await base(); await expirer(w, 0, T(1)); const tard = new Date(now.getTime() + 8 * 24 * H); await passe(w, tard); await passe(w, new Date(tard.getTime() + 6e4));
+    verifie('L7. ig-v1 expirée dont la source dépasse 7 jours : 1er passage et suivants → silence, jamais reproposée', igProps(w).length === 1 && w.creations() === 0 && (w.journal || []).some((l) => /SILENCE/.test(l) && /7 jours|récen|fraîch/i.test(l)), etat(w) + ' ' + (w.journal || []).filter((l) => /SILENCE/.test(l)).slice(-1));
+  }
+}
+
 console.log(ko ? `\n❌ ${ko} vérification(s) en échec` : '\n✅ relais Instagram : toutes les vérifications passent');
 process.exit(ko ? 1 : 0);

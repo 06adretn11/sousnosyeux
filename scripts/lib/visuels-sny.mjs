@@ -166,9 +166,10 @@ h1{margin:0;font:700 ${px(P ? 78 : R ? 104 : 100)}/1.08 'Playfair Display',serif
 h1 small{font:500 ${px(32)} 'DM Mono',monospace;color:${noir ? '#BFC5CC' : '#64748B'};letter-spacing:0;margin-left:14px;vertical-align:middle;white-space:nowrap;display:inline-block}
 .chapo{margin:0;font:700 ${px(P ? 44 : 40)}/1.28 'DM Sans',sans-serif}
 .q{margin:0;font:400 ${px(P ? 42 : 40)}/1.3 'DM Sans',sans-serif}
-.illus{position:relative;flex:1 1 auto;min-height:${px(P ? 260 : 330)};display:flex;align-items:center;justify-content:${P ? 'center' : 'center'}}
+/* L'illustration est dessinée DANS sa boîte (réduite si besoin, jamais agrandie au-delà de l'original), jamais par-dessus les blocs voisins (collision constatée le 27/12). */
+.illus{position:relative;flex:1 1 auto;min-height:${px(P ? 260 : 330)};overflow:hidden}
 ${P ? '.illus{flex:0 0 560px;height:100%}' : ''}
-.ill{max-width:100%;max-height:100%;object-fit:contain;mix-blend-mode:multiply;display:block}
+.ill{position:absolute;inset:0;width:100%;height:100%;object-fit:scale-down;mix-blend-mode:multiply;display:block}
 .tampon{position:absolute;right:${P ? '-6px' : '0'};top:${P ? '8%' : '24%'};transform:rotate(-8deg);border:${px(8)} solid #E63946;padding:${px(10)} ${px(26)} ${px(12)};color:#E63946;background:rgba(250,249,246,.0);display:flex;flex-direction:column;align-items:center;gap:${px(4)}}
 .tampon b{font-family:'DM Sans',sans-serif;font-weight:700;line-height:1;letter-spacing:.02em}
 .tampon small{font:500 ${px(19)}/1.2 'DM Mono',monospace;letter-spacing:.04em;text-transform:uppercase;text-align:center;max-width:${px(330)}}
@@ -210,22 +211,47 @@ footer .sig{display:flex;align-items:center;gap:22px;white-space:nowrap}footer .
 <footer><span class="pied" id="pied">${esc(s.pied)}</span><span class="sig"><i></i>${esc(s.signature ?? SIGNATURE)}</span></footer>
 </div>
 <script>
-// Paliers de corps (jamais de coupe) : le contexte facultatif est retiré le premier ; au plus petit corps, si un bloc dépasse encore (hauteur ou largeur), la carte est REFUSÉE.
+// Paliers de corps (jamais de coupe) : le contexte facultatif est retiré le premier. Une carte ne « tient » que si aucun texte ne déborde ET qu'aucun bloc visible (titre, tampon,
+// illustration telle que dessinée, textes, bande, en-tête) n'en chevauche un autre ni ne sort de sa zone. Si rien ne tient avec l'illustration, disposition de secours
+// typographique (illustration retirée, signalée dans data-secours) ; si rien ne tient encore au plus petit corps, la carte est REFUSÉE.
 (async () => {
   const D = document.documentElement, corps = document.getElementById('corps'), ctx = document.getElementById('ctx'), pied = document.getElementById('pied');
   try { await document.fonts.ready; } catch (e) {}
   await Promise.all([...document.images].map((i) => i.complete ? 0 : new Promise((r) => { i.onload = i.onerror = r; })));
   // Largeur : seuls les blocs de texte comptent (un tampon pivoté ou l'approche d'une capitale Playfair ne sont pas des débordements de texte).
   const deborde = (el) => el.scrollWidth > el.clientWidth + 3;
-  const tiens = () => corps.scrollHeight <= corps.clientHeight + 1 && ![...corps.querySelectorAll('p, h1, .tampon small')].some(deborde) && !deborde(pied)
-    && [...corps.querySelectorAll('.ill')].every((i) => i.clientHeight >= Math.min(i.naturalHeight, ${P ? 240 : 300}) * 0.92);
+  const visible = (el) => el.offsetParent !== null;
+  // Zone réellement dessinée d'une illustration (object-fit: scale-down dans sa boîte : jamais plus grande que l'original).
+  const vue = (i) => { const b = i.getBoundingClientRect(); if (!i.naturalWidth || !i.naturalHeight || !b.width || !b.height) return null; const r = i.naturalWidth / i.naturalHeight, w = Math.min(b.width, b.height * r, i.naturalWidth), h = w / r;
+    return { left: b.left + (b.width - w) / 2, right: b.left + (b.width + w) / 2, top: b.top + (b.height - h) / 2, bottom: b.top + (b.height + h) / 2 }; };
+  // Tampon : boîte non pivotée (la rotation de quelques degrés est absorbée par ses marges).
+  const boite = (el) => { if (!el.classList.contains('tampon')) return el.getBoundingClientRect(); const t = el.style.transform; el.style.transform = 'none'; const r = el.getBoundingClientRect(); el.style.transform = t; return r; };
+  const SEL = 'h1, p, .tampon, .bande, .statut';
+  const blocs = () => [...[...corps.querySelectorAll(SEL)].filter((el) => visible(el) && !el.parentElement.closest(SEL)).map((el) => ({ n: el.tagName.toLowerCase() + (el.className ? '.' + el.className : ''), r: boite(el) })),
+    ...[...corps.querySelectorAll('.ill')].filter(visible).map((i) => ({ n: 'illustration', r: vue(i) }))].filter((b) => b.r && b.r.right > b.r.left && b.r.bottom > b.r.top);
+  const recoupe = (a, b) => Math.min(a.right, b.right) - Math.max(a.left, b.left) > 1 && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 1;
+  const dehors = (r, z) => r.top < z.top - 1 || r.bottom > z.bottom + 1 || r.left < z.left - 1 || r.right > z.right + 1;
+  const collision = () => {
+    const z = corps.getBoundingClientRect(), bs = blocs(), tete = document.querySelector('header'), kicker = document.querySelector('.kicker'), logo = document.querySelector('.logo');
+    if (dehors(kicker.getBoundingClientRect(), tete.getBoundingClientRect()) || recoupe(kicker.getBoundingClientRect(), logo.getBoundingClientRect())) return 'en-tête';
+    for (const b of bs) if (dehors(b.r, z)) return b.n + ' hors zone';
+    for (let i = 0; i < bs.length; i++) for (let j = i + 1; j < bs.length; j++) if (recoupe(bs[i].r, bs[j].r)) return bs[i].n + ' / ' + bs[j].n;
+    return null;
+  };
+  const illustrationLisible = () => [...corps.querySelectorAll('.ill')].filter(visible).every((i) => { const v = vue(i); return !!v && v.bottom - v.top >= Math.min(i.naturalHeight, ${P ? 240 : 300}) * 0.92; });
+  let cause = null;
+  const tiens = () => { if (corps.scrollHeight > corps.clientHeight + 1) { cause = 'hauteur'; return false; } if ([...corps.querySelectorAll('p, h1, .tampon small')].some(deborde) || deborde(pied)) { cause = 'largeur'; return false; }
+    if (!illustrationLisible()) { cause = 'illustration trop petite'; return false; } cause = collision(); return !cause; };
   const echelles = ${JSON.stringify(['F', 'D', 'G'].includes(s.famille) ? [1.3, 1.2, 1.1, ...ECHELLES] : ECHELLES)};
-  for (const avecCtx of [true, false]) {
-    if (ctx) ctx.style.display = avecCtx ? '' : 'none';
-    if (!avecCtx && !ctx) break;
-    for (const k of echelles) { D.style.setProperty('--k', String(k)); if (tiens()) { D.dataset.fit = 'ok'; D.dataset.k = String(k); D.dataset.ctx = avecCtx && ctx && ctx.children.length ? 'oui' : 'non'; return; } }
+  for (const secours of ['non', 'sans-illustration']) {
+    if (secours !== 'non') { const ils = [...corps.querySelectorAll('.illus')]; if (!ils.length) break; for (const e of ils) e.style.display = 'none'; }
+    for (const avecCtx of [true, false]) {
+      if (ctx) ctx.style.display = avecCtx ? '' : 'none';
+      if (!avecCtx && !ctx) break;
+      for (const k of echelles) { D.style.setProperty('--k', String(k)); if (tiens()) { D.dataset.fit = 'ok'; D.dataset.k = String(k); D.dataset.ctx = avecCtx && ctx && ctx.children.length ? 'oui' : 'non'; D.dataset.secours = secours; return; } }
+    }
   }
-  D.dataset.fit = 'debordement';
+  D.dataset.fit = 'debordement'; D.dataset.cause = String(cause || '').replace(/[^a-zà-ÿ0-9 ./-]/gi, '');
 })();
 </script></body></html>`;
 }

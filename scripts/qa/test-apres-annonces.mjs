@@ -3,6 +3,7 @@
 //
 // 20 cas de la mission + cas limites, sur une matière FICTIVE au format de data/pages-editoriales/paris.json (aucun nom réel de personne, aucune base,
 // aucun navigateur, aucune publication) ; puis un essai à sec sur la matière RÉELLE (lecture seule) : chaque composition passe le contrôleur indépendant.
+// Exception : la section V rend réellement les cartes (Chrome sans interface, local) quand un navigateur est présent — collisions entre blocs, secours et refus.
 // Le circuit de fond est exercé de bout en bout avec des doubles (port, Telegram, Buffer, hébergement) : proposition, GO par réseau, recontrôle, envoi.
 // =====================================================================
 import { readFileSync } from 'node:fs';
@@ -11,7 +12,7 @@ import { sujetsDepuisMatiere, qualifierSujet, composerSujet, verifierComposition
 import { proposerFond, publierFond, controlerCadenceFond, historiqueDe, boutonsFond, diffusionsFond, cleFond, PARE_FEU_FOND_PAR_JOUR, TYPE_FOND } from '../lib/relais-fond.mjs';
 import { estJourDePause, pauseEntre, chargerPauses, NOTE_GO_PAUSE } from '../lib/pauses-sociales.mjs';
 import { verifierCarte, htmlCarte, LIBELLES_FIXES } from '../lib/visuels-sny.mjs';
-import { empreinteSpec, specVisuel, GABARIT_VISUEL, GABARIT_HISTORIQUE } from '../lib/instagram-visuel.mjs';
+import { empreinteSpec, specVisuel, GABARIT_VISUEL, GABARIT_HISTORIQUE, rendreVisuel, trouverChrome } from '../lib/instagram-visuel.mjs';
 import { poidsX } from '../lib/social-editorial.mjs';
 
 let echecs = 0, total = 0;
@@ -415,6 +416,40 @@ console.log('\n— Matière RÉELLE (data/pages-editoriales/paris.json, lecture 
   }
   const sources = JSON.stringify(sujetsDepuisMatiere({ paris, aujourdhui: '2026-12-23' }).flatMap((s) => s.segments.map((x) => x.url)));
   verifie('R. aucune source à accès partiel ou transmise (Le Parisien / Le Monde marquées « acces ») n’est utilisée', !/leparisien\.fr|lemonde\.fr/.test(sources));
+}
+
+// ---------------------------------------------------------------------
+console.log('\nV. Collisions du gabarit sny-v2 (contre-recette du 27/12 : loupe et adultes recouvrant le texte explicatif)');
+// ---------------------------------------------------------------------
+// Les deux cartes constatées, figées (même texte, même illustration) : le test ne dépend pas d'une évolution de la matière.
+{
+  const pied = 'paris.fr — tableau de bord · 16.10.2026';
+  const RECRUTEMENT = { gabarit: 'sny-v2', theme: 'papier', kicker: 'Paris / Contrôles au recrutement', pied, famille: 'A', mise: 'portrait', illustration: 'loupe-ecole',
+    titre: 'Quels intervenants seront couverts par le décret d’application, avec quelle fréquence effective, et à partir de quand ?', tampon: { terme: 'FAIT', attribution: 'selon la Ville de Paris · 16.10.2026' },
+    chapo: 'Contrôle préalable à tout recrutement (casier judiciaire, fichiers spécialisés, signalements) déclaré fait.' };
+  const FORMATION = { gabarit: 'sny-v2', theme: 'papier', kicker: 'Paris / Formation et effectifs', pied, famille: 'A', mise: 'portrait', illustration: 'tutorat',
+    titre: 'Combien de vacataires effectivement contractualisés, de postes pourvus, de professionnels formés ?',
+    chapo: 'Formation des nouveaux animateurs déclarée faite ; formation continue et renfort sur les temps du midi et de la sieste indiqués en cours.' };
+  const h = htmlCarte(RECRUTEMENT);
+  verifie('V1. l’illustration est dessinée DANS sa boîte (position absolue, réduite si besoin, jamais agrandie), la boîte ne laisse rien dépasser', /\.ill\{position:absolute;inset:0;width:100%;height:100%;object-fit:scale-down/.test(h) && /\.illus\{[^}]*overflow:hidden/.test(h) && !/\.ill\{max-width:100%;max-height:100%/.test(h));
+  verifie('V2. une carte n’est acceptée que sans chevauchement entre blocs visibles (titre, tampon, illustration dessinée, textes, en-tête), pas seulement sans débordement ; secours typographique puis refus',
+    /cause = collision\(\)/.test(h) && /const SEL = 'h1, p, \.tampon, \.bande, \.statut'/.test(h) && /'sans-illustration'/.test(h) && /D\.dataset\.fit = 'debordement'/.test(h));
+  const chrome = trouverChrome();
+  if (!chrome) console.log('  ⏭️  V3–V6 non exécutés : navigateur sans interface absent sur ce poste (exécutés en CI, où Chrome est présent)');
+  else {
+    const rendre = async (html) => { try { return { r: await rendreVisuel({ html, chrome, largeur: 1080, hauteur: 1350 }) }; } catch (e) { return { e: e.message }; } };
+    for (const [nom, spec] of [['contrôles au recrutement', RECRUTEMENT], ['formation et effectifs', FORMATION]]) {
+      const x = await rendre(htmlCarte(spec));
+      verifie(`V3. rendu réel « ${nom} » (collision du 26/12) : accepté sans chevauchement, illustration conservée, corps ≥ 0,85`, !!x.r && !x.r.fit.secours && x.r.fit.k >= 0.85, x.e ?? JSON.stringify(x.r?.fit));
+    }
+    const decale = await rendre(h.replace('</style>', '.chapo{position:relative;top:-200px}</style>'));
+    verifie('V4. texte explicatif remonté sur l’illustration (chevauchement invisible pour les contrôles de hauteur et de largeur) → jamais accepté avec l’illustration : disposition de secours signalée',
+      !!decale.r && decale.r.fit.secours === true, decale.e ?? JSON.stringify(decale.r?.fit));
+    const impossible = await rendre(h.replace('</style>', '.chapo{position:relative;top:-640px}</style>'));
+    verifie('V5. chevauchement qui persiste sans illustration (texte sur le titre) → carte REFUSÉE, aucun visuel', !!impossible.e && /ne tient pas/.test(impossible.e), JSON.stringify(impossible.r?.fit));
+    const enorme = await rendre(htmlCarte({ ...RECRUTEMENT, titre: [RECRUTEMENT.titre, RECRUTEMENT.titre, RECRUTEMENT.titre].join(' ') }));
+    verifie('V6. titre trop long même au plus petit corps toléré → carte REFUSÉE (jamais tronquée)', !!enorme.e && /ne tient pas/.test(enorme.e), JSON.stringify(enorme.r?.fit));
+  }
 }
 
 console.log(`\n${total - echecs}/${total} vérifications passent`);

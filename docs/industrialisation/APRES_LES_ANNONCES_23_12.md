@@ -148,5 +148,35 @@ Détail complet : `docs/industrialisation/APRES_LES_ANNONCES_SIMULATIONS_26_12.m
 - **(a) GO fusion** de la nouvelle charte sny-v2 (actualité N + X paysage), des pauses (GO conservés), du contrôle « en vol », et du code de fond **inerte**. Préalable recommandé : lancer l'action `etat` sur la branche (K.5).
 - **(b) GO activation du moteur de fond** : action `appliquer-migration-037` (sny-diffusion), puis variable `SNY_RELAIS_FOND = 1` — à décider après (a) et l'observation d'un passage réel ; mettre à jour les statuts Muse au fil des vagues.
 
+### K.7 Contre-recette indépendante du 27/12
+
+**Collisions graphiques (bloquant, corrigé à la source).** Deux cartes portrait en collision ont été constatées dans les PNG originaux : la loupe sur le texte explicatif de « contrôles au recrutement », et les adultes sur celui de « formation et effectifs ».
+- *Cause* : dans la famille A, l'illustration avait `max-height:100%` dans une boîte sans hauteur définie. Elle gardait donc sa taille naturelle et débordait sur le texte suivant. Le contrôle mesurait l'image elle-même, pas l'espace qui lui était réservé, et le débordement de hauteur ne voyait rien.
+- *Correctif générique* (`scripts/lib/visuels-sny.mjs`) : l'illustration est dessinée **dans** sa boîte (`position:absolute`, `object-fit:scale-down`), réduite si nécessaire, jamais agrandie au-delà de l'original.
+- *Contrôle de chevauchement* : une carte n'est acceptée que si aucun bloc visible n'en chevauche un autre ni ne sort de sa zone. Sont contrôlés le titre, le tampon (boîte non pivotée), l'illustration telle que dessinée, les textes, la bande, le kicker de l'en-tête face au logo, et le pied (débordement). Ce contrôle s'ajoute aux contrôles de hauteur et de largeur.
+- *Paliers et repli* : les paliers de corps sont inchangés (au plus petit, 0,72). Si rien ne tient avec l'illustration, la carte passe en **disposition de secours typographique** (illustration retirée, `fit.secours`). Si rien ne tient encore, elle est **refusée** : aucun visuel, jamais de texte coupé. Aucune exception par sujet.
+- *Tests* : `test-apres-annonces.mjs` section V, en rendu réel quand Chrome est présent, donc en CI. V1 et V2 vérifient la structure. V3 vérifie que les deux cartes constatées sont acceptées sans secours avec un corps ≥ 0,85. V4 vérifie qu'un texte remonté sur l'illustration, invisible aux contrôles de hauteur et de largeur, déclenche le secours. V5 vérifie qu'un chevauchement qui persiste conduit au refus. V6 vérifie qu'un titre trop long est refusé.
+- *Galerie régénérée* (71 rendus du moteur, portrait, détail, paysage X et Reel) : aucun refus, aucune disposition de secours. Les rendus modifiés sont listés dans la restitution.
+
+**Repropositions Instagram au passage ig-v1 → sny-v2 (établi par tests, aucun changement de code).** Voir `test-relais-instagram.mjs` section L. Une proposition « d'avant la fusion » y porte une identité ig-v1, comme en base.
+
+| Cas | 1er passage après fusion | Passage suivant |
+|---|---|---|
+| L1. ig-v1 ouverte, sans décision | rien de nouveau (attend le clic) | idem |
+| L2. expirée **avant** la fusion | **une** reproposition sny-v2, sans décision | rien ; si elle expire à son tour, jamais reproposée |
+| L3. expirée **après** la fusion | ouverte : rien ; après expiration : **une** reproposition sny-v2 | rien |
+| L4. refusée (REFUS) | jamais reproposée | jamais |
+| L5. déjà publiée | jamais reproposée, aucune seconde publication | idem |
+| L6. GO donné, non exécuté | GO refermé « obsolète » avec alerte, aucun post | reproposition sny-v2 sans décision ; l'ancien GO, même rejoué, ne vaut jamais pour elle |
+| L7. source de plus de 7 jours | silence | silence |
+
+L'instant de l'expiration est indifférent : laisser expirer avant la fusion n'évite **pas** la reproposition unique. Seul un **REFUS** l'évite. *Correction* : le contrôle du 26/12 affirmait le contraire, à tort. Ce comportement est conforme à l'arbitrage du 27/12 : une reproposition unique pour une proposition sans décision restée éligible, le refus respecté, pas de publication dupliquée, et un ancien GO qui n'autorise jamais un nouveau visuel.
+
+**Accroche sociale (diagnostic seulement, non implémenté).** Le titre d'une carte de fond reprend la `question` de la page, rédigée pour le web. Elle cumule souvent plusieurs questions : recrutement (3), formation et effectifs (3), information des familles, prévention et organisation.
+- *Piste* : un champ facultatif `accroche_sociale` par thème ou item, dans `paris.json` et `ressources-parents.json`, rédigé et approuvé avec la page.
+- *Usage* : le moteur le prendrait en priorité pour le titre, à défaut la question actuelle. L'accroche entrerait dans l'empreinte du sujet, ce qui provoquerait une reprise « modifiée » et invaliderait tout GO antérieur.
+- *Contrôles* : une seule question terminée par « ? », sans chiffre ni fait absent des segments, autorisée par le contrôleur au même titre que les libellés.
+- *Coût* : une vingtaine de lignes dans `apres-annonces.mjs` et des tests. Aucune infrastructure, aucune réécriture automatique.
+
 ---
 *Sécurité* : aucun secret, aucune donnée personnelle dans les journaux ou le code ; aucun accès réseau nouveau (rendu local, hébergement et Buffer existants) ; rien au démarrage ; aucune élévation de privilèges.
