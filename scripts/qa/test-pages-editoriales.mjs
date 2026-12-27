@@ -215,15 +215,23 @@ if (fs.existsSync('web/dist/index.html') && !fs.existsSync('web/dist/brouillons'
   });
 }
 // Profil P (référentiel 1.3) : aucun moteur social ne lit les pages éditoriales pérennes ; leur publication ne déclenche aucune proposition.
-t('pages pérennes non branchées au social : relais, diffusion, Instagram, Telegram et workflows sociaux ignorent ces pages', () => {
+// P9 (référentiel 1.4, mission « Après les annonces » du 23/12, à valider à la fusion) : UNE exception nommée — le relais de fond (relais-fond.mjs, branché par
+// diffuser-social.mjs) lit la matière PUBLIÉE comme contenu de fond, derrière SNY_RELAIS_FOND=1, migration 037 et un GO par réseau. Aucun autre moteur.
+const LECTEURS_P9 = new Set(['scripts/lib/relais-fond.mjs', 'scripts/diffuser-social.mjs']);
+t('pages pérennes non branchées au social : relais, diffusion, Instagram, Telegram et workflows sociaux ignorent ces pages (seule exception : le relais de fond P9)', () => {
   const moteurs = ['scripts/diffuser-social.mjs', 'scripts/banc-social.mjs', 'scripts/alerte-porte-sociale.mjs', 'scripts/telegram-v0.mjs',
     ...fs.readdirSync('scripts/lib').filter((f) => /social|relais|diffusion|instagram|buffer|reel/i.test(f)).map((f) => `scripts/lib/${f}`),
     ...fs.readdirSync('.github/workflows').filter((f) => /social|diffusion|instagram|relais/i.test(f)).map((f) => `.github/workflows/${f}`)];
   assert.ok(moteurs.length >= 6, `moteurs trouvés : ${moteurs.length}`);
   for (const f of moteurs.filter((x) => fs.existsSync(x))) {
     const s = src(f);
-    for (const motif of ['pages-editoriales', '/ressources/parents', '/territoires/paris/', 'territoires/paris"']) assert.ok(!s.includes(motif), `${f} lit ${motif}`);
+    for (const motif of ['pages-editoriales', '/ressources/parents', '/territoires/paris/', 'territoires/paris"']) assert.ok(!s.includes(motif) || (LECTEURS_P9.has(f) && motif === 'pages-editoriales'), `${f} lit ${motif}`);
   }
+  // Règle exécutée = règle documentée (P9) : le lecteur ne charge QUE les deux pages nommées au référentiel.
+  const lues = [...src('scripts/diffuser-social.mjs').matchAll(/pages-editoriales\/([a-z0-9-]+\.json)/g)].map((m) => m[1]).sort();
+  assert.deepEqual(lues, ['paris.json', 'ressources-parents.json'], `pages lues : ${lues}`);
+  const ref = src('docs/referentiel/REFERENTIEL_EDITORIAL.md');
+  assert.ok(/\| P9 \|[^\n]*GO d'Adrien du 26\/12\/2026[^\n]*paris\.json[^\n]*ressources-parents\.json/.test(ref), 'P9 : GO et pages lues documentés');
 });
 // Build de revue présent : le hub Paris dit l'appel de Titon.
 if (fs.existsSync('web/dist/brouillons/territoires/paris/index.html')) {
