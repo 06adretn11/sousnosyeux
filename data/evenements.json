@@ -267,6 +267,19 @@
         "libelle": "Selon la presse, la collectivité a annoncé un plan d’action pour renforcer l’encadrement des enfants.",
         "realisation": "annoncée",
         "source": null
+      },
+      {
+        "event_id": "e38c90d0-b0fd-4b1d-a61f-7e15aad2a7ce",
+        "date": null,
+        "type": "mesure_procédurale",
+        "statut": null,
+        "libelle": "Selon la presse, la personne mise en cause a été placée en détention provisoire.",
+        "realisation": "réalisée",
+        "source": {
+          "media": "Sud Ouest",
+          "url": "https://www.sudouest.fr/landes/tarnos/landes-l-animateur-de-tarnos-place-en-detention-provisoire-apres-sa-mise-en-examen-pour-viols-et-agressions-sexuelles-29856804.php",
+          "publie_le": "2026-07-08"
+        }
       }
     ],
     "FR-2026-0133": [
