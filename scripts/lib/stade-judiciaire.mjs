@@ -20,9 +20,9 @@ const ADMINISTRATIVE = /enquetes?\s+(?:administrative|interne|disciplinaire)s?|a
 const ACTE = /garde a vue|gardee? a vue|interpell\w+|perquisition\w*|information judiciaire|juge d'instruction|deferre\w*|ecroue\w*|incarcere\w*|detention provisoire|controle judiciaire/;
 const AUTORITE = /parquet|procureur|procureure|police|gendarmerie|brigade|commissariat|justice|magistrat|saisi/;
 
-const RANG = { 'plainte': 1, 'enquête': 2, 'mise en examen': 3, 'procès': 4, 'condamnation non définitive': 5, 'condamnation définitive': 5, 'relaxe / non-lieu / classement': 5 };
+const RANG = { 'plainte': 1, 'enquête': 2, 'mise en examen': 3, 'procès': 4, 'condamnation non définitive': 5, 'condamnation définitive': 5, 'relaxe / non-lieu / classement': 5, 'alternative aux poursuites': 5 };
 /** Stades publiables : une procédure policière ou judiciaire existe (plainte seule : non). */
-export const STADES_PUBLIABLES = new Set(['enquête', 'mise en examen', 'procès', 'condamnation non définitive', 'condamnation définitive', 'relaxe / non-lieu / classement']);
+export const STADES_PUBLIABLES = new Set(['enquête', 'mise en examen', 'procès', 'condamnation non définitive', 'condamnation définitive', 'relaxe / non-lieu / classement', 'alternative aux poursuites']);
 export const stadePubliable = (statut) => STADES_PUBLIABLES.has(statut);
 
 /** Stade le plus avancé QUE LES CITATIONS ÉTABLISSENT (une citation = une phrase de presse). null si aucune procédure n'est citée. */

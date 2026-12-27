@@ -52,7 +52,8 @@ if (avant) log(`AVANT : ${JSON.stringify(avant)}`);
 const lecture = p.instructions.filter((i) => /^\s*select\b/i.test(i));
 const ecritures = p.instructions.filter((i) => !/^\s*select\b/i.test(i));
 const kindsNouveaux = ecritures.map((i) => kindsAjoutes(String(i).replace(/\s+/g, ' ').trim())).find(Boolean) ?? null;
-const definition = async () => (await sql`select pg_get_constraintdef(oid) d from pg_constraint where conname = 'telegram_journal_kind_check'`)[0]?.d ?? '(absente)';
+// Définition relue avant/après l'essai : contrainte de kind ET valeurs de l'enum statut_judiciaire (deux exceptions fermées, voir lib/correction-donnees.mjs).
+const definition = async () => `${(await sql`select pg_get_constraintdef(oid) d from pg_constraint where conname = 'telegram_journal_kind_check'`)[0]?.d ?? '(absente)'} · statut_judiciaire ${(await sql`select enum_range(null::statut_judiciaire)::text r`)[0]?.r ?? '?'}`;
 if (p.resume.schema) {
   let conforme = true;
   const d0 = await definition();

@@ -15,6 +15,7 @@ export const TYPE_ADMIS = {
   'condamnation non définitive': ['décision'],
   'condamnation définitive': ['décision'],
   'relaxe / non-lieu / classement': ['décision'],
+  'alternative aux poursuites': ['décision'],
 };
 
 /**

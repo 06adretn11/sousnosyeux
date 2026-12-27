@@ -206,7 +206,7 @@ export const acteprimaire = (liste) => (liste.length ? liste[0] : null);
 // ---------------------------------------------------------------------
 export const STADE_ETAT = {
   'à qualifier': 0, plainte: 1, 'enquête': 2, 'mise en examen': 3, 'procès': 4,
-  'condamnation non définitive': 5, 'relaxe / non-lieu / classement': 5,
+  'condamnation non définitive': 5, 'relaxe / non-lieu / classement': 5, 'alternative aux poursuites': 5,
   'condamnation définitive': 6,
 };
 
@@ -228,6 +228,7 @@ export const BOOSTERS = {
   'condamnation non définitive': ['appel', 'fait appel', 'cour d\'appel', 'cassation', 'condamnation confirmée', 'définitive'],
   'relaxe / non-lieu / classement': ['appel', 'fait appel', 'parquet', 'cour d\'appel', 'cassation', 'nouvelle plainte', 'réouverture'],
   'condamnation définitive': ['incarcéré', 'libéré', 'FIJAIS', 'détention'],
+  'alternative aux poursuites': ['réouverture', 'nouvelle plainte', 'poursuites engagées', 'renvoyé', 'cité à comparaître'],
   'à qualifier': ['enquête', 'plainte', 'mis en examen', 'condamné', 'procès'],
 };
 

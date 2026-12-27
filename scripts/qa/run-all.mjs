@@ -188,6 +188,11 @@ export const ETAPES = [
     bloquant: true,
   },
   {
+    nom: 'Alternative aux poursuites — statut générique ni condamnation ni relaxe : carte, filtres, fiche, Hubs, méthodologie, migrations 038/039, matière Étuz',
+    script: 'scripts/qa/test-alternative-poursuites.mjs',
+    bloquant: true,
+  },
+  {
     nom: 'Nouveau Hub actionnable (PRÉPARER LE HUB → dossier consultable, rejeu sans doublon, rien publié) · « À lire aussi » = piste, jamais preuve (article lié, date, portée)',
     script: 'scripts/qa/test-hub-et-pistes.mjs',
     bloquant: true,

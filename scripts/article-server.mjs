@@ -24,7 +24,7 @@ const HAS_LLM = ANTHROPIC_KEY.length > 10;
 // --- Enums du projet (pour le prompt LLM) ---
 const ENUMS = {
   type_affaire: ['viol', 'agression sexuelle', 'atteinte sexuelle', 'images pédocriminelles', 'violences sexuelles', 'mixte', 'à qualifier'],
-  statut_judiciaire: ['plainte', 'enquête', 'mise en examen', 'procès', 'condamnation non définitive', 'condamnation définitive', 'relaxe / non-lieu / classement', 'à qualifier'],
+  statut_judiciaire: ['plainte', 'enquête', 'mise en examen', 'procès', 'condamnation non définitive', 'condamnation définitive', 'relaxe / non-lieu / classement', 'alternative aux poursuites', 'à qualifier'],
   statut_des_faits: ['allégué', 'retenu par jugement non définitif', 'établi judiciairement', 'non établi', 'mixte'],
 };
 

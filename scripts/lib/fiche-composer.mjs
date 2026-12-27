@@ -56,7 +56,7 @@ const recaser = (s) => s.replace(/^(Selon [^,]{1,60}, )(\S[\s\S]*)$/, (_, a, b) 
 const MOIS_FR = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'];
 const dateFr = (iso) => { const m = /^(\d{4})-(\d{2})(?:-(\d{2}))?$/.exec(iso || ''); if (!m) return null; return `${m[3] ? `${Number(m[3])} ` : ''}${MOIS_FR[Number(m[2]) - 1]} ${m[1]}`; };
 
-export const RANG = { plainte: 1, 'enquête': 2, 'mise en examen': 3, 'procès': 4, 'condamnation non définitive': 5, 'condamnation définitive': 5, 'relaxe / non-lieu / classement': 5 };
+export const RANG = { plainte: 1, 'enquête': 2, 'mise en examen': 3, 'procès': 4, 'condamnation non définitive': 5, 'condamnation définitive': 5, 'relaxe / non-lieu / classement': 5, 'alternative aux poursuites': 5 };
 const SUJET_INSTITUTIONNEL = /^(selon|d['’]après|le tribunal|la cour|le parquet|la procureure|le procureur|le rectorat|la rectrice|le recteur|l['’]académie|la mairie|le maire|la ville|le conseil|l['’]établissement|l['’]inspection|le ministère|le ministre|la ministre|la direction|le juge|la juge|les juges|le département|la préfecture|le préfet|la préfète|l['’]enseignement|la justice)\b/i;
 // « le document indique que » n'est pas une attribution : on ne garde que le média. Un reproche fait à une institution (« n'a engagé aucune poursuite ») n'est jamais écrit comme un
 // fait établi : il est TOUJOURS attribué au média, même quand le sujet est une institution.
@@ -331,7 +331,10 @@ export function composer({ c, extractions, aujourdhui = new Date().toISOString()
   }
   const carte = c.statut_judiciaire;
   let propositionEtat = null, statutAffiche = carte;
-  if (pertinentes.length && !blocages.some((b) => b.code === 'STATUT_CONTRADICTOIRE')) {
+  // Alternative aux poursuites (26/12/2026) : état inscrit par une correction de données versionnée (GO), que la fiche rejoint par une matière rédigée
+  // (`enrichir`). Le composeur ne sait pas l'établir depuis la presse : une régénération automatique est BLOQUÉE (jamais réécrite en enquête ou en relaxe).
+  if (carte === 'alternative aux poursuites') bloque('ETAT_NON_ETAYE', 'La carte affiche « alternative aux poursuites » : état inscrit par correction de données, que la fiche rejoint par une matière rédigée (enrichir) — jamais par régénération automatique.');
+  else if (pertinentes.length && !blocages.some((b) => b.code === 'STATUT_CONTRADICTOIRE')) {
     if (/^relaxe/.test(carte) && etatSources !== 'relaxe / non-lieu / classement') bloque('ETAT_NON_ETAYE', `La carte affiche « ${carte} » mais aucune décision de relaxe, non-lieu ou classement n’est lue dans les sources : doctrine R5, jamais sans preuve.`);
     else if (/^condamnation définitive/.test(carte) && etatSources !== 'condamnation définitive') bloque('ETAT_NON_ETAYE', 'La carte affiche une condamnation définitive que aucune source lue n’établit explicitement (une absence d’appel ne rend rien définitif).');
     else if (etatSources && etatSources !== carte) {
@@ -408,7 +411,7 @@ export function composer({ c, extractions, aujourdhui = new Date().toISOString()
   // Couleur = nature de l'information (mêmes règles que statutCat du site), jamais une appréciation de culpabilité. Rien n'est inventé : pas d'état établi → pas de bloc.
   let situation;
   if (etatSources && etat_actuel.length) {
-    const CAT = { 'condamnation non définitive': 'red', 'condamnation définitive': 'red', 'mise en examen': 'blue', 'enquête': 'blue', 'procès': 'blue', plainte: 'orange', 'relaxe / non-lieu / classement': 'green' };
+    const CAT = { 'condamnation non définitive': 'red', 'condamnation définitive': 'red', 'mise en examen': 'blue', 'enquête': 'blue', 'procès': 'blue', plainte: 'orange', 'relaxe / non-lieu / classement': 'green', 'alternative aux poursuites': 'slate' };
     const NOM_ISSUE_TITRE = { condamnation: 'Condamnation', relaxe: 'Relaxe', non_lieu: 'Non-lieu', classement: 'Classement sans suite', acquittement: 'Acquittement' };
     const NOM_ETAT_TITRE = { 'mise en examen': 'Mise en examen', 'enquête': 'Enquête', plainte: 'Plainte', 'procès': 'Audience tenue' };
     const TYPE_DE_L_ETAT = { 'procès': 'audience', 'mise en examen': 'mise_en_examen', 'enquête': 'enquete', plainte: 'plainte' }[etatSources];

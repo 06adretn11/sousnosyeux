@@ -128,7 +128,7 @@ const pins = groupes.map((g) => ({
 
   const pins: { id: string; nom: string; lat: number; lng: number; cat: string }[] =
     JSON.parse(document.getElementById('pins-data')!.textContent!);
-  const COUL: Record<string, string> = { red: '#E63946', blue: '#457B9D', orange: '#D97706', green: '#2D6A4F' };
+  const COUL: Record<string, string> = { red: '#E63946', blue: '#457B9D', orange: '#D97706', green: '#2D6A4F', slate: '#5E6B7D' };
 
   // Carte repliée par défaut sur mobile : elle ne retarde plus l'accès aux dossiers ; initialisée à l'ouverture.
   const bloc = document.getElementById('carte-bloc') as HTMLDetailsElement;
@@ -189,7 +189,7 @@ const pins = groupes.map((g) => ({
   .pill { padding: 5px 10px; font-size: 0.84rem; background: #eef2f5; }
   .pill strong { font: 500 1.05rem var(--mono); margin-right: 4px; }
   .pill.red { background: var(--red-bg); } .pill.blue { background: var(--blue-bg); }
-  .pill.orange { background: var(--orange-bg); } .pill.green { background: var(--green-bg); }
+  .pill.orange { background: var(--orange-bg); } .pill.green { background: var(--green-bg); } .pill.slate { background: var(--slate-bg); }
   .tablewrap { overflow-x: auto; }
   .tab { width: 100%; max-width: 900px; border-collapse: collapse; background: var(--bg-card); font-size: 0.88rem; }
   .tab th, .tab td { text-align: left; padding: 8px 12px; border-bottom: 1px solid var(--border); vertical-align: top; }
@@ -197,7 +197,7 @@ const pins = groupes.map((g) => ({
   .tab a { color: var(--blue); }
   .chip { display: inline-block; padding: 2px 7px; margin-right: 4px; font: 0.68rem var(--mono); background: #eef2f5; color: #3f5c6c; }
   .chip.red { background: var(--red-bg); color: #9b1c28; } .chip.blue { background: var(--blue-bg); color: #1e4a6b; }
-  .chip.orange { background: var(--orange-bg); color: #92500a; } .chip.green { background: var(--green-bg); color: #1b4d38; }
+  .chip.orange { background: var(--orange-bg); color: #92500a; } .chip.green { background: var(--green-bg); color: #1b4d38; } .chip.slate { background: var(--slate-bg); color: #3b4452; }
   .chip.appel { background: #fff; color: #92500a; border: 1px solid var(--orange); }
   .note { max-width: 780px; margin: 6px 0 0; color: var(--muted); font-size: 0.8rem; }
   .note.multi { padding: 8px 12px; background: var(--orange-bg); color: #6b4408; margin: 0 0 8px; }

@@ -6,7 +6,8 @@
 //   · la confirmation est « GO-NNN » avec le numéro du fichier ;
 //   · seules sont admises des instructions INSERT / UPDATE sur cases, sources, reviews ; tout UPDATE porte un WHERE ;
 //   · refusés : DELETE, DROP, TRUNCATE, ALTER, CREATE, GRANT, COPY, et tout UPDATE qui assigne publication_status (la publication a son propre acte : publier-affaire) ;
-//     SEULE exception de schéma : la liste ADDITIVE de telegram_journal_kind_check (migration 030), voir KINDS_019 ; lecture de la seule définition de cette contrainte.
+//     exceptions de schéma FERMÉES : la liste ADDITIVE de telegram_journal_kind_check (migration 030), voir KINDS_019 ; l'AJOUT d'une valeur à l'enum
+//     statut_judiciaire (migration 038), jamais de retrait ni de renommage ; lecture de la seule définition de cette contrainte et de la liste de cet enum.
 // L'écriture se fait dans UNE transaction : tout ou rien.
 // =====================================================================
 import { decouperInstructions } from './relais-social.mjs';
@@ -33,10 +34,19 @@ const RE_ADD_KIND = /^alter table telegram_journal add constraint telegram_journ
 /** Valeurs de la nouvelle liste si l'instruction est l'ajout de la contrainte de kind, sinon null. */
 export const kindsAjoutes = (s) => { const m = RE_ADD_KIND.exec(s); return m ? m[1].split(',').map((x) => x.trim().replace(/'/g, '')) : null; };
 
+// EXCEPTION DE SCHÉMA n° 2, fermée (26/12, migration 038, GO d'Adrien) : AJOUT d'une valeur à l'enum statut_judiciaire — additif par construction
+// (ADD VALUE ne retire ni ne renomme rien). Aucun autre type, aucun RENAME, aucun DROP. La valeur ne peut pas servir dans la même transaction :
+// son usage (UPDATE d'une affaire) vit dans une migration distincte, appliquée après.
+const RE_ENUM_STATUT = /^alter type statut_judiciaire add value if not exists '([a-zàâçéèêëîïôûùüÿ /-]{3,60})';?$/i;
+export const valeurStatutAjoutee = (s) => RE_ENUM_STATUT.exec(String(s).replace(/\s+/g, ' ').trim())?.[1] ?? null;
+
 /** Une instruction est admise ou refusée avec une raison. */
 export function jugerInstruction(ins) {
   const s = String(ins).replace(/\s+/g, ' ').trim();
   if (RE_DROP_KIND.test(s)) return { ok: true, type: 'schema', table: 'telegram_journal' };
+  const valeur = valeurStatutAjoutee(s);
+  if (valeur) return { ok: true, type: 'schema', table: 'statut_judiciaire', valeur };
+  if (/^select enum_range\(null::statut_judiciaire\)(?:::text)?(?: as \w+)?;?$/i.test(s)) return { ok: true, type: 'lecture' };
   const kinds = kindsAjoutes(s);
   if (kinds) {
     const perdues = KINDS_019.filter((k) => !kinds.includes(k));

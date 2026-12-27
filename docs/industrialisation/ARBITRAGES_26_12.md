@@ -6,6 +6,8 @@ Chaque matière a été validée en simulation avec `node scripts/enrichir-fiche
 
 ## 1. Étuz (FR-2026-0155) — deux procédures distinctes
 
+> **Tranché le 26/12 par Adrien** (PR « alternative aux poursuites ») : aucune des options A/B/C ci-dessous. Un statut générique `alternative aux poursuites` est ajouté (migration 038). Étuz est affecté par la migration 039. La fiche porte « Procédure close le 28 janvier 2026 après exécution d'une mesure alternative aux poursuites (contribution citoyenne) ». L'enquête sur les causes du décès reste une étape distincte de la chronologie. La matière `FR-2026-0155.json` a été réécrite en conséquence (bloc `etat` + faits conservés + inconnues) : le texte ci-dessous est historique.
+
 **Ce que disent les sources.** Selon L'Est Républicain, citant le parquet de Vesoul :
 - la procédure ouverte en 2025 a été clôturée le 28/01/2026 après le paiement d'une contribution citoyenne, qui est une alternative aux poursuites, sans jugement ;
 - l'enquête affichée en tête de fiche porte sur la recherche des causes de la mort ;

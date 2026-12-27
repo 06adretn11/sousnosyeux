@@ -59,6 +59,7 @@ const CLAUSE: Record<string, (quand: string) => string> = {
   'condamnation non définitive': (q) => `une condamnation non définitive a été prononcée${q}`,
   'condamnation définitive': (q) => `une condamnation définitive a été prononcée${q}`,
   'relaxe / non-lieu / classement': (q) => `une relaxe, un non-lieu ou un classement a été prononcé${q}`,
+  'alternative aux poursuites': (q) => `la procédure a été close après une mesure alternative aux poursuites${q}, sans jugement`,
 };
 
 /**
@@ -73,6 +74,7 @@ const MENTION: Record<string, string> = {
   'enquête': 'L’ouverture d’une enquête ne vaut pas culpabilité.',
   'mise en examen': 'La mise en examen ne vaut pas culpabilité.',
   'procès': 'La tenue d’un procès, comme un renvoi devant le tribunal, ne vaut pas culpabilité.',
+  'alternative aux poursuites': 'Une alternative aux poursuites n’est pas un jugement : elle ne vaut ni condamnation ni relaxe.',
 };
 
 /**
