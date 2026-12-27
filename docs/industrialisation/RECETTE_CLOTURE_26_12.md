@@ -3,7 +3,7 @@
 Mandat d'Adrien du 26/12. Phase de recette, de rattrapage et de clôture : aucune refonte. Adrien fait les fusions et crée le secret Muse.
 
 ## 1. Corrections intégrées sur `main`
-**Aucune pour l'instant.** Les 7 PR du lot sont ouvertes, vertes, et attendent la fusion manuelle.
+**Aucune pour l'instant.** Les 8 PR du lot (périmètre de la contre-expertise, 27/12) sont ouvertes, vertes, et attendent la fusion manuelle.
 
 | Ordre | PR | Objet | CI |
 |---|---|---|---|
@@ -14,8 +14,9 @@ Mandat d'Adrien du 26/12. Phase de recette, de rattrapage et de clôture : aucun
 | 5 | 261 | Rattrapage Muse depuis le 11/12, faux négatif du 25/12, pistes ouvertes jusqu'à décision | Workers ✅ ; qa après reciblage sur `main` |
 | 6 | 262 | Arbitrages du 26/12 (Étuz, Tarnos, Beauvais, Montauban, Courbevoie, 0151, 0016) | ✅ |
 | 7 | 264 | Angle mort institutionnel + digest des écartés (contient 259 depuis e62535af) | ✅ |
+| 8 | 265 | Statut générique « alternative aux poursuites » ; Étuz FR-2026-0155 (migrations 038/039 + matière de fiche) — construite sur 262 | voir la PR |
 
-Simulation locale de la fusion des 7 dans cet ordre, sur `main` c58cc0d6 : aucun conflit, `run-all` QA_PASSED, composant social compris.
+Simulation locale de la fusion des 8 dans cet ordre, sur `main` c58cc0d6 : aucun conflit, `run-all` QA_PASSED, composant social compris.
 
 - **261** a pour base la branche de la 257 : GitHub la recible sur `main` quand la 257 est fusionnée.
 - **264** a la même base, mais intègre la 259 pour résoudre le conflit dans `rapport-hebdo.mjs`.
@@ -65,7 +66,7 @@ Archive complète rejouée à blanc avec le code final : **70 publications** du 
 |---|---|
 | 0151, doublon de parole | Aucun circuit ne modifie `state_proposals` ; SQL 037 non applicable en l'état ; PR de script distincte nécessaire |
 | 0016 | Sources payantes ; aucune source libre ne nomme la crèche |
-| Étuz, carte « Classé / Relaxé » | Aucune valeur exacte dans l'enum : choix A / B / C à trancher |
+| Étuz, carte « Classé / Relaxé » | Tranché le 26/12 : statut générique « alternative aux poursuites » (PR 265) ; reste à appliquer GO-038, GO-039 puis APPROUVER de la fiche |
 | FR-2026-0005 (Saint-Dominique) | Remise en liberté du 24/12 publiée sur POC-10 seulement (voir §8) |
 | Apports institutionnels 6-8, 10-13 | Sources non indexées (PDF, débats du Conseil de Paris, portails) : hors de portée de la veille sans nouvelle infrastructure |
 | Pistes | Restent ouvertes au rapport du lundi jusqu'à leur entrée dans `data/pistes-decisions.json` |
@@ -85,7 +86,7 @@ Mesure faite sur l'échantillon des 13 apports institutionnels de Dot (PR 264, r
 - **Doctrine :** une source officielle d'origine, lue, établit une décision ou une mesure institutionnelle. Les faits allégués, les procédures et les mises en cause gardent les exigences de presse.
 
 ## 8. Actions manuelles laissées à Adrien (dans l'ordre)
-1. Fusionner **255 → 258 → 257 (merge commit) → 259 → 261 → 262 → 264**, en vérifiant chaque fois la CI verte sur le SHA final. Pour la 261, attendre la qa après reciblage.
+1. Fusionner **255 → 258 → 257 (merge commit) → 259 → 261 → 262 → 264 → 265**, en vérifiant chaque fois la CI verte sur le SHA final. Pour la 261, attendre la qa après reciblage.
 2. Créer le secret **`SNY_MUSE_INBOX_TOKEN`** : jeton à grain fin, lecture seule sur `06adretn11/sny-muse-inbox`, *Contents: Read*.
 3. Après le passage quotidien suivant, contrôler le journal de l'étape B :
    - « Archive Muse : rattrapage depuis le 2026-12-11 (16 jours lus) » ;
@@ -95,7 +96,6 @@ Mesure faite sur l'échantillon des 13 apports institutionnels de Dot (PR 264, r
    Au passage du lendemain : plus de rattrapage, et des permaliens DEJA_TRAITE.
 4. Lancer les 11 commandes de la PR 262 (ci-dessous), une par une, en validant chaque proposition sur Telegram.
 5. Trancher :
-   - **Étuz** : A (recommandé) / B / C ;
    - **FR-2026-0005** : rattacher ou non la décision du 24/12 ;
    - les pistes listées au rapport du lundi, à reporter dans `data/pistes-decisions.json`.
 6. Revue du lundi : lire les sections §C2 (digest des écartés) et §E2 (pistes ouvertes).
@@ -104,6 +104,13 @@ Commandes (préfixe : `gh workflow run sny-maj-fiches.yml --repo 06adretn11/sous
 `-f case=FR-2026-0061 -f enrichir=true` · `-f case=FR-2026-0137 -f enrichir=true` · `-f case=FR-2026-0154 -f enrichir=true` · `-f case=FR-2026-0157 -f enrichir=true` · `-f case=FR-2026-0115 -f enrichir=true` · `-f case=FR-2026-0149 -f enrichir=true` · `-f case=FR-2026-0155 -f enrichir=true` · `-f case=FR-2026-0005 -f regenerer=true` · `-f case=FR-2026-0148 -f regenerer=true` · `-f case=FR-2026-0143 -f designee=true` · `-f case=FR-2026-0150 -f designee=true`
 
 > Ne pas lancer `FR-2026-0150 designee` si le rattrapage de la 259 l'a déjà proposée. Le workflow n'accepte qu'un run en attente : lancer le suivant quand le précédent est terminé.
+
+## 8 bis. Étuz (PR 265), après sa fusion
+1. `sny-correction-donnees` : `038_statut_alternative_aux_poursuites.sql`, plan puis **GO-038**.
+2. `sny-correction-donnees` : `039_fr_2026_0155_alternative_aux_poursuites.sql`, affaire `FR-2026-0155`, plan puis **GO-039**.
+3. Après synchronisation (carte « Alternative aux poursuites ») : `sny-maj-fiches` `-f case=FR-2026-0155 -f enrichir=true` puis **APPROUVER**.
+
+Cette commande `enrichir` remplace la n° 7 de la liste ci-dessus. Ne jamais lancer `regenerer` sur 0155 : c'est bloqué par construction.
 
 ## 9. Saint-Dominique : audience du 24/12
 - **Sources lues :**
