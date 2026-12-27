@@ -156,3 +156,48 @@ export function selectionnerEcheancesPassees({ publie, approuvee, holds, essais,
   }
   return { groupes, ecartees };
 }
+
+// ---------------------------------------------------------------------------------------------------------------------------------
+// PÉREMPTION TEXTUELLE D'UNE FICHE SERVIE (audit du 23/12, mandat Maintenance §5). `selectionnerEcheancesPassees` ne voit que le
+// préfixe « À venir : » et les phrases dérivées : 0 échéance détectée sur 78 dossiers servis, alors que Soyaux (« audience annoncée
+// pour le 8 décembre », deux fois, sans issue) et Saint-Genès (« toujours en détention provisoire » avant un procès déjà tenu)
+// étaient en ligne. Détecteur PUR, sans modèle : il signale, il ne corrige rien (une échéance passée n'est PAS la preuve de sa réalisation).
+//   ANNONCE_ECHUE_SANS_SUITE  annonce datée (jour + mois) passée, aucune entrée datée du jour même ou après
+//   MESURE_ANNONCEE_ECHUE     idem pour une mesure ou un engagement (« Mesure annoncée… »)
+//   ANNONCE_EN_DOUBLE         la même échéance annoncée par plusieurs entrées
+//   ETAT_AU_PRESENT_PERIME    « toujours / reste / demeure » en détention dans une entrée suivie d'entrées plus récentes
+// ---------------------------------------------------------------------------------------------------------------------------------
+const MOIS_FR = { janvier: 1, fevrier: 2, mars: 3, avril: 4, mai: 5, juin: 6, juillet: 7, aout: 8, septembre: 9, octobre: 10, novembre: 11, decembre: 12 };
+const sansAccent = (s) => String(s ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+// Formes TOURNÉES VERS L'AVENIR seulement : « le parquet a annoncé le 22 septembre » date l'annonce, il n'annonce pas une échéance.
+const ANNONCE_DATEE = /\b(annoncee?s? pour|prevue?s? (?:le|pour|jusqu)|programmee?s?|fixee?s? (?:au|le|pour)|doit (?:se tenir|etre|avoir lieu)|doivent|devra|devront|sera (?:juge|examine|rendu|defere|presente|entendu|statue)|seront|aura lieu|auront lieu|se tiendra)\b[^.;]{0,70}?\b(\d{1,2})(?:er)? (janvier|fevrier|mars|avril|mai|juin|juillet|aout|septembre|octobre|novembre|decembre)(?: (20\d\d))?/;
+const PRESENT_DETENTION = /\b(toujours|reste|restent|demeure|demeurent|actuellement|est en detention)\b[^.;]{0,40}\b(detention|incarcer|ecrou|juge)/;
+const ISSUE_TENUE = /\b(condamne|relaxe|acquitte|proces s'est ouvert|s'est ouvert|remis en liberte|non-lieu|classement sans suite|a ete juge)/;
+const META = /^(divergence entre sources|date exacte)/;
+
+export function perimesTextuels(d, aujourdhui) {
+  const entrees = (d?.deroule || []).map((e, i) => ({ i, date: e?.date ? String(e.date).slice(0, 10) : null, t: typeof e?.texte === 'string' ? e.texte : '' }));
+  const constats = [], annonces = [];
+  for (const e of entrees) {
+    const t = sansAccent(e.t);
+    if (!t || META.test(t)) continue;
+    const m = t.match(ANNONCE_DATEE);
+    if (m) {
+      let an = Number(m[4] || (e.date || aujourdhui).slice(0, 4));
+      let iso = `${an}-${String(MOIS_FR[m[3]]).padStart(2, '0')}-${m[2].padStart(2, '0')}`;
+      if (!m[4] && e.date && iso < e.date && (new Date(e.date) - new Date(iso)) > 60 * 864e5) iso = `${++an}${iso.slice(4)}`; // « le 8 janvier » annoncé en décembre
+      if (iso < aujourdhui) {
+        const mesure = /^mesure annoncee/.test(t);
+        annonces.push({ ...e, iso, mesure });
+        const suite = entrees.some((x) => x.i !== e.i && x.date && x.date >= iso && !ANNONCE_DATEE.test(sansAccent(x.t)));
+        if (!suite) constats.push({ code: mesure ? 'MESURE_ANNONCEE_ECHUE' : 'ANNONCE_ECHUE_SANS_SUITE', echeance: iso, entree: e.i });
+      }
+    }
+    // Présent périmé : une entrée plus récente existe (datée), ou, entrée non datée, le dossier rapporte une issue tenue (procès ouvert, condamnation, remise en liberté…).
+    if (PRESENT_DETENTION.test(t) && (e.date ? entrees.some((x) => x.date && x.date > e.date && ISSUE_TENUE.test(sansAccent(x.t))) : entrees.some((x) => x.i !== e.i && x.date && ISSUE_TENUE.test(sansAccent(x.t))))) constats.push({ code: 'ETAT_AU_PRESENT_PERIME', echeance: null, entree: e.i });
+  }
+  const parDate = new Map();
+  for (const a of annonces) if (!a.mesure) parDate.set(a.iso, [...(parDate.get(a.iso) || []), a.i]);
+  for (const [iso, is] of parDate) if (is.length > 1) constats.push({ code: 'ANNONCE_EN_DOUBLE', echeance: iso, entree: is[1], entrees: is });
+  return constats;
+}

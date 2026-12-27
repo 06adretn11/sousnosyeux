@@ -93,6 +93,8 @@ const ATTENDU = {
   diffusions_sociales: ['case_id', 'etat', 'envoye_at', 'updated_at', 'created_at'],
   relais_social_qualifications: ['event_key', 'case_id', 'classe', 'motif', 'capte_at', 'maj_at'], // 033
   case_events: ['event_id', 'event_type', 'libelle_public'],
+  discovery_etat: ['cle', 'valeur'],
+  pistes_a_qualifier: ['piste_id', 'emetteur', 'motif', 'created_at', 'envoyee_le'], // 028
 };
 
 /** Le prédicat « proposition Discovery » : tout new_case_proposals qui n'est ni fiche, ni publication, ni Hub (clés : lib/fiche-page cleDedupFiche, proposer-publication, lib/hub-brouillon, lib/hub-publication). */
@@ -116,6 +118,7 @@ export async function mesurer(sql) {
     motifs: { par_code: {}, par_classe: {}, sources: [] },
     qualite: { constats: null, par_regle: {}, recidives: null },
     dossiers: null,
+    muse: { jours: [], par_etat: {}, pistes_ecrites: null, pistes_muse: null, pistes_notifiees: null, pistes_en_attente: null, attente_max_jours: null, pistes_par_motif: {} },
     trous,
   };
   const F = sortie.flux;
@@ -459,6 +462,29 @@ export async function mesurer(sql) {
       sortie.qualite.ids = idsSurs(rows.flatMap((r) => r.ids || []), 20);
     }
   }
+  // ---- MUSE ET PISTES (audit du 23/12) : un passage sans état consigné est un TROU, jamais « aucun signal » ----------------------------------------------
+  if (dispo('discovery_etat')) {
+    const rows = await lire(trous, 'muse : état des passages', () => sql`/* m:muse_etat */ select cle, valeur from discovery_etat where cle like 'muse:etat:%' and cle >= ${'muse:etat:' + new Date(Date.now() - 7 * 864e5).toISOString().slice(0, 10)}`);
+    if (rows) for (const r of rows.sort((a, b) => String(a.cle).localeCompare(String(b.cle)))) {
+      const [etat, ...kv] = String(r.valeur).split(':'); const o = Object.fromEntries(kv.map((x) => x.split('=')).map(([k, v]) => [k, n(v)]));
+      const e = /^[A-Z_]{3,40}$/.test(etat) ? etat : 'INCONNU';
+      sortie.muse.jours.push({ jour: String(r.cle).slice(10, 20), etat: e, lus: o.lus ?? null, pistes: o.pistes ?? null, veilles: o.veilles ?? null });
+      sortie.muse.par_etat[e] = (sortie.muse.par_etat[e] || 0) + 1;
+    }
+  }
+  if (dispo('pistes_a_qualifier')) {
+    const [r] = (await lire(trous, 'pistes : stock', () => sql`/* m:pistes */ select
+        count(*) filter (where created_at > now() - ${FENETRE}::interval)::int ecrites,
+        count(*) filter (where created_at > now() - ${FENETRE}::interval and emetteur like '%repéré par Muse%')::int muse,
+        count(*) filter (where envoyee_le > now() - ${FENETRE}::interval)::int notifiees,
+        count(*) filter (where envoyee_le is null)::int attente,
+        coalesce(max(extract(day from now() - created_at)) filter (where envoyee_le is null), 0)::int attente_max
+      from pistes_a_qualifier`)) ?? [];
+    if (r) Object.assign(sortie.muse, { pistes_ecrites: n(r.ecrites), pistes_muse: n(r.muse), pistes_notifiees: n(r.notifiees), pistes_en_attente: n(r.attente), attente_max_jours: n(r.attente_max) });
+    const motifs = await lire(trous, 'pistes : motifs', () => sql`/* m:pistes_motifs */ select motif, count(*)::int n from pistes_a_qualifier where created_at > now() - ${FENETRE}::interval group by 1`);
+    if (motifs) for (const x of motifs) if (/^[A-Z_]{3,40}$/.test(String(x.motif))) sortie.muse.pistes_par_motif[x.motif] = n(x.n);
+  }
+  trous.push('pistes : une piste notifiée n\'a pas d\'état « qualifiée » en base (notification sans bouton) — le stock dormant se lit par la revue humaine, pas par une mesure');
   trous.push('qualite.recidives : controle-productions ne journalise une clé qu’une fois (contrôle « deja » avant insertion) ; une récidive n’écrit rien — non mesurable depuis le journal');
   trous.push('qualite : seuls les défauts de SÛRETÉ visibles sur le site, dont l’alerte Telegram est partie, sont journalisés ; les constats édito et hors site ne vont qu’au résumé du job');
 

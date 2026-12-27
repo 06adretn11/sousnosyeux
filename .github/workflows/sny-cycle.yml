@@ -110,11 +110,15 @@ jobs:
       # --instagram-pilote (EN SERVICE depuis le 26/11/2026) : lecture des comptes Instagram du registre par Business Discovery, 18 appels au plus par cycle ; le secret META_GRAPH_TOKEN
       # n'est injecté que dans cette étape. Sans jeton ou en cas de panne : chaque compte est EN PANNE visible, jamais « sans nouveauté ».
       # Retour arrière : retirer l'option (aucune suppression d'historique).
+      # --muse-inbox --muse-jours 14 : archive Muse (dépôt privé sny-muse-inbox), 14 jours relus à chaque passage (mémoire par permalien : jamais retraité ; un appel GitHub par jour).
+      # Secret SNY_MUSE_INBOX_TOKEN = jeton DÉDIÉ en lecture seule sur ce seul dépôt ; absent : motif ACCES_DEPOT_ABSENT consigné, le cycle continue.
+      # Ce qui en sort : pistes à qualifier (notification groupée) et actes judiciaires remis à la veille de l'affaire (preuve de presse exigée) — jamais une publication.
       - name: B. maintenance (preuve → compréhension → propositions)
         if: ${{ steps.garde.outputs.skip != 'true' }}
         env:
           META_GRAPH_TOKEN: ${{ secrets.META_GRAPH_TOKEN }}
-        run: node scripts/maintenance-cycle.mjs --moteur deepseek/deepseek-v4.1-flash --contrat v2 --sources-suivies --instagram-pilote
+          SNY_MUSE_INBOX_TOKEN: ${{ secrets.SNY_MUSE_INBOX_TOKEN }}
+        run: node scripts/maintenance-cycle.mjs --moteur deepseek/deepseek-v4.1-flash --contrat v2 --sources-suivies --instagram-pilote --muse-inbox --muse-jours 14
       # FILET du pont fiche → carte (le déclencheur principal est sny-telegram après la mise en ligne d'une fiche) : toute fiche servie en avance sur la carte
       # reçoit sa proposition d'état, ou une alerte unique. Idempotent : une proposition ouverte, acceptée ou refusée n'est jamais redemandée.
       - name: B2. pont fiche → carte (proposition d'état, aucune application)
