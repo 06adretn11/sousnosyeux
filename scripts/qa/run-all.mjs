@@ -383,6 +383,11 @@ export const ETAPES = [
     bloquant: true,
   },
   {
+    nom: 'Couverture en fiches — affaire de la carte sans fiche : rattrapage éligible quel que soit l’âge des sources (fraîcheur ≠ éligibilité), plafond 1/24 h, refus et désaccords d’état jamais en boucle, constat au rapport hebdomadaire, aucun lien vers une fiche non générée',
+    script: 'scripts/qa/test-couverture-fiches.mjs',
+    bloquant: true,
+  },
+  {
     nom: 'Sitemap et canonicals — population = pages générées indexables (jamais le catalogue), exclusions motivées, canonical propre à chaque page, déclaration dans robots.txt',
     script: 'scripts/qa/test-sitemap-canonical.mjs',
     bloquant: true,
