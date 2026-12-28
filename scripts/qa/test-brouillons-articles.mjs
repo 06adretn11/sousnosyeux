@@ -116,6 +116,15 @@ await t('principes éditoriaux : décompte d’enfants, média payant, lien vers
   assert.ok(anomalies((x) => x.replace('(/ressources/parents/)', '(/brouillons/ressources/parents/)')).includes('LIEN_NON_PUBLIC'));
 });
 
+await t('guide : réactions dispensées seulement avec un motif écrit ; un article ne peut pas s’en dispenser ; les autres contrôles restent', () => {
+  const G = src('docs/editorial/brouillons/apres-plainte-violences-enfant.md');
+  const v = (f) => codes(controlerBrouillon(sceller(f(G)).texte, { lireFichier }));
+  assert.deepEqual(v((x) => x), []);
+  assert.ok(v((x) => x.replace(/^reactions: .*$/m, 'reactions: sans objet')).includes('REACTIONS'));
+  assert.ok(v((x) => x.replace('nature: guide', 'nature: article')).includes('REACTIONS'));
+  assert.ok(v((x) => x.replace('C\'est l\'article 15-3', 'C\'est l\'article 15')).includes('MATRICE'));
+});
+
 console.log('D. Dépôt et chaîne');
 await t('tout brouillon du dépôt : empreinte couvrant tout le texte, un titre, aucune section en double ; un article est entièrement conforme', () => {
   const dir = new URL('../../docs/editorial/brouillons/', import.meta.url);
@@ -124,7 +133,7 @@ await t('tout brouillon du dépôt : empreinte couvrant tout le texte, un titre,
   for (const f of fichiers) {
     const tx = src(`docs/editorial/brouillons/${f}`); const a = controlerBrouillon(tx, { lireFichier });
     for (const k of ['EMPREINTE_ABSENTE', 'EMPREINTE_DIVERGENTE', 'TITRE_MULTIPLE', 'SECTION_DUPLIQUEE', 'ENTETE_ABSENT']) assert.ok(!a.some((x) => x.code === k), `${f} : ${k}`);
-    if (lireBrouillon(tx).entete.nature === 'article') assert.deepEqual(a, [], f);
+    if (['article', 'guide'].includes(lireBrouillon(tx).entete.nature)) assert.deepEqual(a, [], f);
   }
 });
 await t('une seule empreinte : empreinteBrouillon (PR 234, annonce) et lireBrouillon (porte de publication) donnent le même résultat', () => {
