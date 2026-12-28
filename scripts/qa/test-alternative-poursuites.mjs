@@ -129,6 +129,8 @@ verifie('écarts : état déjà appliqué ⇒ AVANT non conforme ; UPDATE à 0 l
 verifie('enum : valeur manquante détectée, valeur présente acceptée (guillemets de enum_range)', enumManquantes('{plainte,"relaxe / non-lieu / classement"}', [A]).length === 1 && enumManquantes(`{plainte,"${A}"}`, [A]).length === 0);
 verifie('champ attendu hors liste fermée ⇒ refus', !attendus('-- @attendu apres: fiabilite_info_10 = 10').ok && !attendus('-- @attendu apres statut alternative').ok);
 const ac = lire('scripts/appliquer-correction.mjs');
+verifie('assertion APRÈS non constante : le CAST porte sur le résultat du CASE (un `cast(\'ATTENDU…\' as int)` en branche est évalué à la planification et échoue toujours)',
+  !/cast\('ATTENDU/.test(ac) && /cast\(case when \$\{condition\} then '1' else 'ATTENDU_APRES_NON_ATTEINT' end as int\)/.test(ac));
 verifie('appliquer-correction : AVANT refusé si non conforme ; assertion APRÈS dans la transaction (plan annulé ET écriture) ; relecture après validation',
   /REFUS : état AVANT non conforme/.test(ac) && (ac.match(/\.\.\.assertions\(\)/g) || []).length === 1 && /p\.resume\.schema \? \[\] : assertions\(\)/.test(ac) && /ATTENDU_APRES_NON_ATTEINT/.test(ac) && /ÉCHEC : état APRÈS non conforme/.test(ac));
 
