@@ -7,9 +7,9 @@
 // C. Garde-fous : 15 cas de sécurité. D. Lecture éditoriale Telegram (hors texte publié, jamais un GO). E. Accroche sociale (fond Paris) et empreinte.
 // =====================================================================
 import { readFileSync } from 'node:fs';
-import { dossierFiche } from '../lib/fiche-page.mjs';
+import { dossierFiche, hashDossier } from '../lib/fiche-page.mjs';
 import * as wording from '../../web/src/lib/etat-wording.ts';
-import { etablissementPublic, fonctionEditoriale, sourcesNommees, qualification, RANG_FONCTION } from '../lib/social-editorial.mjs';
+import { etablissementPublic, fonctionEditoriale, sourcesNommees, qualification, RANG_FONCTION, verifierPost, valeursAutorisees, rendre } from '../lib/social-editorial.mjs';
 import { specPartagee, composerInstagram, specPaysage, texteAlternatif, cleEvenementDe, examinerInstagram } from '../lib/relais-instagram.mjs';
 import { contexteVisuel } from '../lib/instagram-visuel.mjs';
 import { lectureEditoriale } from '../lib/relais-social.mjs';
@@ -39,6 +39,7 @@ verifie('A5. « périscolaire non nommée » → « accueil périscolaire » (ca
 verifie('A6. « autre non nommée » (FR-2026-0157) → aucune mention : lieu seul', etablissementPublic(E('autre non nommée', 'autre')) === null);
 verifie('A7. « Établissement non nommé, Les Mureaux » → aucune mention (aucune catégorie établie)', etablissementPublic(E('Établissement non nommé, Les Mureaux')) === null, etablissementPublic(E('Établissement non nommé, Les Mureaux')));
 const F = fonctionEditoriale;
+const REPONSES_T = new Set(['mesure_personne', 'enquete_administrative']);
 verifie('A8. suspension décidée → mesure visant la personne', F('La mairie d\'Agde a suspendu l\'éducateur lundi 21 décembre.') === 'mesure_personne');
 verifie('A9. enquête administrative décidée → enquête administrative', F('Selon ICI, la direction générale des services a décidé de diligenter une enquête administrative.') === 'enquete_administrative');
 verifie('A10. « inspection d’académie » (une administration) n’est pas une enquête administrative', F('Selon X, l’inspection d’académie a été informée.') !== 'enquete_administrative');
@@ -56,6 +57,16 @@ const qp = qualification('plainte', [{ texte: 'Selon ici, une plainte pour des f
 verifie('A20. ancre « plainte pour … a été déposée » : la qualification est l’extrait exact de la phrase', qp?.qualif === 'des faits présumés d’attouchements sexuels', JSON.stringify(qp));
 const segsTest = [{ role: 'contexte', texte: 'autre', fonction: 'autre' }, { role: 'contexte', texte: 'suite', fonction: 'mesure_personne', champs: { phrase: { origine: 'suite:dossier.deroule[2]' } } }, { role: 'contexte', texte: 'mesure', fonction: 'mesure_personne' }];
 verifie('A21. visuel : la phrase la plus significative, jamais une « suite » privée de son attribution', JSON.stringify(contexteVisuel(segsTest)) === '["mesure"]', JSON.stringify(contexteVisuel(segsTest)));
+// Contre-expertise du 28/12 : formes passives, futures, promises, niées après coup, levées, de procédure.
+const pasDecidee = { 'La suspension de l\'animateur a été demandée par les parents.': 'passive', 'Une enquête administrative a été demandée par le maire.': 'passive', 'Une enquête administrative a été réclamée par l\'opposition.': 'passive',
+  'Le rectorat souhaite une enquête administrative.': 'souhait', 'Le maire a promis une enquête administrative.': 'promesse', 'Une enquête administrative va être lancée.': 'futur', 'L\'animatrice sera suspendue.': 'futur',
+  'Une enquête administrative n\'a pas encore été ouverte.': 'négation', 'La suspension de l\'agent a été levée.': 'levée', 'Le procès a été suspendu jusqu\'en mars.': 'procédure' };
+const malClasses = Object.keys(pasDecidee).filter((t) => REPONSES_T.has(F(t)));
+verifie('A22. DEMANDÉE / PROMISE / FUTURE / NIÉE / LEVÉE / PROCÉDURE : jamais une réponse décidée (deux ordres de phrase)', !malClasses.length, malClasses.map((t) => `${t} → ${F(t)}`).join(' | '));
+verifie('A23. « l’inspection du travail a été saisie » n’est pas une enquête administrative de la structure', F('L\'inspection du travail a été saisie.') !== 'enquete_administrative');
+verifie('A24. les formes décidées restent reconnues (« a été suspendu », « a ouvert une enquête administrative »)', F('L\'animateur a été suspendu à titre conservatoire, selon la mairie.') === 'mesure_personne' && F('Selon France 3, la mairie a ouvert une enquête administrative.') === 'enquete_administrative');
+const qx = qualification('mise en examen', [{ texte: 'Il a été mis en examen pour des faits qui ont été qualifiés de viols sur mineur.', origine: 'test' }], {});
+verifie('A25. le séparateur « a été » ne vaut que pour l’ancre plainte (aucune qualification tronquée « des faits qui »)', !!qx && !/qui$/.test(qx.qualif), JSON.stringify(qx));
 
 console.log('B. Cas réels (lecture seule)');
 const agde = rendu('FR-2026-0159', '2026-12-24T12:00:00Z');
@@ -72,7 +83,8 @@ const lamarck = rendu('FR-2026-0153', '2026-12-15T12:00:00Z');
 verifie('B10. Lamarck : la suspension des deux agents (perdue avant) est en légende et sur le visuel', /deux agents du périscolaire[^.]*suspendus/.test(lamarck.fb?.texte ?? '') && /suspendus/.test(lamarck.spec?.contexte?.[0] ?? ''));
 const perreux = rendu('FR-2026-0148', '2026-11-15T12:00:00Z');
 verifie('B11. Le Perreux : accusations ET rassemblement des parents dans la légende (deux angles), aucune identification du collectif', /accusent/.test(perreux.fb?.texte ?? '') && /rassemblement d'une centaine de parents/.test(perreux.fb?.texte ?? ''));
-verifie('B12. Le Perreux : la demande des familles n’est jamais présentée comme une suspension décidée', !/a été suspendu|ont suspendu|a suspendu/.test(perreux.tout));
+const demandesPerreux = (perreux.comp.pilote.analyse?.contexte ?? []).concat(perreux.comp.pilote.analyse?.ecartes ?? []).concat(perreux.segs).filter((s) => /demand/i.test(s.texte ?? ''));
+verifie('B12. Le Perreux : la demande des familles est lue (non vide) et n’est jamais classée comme une mesure décidée', demandesPerreux.length > 0 && demandesPerreux.every((s) => !REPONSES_T.has(s.fonction ?? F(s.texte))), JSON.stringify(demandesPerreux.map((s) => [s.fonction, (s.texte ?? '').slice(0, 60)])));
 const tarnos = rendu('FR-2026-0115', '2026-10-08T12:00:00Z');
 verifie('B13. Tarnos : Facebook et Instagram composés (régression du rejeu v1 corrigée)', tarnos.fb?.ok && tarnos.ig.ok, tarnos.fb?.motif);
 verifie('B14. Tarnos : la mesure visant un AUTRE animateur n’est jamais sur le visuel', !/second animateur/.test(JSON.stringify(tarnos.spec ?? {})));
@@ -81,6 +93,22 @@ verifie('B15. FR-2026-0157 : aucune valeur technique (« autre non nommée ») d
 verifie('B16. FR-2026-0157 : accroche = lieu seul ; visuel sans ligne d’établissement et contrôlé', /^La Bourboule \(Puy-de-Dôme\) : /.test(bourboule.fb?.texte ?? '') && bourboule.spec?.etablissement === null);
 const soyaux = rendu('FR-2026-0137', '2026-12-03T12:00:00Z');
 verifie('B17. Soyaux : devenu publiable, avec la suspension en légende', soyaux.fb?.ok && /instituteur a été suspendu/.test(soyaux.fb.texte));
+// Contre-expertise du 28/12 (bout en bout) : la même fiche Agde, l'étape « enquête administrative » remplacée EN MÉMOIRE par une enquête DEMANDÉE (empreinte recalculée).
+const muter = (d) => { const x = JSON.parse(JSON.stringify(d)); for (const y of x.deroule || []) if (/enquête administrative/.test(y.texte)) y.texte = 'Une enquête administrative a été demandée par les parents.'; return x; };
+const dfMut = (id, ...a) => { const r = dossierFiche(id, ...a); return id === 'FR-2026-0159' && r?.d ? { ...r, d: muter(r.d) } : r; };
+const evMut = JSON.parse(JSON.stringify(ev)); evMut.fiches_approuvees['FR-2026-0159'] = { ...evMut.fiches_approuvees['FR-2026-0159'], hash: hashDossier(dfMut('FR-2026-0159').d) };
+const spMut = specPartagee({ type: 'new_case', case_id: 'FR-2026-0159' }, { ...compoA('2026-12-24T12:00:00Z'), ev: evMut, dossierFiche: dfMut });
+const fbMut = spMut.comp.canaux.facebook?.texte ?? '';
+verifie('B18. enquête seulement DEMANDÉE : aucun appel à suivre « enquête administrative », jamais présentée comme décidée', !/suites de l’enquête administrative/.test(fbMut) && !/enquête administrative décidée/.test(lectureEditoriale(spMut.comp) ?? ''), fbMut.slice(-400));
+// Contrôleur indépendant : un post forgé qui garde l'appel « enquête » mais retire la phrase d'enquête décidée est REFUSÉ.
+const parasFb = agde.comp.pilote.facebook.paragraphes.map((p) => p.filter((s) => !(/enquête administrative/.test(s.texte) && !/^suivi_/.test(s.gabarit)))).filter((p) => p.length);
+const forge = { paragraphes: parasFb, texte: rendre(parasFb) };
+const vForge = verifierPost(forge, 'facebook', agde.comp.M, 'https://sousnosyeux.org', {});
+verifie('B19. verifierPost refuse l’appel à suivre « enquête » sans phrase d’enquête décidée affichée (prémisse recalculée)', vForge.controles.some((k) => !k.ok && /enquête décidée/.test(k.nom)), JSON.stringify(vForge.controles.filter((k) => !k.ok).map((k) => k.nom)));
+const rouen = rendu('FR-2026-0083', '2026-06-10T12:00:00Z');
+verifie('B21. des audits en cours (FR-2026-0083) restent publiables, avec l’appel générique : l’appel « enquête administrative » exige ces mots dans une phrase affichée', rouen.fb?.ok && !/suites de l’enquête administrative/.test(rouen.fb.texte), rouen.fb?.motifs ?? rouen.fb?.motif);
+const va = valeursAutorisees(agde.comp.M, 'https://sousnosyeux.org'), aVa = (x) => (va.has ? va.has(x) : va.includes(x));
+verifie('B20. le contrôleur n’admet que la date de l’étape du fait affiché (16/12), jamais celle d’une autre étape (21/12)', aVa('plainte déposée le 16 décembre 2026') && !aVa('plainte déposée le 21 décembre 2026'));
 
 console.log('C. Garde-fous (15 cas de sécurité)');
 const corpus = [agde, lamarck, perreux, tarnos, bourboule, soyaux];
@@ -101,7 +129,7 @@ verifie('C11. aucun texte tronqué', corpus.every((r) => !/\.\.\.|…/.test([r.f
 verifie('C12. X ≤ 280 (poids X) et la réserve n’est jamais retirée pour tenir', corpus.filter((r) => r.x?.ok).every((r) => r.x.longueur <= 280 && /ne vaut pas culpabilité|non documenté|définiti/.test(r.x.texte)));
 verifie('C13. aucune valeur technique comme établissement', corpus.every((r) => !/non nomm/i.test(String(r.spec?.etablissement ?? ''))));
 verifie('C14. le média de l’article lié est nommé dans chaque Facebook', corpus.filter((r) => r.fb?.ok).every((r) => sourcesNommees(r.fb.texte, new Map([[r.fb.source.url, r.fb.source]])).length === 1));
-verifie('C15. aucune nouvelle notification, aucun bouton : la lecture éditoriale est un texte (aucun lien, aucun « GO »)', corpus.every((r) => { const l = lectureEditoriale(r.comp); return !l || (!/https?:\/\//.test(l) && !/\bGO\b(?! )/.test(l.replace('hors GO', ''))); }));
+verifie('C15. aucune nouvelle notification, aucun bouton : la lecture éditoriale est un texte (aucun lien, aucun « GO »)', corpus.every((r) => { const l = lectureEditoriale(r.comp); return !l || (!/https?:\/\//.test(l) && !/\bGO\b/.test(l.replace(/hors GO/g, ''))); }));
 
 console.log('D. Lecture éditoriale Telegram');
 const lec = lectureEditoriale(agde.comp), lecC = lectureEditoriale(agde.comp, { compacte: true });

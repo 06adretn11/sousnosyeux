@@ -447,7 +447,8 @@ export function qualification(statut, textes, entree) {
   for (const t of textes) {
     const m = ancre.exec(t?.texte || '');
     if (!m) continue;
-    const q = t.texte.slice(m.index + m[0].length).split(/[,;.()«»:]| et | pour | commis| dans | après | depuis | (?:a|ont|avai(?:en)?t) été /)[0].trim();
+    // « plainte pour X a été déposée » : le séparateur « a été » ne vaut QUE pour l'ancre plainte (ailleurs, « des faits qui ont été qualifiés de… » serait tronqué — contre-expertise du 28/12).
+    const q = t.texte.slice(m.index + m[0].length).split(statut === 'plainte' ? /[,;.()«»:]| et | pour | commis| dans | après | depuis | (?:a|ont|avai(?:en)?t) été / : /[,;.()«»:]| et | pour | commis| dans | après | depuis /)[0].trim();
     // V4.1 (arbitrage D1) : plus de variante courte. Retirer une circonstance aggravante (« par personne ayant autorité ») altère la qualification pénale.
     if (q.length >= 4 && q.length <= 90 && !gardes(q, entree).bloquants.length) return { qualif: q, texte: t.texte, origine: t.origine };
   }
@@ -527,18 +528,23 @@ const RE_ANAPHORE = /^(?:(?:selon|d['’]après) [^,]+, )?(?:ces|cette|cet|ce|ce
  *   autre                  tout le reste (faits, procédure, circonstances).
  * Une suspension conservatoire n'est ni une condamnation ni une sanction : la phrase approuvée est reprise telle quelle, sans qualification ajoutée.
  */
-const RE_ANNONCE_SEULE = /mesure annoncée|sans confirmation|\b(?:est|sont|serait|seraient|seront) prévue?s?\b|envisag|\bdevrai(?:t|ent)\b|\bpourrai(?:t|ent)\b/i;
+// Contre-expertise du 28/12 : futur et promesse (« va être lancée », « sera suspendue », « a promis », « souhaite ») = annoncée, jamais décidée.
+const RE_ANNONCE_SEULE = /mesure annoncée|sans confirmation|\b(?:est|sont|serait|seraient|seront) prévue?s?\b|envisag|\bdevrai(?:t|ent)\b|\bpourrai(?:t|ent)\b|(?<!\p{L})(?:va|vont|devra|devront) (?:être|faire|lancer|ouvrir|diligenter|suspendre|écarter)(?!\p{L})|(?<!\p{L})(?:sera|seront|serai(?:t|ent))(?!\p{L})|(?<!\p{L})promi(?:s|se|ses)?(?!\p{L})|(?<!\p{L})(?:promet|promettent|(?<!pas )souhait\p{L}*)(?!\p{L})/iu;
 const RE_MESURE_PERSONNE = /\bsuspendu(?:e|s|es)?\b|\bsuspension\b|(?<!\p{L})écart(?:é|ée|és|ées)(?!\p{L})(?! (?:la|une|cette) (?:piste|hypothèse))|(?<!\p{L})éloign\p{L}*|\bmis(?:e|es)? à pied\b|retir(?:é|ée|és|ées) de (?:ses|son|leurs?) |interdiction (?:d['’]exercer|de contact|d['’]approcher)|chang\p{L}* d['’]affectation/iu;
-const RE_ENQUETE_ADM = /enquêtes? administratives?|(?<!\p{L})(?:une|l['’])\s?inspection(?! d['’]académie| académique| de l['’]éducation)|\baudits?\b/iu;
+const RE_ENQUETE_ADM = /enquêtes? administratives?|(?<!\p{L})(?:une|l['’])\s?inspection(?! d['’]académie| académique| de l['’]éducation| du travail)|\baudits?\b/iu;
 const RE_MOBILISATION = /\b(?:parents?|familles|collectifs?)\b[^.]{0,80}?(?:rassembl|manifest|pétition|mobilis|lettre ouverte|marche blanche)|(?:rassemblement|manifestation|pétition|mobilisation|marche blanche)[^.]{0,60}?\b(?:parents?|familles|collectifs?)\b/i;
 // « les familles ont demandé la suspension » : une mesure DEMANDÉE (grille D : demandée ≠ annoncée ≠ décidée).
-const RE_DEMANDE_MESURE = /(?<!\p{L})(?:demand|réclam|exig|revendiqu)\p{L}*[^.;]{0,60}?(?:suspen|écart|éloign|inspection|enquête administrative|audit|mesures?)/iu;
+// Les deux ordres : « ont demandé la suspension » et « la suspension a été demandée / réclamée par… » (contre-expertise du 28/12).
+const RE_DEMANDE_MESURE = /(?<!\p{L})(?:demand|réclam|exig|revendiqu|sollicit)\p{L}*[^.;]{0,60}?(?:suspen|écart|éloign|inspection|enquête administrative|audit|mesures?)|(?:suspen|écart|éloign|inspection|enquête administrative|audit)\p{L}*[^.;]{0,60}?(?<!\p{L})(?:demand|réclam|exig|revendiqu|sollicit)\p{L}*/iu;
 // « n'a été ni suspendu », « sans être écarté », « aucune enquête administrative » : l'ABSENCE d'une mesure n'est pas une mesure (et ne démontre ni inaction ni défaillance).
-const RE_NEGATION_MESURE = /(?<!\p{L})(?:ni|pas|jamais|aucune?|sans)(?!\p{L})[^.;]{0,40}?(?:suspen|écart|éloign|inspection|enquête administrative|audit)/iu;
+// Les deux ordres : « n'a été ni suspendu » et « une enquête administrative n'a pas (encore) été ouverte » ; une suspension LEVÉE n'est plus une mesure en cours.
+const RE_NEGATION_MESURE = /(?<!\p{L})(?:ni|pas|jamais|aucune?|sans)(?!\p{L})[^.;]{0,40}?(?:suspen|écart|éloign|inspection|enquête administrative|audit)|(?:suspen|écart|éloign|inspection|enquête administrative|audit)\p{L}*[^.;]{0,60}?(?<!\p{L})(?:n['’]\s?(?:a|ont|est|sont|avait|avaient|était|étaient)\s(?:pas|jamais|toujours pas|pas encore)|(?:a|ont) été levée?s?|levée?s? (?:le|par|lundi|mardi|mercredi|jeudi|vendredi|samedi|dimanche))(?!\p{L})/iu;
 export function fonctionEditoriale(c) {
   const t = String(c?.texte ?? c ?? '');
   if (RE_ANNONCE_SEULE.test(t)) return 'annonce';
   if (RE_NEGATION_MESURE.test(t)) return 'autre';
+  // « Le procès a été suspendu » : une suspension de PROCÉDURE n'est pas une mesure visant la personne (contre-expertise du 28/12).
+  if (/(?<!\p{L})(?:procès|audience|procédure|instruction|séance|délibéré|jugement)(?!\p{L})[^.;]{0,30}?(?<!\p{L})suspendu/iu.test(t)) return 'autre';
   // Une mesure qui vise une AUTRE personne (« a écarté un second animateur ») n'est pas une réponse à l'affaire telle que le visuel la présente (Tarnos, rejeu du 28/12).
   if (/(?<!\p{L})(?:un |une )?(?:second|seconde|deuxième|autre|troisième)s? (?:animat|agent|enseign|salarié|employé|éducat|professeur|instituteur|intervenant|surveillant)/iu.test(t)) return 'autre';
   // Une mesure DEMANDÉE (« les familles ont demandé la suspension ») n'est pas une mesure décidée : grille D (demandée ≠ décidée).
@@ -936,7 +942,7 @@ export function composerPilote({ scenario, M, publiques, site, redirections = {}
     return l;
   };
   // CTA contextualisé (28/12) : seulement si une enquête administrative décidée est AFFICHÉE dans ce post (après réduction éventuelle du contexte).
-  const assembler = () => [...factoriserAttribution([...fbBase, ...fbCtx.map((x) => [x])]), [...fbReserves], ...sourcesFb(), [seg(fbCtx.some((x) => x.fonction === 'enquete_administrative') ? 'suivi_fb_enquete' : 'suivi_fb', { lien: champ(lien('facebook'), 'lien') }, 'renvoi')]];
+  const assembler = () => [...factoriserAttribution([...fbBase, ...fbCtx.map((x) => [x])]), [...fbReserves], ...sourcesFb(), [seg(fbCtx.some((x) => x.fonction === 'enquete_administrative' && /enquêtes? administratives?/i.test(x.texte)) ? 'suivi_fb_enquete' : 'suivi_fb', { lien: champ(lien('facebook'), 'lien') }, 'renvoi')]];
   let fbParas = assembler();
   while (longueurX(rendre(fbParas)) > LIMITE_FB_LISIBLE && fbCtx.length > garde) { fbCtx = fbCtx.slice(0, -1); fbParas = assembler(); }
   // V4.1 : CHAQUE article lié est contrôlé (pas seulement le premier) — un article lu en partie reste lié s'il est nommé, mais part en revue humaine.
@@ -1080,7 +1086,8 @@ export function valeursAutorisees(M, site) {
   for (const s of M.sources.values()) { add(s.media); add(s.url); add(dateLongue(s.publie_le)); }
   add('date non précisée');
   // Libellés fixes (avec date d'un événement validé de CETTE affaire) et liens SNY de CETTE affaire.
-  for (const l of Object.values(LIBELLES.nouvelle_affaire)) { add(l); for (const x of M.d?.deroule || []) { const q = quandEtape(M.d, x.texte); if (q) add(`${l} ${q}`); } }
+  // Date admise : seulement celle de l'étape du déroulé qui porte une phrase d'ÉTAT approuvée (le fait affiché), jamais celle d'une autre étape (contre-expertise du 28/12).
+  for (const l of Object.values(LIBELLES.nouvelle_affaire)) { add(l); for (const t of M.d?.etat_actuel || []) { const q = quandEtape(M.d, t); if (q) add(`${l} ${q}`); } }
   // Chaque libellé situé par la date de CET événement, sinon par la date de son information ; jamais un « le » vide (A, 11/12 — l'ancienne liste admettait « … le »).
   for (const k of Object.keys(LIBELLES.evolution)) for (const x of M.evenements || []) add(libelleEvolution(k, x));
   for (const x of M.matiere || []) add(LIBELLES.declaration_association.replace('{acteur}', x.acteur));
@@ -1162,6 +1169,12 @@ export function verifierPost(post, canal, M, site, redirections = {}) {
   // 28/12 : jamais une valeur de substitution comme nom d'établissement (« autre non nommée », « Collège non nommé ») — même contrôle que le composeur, recalculé ici.
   const techniques = segs.flatMap((s) => Object.entries(s.champs).filter(([k, v]) => ['etablissement', 'lieu'].includes(k) && (RE_SANS_NOM.test(String(v.valeur)) || plat(v.valeur) === 'autre')).map(([, v]) => String(v.valeur)));
   ok('aucune valeur technique de présentation (établissement « non nommé », « autre »)', !techniques.length, techniques.join(' | '));
+  // Prémisse de l'appel à suivre « enquête administrative », recalculée ici sans fonctionEditoriale : une phrase affichée rapporte une enquête DÉCIDÉE (ni demandée, ni promise, ni future, ni niée).
+  if (segs.some((s) => /^suivi_(?:fb|ig)_enquete/.test(s.gabarit ?? ''))) {
+    const decidee = (x) => /enquêtes? administratives?/i.test(x) && /(?<!\p{L})(?:diligent|ouv[er]|lanc|décid|engag|men[ée]|confi|ordonn|déclench|saisi)\p{L}*|en cours/iu.test(x)
+      && !/(?<!\p{L})(?:demand|réclam|exig|revendiqu|sollicit|souhait|promi|promet|envisag|pourrai|devrai|sera|seront|va être|vont être|pas encore|n['’]\s?(?:a|ont|est) pas|aucune)\p{L}*/iu.test(x);
+    ok('appel à suivre « enquête administrative » : une phrase affichée rapporte une enquête décidée', segs.some((s) => !/^suivi_/.test(s.gabarit ?? '') && decidee(s.texte)));
+  }
   ok('aucune donnée interne (identifiant, champ technique)', !/FR-2026-\d{4}(?!\/|\?|-)|POC-\d+(?![\w/?-])|statut_judiciaire|undefined|null\b/i.test(post.texte.replace(/https?:\/\/\S+/g, '')));
   return { ok: c.every((x) => x.ok), controles: c };
 }
