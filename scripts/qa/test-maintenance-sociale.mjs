@@ -65,6 +65,11 @@ const malClasses = Object.keys(pasDecidee).filter((t) => REPONSES_T.has(F(t)));
 verifie('A22. DEMANDÉE / PROMISE / FUTURE / NIÉE / LEVÉE / PROCÉDURE : jamais une réponse décidée (deux ordres de phrase)', !malClasses.length, malClasses.map((t) => `${t} → ${F(t)}`).join(' | '));
 verifie('A23. « l’inspection du travail a été saisie » n’est pas une enquête administrative de la structure', F('L\'inspection du travail a été saisie.') !== 'enquete_administrative');
 verifie('A24. les formes décidées restent reconnues (« a été suspendu », « a ouvert une enquête administrative »)', F('L\'animateur a été suspendu à titre conservatoire, selon la mairie.') === 'mesure_personne' && F('Selon France 3, la mairie a ouvert une enquête administrative.') === 'enquete_administrative');
+const decidees = ['L\'animateur, qui sera jugé en mars, a été suspendu.', 'L\'agent a été suspendu, il sera convoqué au tribunal.', 'Le maire a suspendu l\'agent, comme il l\'avait promis.', 'La mairie a suspendu l\'agent et souhaite que la justice fasse son travail.',
+  'L\'agent a été suspendu, mais n\'a pas été placé en garde à vue.', 'L\'agent a été suspendu, sa garde à vue a été levée mardi.', 'Pendant l\'instruction, l\'agent a été suspendu.', 'Le temps de la procédure, l\'enseignant a été suspendu.', 'À la demande du rectorat, l\'agent a été suspendu.', 'L\'agent a été suspendu à la demande du rectorat.'];
+const declasses = decidees.filter((t) => F(t) !== 'mesure_personne');
+verifie('A26. une mesure DÉCIDÉE reste décidée malgré un futur, une promesse, une négation ou une levée qui portent sur AUTRE CHOSE dans la phrase', !declasses.length, declasses.map((t) => `${t} → ${F(t)}`).join(' | '));
+verifie('A27. enquête ouverte + futur accessoire reste une enquête administrative décidée', F('Une enquête administrative a été ouverte, dont les conclusions seront rendues en janvier.') === 'enquete_administrative');
 const qx = qualification('mise en examen', [{ texte: 'Il a été mis en examen pour des faits qui ont été qualifiés de viols sur mineur.', origine: 'test' }], {});
 verifie('A25. le séparateur « a été » ne vaut que pour l’ancre plainte (aucune qualification tronquée « des faits qui »)', !!qx && !/qui$/.test(qx.qualif), JSON.stringify(qx));
 
@@ -94,12 +99,20 @@ verifie('B16. FR-2026-0157 : accroche = lieu seul ; visuel sans ligne d’établ
 const soyaux = rendu('FR-2026-0137', '2026-12-03T12:00:00Z');
 verifie('B17. Soyaux : devenu publiable, avec la suspension en légende', soyaux.fb?.ok && /instituteur a été suspendu/.test(soyaux.fb.texte));
 // Contre-expertise du 28/12 (bout en bout) : la même fiche Agde, l'étape « enquête administrative » remplacée EN MÉMOIRE par une enquête DEMANDÉE (empreinte recalculée).
-const muter = (d) => { const x = JSON.parse(JSON.stringify(d)); for (const y of x.deroule || []) if (/enquête administrative/.test(y.texte)) y.texte = 'Une enquête administrative a été demandée par les parents.'; return x; };
-const dfMut = (id, ...a) => { const r = dossierFiche(id, ...a); return id === 'FR-2026-0159' && r?.d ? { ...r, d: muter(r.d) } : r; };
-const evMut = JSON.parse(JSON.stringify(ev)); evMut.fiches_approuvees['FR-2026-0159'] = { ...evMut.fiches_approuvees['FR-2026-0159'], hash: hashDossier(dfMut('FR-2026-0159').d) };
-const spMut = specPartagee({ type: 'new_case', case_id: 'FR-2026-0159' }, { ...compoA('2026-12-24T12:00:00Z'), ev: evMut, dossierFiche: dfMut });
+const agdeMute = (phrase) => {
+  const muter = (d) => { const x = JSON.parse(JSON.stringify(d)); for (const y of x.deroule || []) if (/enquête administrative/.test(y.texte)) y.texte = phrase; return x; };
+  const dfMut = (id, ...a) => { const r = dossierFiche(id, ...a); return id === 'FR-2026-0159' && r?.d ? { ...r, d: muter(r.d) } : r; };
+  const evMut = JSON.parse(JSON.stringify(ev)); evMut.fiches_approuvees['FR-2026-0159'] = { ...evMut.fiches_approuvees['FR-2026-0159'], hash: hashDossier(dfMut('FR-2026-0159').d) };
+  return specPartagee({ type: 'new_case', case_id: 'FR-2026-0159' }, { ...compoA('2026-12-24T12:00:00Z'), ev: evMut, dossierFiche: dfMut });
+};
+const spMut = agdeMute('Une enquête administrative a été demandée par les parents.');
 const fbMut = spMut.comp.canaux.facebook?.texte ?? '';
 verifie('B18. enquête seulement DEMANDÉE : aucun appel à suivre « enquête administrative », jamais présentée comme décidée', !/suites de l’enquête administrative/.test(fbMut) && !/enquête administrative décidée/.test(lectureEditoriale(spMut.comp) ?? ''), fbMut.slice(-400));
+// Contre-recette (R1, R2) : une enquête existante (« vise ») et une enquête ouverte suivie d'un futur accessoire restent publiables, avec l'appel « enquête ».
+const spVise = agdeMute('Selon ICI, une enquête administrative vise les conditions d’encadrement des activités sportives.');
+verifie('B22. « une enquête administrative vise… » : publiable (composeur et contrôleur d’accord), jamais bloqué', spVise.ok && spVise.comp.canaux.facebook?.ok && /suites de l’enquête administrative/.test(spVise.comp.canaux.facebook.texte), JSON.stringify(spVise.motifs ?? spVise.comp.canaux.facebook?.motifs));
+const spFutur = agdeMute('Selon ICI, une enquête administrative a été ouverte, dont les conclusions seront rendues en janvier.');
+verifie('B23. enquête ouverte + futur accessoire (« conclusions seront rendues ») : l’enquête reste décidée et affichée', spFutur.ok && /a été ouverte, dont les conclusions/.test(spFutur.comp.canaux.facebook?.texte ?? '') && /suites de l’enquête administrative/.test(spFutur.comp.canaux.facebook?.texte ?? ''), JSON.stringify(spFutur.motifs ?? spFutur.comp.canaux.facebook?.motifs));
 // Contrôleur indépendant : un post forgé qui garde l'appel « enquête » mais retire la phrase d'enquête décidée est REFUSÉ.
 const parasFb = agde.comp.pilote.facebook.paragraphes.map((p) => p.filter((s) => !(/enquête administrative/.test(s.texte) && !/^suivi_/.test(s.gabarit)))).filter((p) => p.length);
 const forge = { paragraphes: parasFb, texte: rendre(parasFb) };
