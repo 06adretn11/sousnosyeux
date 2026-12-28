@@ -539,11 +539,15 @@ const RE_DEMANDE_MESURE = /(?<!\p{L})(?<!(?:à la|sur) )(?:demand|réclam|exig|r
 // « n'a été ni suspendu », « sans être écarté », « aucune enquête administrative » : l'ABSENCE d'une mesure n'est pas une mesure (et ne démontre ni inaction ni défaillance).
 // Les deux ordres : « n'a été ni suspendu » et « une enquête administrative n'a pas (encore) été ouverte » ; une suspension LEVÉE n'est plus une mesure en cours.
 const RE_NEGATION_MESURE = /(?<!\p{L})(?:ni|pas|jamais|aucune?|sans)(?!\p{L})[^.;]{0,40}?(?:suspen|écart|éloign|inspection|enquête administrative|audit)|(?:suspen|écart|éloign|inspection|enquête administrative|audit)\p{L}*(?: [\p{L}'’]+){0,3}? n['’]\s?(?:a|ont|est|sont|avait|avaient|était|étaient) (?:pas|jamais|toujours pas|pas encore)(?!\p{L})|(?:suspension|écartement|éloignement|mesure)(?: [\p{L}'’]+){0,4}? (?:a|ont) été levée?s?(?!\p{L})/iu;
-/** Prédicat COMMUN au composeur et au contrôleur (contre-recette du 28/12, R1) : la phrase rapporte une enquête administrative DÉCIDÉE — ni annoncée, ni promise, ni future, ni demandée, ni niée. */
+// Contre-recette finale : refus, absence, attente, réclamation ou négation à distance (« une enquête … portant sur la gestion du signalement a été réclamée », « la mairie refuse d'ouvrir … ») — fenêtre sans virgule.
+const RE_NON_DECIDEE = /(?<!\p{L})(?:refus\p{L}*|absence|attend\p{L}*|réclam\p{L}*|exig\p{L}*|revendiqu\p{L}*|sollicit\p{L}*)(?!\p{L})[^.;,]{0,80}?(?:suspen|écart|éloign|inspection|enquête|audit)|(?:suspen|écart|éloign|inspection|enquête|audit)\p{L}*[^.;,]{0,80}?(?<!\p{L})(?:réclam|exig|revendiqu|sollicit|refus)\p{L}*|(?:suspen|écart|éloign|inspection|enquête|audit)\p{L}*[^.;,]{0,80}? (?:a|ont) été demandée?s?(?!\p{L})|(?:suspen|écart|éloign|inspection|enquête administrative|audit)\p{L}*[^.;,]{0,80}? n['’]\s?(?:a|ont|est|sont|avait|avaient|était|étaient) (?:pas|jamais|toujours pas|pas encore)(?!\p{L})/iu;
+/** Appel à suivre « enquête administrative » : prédicat STRICT et INDÉPENDANT des expressions de fonctionEditoriale (contre-recette finale du 28/12).
+ *  Exige un verbe de décision ou « en cours », et refuse toute la phrase au moindre signe de demande, refus, absence, attente, négation, futur ou promesse.
+ *  Partagé par le composeur (choix de l'appel) et le contrôleur (prémisse recalculée sur le texte affiché) : sur une forme décidée inhabituelle, l'appel retombe sur le générique. */
 export function enqueteDecidee(x) {
   const t = String(x ?? '');
-  return /enquêtes? administratives?/i.test(t) && /(?<!\p{L})(?:diligent|ouv[er]|lanc|décid|engag|men[ée]|confi|ordonn|déclench|saisi|vis|port)\p{L}*|en cours/iu.test(t)
-    && !RE_ANNONCE_SEULE.test(t) && !RE_NEGATION_MESURE.test(t) && !RE_DEMANDE_MESURE.test(t);
+  return /enquêtes? administratives?/i.test(t) && /(?<!\p{L})(?:diligent|ouvert|ouvre|lanc|décid|engag|men[ée]e?s?(?!\p{L})|confi|ordonn|déclench)\p{L}*|en cours/iu.test(t)
+    && !/(?<!\p{L})(?:demand|réclam|exig|revendiqu|sollicit|souhait|promi|promet|envisag|pourrai|devrai|refus|absence|attend|regrett|seront|serai|va être|vont être|jamais|(?:sera|pas|aucune?|ni|sans)(?!\p{L}))/iu.test(t.replace(/(?<!\p{L})(?:à la|sur) demande d\p{L}*/giu, ''));
 }
 export function fonctionEditoriale(c) {
   const t = String(c?.texte ?? c ?? '');
@@ -555,6 +559,7 @@ export function fonctionEditoriale(c) {
   if (/(?<!\p{L})(?:un |une )?(?:second|seconde|deuxième|autre|troisième)s? (?:animat|agent|enseign|salarié|employé|éducat|professeur|instituteur|intervenant|surveillant)/iu.test(t)) return 'autre';
   // Une mesure DEMANDÉE (« les familles ont demandé la suspension ») n'est pas une mesure décidée : grille D (demandée ≠ décidée).
   if (RE_DEMANDE_MESURE.test(t)) return RE_MOBILISATION.test(t) || /\b(?:parents?|familles|collectifs?)\b/i.test(t) ? 'mobilisation' : 'autre';
+  if (RE_NON_DECIDEE.test(t)) return /\b(?:parents?|familles|collectifs?|élus|opposition)\b/i.test(t) ? 'mobilisation' : 'autre';
   // « après la suspension » situe un autre fait dans le temps : ce n'est pas la mesure rapportée par la phrase (PARIS-004, perquisition).
   if (RE_MESURE_PERSONNE.test(t.replace(/(?:après|avant|depuis|dès|lors de) (?:la|sa|cette|leur) (?:suspension|mise à pied)/giu, ''))) return 'mesure_personne';
   if (RE_ENQUETE_ADM.test(t)) return 'enquete_administrative';
