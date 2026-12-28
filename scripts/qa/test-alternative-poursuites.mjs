@@ -100,6 +100,30 @@ const contratRelaxe = classer({ aa: 'STATE_CHANGE', ap: 'relaxe / non-lieu / cla
 const contratOk = classer({ aa: 'STATE_CHANGE', ap: A, av: 'enquête', courant: 'enquête', article_id: 'a', case_id: 'X', facts: [{ resulting_state: A, event_type: 'décision', evidence: [ALT_CLOSE] }] }, new Set());
 verifie('contrat AUTO_APPLICABLE : mesure proposée ⇒ non automatique ; relaxe sur preuve d’alternative ⇒ non automatique ; clôture citée ⇒ automatique', !contratAlt.auto && !contratRelaxe.auto && contratOk.auto, JSON.stringify([contratAlt.raisons, contratRelaxe.raisons, contratOk.raisons]));
 
+// ---- Contre-expertise finale (28/12) : mesure + exécution + clôture de la MÊME procédure, liées ; sinon relecture humaine ----
+const CONTRE = [
+  "La procédure n'est pas close malgré la composition pénale.",
+  "La composition pénale a été exécutée, mais la procédure n'est pas clôturée.",
+  "Le parquet a prononcé la clôture de la procédure sans exécution de la composition pénale.",
+  "La composition pénale a été exécutée.",
+  "Le parquet a clôturé une autre procédure ; une composition pénale concerne ce dossier.",
+];
+// Citations RÉELLES d'Étuz (matière approuvée FR-2026-0155 et extraction de L'Est Républicain) : doivent rester établies.
+const ETUZ = [
+  "Selon L'Est Républicain, citant le parquet de Vesoul : procédure close le 28 janvier 2026 après exécution d'une mesure alternative aux poursuites (contribution citoyenne). Il n'y a pas eu de jugement : ce n'est ni une condamnation ni une relaxe.",
+  "Selon L'Est Républicain, la réponse pénale retenue a imposé au mis en cause le paiement d'une contribution citoyenne, et la procédure a été clôturée suite au paiement de cette contribution citoyenne le 28 janvier 2026.",
+];
+const contrat = (ev) => classer({ aa: 'STATE_CHANGE', ap: A, av: 'enquête', courant: 'enquête', article_id: 'a', case_id: 'X', facts: [{ resulting_state: A, event_type: 'décision', evidence: [ev] }] }, new Set());
+CONTRE.forEach((c, i) => {
+  const r = stadeEtabli(A, [c]), g = issueIncompatible(A, [c]), k = contrat(c);
+  verifie(`contre-exemple ${i + 1} « ${c} » : stadeEtabli non établi · garde de changement d’état refuse · contrat NON AUTO_APPLICABLE`,
+    !r.ok && !!g && !k.auto && stadeCite([c]) !== A, JSON.stringify({ ok: r.ok, garde: g, auto: k.auto, raisons: k.raisons }));
+});
+verifie('Étuz (citations réelles) : alternative établie, garde muette, contrat AUTO_APPLICABLE ; ni relaxe ni condamnation',
+  ETUZ.every((c) => stadeEtabli(A, [c]).ok && issueIncompatible(A, [c]) === null && contrat(c).auto
+    && !stadeEtabli('relaxe / non-lieu / classement', [c]).ok && !stadeEtabli('condamnation non définitive', [c]).ok),
+  JSON.stringify(ETUZ.map((c) => [stadeEtabli(A, [c]).ok, issueIncompatible(A, [c]), contrat(c).raisons])));
+
 // ---- Compréhension de source, veille, pont fiche → carte ----
 const v2 = lire('scripts/lib/source-understanding-contract.mjs'), v1 = lire('scripts/lib/comprendre-source.mjs');
 verifie('contrats v1 et v2 : valeur dans l’énumération + règle « close après exécution, sinon AMBIGUOUS, ni relaxe ni condamnation »',

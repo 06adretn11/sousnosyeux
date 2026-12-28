@@ -27,11 +27,18 @@ export const stadePubliable = (statut) => STADES_PUBLIABLES.has(statut);
 
 // ISSUES (28/12/2026). Une issue n'est pas un « rang » : condamnation, relaxe/classement et alternative aux poursuites sont des NATURES
 // distinctes et incompatibles. Le rang ne compare que les stades ≤ procès ; une issue annoncée exige le marqueur de SA nature.
-// Alternative aux poursuites : établie seulement si la MÊME citation nomme une mesure alternative ET une clôture après exécution, sans
-// marqueur d'inachèvement. Le nom d'une mesure ne prouve jamais la clôture (proposée / envisagée / en cours d'exécution → non établie).
+// Alternative aux poursuites : établie seulement si la MÊME proposition (sans « ; » ni « . ») LIE la clôture de la procédure à
+// l'exécution d'une mesure alternative nommée : « clôturée / close / classée sans suite … après le paiement / l'exécution … d'une
+// <mesure> », ou « après avoir payé / exécuté … <mesure>, … clôturée ». Une clôture seule ou une exécution seule ne suffit pas.
+// Négation, restriction (« mais », « malgré », « sans ») ou autre procédure citée ⇒ non établie ⇒ relecture humaine, jamais
+// AUTO_APPLICABLE. Reconnaissance volontairement conservatrice (contre-expertise du 28/12) : une formulation non reconnue part en relecture.
+// Le nom d'une mesure ne prouve jamais la clôture (proposée / envisagée / en cours d'exécution → non établie).
 // Dans une citation qui nomme une mesure alternative, « classée sans suite » ou « condamné » ne valent ni relaxe ni condamnation.
 export const MESURE_ALT = /alternatives? aux poursuites|composition penale|contribution citoyenne|rappel a la loi|avertissement penal probatoire|classement sous condition|classe\w* sous condition|mediation penale|stage de (?:citoyennete|sensibilisation|responsabilisation)/;
-export const CLOTURE_EXEC = /\bclos\b|\bclose\b|clotur\w*|eteint\w*|extinction de l'action publique|apres (?:avoir )?(?:paye|paiement|verse|versement|execut\w*|effectu\w*|accompli\w*|suivi)|une fois (?:la mesure |la contribution |le stage )?(?:executee?|effectuee?|payee?|accomplie?)|a ete (?:executee?|effectuee?|payee?|versee?|accomplie?)|s'est acquitte\w*|met(?:tant)? fin a (?:la procedure|l'action publique|aux poursuites)|classe\w* sans suite apres/;
+const CLOT = "(?:\\bclos(?:e|es)?\\b|clotur\\w*|classe\\w* sans suite|eteint\\w*|extinction de l'action publique)";
+const EXEC = "(?:apres|suite au?|a la suite (?:du|de la|de l'|de)) ?(?:avoir )?(?:le |la |l'|un |une |ce |cette )?(?:paiement|paye\\w*|versement|verse\\w*|execution|execute\\w*|accomplissement|accompli\\w*|effectu\\w*)";
+export const CLOTURE_EXEC = new RegExp(`${CLOT}[^;.]{0,60}${EXEC}[^;.]{0,40}(?:${MESURE_ALT.source})|${EXEC}[^;.]{0,40}(?:${MESURE_ALT.source})[^;.]{0,60}${CLOT}`);
+export const RESTRICTION = /\bn'|\bne\b|\bpas\b|\bnon\b|\bsans\b|\bmalgre\b|\bmais\b|\bautres? (?:procedures?|dossiers?|affaires?|enquetes?)\b/;
 export const NON_ACQUIS = /\bpropos(?:e|ee|es|ees|er|ition|itions)\b|envisag\w*|pourrai\w*|devra\w*|devrai\w*|en cours d'execution|en cours\b|\bsera\b|\bseront\b|sous reserve|en attente|si (?:il|elle) (?:s'acquitte|paie|execute|effectue)|a defaut/;
 const ISSUES = new Set(['condamnation non définitive', 'condamnation définitive', 'relaxe / non-lieu / classement', 'alternative aux poursuites']);
 const NATURE = (s) => (/^condamnation/.test(s) ? 'condamnation' : /^relaxe/.test(s) ? 'relaxe' : /^alternative/.test(s) ? 'alternative' : null);
@@ -45,7 +52,10 @@ function lire(citations = []) {
     const t = norm(brut);
     const sans = t.replace(ADMINISTRATIVE, ' ');
     const mesure = MESURE_ALT.test(sans);
-    if (mesure && CLOTURE_EXEC.test(sans) && !NON_ACQUIS.test(sans)) noteIssue('alternative aux poursuites');
+    // Jugé proposition par proposition (« . » / « ; ») : la mesure, l'exécution et la clôture doivent être liées DANS la même, sans restriction
+    // (« sans suite » n'en est pas une). L'inachèvement (NON_ACQUIS) reste jugé sur toute la citation.
+    const altClose = !NON_ACQUIS.test(sans) && sans.split(/[.;]/).some((p) => MESURE_ALT.test(p) && CLOTURE_EXEC.test(p) && !RESTRICTION.test(p.replace(/classe\w* sans suite/g, ' ')));
+    if (altClose) noteIssue('alternative aux poursuites');
     if (!mesure && /relax\w+|non-lieu|classe\w* sans suite/.test(sans)) noteIssue('relaxe / non-lieu / classement');
     if (!mesure && /condamn\w+/.test(sans)) noteIssue('condamnation non définitive');
     if (/renvoye\w* devant|proces\b|comparu\w*|comparait|audience|tribunal correctionnel|cour d'assises|juge\w* (?:pour|le)/.test(sans)) noteAvant('procès');
