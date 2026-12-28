@@ -1,0 +1,66 @@
+-- PROPOSITION NON APPLICABLE EN L’ÉTAT (26/12/2026) : le circuit sny-correction-donnees (scripts/lib/correction-donnees.mjs, TABLES = cases, sources, reviews) refuse toute instruction sur state_proposals.
+-- Elle ne pourra passer qu’après une extension de ce circuit décidée par Adrien (PR sur scripts/, hors du périmètre de cette branche). Fichier volontairement hors de supabase/migrations/.
+-- =====================================================================
+-- 037 — FR-2026-0151 (école maternelle Vandrezanne, Paris 13e) : paroles validées d'une même mère. Remontée RM-20261217-02, arbitrage d'Adrien du 26/12/2026.
+--
+-- Preuve, lue en entier le 26/12/2026 : franceinfo, « Témoignages. "Réaliser que quelqu'un a brisé ton enfant, c'est impardonnable"… », publié le 14/12/2026 :
+--   « Mi-novembre, Cassandre* reçoit un mail l'informant qu'un animateur est suspendu dans l'école maternelle que fréquente son fils depuis septembre.
+--     […] "Depuis qu'il a commencé à parler, il ne s'arrête plus de me parler", explique cette mère. […] "Il va me raconter d'autres scènes mettant en cause
+--     d'autres personnes", poursuit Cassandre, qui dit avoir ressenti "comme une chute libre sauf que vous ne touchez jamais le sol". »
+--   ⇒ « cette mère » est la mère citée sous le prénom d'emprunt (astérisque du média) : un seul locuteur, pas deux.
+--   ⇒ « septembre 2026 » (event_period des trois paroles) est la rentrée de l'enfant, pas le moment des propos ; ceux-ci sont publiés le 14/12/2026.
+--
+-- Ce qui change, dans state_proposals.facts (mémoire des informations validées, projetée par scripts/project-evenements.mjs vers data/evenements.json) :
+--   1. la parole dont le locuteur est « cette mère » prend le locuteur « Cassandre » (prénom d'emprunt déjà publié par le média et par la fiche) ;
+--   2. les trois paroles de ce locuteur, rattachées à FR-2026-0151 et à cet article, passent de la période « 2026-09 » à « 2026-12 » (mois de publication).
+-- Ce qui ne change PAS : citations, source, portée, état judiciaire, publication. Aucun nom de mis en cause, aucun décompte.
+-- Toutes les instructions sont GARDÉES : une seconde exécution ne modifie rien.
+-- Appliquer : workflow sny-correction-donnees, plan puis écriture avec la confirmation GO-037 donnée par Adrien ; jamais à la main.
+-- =====================================================================
+
+-- 1. Locuteur « cette mère » → « Cassandre » (libellé, acteur, parole.acteur), pour les seules paroles de FR-2026-0151 issues de l'article franceinfo du 14/12.
+update state_proposals p
+   set facts = (
+     select jsonb_agg(
+              case when f->>'nature' = 'parole' and f->'parole'->>'acteur' = 'cette mère'
+                   then jsonb_set(
+                          jsonb_set(
+                            jsonb_set(f, '{libelle_public}', to_jsonb(replace(f->>'libelle_public', 'cette mère', 'Cassandre'))),
+                            '{acteur}', '"Cassandre"'::jsonb),
+                          '{parole,acteur}', '"Cassandre"'::jsonb)
+                        || case when f ? 'acteur_nomme' then jsonb_build_object('acteur_nomme', 'Cassandre') else '{}'::jsonb end
+                   else f end
+              order by t.ord)
+       from jsonb_array_elements(p.facts) with ordinality as t(f, ord))
+ where p.case_id = 'FR-2026-0151'
+   and p.decision = 'ACCEPT'
+   and exists (select 1 from articles a where a.article_id = p.article_id and a.url like 'https://www.franceinfo.fr/%_8327787.html')
+   and exists (select 1 from jsonb_array_elements(p.facts) f where f->>'nature' = 'parole' and f->'parole'->>'acteur' = 'cette mère');
+
+-- 2. Période des paroles de ce locuteur : « 2026-09 » → « 2026-12 ».
+update state_proposals p
+   set facts = (
+     select jsonb_agg(
+              case when f->>'nature' = 'parole' and f->'parole'->>'acteur' = 'Cassandre' and f->>'event_period' = '2026-09'
+                   then jsonb_set(f, '{event_period}', '"2026-12"'::jsonb)
+                   else f end
+              order by t.ord)
+       from jsonb_array_elements(p.facts) with ordinality as t(f, ord))
+ where p.case_id = 'FR-2026-0151'
+   and p.decision = 'ACCEPT'
+   and exists (select 1 from articles a where a.article_id = p.article_id and a.url like 'https://www.franceinfo.fr/%_8327787.html')
+   and exists (select 1 from jsonb_array_elements(p.facts) f where f->>'nature' = 'parole' and f->'parole'->>'acteur' = 'Cassandre' and f->>'event_period' = '2026-09');
+
+insert into reviews (case_id, reviewed_by, decision, comment)
+select 'FR-2026-0151', 'Adrien (GO correction)', 'validé'::review_decision,
+       '[Correction 2026-12-26] GO-037 d''Adrien : paroles d''une même mère réunies sous un seul locuteur, période des propos = décembre 2026 (RM-20261217-02, franceinfo 14/12/2026 lu en entier)'
+ where not exists (select 1 from state_proposals p, jsonb_array_elements(p.facts) f
+                    where p.case_id = 'FR-2026-0151' and p.decision = 'ACCEPT' and f->>'nature' = 'parole'
+                      and (f->'parole'->>'acteur' = 'cette mère' or (f->'parole'->>'acteur' = 'Cassandre' and f->>'event_period' = '2026-09')))
+   and not exists (select 1 from reviews where case_id = 'FR-2026-0151' and comment like '[Correction 2026-12-26] GO-037 %');
+
+-- Contrôle attendu (relevé APRÈS) : aucune parole « cette mère » pour FR-2026-0151 ; trois paroles « Cassandre », période 2026-12 ; puis, au prochain
+-- passage de project-evenements, data/evenements.json et la page /affaires/fr-2026-0151/ affichent un seul locuteur, « Décembre 2026 ».
+-- Si la vérification du plan montre 0 ligne touchée (clés JSON différentes de celles attendues) : NE PAS appliquer, revoir la forme réelle de facts.
+-- ROLLBACK (non exécuté) : rétablir 'cette mère' sur la parole « Depuis qu'il a commencé à parler… » et event_period '2026-09' sur les trois paroles ;
+--   delete from reviews where case_id = 'FR-2026-0151' and comment like '[Correction 2026-12-26] GO-037 %';

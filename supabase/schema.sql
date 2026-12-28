@@ -23,7 +23,8 @@ create type type_affaire as enum (
 create type statut_judiciaire as enum (
   'plainte', 'enquête', 'mise en examen', 'procès',
   'condamnation non définitive', 'condamnation définitive',
-  'relaxe / non-lieu / classement', 'à qualifier'
+  'relaxe / non-lieu / classement', 'à qualifier',
+  'alternative aux poursuites'  -- migration 038 (26/12/2026) : procédure close par une mesure alternative aux poursuites, sans jugement
 );
 
 create type statut_des_faits as enum (

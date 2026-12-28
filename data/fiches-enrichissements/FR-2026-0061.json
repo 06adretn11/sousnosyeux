@@ -1,0 +1,20 @@
+{
+  "case_id": "FR-2026-0061",
+  "base_hash": "d92edd38f09a6d49",
+  "redige_le": "2026-12-23",
+  "motif": "RM-20261216-01 : la page présente au présent une détention provisoire antérieure au jugement du 10 décembre 2026 (en-tête « Mesure institutionnelle » et déroulé). Révision soustractive : retrait des deux étapes devenues trompeuses ; la décision (La Croix, 10/12) et l'appel annoncé restent inchangés.",
+  "revision": {
+    "retirer_etapes": [
+      {
+        "index": 15,
+        "texte_avant": "Selon Sud Ouest, le mis en examen est toujours en détention provisoire malgré plusieurs demandes de remise en liberté.",
+        "justification": "Article du 9 avril 2025 rédigé au présent : la situation décrite est antérieure à la décision de la cour criminelle du 10 décembre 2026 (La Croix) ; l'étape remonte en en-tête comme mesure en cours."
+      },
+      {
+        "index": 28,
+        "texte_avant": "Selon RCF, l'ancien instituteur est en détention provisoire en attendant d'être jugé à partir du 30 novembre 2026.",
+        "justification": "Contexte d'avant-procès au présent, dépassé par l'ouverture du procès le 30 novembre et la décision du 10 décembre 2026 déjà présentes au déroulé."
+      }
+    ]
+  }
+}

@@ -11,27 +11,32 @@
 // (contrat AUTO_APPLICABLE) → publier-evolutions → carte → relais. La fiche n'applique JAMAIS un état elle-même.
 // =====================================================================
 import { RANG } from './fiche-composer.mjs';
+import { stadeEtabli, MESURE_ALT } from './stade-judiciaire.mjs';
 
 export const VERSION_PONT = 'pont-fiche-1';
 export const MOTEUR_PONT = 'pont-fiche';
 
+// Issues de natures incompatibles (28/12/2026) : une phrase qui nomme une mesure alternative aux poursuites n'établit ni une condamnation ni une relaxe ;
+// l'alternative elle-même n'est établie que par une clôture APRÈS EXÉCUTION (lib/stade-judiciaire). Objets { test } : même usage que les regex.
+const sansAlt = (re) => ({ test: (s) => re.test(s) && !MESURE_ALT.test(String(s ?? '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[’`]/g, "'")) });
 /** Citation qui ÉTABLIT un état (contrat V0.1 du bouton Telegram : même table que telegram-v0.preuveDe). */
 export const ETABLIT = {
   'plainte': /plainte/i,
   'enquête': /enqu[êe]te|garde à vue|information judiciaire/i,
   'mise en examen': /mis(e|es)? en examen/i,
   'procès': /proc[èe]s|comparaî|comparu|jugé|renvoy[ée]|audience/i,
-  'condamnation non définitive': /condamn/i,
-  'condamnation définitive': /condamn/i,
-  'relaxe / non-lieu / classement': /relax|non-lieu|classé|classement/i,
+  'condamnation non définitive': sansAlt(/condamn/i),
+  'condamnation définitive': sansAlt(/condamn/i),
+  'relaxe / non-lieu / classement': sansAlt(/relax|non-lieu|classé|classement/i),
+  'alternative aux poursuites': { test: (s) => stadeEtabli('alternative aux poursuites', [String(s ?? '')]).ok },
 };
 
 // États que le pont peut proposer (type d'événement admis par appliquer-contrat.TYPE_ADMIS). Exclus, avec alerte : « procès » (aucun type admis) et
 // « condamnation définitive » (la finalité n'est pas une information de presse : jamais proposée depuis un article).
-const TYPE_EVENEMENT = { 'plainte': 'plainte', 'enquête': 'enquête', 'mise en examen': 'mise_en_examen', 'condamnation non définitive': 'décision', 'relaxe / non-lieu / classement': 'décision' };
-const TYPE_PRIMITIVE = { 'plainte': 'plainte', 'enquête': 'enquete', 'mise en examen': 'mise_en_examen', 'condamnation non définitive': 'condamnation', 'relaxe / non-lieu / classement': 'relaxe' };
+const TYPE_EVENEMENT = { 'plainte': 'plainte', 'enquête': 'enquête', 'mise en examen': 'mise_en_examen', 'condamnation non définitive': 'décision', 'relaxe / non-lieu / classement': 'décision', 'alternative aux poursuites': 'décision' };
+const TYPE_PRIMITIVE = { 'plainte': 'plainte', 'enquête': 'enquete', 'mise en examen': 'mise_en_examen', 'condamnation non définitive': 'condamnation', 'relaxe / non-lieu / classement': 'relaxe', 'alternative aux poursuites': 'alternative' };
 // Types d'étape du déroulé (fiche) qui peuvent porter l'état.
-const ETAPES = { 'plainte': ['plainte'], 'enquête': ['enquete', 'enquête', 'garde_a_vue'], 'mise en examen': ['mise_en_examen'], 'condamnation non définitive': ['decision', 'décision'], 'relaxe / non-lieu / classement': ['decision', 'décision'] };
+const ETAPES = { 'plainte': ['plainte'], 'enquête': ['enquete', 'enquête', 'garde_a_vue'], 'mise en examen': ['mise_en_examen'], 'condamnation non définitive': ['decision', 'décision'], 'relaxe / non-lieu / classement': ['decision', 'décision'], 'alternative aux poursuites': ['decision', 'décision'] };
 
 export const proposable = (vers) => !!TYPE_EVENEMENT[vers];
 

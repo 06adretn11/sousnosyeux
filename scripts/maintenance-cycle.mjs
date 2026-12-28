@@ -55,6 +55,7 @@ import {
   claimDejaEtabli, memoireFaitEcran, versionAuMoins, requetePreuve, actes, estRegression, STAGE_ACTE, jetonsEtab, racineCommune,
   suffisance, entreeCache, entreeDepuisBase, evenementDejaValide,
 } from './lib/routage-veille.mjs';
+import { issueIncompatible } from './lib/stade-judiciaire.mjs';
 import { trouverSources, canonique, lirePage } from './lib/preuve-claim.mjs';
 import { suivrePistes, estFaitDeTerritoireNomme, PISTES_PAR_SOURCE } from './lib/pistes.mjs';
 import { extraireReactions, dateEcrite, separerParPortee } from './lib/evenement-institutionnel.mjs';
@@ -328,6 +329,12 @@ async function viaModele({ fiche, article, modele, F }) {
     && estRegression(fiche.statut_judiciaire, reponse.resulting_state);
   if (regression) gardes.push(`GARDE_C_REGRESSION — « ${fiche.statut_judiciaire} » → « ${reponse.resulting_state} » : régression non établie, ramenée à AMBIGUOUS`);
 
+  // GARDE D — NATURE D'ISSUE (28/12/2026). Condamnation, relaxe et alternative aux poursuites sont des natures distinctes : une alternative exige une
+  // clôture APRÈS EXÉCUTION citée (une mesure proposée ou en cours n'établit rien) ; une citation d'alternative n'établit ni relaxe ni condamnation.
+  // Rabat vers la relecture humaine, comme la garde C.
+  const natureKo = reponse.expected_action === 'STATE_CHANGE' ? issueIncompatible(reponse.resulting_state, verifiees) : null;
+  if (natureKo) gardes.push(`GARDE_D_NATURE_ISSUE — « ${reponse.resulting_state} » : ${natureKo}, ramenée à AMBIGUOUS`);
+
   // Le modèle ne respecte pas toujours le schéma : observé `event_date`
   // à "UNKNOWN" au lieu de null, ce que Postgres refuse. On n'accepte
   // qu'une date ISO ; tout le reste devient null. Ne jamais faire
@@ -337,7 +344,7 @@ async function viaModele({ fiche, article, modele, F }) {
 
   // Une evidence invalide bloque la proposition : on retombe sur une
   // demande de relecture, jamais sur un changement d'état.
-  const change = !evidenceInvalide && !regression
+  const change = !evidenceInvalide && !regression && !natureKo
     && (reponse.expected_action === 'STATE_CHANGE' || reponse.expected_action === 'AMBIGUOUS');
   return {
     case_id: fiche.case_id,
