@@ -37,8 +37,11 @@ log(`état attendu : ${att.avant.length} avant, ${att.apres.length} après, ${at
 
 const { sql } = connecter();
 // Assertions « après » exécutées DANS la transaction : un UPDATE à 0 ligne (état inchangé) la fait échouer et l'annule. Colonnes : liste fermée.
+// Le CAST porte sur le résultat du CASE (non constant) : un cast du LITTÉRAL écrit en branche serait évalué dès la planification par
+// Postgres (constante) et échouerait TOUJOURS, même état atteint — constaté le 28/12 sur un vrai moteur (PGlite), voir SNY_AUDIT_DELTA_FINAL.
+const ASSERTION = (condition) => `select cast(case when ${condition} then '1' else 'ATTENDU_APRES_NON_ATTEINT' end as int) as attendu`;
 const assertions = () => att.apres.map((a) => sql.query(
-  `select case when (select ${COLONNES_ATTENDU[a.champ]} from cases where case_id = $1) is not distinct from $2 then 1 else cast('ATTENDU_APRES_NON_ATTEINT' as int) end as attendu`,
+  ASSERTION(`(select ${COLONNES_ATTENDU[a.champ]} from cases where case_id = $1) is not distinct from $2`),
   [AFFAIRE, a.valeur]));
 
 async function etat() {
