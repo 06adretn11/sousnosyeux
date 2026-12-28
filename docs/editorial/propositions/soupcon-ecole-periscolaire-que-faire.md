@@ -62,3 +62,37 @@ Une page pratique, sans nom ni lieu, qui accompagne un parent pas à pas :
 
 - Une page « crèche / petite enfance » : la veille n'en a rien remonté sur la période (0 publication).
 - Toute démarche auprès des associations citées : elle relève d'un GO éditorial séparé.
+
+---
+
+# Mise à jour du 28/12/2026 : recentrage (version à examiner)
+
+La page `/ressources/parents/` est en ligne depuis le 19/12. Elle répond déjà à deux parties de l'angle proposé : **à qui s'adresser** (17, 112, 119, dispositifs parisiens) et **comment en parler avec l'établissement**. Écrire la page telle que proposée le 22/12 créerait un doublon.
+
+**Nouveau sujet : « Après un signalement ou une plainte : comment se déroule une affaire ».** C'est la partie que le site ne couvre nulle part. C'est aussi le vocabulaire que le lecteur rencontre sur chaque fiche (enquête, mise en examen, relaxe, classement).
+
+## Plan
+
+1. **Signaler n'est pas porter plainte** : renvoi vers `/ressources/parents/` pour les interlocuteurs.
+2. **Qui peut porter plainte pour un enfant** : le mineur, ses parents ; l'administrateur ad hoc si les parents sont impliqués.
+3. **L'enquête** : qui la mène, sa durée maximale, ce que les parents peuvent demander.
+4. **La décision du procureur** : poursuites, alternatives, classement sans suite, et les recours possibles.
+5. **L'information judiciaire** : témoin assisté, mise en examen, non-lieu ou renvoi.
+6. **Le procès et les recours** : condamnation non définitive, définitive, relaxe, acquittement.
+7. **Lire une fiche SousNosYeux** : ce que chaque statut veut dire, et ce qu'il ne veut pas dire (présomption d'innocence).
+
+## Matrice des sources (lues le 28/12/2026)
+
+| Point | Source officielle | État |
+|---|---|---|
+| Enquête menée par la police judiciaire sous le contrôle du procureur ; enquête préliminaire de 2 ans au plus, prolongeable d'un an sur autorisation écrite et motivée | [justice.fr, « Que se passe-t-il après un dépôt de plainte ? »](https://www.justice.fr/fiche/se-passe-depot-plainte) (13/05/2025) | lue |
+| Information judiciaire obligatoire pour un crime, facultative pour un délit ; mise en examen (« indices graves ou concordants ») ou témoin assisté ; fin par un non-lieu ou un renvoi | [service-public F1456](https://www.service-public.gouv.fr/particuliers/vosdroits/F1456) (vérifiée le 08/10/2026) | lue |
+| Le mineur peut porter plainte seul ou accompagné ; ses parents peuvent le faire en son nom ; administrateur ad hoc si les parents sont impliqués | [service-public F1567](https://www.service-public.gouv.fr/particuliers/vosdroits/F1567) (vérifiée le 22/10/2025) | lue |
+| Classement sans suite et recours ; cour criminelle, cour d'assises, tribunal correctionnel ; appel | service-public et justice.fr | **à lire avant rédaction** |
+| Mesures conservatoires à l'école et au périscolaire | education.gouv.fr, texte de la loi de 2026 | **à lire avant rédaction** |
+
+## Ce que change ce recentrage
+
+- Pas de doublon avec `/ressources/parents/` : les deux pages se renvoient l'une à l'autre.
+- Chaque fiche pourrait renvoyer vers cette page depuis son statut. Ce lien n'est pas proposé ici : il relève d'une décision séparée.
+- Le GO demandé est inchangé : **GO sujet** → brouillon versionné, sans route ni sitemap ; puis **GO texte**.
