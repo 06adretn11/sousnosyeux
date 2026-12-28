@@ -12,7 +12,7 @@
 //   · de la légende déjà contrôlée (réserves, lignes « Source »).
 // Le contrôleur `verifierVisuelAbonnement` refait ces calculs depuis les données brutes et refuse tout ce qui n'en provient pas.
 // =====================================================================
-import { gardes, dateLongue, plat } from './social-editorial.mjs';
+import { gardes, dateLongue, plat, etablissementPublic } from './social-editorial.mjs';
 import { faces, LOGO, LARGEUR, HAUTEUR, ECHELLES, SIGNATURE, htmlVisuel, esc } from './instagram-visuel.mjs';
 
 /** Version du gabarit expérimental : entre dans l'empreinte de la spécification et dans l'identité validée par le GO. */
@@ -107,7 +107,7 @@ export function specAbonnement(type, post, M) {
   return {
     format: 'abonnement', gabarit: GABARIT_ABONNEMENT,
     kicker: ENTETE_ABONNEMENT[type] ?? null, titre: titreEditorial(e),
-    etablissement: e?.etablissement ?? null, commune: e?.commune ?? null, departement: e?.departement ?? null,
+    etablissement: etablissementPublic(e), commune: e?.commune ?? null, departement: e?.departement ?? null,
     libelle: libelle != null ? String(libelle) : null, couleur: COULEUR_STATUT[e?.statut_judiciaire] ?? '#8B9BAD',
     jalons: jalonsAbonnement(M.d, M.sources, e?.statut_judiciaire ?? null),
     reserves: segs.filter((s) => s.role === 'reserve').map((s) => s.texte),
@@ -126,7 +126,7 @@ export function verifierVisuelAbonnement(spec, post, type, M) {
   ok('format et gabarit expérimentaux déclarés', spec.format === 'abonnement' && spec.gabarit === GABARIT_ABONNEMENT);
   ok('en-tête et appel à s’abonner = libellés fixes', spec.kicker === ENTETE_ABONNEMENT[type] && spec.cta === CTA_VISUEL && spec.signature === SIGNATURE);
   ok('titre éditorial = table fixe appliquée à la carte (faits allégués)', !!spec.titre && spec.titre === titreEditorial(e), String(spec.titre));
-  ok('lieu = champs de la carte publique', !!spec.commune && spec.commune === e?.commune && spec.etablissement === e?.etablissement && (spec.departement ?? null) === (e?.departement ?? null));
+  ok('lieu = champs de la carte publique', !!spec.commune && spec.commune === e?.commune && spec.etablissement === etablissementPublic(e) && (spec.departement ?? null) === (e?.departement ?? null));
   ok('statut affiché = libellé de l’accroche de la légende', !!spec.libelle && spec.libelle === String(segs.find((s) => s.role === 'accroche')?.champs?.libelle?.valeur ?? ''));
   // Jalons : nombre, puis chaque élément refait depuis l'étape APPROUVÉE qu'il désigne.
   ok(`1 à ${MAX_JALONS} jalons`, spec.jalons.length >= 1 && spec.jalons.length <= MAX_JALONS, String(spec.jalons.length));
@@ -156,7 +156,7 @@ export function verifierVisuelAbonnement(spec, post, type, M) {
 /** Texte alternatif tiré de la spécification validée (jamais d'appel de modèle). */
 export function texteAlternatifAbonnement(spec) {
   const maj = (t) => t.charAt(0).toUpperCase() + t.slice(1);
-  const lieu = maj(`${spec.etablissement}, ${spec.commune}${spec.departement ? ` (${spec.departement})` : ''}`);
+  const lieu = maj(`${spec.etablissement ? `${spec.etablissement}, ` : ''}${spec.commune}${spec.departement ? ` (${spec.departement})` : ''}`);
   const jal = spec.jalons.map((j) => maj(`${j.date ? `${j.date} : ` : ''}${j.date ? j.libelle.toLowerCase() : j.libelle}${j.detail ? `, ${j.detail}` : ''}, selon ${j.media}.`));
   return [`Sous nos yeux — ${spec.kicker}. ${spec.titre}. ${lieu} : ${spec.libelle}.`, ...jal, ...spec.reserves, spec.cta, ...spec.sources].join(' ');
 }
@@ -197,7 +197,7 @@ footer i{width:56px;height:6px;background:#E63946;display:block}
 <header><div class="logo">${LOGO}<b>sousnosyeux</b></div><div class="kicker">${esc(spec.kicker)}</div></header>
 <main id="corps">
 <h1>${esc(spec.titre)}</h1>
-<p class="lieu">${esc(spec.etablissement)} · <span class="nw">${esc(spec.commune)}${spec.departement ? ` (${esc(spec.departement)})` : ''}</span></p>
+<p class="lieu">${spec.etablissement ? `${esc(spec.etablissement)} · ` : ''}<span class="nw">${esc(spec.commune)}${spec.departement ? ` (${esc(spec.departement)})` : ''}</span></p>
 <div class="chip">${esc(spec.libelle)}</div>
 <div class="jals">${jal}</div>
 ${spec.reserves.map((t) => `<p class="res">${esc(t)}</p>`).join('\n')}

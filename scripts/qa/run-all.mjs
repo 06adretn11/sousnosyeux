@@ -433,6 +433,12 @@ export const ETAPES = [
     bloquant: true,
   },
   {
+    nom: 'Maintenance sociale éditoriale (28/12) — établissement sans valeur technique, fonction éditoriale (décidée / demandée / niée / autre personne / annoncée), Agde, Lamarck, Le Perreux, Tarnos, 0157, Soyaux, 15 garde-fous, lecture éditoriale Telegram, accroche sociale hors empreinte (lecture seule)',
+    script: 'scripts/qa/test-maintenance-sociale.mjs',
+    composant: 'social',
+    bloquant: true,
+  },
+  {
     nom: 'Relais social — doctrine du 11/12 (A–F) : 24 scénarios de recette, cohérence X / Facebook / Instagram, rejeu temporel SOC-NON-DATE (fixtures : aucune base, aucune publication)',
     script: 'scripts/qa/test-doctrine-sociale.mjs',
     composant: 'social',

@@ -16,9 +16,9 @@
 //   · un événement n'est diffusé qu'UNE fois sur Instagram : le journal est tenu sur la clé de l'événement (pas sur celle de la proposition) ;
 //   · silence, refus, expiration, clic rejoué, image altérée ou injoignable ⇒ zéro publication.
 // =====================================================================
-import { composerEvenement, evaluerCandidat, controlerFraicheurMatiere, reservesTemps, horlogeDe, controlerPareFeu, esc, sha256, jsonCanonique, motifsPublics, cleBase, VALIDITE_PROPOSITION_H, RE_NON_NOTIFIEE, refermerExpirees } from './relais-social.mjs';
+import { composerEvenement, evaluerCandidat, controlerFraicheurMatiere, reservesTemps, horlogeDe, controlerPareFeu, esc, sha256, jsonCanonique, motifsPublics, cleBase, VALIDITE_PROPOSITION_H, RE_NON_NOTIFIEE, refermerExpirees, lectureEditoriale } from './relais-social.mjs';
 import { verifierPost, rendre } from './social-editorial.mjs';
-import { versInstagram } from './social-editorial.mjs';
+import { versInstagram, etablissementPublic } from './social-editorial.mjs';
 import { cleEvenement, ageJours, FENETRE_SOURCE_JOURS } from './diffusion-sociale.mjs';
 import { diffuserCanal } from './diffusion-flux.mjs';
 import { specVisuel, verifierVisuel, empreinteSpec, empreinteImage, pngDimensions, gabaritDe, LARGEUR, HAUTEUR } from './instagram-visuel.mjs';
@@ -157,7 +157,7 @@ export async function controlerImageDistante({ url, attendu, imageDeps, largeur 
 export function texteAlternatif(spec) {
   if (spec?.format === 'abonnement') { const t = texteAlternatifAbonnement(spec); return [...t].length <= LIMITE_ALT ? t : null; }
   const lieu = `${spec.commune}${spec.departement ? ` (${spec.departement})` : ''}`;
-  const tete = `Carte Sous nos yeux — ${spec.kicker}. ${lieu}, ${spec.etablissement} : ${spec.libelle}${spec.qualif ? ` pour ${spec.qualif}` : ''}.`;
+  const tete = `Carte Sous nos yeux — ${spec.kicker}. ${lieu}${spec.etablissement ? `, ${spec.etablissement}` : ''} : ${spec.libelle}${spec.qualif ? ` pour ${spec.qualif}` : ''}.`;
   for (const ctx of [spec.contexte, []]) {
     const t = [tete, ...spec.faits, ...ctx, ...spec.reserves, ...spec.sources].join(' ');
     if ([...t].length <= LIMITE_ALT) return t;
@@ -228,9 +228,9 @@ export async function recontroleVisuel({ c, compo, stock, stockX = null, imageDe
 const jourFr = (iso) => (iso ? new Date(`${String(iso).slice(0, 10)}${/^\d{4}-\d{2}$/.test(String(iso)) ? '-15' : ''}T12:00:00Z`).toLocaleDateString('fr-FR', { ...(/^\d{4}-\d{2}$/.test(String(iso)) ? {} : { day: 'numeric' }), month: 'long', year: 'numeric', timeZone: 'UTC' }) : 'date inconnue'); // mois seul : jamais un jour
 export function affichageDe(c, ig, site) {
   const e = ig.comp.entree, evt = ig.comp.evt;
-  return { etablissement: e.etablissement, commune: e.commune, evenement: c.type === 'new_case' ? 'Nouvelle affaire' : `Évolution judiciaire : ${c.statut_avant ?? '?'} → ${c.statut_apres}${evt?.date ? ` (${jourFr(evt.date)})` : ''}`,
+  return { etablissement: etablissementPublic(e) ?? 'établissement sans nom public', commune: e.commune, evenement: c.type === 'new_case' ? 'Nouvelle affaire' : `Évolution judiciaire : ${c.statut_avant ?? '?'} → ${c.statut_apres}${evt?.date ? ` (${jourFr(evt.date)})` : ''}`,
     fiche: `${site}/affaires/${c.case_id.toLowerCase()}/`, reserves: ig.reserves, controles: ig.controles.length, exception: ig.comp.exceptionFraicheur ?? null,
-    ajout: !!ig.comp.ajout, priorite: ig.comp.priorite ? `${ig.comp.priorite.rang} — ${ig.comp.priorite.motif} · fraîcheur : ${horlogeDe(ig.comp, ig.comp.now ?? Date.now())}` : null };
+    lecture: lectureEditoriale(ig.comp), ajout: !!ig.comp.ajout, priorite: ig.comp.priorite ? `${ig.comp.priorite.rang} — ${ig.comp.priorite.motif} · fraîcheur : ${horlogeDe(ig.comp, ig.comp.now ?? Date.now())}` : null };
 }
 export function messagePropositionInstagram({ id8, ident, affichage, expire_at, now, amorcage }) {
   const ig = ident.canaux.instagram, a = affichage, src = ig.source;
@@ -243,9 +243,12 @@ export function messagePropositionInstagram({ id8, ident, affichage, expire_at, 
     + `Fiche SNY : ${esc(a.fiche)}\n`
     + `Contrôles : T0 global ✓ · ${amorcage ? 'amorçage nommé' : 'point de départ Instagram'} ✓ · fiche approuvée et servie (empreinte ${esc(ident.fiche_hash)}) ✓ · légende V4.1 + vérificateur ✓ · contrôleur du visuel ✓ · ${a.ajout ? `source lue ✓ · affaire ancienne : mise en ligne sur SNY depuis moins de ${FENETRE_SOURCE_JOURS} j ✓` : a.exception ? `source lue ✓ · ⚠️ EXCEPTION à la règle des ${FENETRE_SOURCE_JOURS} jours décidée par ${esc(a.exception.decide_par)} le ${esc(a.exception.le)}` : `source &lt; ${FENETRE_SOURCE_JOURS} j lue ✓`} · image hébergée et relue (${ig.image.largeur}×${ig.image.hauteur}, ${o(ig.image.octets)}, empreinte ${esc(ig.image.sha256.slice(0, 12))}) ✓`
     + (a.reserves?.length ? `\n⚠️ Réserves : ${esc(a.reserves.join(' ; ').slice(0, 500))}` : '')
+    + (a.lecture ? `\n\n${a.lecture}` : '')
     + `\n\n<b>Visuel</b> (envoyé dans le message précédent) : ${esc(ig.image.url)}\n<b>Légende Instagram</b> (${[...ig.texte].length} car.)\n<pre>${esc(ig.texte)}</pre>\n`
     + `\nValable jusqu’au ${new Date(expire_at).toLocaleString('fr-FR', { timeZone: 'Europe/Paris', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' })}. Le GO porte sur CE visuel et CETTE légende, exactement : si l’un d’eux, la fiche, une source ou l’URL de l’image change, il ne vaut plus. Sans GO, rien n’est publié : la proposition expire. La publication est programmée avec un délai d’annulation.`;
   if (t.length > 4000) t = t.replace(/\n⚠️ Réserves : [^\n]*/, '\n⚠️ Réserves : voir la fiche et le contrôleur (liste trop longue pour ce message)');
+  // La lecture éditoriale cède en premier (jamais la légende ni les contrôles) : une seule notification, sous la limite de Telegram.
+  if (t.length > 4000 && a.lecture) t = t.replace(`\n\n${a.lecture}`, '\n\n🧭 Lecture éditoriale : voir la proposition X / Facebook (message trop long)');
   return t;
 }
 export const boutonsInstagram = (id8) => ({ inline_keyboard: [[{ text: 'GO Instagram', callback_data: `sny:SG:I:${id8}` }]] });

@@ -24,6 +24,8 @@ const LIMITE_FB_LISIBLE = 1400;
 const MAX_CONTEXTE_FB = 2;
 // Crédibilité : en plus du contexte tiré du média du fait, UNE phrase approuvée d'un AUTRE média (déjà rattaché à l'affaire, lu par SNY) quand il en existe une.
 const MAX_CONTEXTE_AUTRE_MEDIA = 1;
+// Sources liées au plus : le visuel affiche toutes les lignes « Source » de la légende, trois au plus (instagram-visuel MAX_SOURCES_AFFICHEES) — 28/12.
+const MAX_SOURCES_LIEES = 3;
 
 export const plat = (s) => String(s ?? '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
 const MOIS = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'];
@@ -70,10 +72,15 @@ export const GABARITS = Object.freeze({
   // (« mis en examen pour viol sur mineur » → « viol sur mineur ») ; le contrôleur vérifie qu'il en est une sous-chaîne.
   accroche_fb_qualif: '{commune} ({departement}) — {etablissement} : {libelle} pour {qualif}',
   accroche_x: '{commune} · {etablissement}',
+  // Établissement sans nom public (valeur de substitution « … non nommé(e) », « autre ») — 28/12/2026 : le LIEU seul, jamais la valeur technique (etablissementPublic).
+  accroche_fb_lieu: '{commune} ({departement}) : {libelle}',
+  accroche_fb_qualif_lieu: '{commune} ({departement}) : {libelle} pour {qualif}',
+  accroche_x_lieu: '{commune}',
   // PREMIÈRE MISE EN LIGNE d'une affaire ancienne (doctrine sociale du 11/12/2026, D) : l'actualité est l'ajout sur SNY, jamais une « nouvelle affaire judiciaire » ;
   // la date de l'information (celle de l'article lié) est visible en tête.
   entete_ajout: 'Nouvelle affaire ajoutée sur Sous nos yeux (information publiée par la presse le {date}).',
   fait_x: '{commune} · {etablissement} : {libelle} pour {qualif} (selon {media}).',
+  fait_x_lieu: '{commune} : {libelle} pour {qualif} (selon {media}).',
   phrase: '{phrase}',
   libelle_evenement: '{libelle} (selon {media}).', // le point final du libellé est reporté après l'attribution (typographie seule)
   // Même forme pour une phrase approuvée du dossier qui ne nomme AUCUN média mais dont l'étape du dossier documente l'article (10/12/2026, Paris 0151 :
@@ -82,6 +89,7 @@ export const GABARITS = Object.freeze({
   parole: '{acteur} ({qualite}, {date}) : « {citation} »',
   // X, prise de parole (format standard) : l'évocation est une phrase approuvée par l'éditeur pour la citation exacte (data/evocations-paroles.json) ; la citation elle-même est sur le visuel.
   parole_x: '{commune} · {lieu} : {acteur} évoque {evocation}.',
+  parole_x_lieu: '{commune} : {acteur} évoque {evocation}.',
   source_fb: 'Source : {media}, {date} — {url}',
   // X (format validé par Adrien le 19/11/2026) : le fait, puis « Source : <média> », l'adresse de l'article, « A suivre sur SNY : <fiche> » — une ligne chacun (un seul retour à la ligne entre les blocs).
   source_x: 'Source : {media}\n{url}',
@@ -92,16 +100,21 @@ export const GABARITS = Object.freeze({
   suivi_x_clos: 'Chronologie et sources de cette affaire sur Sous nos yeux : {lien}',
   suivi_x_court: 'A suivre sur SNY : {lien}',
   suivi_fb: 'Retrouvez la chronologie de cette affaire, ses évolutions judiciaires et les sources sur Sous nos yeux : {lien}',
+  // CTA CONTEXTUALISÉ (28/12/2026) : seulement quand le post AFFICHE une enquête administrative décidée (phrase approuvée de fonction « enquete_administrative ») — jamais une promesse de résultat.
+  suivi_fb_enquete: 'Abonnez-vous à Sous nos yeux pour suivre les suites de l’enquête administrative. Chronologie et sources : {lien}',
   // INSTAGRAM : une légende n'est pas cliquable. La source reste NOMMÉE et DATÉE (l'adresse reste portée par le champ `url`, qui prouve le rattachement mais n'est pas rendue) ;
   // le renvoi est le nom du site en clair, jamais un lien présenté comme cliquable. « Lien en bio » seulement quand la bio du compte porte ce lien (BIO_INSTAGRAM_AVEC_LIEN).
   source_ig: 'Source : {media}, {date}.',
   suivi_ig: 'Retrouvez la chronologie de cette affaire, ses évolutions judiciaires et les sources sur Sous nos yeux : sousnosyeux.org',
   suivi_ig_bio: 'Retrouvez la chronologie de cette affaire, ses évolutions judiciaires et les sources sur Sous nos yeux : sousnosyeux.org (lien en bio).',
+  suivi_ig_enquete: 'Abonnez-vous à Sous nos yeux pour suivre les suites de l’enquête administrative. Chronologie et sources sur sousnosyeux.org',
+  suivi_ig_enquete_bio: 'Abonnez-vous à Sous nos yeux pour suivre les suites de l’enquête administrative. Chronologie et sources sur sousnosyeux.org (lien en bio).',
   // FORMAT EXPÉRIMENTAL « ABONNEMENT » (15/12/2026, scripts/lib/format-abonnement.mjs) — seulement pour les affaires de data/social-format-abonnement.json.
   // {titre} : table fixe (type d'affaire × structure, faits allégués) ; {libelle} : table fixe LIBELLES. La ligne « recensée » distingue l'entrée dans le recensement d'un fait récent.
   titre_abo: '{titre} : {libelle}.',
   recensee_abo: 'Nouvelle affaire recensée par Sous nos yeux.',
   accroche_abo_sans_dep: '{commune}, {etablissement}.',
+  accroche_abo_lieu: '{commune} ({departement}).',
   accroche_abo: '{commune} ({departement}), {etablissement}.', // le statut est déjà dans le titre : l'accroche ne garde que le lieu (champ libelle conservé pour le visuel)
   cta_abo: 'Abonnez-vous pour suivre les suites de cette affaire : Sous nos yeux relaie les évolutions documentées par la presse.',
 });
@@ -141,13 +154,33 @@ export const LIBELLES = Object.freeze({
 });
 /** Établissement sans le « de <commune> » final quand la commune est déjà en tête (« centre de loisirs de Rots » → « centre de loisirs »). Seul usage : le format X des prises de parole. */
 export const lieuCourt = (e) => {
-  const c = String(e?.commune ?? ''), t = String(e?.etablissement ?? '');
+  const c = String(e?.commune ?? ''), t = String(etablissementPublic(e) ?? '');
   const fin = new RegExp(`\\s+(?:de|du|d['’]|à)\\s*${c.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`, 'i');
   return c && fin.test(t) ? t.replace(fin, '') : t;
 };
 /** « Une mère d’enfant concerné » → « une mère d’enfant concerné » au milieu d'une phrase ; un nom propre ou une fonction nommée reste tel quel. */
 export const acteurEnPhrase = (a) => String(a ?? '').replace(/^(Un|Une) /, (m) => m.toLowerCase());
 const espaces = (s) => String(s ?? '').replace(/\s+/g, ' ').trim();
+/**
+ * PRÉSENTATION PUBLIQUE DE L'ÉTABLISSEMENT (28/12/2026, FR-2026-0157 « autre non nommée ») — jamais une valeur technique de substitution sur un post, un visuel ou un
+ * texte alternatif. Ordre : (1) le nom tel qu'écrit ; (2) la catégorie quand la valeur ou le type de structure de la carte l'établit (« collège », « école maternelle ») ;
+ * (3) null ⇒ le lieu seul (gabarits « _lieu »). Rien n'est inventé ; la donnée source n'est pas modifiée. Seul point de passage (composeur ET contrôleur).
+ */
+export const RE_SANS_NOM = /(?<!\p{L})non nomm(?:é|ée|és|ées)(?!\p{L})|\(type non précisé\)/iu;
+const CATEGORIES_STRUCTURE = Object.freeze({ 'maternelle': 'école maternelle', 'élémentaire': 'école élémentaire', 'périscolaire': 'accueil périscolaire', 'collège': 'collège', 'lycée': 'lycée', 'crèche': 'crèche', 'centre de loisirs': 'centre de loisirs', 'internat': 'internat' });
+export function etablissementPublic(e) {
+  const t = espaces(e?.etablissement);
+  if (!t || plat(t) === 'autre') return CATEGORIES_STRUCTURE[e?.type_structure] ?? null;
+  if (!RE_SANS_NOM.test(t)) return t;
+  // Catégorie écrite dans la valeur elle-même : on retire les seules marques de substitution (parenthèses, « non nommé(e) ») et ce qui suit une virgule (lieu).
+  const cat = espaces(t.replace(/\([^()]*\)/g, ' ').replace(new RegExp(RE_SANS_NOM.source, 'giu'), ' ').replace(/,.*$/, '').replace(/[\s/–-]+$/, ''));
+  const brut = plat(cat);
+  const type = Object.keys(CATEGORIES_STRUCTURE).find((k) => plat(k) === brut);
+  if (type) return CATEGORIES_STRUCTURE[type];
+  if (!brut || ['autre', 'etablissement', 'structure'].includes(brut)) return CATEGORIES_STRUCTURE[e?.type_structure] ?? null;
+  // Catégorie seule : minuscule initiale en milieu de phrase ; un nom propre (« École de Mées ») reste tel quel.
+  return /\s\p{Lu}/u.test(cat.slice(1)) ? cat : cat.charAt(0).toLowerCase() + cat.slice(1);
+}
 /** « prise de parole de une mère » serait fautif : l'article indéfini de l'attribution générique s'élide (« d’une mère », « d’un père »). */
 export const libelleParole = (acteur) => { const a = String(acteur ?? ''); return /^(Un|Une) /.test(a) ? 'prise de parole d’' + a.replace(/^(Un|Une) /, (m) => m.toLowerCase()) : LIBELLES.declaration_victime.replace('{acteur}', a); };
 
@@ -273,7 +306,9 @@ export function sourcesNommees(texte, sources) {
     }
     const court = mots.slice(0, Math.min(2, mots.length)).join(' ');
     const un = mots[0];
-    return t.includes(` ${court} `) || (un.length >= 6 && !PREMIERS_MOTS_GENERIQUES.has(un) && horsParentheses.includes(` ${un} `)) || (court.replace(/ /g, '').length >= 6 && colle.includes(court.replace(/ /g, '')));
+    // Premier mot seul : jamais après « de / du / des / en / d' » (« la DSDEN de Charente » est un lieu, pas Charente Libre — Soyaux, rejeu du 28/12).
+    const unSeul = horsParentheses.includes(` ${un} `) && horsParentheses.replace(new RegExp(` (?:de|du|des|en|d) ${un} `, 'g'), ' ').includes(` ${un} `);
+    return t.includes(` ${court} `) || (un.length >= 6 && !PREMIERS_MOTS_GENERIQUES.has(un) && unSeul) || (court.replace(/ /g, '').length >= 6 && colle.includes(court.replace(/ /g, '')));
   });
 }
 /**
@@ -332,7 +367,9 @@ export function factoriserAttribution(paras) {
       const dec = String(s.champs?.phrase?.origine || '').startsWith('extrait:') ? null : decomposerAttribution(s.texte);
       const cle = dec ? plat(dec.prefixe) : null;
       if (dec && cur && pref === cle) {
-        cur.push(seg('phrase', { phrase: champ(dec.suite, `suite:${s.champs.phrase.origine}`) }, s.role, s.preuve));
+        const suite = seg('phrase', { phrase: champ(dec.suite, `suite:${s.champs.phrase.origine}`) }, s.role, s.preuve);
+        if (s.fonction) suite.fonction = s.fonction; // hors texte (choix du visuel, lecture Telegram)
+        cur.push(suite);
         continue;
       }
       if (!neuf) { neuf = []; out.push(neuf); }
@@ -352,7 +389,8 @@ export function versInstagram(paragraphesFb) {
   const out = [];
   for (const para of paragraphesFb) {
     const segs = para.map((s) => (s.gabarit === 'source_fb' ? seg('source_ig', { media: s.champs.media, date: s.champs.date, url: s.champs.url }, 'attribution', s.preuve)
-      : s.gabarit === 'suivi_fb' ? seg(BIO_INSTAGRAM_AVEC_LIEN ? 'suivi_ig_bio' : 'suivi_ig', {}, 'renvoi') : s));
+      : s.gabarit === 'suivi_fb' ? seg(BIO_INSTAGRAM_AVEC_LIEN ? 'suivi_ig_bio' : 'suivi_ig', {}, 'renvoi')
+        : s.gabarit === 'suivi_fb_enquete' ? seg(BIO_INSTAGRAM_AVEC_LIEN ? 'suivi_ig_enquete_bio' : 'suivi_ig_enquete', {}, 'renvoi') : s));
     out.push(segs);
   }
   return out;
@@ -388,7 +426,8 @@ export const RE_RESERVE = /ne vaut pas culpabilit|présumée? innocente?|présom
 /** Ancre de la qualification dans une phrase approuvée qui porte CE statut (« mis en examen pour … », « ouvert une enquête préliminaire du chef d'… »). */
 const ANCRES_QUALIF = {
   // Règle P (14/12) : plainte relayée par la presse de qualité — « une plainte a été déposée pour … », « porté plainte pour … ».
-  'plainte': /(?:plaintes? (?:a |ont |avai(?:en)?t )?(?:été )?déposées? |porté plainte )(?:du chef d['’]|pour )/i,
+  // 28/12 : aussi l'objet placé avant le verbe — « une plainte pour des faits présumés d'attouchements sexuels a été déposée » (forme de la presse, ici 18/12).
+  'plainte': /(?:plaintes? (?:a |ont |avai(?:en)?t )?(?:été )?déposées? |porté plainte )(?:du chef d['’]|pour )|\bplaintes? (?:du chef d['’]|pour )(?=[^.;]{4,120}? (?:a|ont|avai(?:en)?t) été déposée?s?\b)/i,
   // V4.1 (S13, hors corpus) : « une enquête … a été ouverte … sur les soupçons d'agressions sexuelles » — l'objet commence à « soupçons » (jamais un chef retenu).
   'enquête': /(?:ouvert une enquête(?: préliminaire| judiciaire)? |enquête(?: préliminaire| judiciaire)? (?:a été )?ouverte )(?:du chef d['’]|pour )|en garde à vue pour |enquête(?: préliminaire| judiciaire)?[^.;]{0,90}? (?:a été )?ouverte[^.;]{0,40}? sur (?:les |des )?(?=soupçons d)/i,
   'mise en examen': /mise?s? en examen (?:du chef d['’]|pour )/i,
@@ -408,7 +447,7 @@ export function qualification(statut, textes, entree) {
   for (const t of textes) {
     const m = ancre.exec(t?.texte || '');
     if (!m) continue;
-    const q = t.texte.slice(m.index + m[0].length).split(/[,;.()«»:]| et | pour | commis| dans | après | depuis /)[0].trim();
+    const q = t.texte.slice(m.index + m[0].length).split(/[,;.()«»:]| et | pour | commis| dans | après | depuis | (?:a|ont|avai(?:en)?t) été /)[0].trim();
     // V4.1 (arbitrage D1) : plus de variante courte. Retirer une circonstance aggravante (« par personne ayant autorité ») altère la qualification pénale.
     if (q.length >= 4 && q.length <= 90 && !gardes(q, entree).bloquants.length) return { qualif: q, texte: t.texte, origine: t.origine };
   }
@@ -479,6 +518,45 @@ export function sansRegistreEmotionnel(texte) {
 }
 /** Phrase qui commence (après « Selon X, ») par un renvoi à ce qui précède dans le dossier : illisible isolée dans un post. */
 const RE_ANAPHORE = /^(?:(?:selon|d['’]après) [^,]+, )?(?:ces|cette|cet|ce|ceux|celles?|celui|ils|elles|il|elle|leurs?|lui)\b/i;
+/**
+ * FONCTION ÉDITORIALE d'une phrase approuvée (maintenance sociale, 28/12/2026) — règles explicites et déterministes, aucun score :
+ *   mesure_personne        mesure DÉCIDÉE visant la personne mise en cause (suspension, mise à l'écart, éloignement, interdiction, changement d'affectation) ;
+ *   enquete_administrative enquête administrative, inspection ou audit (décidé : son résultat n'est jamais dit) ;
+ *   mobilisation           action de parents, de familles ou d'un collectif (rassemblement, pétition…) — revue humaine inchangée ;
+ *   annonce                mesure annoncée ou prévue, non confirmée : jamais présentée comme réalisée, jamais prioritaire ;
+ *   autre                  tout le reste (faits, procédure, circonstances).
+ * Une suspension conservatoire n'est ni une condamnation ni une sanction : la phrase approuvée est reprise telle quelle, sans qualification ajoutée.
+ */
+const RE_ANNONCE_SEULE = /mesure annoncée|sans confirmation|\b(?:est|sont|serait|seraient|seront) prévue?s?\b|envisag|\bdevrai(?:t|ent)\b|\bpourrai(?:t|ent)\b/i;
+const RE_MESURE_PERSONNE = /\bsuspendu(?:e|s|es)?\b|\bsuspension\b|(?<!\p{L})écart(?:é|ée|és|ées)(?!\p{L})(?! (?:la|une|cette) (?:piste|hypothèse))|(?<!\p{L})éloign\p{L}*|\bmis(?:e|es)? à pied\b|retir(?:é|ée|és|ées) de (?:ses|son|leurs?) |interdiction (?:d['’]exercer|de contact|d['’]approcher)|chang\p{L}* d['’]affectation/iu;
+const RE_ENQUETE_ADM = /enquêtes? administratives?|(?<!\p{L})(?:une|l['’])\s?inspection(?! d['’]académie| académique| de l['’]éducation)|\baudits?\b/iu;
+const RE_MOBILISATION = /\b(?:parents?|familles|collectifs?)\b[^.]{0,80}?(?:rassembl|manifest|pétition|mobilis|lettre ouverte|marche blanche)|(?:rassemblement|manifestation|pétition|mobilisation|marche blanche)[^.]{0,60}?\b(?:parents?|familles|collectifs?)\b/i;
+// « les familles ont demandé la suspension » : une mesure DEMANDÉE (grille D : demandée ≠ annoncée ≠ décidée).
+const RE_DEMANDE_MESURE = /(?<!\p{L})(?:demand|réclam|exig|revendiqu)\p{L}*[^.;]{0,60}?(?:suspen|écart|éloign|inspection|enquête administrative|audit|mesures?)/iu;
+// « n'a été ni suspendu », « sans être écarté », « aucune enquête administrative » : l'ABSENCE d'une mesure n'est pas une mesure (et ne démontre ni inaction ni défaillance).
+const RE_NEGATION_MESURE = /(?<!\p{L})(?:ni|pas|jamais|aucune?|sans)(?!\p{L})[^.;]{0,40}?(?:suspen|écart|éloign|inspection|enquête administrative|audit)/iu;
+export function fonctionEditoriale(c) {
+  const t = String(c?.texte ?? c ?? '');
+  if (RE_ANNONCE_SEULE.test(t)) return 'annonce';
+  if (RE_NEGATION_MESURE.test(t)) return 'autre';
+  // Une mesure qui vise une AUTRE personne (« a écarté un second animateur ») n'est pas une réponse à l'affaire telle que le visuel la présente (Tarnos, rejeu du 28/12).
+  if (/(?<!\p{L})(?:un |une )?(?:second|seconde|deuxième|autre|troisième)s? (?:animat|agent|enseign|salarié|employé|éducat|professeur|instituteur|intervenant|surveillant)/iu.test(t)) return 'autre';
+  // Une mesure DEMANDÉE (« les familles ont demandé la suspension ») n'est pas une mesure décidée : grille D (demandée ≠ décidée).
+  if (RE_DEMANDE_MESURE.test(t)) return RE_MOBILISATION.test(t) || /\b(?:parents?|familles|collectifs?)\b/i.test(t) ? 'mobilisation' : 'autre';
+  // « après la suspension » situe un autre fait dans le temps : ce n'est pas la mesure rapportée par la phrase (PARIS-004, perquisition).
+  if (RE_MESURE_PERSONNE.test(t.replace(/(?:après|avant|depuis|dès|lors de) (?:la|sa|cette|leur) (?:suspension|mise à pied)/giu, ''))) return 'mesure_personne';
+  if (RE_ENQUETE_ADM.test(t)) return 'enquete_administrative';
+  if (RE_MOBILISATION.test(t)) return 'mobilisation';
+  return 'autre';
+}
+/** Rang de sélection (nouvelle affaire) et d'affichage sur le visuel : réponse décidée d'abord ; mobilisation et contexte au même rang (la nouveauté départage) ; annonce en dernier. */
+export const RANG_FONCTION = Object.freeze({ mesure_personne: 0, enquete_administrative: 1, mobilisation: 2, autre: 2, annonce: 3 });
+const REPONSES = new Set(['mesure_personne', 'enquete_administrative']);
+/** Date d'ÉVÉNEMENT (jour connu) de l'étape du dossier qui porte EXACTEMENT ce texte : « le 16 décembre 2026 ». Jamais une date d'article. */
+export function quandEtape(d, texte) {
+  const x = (d?.deroule || []).find((y) => texte && y.texte === texte);
+  return x && x.date_nature === 'evenement' && /^\d{4}-\d{2}-\d{2}$/.test(String(x.date ?? '')) ? quandFait(x.date) : null;
+}
 
 // ---------------------------------------------------------------------
 // V4 — DÉCLARATIONS (arbitrages éditoriaux n°2 et n°3). Trois contrôles indépendants ; tout échec bloque. Une déclaration n'est JAMAIS conforme d'office.
@@ -542,6 +620,9 @@ export function composerPilote({ scenario, M, publiques, site, redirections = {}
     }
     sourcesFait = principal.length ? sourcesDePhrase(principal[0].texte, M) : [];
     libelle = LIBELLES.nouvelle_affaire[e.statut_judiciaire] ?? null;
+    // 28/12 : la date de l'étape approuvée qui porte ce fait, quand la fiche la donne comme date d'événement (« plainte déposée le 16 décembre 2026 ») — jamais une date d'article.
+    const qd = libelle ? quandEtape(d, principal[0]?.texte) : null;
+    if (qd) libelle = `${libelle} ${qd}`;
   } else if (scenario.famille === 'evolution') {
     evt = (M.evenements || []).find((x) => x.event_id === scenario.event_id) ?? null;
     if (!evt) bloque.push('événement non rattaché à cette affaire (absent des événements validés de la fiche) : aucune attribution par ressemblance');
@@ -708,13 +789,15 @@ export function composerPilote({ scenario, M, publiques, site, redirections = {}
     ...(scenario.famille === 'nouvelle_affaire' ? (d?.etat_actuel || []).map((t, i) => ({ texte: t, origine: `dossier.etat_actuel[${i}]` })) : [])];
   const Q = ['nouvelle_affaire', 'evolution'].includes(scenario.famille) && libelle ? qualification(statutQ, textesQ, e) : null;
   const srcQ = Q ? (Q.origine.startsWith('evenement') ? srcLien : sourceALier(sourcesDePhrase(Q.texte, M))) : null;
-  const lieuChamps = { commune: champ(e.commune, 'entree.commune'), departement: champ(e.departement, 'entree.departement'), etablissement: champ(e.etablissement, 'entree.etablissement'), libelle: champ(libelle, 'libelle') };
+  const etabP = etablissementPublic(e);
+  const lieuChamps = { commune: champ(e.commune, 'entree.commune'), departement: champ(e.departement, 'entree.departement'), ...(etabP ? { etablissement: champ(etabP, etabP === e.etablissement ? 'entree.etablissement' : 'entree.etablissement (présentation : catégorie)') } : {}), libelle: champ(libelle, 'libelle') };
+  const L = (g) => (etabP ? g : `${g}_lieu`); // gabarit sans établissement quand il n'a pas de nom public
   const qualifChamp = Q ? { qualif: champ(Q.qualif, `extrait:${Q.origine}`) } : null;
 
   // V4 — CONTEXTE (paragraphe 2) : ce qui fait comprendre l'affaire à qui la découvre. Choisi, jamais rédigé : phrases approuvées ENTIÈRES, portant leur propre
   // attribution, à source rattachée d'accès constaté, n'apportant pas un doublon de fond (recouvrement < 1/2), et désignant la fonction si une procédure sœur existe.
   const dits = [...principal.map((p) => p.texte ?? p.citation), situationDecl?.texte ?? '', ...contexte.map((c) => c.texte)].filter(Boolean);
-  const choisis = [];
+  const choisis = [], ecartes = [];
   const mediasFait = new Set(sourcesFait.map((x) => plat(x.media)));
   if (d && ['nouvelle_affaire', 'evolution'].includes(scenario.famille)) {
     const cands = [];
@@ -733,30 +816,49 @@ export function composerPilote({ scenario, M, publiques, site, redirections = {}
     const CORROBORE = new Set(['signalement', 'plainte', 'enquete', 'garde_a_vue', 'mise_en_examen']);
     const autreMedia = (c) => { const n = sourcesNommees(c.texte, M.sources); return n.length > 0 && !n.some((s) => mediasFait.has(plat(s.media))); };
     const nouveaute = (c) => (c.memeArticle ? -1 : recouvrement(c.texte, dits) - (autreMedia(c) && CORROBORE.has(c.etape) ? 10 : 0));
-    const ordonnes = cands.map((c, i) => ({ c, i, n: nouveaute(c) })).sort((a, b) => a.n - b.n || a.i - b.i).map((x) => x.c);
+    // 28/12 (maintenance sociale) — NOUVELLE AFFAIRE : la réponse institutionnelle DÉCIDÉE passe avant le reste, une mesure seulement annoncée après (fonctionEditoriale) ;
+    // à rang égal, l'ordre de nouveauté est inchangé. Évolution : ordre inchangé (une ancienne suspension ne passe jamais devant l'évolution récente).
+    const nouvelle = scenario.famille === 'nouvelle_affaire';
+    const rangF = (c) => (nouvelle ? RANG_FONCTION[fonctionEditoriale(c)] : RANG_FONCTION.autre);
+    const parNouveaute = cands.map((c, i) => ({ c, i, n: nouveaute(c), f: rangF(c) })).sort((a, b) => a.n - b.n || a.i - b.i);
+    const ordonnes = [...parNouveaute].sort((a, b) => a.f - b.f || a.n - b.n || a.i - b.i).map((x) => x.c);
+    // Le média de l'article LIÉ doit être nommé par le texte (contrôle V4.1). Si le fait RENDU ne le nomme pas (« … (selon Actu.fr). » le nomme), la première phrase
+    // qui le nomme dans l'ordre d'AVANT (nouveauté) garde la tête : le classement par fonction ne la fait jamais reculer (Tarnos FR-2026-0115, rejeu du 28/12).
+    const lienNomme = !srcLien || principal.some((p) => sourcesNommees(segFait(p).texte ?? '', new Map([[srcLien.url, srcLien]])).length);
+    if (nouvelle && !lienNomme) {
+      const tete = parNouveaute.find((x) => sourcesNommees(x.c.texte, new Map([[srcLien.url, srcLien]])).length)?.c;
+      if (tete) { ordonnes.splice(ordonnes.indexOf(tete), 1); ordonnes.unshift(tete); }
+    }
+    // Informations IMPORTANTES non retenues (réponses, mobilisation) : le motif est montré à l'éditeur (Telegram), jamais publié.
+    const ecarte = (c, motif) => { const f = fonctionEditoriale(c); if ((REPONSES.has(f) || f === 'mobilisation') && !ecartes.some((x) => x.texte === c.texte)) ecartes.push({ texte: c.texte, fonction: f, motif }); };
     for (const c0 of ordonnes) {
-      if (choisis.filter((x) => !x.autre).length >= MAX_CONTEXTE_FB && choisis.filter((x) => x.autre).length >= MAX_CONTEXTE_AUTRE_MEDIA) break;
+      if (choisis.filter((x) => !x.autre).length >= MAX_CONTEXTE_FB && choisis.filter((x) => x.autre).length >= MAX_CONTEXTE_AUTRE_MEDIA) { ecarte(c0, 'contexte déjà complet'); continue; }
       const em = sansRegistreEmotionnel(c0.texte);
-      if (!em) continue;
+      if (!em) { ecarte(c0, 'registre émotionnel'); continue; }
       // Les sources se lisent sur la phrase approuvée ENTIÈRE (étape du dossier) ; le texte publié peut en être le début exact (D3).
       const c = em.extrait ? { ...c0, texte: em.texte, entiere: c0.texte, origine: `extrait:${c0.origine}` } : c0;
       const t = c.texte;
-      if (!t || t.length > 500 || RE_RESERVE.test(t) || !RE_ATTRIBUEE.test(t) || RE_SEXE_ENFANT.test(t) || gardes(t, e).bloquants.length) continue;
+      if (!t || t.length > 500 || RE_RESERVE.test(t) || RE_SEXE_ENFANT.test(t) || gardes(t, e).bloquants.length) { ecarte(c0, 'garde de contenu ou longueur'); continue; }
+      // Attribution : la phrase porte la sienne, OU c'est une étape ENTIÈRE du dossier qui rapporte une RÉPONSE DÉCIDÉE (suspension, enquête administrative), dont le
+      // média est alors nommé par le gabarit fixe « … (selon <média>). » (phrase_selon, déjà utilisé pour le fait principal). 28/12 : sans cela « La mairie d'Agde a suspendu
+      // l'éducateur lundi 21 décembre… » (Midi Libre) était écartée. Les mesures annexes non attribuées (« a prévenu sa hiérarchie ») restent écartées, comme avant.
+      const propre = RE_ATTRIBUEE.test(t);
+      if (!propre && !(nouvelle && /^dossier\.deroule\[/.test(c.origine) && /\.$/.test(t) && REPONSES.has(fonctionEditoriale(c)))) { ecarte(c0, 'phrase sans attribution propre'); continue; }
       // Procédure sœur : la phrase doit désigner la fonction, sauf si elle décrit le même jugement, dans le même article, que le fait qui la désigne.
-      if (soeurs.length && !RE_DESIGNATION_ROLE.test(t) && !c.memeEvt) continue;
+      if (soeurs.length && !RE_DESIGNATION_ROLE.test(t) && !c.memeEvt) { ecarte(c0, 'procédure sœur : fonction de la personne non désignée'); continue; }
       // Phrase AUTONOME : lue seule dans le post, elle ne renvoie à rien d'absent (défaut V4.2, S03 : « Selon Sud Ouest, ces images… »).
-      if (RE_ANAPHORE.test(t)) continue;
+      if (RE_ANAPHORE.test(t)) { ecarte(c0, 'renvoie à une phrase absente du post'); continue; }
       // V4.1 (S13) : un fait au conditionnel n'est pas établi par sa source (« des parents se seraient rassemblés ») : jamais en contexte.
-      if (RE_CONDITIONNEL.test(t)) continue;
+      if (RE_CONDITIONNEL.test(t)) { ecarte(c0, 'fait au conditionnel'); continue; }
       // E (11/12) : une date relative (« ce mercredi ») n'est jamais reprise en contexte : la phrase serait lue à une autre date que celle de l'article.
-      if (RE_DATE_RELATIVE.test(t)) continue;
+      if (RE_DATE_RELATIVE.test(t)) { ecarte(c0, 'date relative non résolue'); continue; }
       // Doublon de fond : seuil relevé pour l'article de l'événement, où une phrase courte partage forcément le vocabulaire du fait (« témoin assisté », S03).
-      if (recouvrement(t, [...dits, ...choisis.map((x) => x.texte)]) >= (c.memeArticle ? 0.7 : 0.5)) continue;
+      if (recouvrement(t, [...dits, ...choisis.map((x) => x.texte)]) >= (c.memeArticle ? 0.7 : 0.5)) { ecarte(c0, 'redit ce qui est déjà dit'); continue; }
       // Toutes les sources de la phrase doivent avoir été LUES par SNY (accès constaté, libre ou partiel), la source LIÉE en accès libre (défaut V4.0 : « Selon
       // Le Figaro », lu en partie, porté seul par S01), et aucune adresse ne doit annoncer une autre étape (défaut V4.0 : Linfo.re, S02).
       const srcs = sourcesDePhrase(c.entiere ?? t, M);
       // V4.1 (S01) : un développement qui repose, même en partie, sur un article lu PARTIELLEMENT n'est pas assez étayé pour un post (« mercredi selon Le Figaro »).
-      if (!srcs.length || srcs.some((s) => !ACCES_CONSTATE.includes(s.acces)) || srcs.some((s) => urlAnnonceAutreEtape(s.url, e.statut_judiciaire))) continue;
+      if (!srcs.length || srcs.some((s) => !ACCES_CONSTATE.includes(s.acces)) || srcs.some((s) => urlAnnonceAutreEtape(s.url, e.statut_judiciaire))) { ecarte(c0, 'source non lue en entier, ou adresse annonçant une autre étape'); continue; }
       // Le lien est celui d'un média que la phrase NOMME quand elle en nomme un (défaut V4.1, S03 : « Selon Commons Média » lié à CNEWS, source complémentaire
       // de la même étape — détecté par le contrôleur indépendant).
       const lisibles = srcs.filter((s) => ACCES_CONSTATE.includes(s.acces) && !urlAnnonceActeNonEtabli(s.url, M));
@@ -764,16 +866,26 @@ export function composerPilote({ scenario, M, publiques, site, redirections = {}
       // Phrase qui ne nomme aucun média (« Selon le média, … ») : seul l'article déjà lié au fait principal peut la porter — une autre source, nommée nulle part
       // dans le texte, ferait une ligne « Source » sans attribution lisible (défaut V4.1 constaté le 10/12 : contexte lié à lamontagne.fr sous un fait d'Ouest-France).
       const src = sourceALier(nommes.length ? nommes : lisibles);
-      if (!src || (!nommes.length && src.url !== srcLien?.url)) continue;
+      // Étape sans attribution propre : son média sera NOMMÉ par le gabarit — n'importe quelle source lue de l'étape, jamais une phrase qui nomme déjà un média sans verbe d'attribution.
+      if (!src || (propre && !nommes.length && src.url !== srcLien?.url) || (!propre && nommes.length)) { ecarte(c0, 'attribution non vérifiable'); continue; }
       const autre = !mediasFait.has(plat(src.media));
       // Un autre média ne crédibilise que s'il (1) est NOMMÉ par sa phrase (« Selon Actu.fr, … » : le lecteur voit qui rapporte quoi), (2) rapporte les faits ou la procédure eux-mêmes
       // (CORROBORE : pas une mesure annexe), (3) est contemporain de la source du fait (≤ 14 jours : jamais un vieil article sans rapport de date avec l'étape annoncée).
       if (autre) {
         const ecart = srcLien?.publie_le && src.publie_le ? Math.abs(Date.parse(`${String(srcLien.publie_le).slice(0, 10)}T00:00:00Z`) - Date.parse(`${String(src.publie_le).slice(0, 10)}T00:00:00Z`)) / 864e5 : null;
-        if (!nommes.length || !CORROBORE.has(c.etape) || ecart === null || ecart > 14) continue;
+        // 28/12 : une réponse institutionnelle DÉCIDÉE (suspension, enquête administrative) rapportée par un autre média est admise au même titre que les faits (mêmes conditions de date).
+        if ((propre && !nommes.length) || !(CORROBORE.has(c.etape) || (nouvelle && REPONSES.has(fonctionEditoriale(c)))) || ecart === null || ecart > 14) { ecarte(c0, 'autre média : ni fait, ni procédure, ni réponse décidée contemporaine'); continue; }
       }
-      if (choisis.filter((x) => !!x.autre === autre).length >= (autre ? MAX_CONTEXTE_AUTRE_MEDIA : MAX_CONTEXTE_FB)) continue;
-      choisis.push({ ...c, src, autre });
+      if (choisis.filter((x) => !!x.autre === autre).length >= (autre ? MAX_CONTEXTE_AUTRE_MEDIA : MAX_CONTEXTE_FB)) { ecarte(c0, 'place déjà prise'); continue; }
+      // Nouvelle affaire seulement (là où cette mission ajoute des contextes) : mêmes lignes « Source » que la légende (lien du fait, un média nommé par le fait s'il est nouveau, chaque contexte).
+      if (nouvelle) {
+        const lignes = new Map(srcLien ? [[srcLien.url, plat(srcLien.media)]] : []);
+        const nommesDuFait = principal.flatMap((p) => sourcesNommees(p.texte ?? '', new Map(sourcesDePhrase(p.texte ?? '', M).map((s) => [s.url, s])))).filter((s) => !adresseTrompeuse(s.url, M) && sourceALier([s]));
+        for (const s of nommesDuFait) if (![...lignes.values()].includes(plat(s.media))) lignes.set(s.url, plat(s.media));
+        for (const x of choisis) lignes.set(x.src.url, plat(x.src.media));
+        if (!lignes.has(src.url) && lignes.size >= MAX_SOURCES_LIEES) { ecarte(c0, `une ${lignes.size + 1}e source : le visuel n’en affiche que ${MAX_SOURCES_LIEES}`); continue; }
+      }
+      choisis.push({ ...c, src, autre, propre, fonction: fonctionEditoriale(c) });
     }
     choisis.sort((a, b) => (a.autre ? 1 : 0) - (b.autre ? 1 : 0)); // lecture : le média du fait d'abord (un bloc), l'autre média ensuite
   }
@@ -794,14 +906,19 @@ export function composerPilote({ scenario, M, publiques, site, redirections = {}
   const fbContexte = [];
   if (situationDecl && !dejaDit.has(plat(situationDecl.texte))) { fbContexte.push(segFait(situationDecl, 'contexte')); dejaDit.add(plat(situationDecl.texte)); }
   for (const c of contexte) if (!RE_RESERVE.test(c.texte) && !dejaDit.has(plat(c.texte))) { fbContexte.push(segFait(c, 'contexte')); dejaDit.add(plat(c.texte)); }
-  for (const c of choisis) if (!dejaDit.has(plat(c.texte))) { fbContexte.push(phrase(c.texte, c.origine, 'contexte', preuve(c, c.src, validationDe(c.origine)))); dejaDit.add(plat(c.texte)); }
-  const accrocheFb = qualifChamp ? seg('accroche_fb_qualif', { ...lieuChamps, ...qualifChamp }, 'accroche', preuve(Q, srcQ, `${validationDe(Q.origine)} — extrait exact`)) : seg('accroche_fb', lieuChamps, 'accroche');
+  for (const c of choisis) if (!dejaDit.has(plat(c.texte))) {
+    const s = c.propre ? phrase(c.texte, c.origine, 'contexte', preuve(c, c.src, validationDe(c.origine)))
+      : seg('phrase_selon', { phrase: champ(sansPointFinal(c.texte), c.origine), media: champ(c.src.media, 'source.media') }, 'contexte', preuve(c, c.src, validationDe(c.origine)));
+    if (scenario.famille === 'nouvelle_affaire') s.fonction = c.fonction; // hors texte : sert au choix du visuel et à la lecture éditoriale (Telegram), jamais publié
+    fbContexte.push(s); dejaDit.add(plat(c.texte));
+  }
+  const accrocheFb = qualifChamp ? seg(L('accroche_fb_qualif'), { ...lieuChamps, ...qualifChamp }, 'accroche', preuve(Q, srcQ, `${validationDe(Q.origine)} — extrait exact`)) : seg(L('accroche_fb'), lieuChamps, 'accroche');
   // D (11/12) : affaire ancienne mise en ligne récemment — l'en-tête dit l'ajout sur SNY et la date de l'information (article lié), avant tout le reste, sur chaque canal.
   const entete = ajout && scenario.famille === 'nouvelle_affaire' && dateLongue(srcLien?.publie_le) ? seg('entete_ajout', { date: champ(dateLongue(srcLien.publie_le), 'source.date') }, 'entete') : null; // rôle propre : l'accroche (lieu, libellé) reste celle que lit le visuel
   // Format « abonnement » : le titre éditorial avant le lieu ; « nouvelle affaire recensée » (sauf ajout, déjà dit par l'en-tête) ; le contexte réduit à une phrase.
   const titreAbo = abonnement ? [seg('titre_abo', { titre: champ(abonnement, 'table:titre_editorial(entree)'), libelle: lieuChamps.libelle }, 'titre'), ...(!entete && scenario.famille === 'nouvelle_affaire' ? [seg('recensee_abo', {}, 'entete')] : [])] : null;
   // Format « abonnement » : l'appel à s'abonner juste après la localisation (15/12, Adrien), avant les faits.
-  const fbBase = [...(entete ? [[entete]] : []), ...(titreAbo ? [titreAbo, [seg(e.departement ? 'accroche_abo' : 'accroche_abo_sans_dep', lieuChamps, 'accroche')], [seg('cta_abo', {}, 'cta')]] : [[accrocheFb]]), fbFaits];
+  const fbBase = [...(entete ? [[entete]] : []), ...(titreAbo ? [titreAbo, [seg(!etabP && e.departement ? 'accroche_abo_lieu' : e.departement ? 'accroche_abo' : 'accroche_abo_sans_dep', lieuChamps, 'accroche')], [seg('cta_abo', {}, 'cta')]] : [[accrocheFb]]), fbFaits];
   // La situation d'une déclaration n'est jamais retirée (elle distingue la procédure) ; le reste du contexte l'est, du dernier au premier.
   const garde = situationDecl ? 1 : 0;
   let fbCtx = abonnement ? fbContexte.slice(0, Math.max(1, garde)) : [...fbContexte];
@@ -818,7 +935,8 @@ export function composerPilote({ scenario, M, publiques, site, redirections = {}
     }
     return l;
   };
-  const assembler = () => [...factoriserAttribution([...fbBase, ...fbCtx.map((x) => [x])]), [...fbReserves], ...sourcesFb(), [seg('suivi_fb', { lien: champ(lien('facebook'), 'lien') }, 'renvoi')]];
+  // CTA contextualisé (28/12) : seulement si une enquête administrative décidée est AFFICHÉE dans ce post (après réduction éventuelle du contexte).
+  const assembler = () => [...factoriserAttribution([...fbBase, ...fbCtx.map((x) => [x])]), [...fbReserves], ...sourcesFb(), [seg(fbCtx.some((x) => x.fonction === 'enquete_administrative') ? 'suivi_fb_enquete' : 'suivi_fb', { lien: champ(lien('facebook'), 'lien') }, 'renvoi')]];
   let fbParas = assembler();
   while (longueurX(rendre(fbParas)) > LIMITE_FB_LISIBLE && fbCtx.length > garde) { fbCtx = fbCtx.slice(0, -1); fbParas = assembler(); }
   // V4.1 : CHAQUE article lié est contrôlé (pas seulement le premier) — un article lu en partie reste lié s'il est nommé, mais part en revue humaine.
@@ -830,9 +948,13 @@ export function composerPilote({ scenario, M, publiques, site, redirections = {}
 
   // X : lieu + fait (phrases approuvées ENTIÈRES) + réserve indispensable + source DU fait affiché + suivi. Du plus riche au plus court ; rien ne tient ⇒ X bloqué.
   // Chaque option porte la source qu'elle cite : le lien « Source » est toujours celui du média nommé (défaut v1 : « Selon Ouest-France » → lien Le Figaro).
-  const xLieu = seg('accroche_x', lieuChamps, 'accroche');
+  const xLieu = seg(L('accroche_x'), lieuChamps, 'accroche');
   const options = [];
-  const ajoutOption = (segs, src, lieuInclus = false) => { if (src?.url && urlSure(src.url) && !MEDIAS_PAYANTS.includes(src.media)) options.push({ segs, src, lieuInclus }); };
+  const ajoutOption = (segs, src, lieuInclus = false, bonus = false) => { if (src?.url && urlSure(src.url) && !MEDIAS_PAYANTS.includes(src.media)) options.push({ segs, src, lieuInclus, bonus }); };
+  // 28/12 — NOUVELLE AFFAIRE : le fait ET la mesure décidée visant la personne (suspension…), quand les deux tiennent ; sinon les options suivantes, inchangées.
+  const ctxM = scenario.famille === 'nouvelle_affaire' ? fbContexte.find((s) => s.fonction === 'mesure_personne') : null;
+  if (ctxM && Q && srcQ) ajoutOption([seg(L('fait_x'), { ...lieuChamps, ...qualifChamp, media: champ(srcQ.media, 'source.media') }, 'fait', preuve(Q, srcQ, `${validationDe(Q.origine)} — extrait exact`)), ctxM], srcQ, true, true);
+  if (ctxM && principal[0]?.texte) ajoutOption([segFait(principal[0]), ctxM], srcLien, false, true);
   if (principal.length > 1 && !principal[0].parole) ajoutOption(principal.map((p) => segFait(p)), srcLien);
   ajoutOption([segFait(principal[0])], srcLien);
   // Arbitrage A3 : phrase courte APPROUVÉE du dossier (`accroche_courte`, ≤ 140 car., attribuée « Selon <média>, … »). Couverte par l'empreinte de la fiche :
@@ -848,12 +970,12 @@ export function composerPilote({ scenario, M, publiques, site, redirections = {}
   // V4 — fait qualifié : « <lieu> : <étape> pour <objet> (selon <média>). » ; l'objet est l'extrait exact déjà utilisé par l'accroche Facebook, le média celui
   // de la phrase d'où il est extrait. Remplace le repli V3 sur la seule phrase d'état du site (« Selon X, une enquête a été ouverte. ») : une formule qui ne
   // dit que l'étape, et qui créditait pour S01 un article (Ouest-France) jamais relu par SNY (arbitrage n°1 : pas de formule abstraite à la place du fait).
-  if (Q && srcQ) ajoutOption([seg('fait_x', { ...lieuChamps, ...qualifChamp, media: champ(srcQ.media, 'source.media') }, 'fait', preuve(Q, srcQ, `${validationDe(Q.origine)} — extrait exact`))], srcQ, true);
+  if (Q && srcQ) ajoutOption([seg(L('fait_x'), { ...lieuChamps, ...qualifChamp, media: champ(srcQ.media, 'source.media') }, 'fait', preuve(Q, srcQ, `${validationDe(Q.origine)} — extrait exact`))], srcQ, true);
   // PRISE DE PAROLE — FORMAT STANDARD X (19/11/2026, Adrien) : « <lieu> : <acteur> évoque <ce qu'il évoque>. <réserve> » puis « Source : <média> », l'adresse, « A suivre sur SNY ». La citation est portée par le visuel.
   // « Ce qu'il évoque » est une phrase APPROUVÉE par l'éditeur pour CETTE citation exacte (data/evocations-paroles.json) : la machine ne paraphrase jamais. Sans elle, X garde la citation entière (option suivante).
   const evoc = scenario.famille === 'declaration_victime' && principal[0]?.parole ? (M.evocations || []).find((x) => espaces(x.citation) === espaces(principal[0].citation)) : null;
   if (evoc && typeof evoc.evocation === 'string' && evoc.approuve_par && !gardes(evoc.evocation, e).bloquants.length && srcLien) {
-    ajoutOption([seg('parole_x', { commune: champ(e.commune, 'entree.commune'), lieu: champ(lieuCourt(e), 'entree.etablissement (sans « de <commune> »)'), acteur: champ(acteurEnPhrase(principal[0].acteur), `${principal[0].origine}.acteur`), evocation: champ(evoc.evocation, 'data/evocations-paroles.json') }, 'fait',
+    ajoutOption([seg(L('parole_x'), { commune: champ(e.commune, 'entree.commune'), ...(etabP ? { lieu: champ(lieuCourt(e), 'entree.etablissement (sans « de <commune> »)') } : {}), acteur: champ(acteurEnPhrase(principal[0].acteur), `${principal[0].origine}.acteur`), evocation: champ(evoc.evocation, 'data/evocations-paroles.json') }, 'fait',
       preuve(null, srcLien, `évocation approuvée par ${evoc.approuve_par} le ${evoc.le} (data/evocations-paroles.json) pour la citation exacte du dossier approuvé`))], srcLien, true);
   }
   // X COURT — arbitrage d'Adrien (10/12/2026) : un post X peut se concentrer sur UN SEUL FAIT MAJEUR, contextualisé (lieu), avec la réserve indispensable, l'attribution
@@ -922,7 +1044,7 @@ export function composerPilote({ scenario, M, publiques, site, redirections = {}
       const tete = [...(entete ? [[entete]] : []), ...(o.lieuInclus ? [] : [[xLieu]])];
       const paras = [...tete, [...o.segs, ...resX], [seg(compact ? 'source_x_compact' : 'source_x', { media: champ(o.src.media, 'source.media'), url: champ(o.src.url, 'source.url') }, 'attribution')], ...(sansSuivi ? [] : [[seg(suivi, { lien: champ(lien('x'), 'lien') }, 'renvoi')]])];
       const t = rendreX(paras), n = poidsX(t); essais.push(`${n} car.${sansSuivi ? ' (pied compact, sans renvoi SNY)' : compact ? ' (pied compact)' : ''}${suivi === 'suivi_x_court' ? ' (renvoi court)' : ''}`);
-      if (n <= LIMITE_X) { x = { paragraphes: paras, texte: t, repli: o !== options[0], compact, source: o.src, attention: [...new Set([...alerteAcces(o.src), ...revueTexte(t)])] }; break parOption; }
+      if (n <= LIMITE_X) { x = { paragraphes: paras, texte: t, repli: o !== (options.find((y) => !y.bonus) ?? options[0]) && !o.bonus, compact, source: o.src, attention: [...new Set([...alerteAcces(o.src), ...revueTexte(t)])] }; break parOption; }
       if (!tentative || n < tentative.longueur) tentative = { texte: t, longueur: n, compact, source: o.src };
     }
     if (x) break;
@@ -930,7 +1052,10 @@ export function composerPilote({ scenario, M, publiques, site, redirections = {}
     if (x) break;
   }
   const xRes = x ? { etat: 'OK', ...x } : { etat: 'BLOQUE', motifs: [`aucune version fidèle ne tient en ${LIMITE_X} caractères avec la réserve indispensable et le lien de l’article (essais : ${essais.join(' ; ') || 'aucune option sourcée'})`], tentative };
-  return { etat: 'OK', motifs: [], attention: [...new Set(attention)], notes, soeurs, declaration, x: xRes, facebook: { etat: 'OK', ...facebook }, sourcePrincipale: srcLien };
+  // ANALYSE ÉDITORIALE (28/12) : ce qui est retenu, ce qui ne l'est pas et pourquoi — pour l'éditeur (Telegram) et la recette ; jamais publié.
+  const analyse = { libelle, qualif: Q?.qualif ?? null, contexte: fbCtx.map((s) => ({ texte: s.texte, fonction: s.fonction ?? fonctionEditoriale(s.texte) })),
+    ecartes: [...ecartes, ...fbContexte.filter((s) => !fbCtx.includes(s) && REPONSES.has(s.fonction)).map((s) => ({ texte: s.texte, fonction: s.fonction, motif: 'retirée pour la longueur du post Facebook' }))] };
+  return { etat: 'OK', motifs: [], attention: [...new Set(attention)], notes, soeurs, declaration, x: xRes, facebook: { etat: 'OK', ...facebook }, sourcePrincipale: srcLien, analyse };
 }
 
 // ---------------------------------------------------------------------
@@ -940,7 +1065,7 @@ export function valeursAutorisees(M, site) {
   const v = new Set();
   const add = (s) => { if (s != null && s !== '') v.add(String(s)); };
   const e = M.entree;
-  if (e) { add(e.commune); add(e.departement); add(e.etablissement); add(titreEditorial(e)); }
+  if (e) { add(e.commune); add(e.departement); add(etablissementPublic(e)); add(titreEditorial(e)); }
   if (M.d) {
     for (const t of M.d.etat_actuel || []) add(t);
     if (typeof M.d.accroche_courte === 'string') add(M.d.accroche_courte.trim());
@@ -955,7 +1080,7 @@ export function valeursAutorisees(M, site) {
   for (const s of M.sources.values()) { add(s.media); add(s.url); add(dateLongue(s.publie_le)); }
   add('date non précisée');
   // Libellés fixes (avec date d'un événement validé de CETTE affaire) et liens SNY de CETTE affaire.
-  for (const l of Object.values(LIBELLES.nouvelle_affaire)) add(l);
+  for (const l of Object.values(LIBELLES.nouvelle_affaire)) { add(l); for (const x of M.d?.deroule || []) { const q = quandEtape(M.d, x.texte); if (q) add(`${l} ${q}`); } }
   // Chaque libellé situé par la date de CET événement, sinon par la date de son information ; jamais un « le » vide (A, 11/12 — l'ancienne liste admettait « … le »).
   for (const k of Object.keys(LIBELLES.evolution)) for (const x of M.evenements || []) add(libelleEvolution(k, x));
   for (const x of M.matiere || []) add(LIBELLES.declaration_association.replace('{acteur}', x.acteur));
@@ -1034,6 +1159,9 @@ export function verifierPost(post, canal, M, site, redirections = {}) {
   }
   ok('réserve judiciaire présente', segs.some((s) => s.role === 'reserve') || segs.some((s) => RE_RESERVE.test(s.texte)));
   if (canal === 'x') ok(`X ≤ ${LIMITE_X} caractères (comptage pondéré X : URL et noms de domaine = ${LONGUEUR_LIEN_X}, emoji = 2)`, poidsX(post.texte) <= LIMITE_X, String(poidsX(post.texte)));
+  // 28/12 : jamais une valeur de substitution comme nom d'établissement (« autre non nommée », « Collège non nommé ») — même contrôle que le composeur, recalculé ici.
+  const techniques = segs.flatMap((s) => Object.entries(s.champs).filter(([k, v]) => ['etablissement', 'lieu'].includes(k) && (RE_SANS_NOM.test(String(v.valeur)) || plat(v.valeur) === 'autre')).map(([, v]) => String(v.valeur)));
+  ok('aucune valeur technique de présentation (établissement « non nommé », « autre »)', !techniques.length, techniques.join(' | '));
   ok('aucune donnée interne (identifiant, champ technique)', !/FR-2026-\d{4}(?!\/|\?|-)|POC-\d+(?![\w/?-])|statut_judiciaire|undefined|null\b/i.test(post.texte.replace(/https?:\/\/\S+/g, '')));
   return { ok: c.every((x) => x.ok), controles: c };
 }

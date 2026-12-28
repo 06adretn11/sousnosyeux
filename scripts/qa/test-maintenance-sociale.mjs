@@ -1,0 +1,167 @@
+// =====================================================================
+// scripts/qa/test-maintenance-sociale.mjs — recette « Amélioration éditoriale de la maintenance sociale » (mission du 28/12/2026).
+//
+// Lecture seule : données du dépôt (cases.json, evenements.json, dossiers approuvés, page Paris), aucune base, aucun réseau, aucune publication, aucun Telegram.
+// A. Fonctions pures (présentation de l'établissement, fonction éditoriale d'une phrase, médias nommés, ancre « plainte pour »).
+// B. Cas réels de la mission (Agde, Lamarck, Le Perreux, Tarnos, FR-2026-0157, Soyaux) : ce qui doit apparaître, ce qui ne doit jamais apparaître.
+// C. Garde-fous : 15 cas de sécurité. D. Lecture éditoriale Telegram (hors texte publié, jamais un GO). E. Accroche sociale (fond Paris) et empreinte.
+// =====================================================================
+import { readFileSync } from 'node:fs';
+import { dossierFiche } from '../lib/fiche-page.mjs';
+import * as wording from '../../web/src/lib/etat-wording.ts';
+import { etablissementPublic, fonctionEditoriale, sourcesNommees, qualification, RANG_FONCTION } from '../lib/social-editorial.mjs';
+import { specPartagee, composerInstagram, specPaysage, texteAlternatif, cleEvenementDe, examinerInstagram } from '../lib/relais-instagram.mjs';
+import { contexteVisuel } from '../lib/instagram-visuel.mjs';
+import { lectureEditoriale } from '../lib/relais-social.mjs';
+import { accrocheSociale, sujetsDepuisMatiere, qualifierSujet, composerSujet, verifierComposition } from '../lib/apres-annonces.mjs';
+
+let echecs = 0, total = 0;
+const verifie = (nom, cond, detail = '') => { total++; if (cond) console.log(`  ✅ ${nom}`); else { echecs++; console.log(`  ❌ ${nom}${detail ? `\n     → ${String(detail).slice(0, 400)}` : ''}`); } };
+const lire = (f) => JSON.parse(readFileSync(new URL(`../../${f}`, import.meta.url), 'utf8'));
+const cases = lire('data/cases.json').cases;
+const ev = lire('data/evenements.json');
+const compoA = (now) => ({ cases: new Map(cases.map((c) => [c.case_id, c])), ev, evocations: lire('data/evocations-paroles.json').evocations ?? [], redirections: lire('data/redirections-affaires.json').redirections ?? {},
+  wording, dossierFiche, site: 'https://sousnosyeux.org', exceptionsFraicheur: [], now: new Date(now) });
+const rendu = (id, now) => {
+  const compo = compoA(now), c = { type: 'new_case', case_id: id };
+  const sp = specPartagee(c, compo), ig = composerInstagram(c, compo);
+  const segs = (sp.comp.pilote.facebook?.paragraphes || []).flat();
+  return { sp, ig, comp: sp.comp, segs, fb: sp.comp.canaux.facebook, x: sp.comp.canaux.x, spec: sp.spec, tout: [sp.comp.canaux.facebook?.texte, sp.comp.canaux.x?.texte, ig.texte, sp.spec ? texteAlternatif(sp.spec) : '', JSON.stringify(sp.spec ?? {}), sp.spec ? JSON.stringify(specPaysage(sp.spec)) : ''].join('\n') };
+};
+
+console.log('A. Fonctions pures');
+const E = (etablissement, type_structure = null) => ({ etablissement, type_structure });
+verifie('A1. nom propre conservé (« École Aqueduc »)', etablissementPublic(E('École Aqueduc')) === 'École Aqueduc');
+verifie('A2. « École élémentaire non nommée » → catégorie « école élémentaire »', etablissementPublic(E('École élémentaire non nommée')) === 'école élémentaire', etablissementPublic(E('École élémentaire non nommée')));
+verifie('A3. « Lycée non nommé (secteur d’Orange) » → « lycée » (la parenthèse ne passe jamais)', etablissementPublic(E('Lycée non nommé (secteur d’Orange)')) === 'lycée');
+verifie('A4. « Centre aéré (école maternelle non nommée) » → « centre aéré »', etablissementPublic(E('Centre aéré (école maternelle non nommée)')) === 'centre aéré');
+verifie('A5. « périscolaire non nommée » → « accueil périscolaire » (catégorie établie, jamais le jeton brut)', etablissementPublic(E('périscolaire non nommée')) === 'accueil périscolaire', etablissementPublic(E('périscolaire non nommée')));
+verifie('A6. « autre non nommée » (FR-2026-0157) → aucune mention : lieu seul', etablissementPublic(E('autre non nommée', 'autre')) === null);
+verifie('A7. « Établissement non nommé, Les Mureaux » → aucune mention (aucune catégorie établie)', etablissementPublic(E('Établissement non nommé, Les Mureaux')) === null, etablissementPublic(E('Établissement non nommé, Les Mureaux')));
+const F = fonctionEditoriale;
+verifie('A8. suspension décidée → mesure visant la personne', F('La mairie d\'Agde a suspendu l\'éducateur lundi 21 décembre.') === 'mesure_personne');
+verifie('A9. enquête administrative décidée → enquête administrative', F('Selon ICI, la direction générale des services a décidé de diligenter une enquête administrative.') === 'enquete_administrative');
+verifie('A10. « inspection d’académie » (une administration) n’est pas une enquête administrative', F('Selon X, l’inspection d’académie a été informée.') !== 'enquete_administrative');
+verifie('A11. mesure seulement annoncée → annonce (jamais présentée comme décidée)', F('Mesure annoncée, sans confirmation de sa réalisation dans les sources lues : selon ici, un plan doit être déployé.') === 'annonce');
+verifie('A12. NÉGATION : « n’a été ni suspendu » n’est pas une mesure', F('Selon Le Journal du Dimanche, l\'animateur n\'a été ni suspendu, ni signalé au parquet.') === 'autre');
+verifie('A13. DEMANDE : « les familles ont demandé la suspension » est une mobilisation, pas une mesure décidée', F('Selon Ouest-France, lors du rassemblement, les familles ont demandé la suspension à titre conservatoire de l\'animateur.') === 'mobilisation');
+verifie('A14. AUTRE PERSONNE : « a écarté un second animateur » ne répond pas à l’affaire présentée', F('Selon Sud Ouest, le centre de loisirs a écarté un second animateur quelques jours avant la rentrée.') === 'autre');
+verifie('A15. REPÈRE TEMPOREL : « la perquisition… après la suspension » n’est pas la mesure rapportée', F('Selon 20 Minutes, la perquisition du domicile n’intervient qu’en mai 2019, plus de trois mois après la suspension.') === 'autre');
+verifie('A16. mobilisation dans les deux ordres (« un rassemblement d’une centaine de parents »)', F('Un rassemblement d\'une centaine de parents a eu lieu devant l\'établissement.') === 'mobilisation' && F('Selon ici, plusieurs familles ont organisé une marche blanche.') === 'mobilisation');
+verifie('A17. rangs : mesure décidée < enquête administrative < autre ≤ mobilisation < annonce', RANG_FONCTION.mesure_personne < RANG_FONCTION.enquete_administrative && RANG_FONCTION.enquete_administrative < RANG_FONCTION.autre && RANG_FONCTION.autre <= RANG_FONCTION.mobilisation && RANG_FONCTION.mobilisation < RANG_FONCTION.annonce);
+const SRC = new Map([['u1', { media: 'Charente Libre', url: 'u1' }], ['u2', { media: 'ici', url: 'u2' }]]);
+verifie('A18. « la DSDEN de Charente » ne nomme pas Charente Libre (un lieu après « de »)', sourcesNommees('La DSDEN de Charente indique que l\'instituteur a été suspendu.', SRC).length === 0);
+verifie('A19. « Selon Charente Libre, … » nomme toujours Charente Libre', sourcesNommees('Selon Charente Libre, le Dasen a déclenché une enquête.', SRC).some((s) => s.media === 'Charente Libre'));
+const qp = qualification('plainte', [{ texte: 'Selon ici, une plainte pour des faits présumés d’attouchements sexuels a été déposée mercredi 16 décembre.', origine: 'test' }], { type_affaire: 'atteinte sexuelle' });
+verifie('A20. ancre « plainte pour … a été déposée » : la qualification est l’extrait exact de la phrase', qp?.qualif === 'des faits présumés d’attouchements sexuels', JSON.stringify(qp));
+const segsTest = [{ role: 'contexte', texte: 'autre', fonction: 'autre' }, { role: 'contexte', texte: 'suite', fonction: 'mesure_personne', champs: { phrase: { origine: 'suite:dossier.deroule[2]' } } }, { role: 'contexte', texte: 'mesure', fonction: 'mesure_personne' }];
+verifie('A21. visuel : la phrase la plus significative, jamais une « suite » privée de son attribution', JSON.stringify(contexteVisuel(segsTest)) === '["mesure"]', JSON.stringify(contexteVisuel(segsTest)));
+
+console.log('B. Cas réels (lecture seule)');
+const agde = rendu('FR-2026-0159', '2026-12-24T12:00:00Z');
+verifie('B1. Agde : composition OK, Facebook, X et Instagram composés', agde.comp.pilote.etat === 'OK' && agde.fb?.ok && agde.x?.ok && agde.ig.ok, JSON.stringify(agde.comp.pilote.motifs));
+verifie('B2. Agde : libellé daté « plainte déposée le 16 décembre 2026 »', agde.spec?.libelle === 'plainte déposée le 16 décembre 2026', agde.spec?.libelle);
+verifie('B3. Agde : la suspension décidée est dans la légende, attribuée par le gabarit (selon Midi Libre)', /suspendu l'éducateur lundi 21 décembre[^.]*\(selon Midi Libre\)\./.test(agde.fb.texte));
+verifie('B4. Agde : l’enquête administrative décidée est dans la légende', /enquête administrative/.test(agde.fb.texte));
+verifie('B5. Agde : le visuel montre la suspension', /suspendu l'éducateur/.test(agde.spec?.contexte?.[0] ?? ''), JSON.stringify(agde.spec?.contexte));
+verifie('B6. Agde : appel à suivre contextualisé (enquête administrative) et seulement documenté', /suivre les suites de l’enquête administrative/.test(agde.fb.texte));
+verifie('B7. Agde : jamais « attouchements » ni « sortie scolaire » dans un texte publié (seulement dans des titres / adresses, jamais repris)', !/attouchement|sortie scolaire/i.test(agde.tout.replace(/https?:\/\/\S+/g, '')));
+verifie('B8. Agde : la mesure annexe non attribuée (« a prévenu sa hiérarchie ») reste écartée', !/prévenu sa hiérarchie/.test(agde.tout));
+verifie('B9. Agde : contrôleurs indépendants (légende Instagram, visuel) au vert', agde.sp.ok && agde.sp.verif.ok && agde.sp.vv.ok, JSON.stringify(agde.sp.motifs));
+const lamarck = rendu('FR-2026-0153', '2026-12-15T12:00:00Z');
+verifie('B10. Lamarck : la suspension des deux agents (perdue avant) est en légende et sur le visuel', /deux agents du périscolaire[^.]*suspendus/.test(lamarck.fb?.texte ?? '') && /suspendus/.test(lamarck.spec?.contexte?.[0] ?? ''));
+const perreux = rendu('FR-2026-0148', '2026-11-15T12:00:00Z');
+verifie('B11. Le Perreux : accusations ET rassemblement des parents dans la légende (deux angles), aucune identification du collectif', /accusent/.test(perreux.fb?.texte ?? '') && /rassemblement d'une centaine de parents/.test(perreux.fb?.texte ?? ''));
+verifie('B12. Le Perreux : la demande des familles n’est jamais présentée comme une suspension décidée', !/a été suspendu|ont suspendu|a suspendu/.test(perreux.tout));
+const tarnos = rendu('FR-2026-0115', '2026-10-08T12:00:00Z');
+verifie('B13. Tarnos : Facebook et Instagram composés (régression du rejeu v1 corrigée)', tarnos.fb?.ok && tarnos.ig.ok, tarnos.fb?.motif);
+verifie('B14. Tarnos : la mesure visant un AUTRE animateur n’est jamais sur le visuel', !/second animateur/.test(JSON.stringify(tarnos.spec ?? {})));
+const bourboule = rendu('FR-2026-0157', '2026-12-17T12:00:00Z');
+verifie('B15. FR-2026-0157 : aucune valeur technique (« autre non nommée ») dans les textes, l’alternatif ou les visuels', !/non nomm|autre non/i.test(bourboule.tout));
+verifie('B16. FR-2026-0157 : accroche = lieu seul ; visuel sans ligne d’établissement et contrôlé', /^La Bourboule \(Puy-de-Dôme\) : /.test(bourboule.fb?.texte ?? '') && bourboule.spec?.etablissement === null);
+const soyaux = rendu('FR-2026-0137', '2026-12-03T12:00:00Z');
+verifie('B17. Soyaux : devenu publiable, avec la suspension en légende', soyaux.fb?.ok && /instituteur a été suspendu/.test(soyaux.fb.texte));
+
+console.log('C. Garde-fous (15 cas de sécurité)');
+const corpus = [agde, lamarck, perreux, tarnos, bourboule, soyaux];
+verifie('C1. aucune information reconstruite depuis un titre, une adresse ou une catégorie (Agde : la qualification reste absente)', agde.spec?.qualif === null);
+verifie('C2. une demande n’est jamais une décision (A13, B12)', F('Les parents réclament la suspension de l\'animateur.') !== 'mesure_personne');
+verifie('C3. une absence de mesure n’est jamais une mesure (A12)', F('L\'agent n\'a pas été suspendu.') !== 'mesure_personne');
+verifie('C4. une mesure visant une autre personne n’est jamais mise en avant (A14, B14)', F('Une autre animatrice a été écartée.') !== 'mesure_personne');
+verifie('C5. une mesure annoncée garde son préfixe « Mesure annoncée, sans confirmation… »', corpus.every((r) => (r.segs || []).filter((s) => s.role === 'contexte' && /doit être|sera mise? en place/.test(s.texte)).every((s) => /^Mesure annoncée, sans confirmation/.test(s.texte))));
+// Même critère que la composition (attribution propre : selon, d'après, cité, indique, précise, annonce, rapporte) ; une phrase non attribuée n'entre que par le gabarit « (selon <média>). ».
+const attribuee = (s) => s.gabarit === 'phrase_selon' ? /\(selon [^)]+\)\.$/.test(s.texte) : /\bselon\b|d['’]après|\bcité|\bindique|\bprécise|\bannonce|\brapporte/i.test(s.texte);
+const sansAttr = corpus.flatMap((r) => r.segs.filter((s) => s.role === 'contexte' && !String(s.champs?.phrase?.origine ?? '').startsWith('suite:') && !attribuee(s)).map((s) => `${r.comp.entree?.case_id}: ${s.texte.slice(0, 70)}`));
+verifie('C6. aucune phrase de contexte sans attribution lisible (propre, ou « (selon <média>) »)', !sansAttr.length, sansAttr.join(' | '));
+verifie('C7. jamais plus de 3 lignes « Source » (le visuel les affiche toutes)', corpus.every((r) => (r.fb?.texte?.match(/^Source : /gm) || []).length <= 3));
+verifie('C8. toujours une réserve judiciaire (Facebook, X, visuel)', corpus.filter((r) => r.fb?.ok).every((r) => /ne vaut pas culpabilité|non documenté|définiti/.test(r.fb.texte) && (!r.x?.ok || /ne vaut pas culpabilité|non documenté|définiti/.test(r.x.texte)) && (r.spec?.reserves?.length ?? 0) >= 1));
+verifie('C9. jamais le nombre exact d’enfants ajouté par la composition (aucun « N enfants » hors phrase approuvée)', corpus.every((r) => !/\b\d+ (?:enfants|fillettes|élèves)\b/.test(r.fb?.texte ?? '')));
+verifie('C10. aucune adresse ni lien sur les visuels', corpus.every((r) => !/https?:\/\/|www\./.test(JSON.stringify(r.spec ?? {}))));
+verifie('C11. aucun texte tronqué', corpus.every((r) => !/\.\.\.|…/.test([r.fb?.texte, r.x?.texte, JSON.stringify(r.spec ?? {})].join(' '))));
+verifie('C12. X ≤ 280 (poids X) et la réserve n’est jamais retirée pour tenir', corpus.filter((r) => r.x?.ok).every((r) => r.x.longueur <= 280 && /ne vaut pas culpabilité|non documenté|définiti/.test(r.x.texte)));
+verifie('C13. aucune valeur technique comme établissement', corpus.every((r) => !/non nomm/i.test(String(r.spec?.etablissement ?? ''))));
+verifie('C14. le média de l’article lié est nommé dans chaque Facebook', corpus.filter((r) => r.fb?.ok).every((r) => sourcesNommees(r.fb.texte, new Map([[r.fb.source.url, r.fb.source]])).length === 1));
+verifie('C15. aucune nouvelle notification, aucun bouton : la lecture éditoriale est un texte (aucun lien, aucun « GO »)', corpus.every((r) => { const l = lectureEditoriale(r.comp); return !l || (!/https?:\/\//.test(l) && !/\bGO\b(?! )/.test(l.replace('hors GO', ''))); }));
+
+console.log('D. Lecture éditoriale Telegram');
+const lec = lectureEditoriale(agde.comp), lecC = lectureEditoriale(agde.comp, { compacte: true });
+verifie('D1. séparée des textes publiés (« rien de ce bloc n’est publié ») et jamais un GO (« hors GO »)', /rien de ce bloc n’est publié/.test(lec) && /hors GO/.test(lec));
+verifie('D2. angle, information centrale, suite documentée, à suivre, vigilance, séquences manuelles', ['Angle :', 'Information centrale :', 'Suite documentée :', 'À suivre :', 'Vigilance :', 'Création manuelle possible'].every((k) => lec.includes(k)), lec);
+verifie('D3. version compacte plus courte (repli pour rester dans UN message Telegram)', lecC.length < lec.length && lec.length < 1500);
+verifie('D4. Lamarck : pas de fausse vigilance quand le fait dit déjà la nature des faits', !/Vigilance/.test(lectureEditoriale(lamarck.comp) ?? ''));
+verifie('D5. aucun texte de la lecture n’entre dans le post', !agde.tout.includes('Lecture éditoriale') && !agde.tout.includes('Création manuelle'));
+
+console.log('E. Accroche sociale (fond Paris)');
+verifie('E1. une question, sans chiffre → admise', accrocheSociale('Que deviennent les alertes reçues par la Ville ?').texte === 'Que deviennent les alertes reçues par la Ville ?');
+verifie('E2. refusée : pas une question, deux questions, un chiffre, une troncature', ['Les alertes reçues.', 'Quoi ? Comment ?', 'Combien de 3 contrôles ?', 'Que deviennent… ?'].every((v) => accrocheSociale(v).refus));
+verifie('E3. absente → comportement actuel (aucun titre de substitution)', accrocheSociale(undefined).texte === null && accrocheSociale(undefined).refus === null);
+const paris = lire('data/pages-editoriales/paris.json');
+const jour = '2027-01-05';
+const s0 = sujetsDepuisMatiere({ paris, aujourdhui: jour });
+const p2 = JSON.parse(JSON.stringify(paris));
+const th = (p2.tableau?.themes || []).find((t) => t.ville?.texte);
+if (th) th.accroche_sociale = 'Que deviennent les alertes reçues par la Ville ?';
+const s1 = sujetsDepuisMatiere({ paris: p2, aujourdhui: jour });
+verifie('E4. l’accroche n’entre PAS dans l’empreinte : refus, doublons et délais restent indexés sur la matière (aucun contournement)', s0.length === s1.length && s0.every((s, i) => s.empreinte === s1[i].empreinte));
+const sj = s1.find((s) => s.accroche);
+const q = sj ? qualifierSujet(sj, { aujourdhui: jour }) : null;
+const cmp = q?.ok ? composerSujet(sj, { aujourdhui: jour, qualification: q }) : null;
+if (cmp?.ok) {
+  const sans = composerSujet(s0.find((s) => s.id === sj.id), { aujourdhui: jour, qualification: qualifierSujet(s0.find((s) => s.id === sj.id), { aujourdhui: jour }) });
+  verifie('E5. l’accroche devient le titre social ; la question documentaire reste dans la légende', (cmp.textes?.instagram ?? '').includes(sj.accroche) && sj.questions.every((x) => (cmp.textes?.instagram ?? '').includes(x)));
+  verifie('E6. contrôleur indépendant au vert avec l’accroche', verifierComposition(cmp, sj).ok, JSON.stringify(verifierComposition(cmp, sj).controles?.filter?.((c) => !c.ok)));
+  verifie('E7. un changement d’accroche change les textes : un GO antérieur est invalidé au recontrôle (textes comparés)', sans?.ok && JSON.stringify(sans.textes) !== JSON.stringify(cmp.textes));
+} else verifie('E5–E7. sujet composable avec accroche (matière du jour)', false, JSON.stringify(q?.motifs ?? cmp?.motifs ?? 'aucun sujet'));
+verifie('E8. la page publiée n’a reçu aucune accroche (candidats préparés hors page, validation par le circuit)', !JSON.stringify(paris).includes('accroche_sociale'));
+
+console.log('F. Re-propositions après une composition améliorée (doubles : aucune base, aucun envoi)');
+// La VRAIE règle (examinerInstagram) sur la matière réelle : ce que la fusion peut reproposer, et ce qu'elle ne repropose jamais.
+const simuler = async (id, now, props, { publie = false } = {}) => {
+  // Candidat tel que la base le rend (horodatages FICTIFS postérieurs aux points de départ, affaire publiée) : seule la règle de reproposition est exercée.
+  const compo = compoA(now), c = { type: 'new_case', case_id: id, decouverte_at: new Date('2026-12-20T08:00:00Z'), cree_at: new Date('2026-12-20T09:00:00Z'),
+    fiche_approuvee_at: new Date('2026-12-21T09:00:00Z'), ps: 'publiée', retire: false }, base = cleEvenementDe(c);
+  const port = { propositionsInstagramDeEvenement: async () => props.map((p) => ({ ...p, event_key: `${base}#instagram:${p.k ?? 'x'}` })), diffusionsDeAffaire: async () => [] };
+  const d = { port, compo, activation: { t0: new Date('2026-11-13T12:38:56Z') }, holds: new Set(), ledger: { lire: async () => (publie ? { etat: 'verifie' } : null) },
+    servi: () => true, ficheServie: async (x) => ({ status: 200, hash: compo.ev.fiches_approuvees?.[x]?.hash ?? null }) };
+  return examinerInstagram({ c, base, deps: d, act: { t0: new Date('2026-11-16T18:37:00Z') } });
+};
+const AUJ = '2026-12-28T15:00:00Z';
+const ancien = (o = {}) => ({ proposal_id: 'aaaaaaaa-0', decision: null, resolution: null, expire_at: '2026-12-27T00:00:00Z', identite: { canaux: { instagram: { contenu: 'contenu-avant-fusion' } } }, ...o });
+const r1 = await simuler('FR-2026-0159', AUJ, [ancien({ expire_at: '2026-12-30T00:00:00Z' })]);
+verifie('F1. proposition OUVERTE (Agde 969a53bd) : rien de nouveau, on attend la décision', r1.etat === 'ouverte', r1.etat);
+const r2 = await simuler('FR-2026-0159', AUJ, [ancien({ decision: 'EXPIREE', resolution: 'expiree' })]);
+verifie('F2. expirée sans décision, contenu amélioré, affaire encore fraîche : UNE reproposition (Agde seulement, source du 23/12)', r2.etat === 'ok', r2.etat + (r2.motif ?? ''));
+const r3 = r2.etat === 'ok' ? await simuler('FR-2026-0159', AUJ, [ancien({ decision: 'EXPIREE', resolution: 'expiree' }), ancien({ proposal_id: 'bbbbbbbb-0', k: 'y', decision: 'EXPIREE', resolution: 'expiree', identite: { canaux: { instagram: { contenu: r2.contenu } } } })]) : { etat: '—' };
+verifie('F3. la reproposition expire à son tour : jamais une deuxième fois à l’identique', r3.etat === 'ignore', r3.etat);
+verifie('F4. REFUS : jamais reproposé, quel que soit le nouveau contenu', (await simuler('FR-2026-0159', AUJ, [ancien({ decision: 'REFUS', resolution: 'refus' })])).etat === 'ignore');
+verifie('F5. GO Instagram déjà donné : jamais reproposé (la publication suit son recontrôle)', (await simuler('FR-2026-0159', AUJ, [ancien({ decision: 'GO_I' })])).etat === 'ignore');
+verifie('F6. déjà publié sur Instagram : jamais reproposé', (await simuler('FR-2026-0159', AUJ, [], { publie: true })).etat === 'ignore');
+const r7 = await simuler('FR-2026-0157', AUJ, [ancien({ decision: 'EXPIREE', resolution: 'expiree' })]);
+verifie('F7. affaire NON fraîche (0157, source du 18/12) : aucune reproposition — pas de vague d’historique', r7.etat === 'silence' && /non récente|ancien/.test(r7.motif ?? ''), `${r7.etat} ${r7.motif ?? ''}`);
+const r8 = await simuler('FR-2026-0159', AUJ, [ancien({ decision: 'GO_I', resolution: 'obsolete: contenu modifié' })]);
+verifie('F8. GO devenu obsolète au recontrôle (texte ou visuel changé) : nouvelle proposition si l’affaire reste fraîche, jamais de publication silencieuse', r8.etat === 'ok', r8.etat);
+const r9 = await simuler('FR-2026-0157', AUJ, [ancien({ decision: 'GO_I', resolution: 'obsolete: contenu modifié' })]);
+verifie('F9. GO obsolète sur une affaire non fraîche (0157) : rien n’est publié ni reproposé', r9.etat === 'silence' && /non récente|ancien/.test(r9.motif ?? ''), `${r9.etat} ${r9.motif ?? ''}`);
+
+console.log(echecs ? `❌ ${echecs}/${total} vérification(s) en échec` : `✅ maintenance sociale : ${total} vérifications passent (lecture seule, aucune publication)`);
+process.exit(echecs ? 1 : 0);

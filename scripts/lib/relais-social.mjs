@@ -15,7 +15,8 @@
 //   · silence, expiration, bouton obsolète, clic rejoué ⇒ zéro publication ; une décision n'est enregistrée qu'une fois.
 // =====================================================================
 import { createHash } from 'node:crypto';
-import { matiereApprouvee, composerPilote, verifierPost, poidsX, RE_JUGEMENT, typeEtapeRelayee } from './social-editorial.mjs';
+import { matiereApprouvee, composerPilote, verifierPost, poidsX, RE_JUGEMENT, typeEtapeRelayee, versInstagram, etablissementPublic } from './social-editorial.mjs';
+import { contexteVisuel } from './instagram-visuel.mjs';
 import { formatAbonnementPour, titreEditorial, premierCommentaire } from './format-abonnement.mjs';
 import { MEDIAS_PAYANTS as PAYANTS_COMMENTAIRE } from './fiche-page.mjs';
 import { cleEvenement, evolutionSignificative, ageJours, FENETRE_SOURCE_JOURS, STATUTS_DIFFUSABLES, statutDiffusable, lienDiffusion } from './diffusion-sociale.mjs';
@@ -537,6 +538,36 @@ export function ligneAngleActualite(c, ident) {
   const reprise = /#(reprise|relance|commun):/.test(ident?.event_key ?? c.event_key ?? '') ? 'reproposé' : 'nouveau';
   return `🧭 Actualité · apport SNY : fiche datée, sourcée · ${reprise}`;
 }
+/**
+ * LECTURE ÉDITORIALE (maintenance sociale, 28/12/2026) — bloc compact de la proposition Telegram, DISTINCT des textes publiés : pourquoi, quel angle, l'information
+ * centrale, la réponse ou la suite documentée (et si le visuel la montre), ce qui n'a pas été retenu et pourquoi, la vigilance éditoriale, les séquences possibles
+ * d'une création manuelle. Tout vient de l'analyse du composeur (phrases approuvées, fonctions éditoriales) : rien n'est rédigé, rien n'est publié, aucun bouton.
+ * @returns {string|null} HTML Telegram (échappé)
+ */
+const LIB_FONCTION = Object.freeze({ mesure_personne: 'mesure visant la personne mise en cause', enquete_administrative: 'enquête administrative décidée', mobilisation: 'mobilisation de parents ou d’un collectif', annonce: 'mesure annoncée, non confirmée' });
+const LIB_FAMILLE = Object.freeze({ nouvelle_affaire: 'nouvelle affaire', evolution: 'évolution judiciaire', declaration_victime: 'prise de parole', declaration_association: 'déclaration d’association' });
+export function lectureEditoriale(comp, { compacte = false } = {}) {
+  const a = comp?.pilote?.analyse;
+  if (!a || comp.pilote.etat === 'BLOQUE') return null;
+  const court = (t, n) => { const s = String(t ?? '').replace(/\s+/g, ' ').trim(); return s.length > n ? `${s.slice(0, n - 1).trimEnd()}…` : s; };
+  const ctx = a.contexte || [];
+  const rep = ctx.filter((x) => ['mesure_personne', 'enquete_administrative'].includes(x.fonction));
+  const mob = ctx.filter((x) => x.fonction === 'mobilisation');
+  const visuel = new Set(contexteVisuel(versInstagram(comp.pilote.facebook?.paragraphes || []).flat()));
+  const l = ['🧭 <b>Lecture éditoriale</b> — aide à la décision ; rien de ce bloc n’est publié'];
+  l.push(`Angle : ${esc(LIB_FAMILLE[comp.famille] ?? comp.famille)}${[...rep, ...mob].length ? ` — ${esc([...new Set([...rep, ...mob].map((x) => LIB_FONCTION[x.fonction]))].join(', '))}` : ''}`);
+  if (a.libelle) l.push(`Information centrale : ${esc(a.libelle)}${a.qualif ? ` pour ${esc(a.qualif)}` : ''}`);
+  for (const x of [...rep, ...mob]) l.push(`${x.fonction === 'enquete_administrative' ? 'À suivre' : x.fonction === 'mesure_personne' ? 'Suite documentée' : 'Mobilisation (revue humaine)'} : ${esc(court(x.texte, 160))} — ${visuel.has(x.texte) ? 'visuel + légendes' : 'légendes seulement'}`);
+  if (compacte) return l.join('\n');
+  for (const x of (a.ecartes || []).slice(0, 3)) l.push(`Non retenu : ${esc(court(x.texte, 110))} — ${esc(x.motif)}`);
+  // La vigilance ne s'affiche que si AUCUNE phrase « fait » retenue ne dit la nature des faits (Lamarck : « agressions sexuelles présumées » est dans le fait → pas d'alerte).
+  const faitsRetenus = (comp.pilote?.facebook?.paragraphes || []).flat().filter((s) => s.role === 'fait').map((s) => s.texte).join(' ');
+  const natureDite = /agress|(?<!\p{L})viols?(?!\p{L})|atteintes? sexuel|attouchement|harcèlement|corruption de mineur|pédopornograph|exhibition|maltraitance|violences?(?!\p{L})/iu.test(faitsRetenus);
+  if (comp.famille === 'nouvelle_affaire' && !a.qualif && !natureDite) l.push(`Vigilance : la nature des faits (objet de la plainte ou de l’enquête) n’apparaît dans aucune phrase retenue. La catégorie « ${esc(comp.entree?.type_affaire ?? '—')} » n’est pas une qualification et un titre d’article ne suffit pas : correction de fiche à envisager si une source lue la précise.`);
+  const seq = [a.libelle ? 'le fait principal' : null, ...[...rep, ...mob].map((x) => LIB_FONCTION[x.fonction])].filter(Boolean);
+  if (seq.length >= 2) l.push(`Création manuelle possible (hors GO) : ${seq.map((s, i) => `${i + 1}. ${s}`).join(' ; ')}. Une création qui change le texte ou le visuel exige sa propre validation.`);
+  return l.join('\n');
+}
 export const TAILLE_MESSAGE = 4090; // l'API Telegram refuse plus de 4096 caractères (comptés après analyse du HTML : la longueur brute, balises comprises, est une borne sûre)
 /** Regroupe les blocs dans le moins de messages possible (un bloc n'est jamais coupé) ; le DERNIER message porte les boutons. */
 export function regrouper(blocs, taille = TAILLE_MESSAGE) {
@@ -564,14 +595,14 @@ export function messagesProposition({ id8, c, comp, ident, expire_at, site, now,
     + (c.type === 'new_case' ? 'Nouvelle affaire' : c.sous_type === 'acte' ? `Acte de procédure (événement validé) — statut judiciaire inchangé${comp.evt?.date ? ` (${jourFr(comp.evt.date)})` : ''}` : c.sous_type === 'fiche_temoignage' ? 'Parole d’un parent (mise à jour de fiche approuvée) — statut judiciaire inchangé' : c.sous_type === 'fiche_evolution' ? `Évolution de procédure (mise à jour de fiche approuvée) — statut judiciaire inchangé${comp.evt?.date ? ` (${jourFr(comp.evt.date)})` : ''}` : `Évolution judiciaire : ${esc(c.statut_avant ?? '?')} → ${esc(c.statut_apres)}${comp.evt?.date ? ` (${jourFr(comp.evt.date)})` : ''}`);
   const reserves = [...new Set([...['facebook', 'x'].flatMap((k) => comp.canaux[k]?.reserves ?? []), ...(ig?.affichage?.reserves ?? [])])];
   const bloques = CANAUX_RELAIS.filter((k) => !comp.canaux[k]?.ok && (!ident.complementX || k === 'x')).map((k) => `${NOM_RESEAU[k]} BLOQUÉ : ${esc((comp.canaux[k]?.motifs || []).join(' ; ').slice(0, 300))}`);
-  const tete = `📣 <b>RELAIS SOCIAL — proposition</b> (${id8})\n<b>${esc(e.etablissement)} — ${esc(e.commune)}</b>\n${evenement}\n`
+  const tete = `📣 <b>RELAIS SOCIAL — proposition</b> (${id8})\n<b>${esc(etablissementPublic(e) ?? 'établissement sans nom public')} — ${esc(e.commune)}</b>\n${evenement}\n`
     + `${ligneAngleActualite(c, ident)}\n`
     + `Source : ${esc(src.media)}, ${jourFr(src.publie_le)}${age != null ? ` (il y a ${Math.max(0, Math.floor(age))} j)` : ''} — ${esc(src.url)}\n`
     + (comp.priorite ? `${esc(comp.priorite.rang)}${comp.priorite.rang === 'P0' ? '' : ` (${esc(comp.priorite.rang === 'P1' ? 'selon l’apport' : 'ajout SNY')})`} · horloge : ${esc(horlogeDe(comp, now))}\n` : '')
     + `Fiche SNY : ${site}/affaires/${esc(c.case_id.toLowerCase())}/\n`
     + `Contrôles : T0 ✓ · fiche approuvée et servie (empreinte ${esc(comp.fiche_hash)}) ✓ · composeur ${esc('V4.1')} + vérificateur ✓ · ${comp.ajout ? `source lue ✓ · affaire ancienne : mise en ligne sur SNY depuis moins de ${FENETRE_SOURCE_JOURS} j ✓` : comp.exceptionFraicheur ? `source lue ✓ · ⚠️ EXCEPTION à la règle des ${FENETRE_SOURCE_JOURS} jours décidée par ${esc(comp.exceptionFraicheur.decide_par)} le ${esc(comp.exceptionFraicheur.le)}` : `source &lt; ${FENETRE_SOURCE_JOURS} j lue ✓`}${ident.image ? ` · visuel commun hébergé et relu (${ident.image.largeur}×${ident.image.hauteur}, ${Math.round(ident.image.octets / 1024)} Ko, empreinte ${esc(ident.image.sha256.slice(0, 12))}) ✓` : ''}`
     + (reserves.length ? `\n⚠️ Réserves : ${esc(reserves.join(' ; ').slice(0, 500))}` : '') + (bloques.length ? `\n🚫 ${bloques.join('\n🚫 ')}` : '');
-  const blocs = [tete];
+  const blocs = [tete, '§LECTURE§'];
   if (fb) blocs.push(`<b>Facebook</b> (${[...fb.texte].length} car.)\n<pre>${esc(fb.texte)}</pre>`);
   if (fb && ident.premier_commentaire?.texte) blocs.push(`📝 <b>Premier commentaire à déposer après publication</b> (Facebook, à copier tel quel par le compte Sous nos yeux une fois le post vérifié ; épingler si possible — non publié par le circuit, hors GO)\n<pre>${esc(ident.premier_commentaire.texte)}</pre>`);
   if (igc) blocs.push(`<b>Instagram</b> (${[...igc.texte].length} car.)\n<pre>${esc(igc.texte)}</pre>`);
@@ -591,7 +622,13 @@ export function messagesProposition({ id8, c, comp, ident, expire_at, site, now,
     blocs.push(entete + (blocs.join('\n').length + entete.length + alt.length + 450 <= TAILLE_MESSAGE ? alt : resume));
   }
   blocs.push(`Valable jusqu’au ${new Date(expire_at).toLocaleString('fr-FR', { timeZone: 'Europe/Paris', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' })}. Un bouton = SON réseau, CE texte, CE visuel (tout changement l’annule). Sans GO, rien n’est publié. Revérifié avant l’envoi, avec délai d’annulation.`);
-  const msgs = regrouper(blocs);
+  // La lecture éditoriale ne crée JAMAIS de message supplémentaire : complète si elle tient, sinon compacte, sinon retirée (une notification, comme avant).
+  const sans = regrouper(blocs.filter((b) => b !== '§LECTURE§')).length;
+  let msgs = null;
+  for (const lec of [lectureEditoriale(comp), lectureEditoriale(comp, { compacte: true }), null]) {
+    msgs = regrouper(blocs.map((b) => (b === '§LECTURE§' ? lec : b)));
+    if (msgs.length <= sans) break;
+  }
   // Les réserves sont abrégées en dernier recours (jamais les textes des posts, jamais les contrôles bloquants).
   return msgs.map((m) => (m.length > 4090 ? m.replace(/\n⚠️ Réserves : [^\n]*/, '\n⚠️ Réserves : voir la fiche et le contrôleur (liste trop longue pour ce message)') : m));
 }
