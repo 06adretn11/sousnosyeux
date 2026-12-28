@@ -577,6 +577,17 @@
         }
       }
     ],
+    "FR-2026-0159": [
+      {
+        "event_id": "0c710e69-8817-451d-8c70-4c33afa732f9",
+        "date": null,
+        "type": "réponse_institutionnelle",
+        "statut": null,
+        "libelle": "Selon la presse, un contrôle ou une inspection a été annoncé.",
+        "realisation": "annoncée",
+        "source": null
+      }
+    ],
     "POC-05": [
       {
         "event_id": "bf3e73ae-05f3-422a-ad50-246e164a3cff",

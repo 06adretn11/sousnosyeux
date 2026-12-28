@@ -3,7 +3,7 @@
     "project": "sousnosyeux",
     "version": "projection",
     "seuil_publication": 8,
-    "total_cases": 92,
+    "total_cases": 93,
     "source": "neon",
     "note": "Artefact COMPILÉ depuis Neon par scripts/project-public.mjs. Ne pas éditer à la main.",
     "projection": "public-whitelist-v0",
@@ -3873,6 +3873,37 @@
           "url": "https://www.ladepeche.fr/2026/12/16/on-ne-ma-jamais-dit-que-ce-netait-pas-autorise-a-toulouse-le-directeur-de-colonie-condamne-a-18-mois-de-prison-pour-lagression-sexuelle-dun-enfant-de-13707132.php",
           "media": "La Dépêche",
           "publication_date": "2026-12-16",
+          "source_type": "presse",
+          "is_primary": false
+        }
+      ]
+    },
+    {
+      "case_id": "FR-2026-0159",
+      "etablissement": "école du Littoral",
+      "commune": "Agde",
+      "departement": "Hérault",
+      "type_structure": "élémentaire",
+      "role_mis_en_cause": "intervenant extérieur",
+      "type_affaire": "atteinte sexuelle",
+      "statut_judiciaire": "plainte",
+      "statut_des_faits": "allégué",
+      "enfants_concernes_public": "plusieurs enfants",
+      "lat": 43.302779,
+      "lng": 3.484797,
+      "geocode_source": "ban-commune",
+      "sources": [
+        {
+          "url": "https://www.ici.fr/occitanie/herault-34/agde/un-educateur-sportif-ecarte-apres-une-plainte-pour-attouchements-sexuels-lors-d-une-sortie-scolaire-a-agde-4091273",
+          "media": "ici",
+          "publication_date": "2026-12-18",
+          "source_type": "presse",
+          "is_primary": true
+        },
+        {
+          "url": "https://www.midilibre.fr/2026/12/23/plainte-pour-attouchements-a-agde-un-educateur-de-tennis-ecarte-plusieurs-autres-jeunes-filles-disent-avoir-ete-genees-13717627.php",
+          "media": "Midi Libre",
+          "publication_date": "2026-12-23",
           "source_type": "presse",
           "is_primary": false
         }
