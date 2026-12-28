@@ -25830,6 +25830,205 @@
         "Appel et caractère définitif non documentés : aucun des articles consultés ne dit si la décision a été contestée ni si elle est définitive."
       ],
       "statut_affiche": "condamnation non définitive"
+    },
+    "FR-2026-0159": {
+      "appel": false,
+      "faits": "Selon ici, plusieurs enfants, uniquement des jeunes filles, ont exprimé un sentiment de malaise lors de cette activité sportive, évoquant une proximité physique jugée excessive de l'animateur. Selon ici, l'éducateur sportif, agent du service des sports de la ville, intervient auprès des établissements scolaires dans le cadre de cycles d'activités sportives.",
+      "deroule": [
+        {
+          "date": "2026-12-11",
+          "type": "mesure_etablissement",
+          "texte": "Selon ICI, dès qu'elle en a été informée, la direction de l'école du Littoral a pris attache avec l'inspecteur de l'Éducation nationale de circonscription, les services de la collectivité territoriale ainsi que les familles des élèves concernés.",
+          "acteur": "la direction de l'école du Littoral",
+          "source": {
+            "url": "https://www.ici.fr/occitanie/herault-34/agde/un-educateur-sportif-ecarte-apres-une-plainte-pour-attouchements-sexuels-lors-d-une-sortie-scolaire-a-agde-4091273",
+            "acces": "libre",
+            "media": "ici",
+            "publie_le": "2026-12-18"
+          },
+          "date_nature": "evenement"
+        },
+        {
+          "date": "2026-12-16",
+          "type": "plainte",
+          "texte": "Selon Midi Libre, une plainte a été déposée au commissariat d'Agde contre un éducateur de tennis employé par la mairie d'Agde.",
+          "acteur": null,
+          "source": {
+            "url": "https://www.midilibre.fr/2026/12/23/plainte-pour-attouchements-a-agde-un-educateur-de-tennis-ecarte-plusieurs-autres-jeunes-filles-disent-avoir-ete-genees-13717627.php",
+            "acces": "libre",
+            "media": "Midi Libre",
+            "publie_le": "2026-12-23"
+          },
+          "date_nature": "evenement"
+        },
+        {
+          "date": null,
+          "type": "signalement",
+          "texte": "Selon ICI, la direction des services départementaux de l'Éducation nationale de l'Hérault a effectué un signalement auprès du procureur de la République au titre de l'article 40 du Code de procédure pénale.",
+          "acteur": "la direction des services départementaux de l'Éducation nationale de l'Hérault",
+          "source": {
+            "url": "https://www.ici.fr/occitanie/herault-34/agde/un-educateur-sportif-ecarte-apres-une-plainte-pour-attouchements-sexuels-lors-d-une-sortie-scolaire-a-agde-4091273",
+            "acces": "libre",
+            "media": "ici",
+            "publie_le": "2026-12-18"
+          },
+          "date_nature": "article",
+          "sources_complementaires": [
+            {
+              "url": "https://www.midilibre.fr/2026/12/23/plainte-pour-attouchements-a-agde-un-educateur-de-tennis-ecarte-plusieurs-autres-jeunes-filles-disent-avoir-ete-genees-13717627.php",
+              "acces": "libre",
+              "media": "Midi Libre",
+              "publie_le": "2026-12-23"
+            }
+          ]
+        },
+        {
+          "date": null,
+          "type": "enquete",
+          "texte": "Selon ICI, la direction générale des services de la ville d'Agde a décidé de diligenter une enquête administrative portant notamment sur le fonctionnement des services municipaux concernés, les conditions d'encadrement des activités sportives, les procédures de remontée des alertes et l'existence éventuelle de précédents ou de signalements concernant cet agent.",
+          "acteur": "la direction générale des services de la ville d'Agde",
+          "source": {
+            "url": "https://www.ici.fr/occitanie/herault-34/agde/un-educateur-sportif-ecarte-apres-une-plainte-pour-attouchements-sexuels-lors-d-une-sortie-scolaire-a-agde-4091273",
+            "acces": "libre",
+            "media": "ici",
+            "publie_le": "2026-12-18"
+          },
+          "date_nature": "article",
+          "sources_complementaires": [
+            {
+              "url": "https://www.midilibre.fr/2026/12/23/plainte-pour-attouchements-a-agde-un-educateur-de-tennis-ecarte-plusieurs-autres-jeunes-filles-disent-avoir-ete-genees-13717627.php",
+              "acces": "libre",
+              "media": "Midi Libre",
+              "publie_le": "2026-12-23"
+            }
+          ]
+        },
+        {
+          "date": null,
+          "type": "mesure_collectivite",
+          "texte": "Mesure annoncée, sans confirmation de sa réalisation dans les sources lues : selon ici, une rencontre est prévue en début de semaine à l'hôtel de ville avec le maire et le directeur général des services.",
+          "acteur": "la mairie d'Agde",
+          "source": {
+            "url": "https://www.ici.fr/occitanie/herault-34/agde/un-educateur-sportif-ecarte-apres-une-plainte-pour-attouchements-sexuels-lors-d-une-sortie-scolaire-a-agde-4091273",
+            "acces": "libre",
+            "media": "ici",
+            "publie_le": "2026-12-18"
+          },
+          "date_nature": "article"
+        },
+        {
+          "date": "2026-12-21",
+          "type": "mesure_collectivite",
+          "texte": "La mairie d'Agde a suspendu l'éducateur lundi 21 décembre, dans le cadre d'une mesure conservatoire d'éloignement.",
+          "acteur": "mairie d'Agde",
+          "source": {
+            "url": "https://www.midilibre.fr/2026/12/23/plainte-pour-attouchements-a-agde-un-educateur-de-tennis-ecarte-plusieurs-autres-jeunes-filles-disent-avoir-ete-genees-13717627.php",
+            "acces": "libre",
+            "media": "Midi Libre",
+            "publie_le": "2026-12-23"
+          },
+          "date_nature": "evenement",
+          "sources_complementaires": [
+            {
+              "url": "https://www.ici.fr/occitanie/herault-34/agde/un-educateur-sportif-ecarte-apres-une-plainte-pour-attouchements-sexuels-lors-d-une-sortie-scolaire-a-agde-4091273",
+              "acces": "libre",
+              "media": "ici",
+              "publie_le": "2026-12-18"
+            }
+          ]
+        },
+        {
+          "date": null,
+          "type": "mesure_etablissement",
+          "texte": "La direction de l'école a prévenu sa hiérarchie et l'inspection d'académie, et a alerté les parents concernés.",
+          "acteur": "direction de l'école du Littoral",
+          "source": {
+            "url": "https://www.midilibre.fr/2026/12/23/plainte-pour-attouchements-a-agde-un-educateur-de-tennis-ecarte-plusieurs-autres-jeunes-filles-disent-avoir-ete-genees-13717627.php",
+            "acces": "libre",
+            "media": "Midi Libre",
+            "publie_le": "2026-12-23"
+          },
+          "date_nature": "article"
+        }
+      ],
+      "synthese": {
+        "decision": "Selon Midi Libre, une plainte a été déposée au commissariat d'Agde contre un éducateur de tennis employé par la mairie d'Agde."
+      },
+      "inconnues": [
+        "Le dossier ne repose que sur 2 articles lus (ici, Midi Libre)."
+      ],
+      "reactions": [
+        {
+          "date": "2026-12-23",
+          "acteur": "Robert Mineo, directeur général des services de la Ville d'Agde",
+          "etabli": "Établi : propos rapportés par Midi Libre. Une prise de parole n’établit pas son contenu.",
+          "portee": "affaire",
+          "source": {
+            "url": "https://www.midilibre.fr/2026/12/23/plainte-pour-attouchements-a-agde-un-educateur-de-tennis-ecarte-plusieurs-autres-jeunes-filles-disent-avoir-ete-genees-13717627.php",
+            "acces": "libre",
+            "media": "Midi Libre",
+            "publie_le": "2026-12-23"
+          },
+          "qualite": "propos rapportés par Midi Libre",
+          "a_propos": "la suspension de l'éducateur et la présomption d'innocence",
+          "citations": [
+            {
+              "pour": "la suspension de l'éducateur et la présomption d'innocence",
+              "texte": "Il y avait une suspicion de geste déplacé, explique Robert Mineo, le directeur général des services de la Ville d'Agde, ancien proviseur et professeur de tennis. Compte tenu de ce qui nous a été rapporté ensuite, nous avons eu suffisamment de doutes pour le suspendre."
+            }
+          ],
+          "validation": "POSITION_ATTRIBUEE",
+          "attribution": "POSITION_ATTRIBUEE",
+          "date_nature": "article"
+        },
+        {
+          "date": "2026-12-23",
+          "acteur": "Robert Mineo, directeur général des services de la Ville d'Agde",
+          "etabli": "Établi : propos rapportés par Midi Libre. Une prise de parole n’établit pas son contenu.",
+          "portee": "affaire",
+          "source": {
+            "url": "https://www.midilibre.fr/2026/12/23/plainte-pour-attouchements-a-agde-un-educateur-de-tennis-ecarte-plusieurs-autres-jeunes-filles-disent-avoir-ete-genees-13717627.php",
+            "acces": "libre",
+            "media": "Midi Libre",
+            "publie_le": "2026-12-23"
+          },
+          "qualite": "propos rapportés par Midi Libre",
+          "a_propos": "l'ancienneté et les états de service de l'éducateur",
+          "citations": [
+            {
+              "pour": "l'ancienneté et les états de service de l'éducateur",
+              "texte": "Cet éducateur travaille pour la mairie depuis plusieurs années, précise encore Robert Mineo. Il n'a pourtant que de bons états de service."
+            }
+          ],
+          "validation": "POSITION_ATTRIBUEE",
+          "attribution": "POSITION_ATTRIBUEE",
+          "date_nature": "article"
+        }
+      ],
+      "situation": {
+        "suite": {
+          "cat": "blue",
+          "meta": "dans les sources consultées",
+          "label": "Suite",
+          "titre": "Issue de la procédure à documenter",
+          "lignes": [
+            "La personne mise en cause est présumée innocente.",
+            "Mesure institutionnelle (distincte de la décision judiciaire) : selon ICI, dès qu'elle en a été informée, la direction de l'école du Littoral a pris attache avec l'inspecteur de l'Éducation nationale de circonscription, les services de la collectivité territoriale ainsi que les familles des élèves concernés.",
+            "Mesure annoncée, sans confirmation de sa réalisation dans les sources lues : selon ici, une rencontre est prévue en début de semaine à l'hôtel de ville avec le maire et le directeur général des services."
+          ]
+        },
+        "decision": {
+          "cat": "orange",
+          "meta": "16 décembre 2026",
+          "label": "Situation judiciaire",
+          "texte": "Selon Midi Libre, une plainte a été déposée au commissariat d'Agde contre un éducateur de tennis employé par la mairie d'Agde.",
+          "titre": "Plainte"
+        }
+      },
+      "etat_actuel": [
+        "Selon Midi Libre, une plainte a été déposée au commissariat d'Agde contre un éducateur de tennis employé par la mairie d'Agde."
+      ],
+      "statut_affiche": "plainte"
     }
   }
 }
