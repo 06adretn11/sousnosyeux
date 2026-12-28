@@ -10,6 +10,7 @@
 //     statut_judiciaire (migration 038), jamais de retrait ni de renommage ; lecture de la seule définition de cette contrainte et de la liste de cet enum.
 // L'écriture se fait dans UNE transaction : tout ou rien.
 // =====================================================================
+import { createHash } from 'node:crypto';
 import { decouperInstructions } from './relais-social.mjs';
 
 export const NOM_MIGRATION = /^(\d{3})_[a-z0-9_]{3,80}\.sql$/;
@@ -40,9 +41,26 @@ export const kindsAjoutes = (s) => { const m = RE_ADD_KIND.exec(s); return m ? m
 const RE_ENUM_STATUT = /^alter type statut_judiciaire add value if not exists '([a-zàâçéèêëîïôûùüÿ /-]{3,60})';?$/i;
 export const valeurStatutAjoutee = (s) => RE_ENUM_STATUT.exec(String(s).replace(/\s+/g, ' ').trim())?.[1] ?? null;
 
-/** Une instruction est admise ou refusée avec une raison. */
-export function jugerInstruction(ins) {
+// EXCEPTION NOMINATIVE n° 3, fermée (28/12, FR-2026-0151, décision d'Adrien « correction justifiée ») : correction d'un fait ACCEPT de state_proposals.
+// Pas d'ouverture générale : un UPDATE de state_proposals n'est admis QUE dans un fichier listé ici, à son empreinte SHA-256 exacte (fins de ligne
+// normalisées) ; toute retouche du fichier, ou un autre fichier, est refusée. L'instruction ne peut assigner que `facts`, pour UNE affaire nommée et
+// les seules propositions ACCEPT. Ces fichiers relus en revue peuvent déclarer des contrôles SQL d'état (`-- @controle avant|apres:`).
+export const CORRECTIONS_FAITS_ACCEPT = Object.freeze({
+  '040_fr_2026_0151_parole_doublon.sql': '5573ce84b2524cf2f1178871d1bc320ae38a0331f921a4d5f3adea2028a383bc',
+});
+export const empreinteMigration = (texte) => createHash('sha256').update(String(texte).replace(/\r\n/g, '\n'), 'utf8').digest('hex');
+export const correctionFaitsEpinglee = (nom, texte) => !!nom && Object.hasOwn(CORRECTIONS_FAITS_ACCEPT, nom) && CORRECTIONS_FAITS_ACCEPT[nom] === empreinteMigration(texte);
+const RE_MAJ_FAITS = /^update state_proposals p set facts = \(.*\) where p\.case_id = '(?:FR-\d{4}-\d{4}|POC-\d{2})' and p\.decision = 'ACCEPT'(?: and .*)?;?$/i;
+
+/** Une instruction est admise ou refusée avec une raison. `faitsAccept` : vrai seulement pour un fichier épinglé (exception n° 3). */
+export function jugerInstruction(ins, { faitsAccept = false } = {}) {
   const s = String(ins).replace(/\s+/g, ' ').trim();
+  if (/^update state_proposals\b/i.test(s)) {
+    if (!faitsAccept) return { ok: false, raison: 'state_proposals : correction nominative seulement (fichier à empreinte épinglée dans correction-donnees)' };
+    if (!RE_MAJ_FAITS.test(s)) return { ok: false, raison: 'state_proposals : seul « set facts = (…) where p.case_id = <affaire> and p.decision = \'ACCEPT\' » est admis' };
+    if (/\bset\b[\s\S]*,\s*(?:decision|case_id|article_id|statut_propose|applied_event_id)\s*=/i.test(s.replace(/\bwhere\b[\s\S]*$/i, ''))) return { ok: false, raison: 'state_proposals : seul le champ facts peut être assigné' };
+    return { ok: true, type: 'update', table: 'state_proposals' };
+  }
   if (RE_DROP_KIND.test(s)) return { ok: true, type: 'schema', table: 'telegram_journal' };
   const valeur = valeurStatutAjoutee(s);
   if (valeur) return { ok: true, type: 'schema', table: 'statut_judiciaire', valeur };
@@ -67,14 +85,15 @@ export function jugerInstruction(ins) {
 }
 
 /** → { ok, instructions, refus[], resume } pour le texte d'un fichier SQL. */
-export function preparer(texte) {
+export function preparer(texte, nom = null) {
   const instructions = decouperInstructions(texte);
   const refus = [];
   const resume = { insert: 0, update: 0, schema: 0, lecture: 0 };
+  const faitsAccept = correctionFaitsEpinglee(nom, texte);
   if (!instructions.length) refus.push('aucune instruction');
   if (instructions.length > MAX_INSTRUCTIONS) refus.push(`plus de ${MAX_INSTRUCTIONS} instructions`);
   for (const [i, ins] of instructions.entries()) {
-    const j = jugerInstruction(ins);
+    const j = jugerInstruction(ins, { faitsAccept });
     if (!j.ok) refus.push(`instruction ${i + 1} : ${j.raison}`);
     else resume[j.type]++;
   }
@@ -94,9 +113,19 @@ export const COLONNES_ATTENDU = Object.freeze({ statut: 'statut_judiciaire::text
 const RE_ATTENDU = /^\s*--\s*@attendu\s+(avant|apres)\s*:\s*([a-z_]+)\s*=\s*(.+?)\s*$/;
 const RE_ATTENDU_ENUM = /^\s*--\s*@attendu\s+enum\s+apres\s*:\s*(.+?)\s*$/;
 /** → { ok, avant:[{champ,valeur}], apres:[…], enumApres:[valeur], refus[] }. Un champ hors liste est un refus (fail closed). */
-export function attendus(texte) {
-  const out = { avant: [], apres: [], enumApres: [], refus: [] };
+// Contrôle SQL d'état (exception n° 3 seulement) : une expression booléenne lue dans un fichier ÉPINGLÉ (donc relu en revue), jamais ailleurs.
+const RE_CONTROLE = /^\s*--\s*@controle\s+(avant|apres)\s*:\s*((?:not\s+)?exists\s*\(select\b.+\))\s*$/i;
+export function attendus(texte, nom = null) {
+  const out = { avant: [], apres: [], enumApres: [], controleAvant: [], controleApres: [], refus: [] };
+  const epingle = correctionFaitsEpinglee(nom, texte);
   for (const ligne of String(texte).split(/\r?\n/)) {
+    if (/^\s*--\s*@controle\b/i.test(ligne)) {
+      const c = RE_CONTROLE.exec(ligne);
+      if (!epingle) out.refus.push('@controle réservé aux corrections nominatives épinglées');
+      else if (!c || /;/.test(c[2])) out.refus.push(`@controle illisible : ${ligne.trim().slice(0, 80)}`);
+      else out[c[1] === 'avant' ? 'controleAvant' : 'controleApres'].push(c[2]);
+      continue;
+    }
     const e = RE_ATTENDU_ENUM.exec(ligne);
     if (e) { out.enumApres.push(e[1]); continue; }
     const m = RE_ATTENDU.exec(ligne);
