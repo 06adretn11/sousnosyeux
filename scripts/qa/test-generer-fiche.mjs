@@ -947,4 +947,29 @@ t('rendu : une source « utilisée » sans aucune étape ni réaction n’est ja
   assert.ok(!/x\.test\/bruit/.test(utilisees) && /Bruit[^\n]*aucune étape ni réaction n’en provient — NON utilisée/.test(inventaire) && /HS[^\n]*hors sujet/.test(inventaire));
   assert.match(md, /## Mesures institutionnelles \(autres que les suites judiciaires/);
 });
+// Alternative aux poursuites (28/12/2026) : plus de blocage permanent ; l'état est conservé si une source lue établit la clôture après exécution.
+const CIT_ALT = 'la procédure a été clôturée le 28 janvier 2026 après le paiement d’une contribution citoyenne';
+const ISSUE_ALT = (o = {}) => ISSUE({ nature: 'classement', date: '2026-01-28', citation: CIT_ALT, ...o });
+t('carte « alternative aux poursuites » + clôture après exécution citée : régénération possible, état conservé, bloc slate, ni relaxe ni condamnation', () => {
+  const r = composer({ c: carte('alternative aux poursuites'), aujourdhui: '2026-12-28', extractions: [ext(doc('L’Est Républicain', 'https://x.test/alt', '2026-12-15'), { issue: ISSUE_ALT(),
+    evenements: [E({ type: 'enquete', acteur: 'Gendarmerie', texte: 'Une enquête distincte en recherche des causes de la mort est ouverte.', date: '2026-12-10', citation: 'enquête' })] })] });
+  assert.ok(!r.blocages.some((b) => /ETAT_/.test(b.code)), JSON.stringify(r.blocages));
+  assert.equal(r.dossier.statut_affiche, 'alternative aux poursuites');
+  assert.equal(r.dossier.situation.decision.cat, 'slate'); assert.equal(r.dossier.situation.decision.titre, 'Alternative aux poursuites');
+  assert.equal(r.dossier.situation.suite.titre, 'Procédure close sans jugement');
+  assert.ok(!/relaxe|classement sans suite|condamnation/i.test(r.dossier.situation.decision.texte), r.dossier.situation.decision.texte);
+  assert.ok(r.dossier.deroule.some((e) => e.type === 'enquete' && /causes de la mort/.test(e.texte)), 'la procédure distincte reste une étape distincte');
+});
+t('carte « alternative » : relaxe ou classement simple lus à la place ⇒ contradiction bloquée ; sans issue lue ⇒ ETAT_NON_ETAYE ; mesure seulement proposée ⇒ pas d’alternative', () => {
+  const rel = composer({ c: carte('alternative aux poursuites'), aujourdhui: '2026-12-28', extractions: [ext(doc(), { issue: ISSUE({ nature: 'relaxe', citation: 'a été relaxé' }) })] });
+  assert.ok(rel.blocages.some((b) => b.code === 'ETAT_CARTE_PERIME_OU_CONTREDIT'), JSON.stringify(rel.blocages));
+  const sans = composer({ c: carte('alternative aux poursuites'), aujourdhui: '2026-12-28', extractions: [ext(doc(), { evenements: [E({ type: 'enquete', acteur: 'Parquet', texte: 'Le parquet ouvre une enquête.', citation: 'enquête' })] })] });
+  assert.ok(sans.blocages.some((b) => b.code === 'ETAT_NON_ETAYE'), JSON.stringify(sans.blocages));
+  const prop = composer({ c: carte('alternative aux poursuites'), aujourdhui: '2026-12-28', extractions: [ext(doc(), { issue: ISSUE_ALT({ citation: 'le parquet a proposé une composition pénale' }) })] });
+  assert.ok(prop.blocages.some((b) => b.code === 'ETAT_CARTE_PERIME_OU_CONTREDIT'), 'un classement avec mesure seulement proposée reste un classement : contradiction, jamais l’alternative');
+});
+t('carte « relaxe » + citation d’alternative close ⇒ contradiction de même rang (jamais lue comme une relaxe confirmée)', () => {
+  const r = composer({ c: carte('relaxe / non-lieu / classement'), aujourdhui: '2026-12-28', extractions: [ext(doc(), { issue: ISSUE_ALT() })] });
+  assert.ok(r.blocages.some((b) => b.code === 'ETAT_NON_ETAYE' || b.code === 'ETAT_CARTE_PERIME_OU_CONTREDIT'), JSON.stringify(r.blocages));
+});
 console.log(`\n${n} contrôles génération de fiches : OK`);

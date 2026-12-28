@@ -67,7 +67,7 @@
 
 /* Statut judiciaire : badge lisible (couleur = catégorie de la carte, libellé = celui de la fiche) */
 .ed-statut { display: inline-block; padding: 2px 8px; font: 700 0.74rem/1.3 var(--mono); color: #fff; background: #6b6b72; }
-.ed-statut.red { background: var(--red); } .ed-statut.blue { background: var(--blue); } .ed-statut.green { background: var(--green); } .ed-statut.orange { background: var(--orange); }
+.ed-statut.red { background: var(--red); } .ed-statut.blue { background: var(--blue); } .ed-statut.green { background: var(--green); } .ed-statut.slate { background: var(--slate, #5E6B7D); } .ed-statut.orange { background: var(--orange); }
 
 /* Ancre : ne pas passer sous l'en-tête */
 .ed-ancre { scroll-margin-top: 80px; }

@@ -292,15 +292,24 @@ const ALL_EVOLUTION_TERMS = {
   'garde à vue':          'enquête',
   'interpellé':           'enquête',
   'enquête':              'enquête',
+  'alternative aux poursuites': 'alternative aux poursuites',
+  'composition pénale':   'alternative aux poursuites',
+  'contribution citoyenne': 'alternative aux poursuites',
+  'rappel à la loi':      'alternative aux poursuites',
   'appel':                'appel',
   'cassation':            'cassation',
 };
+// Un titre qui nomme une mesure alternative ne suggère ni relaxe (« classé sans suite après… ») ni condamnation : nature distincte (28/12/2026).
+// Signal à relire seulement : la clôture après exécution reste à établir par la chaîne de preuve (lib/stade-judiciaire).
+const TERMES_ALT = ['alternative aux poursuites', 'composition pénale', 'contribution citoyenne', 'rappel à la loi'];
 
 function detectEvolutionFromTitle(title, currentStatut) {
   const titleLower = title.toLowerCase();
   const detected = [];
+  const alt = TERMES_ALT.some((t) => titleLower.includes(t));
 
   for (const [term, statut] of Object.entries(ALL_EVOLUTION_TERMS)) {
+    if (alt && (statut === 'condamnation' || statut === 'relaxe / non-lieu / classement')) continue;
     if (titleLower.includes(term) && statut !== currentStatut) {
       detected.push({ term, suggests: statut });
     }
@@ -311,7 +320,7 @@ function detectEvolutionFromTitle(title, currentStatut) {
   // Ne signaler que les évolutions VERS L'AVANT (statut plus avancé que l'actuel)
   const HIERARCHY = [
     'plainte', 'enquête', 'mise en examen', 'procès',
-    'condamnation', 'relaxe / non-lieu / classement',
+    'condamnation', 'relaxe / non-lieu / classement', 'alternative aux poursuites',
     'appel', 'cassation',
   ];
   const currentIdx = HIERARCHY.indexOf(currentStatut);

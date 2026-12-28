@@ -120,7 +120,7 @@ const liens = trierSources(liensBruts, (s: any) => s.date);
     border: 1px solid var(--border); border-radius: 3px; scroll-margin-top: 80px; }
   .dossier::before { content: ""; position: absolute; inset: 14px auto 14px 0; width: 3px; background: var(--c, var(--blue)); }
   .dossier.red { --c: var(--red); } .dossier.blue { --c: var(--blue); }
-  .dossier.orange { --c: var(--orange); } .dossier.green { --c: var(--green); }
+  .dossier.orange { --c: var(--orange); } .dossier.green { --c: var(--green); } .dossier.slate { --c: var(--slate); }
   .dossier:target { outline: 2px solid var(--blue); outline-offset: 2px; }
   h3 { margin: 0; font: 700 1.12rem/1.25 var(--sans); }
   h4 { margin: 1.1rem 0 0.5rem; font: 400 0.7rem var(--mono); letter-spacing: 0.12em; text-transform: uppercase; color: #6b6b72; }
@@ -128,7 +128,7 @@ const liens = trierSources(liensBruts, (s: any) => s.date);
   .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
   .chip { padding: 3px 7px; font: 0.68rem var(--mono); background: #eef2f5; color: #3f5c6c; }
   .chip.red { background: var(--red-bg); color: #9b1c28; } .chip.blue { background: var(--blue-bg); color: #1e4a6b; }
-  .chip.orange { background: var(--orange-bg); color: #92500a; } .chip.green { background: var(--green-bg); color: #1b4d38; }
+  .chip.orange { background: var(--orange-bg); color: #92500a; } .chip.green { background: var(--green-bg); color: #1b4d38; } .chip.slate { background: var(--slate-bg); color: #3b4452; }
   .chip.appel { background: #fff; color: #92500a; border: 1px solid var(--orange); }
   .chip.muted { background: #f4f4f2; color: #6b7280; }
   .etat { margin: 0 0 6px; font-size: 0.94rem; color: #2a2a2d; }

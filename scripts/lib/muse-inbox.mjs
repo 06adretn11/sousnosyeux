@@ -519,19 +519,35 @@ export function rapportMuse({ enregs, signaux, dry }) {
   };
 }
 
-// ÉTAT DU PASSAGE (audit du 23/12) : distinguer l'absence de signal de l'absence de traitement — jamais « rien » quand le circuit est en panne.
-//   DEFAUT_RACCORDEMENT    un fichier dû n'a pas été lu (accès absent, dépôt inaccessible, fichier invalide) ou un signal n'a pas pu être traité
+// ÉTAT DU PASSAGE (audit du 23/12, contre-expertise du 27/12) : distinguer l'absence de signal de l'absence de traitement — jamais « rien » quand le circuit est en panne.
+//   DEFAUT_RACCORDEMENT    INCIDENT TECHNIQUE à reprendre : un fichier dû n'a pas été lu (accès absent, dépôt inaccessible, fichier invalide), ou une
+//                          publication n'a pas pu être traitée (exception, original illisible, piste non écrite), ou une issue inconnue (fail closed)
 //   AUCUN_NOUVEAU_SIGNAL   fichiers lus, aucune publication nouvelle (tout déjà traité)
-//   LUS_NON_PERTINENTS     publications nouvelles lues, aucune ne mérite instruction (position générale, hors périmètre, doublon)
-//   PERTINENTS_EN_ATTENTE  au moins une piste, une veille d'affaire ou une proposition en attente d'instruction humaine
+//   PERTINENTS_EN_ATTENTE  signal traité qui demande une décision : piste, veille d'affaire, proposition, annonce ou repartage à examiner
+//   A_INSTRUIRE            correction de Muse ou rattachement restant à instruire (consignés au rapport, aucun effet automatique)
+//   LUS_NON_PERTINENTS     publications nouvelles lues, aucune ne mérite instruction (position générale, hors périmètre, doublon, déjà connu…)
+// Chaque issue possible de traiterPublication / traiterFichiers est rangée ci-dessous ; une issue absente des listes est un incident, jamais « non pertinent ».
+const ISSUES_INCIDENT = new Set(['ERREUR_TRAITEMENT', 'PISTE_NON_ECRITE', 'ORIGINAL_INACCESSIBLE']);   // non mémorisées : reprises au passage suivant
+const ISSUES_DECISION = new Set(['PISTE_A_QUALIFIER', 'SIGNAL_VEILLE_AFFAIRE', 'PROPOSITION_ENRICHISSEMENT', 'ANNONCE_TRANSVERSALE_A_EXAMINER', 'REPARTAGE_ARTICLE_A_EXAMINER']);
+const ISSUES_A_INSTRUIRE = new Set(['CORRECTION_A_REEXAMINER', 'CORRECTION_PERMALIEN_NON_TRAITE', 'RATTACHEMENT_SUSPENDU', 'PISTE_COMPTE_NON_VERIFIE']);
+const ISSUES_NON_PERTINENTES = new Set(['POSITION_GENERALE', 'HORS_PERIMETRE', 'RESSOURCE', 'FICHE_NON_PUBLIQUE', 'HOLD', 'REPARTAGE_ARTICLE_DEJA_SOURCE', 'ECARTE_TEMOIGNAGE',
+  'ORIGINAL_DIVERGENT', 'RATTACHEMENT_NON_CONFIRME', 'SANS_PAROLE_ORIGINALE', 'DEJA_CONNU', 'DOUBLON_APPORT', 'DEJA_PROPOSE_PAR_LA_VEILLE_DES_SOURCES', 'PROPOSITION_DEJA_PRESENTE']);
 export function etatMuse({ enregs, signaux }) {
-  // Un fichier du jour pas encore dû n'est pas une panne ; un fichier en retard, inaccessible ou invalide en est une, comme un signal qui n'a pas pu être écrit.
-  const panne = enregs.some((e) => ['EN_RETARD', 'INACCESSIBLE', 'INVALIDE'].includes(e.resultat)) || signaux.some((s) => ['PISTE_NON_ECRITE', 'ORIGINAL_INACCESSIBLE'].includes(s.destination));
-  if (!enregs.length || panne) return 'DEFAUT_RACCORDEMENT';
+  // Un fichier du jour pas encore dû n'est pas une panne ; un fichier en retard, inaccessible ou invalide en est une, comme une publication qui n'a pas pu être traitée.
   const nouveaux = signaux.filter((s) => s.destination !== 'DEJA_TRAITE');
+  const connue = (d) => ISSUES_DECISION.has(d) || ISSUES_A_INSTRUIRE.has(d) || ISSUES_NON_PERTINENTES.has(d);
+  const panne = enregs.some((e) => ['EN_RETARD', 'INACCESSIBLE', 'INVALIDE'].includes(e.resultat)) || nouveaux.some((s) => ISSUES_INCIDENT.has(s.destination) || !connue(s.destination));
+  if (!enregs.length || panne) return 'DEFAUT_RACCORDEMENT';
   if (!nouveaux.length) return 'AUCUN_NOUVEAU_SIGNAL';
-  return nouveaux.some((s) => ['PISTE_A_QUALIFIER', 'SIGNAL_VEILLE_AFFAIRE', 'PROPOSITION_ENRICHISSEMENT'].includes(s.destination) || s.veille?.case_ids?.length) ? 'PERTINENTS_EN_ATTENTE' : 'LUS_NON_PERTINENTS';
+  if (nouveaux.some((s) => ISSUES_DECISION.has(s.destination) || s.veille?.case_ids?.length)) return 'PERTINENTS_EN_ATTENTE';
+  return nouveaux.some((s) => ISSUES_A_INSTRUIRE.has(s.destination)) ? 'A_INSTRUIRE' : 'LUS_NON_PERTINENTS';
 }
+
+// RATTRAPAGE HISTORIQUE (--muse-depuis) : consigné une seule fois, ce qui sort pour toujours les jours anciens de la fenêtre de lecture.
+// Seul un INCIDENT TECHNIQUE le laisse ouvert (fail closed) : la publication en panne n'est pas mémorisée et doit être relue au passage suivant.
+// Les issues « à instruire » (correction, rattachement suspendu, compte non vérifié) ne bloquent PAS : ce ne sont pas des pannes, elles sont consignées au
+// rapport du passage ; relire les mêmes jours ne les instruirait pas davantage (seul un humain le fait), et bloquer la clôture garderait la fenêtre ouverte sans fin.
+export const rattrapageConsignable = (etat) => etat !== 'DEFAUT_RACCORDEMENT';
 
 // ---------------------------------------------------------------------
 // 8. APERÇU AVANT / APRÈS GO (même code que la production : messageEnrichissement, lireMatiereValidee, construireMatiere)
