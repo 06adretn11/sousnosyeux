@@ -26,6 +26,26 @@ const cases = doc.cases;
 const fichesApprouvees = new Set(Object.keys(JSON.parse(await readFile(resolve(ROOT, 'data/evenements.json'), 'utf8')).fiches_approuvees ?? {}));
 const findings = [...cases.flatMap((c) => checkCase(c, TODAY, { fichesApprouvees })), ...ruleDuplicates(cases)];
 
+// R3 SUR LA SURFACE SERVIE (audit du 23/12) : data/cases.json ne porte aucun événement, R3 y était « non exerçable » ; les dossiers
+// réellement servis sont ceux de data/hub-matiere/. Alerte seulement : une échéance passée n'est pas la preuve de sa réalisation,
+// la correction passe par une source (sny-maj-fiches) et le GO habituel. Le message ne cite aucun texte (journaux publics).
+const { perimesTextuels } = await import('../lib/fiche-miseajour.mjs');
+const { readdirSync } = await import('node:fs');
+const LIBELLE_PERIME = { ANNONCE_ECHUE_SANS_SUITE: 'échéance annoncée passée, aucune suite datée dans le déroulé', MESURE_ANNONCEE_ECHUE: 'mesure annoncée échue, réalisation non documentée',
+  ANNONCE_EN_DOUBLE: 'même échéance annoncée par plusieurs entrées', ETAT_AU_PRESENT_PERIME: 'détention dite au présent alors que le déroulé rapporte une étape ultérieure' };
+const servis = new Set(cases.map((c) => c.case_id));
+for (const f of readdirSync(resolve(ROOT, 'data/hub-matiere')).filter((x) => x.endsWith('.json'))) {
+  const m = JSON.parse(await readFile(resolve(ROOT, 'data/hub-matiere', f), 'utf8'));
+  for (const [id, d] of Object.entries(m.dossiers ?? {})) {
+    if (!servis.has(id)) continue;
+    const vus = new Set();
+    for (const c of perimesTextuels(d, TODAY.toISOString().slice(0, 10))) {
+      const k = `${c.code}|${c.echeance}`; if (vus.has(k)) continue; vus.add(k);
+      findings.push({ rule: 'R3b_PEREMPTION_TEXTUELLE', severity: 'alerte', case_id: id, message: LIBELLE_PERIME[c.code], evidence: [c.code, c.echeance].filter(Boolean).join(' ') });
+    }
+  }
+}
+
 const bloquants = findings.filter((f) => f.severity === 'bloquant');
 const alertes = findings.filter((f) => f.severity === 'alerte');
 

@@ -10,7 +10,7 @@ import assert from 'node:assert/strict';
 import { composer, INCONNUE_AUDIENCE_ANNONCEE, INCONNUE_ETAPE_NON_ETABLIE } from '../lib/fiche-composer.mjs';
 import { conserverAcquis, rectificationDerivee } from '../lib/fiche-acquis.mjs';
 import { changementsFiche } from '../lib/fiche-page.mjs';
-import { selectionnerEcheancesPassees } from '../lib/fiche-miseajour.mjs';
+import { selectionnerEcheancesPassees, perimesTextuels } from '../lib/fiche-miseajour.mjs';
 
 let n = 0; const t = (nom, f) => { f(); n++; console.log(`  ✓ ${nom}`); };
 const carte = { case_id: 'FR-TEST-0001', etablissement: 'Lycée Test', commune: 'Rouen', type_structure: 'lycée', role_mis_en_cause: 'enseignant', type_affaire: 'atteinte sexuelle', statut_judiciaire: 'mise en examen' };
@@ -81,5 +81,24 @@ t('après le GO de la version rectifiée, plus rien n’est sollicité ; HOLD et
   assert.deepEqual(selection('2026-12-09', new Map(), apres), { groupes: [], ecartees: [] });
   assert.deepEqual(selectionnerEcheancesPassees({ publie, approuvee: () => true, holds: new Set([carte.case_id]), essais: new Map(), aujourdhui: '2026-12-08' }).ecartees.map((e) => e.motif), ['HOLD']);
   assert.deepEqual(selectionnerEcheancesPassees({ publie, approuvee: () => false, holds: new Set(), essais: new Map(), aujourdhui: '2026-12-08' }).ecartees.map((e) => e.motif), ['VERSION_PUBLIQUE_NON_APPROUVEE']);
+});
+// PÉREMPTION TEXTUELLE (audit du 23/12) : cas réels de forme Soyaux / Saint-Genès, textes synthétiques.
+t('péremption textuelle : échéance annoncée passée sans suite, en double ; détention au présent après un procès ; aucune alerte sur une annonce datée au passé ni avant l’échéance', () => {
+  const soyaux = { deroule: [
+    { date: '2026-10-14', texte: 'Selon le média, l’enseignant a été mis en examen.' },
+    { date: '2026-12-08', texte: 'Selon le média, une audience est annoncée pour le 8 décembre afin d’étudier l’appel du parquet.' },
+    { date: '2026-12-08', texte: 'Selon le média, une audience aura lieu le 8 décembre pour étudier l’appel du parquet.' }] };
+  const codes = (d, j) => perimesTextuels(d, j).map((c) => c.code).sort();
+  assert.deepEqual([...new Set(codes(soyaux, '2026-12-23'))], ['ANNONCE_ECHUE_SANS_SUITE', 'ANNONCE_EN_DOUBLE']);
+  assert.deepEqual(codes(soyaux, '2026-12-01'), [], 'avant l’échéance : rien');
+  const tenue = { deroule: [...soyaux.deroule.slice(0, 2), { date: '2026-12-09', texte: 'Selon le média, la chambre de l’instruction a confirmé le contrôle judiciaire.' }] };
+  assert.deepEqual(codes(tenue, '2026-12-23'), [], 'une suite datée après l’échéance : rien');
+  const passe = { deroule: [{ date: '2026-09-22', texte: 'Le parquet a annoncé mardi 22 septembre la mise en examen de l’animateur.' }] };
+  assert.deepEqual(codes(passe, '2026-12-23'), [], 'annonce d’un fait passé : pas une échéance');
+  const genes = { deroule: [
+    { date: null, texte: 'Selon le média, le mis en examen est toujours en détention provisoire.' },
+    { date: '2026-12-10', texte: 'Selon le média, la cour criminelle a condamné l’accusé.' }] };
+  assert.deepEqual(codes(genes, '2026-12-23'), ['ETAT_AU_PRESENT_PERIME']);
+  assert.deepEqual(codes({ deroule: [genes.deroule[0]] }, '2026-12-23'), [], 'sans étape ultérieure rapportée : le présent n’est pas contredit');
 });
 console.log(`\n${n} contrôles passage d’échéance : OK`);

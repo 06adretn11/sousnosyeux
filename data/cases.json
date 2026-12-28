@@ -3,11 +3,11 @@
     "project": "sousnosyeux",
     "version": "projection",
     "seuil_publication": 8,
-    "total_cases": 92,
+    "total_cases": 93,
     "source": "neon",
     "note": "Artefact COMPILÉ depuis Neon par scripts/project-public.mjs. Ne pas éditer à la main.",
     "projection": "public-whitelist-v0",
-    "generated_at": "2026-12-22"
+    "generated_at": "2026-12-28"
   },
   "cases": [
     {
@@ -2549,14 +2549,14 @@
           "is_primary": false
         },
         {
-          "url": "https://www.ici.fr/emissions/l-info-d-ici-au-pays-basque/il-faut-que-les-choses-avancent-a-tarnos-la-mairie-lance-un-plan-d-action-pour-mieux-proteger-les-enfants-2629404",
+          "url": "https://www.ici.fr/emissions/l-invite-d-ici-matin-pays-basque/violences-sexuelles-au-centre-de-loisirs-de-tarnos-il-y-aura-un-avant-et-un-apres-assure-le-maire-marc-mabillet-8534796",
           "media": "ici",
           "publication_date": "2026-10-07",
           "source_type": "presse",
           "is_primary": false
         },
         {
-          "url": "https://www.ici.fr/emissions/l-invite-d-ici-matin-pays-basque/violences-sexuelles-au-centre-de-loisirs-de-tarnos-il-y-aura-un-avant-et-un-apres-assure-le-maire-marc-mabillet-8534796",
+          "url": "https://www.ici.fr/emissions/l-info-d-ici-au-pays-basque/il-faut-que-les-choses-avancent-a-tarnos-la-mairie-lance-un-plan-d-action-pour-mieux-proteger-les-enfants-2629404",
           "media": "ici",
           "publication_date": "2026-10-07",
           "source_type": "presse",
@@ -2965,13 +2965,6 @@
           "is_primary": false
         },
         {
-          "url": "https://actu.fr/normandie/rots_14543/soupcons-dagressions-sexuelles-sur-des-enfants-pres-de-caen-ou-en-est-lenquete_65094458.html",
-          "media": "Actu.fr",
-          "publication_date": "2026-11-24",
-          "source_type": "presse",
-          "is_primary": false
-        },
-        {
           "url": "https://actu.fr/normandie/rots_14543/enfants-agresses-au-centre-de-loisirs-de-rots-les-parents-manifestent-et-demandent-des-comptes-a-la-maire_65064968.html",
           "media": "Actu.fr",
           "publication_date": "2026-11-17",
@@ -2979,9 +2972,9 @@
           "is_primary": false
         },
         {
-          "url": "https://www.ouest-france.fr/faits-divers/violence-sexuelle/soupcons-de-violences-sexuelles-dans-un-centre-de-loisirs-pres-de-caen-lanimateur-interroge-na-pas-ete-mis-en-examen-ae448dac-e42d-11f1-9a72-32f9104dab1b",
-          "media": "Ouest-France",
-          "publication_date": "2026-11-20",
+          "url": "https://actu.fr/normandie/rots_14543/soupcons-dagressions-sexuelles-sur-des-enfants-pres-de-caen-ou-en-est-lenquete_65094458.html",
+          "media": "Actu.fr",
+          "publication_date": "2026-11-24",
           "source_type": "presse",
           "is_primary": false
         },
@@ -2993,23 +2986,16 @@
           "is_primary": false
         },
         {
-          "url": "https://france3-regions.franceinfo.fr/normandie/calvados/caen/suspicion-de-viol-ou-de-violence-comment-un-parent-peut-il-en-parler-avec-son-enfant-3450876.html",
-          "media": "france3-regions.franceinfo",
-          "publication_date": "2026-11-16",
-          "source_type": "presse",
-          "is_primary": false
-        },
-        {
-          "url": "https://www.ici.fr/normandie/calvados-14/rots/soupcons-de-violences-sexuelles-a-rots-pres-de-caen-l-animateur-n-a-pas-ete-mis-en-examen-le-procureur-fait-appel-1773345",
-          "media": "ici",
+          "url": "https://www.ouest-france.fr/faits-divers/violence-sexuelle/soupcons-de-violences-sexuelles-dans-un-centre-de-loisirs-pres-de-caen-lanimateur-interroge-na-pas-ete-mis-en-examen-ae448dac-e42d-11f1-9a72-32f9104dab1b",
+          "media": "Ouest-France",
           "publication_date": "2026-11-20",
           "source_type": "presse",
           "is_primary": false
         },
         {
-          "url": "https://www.ici.fr/emissions/l-info-d-ici-ici-normandie-calvados-orne/un-animateur-du-centre-de-loisirs-de-rots-dans-le-calvados-suspendu-pour-agression-sexuelle-4108671",
-          "media": "ici",
-          "publication_date": "2026-10-07",
+          "url": "https://france3-regions.franceinfo.fr/normandie/calvados/caen/suspicion-de-viol-ou-de-violence-comment-un-parent-peut-il-en-parler-avec-son-enfant-3450876.html",
+          "media": "france3-regions.franceinfo",
+          "publication_date": "2026-11-16",
           "source_type": "presse",
           "is_primary": false
         },
@@ -3022,6 +3008,20 @@
         },
         {
           "url": "https://www.ici.fr/normandie/calvados-14/rots/info-ici-normandie-un-animateur-du-centre-de-loisirs-de-rots-dans-le-calvados-suspendu-pour-agression-sexuelle-8073918",
+          "media": "ici",
+          "publication_date": "2026-10-07",
+          "source_type": "presse",
+          "is_primary": false
+        },
+        {
+          "url": "https://www.ici.fr/normandie/calvados-14/rots/soupcons-de-violences-sexuelles-a-rots-pres-de-caen-l-animateur-n-a-pas-ete-mis-en-examen-le-procureur-fait-appel-1773345",
+          "media": "ici",
+          "publication_date": "2026-11-20",
+          "source_type": "presse",
+          "is_primary": false
+        },
+        {
+          "url": "https://www.ici.fr/emissions/l-info-d-ici-ici-normandie-calvados-orne/un-animateur-du-centre-de-loisirs-de-rots-dans-le-calvados-suspendu-pour-agression-sexuelle-4108671",
           "media": "ici",
           "publication_date": "2026-10-07",
           "source_type": "presse",
@@ -3662,16 +3662,16 @@
           "is_primary": false
         },
         {
-          "url": "https://www.lefigaro.fr/actualite-france/periscolaire-a-paris-une-quinzaine-de-plaintes-notamment-pour-viols-deposees-dans-une-nouvelle-ecole-20261208",
+          "url": "https://www.lefigaro.fr/actualite-france/violences-sexuelles-dans-le-periscolaire-a-paris-plus-d-une-centaine-de-parents-se-rassemblent-pour-clamer-leur-colere-et-denoncer-la-culture-du-deni-20261218",
           "media": "Le Figaro",
-          "publication_date": "2026-12-08",
+          "publication_date": "2026-12-18",
           "source_type": "presse",
           "is_primary": false
         },
         {
-          "url": "https://www.lefigaro.fr/actualite-france/violences-sexuelles-dans-le-periscolaire-a-paris-plus-d-une-centaine-de-parents-se-rassemblent-pour-clamer-leur-colere-et-denoncer-la-culture-du-deni-20261218",
+          "url": "https://www.lefigaro.fr/actualite-france/periscolaire-a-paris-une-quinzaine-de-plaintes-notamment-pour-viols-deposees-dans-une-nouvelle-ecole-20261208",
           "media": "Le Figaro",
-          "publication_date": "2026-12-18",
+          "publication_date": "2026-12-08",
           "source_type": "presse",
           "is_primary": false
         },
@@ -3873,6 +3873,37 @@
           "url": "https://www.ladepeche.fr/2026/12/16/on-ne-ma-jamais-dit-que-ce-netait-pas-autorise-a-toulouse-le-directeur-de-colonie-condamne-a-18-mois-de-prison-pour-lagression-sexuelle-dun-enfant-de-13707132.php",
           "media": "La Dépêche",
           "publication_date": "2026-12-16",
+          "source_type": "presse",
+          "is_primary": false
+        }
+      ]
+    },
+    {
+      "case_id": "FR-2026-0159",
+      "etablissement": "école du Littoral",
+      "commune": "Agde",
+      "departement": "Hérault",
+      "type_structure": "élémentaire",
+      "role_mis_en_cause": "intervenant extérieur",
+      "type_affaire": "atteinte sexuelle",
+      "statut_judiciaire": "plainte",
+      "statut_des_faits": "allégué",
+      "enfants_concernes_public": "plusieurs enfants",
+      "lat": 43.302779,
+      "lng": 3.484797,
+      "geocode_source": "ban-commune",
+      "sources": [
+        {
+          "url": "https://www.ici.fr/occitanie/herault-34/agde/un-educateur-sportif-ecarte-apres-une-plainte-pour-attouchements-sexuels-lors-d-une-sortie-scolaire-a-agde-4091273",
+          "media": "ici",
+          "publication_date": "2026-12-18",
+          "source_type": "presse",
+          "is_primary": true
+        },
+        {
+          "url": "https://www.midilibre.fr/2026/12/23/plainte-pour-attouchements-a-agde-un-educateur-de-tennis-ecarte-plusieurs-autres-jeunes-filles-disent-avoir-ete-genees-13717627.php",
+          "media": "Midi Libre",
+          "publication_date": "2026-12-23",
           "source_type": "presse",
           "is_primary": false
         }
@@ -4219,9 +4250,44 @@
           "is_primary": true
         },
         {
+          "url": "https://www.bfmtv.com/police-justice/periscolaire-a-paris-un-animateur-de-21-ans-ecroue-apres-des-soupcons-d-abus-sexuels-sur-trois-enfants-dans-une-ecole-maternelle_AN-202605120597.html",
+          "media": "BFMTV",
+          "publication_date": "2026-05-12",
+          "source_type": "presse",
+          "is_primary": false
+        },
+        {
           "url": "https://www.ici.fr/ile-de-france/paris-75/paris/violences-sexuelles-dans-le-periscolaire-a-paris-un-animateur-d-une-ecole-maternelle-mis-en-examen-et-ecroue-3298366",
           "media": "ICI (France Bleu)",
           "publication_date": "2026-05-12",
+          "source_type": "presse",
+          "is_primary": false
+        },
+        {
+          "url": "https://www.humanite.fr/societe/agressions-sexuelles/agressions-sexuelles-dans-le-periscolaire-a-paris-un-animateur-mis-en-examen",
+          "media": "L'Humanité",
+          "publication_date": "2026-05-13",
+          "source_type": "presse",
+          "is_primary": false
+        },
+        {
+          "url": "https://www.ledauphine.com/faits-divers-justice/2026/05/12/un-animateur-d-une-ecole-maternelle-mis-en-examen-pour-violences-sexuelles-sur-trois-enfants",
+          "media": "Le Dauphiné Libéré",
+          "publication_date": "2026-05-12",
+          "source_type": "presse",
+          "is_primary": false
+        },
+        {
+          "url": "https://www.lefigaro.fr/actualite-france/violences-sexuelles-dans-le-periscolaire-un-animateur-de-l-ecole-parisienne-servan-mis-en-examen-20260512",
+          "media": "Le Figaro",
+          "publication_date": "2026-05-12",
+          "source_type": "presse",
+          "is_primary": false
+        },
+        {
+          "url": "https://www.sudouest.fr/ile-de-france/paris/scandale-du-periscolaire-a-paris-trois-informations-judiciaires-cinq-proces-et-un-delibere-attendus-ou-en-est-on-dans-l-enquete-29177629.php",
+          "media": "Sud Ouest",
+          "publication_date": "2026-05-22",
           "source_type": "presse",
           "is_primary": false
         }
@@ -4344,6 +4410,13 @@
           "publication_date": "2026-03-16",
           "source_type": "presse",
           "is_primary": true
+        },
+        {
+          "url": "https://www.lefigaro.fr/actualite-france/periscolaire-parisien-un-animateur-poursuivi-pour-viol-sur-mineur-remis-en-liberte-sous-bracelet-20261224",
+          "media": "Le Figaro",
+          "publication_date": "2026-12-24",
+          "source_type": "presse",
+          "is_primary": false
         },
         {
           "url": "https://www.lejdd.fr/Societe/scandale-du-periscolaire-nouvelle-plainte-contre-des-responsables-parisiens-185787",
