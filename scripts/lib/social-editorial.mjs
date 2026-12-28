@@ -546,12 +546,18 @@ const RE_NON_DECIDEE = /(?<!\p{L})(?:refus\p{L}*|absence|attend\p{L}*|réclam\p{
  *  Partagé par le composeur (choix de l'appel) et le contrôleur (prémisse recalculée sur le texte affiché) : sur une forme décidée inhabituelle, l'appel retombe sur le générique. */
 export function enqueteDecidee(x) {
   const t = String(x ?? '');
-  return /enquêtes? administratives?/i.test(t) && /(?<!\p{L})(?:diligent|ouvert|ouvre|lanc|décid|engag|men[ée]e?s?(?!\p{L})|confi|ordonn|déclench)\p{L}*|en cours/iu.test(t)
-    && !/(?<!\p{L})(?:demand|réclam|exig|revendiqu|sollicit|souhait|promi|promet|envisag|pourrai|devrai|refus|absence|attend|regrett|seront|serai|va être|vont être|jamais|(?:sera|pas|aucune?|ni|sans)(?!\p{L}))/iu.test(t.replace(/(?<!\p{L})(?:à la|sur) demande d\p{L}*/giu, ''));
+  // LISTE BLANCHE : sujet et verbe décidés COLLÉS à l'enquête (« a ouvert / a décidé de diligenter une enquête administrative », « une enquête administrative a été ouverte », « est en cours »).
+  const blanche = /(?<!\p{L})(?:a|ont) (?:décidé (?:de |d['’])|fait )?(?:ouvert|lancé|diligenté|ordonné|déclenché|engagé|confié|ouvrir|lancer|diligenter|ordonner|déclencher|engager|confier) (?:une |l['’])enquêtes? administratives?|(?<!\p{L})enquêtes? administratives?(?: [\p{L}'’]+){0,3}? (?:(?<!\p{L})a été|est|sont|ont été) (?:ouvertes?|lancées?|diligentées?|ordonnées?|déclenchées?|engagées?|confiées?|en cours)(?!\p{L})/iu;
+  return blanche.test(t)
+    && !/(?<!\p{L})(?:demand|réclam|exig|revendiqu|sollicit|souhait|promi|promet|envisag|pourr|devr|refus|absence|attend|regrett|seront|serai|aurai|va être|vont être|jamais|dément|démenti|contest|susceptible|intention|étude|appel|vot|obten|clôtur|class|abandonn|(?:sera|pas|aucune?|ni|sans|puis|prête?s? à|avai(?:t|ent) été)(?!\p{L}))/iu.test(t.replace(/(?<!\p{L})(?:à la|sur) demande d\p{L}*/giu, ''));
 }
 export function fonctionEditoriale(c) {
   const t = String(c?.texte ?? c ?? '');
   if (RE_ANNONCE_SEULE.test(t)) return 'annonce';
+  // Contre-recette (adverses) : non confirmé ou contesté (« aurait été écarté, ce que la mairie conteste », « susceptible d'être suspendu », « prête à lancer », « à l'étude », « appelle à », « votera ») → annonce.
+  if (/(?<!\p{L})(?:aurai(?:t|ent)|pourr(?:a|ont)|susceptibles?|dément\p{L}*|démenti\p{L}*|contest\p{L}*|prête?s? à|intention de|à l['’]étude|appel\p{L}* à|voter\p{L}*|pour obtenir|s['’](?:est|sont) engagée?s? à)(?!\p{L})/iu.test(t)) return 'annonce';
+  // Mesure close (« ouverte puis classée », « avant d'être abandonnée ») : plus une réponse en cours.
+  if (/(?<!\p{L})(?:puis|avant d['’]être) (?:classée?s?|abandonnée?s?|clôturée?s?|levée?s?)(?!\p{L})/iu.test(t)) return 'autre';
   if (RE_NEGATION_MESURE.test(t)) return 'autre';
   // « Le procès a été suspendu » : une suspension de PROCÉDURE n'est pas une mesure visant la personne (contre-expertise du 28/12).
   if (/(?<!\p{L})(?:procès|audience|procédure|instruction|séance|délibéré|jugement)(?: [\p{L}'’]+){0,2}? (?:a|ont|est|sont|avait|avaient)(?: été)? suspendue?s?(?!\p{L})/iu.test(t)) return 'autre';
