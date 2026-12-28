@@ -547,9 +547,9 @@ const RE_NON_DECIDEE = /(?<!\p{L})(?:refus\p{L}*|absence|attend\p{L}*|réclam\p{
 export function enqueteDecidee(x) {
   const t = String(x ?? '');
   // LISTE BLANCHE : sujet et verbe décidés COLLÉS à l'enquête (« a ouvert / a décidé de diligenter une enquête administrative », « une enquête administrative a été ouverte », « est en cours »).
-  const blanche = /(?<!\p{L})(?:a|ont) (?:décidé (?:de |d['’])|fait )?(?:ouvert|lancé|diligenté|ordonné|déclenché|engagé|confié|ouvrir|lancer|diligenter|ordonner|déclencher|engager|confier) (?:une |l['’])enquêtes? administratives?|(?<!\p{L})enquêtes? administratives?(?: [\p{L}'’]+){0,3}? (?:(?<!\p{L})a été|est|sont|ont été) (?:ouvertes?|lancées?|diligentées?|ordonnées?|déclenchées?|engagées?|confiées?|en cours)(?!\p{L})/iu;
+  const blanche = /(?<!\p{L})(?:a|ont) (?:décidé (?:de |d['’])|fait )?(?:ouvert|lancé|diligenté|ordonné|déclenché|engagé|confié|initié|ouvrir|lancer|diligenter|ordonner|déclencher|engager|confier|initier)(?: le \d{1,2}(?:er)? \p{L}+)? (?:une |l['’])enquêtes? administratives?|(?<!\p{L})enquêtes? administratives?(?: \([^)]{1,30}\))?(?: [\p{L}'’]+){0,3}? (?:(?<!\p{L})a été|est|sont|ont été) (?:ouvertes?|lancées?|diligentées?|ordonnées?|déclenchées?|engagées?|confiées?|en cours)(?!\p{L})/iu;
   return blanche.test(t)
-    && !/(?<!\p{L})(?:demand|réclam|exig|revendiqu|sollicit|souhait|promi|promet|envisag|pourr|devr|refus|absence|attend|regrett|seront|serai|aurai|va être|vont être|jamais|dément|démenti|contest|susceptible|intention|étude|appel|vot|obten|clôtur|class|abandonn|(?:sera|pas|aucune?|ni|sans|puis|prête?s? à|avai(?:t|ent) été)(?!\p{L}))/iu.test(t.replace(/(?<!\p{L})(?:à la|sur) demande d\p{L}*/giu, ''));
+    && !/(?<!\p{L})(?:demand|réclam|exig|revendiqu|sollicit|souhait|promi|promet|envisag|pourr|devr|refus|absence|attend|regrett|seront|serai|aurai|va être|vont être|jamais|dément|démenti|contest|susceptible|intention|étude|appel|vot|obten|clôtur|class|abandonn|confirm|assur|affirm|ignor|erreur|papier|selon (?:les |des |un |une )?(?:parents?|familles?|syndicats?|proches)|(?<!\p{L})(?:un|une|l['’]) ?autre (?:établissement|école|structure|crèche|collège|lycée|centre|commune)|même (?:animat|agent|enseign|salarié|employé|éducat)|en (?:19|20)\d\d|(?:sera|pas|aucune?|ni|sans|puis|prête?s? à|avai(?:t|ent) été)(?!\p{L}))/iu.test(t.replace(/(?<!\p{L})(?:à la|sur) demande d\p{L}*/giu, ''));
 }
 export function fonctionEditoriale(c) {
   const t = String(c?.texte ?? c ?? '');
@@ -562,7 +562,7 @@ export function fonctionEditoriale(c) {
   // « Le procès a été suspendu » : une suspension de PROCÉDURE n'est pas une mesure visant la personne (contre-expertise du 28/12).
   if (/(?<!\p{L})(?:procès|audience|procédure|instruction|séance|délibéré|jugement)(?: [\p{L}'’]+){0,2}? (?:a|ont|est|sont|avait|avaient)(?: été)? suspendue?s?(?!\p{L})/iu.test(t)) return 'autre';
   // Une mesure qui vise une AUTRE personne (« a écarté un second animateur ») n'est pas une réponse à l'affaire telle que le visuel la présente (Tarnos, rejeu du 28/12).
-  if (/(?<!\p{L})(?:un |une )?(?:second|seconde|deuxième|autre|troisième)s? (?:animat|agent|enseign|salarié|employé|éducat|professeur|instituteur|intervenant|surveillant)/iu.test(t)) return 'autre';
+  if (/(?<!\p{L})(?:un |une )?(?:second|seconde|deuxième|autre|troisième)s? (?:animat|agent|enseign|salarié|employé|éducat|professeur|instituteur|intervenant|surveillant)|(?<!\p{L})(?:un|une|l['’]) ?autre (?:établissement|école|structure|crèche|collège|lycée)/iu.test(t)) return 'autre';
   // Une mesure DEMANDÉE (« les familles ont demandé la suspension ») n'est pas une mesure décidée : grille D (demandée ≠ décidée).
   if (RE_DEMANDE_MESURE.test(t)) return RE_MOBILISATION.test(t) || /\b(?:parents?|familles|collectifs?)\b/i.test(t) ? 'mobilisation' : 'autre';
   if (RE_NON_DECIDEE.test(t)) return /\b(?:parents?|familles|collectifs?|élus|opposition)\b/i.test(t) ? 'mobilisation' : 'autre';
