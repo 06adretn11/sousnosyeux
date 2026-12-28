@@ -226,7 +226,13 @@ const wf = existsSync(new URL('../../.github/workflows/', import.meta.url)) ? re
 const wfTxt = Object.fromEntries(wf.map((f) => [f, readFileSync(new URL(`../../.github/workflows/${f}`, import.meta.url), 'utf8')]));
 verifie('seul sny-cycle.yml passe `--muse-inbox` (aucun `--muse-fichier` en CI) et lit SNY_MUSE_INBOX_TOKEN depuis les secrets, dans la seule étape B', wf.length > 0 && Object.entries(wfTxt).every(([f, t]) => f === 'sny-cycle.yml' || !/muse-inbox|muse-fichier|SNY_MUSE_INBOX_TOKEN/.test(t)) && !/muse-fichier/.test(wfTxt['sny-cycle.yml'] ?? '') && (wfTxt['sny-cycle.yml'] ?? '').match(/SNY_MUSE_INBOX_TOKEN: \$\{\{ secrets\.SNY_MUSE_INBOX_TOKEN \}\}/g)?.length === 1 && /maintenance-cycle\.mjs[^\n]*--muse-inbox --muse-jours 14/.test(wfTxt['sny-cycle.yml'] ?? ''), `${wf.length} workflow(s)`);
 const cycle = readFileSync(new URL('../maintenance-cycle.mjs', import.meta.url), 'utf8');
-verifie('rattrapage UNIQUE depuis le 11/12 : option passée par sny-cycle, fenêtre bornée à 31 jours, consigné seulement hors DEFAUT_RACCORDEMENT, puis fenêtre nominale', /--muse-depuis 2026-12-11/.test(wfTxt['sny-cycle.yml'] ?? '') && /muse:rattrapage:/.test(cycle) && /Math\.min\(31, ecart\)/.test(cycle) && /museRattrapage && R\.etat !== 'DEFAUT_RACCORDEMENT'/.test(cycle));
+verifie('rattrapage UNIQUE depuis le 11/12 : option passée par sny-cycle, fenêtre bornée à 31 jours, consigné seulement sans incident technique (rattrapageConsignable), puis fenêtre nominale', /--muse-depuis 2026-12-11/.test(wfTxt['sny-cycle.yml'] ?? '') && /muse:rattrapage:/.test(cycle) && /Math\.min\(31, ecart\)/.test(cycle) && /museRattrapage && M\.rattrapageConsignable\(R\.etat\)/.test(cycle) && !/R\.etat !== 'DEFAUT_RACCORDEMENT'/.test(cycle));
+{
+  // Durabilité des signaux remis à la veille : la mémoire des permaliens (et la clôture du rattrapage) n'est écrite qu'APRÈS la boucle par affaire qui les instruit.
+  const iEcrire = cycle.indexOf('await memoire.ecrire()', cycle.indexOf('async function etapeMuseInbox'));
+  const iFinMuse = cycle.indexOf('finMuse = async () =>'), iBoucle = cycle.indexOf('for (const r of rapport.results) {'), iAppel = cycle.indexOf('if (finMuse) await finMuse();');
+  verifie('durabilité : mémoire Muse et clôture du rattrapage écrites dans finMuse, appelée APRÈS la boucle par affaire (cycle interrompu ⇒ rien de mémorisé, tout relu) ; rien en --case ni en dry-run', iEcrire > iFinMuse && iFinMuse > 0 && iBoucle > 0 && iAppel > iBoucle && /if \(DRY \|\| ONLY\) return;/.test(cycle) && (cycle.match(/memoire\.ecrire\(\)/g) || []).length === 2, `${iFinMuse} ${iEcrire} ${iBoucle} ${iAppel}`);
+}
 verifie('dans le cycle : l\'étape exige `--muse-inbox`, est enveloppée (une panne ne l\'arrête pas) et n\'imprime en CI ni résumé, ni légende, ni compte', /const MUSE_INBOX = A\.includes\('--muse-inbox'\)/.test(cycle) && /if \(MUSE_INBOX\) \{\s*try \{ await etapeMuseInbox\(\); \}\s*catch/.test(cycle) && !/console\.log\([^)]*synthese/.test(cycle));
 
 console.log('\nM. RACCORDEMENT 23/12 — pistes, veille, provenance, garde de commune');
@@ -267,6 +273,39 @@ console.log('\nM. RACCORDEMENT 23/12 — pistes, veille, provenance, garde de co
   const ctxSD = mkCtx({ fiches: [ficheM, ficheI] });
   verifie('pistes reliées : un nom propre d\'établissement publié écrit dans la publication ⇒ affaire citée (commune compatible), sinon rien', M.fichesCitees({ synthese: 'des cloisons à Saint-Exemple, maternelle', commune: 'Paris' }, ctxSD, new Set(['TEST-SD-MAT', 'TEST-SD-INST'])).includes('TEST-SD-MAT') && M.fichesCitees({ synthese: 'des cloisons dans les écoles', commune: 'Paris' }, ctxSD, new Set(['TEST-SD-MAT'])).length === 0);
   verifie('état du passage : fichier en retard ⇒ DEFAUT_RACCORDEMENT ; rien de neuf ⇒ AUCUN_NOUVEAU_SIGNAL ; position générale ⇒ LUS_NON_PERTINENTS ; piste ⇒ PERTINENTS_EN_ATTENTE', M.etatMuse({ enregs: [{ resultat: 'EN_RETARD' }], signaux: [] }) === 'DEFAUT_RACCORDEMENT' && M.etatMuse({ enregs: [], signaux: [] }) === 'DEFAUT_RACCORDEMENT' && M.etatMuse({ enregs: [{ resultat: 'LU' }], signaux: [{ destination: 'DEJA_TRAITE' }] }) === 'AUCUN_NOUVEAU_SIGNAL' && M.etatMuse({ enregs: [{ resultat: 'LU' }, { resultat: 'PAS_ENCORE_ATTENDU' }], signaux: [{ destination: 'POSITION_GENERALE' }] }) === 'LUS_NON_PERTINENTS' && M.etatMuse({ enregs: [{ resultat: 'LU' }], signaux: [{ destination: 'PISTE_A_QUALIFIER' }] }) === 'PERTINENTS_EN_ATTENTE' && M.etatMuse({ enregs: [{ resultat: 'LU' }], signaux: [{ destination: 'PISTE_NON_ECRITE' }] }) === 'DEFAUT_RACCORDEMENT');
+
+console.log('\nN. ÉTAT ET RATTRAPAGE (contre-expertise du 27/12) — un incident technique n\'est jamais « non pertinent » et laisse le rattrapage ouvert');
+{
+  const LU = [{ resultat: 'LU' }];
+  const etat = (...d) => M.etatMuse({ enregs: LU, signaux: d.map((destination) => ({ destination })) });
+  verifie('ERREUR_TRAITEMENT ⇒ DEFAUT_RACCORDEMENT (incident à reprendre), plus jamais LUS_NON_PERTINENTS, même mêlée à des publications non pertinentes', etat('ERREUR_TRAITEMENT') === 'DEFAUT_RACCORDEMENT' && etat('POSITION_GENERALE', 'ERREUR_TRAITEMENT', 'HORS_PERIMETRE') === 'DEFAUT_RACCORDEMENT', etat('ERREUR_TRAITEMENT'));
+  verifie('CORRECTION_A_REEXAMINER ⇒ A_INSTRUIRE (et non LUS_NON_PERTINENTS)', etat('CORRECTION_A_REEXAMINER') === 'A_INSTRUIRE' && etat('CORRECTION_PERMALIEN_NON_TRAITE') === 'A_INSTRUIRE', etat('CORRECTION_A_REEXAMINER'));
+  verifie('RATTACHEMENT_SUSPENDU ⇒ A_INSTRUIRE (et non LUS_NON_PERTINENTS)', etat('RATTACHEMENT_SUSPENDU') === 'A_INSTRUIRE' && etat('POSITION_GENERALE', 'RATTACHEMENT_SUSPENDU') === 'A_INSTRUIRE', etat('RATTACHEMENT_SUSPENDU'));
+  verifie('annonce transversale ou repartage à examiner ⇒ PERTINENTS_EN_ATTENTE (décision) ; décision + correction ⇒ PERTINENTS_EN_ATTENTE', etat('ANNONCE_TRANSVERSALE_A_EXAMINER') === 'PERTINENTS_EN_ATTENTE' && etat('REPARTAGE_ARTICLE_A_EXAMINER') === 'PERTINENTS_EN_ATTENTE' && etat('CORRECTION_A_REEXAMINER', 'PISTE_A_QUALIFIER') === 'PERTINENTS_EN_ATTENTE');
+  verifie('issue inconnue ⇒ DEFAUT_RACCORDEMENT (fail closed, jamais « non pertinent » par défaut)', etat('ISSUE_INVENTEE') === 'DEFAUT_RACCORDEMENT');
+  verifie('rattrapage : clos seulement hors incident ; « à instruire », décision ou non pertinent ne le bloquent pas', !M.rattrapageConsignable('DEFAUT_RACCORDEMENT') && ['A_INSTRUIRE', 'PERTINENTS_EN_ATTENTE', 'LUS_NON_PERTINENTS', 'AUCUN_NOUVEAU_SIGNAL'].every(M.rattrapageConsignable));
+
+  // Publication réellement non pertinente, traitée de bout en bout : toujours LUS_NON_PERTINENTS, rattrapage consignable.
+  const hp = await run({ texte: fichierDe([pub('HORSPER01', { synthese: 'Le Collectif Test Muse partage la recette de sa galette des rois et remercie ses bénévoles.', etablissement: null, commune: null })]), originaux: {} });
+  const rapHp = M.rapportMuse({ enregs: hp.enregs, signaux: hp.signaux });
+  verifie('publication réellement non pertinente (hors thème) ⇒ LUS_NON_PERTINENTS, rattrapage consignable', ['HORS_PERIMETRE', 'POSITION_GENERALE'].includes(hp.signaux[0].destination) && rapHp.etat === 'LUS_NON_PERTINENTS' && M.rattrapageConsignable(rapHp.etat), `${hp.signaux[0].destination} ${rapHp.etat}`);
+
+  // Exception pendant le traitement d'une publication HISTORIQUE (jour du rattrapage) : rattrapage ouvert, publication non mémorisée, reprise au passage suivant.
+  const fichiers = { '2026-12-09': fichierDe([pub('HISTO0001', { publie_le: '2026-12-09T09:12:00Z' })], 'ok', { collecte_le: '2026-12-09T15:00:00Z' }),
+    '2026-12-10': fichierDe([pub('DUJOUR001', { synthese: 'Le Collectif Test Muse partage la recette de sa galette des rois.', etablissement: null, commune: null })]) };
+  const lireJours = () => M.lireFichiersMuse({ jours: ['2026-12-10', '2026-12-09'], maintenant: MAINT, lire: async (j) => M.lireFichierLocal(fichiers[j], `instagram/${j}.md`, COMMIT) });
+  const memH = memoireFichier('sans-memoire.json', { lectureSeule: true });
+  const enr1 = await lireJours();
+  const sig1 = await M.traiterFichiers({ enregs: enr1, ctx: mkCtx(), ports: { ...mkPorts({ memoire: memH, originaux: orig('HISTO0001', LEG_OK) }), lireOriginal: async () => { throw new Error('panne réseau simulée'); } } });
+  const rap1 = M.rapportMuse({ enregs: enr1, signaux: sig1 });
+  const h1 = de({ signaux: sig1 }, 'HISTO0001');
+  verifie('exception sur la publication historique ⇒ ERREUR_TRAITEMENT, non mémorisée ; état DEFAUT_RACCORDEMENT ; rattrapage NON consigné', enr1.map((e) => e.resultat).join() === 'LU,LU' && h1.destination === 'ERREUR_TRAITEMENT' && !h1.memoire && memH.tous().length === 1 && memH.tous().every((x) => !String(x.raw_url).includes('HISTO0001')) && rap1.etat === 'DEFAUT_RACCORDEMENT' && !M.rattrapageConsignable(rap1.etat), `${enr1.map((e) => e.resultat).join()} ${h1?.destination} ${rap1.etat} mem=${memH.tous().length}`);
+  const enr2 = await lireJours();
+  const sig2 = await M.traiterFichiers({ enregs: enr2, ctx: mkCtx(), ports: mkPorts({ memoire: memH, originaux: orig('HISTO0001', LEG_OK, { publie_le: '2026-12-09T09:12:00+0000' }) }) });
+  const rap2 = M.rapportMuse({ enregs: enr2, signaux: sig2 });
+  const h2 = de({ signaux: sig2 }, 'HISTO0001');
+  verifie('passage suivant (rattrapage resté ouvert) : la publication historique est REPRISE (pas DEJA_TRAITE) et traitée ; le rattrapage devient consignable', h2.destination === 'PROPOSITION_ENRICHISSEMENT' && rap2.etat === 'PERTINENTS_EN_ATTENTE' && M.rattrapageConsignable(rap2.etat), `${h2?.destination} ${rap2.etat}`);
+}
 
 console.log(ko ? `\n❌ ${ko} vérification(s) en échec` : '\n✅ Lecture Muse et enrichissement : toutes les vérifications passent');
 process.exit(ko ? 1 : 0);

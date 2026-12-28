@@ -27,6 +27,7 @@ export const STATUTS = Object.freeze([
   'condamnation définitive',
   'relaxe / non-lieu / classement',
   'à qualifier',
+  'alternative aux poursuites',
 ]);
 
 /** Avancement conventionnel d'un statut. Sert à qualifier une transition. */
@@ -39,6 +40,7 @@ const AVANCEMENT = {
   'condamnation non définitive': 5,
   'condamnation définitive': 6,
   'relaxe / non-lieu / classement': -1, // issue terminale favorable
+  'alternative aux poursuites': 5, // issue terminale sans jugement (ni condamnation ni relaxe)
 };
 
 export const ENFANTS_ADMIS = Object.freeze(['1 enfant', 'plusieurs enfants', 'non précisé']);

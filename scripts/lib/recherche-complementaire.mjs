@@ -29,6 +29,7 @@ const contientUn = (texteMot, jetons) => [...jetons].some((j) => texteMot.includ
 const MOT_STADE = {
   'procès': 'procès', 'mise en examen': 'mis en examen', 'enquête': 'enquête', 'plainte': 'plainte',
   'condamnation non définitive': 'condamné', 'condamnation définitive': 'condamné', 'relaxe / non-lieu / classement': 'non-lieu',
+  'alternative aux poursuites': 'alternative aux poursuites',
 };
 
 /**

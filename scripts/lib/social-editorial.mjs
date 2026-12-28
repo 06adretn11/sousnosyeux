@@ -476,7 +476,7 @@ export function urlAnnonceAutreEtape(url, statut) {
   if (!url) return false;
   const slug = plat(decodeURIComponent(url)).replace(/ /g, '-');
   if (!RE_URL_ETAPE.test(slug)) return false;
-  return !/^condamnation|^relaxe/.test(statut || '') || /defere/.test(slug);
+  return !/^condamnation|^relaxe|^alternative aux poursuites/.test(statut || '') || /defere/.test(slug);
 }
 /**
  * V4.1 (S13, hors corpus) : adresse qui annonce un ACTE (interpellation, garde à vue) que la matière approuvée n'établit pas — ou dément (« ni convoqué, ni
@@ -709,7 +709,7 @@ export function composerPilote({ scenario, M, publiques, site, redirections = {}
       const cat = categorieParole(r.acteur);
       const interet = interetConcret(c.texte);
       // Arbitrage n°3 : pour une affaire EN COURS (aucune décision), la parole d'un avocat doit apporter une démarche, une demande ou une explication.
-      const enCours = !/^condamnation|^relaxe/.test(e.statut_judiciaire);
+      const enCours = !/^condamnation|^relaxe|^alternative aux poursuites/.test(e.statut_judiciaire);
       if (cat.nom === 'avocat' && enCours && interet.ok && !RE_SUBSTANCE.test(plat(c.texte))) { interet.ok = false; interet.detail = 'affaire en cours : la parole d’un avocat doit apporter une démarche, une demande ou une information nouvelle'; }
       declaration = {
         categorie: cat,

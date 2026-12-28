@@ -6,6 +6,8 @@
 // proposition validée. Le moindre doute → NOT_APPLICABLE_AUTOMATICALLY.
 // =====================================================================
 
+import { issueIncompatible } from './stade-judiciaire.mjs';
+
 // event_type admis par état : le couple est explicite ou la proposition n'est pas automatique.
 // `voie_de_recours`, `mesure_procédurale`, `mobilisation` n'y figurent jamais.
 export const TYPE_ADMIS = {
@@ -15,6 +17,7 @@ export const TYPE_ADMIS = {
   'condamnation non définitive': ['décision'],
   'condamnation définitive': ['décision'],
   'relaxe / non-lieu / classement': ['décision'],
+  'alternative aux poursuites': ['décision'],
 };
 
 /**
@@ -34,6 +37,9 @@ export function classer(p, holds, { replay = false } = {}) {
     if (f.resulting_state !== p.ap) non.push(`resulting_state=${f.resulting_state} ≠ statut_propose`);
     if (!(TYPE_ADMIS[p.ap] || []).includes(f.event_type)) non.push(`event_type « ${f.event_type} » non admis pour « ${p.ap} »`);
     if (!f.evidence?.length) non.push('evidence vide');
+    // Issues de natures incompatibles (28/12/2026) : l'alternative aux poursuites exige une clôture APRÈS EXÉCUTION citée ; une preuve d'alternative
+    // n'établit jamais une relaxe ni une condamnation (et réciproquement, via stadeEtabli).
+    else if (issueIncompatible(p.ap, f.evidence)) non.push(`evidence : ${issueIncompatible(p.ap, f.evidence)}`);
     if (f.event_date && p.ed && f.event_date !== p.ed) non.push(`date du fait ${f.event_date} ≠ event_date ${p.ed}`);
   }
   if (!p.article_id) non.push('article absent');
