@@ -49,6 +49,8 @@ await t('état réel : v3 5bd8032a servie à la même URL, fff7aaea historisée 
   assert.equal(a.mis_a_jour_le, '2026-12-20', 'date effective de mise en ligne de la v3');
   assert.deepEqual(REGISTRE[0].historique, [{ empreinte: ANCIENNE, go_le: '2026-12-19', mis_en_ligne_le: '2026-12-19', remplacee_le: '2026-12-20' }]);
   assert.ok(!('fichier' in REGISTRE[0]), 'aucun champ « fichier » pointant vers un brouillon');
+  // Description (meta + sommaire Comprendre) : le chapô, jamais la note de mise à jour en italique qui ouvre la v3.
+  assert.ok(a.description.startsWith('Le Parlement a définitivement adopté'), `description = chapô : ${a.description.slice(0, 40)}`);
 });
 
 await t('1. le brouillon peut être modifié sans casser le build ni changer le contenu servi', () => {
@@ -130,7 +132,8 @@ await t('6. la version précédente reste historisée : présente, intacte, jama
 await t('rendu : corps et chapô calculés comme avant ; un registre sans bascule garde un rendu inchangé (pas de date de mise à jour)', () => {
   const [a] = resoudreArticles(REGISTRE, figees().lire);
   const corps = corpsDe(src(F_SERVIE));
-  const chapo = (corps.split('\n\n').find((b) => b.trim() && !b.startsWith('#')) ?? '').trim();
+  // Chapô : premier paragraphe hors titre et hors note entièrement en italique (22/12 : la note de mise à jour de la v3 n'est plus la meta description).
+  const chapo = (corps.split('\n\n').find((b) => b.trim() && !b.startsWith('#') && !/^([*_])[^*_][\s\S]*\1$/.test(b.trim())) ?? '').trim();
   assert.equal(a.corps, corps);
   assert.equal(a.description, chapo.split(/(?<=\.)\s/).slice(0, 2).join(' '));
   const [avant] = resoudreArticles(AVANT, figees().lire);

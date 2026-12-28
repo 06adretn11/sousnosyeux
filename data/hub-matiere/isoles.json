@@ -8237,6 +8237,19 @@
         },
         {
           "date": "2026-09-29",
+          "type": "mesure_etablissement",
+          "texte": "La mairie a averti les familles par mail le 29 septembre.",
+          "acteur": "mairie de Rots",
+          "source": {
+            "url": "https://actu.fr/normandie/rots_14543/apres-des-signalements-dagressions-sexuelles-un-animateur-de-centre-de-loisirs-suspendu-pres-de-caen_64893972.html",
+            "acces": "libre",
+            "media": "Actu.fr",
+            "publie_le": "2026-10-07"
+          },
+          "date_nature": "evenement"
+        },
+        {
+          "date": "2026-09-29",
           "type": "mesure_collectivite",
           "texte": "Selon ici, la maire de Rots a envoyé un mail aux parents d'élèves le 29 septembre 2026 pour les informer de la suspension de l'animateur.",
           "acteur": "mairie de Rots",
@@ -8367,6 +8380,18 @@
               "acces": "libre",
               "media": "Actu.fr",
               "publie_le": "2026-11-24"
+            },
+            {
+              "url": "https://actu.fr/normandie/rots_14543/enfants-agresses-au-centre-de-loisirs-de-rots-les-parents-manifestent-et-demandent-des-comptes-a-la-maire_65064968.html",
+              "acces": "libre",
+              "media": "Actu.fr",
+              "publie_le": "2026-11-17"
+            },
+            {
+              "url": "https://www.ouest-france.fr/faits-divers/violence-sexuelle/soupcons-de-violences-sexuelles-dans-un-centre-de-loisirs-pres-de-caen-lanimateur-interroge-na-pas-ete-mis-en-examen-ae448dac-e42d-11f1-9a72-32f9104dab1b",
+              "acces": "libre",
+              "media": "Ouest-France",
+              "publie_le": "2026-11-20"
             }
           ]
         },
@@ -8431,6 +8456,45 @@
               "acces": "libre",
               "media": "Actu.fr",
               "publie_le": "2026-11-17"
+            }
+          ]
+        },
+        {
+          "date": null,
+          "type": "plainte",
+          "texte": "Selon Actu.fr, plusieurs autres familles auraient déposé plainte après les premiers signalements.",
+          "acteur": null,
+          "source": {
+            "url": "https://actu.fr/normandie/rots_14543/apres-des-signalements-dagressions-sexuelles-un-animateur-de-centre-de-loisirs-suspendu-pres-de-caen_64893972.html",
+            "acces": "libre",
+            "media": "Actu.fr",
+            "publie_le": "2026-10-07"
+          },
+          "date_nature": "article",
+          "sources_complementaires": [
+            {
+              "url": "https://www.ici.fr/normandie/calvados-14/rots/soupcons-de-violences-sexuelles-a-rots-pres-de-caen-l-animateur-n-a-pas-ete-mis-en-examen-le-procureur-fait-appel-1773345",
+              "acces": "libre",
+              "media": "ici",
+              "publie_le": "2026-11-20"
+            },
+            {
+              "url": "https://www.ici.fr/emissions/l-info-d-ici-ici-normandie-calvados-orne/un-animateur-du-centre-de-loisirs-de-rots-dans-le-calvados-suspendu-pour-agression-sexuelle-4108671",
+              "acces": "libre",
+              "media": "ici",
+              "publie_le": "2026-10-07"
+            },
+            {
+              "url": "https://www.ici.fr/normandie/calvados-14/rots/info-ici-normandie-un-animateur-du-centre-de-loisirs-de-rots-dans-le-calvados-suspendu-pour-agression-sexuelle-8073918",
+              "acces": "libre",
+              "media": "ici",
+              "publie_le": "2026-10-07"
+            },
+            {
+              "url": "https://www.franceinfo.fr/societe/harcelement-sexuel/un-animateur-de-centre-de-loisirs-dans-le-calvados-vise-par-une-enquete-pour-agression-sexuelle-deux-plaintes-deposees_8226919.html",
+              "acces": "libre",
+              "media": "France Info",
+              "publie_le": "2026-10-07"
             }
           ]
         },
@@ -8619,6 +8683,53 @@
           "date_nature": "article"
         },
         {
+          "date": null,
+          "type": "signalement",
+          "texte": "Selon les familles, une mère avait signalé dès le printemps à la municipalité de Rots de premiers faits similaires.",
+          "acteur": "une mère (selon les familles)",
+          "source": {
+            "url": "https://www.ici.fr/emissions/l-info-d-ici-ici-normandie-calvados-orne/qu-est-ce-qu-ils-attendent-ses-filles-de-3-et-5-ans-accusent-un-animateur-de-rots-de-viols-la-revolte-d-un-pere-9757940",
+            "acces": "libre",
+            "media": "ici",
+            "publie_le": "2026-11-15"
+          },
+          "date_nature": "article"
+        },
+        {
+          "date": null,
+          "type": "plainte",
+          "texte": "Selon ici, plusieurs familles ont déposé plainte contre l'animateur de Rots, les premières plaintes ayant été déposées fin septembre.",
+          "acteur": "des familles",
+          "source": {
+            "url": "https://www.ici.fr/emissions/l-info-d-ici-ici-normandie-calvados-orne/qu-est-ce-qu-ils-attendent-ses-filles-de-3-et-5-ans-accusent-un-animateur-de-rots-de-viols-la-revolte-d-un-pere-9757940",
+            "acces": "libre",
+            "media": "ici",
+            "publie_le": "2026-11-15"
+          },
+          "date_nature": "article",
+          "sources_complementaires": [
+            {
+              "url": "https://france3-regions.franceinfo.fr/normandie/calvados/caen/suspicion-de-viol-ou-de-violence-comment-un-parent-peut-il-en-parler-avec-son-enfant-3450876.html",
+              "acces": "libre",
+              "media": "france3-regions.franceinfo",
+              "publie_le": "2026-11-16"
+            }
+          ]
+        },
+        {
+          "date": null,
+          "type": "mesure_etablissement",
+          "texte": "Selon la maire de Rots, l'animateur avait été « recadré » en raison de « comportements de camaraderie ».",
+          "acteur": "mairie de Rots",
+          "source": {
+            "url": "https://www.ici.fr/emissions/l-info-d-ici-ici-normandie-calvados-orne/qu-est-ce-qu-ils-attendent-ses-filles-de-3-et-5-ans-accusent-un-animateur-de-rots-de-viols-la-revolte-d-un-pere-9757940",
+            "acces": "libre",
+            "media": "ici",
+            "publie_le": "2026-11-15"
+          },
+          "date_nature": "article"
+        },
+        {
           "date": "2026-11-16",
           "type": "fait_rapporte",
           "texte": "Selon Actu.fr, une centaine de parents et soutiens se sont rassemblés devant le centre d'animation de Rots le lundi 16 novembre 2026 pour dénoncer la gestion par la mairie des signalements.",
@@ -8656,7 +8767,15 @@
             "media": "Actu.fr",
             "publie_le": "2026-11-24"
           },
-          "date_nature": "evenement"
+          "date_nature": "evenement",
+          "sources_complementaires": [
+            {
+              "url": "https://actu.fr/normandie/rots_14543/enfants-agresses-au-centre-de-loisirs-de-rots-les-parents-manifestent-et-demandent-des-comptes-a-la-maire_65064968.html",
+              "acces": "libre",
+              "media": "Actu.fr",
+              "publie_le": "2026-11-17"
+            }
+          ]
         },
         {
           "date": null,
@@ -8670,6 +8789,33 @@
             "publie_le": "2026-11-16"
           },
           "date_nature": "article"
+        },
+        {
+          "date": "2026-11-16",
+          "type": "fait_rapporte",
+          "texte": "Selon ici, des parents ont manifesté lundi 16 novembre au soir, en marge du conseil municipal, dans un contexte d'émoi considérable à Rots.",
+          "acteur": null,
+          "source": {
+            "url": "https://www.ici.fr/normandie/calvados-14/rots/soupcons-de-violences-sexuelles-a-rots-pres-de-caen-l-animateur-n-a-pas-ete-mis-en-examen-le-procureur-fait-appel-1773345",
+            "acces": "libre",
+            "media": "ici",
+            "publie_le": "2026-11-20"
+          },
+          "date_nature": "evenement",
+          "sources_complementaires": [
+            {
+              "url": "https://www.ici.fr/emissions/l-info-d-ici-ici-normandie-calvados-orne/qu-est-ce-qu-ils-attendent-ses-filles-de-3-et-5-ans-accusent-un-animateur-de-rots-de-viols-la-revolte-d-un-pere-9757940",
+              "acces": "libre",
+              "media": "ici",
+              "publie_le": "2026-11-15"
+            },
+            {
+              "url": "https://www.ici.fr/emissions/l-info-d-ici-ici-normandie-calvados-orne/un-animateur-du-centre-de-loisirs-de-rots-dans-le-calvados-suspendu-pour-agression-sexuelle-4108671",
+              "acces": "libre",
+              "media": "ici",
+              "publie_le": "2026-10-07"
+            }
+          ]
         },
         {
           "date": null,
@@ -8936,7 +9082,7 @@
           "date_nature": "article"
         },
         {
-          "date": null,
+          "date": "2026-10-07",
           "type": "mesure_collectivite",
           "texte": "Mesure annoncée, sans confirmation de sa réalisation dans les sources lues : selon Actu.fr, la maire de Rots assure qu'elle entend envoyer de nouveau, ce mercredi soir, des informations aux familles des enfants inscrits au centre de loisirs.",
           "acteur": "mairie de Rots",
@@ -8946,7 +9092,55 @@
             "media": "Actu.fr",
             "publie_le": "2026-10-07"
           },
-          "date_nature": "article"
+          "date_nature": "evenement"
+        },
+        {
+          "date": "2026-11-19",
+          "type": "decision",
+          "texte": "Selon Ouest-France, après sa présentation au tribunal judiciaire de Caen, le juge d'instruction n'a pas mis en examen l'animateur, au vu des premiers éléments recueillis.",
+          "acteur": "juge d'instruction",
+          "source": {
+            "url": "https://www.ouest-france.fr/faits-divers/violence-sexuelle/soupcons-de-violences-sexuelles-dans-un-centre-de-loisirs-pres-de-caen-lanimateur-interroge-na-pas-ete-mis-en-examen-ae448dac-e42d-11f1-9a72-32f9104dab1b",
+            "acces": "libre",
+            "media": "Ouest-France",
+            "publie_le": "2026-11-20"
+          },
+          "date_nature": "evenement",
+          "sources_complementaires": [
+            {
+              "url": "https://www.ici.fr/normandie/calvados-14/rots/soupcons-de-violences-sexuelles-a-rots-pres-de-caen-l-animateur-n-a-pas-ete-mis-en-examen-le-procureur-fait-appel-1773345",
+              "acces": "libre",
+              "media": "ici",
+              "publie_le": "2026-11-20"
+            },
+            {
+              "url": "https://www.ici.fr/normandie/calvados-14/rots/info-ici-normandie-un-animateur-du-centre-de-loisirs-de-rots-dans-le-calvados-suspendu-pour-agression-sexuelle-8073918",
+              "acces": "libre",
+              "media": "ici",
+              "publie_le": "2026-10-07"
+            }
+          ]
+        },
+        {
+          "date": null,
+          "type": "plainte",
+          "texte": "Selon ICI, plusieurs plaintes pour des soupçons de violences sexuelles sur des enfants ont été déposées, entraînant la suspension d'un animateur du centre de loisirs.",
+          "acteur": null,
+          "source": {
+            "url": "https://www.ici.fr/normandie/calvados-14/rots/soupcons-de-violences-sexuelles-a-rots-pres-de-caen-l-animateur-n-a-pas-ete-mis-en-examen-le-procureur-fait-appel-1773345",
+            "acces": "libre",
+            "media": "ici",
+            "publie_le": "2026-11-20"
+          },
+          "date_nature": "article",
+          "sources_complementaires": [
+            {
+              "url": "https://actu.fr/normandie/rots_14543/enfants-agresses-au-centre-de-loisirs-de-rots-les-parents-manifestent-et-demandent-des-comptes-a-la-maire_65064968.html",
+              "acces": "libre",
+              "media": "Actu.fr",
+              "publie_le": "2026-11-17"
+            }
+          ]
         },
         {
           "date": null,
@@ -9046,7 +9240,7 @@
           ]
         },
         {
-          "date": null,
+          "date": "2026-11-17",
           "type": "mesure_collectivite",
           "texte": "Mesure annoncée, sans confirmation de sa réalisation dans les sources lues : la mairie de Rots organise une réunion avec les familles le mardi 17 novembre pour parler des problématiques liées au périscolaire.",
           "acteur": "mairie de Rots",
@@ -9056,7 +9250,7 @@
             "media": "ici",
             "publie_le": "2026-11-15"
           },
-          "date_nature": "article"
+          "date_nature": "evenement"
         },
         {
           "date": "2026-10",
@@ -9140,6 +9334,12 @@
               "acces": "libre",
               "media": "ici",
               "publie_le": "2026-11-20"
+            },
+            {
+              "url": "https://www.ici.fr/emissions/l-info-d-ici-ici-normandie-calvados-orne/un-animateur-du-centre-de-loisirs-de-rots-dans-le-calvados-suspendu-pour-agression-sexuelle-4108671",
+              "acces": "libre",
+              "media": "ici",
+              "publie_le": "2026-10-07"
             }
           ]
         },
@@ -9234,7 +9434,7 @@
         {
           "date": "2026-11-19",
           "type": "enquete",
-          "texte": "Selon Ouest-France, l'animateur a été présenté à un juge d'instruction du tribunal judiciaire de Caen le 19 novembre 2026, à l'issue de sa garde à vue.",
+          "texte": "Selon Ouest-France, l'animateur a été conduit au tribunal judiciaire de Caen et présenté à un juge d'instruction le 19 novembre 2026 ; le juge ne l'a pas mis en examen au vu des premiers éléments recueillis.",
           "acteur": "juge d'instruction",
           "source": {
             "url": "https://www.ouest-france.fr/faits-divers/violence-sexuelle/soupcons-de-violences-sexuelles-dans-un-centre-de-loisirs-pres-de-caen-lanimateur-interroge-na-pas-ete-mis-en-examen-ae448dac-e42d-11f1-9a72-32f9104dab1b",
@@ -10442,6 +10642,19 @@
       "deroule": [
         {
           "date": null,
+          "type": "fait_rapporte",
+          "texte": "Selon ELLE, l'animateur de l'école Volontaires exerçait auparavant à l'école maternelle Saint-Dominique, dont il avait été exclu après des signalements concernant son comportement violent et psychologiquement agressif envers des enfants.",
+          "acteur": null,
+          "source": {
+            "url": "https://www.elle.fr/Societe/News/Violences-sexuelles-dans-le-periscolaire-quelles-sont-les-ecoles-parisiennes-les-plus-touchees-4459600",
+            "acces": "libre",
+            "media": "ELLE",
+            "publie_le": "2026-03-16"
+          },
+          "date_nature": "article"
+        },
+        {
+          "date": null,
           "type": "plainte",
           "texte": "Selon ELLE, trois plaintes pour viol et agressions sexuelles sur mineur ont été déposées contre un animateur de l'école Volontaires du 15e arrondissement.",
           "acteur": null,
@@ -10491,6 +10704,45 @@
             "publie_le": "2026-10-11"
           },
           "date_nature": "article"
+        },
+        {
+          "date": "2026-12-16",
+          "type": "appel",
+          "texte": "Selon Le Figaro, la section des mineurs du parquet de Paris avait interjeté appel le 16 décembre de la remise en liberté de ce mis en examen.",
+          "acteur": "parquet de Paris",
+          "source": {
+            "url": "https://www.lefigaro.fr/actualite-france/periscolaire-parisien-un-animateur-poursuivi-pour-viol-sur-mineur-remis-en-liberte-sous-bracelet-20261224",
+            "acces": "libre",
+            "media": "Le Figaro",
+            "publie_le": "2026-12-24"
+          },
+          "date_nature": "evenement"
+        },
+        {
+          "date": null,
+          "type": "mise_en_examen",
+          "texte": "Selon Le Figaro, le mis en cause est mis en examen des chefs de viol, agression sexuelle et exhibition sur mineur de moins de 15 ans.",
+          "acteur": null,
+          "source": {
+            "url": "https://www.lefigaro.fr/actualite-france/periscolaire-parisien-un-animateur-poursuivi-pour-viol-sur-mineur-remis-en-liberte-sous-bracelet-20261224",
+            "acces": "libre",
+            "media": "Le Figaro",
+            "publie_le": "2026-12-24"
+          },
+          "date_nature": "article"
+        },
+        {
+          "date": null,
+          "type": "decision",
+          "texte": "Selon Le Figaro, la cour d'appel de Paris a ordonné la remise en liberté sous bracelet électronique de l'animateur du périscolaire poursuivi notamment pour viols sur mineur de moins de 15 ans.",
+          "acteur": "cour d'appel de Paris",
+          "source": {
+            "url": "https://www.lefigaro.fr/actualite-france/periscolaire-parisien-un-animateur-poursuivi-pour-viol-sur-mineur-remis-en-liberte-sous-bracelet-20261224",
+            "acces": "libre",
+            "media": "Le Figaro",
+            "publie_le": "2026-12-24"
+          },
+          "date_nature": "article"
         }
       ],
       "synthese": {
@@ -10522,6 +10774,98 @@
             }
           ],
           "paraphrase": "Contexte dans l’article (Le Parisien) : la famille d’un enfant scolarisé à l’école Volontaires, qui a porté plainte mi-février, réclame la désignation d’un juge d’instruction ; son avocat appelle à « l’ouverture d’une information judiciaire dans les plus brefs délais ».",
+          "validation": "POSITION_ATTRIBUEE",
+          "attribution": "POSITION_ATTRIBUEE",
+          "date_nature": "article"
+        },
+        {
+          "date": "2026-10-11",
+          "acteur": "Me Louis Cailliez, avocat des familles",
+          "etabli": "Établi : propos rapportés par ici. Une prise de parole n’établit pas son contenu.",
+          "portee": "affaire",
+          "source": {
+            "url": "https://www.ici.fr/ile-de-france/paris-75/paris/periscolaire-a-paris-de-nouvelles-familles-portent-plainte-dans-le-cadre-de-l-enquete-sur-les-violences-sexuelles-9444315",
+            "acces": "libre",
+            "media": "ici",
+            "publie_le": "2026-10-11"
+          },
+          "qualite": "propos rapportés par ici",
+          "a_propos": "la responsabilité pénale des responsables et le refus de l'impunité",
+          "citations": [
+            {
+              "pour": "la responsabilité pénale des responsables et le refus de l'impunité",
+              "texte": "On ne parle pas d'une impéritie sans conséquence, mais de viols de tous petits enfants qui auraient dû être évités"
+            }
+          ],
+          "validation": "POSITION_ATTRIBUEE",
+          "attribution": "POSITION_ATTRIBUEE",
+          "date_nature": "article"
+        },
+        {
+          "date": "2026-12-24",
+          "acteur": "Me Louis Cailliez, avocat de familles parties civiles des écoles Volontaires et Saint-Dominique",
+          "etabli": "Établi : propos rapportés par Le Figaro. Une prise de parole n’établit pas son contenu.",
+          "portee": "affaire",
+          "source": {
+            "url": "https://www.lefigaro.fr/actualite-france/periscolaire-parisien-un-animateur-poursuivi-pour-viol-sur-mineur-remis-en-liberte-sous-bracelet-20261224",
+            "acces": "libre",
+            "media": "Le Figaro",
+            "publie_le": "2026-12-24"
+          },
+          "qualite": "propos rapportés par Le Figaro",
+          "a_propos": "la remise en liberté du mis en cause",
+          "citations": [
+            {
+              "pour": "la remise en liberté du mis en cause",
+              "texte": "C'est une gifle au pied du sapin pour les familles, qui finissent l'année comme elles l'avaient commencée : un cauchemar"
+            }
+          ],
+          "validation": "POSITION_ATTRIBUEE",
+          "attribution": "POSITION_ATTRIBUEE",
+          "date_nature": "article"
+        },
+        {
+          "date": "2026-12-24",
+          "acteur": "Un parent d’enfant concerné",
+          "etabli": "Établi : propos rapportés par Le Figaro. Une prise de parole n’établit pas son contenu.",
+          "portee": "affaire",
+          "source": {
+            "url": "https://www.lefigaro.fr/actualite-france/periscolaire-parisien-un-animateur-poursuivi-pour-viol-sur-mineur-remis-en-liberte-sous-bracelet-20261224",
+            "acces": "libre",
+            "media": "Le Figaro",
+            "publie_le": "2026-12-24"
+          },
+          "qualite": "propos rapportés par Le Figaro",
+          "a_propos": "la remise en liberté du mis en cause et l'attente des familles",
+          "citations": [
+            {
+              "pour": "la remise en liberté du mis en cause et l'attente des familles",
+              "texte": "On espérait avoir une espèce de trêve de Noël, on espérait pouvoir se reposer et souffler un peu : on entame ces vacances avec cette info et c'est difficile à digérer"
+            }
+          ],
+          "validation": "POSITION_ATTRIBUEE",
+          "attribution": "POSITION_ATTRIBUEE",
+          "date_nature": "article"
+        },
+        {
+          "date": "2026-12-24",
+          "acteur": "Un parent d’enfant concerné",
+          "etabli": "Établi : propos rapportés par Le Figaro. Une prise de parole n’établit pas son contenu.",
+          "portee": "affaire",
+          "source": {
+            "url": "https://www.lefigaro.fr/actualite-france/periscolaire-parisien-un-animateur-poursuivi-pour-viol-sur-mineur-remis-en-liberte-sous-bracelet-20261224",
+            "acces": "libre",
+            "media": "Le Figaro",
+            "publie_le": "2026-12-24"
+          },
+          "qualite": "propos rapportés par Le Figaro",
+          "a_propos": "la réaction à la décision de remise en liberté",
+          "citations": [
+            {
+              "pour": "la réaction à la décision de remise en liberté",
+              "texte": "On se doutait du résultat mais on est quand même choqués"
+            }
+          ],
           "validation": "POSITION_ATTRIBUEE",
           "attribution": "POSITION_ATTRIBUEE",
           "date_nature": "article"
@@ -25486,6 +25830,205 @@
         "Appel et caractère définitif non documentés : aucun des articles consultés ne dit si la décision a été contestée ni si elle est définitive."
       ],
       "statut_affiche": "condamnation non définitive"
+    },
+    "FR-2026-0159": {
+      "appel": false,
+      "faits": "Selon ici, plusieurs enfants, uniquement des jeunes filles, ont exprimé un sentiment de malaise lors de cette activité sportive, évoquant une proximité physique jugée excessive de l'animateur. Selon ici, l'éducateur sportif, agent du service des sports de la ville, intervient auprès des établissements scolaires dans le cadre de cycles d'activités sportives.",
+      "deroule": [
+        {
+          "date": "2026-12-11",
+          "type": "mesure_etablissement",
+          "texte": "Selon ICI, dès qu'elle en a été informée, la direction de l'école du Littoral a pris attache avec l'inspecteur de l'Éducation nationale de circonscription, les services de la collectivité territoriale ainsi que les familles des élèves concernés.",
+          "acteur": "la direction de l'école du Littoral",
+          "source": {
+            "url": "https://www.ici.fr/occitanie/herault-34/agde/un-educateur-sportif-ecarte-apres-une-plainte-pour-attouchements-sexuels-lors-d-une-sortie-scolaire-a-agde-4091273",
+            "acces": "libre",
+            "media": "ici",
+            "publie_le": "2026-12-18"
+          },
+          "date_nature": "evenement"
+        },
+        {
+          "date": "2026-12-16",
+          "type": "plainte",
+          "texte": "Selon Midi Libre, une plainte a été déposée au commissariat d'Agde contre un éducateur de tennis employé par la mairie d'Agde.",
+          "acteur": null,
+          "source": {
+            "url": "https://www.midilibre.fr/2026/12/23/plainte-pour-attouchements-a-agde-un-educateur-de-tennis-ecarte-plusieurs-autres-jeunes-filles-disent-avoir-ete-genees-13717627.php",
+            "acces": "libre",
+            "media": "Midi Libre",
+            "publie_le": "2026-12-23"
+          },
+          "date_nature": "evenement"
+        },
+        {
+          "date": null,
+          "type": "signalement",
+          "texte": "Selon ICI, la direction des services départementaux de l'Éducation nationale de l'Hérault a effectué un signalement auprès du procureur de la République au titre de l'article 40 du Code de procédure pénale.",
+          "acteur": "la direction des services départementaux de l'Éducation nationale de l'Hérault",
+          "source": {
+            "url": "https://www.ici.fr/occitanie/herault-34/agde/un-educateur-sportif-ecarte-apres-une-plainte-pour-attouchements-sexuels-lors-d-une-sortie-scolaire-a-agde-4091273",
+            "acces": "libre",
+            "media": "ici",
+            "publie_le": "2026-12-18"
+          },
+          "date_nature": "article",
+          "sources_complementaires": [
+            {
+              "url": "https://www.midilibre.fr/2026/12/23/plainte-pour-attouchements-a-agde-un-educateur-de-tennis-ecarte-plusieurs-autres-jeunes-filles-disent-avoir-ete-genees-13717627.php",
+              "acces": "libre",
+              "media": "Midi Libre",
+              "publie_le": "2026-12-23"
+            }
+          ]
+        },
+        {
+          "date": null,
+          "type": "enquete",
+          "texte": "Selon ICI, la direction générale des services de la ville d'Agde a décidé de diligenter une enquête administrative portant notamment sur le fonctionnement des services municipaux concernés, les conditions d'encadrement des activités sportives, les procédures de remontée des alertes et l'existence éventuelle de précédents ou de signalements concernant cet agent.",
+          "acteur": "la direction générale des services de la ville d'Agde",
+          "source": {
+            "url": "https://www.ici.fr/occitanie/herault-34/agde/un-educateur-sportif-ecarte-apres-une-plainte-pour-attouchements-sexuels-lors-d-une-sortie-scolaire-a-agde-4091273",
+            "acces": "libre",
+            "media": "ici",
+            "publie_le": "2026-12-18"
+          },
+          "date_nature": "article",
+          "sources_complementaires": [
+            {
+              "url": "https://www.midilibre.fr/2026/12/23/plainte-pour-attouchements-a-agde-un-educateur-de-tennis-ecarte-plusieurs-autres-jeunes-filles-disent-avoir-ete-genees-13717627.php",
+              "acces": "libre",
+              "media": "Midi Libre",
+              "publie_le": "2026-12-23"
+            }
+          ]
+        },
+        {
+          "date": null,
+          "type": "mesure_collectivite",
+          "texte": "Mesure annoncée, sans confirmation de sa réalisation dans les sources lues : selon ici, une rencontre est prévue en début de semaine à l'hôtel de ville avec le maire et le directeur général des services.",
+          "acteur": "la mairie d'Agde",
+          "source": {
+            "url": "https://www.ici.fr/occitanie/herault-34/agde/un-educateur-sportif-ecarte-apres-une-plainte-pour-attouchements-sexuels-lors-d-une-sortie-scolaire-a-agde-4091273",
+            "acces": "libre",
+            "media": "ici",
+            "publie_le": "2026-12-18"
+          },
+          "date_nature": "article"
+        },
+        {
+          "date": "2026-12-21",
+          "type": "mesure_collectivite",
+          "texte": "La mairie d'Agde a suspendu l'éducateur lundi 21 décembre, dans le cadre d'une mesure conservatoire d'éloignement.",
+          "acteur": "mairie d'Agde",
+          "source": {
+            "url": "https://www.midilibre.fr/2026/12/23/plainte-pour-attouchements-a-agde-un-educateur-de-tennis-ecarte-plusieurs-autres-jeunes-filles-disent-avoir-ete-genees-13717627.php",
+            "acces": "libre",
+            "media": "Midi Libre",
+            "publie_le": "2026-12-23"
+          },
+          "date_nature": "evenement",
+          "sources_complementaires": [
+            {
+              "url": "https://www.ici.fr/occitanie/herault-34/agde/un-educateur-sportif-ecarte-apres-une-plainte-pour-attouchements-sexuels-lors-d-une-sortie-scolaire-a-agde-4091273",
+              "acces": "libre",
+              "media": "ici",
+              "publie_le": "2026-12-18"
+            }
+          ]
+        },
+        {
+          "date": null,
+          "type": "mesure_etablissement",
+          "texte": "La direction de l'école a prévenu sa hiérarchie et l'inspection d'académie, et a alerté les parents concernés.",
+          "acteur": "direction de l'école du Littoral",
+          "source": {
+            "url": "https://www.midilibre.fr/2026/12/23/plainte-pour-attouchements-a-agde-un-educateur-de-tennis-ecarte-plusieurs-autres-jeunes-filles-disent-avoir-ete-genees-13717627.php",
+            "acces": "libre",
+            "media": "Midi Libre",
+            "publie_le": "2026-12-23"
+          },
+          "date_nature": "article"
+        }
+      ],
+      "synthese": {
+        "decision": "Selon Midi Libre, une plainte a été déposée au commissariat d'Agde contre un éducateur de tennis employé par la mairie d'Agde."
+      },
+      "inconnues": [
+        "Le dossier ne repose que sur 2 articles lus (ici, Midi Libre)."
+      ],
+      "reactions": [
+        {
+          "date": "2026-12-23",
+          "acteur": "Robert Mineo, directeur général des services de la Ville d'Agde",
+          "etabli": "Établi : propos rapportés par Midi Libre. Une prise de parole n’établit pas son contenu.",
+          "portee": "affaire",
+          "source": {
+            "url": "https://www.midilibre.fr/2026/12/23/plainte-pour-attouchements-a-agde-un-educateur-de-tennis-ecarte-plusieurs-autres-jeunes-filles-disent-avoir-ete-genees-13717627.php",
+            "acces": "libre",
+            "media": "Midi Libre",
+            "publie_le": "2026-12-23"
+          },
+          "qualite": "propos rapportés par Midi Libre",
+          "a_propos": "la suspension de l'éducateur et la présomption d'innocence",
+          "citations": [
+            {
+              "pour": "la suspension de l'éducateur et la présomption d'innocence",
+              "texte": "Il y avait une suspicion de geste déplacé, explique Robert Mineo, le directeur général des services de la Ville d'Agde, ancien proviseur et professeur de tennis. Compte tenu de ce qui nous a été rapporté ensuite, nous avons eu suffisamment de doutes pour le suspendre."
+            }
+          ],
+          "validation": "POSITION_ATTRIBUEE",
+          "attribution": "POSITION_ATTRIBUEE",
+          "date_nature": "article"
+        },
+        {
+          "date": "2026-12-23",
+          "acteur": "Robert Mineo, directeur général des services de la Ville d'Agde",
+          "etabli": "Établi : propos rapportés par Midi Libre. Une prise de parole n’établit pas son contenu.",
+          "portee": "affaire",
+          "source": {
+            "url": "https://www.midilibre.fr/2026/12/23/plainte-pour-attouchements-a-agde-un-educateur-de-tennis-ecarte-plusieurs-autres-jeunes-filles-disent-avoir-ete-genees-13717627.php",
+            "acces": "libre",
+            "media": "Midi Libre",
+            "publie_le": "2026-12-23"
+          },
+          "qualite": "propos rapportés par Midi Libre",
+          "a_propos": "l'ancienneté et les états de service de l'éducateur",
+          "citations": [
+            {
+              "pour": "l'ancienneté et les états de service de l'éducateur",
+              "texte": "Cet éducateur travaille pour la mairie depuis plusieurs années, précise encore Robert Mineo. Il n'a pourtant que de bons états de service."
+            }
+          ],
+          "validation": "POSITION_ATTRIBUEE",
+          "attribution": "POSITION_ATTRIBUEE",
+          "date_nature": "article"
+        }
+      ],
+      "situation": {
+        "suite": {
+          "cat": "blue",
+          "meta": "dans les sources consultées",
+          "label": "Suite",
+          "titre": "Issue de la procédure à documenter",
+          "lignes": [
+            "La personne mise en cause est présumée innocente.",
+            "Mesure institutionnelle (distincte de la décision judiciaire) : selon ICI, dès qu'elle en a été informée, la direction de l'école du Littoral a pris attache avec l'inspecteur de l'Éducation nationale de circonscription, les services de la collectivité territoriale ainsi que les familles des élèves concernés.",
+            "Mesure annoncée, sans confirmation de sa réalisation dans les sources lues : selon ici, une rencontre est prévue en début de semaine à l'hôtel de ville avec le maire et le directeur général des services."
+          ]
+        },
+        "decision": {
+          "cat": "orange",
+          "meta": "16 décembre 2026",
+          "label": "Situation judiciaire",
+          "texte": "Selon Midi Libre, une plainte a été déposée au commissariat d'Agde contre un éducateur de tennis employé par la mairie d'Agde.",
+          "titre": "Plainte"
+        }
+      },
+      "etat_actuel": [
+        "Selon Midi Libre, une plainte a été déposée au commissariat d'Agde contre un éducateur de tennis employé par la mairie d'Agde."
+      ],
+      "statut_affiche": "plainte"
     }
   }
 }

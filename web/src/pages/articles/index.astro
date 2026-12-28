@@ -1,18 +1,71 @@
 ---
-// /articles/ — liste des articles éditoriaux publiés (data/articles-publies.json). Lien de menu présent seulement si la liste n'est pas vide.
+// /articles/ — rubrique « Comprendre » : sommaire des lectures, distinguées par nature et par périmètre.
+//   Articles nationaux : liste dynamique (data/articles-publies.json, versions figées) — chaque futur article apparaît ici sans modification.
+//   Dossiers locaux    : dossiers éditoriaux PUBLIÉS seulement (GO consigné), chacun une fois, à son URL publique (cheminDossier) ; jamais un brouillon.
+//   Encadré distinct vers les outils pour les parents (page servie seulement).
+// URL inchangée ; le lien de menu n'existe que si au moins un article est publié.
 import Layout from '../../layouts/Layout.astro';
 import { articlesPublies, cheminArticle } from '../../lib/articles';
+import { chargerHub } from '../../lib/hub-matiere';
+import { dossierPublie } from '../../lib/dossiers';
+import { DOSSIERS_EDITORIAUX, cheminDossier } from '../../../../scripts/lib/qualification-hubs.mjs';
+import { lienPage } from '../../../../scripts/lib/pages-editoriales.mjs';
+import pageParents from '../../../../data/pages-editoriales/ressources-parents.json';
 
 const articles = articlesPublies();
+const ZONES: Record<string, string> = { paris: 'Paris' };
+const dossiers = Object.keys(DOSSIERS_EDITORIAUX).filter(dossierPublie).map((s) => {
+  const de = chargerHub(s).matiere.dossier_editorial;
+  const zone = ZONES[(DOSSIERS_EDITORIAUX as any)[s].zone?.ville] ?? '';
+  return { href: cheminDossier(s), titre: de.titre, perimetre: zone ? `Dossier local · ${zone}` : 'Dossier', question: `${de.chapo.split('. ')[0]}.` };
+});
+const parents = lienPage('ressources-parents', pageParents);
 ---
 
-<Layout title="Articles — sousnosyeux" description="Les articles de sousnosyeux : ce que les textes officiels changent pour les enfants accueillis en crèche, à l'école et sur le temps périscolaire.">
-  <article class="prose">
-    <h1>Articles</h1>
-    <ul>
+<Layout title="Comprendre : articles et dossiers — sousnosyeux" description="Comprendre ce qui change pour les enfants accueillis en crèche, à l'école et sur le temps périscolaire : articles nationaux sur les textes officiels et dossiers locaux sur les réponses institutionnelles, avec leurs sources.">
+  <div class="prose comprendre">
+    <p class="rubrique">Comprendre</p>
+    <h1>Comprendre : articles et dossiers</h1>
+    <p class="lede">Des lectures pour comprendre ce qui change après les affaires. Chacune indique son périmètre — national ou local — et la question qu’elle traite, avec ses sources.</p>
+
+    <h2>Articles · national</h2>
+    <ul class="lectures">
       {articles.map((a) => (
-        <li><a href={cheminArticle(a.slug)}>{a.titre}</a><br /><span class="mini">{a.description}</span></li>
+        <li><span class="k">Article · national</span><a href={cheminArticle(a.slug)}>{a.titre}</a><span class="q">{a.description}</span></li>
       ))}
     </ul>
-  </article>
+
+    {dossiers.length > 0 && (
+      <>
+        <h2>Dossiers · local</h2>
+        <ul class="lectures">
+          {dossiers.map((d) => (
+            <li><span class="k">{d.perimetre}</span><a href={d.href}>{d.titre}</a><span class="q">{d.question}</span></li>
+          ))}
+        </ul>
+      </>
+    )}
+
+    {parents && (
+      <aside class="callout callout-info parents" aria-labelledby="h-parents">
+        <h2 id="h-parents">Vous êtes parent ?</h2>
+        <p>Les outils pratiques sont réunis sur une page dédiée, en trois parcours :</p>
+        <ul>{pageParents.parcours.map((x: any) => <li><a href={`${parents}#${x.id}`}>{x.titre}</a> — {x.texte}</li>)}</ul>
+        <p><a href={parents}>Ressources pour les parents →</a></p>
+      </aside>
+    )}
+
+    <p class="pied">Pour chercher par lieu : <a href="/territoires/">Territoires</a> · pour retrouver une affaire : <a href="/">la carte</a>.</p>
+  </div>
 </Layout>
+
+<style>
+  .rubrique { margin: 0 0 0.3rem; color: var(--red); font-family: var(--mono); text-transform: uppercase; letter-spacing: 0.12em; font-size: 0.72rem; }
+  .lectures { list-style: none; padding: 0; }
+  .lectures li { display: flex; flex-direction: column; gap: 0.2rem; padding: 0.75rem 0; margin: 0; border-bottom: 1px solid var(--border); }
+  .lectures a { font-weight: 700; font-size: 1rem; }
+  .k { font-family: var(--mono); font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); }
+  .q { color: #3d3d42; font-size: 0.88rem; }
+  .parents h2 { margin-top: 0; border: 0; padding: 0; font-size: 1rem; }
+  .pied { font-size: 0.8rem; color: var(--muted); }
+</style>

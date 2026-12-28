@@ -98,7 +98,7 @@ verifie('CLI relance : aucune base, aucune écriture de fichier, aucun envoi', !
 // ---------------------------------------------------------------------
 const wfReels = readdirSync(resolve(ROOT, '.github/workflows')).filter((f) => /\.ya?ml$/.test(f)).map((f) => ({ nom: f, texte: readFileSync(resolve(ROOT, '.github/workflows', f), 'utf8') }));
 const dReel = D.diagnostiquerMuse({ jetonPresent: false, workflows: wfReels, registre });
-verifie('Muse (workflows réels) : NON_RACCORDE — aucun workflow ne fournit le jeton (raccordement = GO humain)', dReel.verdict === 'NON_RACCORDE' && dReel.fournisseurs.length === 0, dReel);
+verifie('Muse (workflows réels) : RACCORDE_EN_CI — le SEUL cycle quotidien (sny-cycle.yml) fournit le jeton dédié (raccordement du 23/12, GO par fusion)', dReel.verdict === 'RACCORDE_EN_CI' && dReel.fournisseurs.length === 1 && /sny-cycle\.yml/.test(String(dReel.fournisseurs[0]?.fichier ?? dReel.fournisseurs[0])), dReel);
 verifie('Muse (workflows réels) : un workflow appelle la lecture si le jeton est fourni', dReel.appelants.length >= 1);
 const JETON = 'ghp_JETONFICTIFNEJAMAISAFFICHER1234567890';
 const lectures = [{ jour: '2026-12-19', resultat: 'LU', motif: null, commit: 'a'.repeat(40), fichier: { publications: [{ synthese: 'TEXTE PRIVE' }] } },

@@ -59,7 +59,10 @@ export function resoudreArticles(registre, lire) {
     if (mis_a_jour_le && mis_a_jour_le < publie_le) throw new Error(`article ${a.slug} : mise en ligne antérieure à la première publication`);
     const t = texte.replace(/\r\n/g, '\n');
     const corps = t.slice(t.indexOf('\n---\n', 4) + 5);
-    const chapo = (corps.split('\n\n').find((b) => b.trim() && !b.startsWith('#')) ?? '').trim();
+    // Chapô = premier paragraphe de texte : ni titre, ni note éditoriale entièrement en italique (« *Article mis à jour le … *», v3 du 20/12),
+    // qui ne décrit pas l'article et devenait sa meta description.
+    const note = (b) => /^([*_])[^*_][\s\S]*\1$/.test(b.trim());
+    const chapo = (corps.split('\n\n').find((b) => b.trim() && !b.startsWith('#') && !note(b)) ?? '').trim();
     const description = chapo.split(/(?<=\.)\s/).slice(0, 2).join(' ');
     return { slug: a.slug, titre: e.titre, description, corps, go_le: a.go_le, publie_le, mis_a_jour_le, empreinte_go: a.empreinte_go };
   });

@@ -25,5 +25,7 @@ export const EVALUATIONS = {
   'E5-ADRESSE-PERSONNELLE': { empreinte: 'e565758028b5', le: '2026-12-05', par: 'décisions exécutées enregistrées au registre (couverture des 96 + ultérieures)' },
   'E3-SOCIAL-DATES': { empreinte: '449b9b627af6', le: '2026-12-11', par: 'recette ciblée avant fusion (dates partielles : datePrecise, dateEtape) ; doctrine sociale du 11/12 (A–F) : composants, tests et recette (24 scénarios, rejeux avant/après) revus — PR doctrine sociale' },
   'E3-SOCIAL-PROCES-ET-STATUTS': { empreinte: '31e3b1941d74', le: '2026-12-11', par: 'doctrine sociale du 11/12 (A–F) : composants, tests et recette (24 scénarios, rejeux avant/après) revus — PR doctrine sociale' },
+  'E4-SOCIAL-FOND-PERENNE': { empreinte: '66cb2527d992', le: '2026-12-26', par: 'consolidation PR 260 (GO P9 et reprises du 26/12) : apres-annonces.mjs, relais-fond.mjs, diffuser-social.mjs, calendrier Muse, test-apres-annonces (D1–D8, M1–M7, F1–F8) et test-pages-editoriales revus' },
+  'E4-SOCIAL-PAUSES': { empreinte: 'e289cf11143e', le: '2026-12-26', par: 'consolidation PR 260 (arbitrage pauses du 26/12) : pauses-sociales.mjs et les trois relais revus ; test-apres-annonces (16–17b, E12–E12c) revu' },
   'E4-SOCIAL-FRAICHEUR': { empreinte: '52bc20186e9a', le: '2026-12-11', par: 'recette ciblée avant fusion (plus-que-parfait, republication) ; doctrine sociale du 11/12 (A–F) : composants, tests et recette (24 scénarios, rejeux avant/après) revus — PR doctrine sociale' },
 };

@@ -204,7 +204,7 @@ const lien = (l: any) => (l.interne === 'paris' ? (lienParis ? { ...l, url: lien
   .num:focus-visible, .bouton:focus-visible, .parcours-btn:focus-visible { outline: 3px solid #111; outline-offset: 2px; }
   .urgence-texte { flex: 1 1 20rem; font-size: 0.9rem; line-height: 1.5; }
   .src { color: var(--muted); font-size: 0.8rem; }
-  .parcours { display: grid; gap: 8px; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); margin: -0.4rem 0 1.4rem; }
+  .parcours { display: grid; gap: 8px; grid-template-columns: repeat(auto-fit, minmax(min(14rem, 100%), 1fr)); margin: -0.4rem 0 1.4rem; }
   @media (max-width: 600px) { .parcours { gap: 6px; } .parcours-btn { padding: 0.55rem 0.7rem; } .parcours-txt { font-size: 0.78rem; } }
   .parcours-btn { display: flex; gap: 10px; align-items: flex-start; padding: 0.75rem 0.85rem; background: #fff; border: 1px solid var(--border); border-left: 4px solid var(--red);
     color: inherit; text-decoration: none; line-height: 1.35; }
@@ -225,7 +225,7 @@ const lien = (l: any) => (l.interne === 'paris' ? (lienParis ? { ...l, url: lien
   .bouton.sec:hover { background: #fff3f4; }
   .credit { margin: 0.6rem 0 0; font-size: 0.82rem; color: #55555b; }
   .sous { font: 700 1.1rem var(--display); margin: 1.4rem 0 0.6rem; }
-  .themes { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr)); }
+  .themes { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; grid-template-columns: repeat(auto-fit, minmax(min(15rem, 100%), 1fr)); }
   .theme { padding: 0.8rem 0.9rem; background: var(--bg-card); border: 1px solid var(--border); font-size: 0.9rem; line-height: 1.5; }
   .theme .n { display: inline-block; margin-right: 6px; font: 700 0.8rem var(--mono); color: var(--red); }
   .note { max-width: 760px; color: var(--muted); font-size: 0.84rem; line-height: 1.5; }
@@ -243,7 +243,7 @@ const lien = (l: any) => (l.interne === 'paris' ? (lienParis ? { ...l, url: lien
   .situation ul { margin: 0; padding-left: 1.1rem; display: grid; gap: 6px; font-size: 0.9rem; line-height: 1.5; }
   .situation .portee { font: 0.72rem var(--mono); text-transform: uppercase; color: var(--muted); }
   .liens-c { display: inline-flex; flex-wrap: wrap; gap: 4px 12px; margin-left: 6px; }
-  .cartes { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); }
+  .cartes { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(min(16rem, 100%), 1fr)); }
   .carte { padding: 1rem 1.1rem; background: var(--bg-card); border: 1px solid var(--border); border-top: 3px solid var(--blue); }
   .carte h3 { font: 700 1.1rem var(--display); margin: 0.2rem 0 0.4rem; }
   .carte p { font-size: 0.9rem; line-height: 1.5; }

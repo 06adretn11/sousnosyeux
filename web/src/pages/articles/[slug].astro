@@ -27,7 +27,7 @@ const jsonld = {
 
 <Layout title={`${a.titre} — sousnosyeux`} description={a.description} {jsonld}>
   <article class="prose article-editorial" data-empreinte={a.empreinte_go}>
-    <p class="mini"><a href="/articles/">Articles</a> · publié le {jour(a.publie_le)}{a.mis_a_jour_le && ` · mis à jour le ${jour(a.mis_a_jour_le)}`}</p>
+    <p class="mini"><a href="/articles/">Comprendre</a> · publié le {jour(a.publie_le)}{a.mis_a_jour_le && ` · mis à jour le ${jour(a.mis_a_jour_le)}`}</p>
     <Fragment set:html={code} />
   </article>
 </Layout>

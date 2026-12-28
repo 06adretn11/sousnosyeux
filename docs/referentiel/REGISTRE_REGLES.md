@@ -30,6 +30,8 @@
 | E3/S | E3-SOCIAL-DATES | SOC-NON-DATE (tranché) | redactionnel | social | testee_local | 3 script(s) | — |
 | E3/S | E3-SOCIAL-PROCES-ET-STATUTS | arbitrage du 03/12 (remplacé) | deterministe | social | testee_local | 2 script(s) | — |
 | E4/S | E4-SOCIAL-FRAICHEUR | — | deterministe | social | testee_local | 3 script(s) | — |
+| E4/S | E4-SOCIAL-FOND-PERENNE | — | deterministe | social | testee_local | 2 script(s) | — |
+| E4/S | E4-SOCIAL-PAUSES | — | deterministe | social | testee_local | 3 script(s) | — |
 
 ## Détail
 
@@ -307,4 +309,26 @@
 - **Instructions agent/LLM** : aucune concernée
 - **Tests** : `scripts/qa/test-doctrine-sociale.mjs`, `scripts/qa/test-relais-social.mjs`, `scripts/qa/test-relais-instagram.mjs`
 - **Cycle** : testee_local · empreinte 52bc20186e9a (évaluée le 2026-12-11)
+
+### E4-SOCIAL-FOND-PERENNE (E4)
+
+- **Décision** (P9 (référentiel 1.4) ; arbitrages d’Adrien du 26/12/2026 (reprises), 2026-12-26) : Le relais de fond peut lire les contenus pérennes publiés et validés, indépendamment de la publication automatique des pages ; cela ne modifie pas les critères de publication des fiches et ne vaut pas autorisation de diffusion sociale. Reformuler une ancienne actualité judiciaire reste interdit. Un contenu pratique, pédagogique ou institutionnel peut être reproposé après un délai expérimental compté depuis sa dernière diffusion effective sur chaque réseau : contacts 21 jours, conseils 21 jours, association 30 jours, méthodologie 30 jours, analyse institutionnelle 30 jours ou élément nouveau ; actualité judiciaire : évolution significative. Les délais sont des seuils, jamais des obligations ; une reprise à l’identique est permise quand la stabilité fait la valeur ; chaque reprise exige validité actuelle, contacts et liens vérifiés, publications et sujets Muse vérifiés, intérêt justifié et un nouveau GO par réseau.
+- **Comportement attendu** : Page non publiée → aucun sujet ; élément a_verifier ou source acces → écarté ; délai non atteint sur un réseau → ce réseau n’a pas de bouton ; aucun réseau → motif avec la prochaine date ; parole/actualité → jamais sans évolution datée ; page vérifiée il y a > 90 j → aucune reprise ; Muse « diffusee » compte comme diffusion, statut inconnu → alerte, jamais supposé publié.
+- **Mode** : deterministe — contrôle pur, assertable par test
+- **Composants** : `scripts/lib/apres-annonces.mjs`, `scripts/lib/relais-fond.mjs`, `scripts/diffuser-social.mjs`, `data/social-calendrier-muse.json`
+- **Contrôles** : sujetsDepuisMatiere() ; qualifierSujet : délais de reprise et coordination Muse ; diffusionsFond() ; publierFond : réseau non éligible
+- **Instructions agent/LLM** : docs/referentiel/REFERENTIEL_EDITORIAL.md (P9)
+- **Tests** : `scripts/qa/test-apres-annonces.mjs`, `scripts/qa/test-pages-editoriales.mjs`
+- **Cycle** : testee_local · empreinte 66cb2527d992 (évaluée le 2026-12-26)
+
+### E4-SOCIAL-PAUSES (E4)
+
+- **Décision** (Arbitrages d’Adrien des 23/12 et 26/12/2026 (pauses), 2026-12-26) : Les 24/12, 25/12, 31/12 et 01/01 : aucune diffusion publique ni prise de contact ; découverte, maintenance, qualification, préparation, génération des médias, revue privée et mesure continuent. Un GO antérieur à une pause n’est pas annulé du seul fait de la pause : il conserve les protections de validité, de fraîcheur, de durée de vie et d’identité ; expiré, modifié ou obsolète, il est reproposé ; aucun rattrapage automatique de publication.
+- **Comportement attendu** : Jour de pause → aucune proposition sociale, aucun GO exécuté ; à la reprise, un GO encore valable suit le flux normal (recontrôle complet, espacement) ; un GO devenu obsolète est refermé pour ce motif, jamais pour la pause.
+- **Mode** : deterministe — contrôle pur, assertable par test
+- **Composants** : `scripts/lib/pauses-sociales.mjs`, `data/social-pauses.json`, `scripts/lib/relais-social.mjs`, `scripts/lib/relais-instagram.mjs`, `scripts/lib/relais-fond.mjs`
+- **Contrôles** : estJourDePause() ; NOTE_GO_PAUSE (trace, jamais invalidation)
+- **Instructions agent/LLM** : aucune concernée
+- **Tests** : `scripts/qa/test-apres-annonces.mjs`, `scripts/qa/test-relais-social.mjs`, `scripts/qa/test-relais-instagram.mjs`
+- **Cycle** : testee_local · empreinte e289cf11143e (évaluée le 2026-12-26)
 

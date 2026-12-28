@@ -150,19 +150,31 @@
       "url": "https://adavem40.fr/",
       "type": "service",
       "cadence": "hebdomadaire",
-      "emetteur": "ADAVEM JP40"
+      "emetteur": "ADAVEM JP40",
+      "suspendu": {
+       "depuis": "2026-12-23",
+       "motif": "domaine sans adresse IP (ENOTFOUND, constant depuis au moins le 07/11/2026) ; aucune adresse officielle de remplacement trouvée le 23/12/2026 (annuaires officiels : adavem40.fr ; domaine de messagerie adavemjp40.fr sans site servi). La fiche France Victimes reste suivie"
+      }
      },
      {
       "url": "https://adavem40.fr/adavem40",
       "type": "service",
       "cadence": "hebdomadaire",
-      "emetteur": "ADAVEM JP40"
+      "emetteur": "ADAVEM JP40",
+      "suspendu": {
+       "depuis": "2026-12-23",
+       "motif": "même domaine sans adresse IP (voir la page d’accueil)"
+      }
      },
      {
       "url": "https://adavem40.fr/contact",
       "type": "service",
       "cadence": "hebdomadaire",
-      "emetteur": "ADAVEM JP40"
+      "emetteur": "ADAVEM JP40",
+      "suspendu": {
+       "depuis": "2026-12-23",
+       "motif": "même domaine sans adresse IP (voir la page d’accueil)"
+      }
      },
      {
       "url": "https://www.france-victimes.fr/index.php/component/association/?id=67&view=fiche",
@@ -351,7 +363,11 @@
       "url": "https://www.pav75.fr/",
       "type": "service",
       "cadence": "hebdomadaire",
-      "emetteur": "Paris Aide aux Victimes"
+      "emetteur": "Paris Aide aux Victimes",
+      "suspendu": {
+       "depuis": "2026-12-23",
+       "motif": "HTTPS en panne côté serveur (ERR_SSL_TLSV1_ALERT_INTERNAL_ERROR, constant depuis au moins le 07/11/2026) ; jamais de repli en HTTP. À réactiver quand le HTTPS est rétabli. La fiche France Victimes reste suivie"
+      }
      },
      {
       "url": "https://www.france-victimes.fr/index.php/component/association/?id=17&view=fiche",
@@ -537,14 +553,22 @@
       "url": "https://www.metooecole.org/",
       "type": "service",
       "cadence": "hebdomadaire",
-      "emetteur": "Collectif MeTooEcole"
+      "emetteur": "Collectif MeTooEcole",
+      "suspendu": {
+       "depuis": "2026-12-23",
+       "motif": "le site refuse les lecteurs automatiques depuis l’infrastructure CI (BLOCAGE_ANTI_ROBOT, HTTP 403) : protection respectée, jamais contournée. Couverture conservée : compte Instagram (lecture quotidienne) et recherche presse quotidienne sur le collectif (scripts/watch-updates.mjs)"
+      }
      },
      {
       "url": "https://www.metooecole.org/plainte-collective/",
       "type": "service",
       "cadence": "hebdomadaire",
       "emetteur": "Collectif MeTooEcole",
-      "sans_date_publiee": true
+      "sans_date_publiee": true,
+      "suspendu": {
+       "depuis": "2026-12-23",
+       "motif": "même blocage anti-robot (voir la page d’accueil) ; mêmes canaux de veille"
+      }
      },
      {
       "url": "https://www.instagram.com/metooecole/",
@@ -730,7 +754,11 @@
       "url": "https://www.sosperiscolaire.fr/",
       "type": "service",
       "cadence": "hebdomadaire",
-      "emetteur": "SOS Périscolaire"
+      "emetteur": "SOS Périscolaire",
+      "suspendu": {
+       "depuis": "2026-12-23",
+       "motif": "application JavaScript : aucun texte lisible par le lecteur public (PAGE_VIDE, constant depuis au moins le 07/11/2026). Veille par le compte Instagram (lecture quotidienne)"
+      }
      },
      {
       "url": "https://www.instagram.com/sosperiscolaire/",

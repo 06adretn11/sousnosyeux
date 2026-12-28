@@ -84,7 +84,10 @@ export function construireSitemap(pages) {
 /** HTML d'une page générée dans `dir` (dossier de sortie du build) ; null si introuvable. */
 export function lireHtmlGenere(dir, pathname) {
   const rel = String(pathname ?? '').replace(/^\/+/, '');
-  const candidats = rel === '' || rel.endsWith('/') ? [join(dir, rel, 'index.html')] : [join(dir, rel, 'index.html'), join(dir, rel + '.html')];
+  // Astro annonce la page d'erreur sous « 404/ » mais l'écrit en 404.html : la lire pour qu'elle soit exclue par sa règle (noindex), pas par absence.
+  const candidats = rel === '' ? [join(dir, 'index.html')]
+    : rel.endsWith('/') ? [join(dir, rel, 'index.html'), join(dir, rel.slice(0, -1) + '.html')]
+    : [join(dir, rel, 'index.html'), join(dir, rel + '.html')];
   for (const f of candidats) if (existsSync(f)) return readFileSync(f, 'utf8');
   return null;
 }
@@ -101,7 +104,7 @@ export default function sitemapSny() {
         const { xml, urls, exclus } = construireSitemap(lues.filter((p) => p.html !== null));
         if (urls.length === 0) throw new Error('sitemap : aucune page indexable générée — build refusé plutôt que publier un sitemap vide');
         writeFileSync(join(sortie, 'sitemap.xml'), xml);
-        logger.info(`sitemap.xml : ${urls.length} URL ; exclues : ${exclus.length}${exclus.length ? ' (' + [...new Set(exclus.map((e) => e.raison))].join(', ') + ')' : ''}${manquantes.length ? ` ; HTML introuvable : ${manquantes.length}` : ''}`);
+        logger.info(`sitemap.xml : ${urls.length} URL ; exclues : ${exclus.length}${exclus.length ? ' (' + [...new Set(exclus.map((e) => e.raison))].join(', ') + ')' : ''}${manquantes.length ? ` ; HTML introuvable : ${manquantes.length} (${manquantes.map((p) => p.pathname || '/').join(', ')})` : ''}`);
       },
     },
   };

@@ -47,6 +47,14 @@ t('menu mobile : bouton natif aria-expanded / aria-controls, panneau fermé = hi
   assert.ok(/id="menu-mobile" hidden>/.test(layout) && (layout.match(/nav\.map\(/g) || []).length === 2, 'en-tête et panneau lisent le même tableau');
   assert.ok(/e\.key === 'Escape'/.test(layout) && /bouton\.focus\(\)/.test(layout));
 });
+t('navigation (22/12) : quatre parcours, secondaire dans le panneau, panneau borné et défilant, aucun bandeau social hors en-tête, aucun seuil dupliqué en JS', () => {
+  const principal = layout.slice(layout.indexOf('const nav = ['), layout.indexOf('];', layout.indexOf('const nav = [')));
+  assert.deepEqual([...principal.matchAll(/label: '([^']+)'/g)].map((m) => m[1]), ['Carte', 'Territoires', 'Parents', 'Comprendre']);
+  assert.ok(/navSecondaire\.map\(/.test(layout) && /class="menu-cta">Nous contacter/.test(layout), 'projet, méthode, mentions et contact dans le panneau');
+  assert.ok(/\.menu-mobile \{[^}]*max-height: calc\(100dvh[^}]*overflow-y: auto/.test(layout), 'panneau borné à l’écran, défilement interne');
+  assert.ok(!/social-bar/.test(layout), 'plus de bandeau social de 41 px sous l’en-tête');
+  assert.ok(!/matchMedia\(/.test(layout), 'le seuil compact/large vit seulement dans la CSS');
+});
 const fiche = readFileSync(new URL('../../web/src/components/FicheUnique.astro', import.meta.url), 'utf8').replace(/\r\n/g, '\n');
 t('fiche : le Déroulé précède « Paroles et réactions » (DOM et data-blocs)', () => {
   assert.ok(fiche.indexOf('aria-label="Déroulé"') < fiche.indexOf('aria-label="Paroles et réactions"'));

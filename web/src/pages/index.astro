@@ -316,12 +316,10 @@ function caseYear(c: typeof allCases[0]): string {
     const racine = document.documentElement;
     const bandeInfo = document.getElementById('info-band');
     const barreFiltres = document.getElementById('toolbar');
-    const bandeSociale = document.querySelector('.social-bar'); // écran étroit : liens réseaux sociaux sous l'en-tête (0 px quand masquée)
     const mesurerAuDessus = () => {
       if (!bandeInfo || !barreFiltres) return;
       const entete = parseFloat(getComputedStyle(racine).getPropertyValue('--header-h')) || 60;
-      const sociale = bandeSociale ? bandeSociale.getBoundingClientRect().height : 0;
-      racine.style.setProperty('--above-map-h', `${Math.ceil(entete + sociale + bandeInfo.getBoundingClientRect().height + barreFiltres.getBoundingClientRect().height)}px`);
+      racine.style.setProperty('--above-map-h', `${Math.ceil(entete + bandeInfo.getBoundingClientRect().height + barreFiltres.getBoundingClientRect().height)}px`);
     };
     mesurerAuDessus();
 
@@ -354,13 +352,11 @@ function caseYear(c: typeof allCases[0]): string {
       touchPitch: false,
       attributionControl: false,
     }); } catch (e) { console.warn('Carte non initialisée ; la liste reste utilisable.', e); return null; } })();
-    // La hauteur de la carte (et, sur mobile, celle de la page) dépend de cette mesure, avec ou sans carte : le H1 qui passe à la ligne, la bande sociale qui apparaît
-    // ou disparaît la font varier.
+    // La hauteur de la carte (et, sur mobile, celle de la page) dépend de cette mesure, avec ou sans carte : le H1 qui passe à la ligne la fait varier.
     if (bandeInfo && barreFiltres && 'ResizeObserver' in window) {
       const observateur = new ResizeObserver(() => { mesurerAuDessus(); if (map) map.resize(); });
       observateur.observe(bandeInfo);
       observateur.observe(barreFiltres);
-      if (bandeSociale) observateur.observe(bandeSociale);
     }
     // Hors du `if (map)` : openPopupForCase (portée du script) s'en sert.
     const popupMaxWidth = () => Math.min(320, window.innerWidth - 32) + 'px';
@@ -790,7 +786,7 @@ function caseYear(c: typeof allCases[0]): string {
        Le script la remplace par la hauteur MESURÉE (ResizeObserver) : le H1 peut occuper 1 à 3 lignes selon la largeur. */
     :root { --above-map-h: calc(var(--header-h) + 41px + 47px + 49px); }
 
-    /* Mobile : la carte prend toute la hauteur restante sous l'en-tête, la bande sociale, la bande d'info et les filtres (plancher 320 px sur les écrans bas) ;
+    /* Mobile : la carte prend toute la hauteur restante sous l'en-tête, la bande d'info et les filtres (plancher 320 px sur les écrans bas) ;
        la liste suit dans le flux normal de la page. */
     .map-layout { display: block; }
     .map-wrap {

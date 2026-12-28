@@ -201,6 +201,57 @@ await t('un document rattaché à une affaire est relu à chaque cycle (continui
   } finally { rmSync(dir, { recursive: true, force: true }); }
 });
 
+console.log('\n  ARBITRAGES DU 23/12/2026 — veille suspendue, liens morts');
+await t('page suspendue : aucune requête, compteur « SUSPENDU » (jamais ÉCHEC) ; une page en 404 non suspendue reste un ÉCHEC', async () => {
+  const { parcourirSources } = await import('../lib/sources-suivies.mjs');
+  const registre = { organismes: [{ id: 'o', nom: 'O', suivi: { pages: [] } }], pages: [
+    { url: 'https://o.example/service/', type: 'service', cadence: 'hebdomadaire', emetteur: 'O', organismes: ['o'], suspendu: { depuis: '2026-12-23', motif: 'HTTPS en panne' } },
+    { url: 'https://o.example/autre/', type: 'service', cadence: 'hebdomadaire', emetteur: 'O', organismes: ['o'] }] };
+  const lues = [];
+  const lire = async (url) => { lues.push(url); return { ok: false, url, statut_http: 404, motif: 'HTTP 404' }; };
+  const dir = mkdtempSync(join(tmpdir(), 'sny-susp-')); const m = memoireFichier(join(dir, 'm.json'));
+  try {
+    const r = await parcourirSources({ registre, memoire: m, fiches: FICHES, lire, lireRss: async () => ({ ok: false, items: [] }), maintenant: '2026-12-23T10:00:00Z' });
+    assert.deepEqual(lues, ['https://o.example/autre/'], 'la page suspendue n’est jamais lue');
+    assert.equal(r.pages.find((p) => p.url === 'https://o.example/service/').issue, 'SUSPENDU');
+    assert.match(r.pages.find((p) => p.url === 'https://o.example/service/').motif, /depuis le 2026-12-23 : HTTPS en panne/);
+    assert.equal(r.pages.find((p) => p.url === 'https://o.example/autre/').issue, 'ECHEC');
+  } finally { rmSync(dir, { recursive: true, force: true }); }
+});
+await t('document d’index en 404 : ÉCHEC au premier cycle, puis « LIEN_MORT » sans requête ; un document rattaché à une affaire reste relu (son retrait est une information)', async () => {
+  const { parcourirSources } = await import('../lib/sources-suivies.mjs');
+  const MORT = 'https://o.example/document-retire-du-site/', LIE = 'https://o.example/document-rattache-retire/';
+  const registre = { organismes: [{ id: 'o', nom: 'O', suivi: { pages: [] } }], pages: [{ url: 'https://o.example/index/', type: 'index', cadence: 'quotidienne', emetteur: 'O', organismes: ['o'] }] };
+  const lues = [];
+  const lire = async (url) => { lues.push(url); return url.endsWith('/index/')
+    ? { ok: true, url, url_finale: url, titre: 'I', corps: 'Index de test des publications de l’organisme, sans autre contenu que la liste des documents publiés ci-dessous.', liens: [{ url: MORT, titre: 'M' }, { url: LIE, titre: 'L' }] }
+    : { ok: false, url, statut_http: 404, motif: 'HTTP 404' }; };
+  const dir = mkdtempSync(join(tmpdir(), 'sny-mort-')); const m = memoireFichier(join(dir, 'm.json'));
+  m.noterSucces({ doc_key: cleDocument(LIE), resolution_method: 'SOURCE_SUIVIE/AFFAIRE', content_fingerprint: 'y', case_ids: ['T-11A'], maintenant: '2026-12-01T10:00:00Z' });
+  const cycle = (iso) => parcourirSources({ registre, memoire: m, fiches: FICHES, lire, lireRss: async () => ({ ok: false, items: [] }), maintenant: iso });
+  try {
+    const r1 = await cycle('2026-12-22T10:00:00Z');
+    assert.equal(r1.docs.find((d) => d.url === MORT).issue, 'ECHEC', 'un 404 isolé reste un échec visible');
+    lues.length = 0;
+    const r2 = await cycle('2026-12-23T10:00:00Z');
+    assert.equal(r2.docs.find((d) => d.url === MORT).issue, 'LIEN_MORT'); assert.ok(!lues.includes(MORT), 'plus aucune requête');
+    assert.equal(r2.docs.find((d) => d.url === LIE).issue, 'ECHEC'); assert.ok(lues.includes(LIE));
+    assert.equal(m.get(cleDocument(LIE)).content_fingerprint, 'y', 'dernier état réussi conservé');
+  } finally { rmSync(dir, { recursive: true, force: true }); }
+});
+await t('registre réel : 7 pages suspendues (ADAVEM ×3, PAV, MeTooEcole ×2, SOS Périscolaire), datées et motivées ; comptes Instagram et fiches France Victimes toujours suivis ; ressources éditoriales intactes', () => {
+  const reg = chargerRegistre(new URL('../../data/associations-watchlist.json', import.meta.url));
+  const susp = reg.pages.filter((p) => p.suspendu);
+  assert.deepEqual(susp.map((p) => p.url).sort(), ['https://adavem40.fr/', 'https://adavem40.fr/adavem40', 'https://adavem40.fr/contact', 'https://www.metooecole.org/',
+    'https://www.metooecole.org/plainte-collective/', 'https://www.pav75.fr/', 'https://www.sosperiscolaire.fr/'].sort());
+  assert.ok(susp.every((p) => /^\d{4}-\d\d-\d\d$/.test(p.suspendu.depuis) && p.suspendu.motif.length > 20));
+  for (const c of ['metooecole', 'sosperiscolaire']) assert.ok(reg.pages.some((p) => p.type === 'instagram' && p.compte === c && !p.suspendu), c);
+  assert.ok(reg.pages.filter((p) => /france-victimes\.fr/.test(p.url) && p.repli && !p.suspendu).length >= 2, 'replis France Victimes suivis');
+  assert.ok(!susp.some((p) => p.type === 'index'), 'aucun index suspendu (FCPE : seuls deux documents morts sortent de la veille)');
+  const ressources = readFileSync(new URL('../../data/pages-editoriales/paris.json', import.meta.url), 'utf8');
+  assert.ok(ressources.includes('metooecole.org'), 'la ressource éditoriale n’est pas retirée par la suspension de la veille');
+});
+
 console.log('\n  SORTIES');
 await t('message Telegram : information SANS bouton, attribuée, « aucun changement de la fiche », limite affichée', () => {
   const m = apercuInformation({ etablissement: 'École T', commune: 'Paris 11e', media: 'Association Test', publication_date: '2026-07-21', url: 'https://asso.example/a',

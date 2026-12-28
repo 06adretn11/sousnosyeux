@@ -245,6 +245,8 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           SNY_INSTAGRAM_AMORCAGE: ${{ vars.SNY_INSTAGRAM_AMORCAGE }}
+          # Contenus de fond « Après les annonces » : variable absente ou ≠ 1 ⇒ circuit inerte (il exige aussi la migration 036).
+          SNY_RELAIS_FOND: ${{ vars.SNY_RELAIS_FOND }}
         run: node scripts/diffuser-social.mjs --ecrire
       # Lu par la garde du passage suivant (nom de l'étape = MARQUEUR_RESTE de scripts/garde-passage.mjs) : un passage réussi qui laisse du travail en plan
       # (plafond d'envoi atteint, publication abandonnée, étape non bloquante en échec) rend le suivant complet, comme avant la garde.
