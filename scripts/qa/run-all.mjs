@@ -58,6 +58,11 @@ export const ETAPES = [
     bloquant: true,
   },
   {
+    nom: 'Angle mort institutionnel (audit du 23/12) — requête institutionnelle bornée, repli des affaires anonymes, vocabulaire fermé, digest des écartés sans nom',
+    script: 'scripts/qa/test-angle-mort-institutionnel.mjs',
+    bloquant: true,
+  },
+  {
     nom: 'Sens des actes — négation, portée, rappel (« n’a pas été mis en examen » n’est pas une mise en examen)',
     script: 'scripts/qa/test-negation-actes.mjs',
     bloquant: true,
@@ -380,6 +385,11 @@ export const ETAPES = [
   {
     nom: 'Chronologie des fiches — repère temporel (date d’événement ≠ date de publication), ordre croissant du Déroulé, des Paroles et des Sources, couverture du corpus, aucune perte (`--dist web/dist` : HTML produit)',
     script: 'scripts/qa/test-chronologie.mjs',
+    bloquant: true,
+  },
+  {
+    nom: 'Couverture en fiches — affaire de la carte sans fiche : rattrapage éligible quel que soit l’âge des sources (fraîcheur ≠ éligibilité), plafond 1/24 h, refus et désaccords d’état jamais en boucle, constat au rapport hebdomadaire, aucun lien vers une fiche non générée',
+    script: 'scripts/qa/test-couverture-fiches.mjs',
     bloquant: true,
   },
   {

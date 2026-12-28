@@ -1009,6 +1009,12 @@
       "type": "document",
       "cadence": "hebdomadaire",
       "emetteur": "Ville de Tarnos"
+     },
+     {
+      "url": "https://www.ville-tarnos.fr/actualites/communique/",
+      "type": "document",
+      "cadence": "hebdomadaire",
+      "emetteur": "Ville de Tarnos"
      }
     ]
    },

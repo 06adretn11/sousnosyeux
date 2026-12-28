@@ -578,7 +578,10 @@ export function estLibelleGenerique(etab, commune) {
 // Rôles trop génériques pour fonder une requête de repli (« bordeaux autre », « saint valery en caux tiers ») : une requête absurde ne trouve rien ou trouve du bruit.
 const ROLES_GENERIQUES = ['scolaire', 'public', 'prive', 'autre', 'autres', 'tiers', 'parent', 'parents', 'direction', 'personnel', 'agent', 'agents', 'salarie', 'salaries', 'inconnu', 'precise'];
 const TERME_AFFAIRE = /\b(?:enquete|garde a vue|mis(?:e|es)? en examen|condamn\w*|proces|plaintes?|suspendu\w*|suspension|interpell\w*|agressions?|violences?|soupcon\w*|accus\w*|tribunal|parquet|signalements?|ecroue\w*|relax\w*|poursuivi\w*|licenci\w*|detention)\b/;
-export function requetesVeille(c, { fenetreJours = 45 } = {}) {
+const TERME_REPONSE = /\b(?:mairie|maire|ville|municipal\w*|conseil municipal|elus?|parents?|familles?|reunion|mesures?|soutiens?|cellule|psycholog\w*|formation|controles?|enquete administrative|inspection|collectif|rassembl\w*|mobilis\w*)\b/;
+// Le SUJET exigé est un terme d'AFFAIRE (« école » + « parents » ramenait toute la vie scolaire de Bordeaux : 11 titres hors sujet sur un jour, mesuré le 26/12/2026).
+const TERME_SUJET = /\b(?:attouchements?|abus|pedocrimin\w*|sexuel\w*)\b/;
+export function requetesVeille(c, { fenetreJours = 45, now = Date.now() } = {}) {
   // Un établissement ANONYME (« Centre périscolaire de Charly (non nommé) », « École non nommée ») ne se
   // cherche pas entre guillemets : la phrase exacte n'existera dans aucun article, la requête ne ramène
   // rien et l'affaire n'est jamais surveillée. On cherche alors les mots du nom, sans la mention
@@ -609,7 +612,17 @@ export function requetesVeille(c, { fenetreJours = 45 } = {}) {
   // borné dans le temps ; la lecture de la page vérifie ensuite que l'établissement est bien nommé (sinon SANS_PREUVE, jamais rattaché).
   const roleMots = aplat(c.role_mis_en_cause || '').split(/[^a-z]+/).filter((m) => m.length >= 5 && !ROLES_GENERIQUES.includes(m)).join(' ');
   const repliCommune = commune && !/\d/.test(commune) && !/\b(?:paris|lyon|marseille)\b/.test(aplat(commune)) && roleMots ? `${racineCommune(commune)} ${roleMots} when:${fenetreJours}d` : null;
-  return { avant: `${base} (${bq})`, ouverte: `${base} when:${fenetreJours}d`, repli, repliCommune,
+  // REQUÊTE INSTITUTIONNELLE (audit Dot du 23/12/2026 : 5/5 évolutions judiciaires captées, 0/13 apports institutionnels). Les réponses de la mairie, réunions et mesures
+  // titrent sur la COMMUNE et la réponse (« la Ville de Tarnos annonce un fonds d'urgence… »), sans acte judiciaire ni nom d'école : aucune des requêtes ci-dessus ne les atteint.
+  // Réservée aux affaires ACTIVES (une source citée dans la fenêtre, comme `rechercheMaigre`) et aux communes sans arrondissement (même raison que le repli commune), bornée dans le temps.
+  // Ses résultats ne sont gardés que si leur TITRE nomme la commune, une réponse publique et le sujet (titreDeRepli, forme « institution »). Rien n'est établi par le titre.
+  const active = (c.sources || []).some((s) => s?.publication_date && now - Date.parse(s.publication_date) <= fenetreJours * 864e5 && Date.parse(s.publication_date) <= now);
+  const institutionnelle = active && commune && !/\d/.test(commune) && !/\b(?:paris|lyon|marseille)\b/.test(aplat(commune))
+    ? `${racineCommune(commune)} (mairie OR ville OR municipalité OR "conseil municipal" OR parents OR familles OR réunion OR mesures) (animateur OR périscolaire OR "centre de loisirs" OR école OR crèche) when:${fenetreJours}d` : null;
+  return { avant: `${base} (${bq})`, ouverte: `${base} when:${fenetreJours}d`, repli, repliCommune, institutionnelle,
+    // `anonyme` : sans nom distinctif, la requête « en avant » se réduit à la commune et ramène le bruit de toute la ville (FR-2026-0149 : 100 résultats, l'article
+    // de L'Observateur de Beauvais du 20/11 absent) ; la recherche n'est donc jamais « maigre » et le repli commune, seul ciblé, ne partait jamais.
+    anonyme: anonyme || libelleGenerique,
     repliCtx: { jetons, commune: racineCommune(commune), roleMots: roleMots.split(' ').filter(Boolean) } };
 }
 
@@ -640,6 +653,9 @@ export function titreDeRepli(titre, forme, ctx) {
   const commune = ctx?.commune && ` ${t.replace(/[^a-z0-9]+/g, ' ')} `.includes(` ${ctx.commune} `);
   // Le titre doit en outre DIRE une affaire (enquête, suspension, mis en examen…) : « Les animateurs de Courbevoie en grève » ou « Courbevoie : un animateur recrute » ne sont pas la même affaire.
   if (forme === 'commune') return !!commune && (ctx.roleMots || []).some((m) => t.includes(m)) && TERME_AFFAIRE.test(t);
+  // Forme « institution » : la commune, une RÉPONSE PUBLIQUE (mairie, ville, conseil, parents, familles, réunion, mesures, soutien…) et le SUJET (terme d'affaire).
+  // « Beauvais : la ville rouvre son marché de Noël » n'a pas le sujet ; « À Courbevoie, l'angoisse des parents après la suspension d'un animateur » a les trois.
+  if (forme === 'institution') return !!commune && TERME_REPONSE.test(t) && (TERME_AFFAIRE.test(t) || TERME_SUJET.test(t));
   const jetons = ctx?.jetons || [];
   if (!jetons.length) return false;
   const presents = jetons.filter((j) => t.includes(j)).length;

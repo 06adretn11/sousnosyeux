@@ -37,10 +37,12 @@ const MESURES = [
   ['suspension_agent', /\b(suspendu\w*|suspension|mis(?:e)? a pied|ecarte\w*(?:\s+[^\s.]+){0,4}\s+(?:de\s+)?(?:ses|son)\s+(?:fonctions?|poste))\b/],
   // « plan d'action » seulement quand la source le dit ; un simple renforcement de l'encadrement est une mesure plus étroite (libellé qui ne grossit pas la source).
   ['plan_action_encadrement', /plan d'action/],
-  ['renforcement_encadrement', /^(?!.*plan d'action).*(?:renforc\w+\s+(?:de\s+)?(?:l'|les\s+)?(?:encadrement|controles?|recrutements?)|taux d'encadrement|binomes?|double encadrement|recrut\w+\s+(?:de\s+)?(?:nouveaux\s+)?animateurs?)/],
+  ['renforcement_encadrement', /^(?!.*plan d'action).*(?:renforc\w+\s+(?:de\s+|des\s+)?(?:l'|les\s+)?(?:encadrement|controles?|recrutements?)|taux d'encadrement|binomes?|double encadrement|recrut\w+\s+(?:de\s+)?(?:nouveaux\s+)?animateurs?)/],
   ['controle_inspection', /\b(inspection|inspecteurs?|audit|controle administratif|enquete administrative|mission d'inspection)\b/],
   ['fermeture_structure', /\bferm\w+\b(?=[^.]{0,60}\b(?:centre|accueil|ecole|structure|creche|periscolaire)\b)|\bfermeture\b/],
-  ['information_familles', /reunion d'information|information (?:aux|des) (?:familles|parents)|temps d'echange[^.]{0,80}\bparents\b|cellule d'ecoute|cellule psychologique|accompagnement psychologique|soutien psychologique/],
+  // Pluriels et formes municipales réelles (audit des apports institutionnels du 26/12/2026 : « des soutiens psychologiques mis en place », « cellule d'urgence médico-psychologique »,
+  // « les familles … ont été reçues individuellement ») : même mesure, même libellé fermé, rien d'élargi au judiciaire.
+  ['information_familles', /reunion d'information|information (?:aux|des) (?:familles|parents)|temps d'echange[^.]{0,80}\bparents\b|cellules? d'ecoute|cellules? (?:d'urgence\s+)?(?:medico-)?psychologiques?|accompagnements? psychologiques?|soutiens? psychologiques?|\bfamilles\b[^.]{0,100}\bont ete recues\b/],
   // Mesures de collectivité (cas Villeurbanne, 15/10/2026) : jusqu'ici invisibles parce que seul l'audit / l'inspection était reconnu.
   ['commission_independante', /commission independante/],
   ['plan_formation', /plan de formation|formations?\b[^.]{0,60}\b(?:agents|managers|personnels?|animateurs)\b|\bformer\b[^.]{0,40}\b(?:agents|personnels?|animateurs)\b/],
