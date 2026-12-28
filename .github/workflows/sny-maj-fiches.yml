@@ -62,6 +62,8 @@ jobs:
       SNY_DIFFUSION_ACTIVE: ${{ vars.SNY_DIFFUSION_ACTIVE }}
       SNY_DIFFUSION_MODE: ${{ vars.SNY_DIFFUSION_MODE }}
       SNY_DIFFUSION_DEPUIS: ${{ vars.SNY_DIFFUSION_DEPUIS }}
+      # Rattrapage des premières fiches (23/12) : actif par défaut, 1 affaire par 24 h ; « 0 » le suspend (la relance par « case » reste possible).
+      SNY_RATTRAPAGE_FICHES: ${{ vars.SNY_RATTRAPAGE_FICHES }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
@@ -72,6 +74,8 @@ jobs:
       # Le modèle n'est appelé que s'il y a une affaire retenue (sinon : une requête SQL). Les logs n'affichent jamais titres ni URL d'articles (dépôt public).
       # PREMIÈRE fiche des nouveautés que le relais social attend (événements ≥ T0 sans fiche approuvée, source < 7 jours) : sans elle le relais ne peut pas avancer.
       # Inerte si le relais n'est pas en mode REVIEW. Aucune publication : la proposition « APPROUVER LA FICHE » attend le clic de l'éditeur.
+      # + RATTRAPAGE (23/12) : affaire de la carte sans fiche, ni HOLD ni réserve écrite (data/premieres-fiches-reserves.json), quel que soit l'âge de ses sources ;
+      #   1 par 24 h, indépendant du relais ; « case » seul (sans designee) relance UNE affaire éligible, refus et réserves respectés.
       - name: Proposer les premières fiches des nouveautés du relais (aucune publication)
         id: premieres
         if: ${{ inputs.enrichir != true && inputs.regenerer != true }}

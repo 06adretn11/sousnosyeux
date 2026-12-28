@@ -794,6 +794,7 @@ if (SOURCES_SUIVIES) {
 }
 
 // ARCHIVE MUSE : même règle — la panne de cette étape (fichier absent, en retard, invalide, dépôt inaccessible, original illisible) est DITE par un motif et le cycle continue.
+let finMuse = null;   // mémoire Muse + clôture du rattrapage : appelée après la boucle par affaire (voir etapeMuseInbox)
 if (MUSE_INBOX) {
   try { await etapeMuseInbox(); }
   catch (e) { F.muse_inbox = { erreur: String(e?.name || 'Error').slice(0, 40) }; console.error(`  ! archive Muse : étape interrompue (${e?.name || 'erreur'}) — maintenance des affaires poursuivie`); }
@@ -865,18 +866,26 @@ async function etapeMuseInbox() {
   const ctx = { fiches: fichesMuse, parId: new Map(fichesMuse.map((f) => [f.case_id, f])), comptes: M.indexComptes(registre), dry: DRY, vusCycle: new Map(), maintenant };
   const signaux = await M.traiterFichiers({ enregs, ctx, ports });
   const R = M.rapportMuse({ enregs, signaux, dry: DRY });
-  if (!DRY) R.memoire_ecriture = await memoire.ecrire();
   // État du passage consigné une fois par jour (clé/valeur existante discovery_etat, Neon déjà réveillé par l'étape) : lu par le rapport du lundi.
   if (!DRY) {
     const jourEtat = new Date().toISOString().slice(0, 10);
     try { await sql`insert into discovery_etat (cle, valeur) values (${`muse:etat:${jourEtat}`}, ${`${R.etat}:lus=${R.signaux.length}:pistes=${R.pistes}:veilles=${R.veilles}`}) on conflict (cle) do update set valeur = excluded.valeur`; }
     catch { console.error('  ! archive Muse : état du passage non consigné'); }
   }
-  // Rattrapage consigné seulement si TOUT a été lu et traité : un fichier en panne ou une piste non écrite le laisse ouvert (relu au passage suivant).
-  if (!DRY && museRattrapage && R.etat !== 'DEFAUT_RACCORDEMENT') {
-    try { await sql`insert into discovery_etat (cle, valeur) values (${`muse:rattrapage:${museRattrapage}`}, ${new Date().toISOString().slice(0, 10)}) on conflict (cle) do nothing`; console.log(`  Archive Muse : rattrapage depuis le ${museRattrapage} consigné — fenêtre nominale dès le prochain passage`); }
-    catch { console.error('  ! archive Muse : rattrapage non consigné (relu au passage suivant)'); }
-  }
+  // DURABILITÉ (contre-expertise du 27/12) : les signaux remis à la veille ne sont instruits que par la BOUCLE PAR AFFAIRE, plus bas. La mémoire des
+  // permaliens et la clôture du rattrapage sont donc écrites APRÈS cette boucle (finMuse) : un cycle interrompu entre-temps n'a rien mémorisé, et tout est
+  // relu au passage suivant (pistes : on conflict do nothing ; propositions : déjà présentes ; veille : réinjectée) — jamais « vu » sans avoir été instruit.
+  finMuse = async () => {
+    // --case : la boucle n'instruit qu'UNE affaire ; les signaux remis aux autres ne seraient jamais instruits — rien n'est mémorisé.
+    if (DRY || ONLY) return;
+    try { R.memoire_ecriture = await memoire.ecrire(); }
+    catch { console.error('  ! archive Muse : mémoire non écrite (publications relues au passage suivant)'); return; }
+    // Rattrapage consigné seulement sans INCIDENT TECHNIQUE (M.rattrapageConsignable) : un fichier en panne, une exception ou une piste non écrite le laisse ouvert.
+    if (museRattrapage && M.rattrapageConsignable(R.etat)) {
+      try { await sql`insert into discovery_etat (cle, valeur) values (${`muse:rattrapage:${museRattrapage}`}, ${new Date().toISOString().slice(0, 10)}) on conflict (cle) do nothing`; console.log(`  Archive Muse : rattrapage depuis le ${museRattrapage} consigné — fenêtre nominale dès le prochain passage`); }
+      catch { console.error('  ! archive Muse : rattrapage non consigné (relu au passage suivant)'); }
+    }
+  };
   F.muse_inbox = { version: R.version, fichiers: R.fichiers.map((f) => ({ chemin: f.chemin, commit: f.commit, sha256: f.sha256, resultat: f.resultat, motif: f.motif, statut_collecte: f.statut_collecte, comptes_inaccessibles: f.comptes_inaccessibles, corrections: f.corrections })), signaux: R.signaux.length, par_destination: R.par_destination,
     corrections_a_reexaminer: R.corrections_a_reexaminer, propositions_nouvelles: R.propositions_nouvelles, propositions_deja_presentes: R.propositions_deja_presentes, propositions_a_ecrire: R.propositions_a_ecrire, etat: R.etat, pistes: R.pistes, veilles: R.veilles };
   detail.push({ muse_inbox: R });
@@ -1388,6 +1397,9 @@ for (const r of rapport.results) {
       candidats: candidats.length, sorties });
   }
 }
+
+// Archive Muse : mémoire des permaliens et clôture du rattrapage, une fois les signaux remis à la veille instruits par la boucle ci-dessus.
+if (finMuse) await finMuse();
 
 // --- sortie -----------------------------------------------------------
 const duree = Date.now() - t0;
