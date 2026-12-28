@@ -37,6 +37,7 @@ export const ROUTES = Object.freeze([
 ]);
 
 import { STRUCTURES, FAITS, MINEURS } from './capteurs.mjs';
+import { MESURE_ALT } from './stade-judiciaire.mjs';
 
 // ---------------------------------------------------------------------
 // Normalisation
@@ -65,6 +66,9 @@ const ACTES = [
   // « classée sans suite » (féminin) et « non lieu » (sans trait d'union) n'étaient pas reconnus (audit du 21/11/2026).
   ['VERDICT_RELAXE', 5, /\b(?:relax\w*|acquitt\w*|non[- ]lieu|classe(?:e|es|s)? sans suite|classement sans suite)\b/],
   ['VERDICT_CONDAMNATION', 5, /\b(?:condamn\w*|ecop\w*|reclusion criminelle)\b/],
+  // Alternative aux poursuites (28/12/2026) : nature propre, ni relaxe ni condamnation. Le titre ne fait que ROUTER ; la clôture après exécution
+  // est exigée à la qualification (lib/stade-judiciaire.stadeEtabli). Présente, elle retire relaxe et condamnation du même texte (actes()).
+  ['VERDICT_ALTERNATIVE', 5, MESURE_ALT],
   // Deux actes distincts : la demande n'est pas la mesure.
   ['DEMANDE_LIBERTE', 3, /\bdemand\w*\s+(?:sa\s+|une\s+|de\s+|la\s+)?(?:remise en liberte|mise en liberte|liberation)\b/],
   ['REMISE_LIBERTE', 3, /\b(?:remise en liberte|remis(?:e|es)? en liberte|remettre en liberte|liberee?s?(?!\s+(?:de|d')\s*(?:ses|son|sa|leurs|la|l'|le|les|des|cette|ce)\b))\b/],
@@ -195,6 +199,8 @@ export function actes(texte) {
   if (set.has('REQUISITION') && (set.has('VERDICT_CONDAMNATION') || set.has('VERDICT_RELAXE'))) set.delete('REQUISITION');
   // RENVOI est plus précis qu'AUDIENCE.
   if (set.has('RENVOI')) set.delete('AUDIENCE');
+  // « classée sans suite après une contribution citoyenne » : alternative, jamais relaxe ni condamnation.
+  if (set.has('VERDICT_ALTERNATIVE')) { set.delete('VERDICT_RELAXE'); set.delete('VERDICT_CONDAMNATION'); set.delete('PEINE_NON_QUALIFIEE'); }
   return ACTES.map(([a]) => a).filter((a) => set.has(a));
 }
 
@@ -327,7 +333,7 @@ const ROMAINS_ARR = { 1: 'i', 2: 'ii', 3: 'iii', 4: 'iv', 5: 'v', 6: 'vi', 7: 'v
   12: 'xii', 13: 'xiii', 14: 'xiv', 15: 'xv', 16: 'xvi', 17: 'xvii', 18: 'xviii', 19: 'xix', 20: 'xx' };
 const RE_REFERENCE =/\b(?:apres|aussi|comme|depuis|contrairement|similaire|lie|liee|echo)\b/;
 // Un titre de synthèse qui porte un acte décisif peut porter la nouvelle : il continue.
-const ACTES_DECISIFS = new Set(['APPEL_FORME', 'VERDICT_RELAXE', 'VERDICT_CONDAMNATION', 'MISE_EN_EXAMEN', 'ECROU', 'REMISE_LIBERTE', 'PEINE_NON_QUALIFIEE']);
+const ACTES_DECISIFS = new Set(['APPEL_FORME', 'VERDICT_RELAXE', 'VERDICT_CONDAMNATION', 'VERDICT_ALTERNATIVE', 'MISE_EN_EXAMEN', 'ECROU', 'REMISE_LIBERTE', 'PEINE_NON_QUALIFIEE']);
 const contient = (txtMots, phrase) => txtMots.includes(phrase);
 
 // ---------------------------------------------------------------------
@@ -527,14 +533,14 @@ export function memoireFaitEcran(memo, claim, { exigeVersion = null } = {}) {
 // ---------------------------------------------------------------------
 const TYPE_EVENT = {
   APPEL_FORME: ['voie_de_recours'],
-  VERDICT_CONDAMNATION: ['décision'], VERDICT_RELAXE: ['décision'],
+  VERDICT_CONDAMNATION: ['décision'], VERDICT_RELAXE: ['décision'], VERDICT_ALTERNATIVE: ['décision'],
   MISE_EN_EXAMEN: ['mise_en_examen'], ECROU: ['mise_en_examen', 'mesure_procédurale'],
   REMISE_LIBERTE: ['mesure_procédurale'], DEMANDE_LIBERTE: ['mesure_procédurale'],
   INTERPELLATION: ['garde_à_vue'], SUSPENSION: ['suspension'],
   PLAINTE: ['plainte'], ENQUETE: ['enquête'], AUDIENCE: ['audience'], RENVOI: ['audience'],
   REQUISITION: ['audience'], DELIBERE: ['délibéré'],
 };
-const STATUT_ACTE = { VERDICT_CONDAMNATION: /^condamnation/, VERDICT_RELAXE: /^relaxe/ };
+const STATUT_ACTE = { VERDICT_CONDAMNATION: /^condamnation/, VERDICT_RELAXE: /^relaxe/, VERDICT_ALTERNATIVE: /^alternative/ };
 
 /**
  * Un événement validé correspond-il au claim ? Même affaire, même type
@@ -648,7 +654,7 @@ export function titreDeRepli(titre, forme, ctx) {
 }
 
 const MOTS_ACTE = {
-  APPEL_FORME: 'parquet fait appel', VERDICT_RELAXE: 'relaxe', VERDICT_CONDAMNATION: 'condamné',
+  APPEL_FORME: 'parquet fait appel', VERDICT_RELAXE: 'relaxe', VERDICT_CONDAMNATION: 'condamné', VERDICT_ALTERNATIVE: 'alternative aux poursuites',
   REQUISITION: 'requis', DELIBERE: 'délibéré', RENVOI: 'renvoyé tribunal', AUDIENCE: 'procès',
   MISE_EN_EXAMEN: 'mis en examen', ECROU: 'détention provisoire', REMISE_LIBERTE: 'remise en liberté',
   DEMANDE_LIBERTE: 'demande remise en liberté', INTERPELLATION: 'garde à vue', SUSPENSION: 'suspendu',

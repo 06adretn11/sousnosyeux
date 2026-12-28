@@ -80,3 +80,37 @@ export function preparer(texte) {
   }
   return { ok: refus.length === 0, instructions, refus, resume };
 }
+
+// ---------------------------------------------------------------------
+// ÉTAT ATTENDU (28/12/2026) — déclaré en commentaire dans la migration, vérifié AVANT et APRÈS par appliquer-correction :
+//   -- @attendu avant: statut = relaxe / non-lieu / classement
+//   -- @attendu apres: statut = alternative aux poursuites
+//   -- @attendu enum apres: alternative aux poursuites
+// Un UPDATE qui touche 0 ligne laisse l'état inchangé : l'assertion « après », exécutée DANS la transaction, la fait échouer (annulée).
+// Champs admis : ceux relevés par appliquer-correction.etat(), sur des colonnes de `cases` (liste fermée ; rien d'autre n'est interpolé).
+// ---------------------------------------------------------------------
+export const COLONNES_ATTENDU = Object.freeze({ statut: 'statut_judiciaire::text', publication: 'publication_status::text', commune: 'commune',
+  role: 'role_mis_en_cause::text', type_affaire: 'type_affaire::text', faits: 'statut_des_faits::text', enfants: 'enfants_concernes_public::text' });
+const RE_ATTENDU = /^\s*--\s*@attendu\s+(avant|apres)\s*:\s*([a-z_]+)\s*=\s*(.+?)\s*$/;
+const RE_ATTENDU_ENUM = /^\s*--\s*@attendu\s+enum\s+apres\s*:\s*(.+?)\s*$/;
+/** → { ok, avant:[{champ,valeur}], apres:[…], enumApres:[valeur], refus[] }. Un champ hors liste est un refus (fail closed). */
+export function attendus(texte) {
+  const out = { avant: [], apres: [], enumApres: [], refus: [] };
+  for (const ligne of String(texte).split(/\r?\n/)) {
+    const e = RE_ATTENDU_ENUM.exec(ligne);
+    if (e) { out.enumApres.push(e[1]); continue; }
+    const m = RE_ATTENDU.exec(ligne);
+    if (!m) { if (/@attendu/.test(ligne)) out.refus.push(`déclaration @attendu illisible : ${ligne.trim().slice(0, 80)}`); continue; }
+    if (!COLONNES_ATTENDU[m[2]]) { out.refus.push(`champ @attendu non admis : ${m[2]}`); continue; }
+    out[m[1]].push({ champ: m[2], valeur: m[3] });
+  }
+  return { ok: out.refus.length === 0, ...out };
+}
+/** Écarts entre un état relevé ({statut, publication…}) et une liste d'attendus. [] = conforme. */
+export const ecartsAttendus = (etat, liste) => (liste || []).filter((a) => String(etat?.[a.champ] ?? '') !== a.valeur)
+  .map((a) => `${a.champ} : attendu « ${a.valeur} », relevé « ${etat?.[a.champ] ?? '(absent)'} »`);
+/** Valeurs d'enum attendues absentes de enum_range (texte « {a,"b c"} »). */
+export const enumManquantes = (range, valeurs) => {
+  const lues = String(range || '').replace(/^\{|\}$/g, '').match(/"(?:[^"\\]|\\.)*"|[^,]+/g)?.map((v) => v.replace(/^"|"$/g, '')) ?? [];
+  return (valeurs || []).filter((v) => !lues.includes(v));
+};

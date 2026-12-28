@@ -17,5 +17,6 @@ alter type statut_judiciaire add value if not exists 'alternative aux poursuites
 
 select enum_range(null::statut_judiciaire)::text as valeurs;
 
--- Contrôle attendu : la liste se termine par « alternative aux poursuites ».
+-- Contrôle attendu : la liste se termine par « alternative aux poursuites ». Vérifié par appliquer-correction APRÈS validation (échec sinon) :
+-- @attendu enum apres: alternative aux poursuites
 -- ROLLBACK : aucun retrait de valeur d'enum n'est possible sans recréer le type ; la valeur inutilisée est inerte.

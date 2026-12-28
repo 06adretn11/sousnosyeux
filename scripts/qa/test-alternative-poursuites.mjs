@@ -5,8 +5,11 @@
 // Aucun réseau, aucune base. Usage : node scripts/qa/test-alternative-poursuites.mjs
 // =====================================================================
 import { readFileSync } from 'node:fs';
-import { preparer, jugerInstruction, valeurStatutAjoutee } from '../lib/correction-donnees.mjs';
-import { STADES_PUBLIABLES } from '../lib/stade-judiciaire.mjs';
+import { preparer, jugerInstruction, valeurStatutAjoutee, attendus, ecartsAttendus, enumManquantes } from '../lib/correction-donnees.mjs';
+import { STADES_PUBLIABLES, stadeEtabli, stadeCite, issueIncompatible } from '../lib/stade-judiciaire.mjs';
+import { classer } from '../lib/appliquer-contrat.mjs';
+import { actes } from '../lib/routage-veille.mjs';
+import { ETABLIT, proposable } from '../lib/pont-etat.mjs';
 import { STATUTS } from './lib/rules.mjs';
 import { composerEnrichissement } from '../lib/enrichissement.mjs';
 import { hashDossier } from '../lib/fiche-page.mjs';
@@ -68,8 +71,66 @@ if (d) {
   }
 }
 
-// ---- Régénération automatique : bloquée pour ce statut (fail closed) ----
-verifie('fiche-composer : une carte « alternative aux poursuites » bloque la régénération automatique (ETAT_NON_ETAYE)', /carte === 'alternative aux poursuites'\) bloque\('ETAT_NON_ETAYE'/.test(lire('scripts/lib/fiche-composer.mjs')));
+// ---- Preuve : la NATURE de l'issue, pas son rang (correctif 28/12/2026) ----
+const ALT_CLOSE = "Selon le parquet de Vesoul, la procédure a été clôturée le 28 janvier 2026 après le paiement d'une contribution citoyenne.";
+const ALT_CLASSEE = "L'affaire a été classée sans suite après l'exécution d'un rappel à la loi, indique le procureur.";
+const ALT_PROPOSEE = "Le parquet a proposé une composition pénale au mis en cause.";
+const ALT_EN_COURS = "Une contribution citoyenne est en cours d'exécution, selon le parquet.";
+const ALT_ENVISAGEE = "Le procureur envisage un rappel à la loi.";
+const RELAXE = "Le tribunal correctionnel a relaxé l'animateur.";
+const CLASSEMENT = "L'affaire a été classée sans suite par le parquet pour infraction insuffisamment caractérisée.";
+const CONDAMNE = "L'animateur a été condamné à un an de prison avec sursis par le tribunal correctionnel.";
+verifie('alternative close après exécution (contribution citoyenne, rappel à la loi) → établie', stadeEtabli(A, [ALT_CLOSE]).ok && stadeEtabli(A, [ALT_CLASSEE]).ok);
+verifie('mesure proposée / en cours d’exécution / envisagée → alternative NON établie (le nom de la mesure ne prouve pas la clôture)',
+  !stadeEtabli(A, [ALT_PROPOSEE]).ok && !stadeEtabli(A, [ALT_EN_COURS]).ok && !stadeEtabli(A, [ALT_ENVISAGEE]).ok);
+verifie('relaxe, classement simple, condamnation → ne prouvent PAS une alternative (issue incompatible)',
+  [RELAXE, CLASSEMENT, CONDAMNE].every((c) => { const r = stadeEtabli(A, [c]); return !r.ok && /incompatible/.test(r.raison); }));
+verifie('réciproque : une alternative close ne prouve ni relaxe ni condamnation (« classée sans suite après… » n’est pas une relaxe)',
+  !stadeEtabli('relaxe / non-lieu / classement', [ALT_CLASSEE]).ok && !stadeEtabli('relaxe / non-lieu / classement', [ALT_CLOSE]).ok && !stadeEtabli('condamnation non définitive', [ALT_CLOSE]).ok);
+verifie('relaxe ≠ condamnation (avant : même rang, acceptées l’une pour l’autre)', !stadeEtabli('relaxe / non-lieu / classement', [CONDAMNE]).ok && !stadeEtabli('condamnation non définitive', [RELAXE]).ok);
+verifie('non-régression : relaxe, classement, condamnation restent établis par leur marqueur ; stades ≤ procès inchangés',
+  stadeEtabli('relaxe / non-lieu / classement', [RELAXE]).ok && stadeEtabli('relaxe / non-lieu / classement', [CLASSEMENT]).ok && stadeEtabli('condamnation non définitive', [CONDAMNE]).ok
+  && stadeEtabli('condamnation définitive', [CONDAMNE]).ok && stadeEtabli('procès', [CONDAMNE]).ok && stadeEtabli('mise en examen', ["Il a été mis en examen."]).ok && !stadeEtabli('mise en examen', [ALT_PROPOSEE]).ok);
+verifie('stadeCite sur une citation d’alternative close → « alternative aux poursuites » (rapprocher-publier, messages Discovery)', stadeCite([ALT_CLASSEE]) === A && stadeCite([ALT_PROPOSEE]) === null);
+verifie('garde de changement d’état : alternative sans clôture refusée ; relaxe proposée sur preuve d’alternative refusée ; condamnation sans le mot « condamné » NON durcie',
+  !!issueIncompatible(A, [ALT_PROPOSEE]) && issueIncompatible(A, [ALT_CLOSE]) === null && !!issueIncompatible('relaxe / non-lieu / classement', [ALT_CLASSEE])
+  && issueIncompatible('condamnation non définitive', ["Il a écopé de deux ans de prison avec sursis."]) === null);
+const contratAlt = classer({ aa: 'STATE_CHANGE', ap: A, av: 'enquête', courant: 'enquête', article_id: 'a', case_id: 'X', facts: [{ resulting_state: A, event_type: 'décision', evidence: [ALT_PROPOSEE] }] }, new Set());
+const contratRelaxe = classer({ aa: 'STATE_CHANGE', ap: 'relaxe / non-lieu / classement', av: 'enquête', courant: 'enquête', article_id: 'a', case_id: 'X', facts: [{ resulting_state: 'relaxe / non-lieu / classement', event_type: 'décision', evidence: [ALT_CLASSEE] }] }, new Set());
+const contratOk = classer({ aa: 'STATE_CHANGE', ap: A, av: 'enquête', courant: 'enquête', article_id: 'a', case_id: 'X', facts: [{ resulting_state: A, event_type: 'décision', evidence: [ALT_CLOSE] }] }, new Set());
+verifie('contrat AUTO_APPLICABLE : mesure proposée ⇒ non automatique ; relaxe sur preuve d’alternative ⇒ non automatique ; clôture citée ⇒ automatique', !contratAlt.auto && !contratRelaxe.auto && contratOk.auto, JSON.stringify([contratAlt.raisons, contratRelaxe.raisons, contratOk.raisons]));
+
+// ---- Compréhension de source, veille, pont fiche → carte ----
+const v2 = lire('scripts/lib/source-understanding-contract.mjs'), v1 = lire('scripts/lib/comprendre-source.mjs');
+verifie('contrats v1 et v2 : valeur dans l’énumération + règle « close après exécution, sinon AMBIGUOUS, ni relaxe ni condamnation »',
+  [v1, v2].every((s) => s.includes('"relaxe / non-lieu / classement" | "alternative aux poursuites" | null') && /CLOSE APRÈS EXÉCUTION/.test(s) && /AMBIGUOUS/.test(s)));
+verifie('routage de veille : acte VERDICT_ALTERNATIVE ; « classée sans suite après un rappel à la loi » n’est routé ni en relaxe ni en condamnation',
+  actes("Affaire classée sans suite après un rappel à la loi").includes('VERDICT_ALTERNATIVE') && !actes("Affaire classée sans suite après un rappel à la loi").includes('VERDICT_RELAXE')
+  && actes("L'animateur relaxé par le tribunal").includes('VERDICT_RELAXE'));
+const wu = lire('scripts/watch-updates.mjs');
+verifie('watch-updates : termes d’alternative + hiérarchie ; un titre d’alternative ne suggère ni relaxe ni condamnation', /'contribution citoyenne':\s+'alternative aux poursuites'/.test(wu) && /'relaxe \/ non-lieu \/ classement', 'alternative aux poursuites',/.test(wu) && /if \(alt && \(statut === 'condamnation'/.test(wu));
+verifie('pont fiche → carte : l’alternative est proposable sur citation de clôture après exécution ; une phrase d’alternative n’établit pas la relaxe',
+  proposable(A) && ETABLIT[A].test(ALT_CLOSE) && !ETABLIT[A].test(ALT_PROPOSEE) && !ETABLIT['relaxe / non-lieu / classement'].test(ALT_CLASSEE) && ETABLIT['relaxe / non-lieu / classement'].test(RELAXE));
+
+// ---- Régénération : plus de blocage permanent ; l'état est conservé s'il est cité, les procédures distinctes restent gardées ----
+const fc = lire('scripts/lib/fiche-composer.mjs');
+verifie('fiche-composer : plus de blocage permanent de la carte « alternative aux poursuites »', !/carte === 'alternative aux poursuites'\) bloque/.test(fc));
+verifie('fiche-composer : un classement dont la citation établit l’alternative close devient l’issue « alternative » (état conservé, bloc slate, « Procédure close sans jugement »)',
+  /stadeEtabli\('alternative aux poursuites', \[i\.citation\]\)\.ok \? \{ \.\.\.i, nature: 'alternative' \}/.test(fc) && /issue\.nature === 'alternative' \? 'alternative aux poursuites'/.test(fc) && /titre: 'Procédure close sans jugement'/.test(fc));
+verifie('fiche-composer : garde R5 générique conservée (relaxe/condamnation lue à la place = même rang ⇒ ETAT_CARTE_PERIME_OU_CONTREDIT ; sans issue ⇒ ETAT_NON_ETAYE)',
+  /même rang : contradiction à trancher/.test(fc) && /bloque\('ETAT_NON_ETAYE', `La carte affiche « \$\{carte\} » ; les sources lues n’établissent que/.test(fc));
+
+// ---- Migrations : état attendu vérifié avant / après, UPDATE à 0 ligne refusé ----
+const a39 = attendus(lire('supabase/migrations/039_fr_2026_0155_alternative_aux_poursuites.sql'));
+const a38 = attendus(lire('supabase/migrations/038_statut_alternative_aux_poursuites.sql'));
+verifie('039 déclare AVANT relaxe / APRÈS alternative ; 038 déclare la valeur d’enum attendue', a39.ok && a39.avant[0]?.valeur === 'relaxe / non-lieu / classement' && a39.apres[0]?.valeur === A && a38.ok && a38.enumApres[0] === A);
+verifie('écarts : état déjà appliqué ⇒ AVANT non conforme ; UPDATE à 0 ligne (état inchangé) ⇒ APRÈS non conforme ; état visé ⇒ conforme',
+  ecartsAttendus({ statut: A }, a39.avant).length === 1 && ecartsAttendus({ statut: 'relaxe / non-lieu / classement' }, a39.apres).length === 1 && ecartsAttendus({ statut: A }, a39.apres).length === 0);
+verifie('enum : valeur manquante détectée, valeur présente acceptée (guillemets de enum_range)', enumManquantes('{plainte,"relaxe / non-lieu / classement"}', [A]).length === 1 && enumManquantes(`{plainte,"${A}"}`, [A]).length === 0);
+verifie('champ attendu hors liste fermée ⇒ refus', !attendus('-- @attendu apres: fiabilite_info_10 = 10').ok && !attendus('-- @attendu apres statut alternative').ok);
+const ac = lire('scripts/appliquer-correction.mjs');
+verifie('appliquer-correction : AVANT refusé si non conforme ; assertion APRÈS dans la transaction (plan annulé ET écriture) ; relecture après validation',
+  /REFUS : état AVANT non conforme/.test(ac) && (ac.match(/\.\.\.assertions\(\)/g) || []).length === 1 && /p\.resume\.schema \? \[\] : assertions\(\)/.test(ac) && /ATTENDU_APRES_NON_ATTEINT/.test(ac) && /ÉCHEC : état APRÈS non conforme/.test(ac));
 
 console.log(ko ? `\n❌ ${ko} vérification(s) en échec` : '\n✅ Alternative aux poursuites : toutes les vérifications passent');
 process.exit(ko ? 1 : 0);

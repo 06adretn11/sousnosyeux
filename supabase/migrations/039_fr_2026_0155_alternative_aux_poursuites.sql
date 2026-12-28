@@ -20,5 +20,9 @@ update cases
    and statut_judiciaire = 'relaxe / non-lieu / classement'::statut_judiciaire;
 
 -- Contrôle attendu (journal du workflow, AVANT/APRÈS) : statut « alternative aux poursuites », publication inchangée.
+-- Vérifié par appliquer-correction (--affaire FR-2026-0155 requis) : AVANT refusé si le statut n'est pas celui-ci ; APRÈS asserté DANS la
+-- transaction (un UPDATE à 0 ligne l'annule, dès le plan) puis relu après validation.
+-- @attendu avant: statut = relaxe / non-lieu / classement
+-- @attendu apres: statut = alternative aux poursuites
 -- ROLLBACK (non exécuté) :
 --   update cases set statut_judiciaire = 'relaxe / non-lieu / classement'::statut_judiciaire where case_id = 'FR-2026-0155' and statut_judiciaire = 'alternative aux poursuites'::statut_judiciaire;
