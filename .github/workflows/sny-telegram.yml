@@ -21,6 +21,10 @@ permissions:
 #   · job « enregistrer » : UN groupe PAR CLIC (update_id) → jamais fusionné ni annulé par un autre clic ; il n'écrit que la décision (idempotent) ;
 #   · job « appliquer » : groupe partagé « sny-telegram » (une seule projection / publication à la fois). Si un run en attente y est remplacé, aucune décision n'est perdue :
 #     elles sont DÉJÀ enregistrées, et le run suivant (ou le filet sny-clics) applique toutes les décisions présentes en base.
+# FILE NATIVE (29/12/2026) : tous les consommateurs du groupe portent `queue: max` — plus aucun run en attente n'est remplacé (une correction ou une
+# diffusion lancée à la main attendait puis disparaissait : 041 le 29/12 à 09:28). Un seul consommateur sans `queue: max` suffit à annuler les autres
+# (vérifié sur GitHub le 29/12). Le job « tour » garde le regroupement des rafales de clics : quand c'est son tour, un clic plus récent déjà enregistré
+# qui attend fera l'application pour tous ; celui-ci est sauté (GitHub seulement, Neon non sollicité). Dans le doute : application.
 
 jobs:
   enregistrer:
@@ -58,13 +62,41 @@ jobs:
           UPDATE_JSON: ${{ inputs.update }}
         run: node scripts/alerte-clic.mjs
 
-  appliquer:
+  tour:
     needs: enregistrer
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    concurrency:
+      group: sny-telegram
+      cancel-in-progress: false
+      queue: max
+    permissions:
+      contents: read
+      actions: read
+    outputs:
+      complet: ${{ steps.tour.outputs.complet }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+          sparse-checkout: scripts/garde-passage.mjs
+          sparse-checkout-cone-mode: false
+      - name: Un clic plus récent, déjà enregistré, attend-il son tour ? (GitHub seulement, Neon non sollicité)
+        id: tour
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node scripts/garde-passage.mjs appliquer
+
+  appliquer:
+    needs: [enregistrer, tour]
+    # Garde en panne ou annulée (sortie absente) ⇒ application : seul un « false » explicite la saute.
+    if: ${{ !cancelled() && needs.enregistrer.result == 'success' && needs.tour.outputs.complet != 'false' }}
     runs-on: ubuntu-latest
     timeout-minutes: 20
     concurrency:
       group: sny-telegram
       cancel-in-progress: false
+      queue: max
     env:
       NEON_DATABASE_URL: ${{ secrets.NEON_DATABASE_URL }}
       TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
@@ -148,7 +180,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           REPRISE: ${{ github.event.inputs.reprise || '0' }}
-        # Une reprise bornée (3 au plus, compteur transmis) : le prochain passage relit Neon et recalcule ; GitHub ne conserve qu'une exécution en attente par groupe (jamais d'empilement).
+        # Une reprise bornée (3 au plus, compteur transmis) : le prochain passage relit Neon et recalcule ; file native : au plus 3 reprises empilées, chacune passe sa garde.
         run: gh workflow run sny-clics.yml --ref main -f reprise=$((REPRISE + 1))
       - name: 8. Vérifier le site public et confirmer sur Telegram
         id: verifier

@@ -119,7 +119,7 @@ t('PERTE DE CLICS en rafale (audit du 26/11/2026) : l’enregistrement d’un cl
   const enr = y.slice(iEnr, iApp), app = y.slice(iApp);
   assert.ok(/group:\s*sny-clic-\$\{\{\s*fromJSON\(inputs\.update\)\.update_id\s*\}\}/.test(enr) && /cancel-in-progress:\s*false/.test(enr), 'un groupe PAR CLIC (update_id), jamais annulé');
   assert.ok(enr.includes('scripts/telegram-v0.mjs traiter') && !app.includes('telegram-v0.mjs traiter'), 'l’enregistrement est dans le job par clic, pas dans le job partagé');
-  assert.ok(/needs:\s*enregistrer/.test(app) && /group:\s*sny-telegram\s*\n\s*cancel-in-progress:\s*false/.test(app), 'l’application attend l’enregistrement et sérialise la publication');
+  assert.ok(/needs:\s*\[?\s*enregistrer\b/.test(app) && /group:\s*sny-telegram\s*\n\s*cancel-in-progress:\s*false/.test(app), 'l’application attend l’enregistrement et sérialise la publication');
   assert.ok(app.includes('OUTCOME_enregistrer: ${{ needs.enregistrer.result }}') && app.includes('UPDATE_JSON: ${{ inputs.update }}'), 'l’alerte connaît le résultat d’enregistrement et le clic de CE run');
 });
 t('les deux workflows : suite autorisée → QA → push ; seuil d’activation ; alerte informée de l’étape', () => {
