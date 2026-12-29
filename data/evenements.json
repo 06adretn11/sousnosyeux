@@ -970,6 +970,9 @@
     },
     "FR-2026-0159": {
       "hash": "53cac24fc6bdabd7"
+    },
+    "FR-2026-0145": {
+      "hash": "f2cf1e4c03358783"
     }
   },
   "matiere": [
@@ -2072,6 +2075,40 @@
       "event_id": null,
       "destinations": {
         "fiche": "FR-2026-0133",
+        "hubs": []
+      }
+    },
+    {
+      "id": "521e7d6a54f0",
+      "nature": "parole",
+      "libelle": "Parole attribuée — Adrien Denis, maire (ex-Le Mouvement de la ruralité) de Noyant-Villages : « Une mise à l’écart que j’ai demandée en le mettant dans un bureau et après une suspension »",
+      "realisation": "inconnue",
+      "portee": "établissement",
+      "acteur": "Adrien Denis",
+      "territoire": null,
+      "date": null,
+      "periode": "2026-06",
+      "source": {
+        "media": "France Info",
+        "url": "https://www.franceinfo.fr/replay-jt/france-2/13-heures/agressions-sexuelles-dans-le-periscolaire-la-colere-monte-a-noyant-villages-en-anjou_8292485.html",
+        "publie_le": "2026-11-20"
+      },
+      "parole": {
+        "acteur": "Adrien Denis",
+        "qualite": "maire (ex-Le Mouvement de la ruralité) de Noyant-Villages",
+        "citations": [
+          {
+            "texte": "Une mise à l’écart que j’ai demandée en le mettant dans un bureau et après une suspension"
+          }
+        ],
+        "extrait_partiel": false,
+        "contexte": "propos rapportés par le média, locuteur et qualité tels qu’écrits."
+      },
+      "etablissement": "accueil périscolaire de Noyant-Villages",
+      "case_id": "FR-2026-0145",
+      "event_id": null,
+      "destinations": {
+        "fiche": "FR-2026-0145",
         "hubs": []
       }
     },
@@ -3568,6 +3605,29 @@
       "event_id": null,
       "destinations": {
         "fiche": "FR-2026-0151",
+        "hubs": []
+      }
+    },
+    {
+      "id": "a7056f035ba4",
+      "nature": "mobilisation",
+      "libelle": "Selon la presse, un collectif ou une association a annoncé un rassemblement.",
+      "realisation": "annoncée",
+      "portee": "établissement",
+      "acteur": "collectif",
+      "territoire": null,
+      "date": "2026-11-19",
+      "periode": null,
+      "source": {
+        "media": "france3-regions.franceinfo",
+        "url": "https://france3-regions.franceinfo.fr/pays-de-la-loire/maine-et-loire/angers/suspicion-de-violences-sexuelles-en-milieu-periscolaire-l-animateur-denonce-par-des-parents-a-ete-place-sous-le-statut-de-temoin-assiste-3447522.html",
+        "publie_le": "2026-11-10"
+      },
+      "etablissement": "accueil périscolaire de Noyant-Villages",
+      "case_id": "FR-2026-0145",
+      "event_id": "ebc6da64-bd57-48d7-8672-f3c989f2de88",
+      "destinations": {
+        "fiche": "FR-2026-0145",
         "hubs": []
       }
     },

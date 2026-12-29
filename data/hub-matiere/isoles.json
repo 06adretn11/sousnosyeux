@@ -26029,6 +26029,462 @@
         "Selon Midi Libre, une plainte a été déposée au commissariat d'Agde contre un éducateur de tennis employé par la mairie d'Agde."
       ],
       "statut_affiche": "plainte"
+    },
+    "FR-2026-0145": {
+      "appel": false,
+      "faits": "Selon Ouest-France, plusieurs plaintes ont été déposées ces dernières semaines à Noyant-Villages (Maine-et-Loire) par des parents d'élèves dont les enfants fréquentent le périscolaire de la commune. Selon Ouest-France, depuis la fin juin 2026, un climat de suspicion règne autour du service périscolaire de Noyant-Villages.",
+      "deroule": [
+        {
+          "date": "2026-09-30",
+          "type": "fait_rapporte",
+          "texte": "Selon France Info, une enfant dit avoir subi des sévices sexuels à la maison de l'enfance de Noyant-Villages.",
+          "acteur": null,
+          "source": {
+            "url": "https://www.franceinfo.fr/replay-jt/france-2/13-heures/agressions-sexuelles-dans-le-periscolaire-la-colere-monte-a-noyant-villages-en-anjou_8292485.html",
+            "acces": "libre",
+            "media": "France Info",
+            "publie_le": "2026-11-20"
+          },
+          "date_nature": "evenement",
+          "sources_complementaires": [
+            {
+              "url": "https://angers.maville.com/actu/actudet_-soupcons-d-agressions-sexuelles-dans-le-periscolaire-en-maine-et-loire-un-agent-place-sous-le-statut-de-temoin-assiste_fil-7564252_actu.Htm",
+              "acces": "libre",
+              "media": "Angers Maville",
+              "publie_le": "2026-11-10"
+            }
+          ]
+        },
+        {
+          "date": "2026-10-26",
+          "type": "plainte",
+          "texte": "Selon Ouest-France, deux autres plaintes sont intervenues le lundi 26 octobre 2026.",
+          "acteur": null,
+          "source": {
+            "url": "https://www.ouest-france.fr/faits-divers/agression-sexuelle/soupcons-dagressions-sexuelles-dans-le-periscolaire-en-anjou-un-agent-ecarte-un-elu-demissionne-fb5b92ea-d60c-11f1-84f3-5611f158a658",
+            "acces": "libre",
+            "media": "Ouest-France",
+            "publie_le": "2026-11-01"
+          },
+          "date_nature": "evenement",
+          "sources_complementaires": [
+            {
+              "url": "https://www.ouest-france.fr/faits-divers/agression-sexuelle/soupcon-dagressions-sexuelles-dans-le-periscolaire-un-elu-de-noyant-villages-demande-une-mission-denquete-administrative-independante-7edb82f0-f3be-11f1-af69-3079f260c458",
+              "acces": "libre",
+              "media": "Ouest-France",
+              "publie_le": "2026-12-09"
+            }
+          ]
+        },
+        {
+          "date": null,
+          "type": "signalement",
+          "texte": "Selon Ouest-France, des parents ont signalé un comportement inapproprié envers une fillette au sein du périscolaire de Noyant-Villages.",
+          "acteur": "parents d'élèves",
+          "source": {
+            "url": "https://www.ouest-france.fr/faits-divers/agression-sexuelle/soupcons-dagressions-sexuelles-dans-le-periscolaire-en-anjou-un-agent-ecarte-un-elu-demissionne-fb5b92ea-d60c-11f1-84f3-5611f158a658",
+            "acces": "libre",
+            "media": "Ouest-France",
+            "publie_le": "2026-11-01"
+          },
+          "date_nature": "article"
+        },
+        {
+          "date": "2026-11-09",
+          "type": "mesure_etablissement",
+          "texte": "Selon Ouest-France, l'agent du périscolaire visé par deux plaintes a été suspendu le lundi 9 novembre 2026.",
+          "acteur": null,
+          "source": {
+            "url": "https://www.ouest-france.fr/faits-divers/agression-sexuelle/en-images-a-noyant-villages-une-centaine-de-personnes-dans-les-rues-contre-les-violences-sexuelles-faites-aux-enfants-b4b6590e-e437-11f1-9a72-32f9104dab1b",
+            "acces": "libre",
+            "media": "Ouest-France",
+            "publie_le": "2026-11-19"
+          },
+          "date_nature": "evenement",
+          "sources_complementaires": [
+            {
+              "url": "https://www.ouest-france.fr/faits-divers/agression-sexuelle/soupcons-dagressions-sexuelles-dans-le-periscolaire-en-anjou-un-agent-ecarte-un-elu-demissionne-fb5b92ea-d60c-11f1-84f3-5611f158a658",
+              "acces": "libre",
+              "media": "Ouest-France",
+              "publie_le": "2026-11-01"
+            },
+            {
+              "url": "https://france3-regions.franceinfo.fr/pays-de-la-loire/maine-et-loire/angers/suspicion-de-violences-sexuelles-en-milieu-periscolaire-l-animateur-denonce-par-des-parents-a-ete-place-sous-le-statut-de-temoin-assiste-3447522.html",
+              "acces": "libre",
+              "media": "france3-regions.franceinfo",
+              "publie_le": "2026-11-10"
+            },
+            {
+              "url": "https://www.franceinfo.fr/replay-jt/france-2/13-heures/agressions-sexuelles-dans-le-periscolaire-la-colere-monte-a-noyant-villages-en-anjou_8292485.html",
+              "acces": "libre",
+              "media": "France Info",
+              "publie_le": "2026-11-20"
+            }
+          ]
+        },
+        {
+          "date": "2026-11-09",
+          "type": "communication_parquet",
+          "texte": "Selon Ouest-France, une réunion d'information s'est tenue le lundi 9 novembre 2026 à l'initiative de la procureure de la République, attendue des parents dont les enfants fréquentent le périscolaire de Noyant-Villages.",
+          "acteur": "procureure de la République",
+          "source": {
+            "url": "https://www.ouest-france.fr/faits-divers/agression-sexuelle/soupcons-dagressions-sexuelles-sur-mineurs-en-anjou-garde-a-vue-levee-il-est-place-sous-le-statut-de-temoin-assiste-e3b394e4-dce7-11f1-a62b-776e3051b0df",
+            "acces": "libre",
+            "media": "Ouest-France",
+            "publie_le": "2026-11-10"
+          },
+          "date_nature": "evenement",
+          "sources_complementaires": [
+            {
+              "url": "https://france3-regions.franceinfo.fr/pays-de-la-loire/maine-et-loire/angers/suspicion-de-violences-sexuelles-en-milieu-periscolaire-l-animateur-denonce-par-des-parents-a-ete-place-sous-le-statut-de-temoin-assiste-3447522.html",
+              "acces": "libre",
+              "media": "france3-regions.franceinfo",
+              "publie_le": "2026-11-10"
+            }
+          ]
+        },
+        {
+          "date": null,
+          "type": "plainte",
+          "texte": "Selon france3-regions.franceinfo, les parents pourraient porter plainte contre le maire pour non-assistance à personne en danger.",
+          "acteur": "les parents",
+          "source": {
+            "url": "https://france3-regions.franceinfo.fr/pays-de-la-loire/maine-et-loire/angers/suspicion-de-violences-sexuelles-en-milieu-periscolaire-l-animateur-denonce-par-des-parents-a-ete-place-sous-le-statut-de-temoin-assiste-3447522.html",
+            "acces": "libre",
+            "media": "france3-regions.franceinfo",
+            "publie_le": "2026-11-10"
+          },
+          "date_nature": "article",
+          "sources_complementaires": [
+            {
+              "url": "https://www.franceinfo.fr/replay-jt/france-2/13-heures/agressions-sexuelles-dans-le-periscolaire-la-colere-monte-a-noyant-villages-en-anjou_8292485.html",
+              "acces": "libre",
+              "media": "France Info",
+              "publie_le": "2026-11-20"
+            }
+          ]
+        },
+        {
+          "date": null,
+          "type": "enquete",
+          "texte": "Selon france3-regions.franceinfo, les investigations se poursuivent sous l'autorité du juge d'instruction.",
+          "acteur": "juge d'instruction",
+          "source": {
+            "url": "https://france3-regions.franceinfo.fr/pays-de-la-loire/maine-et-loire/angers/suspicion-de-violences-sexuelles-en-milieu-periscolaire-l-animateur-denonce-par-des-parents-a-ete-place-sous-le-statut-de-temoin-assiste-3447522.html",
+            "acces": "libre",
+            "media": "france3-regions.franceinfo",
+            "publie_le": "2026-11-10"
+          },
+          "date_nature": "article",
+          "sources_complementaires": [
+            {
+              "url": "https://www.ouest-france.fr/faits-divers/agression-sexuelle/soupcons-dagressions-sexuelles-dans-le-periscolaire-en-anjou-un-agent-ecarte-un-elu-demissionne-fb5b92ea-d60c-11f1-84f3-5611f158a658",
+              "acces": "libre",
+              "media": "Ouest-France",
+              "publie_le": "2026-11-01"
+            }
+          ]
+        },
+        {
+          "date": "2026-11-10",
+          "type": "garde_a_vue",
+          "texte": "Selon un communiqué du parquet diffusé le 10 novembre 2026, un agent de l'accueil périscolaire de Noyant-Villages est soupçonné de faits de nature sexuelle et a été placé sous le statut de témoin assisté.",
+          "acteur": "parquet",
+          "source": {
+            "url": "https://angers.maville.com/actu/actudet_-soupcons-d-agressions-sexuelles-dans-le-periscolaire-en-maine-et-loire-un-agent-place-sous-le-statut-de-temoin-assiste_fil-7564252_actu.Htm",
+            "acces": "libre",
+            "media": "Angers Maville",
+            "publie_le": "2026-11-10"
+          },
+          "date_nature": "evenement",
+          "sources_complementaires": [
+            {
+              "url": "https://france3-regions.franceinfo.fr/pays-de-la-loire/maine-et-loire/angers/suspicion-de-violences-sexuelles-en-milieu-periscolaire-l-animateur-denonce-par-des-parents-a-ete-place-sous-le-statut-de-temoin-assiste-3447522.html",
+              "acces": "libre",
+              "media": "france3-regions.franceinfo",
+              "publie_le": "2026-11-10"
+            },
+            {
+              "url": "https://www.ouest-france.fr/faits-divers/agression-sexuelle/soupcons-dagressions-sexuelles-sur-mineurs-en-anjou-garde-a-vue-levee-il-est-place-sous-le-statut-de-temoin-assiste-e3b394e4-dce7-11f1-a62b-776e3051b0df",
+              "acces": "libre",
+              "media": "Ouest-France",
+              "publie_le": "2026-11-10"
+            },
+            {
+              "url": "https://www.franceinfo.fr/replay-jt/france-2/13-heures/agressions-sexuelles-dans-le-periscolaire-la-colere-monte-a-noyant-villages-en-anjou_8292485.html",
+              "acces": "libre",
+              "media": "France Info",
+              "publie_le": "2026-11-20"
+            },
+            {
+              "url": "https://www.ouest-france.fr/faits-divers/agression-sexuelle/soupcon-dagressions-sexuelles-dans-le-periscolaire-un-elu-de-noyant-villages-demande-une-mission-denquete-administrative-independante-7edb82f0-f3be-11f1-af69-3079f260c458",
+              "acces": "libre",
+              "media": "Ouest-France",
+              "publie_le": "2026-12-09"
+            }
+          ]
+        },
+        {
+          "date": null,
+          "type": "audience",
+          "texte": "La procureure de la République de Saumur a demandé la mise en examen de l'agent et son placement sous contrôle judiciaire, avec interdiction d'exercer toute activité en lien avec des mineurs et interdiction de se rendre à Noyant-Villages.",
+          "acteur": "procureure de la République de Saumur",
+          "source": {
+            "url": "https://france3-regions.franceinfo.fr/pays-de-la-loire/maine-et-loire/angers/suspicion-de-violences-sexuelles-en-milieu-periscolaire-l-animateur-denonce-par-des-parents-a-ete-place-sous-le-statut-de-temoin-assiste-3447522.html",
+            "acces": "libre",
+            "media": "france3-regions.franceinfo",
+            "publie_le": "2026-11-10"
+          },
+          "date_nature": "article"
+        },
+        {
+          "date": null,
+          "type": "decision",
+          "texte": "Selon france3-regions.franceinfo, à l'issue de sa garde à vue, le juge d'instruction a placé l'agent sous le statut de témoin assisté, estimant que des indices graves ou concordants n'étaient pas réunis.",
+          "acteur": "juge d'instruction",
+          "source": {
+            "url": "https://france3-regions.franceinfo.fr/pays-de-la-loire/maine-et-loire/angers/suspicion-de-violences-sexuelles-en-milieu-periscolaire-l-animateur-denonce-par-des-parents-a-ete-place-sous-le-statut-de-temoin-assiste-3447522.html",
+            "acces": "libre",
+            "media": "france3-regions.franceinfo",
+            "publie_le": "2026-11-10"
+          },
+          "date_nature": "article"
+        },
+        {
+          "date": "2026-11-19",
+          "type": "fait_rapporte",
+          "texte": "Selon Ouest-France, une centaine de personnes ont manifesté le jeudi 19 novembre 2026 à Noyant-Villages, près de Saumur, contre les violences sexuelles faites aux enfants.",
+          "acteur": null,
+          "source": {
+            "url": "https://www.ouest-france.fr/faits-divers/agression-sexuelle/en-images-a-noyant-villages-une-centaine-de-personnes-dans-les-rues-contre-les-violences-sexuelles-faites-aux-enfants-b4b6590e-e437-11f1-9a72-32f9104dab1b",
+            "acces": "libre",
+            "media": "Ouest-France",
+            "publie_le": "2026-11-19"
+          },
+          "date_nature": "evenement"
+        },
+        {
+          "date": null,
+          "type": "mesure_collectivite",
+          "texte": "Mesure annoncée, sans confirmation de sa réalisation dans les sources lues : selon Ouest-France, le mardi 17 novembre 2026, la mairie a annoncé des mesures pour répondre aux attentes.",
+          "acteur": "mairie",
+          "source": {
+            "url": "https://www.ouest-france.fr/faits-divers/agression-sexuelle/en-images-a-noyant-villages-une-centaine-de-personnes-dans-les-rues-contre-les-violences-sexuelles-faites-aux-enfants-b4b6590e-e437-11f1-9a72-32f9104dab1b",
+            "acces": "libre",
+            "media": "Ouest-France",
+            "publie_le": "2026-11-19"
+          },
+          "date_nature": "article"
+        },
+        {
+          "date": "2026-11-19",
+          "type": "contexte",
+          "texte": "Selon france3-regions.franceinfo, le collectif Vigilance Périscolaire Noyant organisera une manifestation le 19 novembre de 15 heures à 17 heures.",
+          "acteur": "collectif Vigilance Périscolaire Noyant",
+          "source": {
+            "url": "https://france3-regions.franceinfo.fr/pays-de-la-loire/maine-et-loire/angers/suspicion-de-violences-sexuelles-en-milieu-periscolaire-l-animateur-denonce-par-des-parents-a-ete-place-sous-le-statut-de-temoin-assiste-3447522.html",
+            "acces": "libre",
+            "media": "france3-regions.franceinfo",
+            "publie_le": "2026-11-10"
+          },
+          "date_nature": "evenement"
+        },
+        {
+          "date": null,
+          "type": "signalement",
+          "texte": "Selon France Info, la mairie avait déjà été prévenue du comportement suspect de son agent municipal, mais l'avait conforté dans ses fonctions.",
+          "acteur": null,
+          "source": {
+            "url": "https://www.franceinfo.fr/replay-jt/france-2/13-heures/agressions-sexuelles-dans-le-periscolaire-la-colere-monte-a-noyant-villages-en-anjou_8292485.html",
+            "acces": "libre",
+            "media": "France Info",
+            "publie_le": "2026-11-20"
+          },
+          "date_nature": "article",
+          "sources_complementaires": [
+            {
+              "url": "https://france3-regions.franceinfo.fr/pays-de-la-loire/maine-et-loire/angers/suspicion-de-violences-sexuelles-en-milieu-periscolaire-l-animateur-denonce-par-des-parents-a-ete-place-sous-le-statut-de-temoin-assiste-3447522.html",
+              "acces": "libre",
+              "media": "france3-regions.franceinfo",
+              "publie_le": "2026-11-10"
+            }
+          ]
+        },
+        {
+          "date": null,
+          "type": "plainte",
+          "texte": "Selon France Info, plusieurs plaintes ont été déposées.",
+          "acteur": null,
+          "source": {
+            "url": "https://www.franceinfo.fr/replay-jt/france-2/13-heures/agressions-sexuelles-dans-le-periscolaire-la-colere-monte-a-noyant-villages-en-anjou_8292485.html",
+            "acces": "libre",
+            "media": "France Info",
+            "publie_le": "2026-11-20"
+          },
+          "date_nature": "article"
+        },
+        {
+          "date": null,
+          "type": "mesure_collectivite",
+          "texte": "Mesure annoncée, sans confirmation de sa réalisation dans les sources lues : selon France Info, le co-directeur sera démis de ses fonctions cinq mois après le premier signalement.",
+          "acteur": "mairie de Noyant-Villages",
+          "source": {
+            "url": "https://www.franceinfo.fr/replay-jt/france-2/13-heures/agressions-sexuelles-dans-le-periscolaire-la-colere-monte-a-noyant-villages-en-anjou_8292485.html",
+            "acces": "libre",
+            "media": "France Info",
+            "publie_le": "2026-11-20"
+          },
+          "date_nature": "article"
+        },
+        {
+          "date": "2026-12-07",
+          "type": "fait_rapporte",
+          "texte": "Selon Ouest-France, lors du conseil municipal de Noyant-Villages du 7 décembre 2026, le maire délégué de Parçay-les-Pins, Laurent Bourdeau, a demandé la mise en place d'une mission d'enquête administrative indépendante concernant l'affaire du périscolaire.",
+          "acteur": "Laurent Bourdeau, maire délégué de Parçay-les-Pins",
+          "source": {
+            "url": "https://www.ouest-france.fr/faits-divers/agression-sexuelle/soupcon-dagressions-sexuelles-dans-le-periscolaire-un-elu-de-noyant-villages-demande-une-mission-denquete-administrative-independante-7edb82f0-f3be-11f1-af69-3079f260c458",
+            "acces": "libre",
+            "media": "Ouest-France",
+            "publie_le": "2026-12-09"
+          },
+          "date_nature": "evenement"
+        },
+        {
+          "date": "2026-12-07",
+          "type": "mesure_collectivite",
+          "texte": "Mesure annoncée, sans confirmation de sa réalisation dans les sources lues : selon Ouest-France, lors du conseil municipal du 7 décembre 2026, le maire délégué de Parçay-les-Pins, Laurent Bourdeau, a demandé la mise en place d'une mission d'enquête administrative indépendante concernant l'affaire du périscolaire.",
+          "acteur": "le maire délégué de Parçay-les-Pins",
+          "source": {
+            "url": "https://www.ouest-france.fr/faits-divers/agression-sexuelle/soupcon-dagressions-sexuelles-dans-le-periscolaire-un-elu-de-noyant-villages-demande-une-mission-denquete-administrative-independante-7edb82f0-f3be-11f1-af69-3079f260c458",
+            "acces": "libre",
+            "media": "Ouest-France",
+            "publie_le": "2026-12-09"
+          },
+          "date_nature": "evenement"
+        },
+        {
+          "date": null,
+          "type": "plainte",
+          "texte": "Selon Ouest-France, une plainte contre X pour viol a été déposée, visant le directeur de l'établissement périscolaire de Noyant-Villages.",
+          "acteur": null,
+          "source": {
+            "url": "https://www.ouest-france.fr/faits-divers/agression-sexuelle/soupcon-dagressions-sexuelles-dans-le-periscolaire-un-elu-de-noyant-villages-demande-une-mission-denquete-administrative-independante-7edb82f0-f3be-11f1-af69-3079f260c458",
+            "acces": "libre",
+            "media": "Ouest-France",
+            "publie_le": "2026-12-09"
+          },
+          "date_nature": "article",
+          "sources_complementaires": [
+            {
+              "url": "https://www.ouest-france.fr/faits-divers/agression-sexuelle/en-images-a-noyant-villages-une-centaine-de-personnes-dans-les-rues-contre-les-violences-sexuelles-faites-aux-enfants-b4b6590e-e437-11f1-9a72-32f9104dab1b",
+              "acces": "libre",
+              "media": "Ouest-France",
+              "publie_le": "2026-11-19"
+            },
+            {
+              "url": "https://www.ouest-france.fr/faits-divers/agression-sexuelle/soupcons-dagressions-sexuelles-sur-mineurs-en-anjou-garde-a-vue-levee-il-est-place-sous-le-statut-de-temoin-assiste-e3b394e4-dce7-11f1-a62b-776e3051b0df",
+              "acces": "libre",
+              "media": "Ouest-France",
+              "publie_le": "2026-11-10"
+            },
+            {
+              "url": "https://www.ouest-france.fr/faits-divers/agression-sexuelle/soupcons-dagressions-sexuelles-dans-le-periscolaire-en-anjou-un-agent-ecarte-un-elu-demissionne-fb5b92ea-d60c-11f1-84f3-5611f158a658",
+              "acces": "libre",
+              "media": "Ouest-France",
+              "publie_le": "2026-11-01"
+            },
+            {
+              "url": "https://france3-regions.franceinfo.fr/pays-de-la-loire/maine-et-loire/angers/suspicion-de-violences-sexuelles-en-milieu-periscolaire-l-animateur-denonce-par-des-parents-a-ete-place-sous-le-statut-de-temoin-assiste-3447522.html",
+              "acces": "libre",
+              "media": "france3-regions.franceinfo",
+              "publie_le": "2026-11-10"
+            }
+          ]
+        }
+      ],
+      "synthese": {
+        "ouvert": "Évolution rapportée : Selon france3-regions.franceinfo, à l'issue de sa garde à vue, le juge d'instruction a placé l'agent sous le statut de témoin assisté, estimant que des indices graves ou concordants n'étaient pas réunis.",
+        "decision": "Selon france3-regions.franceinfo, les investigations se poursuivent sous l'autorité du juge d'instruction."
+      },
+      "inconnues": [
+        "Le dossier ne repose que sur 7 articles lus (Angers Maville, Ouest-France, france3-regions.franceinfo, France Info)."
+      ],
+      "reactions": [
+        {
+          "date": "2026-11-20",
+          "acteur": "Adrien Denis, maire (ex-Le Mouvement de la ruralité) de Noyant-Villages",
+          "etabli": "Établi : propos rapportés par France Info. Une prise de parole n’établit pas son contenu.",
+          "portee": "affaire",
+          "source": {
+            "url": "https://www.franceinfo.fr/replay-jt/france-2/13-heures/agressions-sexuelles-dans-le-periscolaire-la-colere-monte-a-noyant-villages-en-anjou_8292485.html",
+            "acces": "libre",
+            "media": "France Info",
+            "publie_le": "2026-11-20"
+          },
+          "qualite": "propos rapportés par France Info",
+          "a_propos": "la mise à l'écart de l'agent et le calendrier de la réaction de la mairie",
+          "citations": [
+            {
+              "pour": "la mise à l'écart de l'agent et le calendrier de la réaction de la mairie",
+              "texte": "Une mise à l’écart que j’ai demandée en le mettant dans un bureau et après une suspension"
+            }
+          ],
+          "validation": "POSITION_ATTRIBUEE",
+          "attribution": "POSITION_ATTRIBUEE",
+          "date_nature": "article"
+        },
+        {
+          "date": "2026-11-20",
+          "acteur": "Adrien Denis, maire (ex-Le Mouvement de la ruralité) de Noyant-Villages",
+          "etabli": "Établi : propos rapportés par France Info. Une prise de parole n’établit pas son contenu.",
+          "portee": "affaire",
+          "source": {
+            "url": "https://www.franceinfo.fr/replay-jt/france-2/13-heures/agressions-sexuelles-dans-le-periscolaire-la-colere-monte-a-noyant-villages-en-anjou_8292485.html",
+            "acces": "libre",
+            "media": "France Info",
+            "publie_le": "2026-11-20"
+          },
+          "qualite": "propos rapportés par France Info",
+          "a_propos": "réponse aux critiques sur le caractère tardif de la réaction de la mairie",
+          "citations": [
+            {
+              "pour": "réponse aux critiques sur le caractère tardif de la réaction de la mairie",
+              "texte": "Prenez ma place et puis vous ferez mieux"
+            }
+          ],
+          "validation": "POSITION_ATTRIBUEE",
+          "attribution": "POSITION_ATTRIBUEE",
+          "date_nature": "article"
+        }
+      ],
+      "situation": {
+        "suite": {
+          "cat": "blue",
+          "meta": "dans les sources consultées",
+          "label": "Suite",
+          "titre": "Issue de la procédure à documenter",
+          "lignes": [
+            "Évolution rapportée : Selon france3-regions.franceinfo, à l'issue de sa garde à vue, le juge d'instruction a placé l'agent sous le statut de témoin assisté, estimant que des indices graves ou concordants n'étaient pas réunis.",
+            "Évolution rapportée : La procureure de la République de Saumur a demandé la mise en examen de l'agent et son placement sous contrôle judiciaire, avec interdiction d'exercer toute activité en lien avec des mineurs et interdiction de se rendre à Noyant-Villages.",
+            "La personne mise en cause est présumée innocente.",
+            "Mesure institutionnelle (distincte de la décision judiciaire) : selon Ouest-France, l'agent du périscolaire visé par deux plaintes a été suspendu le lundi 9 novembre 2026.",
+            "Mesure annoncée, sans confirmation de sa réalisation dans les sources lues : selon Ouest-France, le mardi 17 novembre 2026, la mairie a annoncé des mesures pour répondre aux attentes."
+          ]
+        },
+        "decision": {
+          "cat": "blue",
+          "meta": "Juge d'instruction",
+          "label": "Situation judiciaire",
+          "texte": "Selon france3-regions.franceinfo, les investigations se poursuivent sous l'autorité du juge d'instruction.",
+          "titre": "Enquête"
+        }
+      },
+      "etat_actuel": [
+        "Selon france3-regions.franceinfo, les investigations se poursuivent sous l'autorité du juge d'instruction.",
+        "Évolution rapportée : Selon france3-regions.franceinfo, à l'issue de sa garde à vue, le juge d'instruction a placé l'agent sous le statut de témoin assisté, estimant que des indices graves ou concordants n'étaient pas réunis.",
+        "Évolution rapportée : La procureure de la République de Saumur a demandé la mise en examen de l'agent et son placement sous contrôle judiciaire, avec interdiction d'exercer toute activité en lien avec des mineurs et interdiction de se rendre à Noyant-Villages."
+      ],
+      "statut_affiche": "enquête"
     }
   }
 }
