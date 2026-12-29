@@ -303,7 +303,8 @@
             "a_verifier_motif": "Arbitrage H6 du 19/12/2026 : la déclaration de MeTooEcole sur le manque de visibilité des contrôles ne repose que sur un article payant ou partiellement accessible ; aucune source primaire ni source libre ne le confirme précisément. Retiré du rendu public, trace dans docs/growth/JOURNAL_H6_19_12.md."
           }
         ],
-        "question": "Combien d’écoles effectivement contrôlées ? Quels constats, corrections et délais ?"
+        "question": "Combien d’écoles effectivement contrôlées ? Quels constats, corrections et délais ?",
+        "accroche_sociale": "Combien d’écoles effectivement contrôlées ?"
       },
       {
         "theme": "Contrôles au recrutement",
@@ -370,7 +371,8 @@
             ]
           }
         ],
-        "question": "Quels intervenants seront couverts par le décret d’application, avec quelle fréquence effective, et à partir de quand ?"
+        "question": "Quels intervenants seront couverts par le décret d’application, avec quelle fréquence effective, et à partir de quand ?",
+        "accroche_sociale": "Quels intervenants seront concernés par les contrôles ?"
       },
       {
         "theme": "Badge et trombinoscope",
@@ -437,7 +439,8 @@
             "a_verifier_motif": "Arbitrage H6 du 19/12/2026 : l’interpellation de la DASCO par Les Petits Parisiens ne repose que sur un article payant ou partiellement accessible ; aucune source primaire ni source libre ne le confirme précisément. Retiré du rendu public, trace dans docs/growth/JOURNAL_H6_19_12.md."
           }
         ],
-        "question": "Application effective dans chaque école et corrections locales ? Ces retours ne valent pas pour toutes les écoles."
+        "question": "Application effective dans chaque école et corrections locales ? Ces retours ne valent pas pour toutes les écoles.",
+        "accroche_sociale": "Dans votre école, le badge est-il bien porté ?"
       },
       {
         "theme": "Information et restitution aux familles",
@@ -529,7 +532,8 @@
             "a_verifier_motif": "Article inaccessible (HTTP 403), vu seulement dans un index : lecture manuelle requise."
           }
         ],
-        "question": "Quels délais, quel accès aux pièces, quelles corrections effectivement mises en place ?"
+        "question": "Quels délais, quel accès aux pièces, quelles corrections effectivement mises en place ?",
+        "accroche_sociale": "En combien de temps les familles sont-elles prévenues ?"
       },
       {
         "theme": "Formation et effectifs",
@@ -592,7 +596,8 @@
             ]
           }
         ],
-        "question": "Combien de vacataires effectivement contractualisés, de postes pourvus, de professionnels formés ?"
+        "question": "Combien de vacataires effectivement contractualisés, de postes pourvus, de professionnels formés ?",
+        "accroche_sociale": "Combien de postes effectivement pourvus ?"
       },
       {
         "theme": "Signalement et accompagnement",
@@ -682,7 +687,8 @@
             "a_verifier_motif": "Article inaccessible (HTTP 403), vu seulement dans un index : lecture manuelle requise."
           }
         ],
-        "question": "Combien d’alertes reçues par la Ville, traitées dans quels délais, avec quelles suites ? Aucun bilan public trouvé."
+        "question": "Combien d’alertes reçues par la Ville, traitées dans quels délais, avec quelles suites ? Aucun bilan public trouvé.",
+        "accroche_sociale": "Que deviennent les alertes reçues par la Ville ?"
       },
       {
         "theme": "Prévention et organisation",
@@ -735,7 +741,8 @@
             "a_verifier_motif": "Média d’opinion, seule source lisible : recouper dans une source d’information générale avant GO."
           }
         ],
-        "question": "Quelles recommandations adoptées, mises en œuvre, évaluées ?"
+        "question": "Quelles recommandations adoptées, mises en œuvre, évaluées ?",
+        "accroche_sociale": "Recommandations de la convention citoyenne : où en est leur mise en œuvre ?"
       },
       {
         "theme": "Évaluation",

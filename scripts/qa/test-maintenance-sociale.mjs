@@ -244,7 +244,10 @@ if (cmp?.ok) {
   verifie('E6. contrôleur indépendant au vert avec l’accroche', verifierComposition(cmp, sj).ok, JSON.stringify(verifierComposition(cmp, sj).controles?.filter?.((c) => !c.ok)));
   verifie('E7. un changement d’accroche change les textes : un GO antérieur est invalidé au recontrôle (textes comparés)', sans?.ok && JSON.stringify(sans.textes) !== JSON.stringify(cmp.textes));
 } else verifie('E5–E7. sujet composable avec accroche (matière du jour)', false, JSON.stringify(q?.motifs ?? cmp?.motifs ?? 'aucun sujet'));
-verifie('E8. la page publiée n’a reçu aucune accroche (candidats préparés hors page, validation par le circuit)', !JSON.stringify(paris).includes('accroche_sociale'));
+// E8 (29/12) : la page ne porte QUE les 7 accroches validées par Adrien (formulations exactes), aucune autre ; la question documentaire n'est pas touchée.
+const ACCROCHES_VALIDEES = ['Combien d’écoles effectivement contrôlées ?', 'Dans votre école, le badge est-il bien porté ?', 'En combien de temps les familles sont-elles prévenues ?', 'Combien de postes effectivement pourvus ?', 'Que deviennent les alertes reçues par la Ville ?', 'Quels intervenants seront concernés par les contrôles ?', 'Recommandations de la convention citoyenne : où en est leur mise en œuvre ?'];
+const accrochesPage = JSON.stringify(paris).match(/"accroche_sociale":"[^"]*"/g)?.map((x) => JSON.parse(x.slice(19))) ?? [];
+verifie('E8. la page publiée ne porte que les 7 accroches validées le 29/12, à l’identique (aucune générée, aucune autre)', accrochesPage.length === 7 && accrochesPage.every((x) => ACCROCHES_VALIDEES.includes(x)) && new Set(accrochesPage).size === 7, JSON.stringify(accrochesPage));
 
 console.log('F. Re-propositions après une composition améliorée (doubles : aucune base, aucun envoi)');
 // La VRAIE règle (examinerInstagram) sur la matière réelle : ce que la fusion peut reproposer, et ce qu'elle ne repropose jamais.
