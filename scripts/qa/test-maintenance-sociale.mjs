@@ -10,7 +10,8 @@ import { readFileSync } from 'node:fs';
 import { dossierFiche, hashDossier } from '../lib/fiche-page.mjs';
 import * as wording from '../../web/src/lib/etat-wording.ts';
 import { etablissementPublic, fonctionEditoriale, sourcesNommees, qualification, RANG_FONCTION, verifierPost, valeursAutorisees, rendre } from '../lib/social-editorial.mjs';
-import { specPartagee, composerInstagram, specPaysage, texteAlternatif, cleEvenementDe, examinerInstagram } from '../lib/relais-instagram.mjs';
+import { specPartagee, composerInstagram, specPaysage, texteAlternatif, cleEvenementDe, examinerInstagram, recontroleVisuel } from '../lib/relais-instagram.mjs';
+import { empreinteSpec, gabaritDe } from '../lib/instagram-visuel.mjs';
 import { contexteVisuel } from '../lib/instagram-visuel.mjs';
 import { lectureEditoriale } from '../lib/relais-social.mjs';
 import { accrocheSociale, sujetsDepuisMatiere, qualifierSujet, composerSujet, verifierComposition } from '../lib/apres-annonces.mjs';
@@ -253,6 +254,22 @@ const r8 = await simuler('FR-2026-0159', AUJ, [ancien({ decision: 'GO_I', resolu
 verifie('F8. GO devenu obsolète au recontrôle (texte ou visuel changé) : nouvelle proposition si l’affaire reste fraîche, jamais de publication silencieuse', r8.etat === 'ok', r8.etat);
 const r9 = await simuler('FR-2026-0157', AUJ, [ancien({ decision: 'GO_I', resolution: 'obsolete: contenu modifié' })]);
 verifie('F9. GO obsolète sur une affaire non fraîche (0157) : rien n’est publié ni reproposé', r9.etat === 'silence' && /non récente|ancien/.test(r9.motif ?? ''), `${r9.etat} ${r9.motif ?? ''}`);
+
+console.log('G. Un ancien GO n’autorise jamais un nouveau visuel (recontrôle avant envoi)');
+{
+  // Le visuel Agde validé AVANT ce lot (enquête en contexte) vs celui d'APRÈS (suspension) : même texte X possible, visuel différent. Le GO porte sur l'ensemble.
+  const now = '2026-12-29T12:00:00Z', c = { type: 'new_case', case_id: 'FR-2026-0159' };
+  const actuel = specPartagee(c, compoA(now)), px = specPaysage(actuel.spec);
+  const ancien = ficheMute('FR-2026-0159', now, 'Selon ICI, la direction générale des services de la ville d’Agde a décidé de diligenter une enquête administrative.', /suspendu l'éducateur/);
+  const pxAncien = specPaysage(ancien.spec);
+  const images = { lire: async () => { throw new Error('ne doit pas être lu : la spécification suffit à refuser'); } };
+  const stock = (sp) => ({ url: 'https://exemple.test/p.png', sha256: 'x', spec_hash: sp.specHash, gabarit: gabaritDe(sp.spec) });
+  const r1 = await recontroleVisuel({ c, compo: compoA(now), stock: stock(ancien), stockX: { url: 'https://exemple.test/x.png', sha256: 'x', spec_hash: empreinteSpec(pxAncien) }, imageDeps: images });
+  verifie('G1. GO donné sur l’ancien visuel portrait → « obsolete » (aucune image lue, aucune publication)', /^obsolete: le visuel validé a changé/.test(r1.motif ?? ''), r1.motif);
+  const r2 = await recontroleVisuel({ c, compo: compoA(now), stock: stock(actuel), stockX: { url: 'https://exemple.test/x.png', sha256: 'x', spec_hash: empreinteSpec(pxAncien) }, imageDeps: images });
+  verifie('G2. portrait identique mais visuel X (paysage) ancien → « obsolete » : le paysage est recontrôlé à part', /^obsolete: le visuel X validé a changé/.test(r2.motif ?? ''), r2.motif);
+  verifie('G3. la différence vient bien du visuel : spécifications portrait et paysage distinctes entre l’ancien et le nouveau', ancien.specHash !== actuel.specHash && empreinteSpec(pxAncien) !== empreinteSpec(px));
+}
 
 console.log(echecs ? `❌ ${echecs}/${total} vérification(s) en échec` : `✅ maintenance sociale : ${total} vérifications passent (lecture seule, aucune publication)`);
 process.exit(echecs ? 1 : 0);
