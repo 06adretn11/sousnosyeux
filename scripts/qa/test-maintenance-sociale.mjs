@@ -9,7 +9,7 @@
 import { readFileSync } from 'node:fs';
 import { dossierFiche, hashDossier } from '../lib/fiche-page.mjs';
 import * as wording from '../../web/src/lib/etat-wording.ts';
-import { etablissementPublic, fonctionEditoriale, sourcesNommees, qualification, RANG_FONCTION, verifierPost, valeursAutorisees, rendre } from '../lib/social-editorial.mjs';
+import { quandEtape, etablissementPublic, fonctionEditoriale, sourcesNommees, qualification, RANG_FONCTION, verifierPost, valeursAutorisees, rendre } from '../lib/social-editorial.mjs';
 import { specPartagee, composerInstagram, specPaysage, texteAlternatif, cleEvenementDe, examinerInstagram, recontroleVisuel } from '../lib/relais-instagram.mjs';
 import { empreinteSpec, gabaritDe } from '../lib/instagram-visuel.mjs';
 import { contexteVisuel } from '../lib/instagram-visuel.mjs';
@@ -106,6 +106,15 @@ verifie('A37. intention, négation et autre personne restent exclues (« veut su
 // Contre-recette du 29/12 (§6, générique, aucune exception d'affaire) : une inquiétude ou revendication familiale attribuée n'est pas reléguée comme « annonce ».
 verifie('A38. tribune de parents attribuée (« dénoncent… craignent… », la personne « conteste les faits ») → mobilisation, jamais « annonce »', F('Selon 20 Minutes, des parents d’élèves dénoncent, dans une tribune publiée par Libération, des défaillances de la justice, et craignent que l’instruction n’aboutisse à un non-lieu ; la personne mise en cause conteste les faits.') === 'mobilisation');
 verifie('A39. « le mis en cause conteste les faits » n’est pas une annonce ; une mesure contestée reste non confirmée', F('Selon Actu.fr, le mis en cause conteste les faits présumés.') === 'autre' && F('Selon les parents, l’animateur aurait été écarté, ce que la mairie conteste.') === 'annonce' && F('La suspension de l’agent est contestée par son avocat.') === 'annonce');
+{ // A40 (29/12) : la date du libellé « nouvelle affaire » n'est jamais celle d'un événement POSTÉRIEUR à l'acte (FR-2026-0005 : « sept mois après sa mise en examen, … le 24 novembre »).
+  const iso = lire('data/hub-matiere/isoles.json').dossiers;
+  const d5 = iso['FR-2026-0005'];
+  const d69 = iso['FR-2026-0069'];
+  verifie('A40. FR-2026-0005 : « mise en examen » jamais datée du 24 novembre (remise en liberté postérieure) ; FR-2026-0069 : « enquête ouverte » jamais datée après l’article qui la rapporte ; une plainte datée par sa propre étape le reste',
+    quandEtape(d5, d5.etat_actuel[0], 'mise en examen') === null
+    && quandEtape(d69, d69.deroule.find((x) => x.date === '2025-05-02').texte, 'enquête ouverte') === null
+    && quandEtape({ deroule: [{ texte: 'Selon ici, une plainte a été déposée le 16 décembre.', date: '2026-12-16', date_nature: 'evenement' }] }, 'Selon ici, une plainte a été déposée le 16 décembre.', 'plainte déposée') === 'le 16 décembre 2026');
+}
 const qx = qualification('mise en examen', [{ texte: 'Il a été mis en examen pour des faits qui ont été qualifiés de viols sur mineur.', origine: 'test' }], {});
 verifie('A25. le séparateur « a été » ne vaut que pour l’ancre plainte (aucune qualification tronquée « des faits qui »)', !!qx && !/qui$/.test(qx.qualif), JSON.stringify(qx));
 
