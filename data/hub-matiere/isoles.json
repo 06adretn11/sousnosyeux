@@ -15891,7 +15891,7 @@
         {
           "date": "2026-12-08",
           "type": "audience",
-          "texte": "Selon ici, une audience est annoncée pour le 8 décembre afin d'étudier l'appel du parquet.",
+          "texte": "Selon ici, dans un article du 2 décembre, une audience était annoncée pour le 8 décembre afin d'étudier l'appel du parquet ; sa tenue et son issue ne sont pas rapportées par les sources lues.",
           "acteur": "la cour d'appel de Bordeaux",
           "source": {
             "url": "https://www.ici.fr/nouvelle-aquitaine/charente-16/soyaux/soyaux-l-instituteur-poursuivi-pour-agressions-sexuelles-sur-des-mineurs-d-une-ecole-maternelle-remis-en-liberte-9373900",
@@ -15946,32 +15946,6 @@
               "publie_le": "2026-12-01"
             }
           ]
-        },
-        {
-          "date": "2026-12-08",
-          "type": "audience",
-          "texte": "Selon ici, une audience aura lieu le 8 décembre pour étudier l'appel du parquet.",
-          "acteur": null,
-          "source": {
-            "url": "https://www.ici.fr/nouvelle-aquitaine/charente-16/soyaux/soyaux-l-instituteur-poursuivi-pour-agressions-sexuelles-sur-des-mineurs-d-une-ecole-maternelle-remis-en-liberte-9373900",
-            "acces": "libre",
-            "media": "ici",
-            "publie_le": "2026-12-02"
-          },
-          "date_nature": "evenement"
-        },
-        {
-          "date": "2026-12-08",
-          "type": "audience",
-          "texte": "Selon ici, une audience doit se tenir le 8 décembre pour étudier l'appel du parquet.",
-          "acteur": null,
-          "source": {
-            "url": "https://www.ici.fr/nouvelle-aquitaine/charente-16/soyaux/soyaux-l-instituteur-poursuivi-pour-agressions-sexuelles-sur-des-mineurs-d-une-ecole-maternelle-remis-en-liberte-9373900",
-            "acces": "libre",
-            "media": "ici",
-            "publie_le": "2026-12-02"
-          },
-          "date_nature": "evenement"
         },
         {
           "date": null,
@@ -16308,8 +16282,8 @@
             "Évolution rapportée : Le parquet avait saisi en urgence le président de la chambre de l'instruction de la cour d'appel de Bordeaux pour suspendre la remise en liberté ; la demande a été rejetée.",
             "Évolution rapportée : Le parquet d'Angoulême a fait appel de la décision de remise en liberté.",
             "Évolution rapportée : Selon ici, une audience est annoncée pour le 8 décembre afin d'étudier l'appel du parquet.",
-            "Mesure institutionnelle (distincte de la décision judiciaire) : la direction des services départementaux de l'Éducation nationale a organisé une cellule d'écoute pour l'équipe pédagogique.",
-            "Mesure institutionnelle (distincte de la décision judiciaire) : la mairie de Soyaux a organisé une réunion d'information pour les parents, en présence de l'Éducation nationale et de France Victimes."
+            "Mesure institutionnelle (distincte de la décision judiciaire) : la direction des services départementaux de l'Éducation nationale a organisé une cellule d'écoute pour l'équipe pédagogique mardi 13 octobre 2026.",
+            "Mesure institutionnelle (distincte de la décision judiciaire) : selon Sud Ouest, une réunion d'information à l'attention des parents s'est tenue le mardi après-midi ; des mesures ont été détaillées, notamment l'ouverture de cellules d'écoute et de soutien psychologique."
           ]
         },
         "decision": {
@@ -19636,6 +19610,32 @@
               "publie_le": "2026-11-19"
             }
           ]
+        },
+        {
+          "date": null,
+          "type": "mesure_collectivite",
+          "texte": "Selon L'Observateur de Beauvais, la Ville indique avoir effectué un signalement auprès du service départemental à la jeunesse, à l'engagement et aux sports (SDJES), et avoir reçu individuellement les familles dont les enfants avaient signalé le comportement de l'animateur.",
+          "acteur": "Ville de Beauvais (mairie)",
+          "source": {
+            "url": "https://www.lobservateurdebeauvais.fr/animateur-periscolaire-enquete-suspension-soutien/",
+            "acces": "libre",
+            "media": "L'Observateur de Beauvais",
+            "publie_le": "2026-11-20"
+          },
+          "date_nature": "article"
+        },
+        {
+          "date": null,
+          "type": "mesure_collectivite",
+          "texte": "Selon L'Observateur de Beauvais, la Ville a mis en place un numéro vert, un référent chargé d'orienter les familles et un accueil par un psychologue, dispositif annoncé jusqu'à la fin de l'année.",
+          "acteur": "Ville de Beauvais (mairie)",
+          "source": {
+            "url": "https://www.lobservateurdebeauvais.fr/animateur-periscolaire-enquete-suspension-soutien/",
+            "acces": "libre",
+            "media": "L'Observateur de Beauvais",
+            "publie_le": "2026-11-20"
+          },
+          "date_nature": "article"
         }
       ],
       "synthese": {
@@ -19643,7 +19643,8 @@
       },
       "inconnues": [
         "Aucun jugement sur le fond n’est rapporté par les sources lues : la suite de la procédure est inconnue.",
-        "Le dossier ne repose que sur 3 articles lus (Le Figaro, Le Bien Public, Sud Ouest)."
+        "Lieu des faits allégués : non établi par les sources lues.",
+        "Le dossier repose sur les articles lus du Figaro, du Bien Public, de Sud Ouest et de L'Observateur de Beauvais."
       ],
       "reactions": [
         {
@@ -22278,19 +22279,6 @@
         },
         {
           "date": null,
-          "type": "mesure_etat",
-          "texte": "Selon Sud Ouest, le mis en examen est toujours en détention provisoire malgré plusieurs demandes de remise en liberté.",
-          "acteur": "justice",
-          "source": {
-            "url": "https://www.sudouest.fr/faits-divers/violences-sexuelles-au-sein-de-l-ecole-catholique-saint-genes-a-bordeaux-l-ex-enseignant-suspecte-est-aussi-mis-en-examen-pour-viol-23957471.php",
-            "acces": "libre",
-            "media": "Sud Ouest",
-            "publie_le": "2025-04-09"
-          },
-          "date_nature": "article"
-        },
-        {
-          "date": null,
           "type": "fait_rapporte",
           "texte": "L'établissement a demandé à se porter partie civile dans la procédure à l'encontre de l'ancien enseignant.",
           "acteur": "groupe scolaire Saint-Genès La Salle",
@@ -22608,47 +22596,6 @@
               "acces": "libre",
               "media": "ICI",
               "publie_le": "2025-04-14"
-            }
-          ]
-        },
-        {
-          "date": null,
-          "type": "contexte",
-          "texte": "Selon RCF, l'ancien instituteur est en détention provisoire en attendant d'être jugé à partir du 30 novembre 2026.",
-          "acteur": null,
-          "source": {
-            "url": "https://www.rcf.fr/articles/actualite/proces-de-linstituteur-de-saintgenes-a-bordeaux-comprendre-les-enjeux-dune",
-            "acces": "libre",
-            "media": "RCF",
-            "publie_le": "2026-11-23"
-          },
-          "date_nature": "article",
-          "sources_complementaires": [
-            {
-              "url": "https://www.ici.fr/infos/faits-divers-justice/un-ex-enseignant-d-une-ecole-privee-de-bordeaux-mis-en-examen-pour-13-viols-sur-des-eleves-8315657",
-              "acces": "libre",
-              "media": "ICI",
-              "publie_le": "2025-04-14"
-            },
-            {
-              "url": "https://www.lefigaro.fr/bordeaux/bordeaux-accuse-de-17-viols-l-ex-enseignant-d-un-etablissement-catholique-renvoye-devant-la-cour-criminelle-20260108",
-              "acces": "libre",
-              "media": "Le Figaro",
-              "publie_le": "2026-01-08"
-            },
-            {
-              "url": "https://www.franceinfo.fr/faits-divers/justice-proces/il-cachait-bien-son-jeu-gilles-delignac-ex-instituteur-juge-pour-viols-et-agressions-sexuelles-sur-36-anciennes-eleves-a-bordeaux_8306718.html",
-              "acces": "libre",
-              "media": "France Info",
-              "publie_le": "2026-11-30",
-              "url_nomme": true
-            },
-            {
-              "url": "https://france3-regions.franceinfo.fr/nouvelle-aquitaine/gironde/bordeaux/affaire-delignac-j-ai-beaucoup-de-haine-contre-lui-le-proces-de-l-ex-instituteur-de-saint-genes-juge-pour-viols-et-agressions-sexuelles-s-ouvre-ce-lundi-3457982.html",
-              "acces": "libre",
-              "media": "france3-regions.franceinfo",
-              "publie_le": "2026-11-29",
-              "url_nomme": true
             }
           ]
         },
@@ -23756,8 +23703,8 @@
           "titre": "Appel annoncé",
           "lignes": [
             "Un appel est annoncé (France Bleu) : son dépôt effectif n’est pas confirmé dans les sources lues ; appel formé et caractère définitif non documentés.",
-            "Mesure institutionnelle (distincte de la décision judiciaire) : selon ICI, le groupe scolaire Saint-Genès La Salle indique qu'un accompagnement psychologique a été proposé dans l'établissement dès la connaissance des faits en juin 2023.",
-            "Mesure institutionnelle (distincte de la décision judiciaire) : selon Sud Ouest, le mis en examen est toujours en détention provisoire malgré plusieurs demandes de remise en liberté."
+            "Mesure institutionnelle (distincte de la décision judiciaire) : selon franceinfo, la direction de l'établissement a remis à l'époque un courrier de rappel à l'ordre à l'enseignant, sans l'écarter de ses fonctions.",
+            "Mesure institutionnelle (distincte de la décision judiciaire) : selon France Info, en mars 2011, la direction de Saint-Genès a remis un courrier à l'enseignant l'invitant à réfléchir à ses méthodes et rappelant que ces agissements sont formellement interdits."
           ]
         },
         "decision": {
@@ -25151,14 +25098,14 @@
         },
         {
           "date": null,
-          "type": "communication_parquet",
-          "texte": "Le parquet de Tours a indiqué ce mercredi que quatre plaintes en tout ont été déposées contre l'adolescent.",
-          "acteur": "parquet de Tours",
+          "type": "mesure_collectivite",
+          "texte": "Selon Seven Radio, la municipalité a mis fin au stage du jeune homme mis en cause et un signalement a été transmis au parquet.",
+          "acteur": "la municipalité de Chambray-lès-Tours",
           "source": {
-            "url": "https://www.ici.fr/centre-val-de-loire/indre-et-loire-37/chambray-les-tours/suspicion-d-agressions-sexuelles-dans-une-ecole-maternelle-de-chambray-les-tours-trois-nouvelles-plaintes-de-parents-4104010",
+            "url": "https://sevenradio.fr/2026/12/11/enquete-ouverte-apres-des-faits-graves-visant-un-ecolier-pres-de-tours/",
             "acces": "libre",
-            "media": "ici",
-            "publie_le": "2026-12-16"
+            "media": "Seven Radio",
+            "publie_le": "2026-12-11"
           },
           "date_nature": "article"
         }
@@ -25169,8 +25116,8 @@
       },
       "inconnues": [
         "Aucun jugement sur le fond n’est rapporté par les sources lues : la suite de la procédure est inconnue.",
-        "Mesures prises par l’établissement ou les autorités (suspension, procédure disciplinaire, accompagnement des familles) : non documentées dans les sources lues.",
-        "Le dossier ne repose que sur 2 articles lus (Actu.fr, La Nouvelle République)."
+        "Mesures prises par l’établissement ou les autorités : selon Seven Radio, la municipalité a mis fin au stage ; procédure disciplinaire et accompagnement des familles non documentés dans les sources lues.",
+        "Le dossier repose sur les articles lus d’Actu.fr, de La Nouvelle République, d’ici et de Seven Radio."
       ],
       "reactions": [
         {
@@ -25343,7 +25290,8 @@
           "titre": "Issue de la procédure à documenter",
           "lignes": [
             "Évolution rapportée : Selon La Nouvelle République, le mis en cause a été placé sous contrôle judiciaire avec interdiction de se rendre dans des lieux fréquentés par des mineurs et soumis à une mesure éducative judiciaire provisoire avec suivi par la Protection judiciaire de la jeunesse et orientation vers une prise en charge sanitaire.",
-            "La personne mise en cause est présumée innocente."
+            "La personne mise en cause est présumée innocente.",
+            "Mesure institutionnelle (distincte de la décision judiciaire) : selon Seven Radio, la municipalité a mis fin au stage du jeune homme mis en cause et un signalement a été transmis au parquet."
           ]
         },
         "decision": {
@@ -25738,22 +25686,22 @@
           "date_nature": "article"
         },
         {
-          "date": null,
+          "date": "2026-12-16",
           "type": "decision",
-          "texte": "Selon 20 Minutes, une condamnation est rapportée.",
-          "acteur": null,
+          "texte": "Selon La Dépêche, le 16 décembre 2026, le tribunal correctionnel de Toulouse a condamné le directeur de colonie à 18 mois d'emprisonnement avec sursis, avec une obligation de soins et l'inscription au fichier judiciaire automatisé des auteurs d'infractions sexuelles (FIJAIS).",
+          "acteur": "le tribunal correctionnel de Toulouse",
           "source": {
-            "url": "https://www.20minutes.fr/justice/4270874-20261218-toulouse-directeur-colonie-vacances-condamne-agression-sexuelle-enfant-5-ans",
+            "url": "https://www.ladepeche.fr/2026/12/16/on-ne-ma-jamais-dit-que-ce-netait-pas-autorise-a-toulouse-le-directeur-de-colonie-condamne-a-18-mois-de-prison-pour-lagression-sexuelle-dun-enfant-de-13707132.php",
             "acces": "libre",
-            "media": "20 Minutes",
-            "publie_le": "2026-12-18"
+            "media": "La Dépêche",
+            "publie_le": "2026-12-16"
           },
-          "date_nature": "article"
+          "date_nature": "evenement"
         }
       ],
       "synthese": {
         "ouvert": "Appel et caractère définitif non documentés : aucun des articles consultés ne dit si la décision a été contestée ni si elle est définitive.",
-        "decision": "Selon 20 Minutes, une condamnation est rapportée."
+        "decision": "Selon La Dépêche, le 16 décembre 2026, le tribunal correctionnel de Toulouse a condamné le directeur de colonie, en première instance, à 18 mois d'emprisonnement avec sursis, avec une obligation de soins et l'inscription au fichier judiciaire automatisé des auteurs d'infractions sexuelles (FIJAIS)."
       },
       "inconnues": [
         "Appel et caractère définitif : aucun article consulté ne dit si la décision a été contestée ni si elle est définitive.",
@@ -25820,14 +25768,14 @@
         },
         "decision": {
           "cat": "red",
-          "label": "Décision",
-          "texte": "Selon 20 Minutes, une condamnation est rapportée.",
-          "titre": "Condamnation"
+          "meta": "selon La Dépêche",
+          "label": "Situation judiciaire",
+          "texte": "Selon La Dépêche, le 16 décembre 2026, le tribunal correctionnel de Toulouse a condamné le directeur de colonie, en première instance, à 18 mois d'emprisonnement avec sursis, avec une obligation de soins et l'inscription au fichier judiciaire automatisé des auteurs d'infractions sexuelles (FIJAIS).",
+          "titre": "Condamnation en première instance"
         }
       },
       "etat_actuel": [
-        "Selon 20 Minutes, une condamnation est rapportée.",
-        "Appel et caractère définitif non documentés : aucun des articles consultés ne dit si la décision a été contestée ni si elle est définitive."
+        "Selon La Dépêche, le 16 décembre 2026, le tribunal correctionnel de Toulouse a condamné le directeur de colonie, en première instance, à 18 mois d'emprisonnement avec sursis, avec une obligation de soins et l'inscription au fichier judiciaire automatisé des auteurs d'infractions sexuelles (FIJAIS)."
       ],
       "statut_affiche": "condamnation non définitive"
     },
