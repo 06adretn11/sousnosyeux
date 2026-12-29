@@ -1,0 +1,39 @@
+{
+  "case_id": "FR-2026-0159",
+  "base_hash": "53cac24fc6bdabd7",
+  "redige_le": "2026-12-29",
+  "motif": "Contre-recette du 29/12 (§3) : nature des faits sourcée (ici) — déroulé ET état affiché (même statut « plainte » que la carte).",
+  "revision": {
+    "remplacer_etapes": [
+      {
+        "index": 1,
+        "texte_avant": "Selon Midi Libre, une plainte a été déposée au commissariat d'Agde contre un éducateur de tennis employé par la mairie d'Agde.",
+        "etape": {
+          "date": "2026-12-16",
+          "date_nature": "evenement",
+          "type": "plainte",
+          "acteur": null,
+          "texte": "Selon ici, une plainte pour des faits présumés d’attouchements sexuels a été déposée le 16 décembre 2026 au commissariat d’Agde.",
+          "source": {
+            "url": "https://www.ici.fr/occitanie/herault-34/agde/un-educateur-sportif-ecarte-apres-une-plainte-pour-attouchements-sexuels-lors-d-une-sortie-scolaire-a-agde-4091273",
+            "acces": "libre",
+            "media": "ici",
+            "publie_le": "2026-12-18"
+          }
+        },
+        "justification": "ici (18/12/2026), lu en entier le 29/12 : « Une plainte pour des faits présumés d’attouchements sexuels a été déposée mercredi 16 décembre au commissariat d’Agde ». La nature des faits n’était portée par aucune phrase approuvée (seulement par des titres et adresses, jamais repris). Le rôle de l’agent reste dans « faits » (ici)."
+      }
+    ],
+    "faits": {
+      "texte": "Selon ici, plusieurs enfants, uniquement des jeunes filles, ont exprimé un sentiment de malaise lors de cette activité sportive, évoquant une proximité physique jugée excessive de l'animateur. Selon ici, l'éducateur sportif, agent du service des sports de la ville, intervient auprès des établissements scolaires dans le cadre de cycles d'activités sportives.",
+      "justification": "« etat » réécrit « faits » : le texte approuvé des faits (ici) est conservé à l’identique."
+    }
+  },
+  "etat": {
+    "statut_affiche": "plainte",
+    "titre": "Plainte",
+    "meta": "16 décembre 2026",
+    "cat": "orange",
+    "texte": "Selon ici, une plainte pour des faits présumés d’attouchements sexuels a été déposée le 16 décembre 2026 au commissariat d’Agde."
+  }
+}

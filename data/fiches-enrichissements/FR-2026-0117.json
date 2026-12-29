@@ -1,0 +1,19 @@
+{
+  "case_id": "FR-2026-0117",
+  "base_hash": "9353bf677116def7",
+  "redige_le": "2026-12-29",
+  "motif": "Coquille : majuscule fautive après l’attribution (« Selon 20 Minutes, Employé… »).",
+  "corrections": [
+    {
+      "champ": "faits",
+      "avant": "Selon 20 Minutes, Employé depuis septembre 2023",
+      "apres": "Selon 20 Minutes, employé depuis septembre 2023",
+      "justification": "Coquille typographique : majuscule en milieu de phrase après l’attribution ; aucun changement de sens.",
+      "source": {
+        "media": "20 Minutes",
+        "url": "https://www.20minutes.fr/faits_divers/faits-divers-rennes/4247926-20260923-bretagne-animateur-periscolaire-mis-examen-viols-agressions-sexuelles-deux-fillettes-4-5-ans",
+        "publie_le": "2026-09-22"
+      }
+    }
+  ]
+}
