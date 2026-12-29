@@ -2,12 +2,16 @@
 // /articles/<slug>/ — article éditorial servi tel que validé (empreinte du GO vérifiée au build, web/src/lib/articles.ts).
 import Layout from '../../layouts/Layout.astro';
 import { createMarkdownProcessor } from '@astrojs/markdown-remark';
+import HabillageDossier from '../../components/articles/HabillageDossier.astro';
+import CopierMessage from '../../components/CopierMessage.astro';
+import LienApresPlainte from '../../components/articles/LienApresPlainte.astro';
 import { articlesPublies, cheminArticle } from '../../lib/articles';
 
 export function getStaticPaths() {
   return articlesPublies().map((a) => ({ params: { slug: a.slug }, props: { a } }));
 }
 const { a } = Astro.props;
+const dossier = a.corps.includes('class="d-ouverture"');
 const { code } = await (await createMarkdownProcessor()).render(a.corps);
 const url = new URL(cheminArticle(a.slug), Astro.site ?? 'https://sousnosyeux.org').href;
 const jour = (d: string) => new Date(d).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' });
@@ -26,10 +30,12 @@ const jsonld = {
 ---
 
 <Layout title={`${a.titre} — sousnosyeux`} description={a.description} {jsonld}>
-  <article class="prose article-editorial" data-empreinte={a.empreinte_go}>
+  <article class:list={['prose', 'article-editorial', { dossier }]} data-empreinte={a.empreinte_go}>
     <p class="mini"><a href="/articles/">Comprendre</a> · publié le {jour(a.publie_le)}{a.mis_a_jour_le && ` · mis à jour le ${jour(a.mis_a_jour_le)}`}</p>
     <Fragment set:html={code} />
+    <LienApresPlainte sauf={a.slug} />
   </article>
+  {dossier && <><HabillageDossier /><CopierMessage /></>}
 </Layout>
 
 <style is:global>

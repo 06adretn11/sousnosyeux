@@ -1,0 +1,11 @@
+---
+// Lien vers la page « après une plainte ou un signalement ». N'affiche RIEN tant que l'article n'est pas publié (registre des articles, GO).
+import { articlesPublies, cheminArticle } from '../../lib/articles';
+const SLUG = 'apres-plainte-violences-enfant';
+const { variante = 'simple', sauf = null } = Astro.props as { variante?: 'simple' | 'parents' | 'fiche'; sauf?: string | null };
+const href = sauf !== SLUG && articlesPublies().some((a) => a.slug === SLUG) ? cheminArticle(SLUG) : null;
+const style = 'margin:1rem 0;padding-left:0.85rem;border-left:3px solid var(--red);font-size:0.92rem;line-height:1.55';
+---
+{href && variante === 'parents' && <p {style}><strong>Votre enfant est victime :</strong> <a href="tel:116006">116 006</a>, gratuit, tous les jours de 9 h à 20 h. <a href={href}>Que se passe-t-il après une plainte ou un signalement ?</a></p>}
+{href && variante === 'fiche' && <p {style}><a href={`${href}#fiches`}>Comprendre les mots de la procédure</a></p>}
+{href && variante === 'simple' && <p {style}>À lire aussi : <a href={href}>que se passe-t-il après une plainte ou un signalement ?</a></p>}

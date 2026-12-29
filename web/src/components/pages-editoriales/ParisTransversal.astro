@@ -5,6 +5,7 @@
 // Aucun ratio affaires SNY / enquêtes du parquet ; aucun rouge/vert de performance sur les statuts municipaux.
 import AVerifier from './AVerifier.astro';
 import SuivreSNY from './SuivreSNY.astro';
+import LienApresPlainte from '../articles/LienApresPlainte.astro';
 import '../../styles/editorial.css';
 import { publiable, lienPage, estParisIntraMuros, arrondissement } from '../../../../scripts/lib/pages-editoriales.mjs';
 import { casesParIds, idsAffichables, libelleStatut, statutCat, statutCourant } from '../../lib/territoires';
@@ -383,6 +384,7 @@ const sommaire = [
       ))}
     </ul>
     <p class="note">{p.contacts.note}</p>
+    <LienApresPlainte />
     {lienParents && <p><a class="lien-fort" href={lienParents}>Ressources pour les parents : s’informer et dialoguer avec l’école →</a></p>}
     <p class="note">{p.verifie_le ? `Sources et liens vérifiés le ${dateLongue(p.verifie_le)}.` : 'Sources et liens : vérification à consigner avant publication.'}</p>
   </section>
