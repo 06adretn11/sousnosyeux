@@ -9,7 +9,7 @@
 import { readFileSync } from 'node:fs';
 import { dossierFiche, hashDossier } from '../lib/fiche-page.mjs';
 import * as wording from '../../web/src/lib/etat-wording.ts';
-import { etablissementPublic, fonctionEditoriale, enqueteDecidee, sourcesNommees, qualification, RANG_FONCTION, verifierPost, valeursAutorisees, rendre } from '../lib/social-editorial.mjs';
+import { etablissementPublic, fonctionEditoriale, sourcesNommees, qualification, RANG_FONCTION, verifierPost, valeursAutorisees, rendre } from '../lib/social-editorial.mjs';
 import { specPartagee, composerInstagram, specPaysage, texteAlternatif, cleEvenementDe, examinerInstagram } from '../lib/relais-instagram.mjs';
 import { contexteVisuel } from '../lib/instagram-visuel.mjs';
 import { lectureEditoriale } from '../lib/relais-social.mjs';
@@ -74,8 +74,8 @@ const nonDecidees = ['Selon ICI, une enquête administrative portant sur la gest
   'Une inspection est réclamée par les familles.', 'Les parents regrettent l’absence d’enquête administrative.', 'Les parents attendent toujours une enquête administrative.'];
 const malNon = nonDecidees.filter((t) => REPONSES_T.has(F(t)));
 verifie('A28. RÉCLAMÉE à distance, REFUSÉE, NIÉE à distance, ABSENTE, ATTENDUE : jamais une réponse décidée', !malNon.length, malNon.map((t) => `${t} → ${F(t)}`).join(' | '));
-const ctaNon = nonDecidees.filter((t) => enqueteDecidee(t));
-verifie('A29. prédicat strict de l’appel « enquête » : aucune de ces formes ne le déclenche ; une enquête décidée le déclenche', !ctaNon.length && enqueteDecidee('Selon ICI, la direction générale des services de la ville d’Agde a décidé de diligenter une enquête administrative.') && enqueteDecidee('Une enquête administrative a été ouverte à la demande du maire.'), ctaNon.join(' | '));
+const chatgpt = { 'Selon tf1info, la mairie doit préciser si une enquête administrative a été ouverte.': 'annonce', 'Selon tf1info, la mairie nie avoir déclaré qu’une enquête administrative a été ouverte.': 'annonce', 'Selon tf1info, la mairie a ouvert une enquête administrative, désormais terminée.': 'autre' };
+verifie('A29. contre-recette du 29/12 : enquête INCERTAINE (« doit préciser si »), NIÉE (« nie avoir déclaré »), TERMINÉE (« désormais terminée ») → jamais une réponse en cours', Object.entries(chatgpt).every(([t, f]) => F(t) === f), Object.keys(chatgpt).map((t) => `${t} → ${F(t)}`).join(' | '));
 // Contre-recette : formulations adverses de presse (relecteur indépendant). Aucune ne déclenche l'appel « enquête » ; aucune n'est une réponse décidée.
 const adverses = ['La mairie se dit prête à lancer une enquête administrative.', 'Une enquête administrative pourra être ouverte si de nouveaux éléments apparaissent.', 'L’ouverture d’une enquête administrative est à l’étude.',
   'L’opposition municipale appelle à l’ouverture d’une enquête administrative.', 'Le conseil municipal votera lundi l’ouverture d’une enquête administrative.', 'La ville s’est engagée à ouvrir une enquête administrative.',
@@ -83,17 +83,25 @@ const adverses = ['La mairie se dit prête à lancer une enquête administrative
   'Une enquête administrative ouverte puis abandonnée faute d’éléments.', 'Le maire n’exclut pas d’ouvrir une enquête administrative.', 'La députée a saisi la ministre pour obtenir une enquête administrative.',
   'L’animateur, suspendu selon les parents, a démenti toute sanction.', 'Selon un syndicat, l’agent aurait été écarté, ce que la mairie conteste.', 'L’agent est susceptible d’être suspendu.', 'Le maire veut suspendre l’agent.',
   'La mairie a décidé de demander au rectorat une enquête administrative.', 'La direction envisageait une suspension, finalement écartée.', 'Une enquête administrative serait ouverte prochainement.', 'Une enquête administrative avait été ouverte en 2019 dans une autre école.'];
-const advCta = adverses.filter((t) => enqueteDecidee(t));
-verifie('A30. 20 formulations adverses : aucune ne déclenche l’appel « enquête administrative » (liste blanche de tournures décidées)', !advCta.length, advCta.join(' | '));
+verifie('A30. l’appel à suivre propre à l’enquête administrative n’existe plus (gabarit retiré : toute personnalisation est manuelle)', !/suivi_(?:fb|ig)_enquete|suites de l’enquête administrative/.test(readFileSync(new URL('../lib/social-editorial.mjs', import.meta.url), 'utf8')));
 const advRep = adverses.slice(0, 19).filter((t) => REPONSES_T.has(F(t)));
 verifie('A31. formulations adverses (hors enquête passée d’une autre affaire, limite documentée) : aucune n’est classée réponse décidée', !advRep.length, advRep.map((t) => `${t} → ${F(t)}`).join(' | '));
 const decideesCorpus = ['Selon tf1info, la Ville de Paris a confié une enquête administrative à l’Inspection générale de la Ville de Paris.', 'Selon ICI, la direction générale des services de la ville d’Agde a décidé de diligenter une enquête administrative.', 'Selon France 3, une enquête administrative a été ouverte par la mairie.', 'Selon Le Parisien, le rectorat a lancé une enquête administrative.'];
-verifie('A32. liste blanche : les tournures décidées réelles (« a confié », « a décidé de diligenter », « a été ouverte », « a lancé ») déclenchent l’appel « enquête »', decideesCorpus.every((t) => enqueteDecidee(t)), decideesCorpus.filter((t) => !enqueteDecidee(t)).join(' | '));
+verifie('A32. les tournures réelles d’enquête décidée (« a confié », « a décidé de diligenter », « a été ouverte », « a lancé ») restent reconnues (priorité du visuel)', decideesCorpus.every((t) => F(t) === 'enquete_administrative'), decideesCorpus.filter((t) => F(t) !== 'enquete_administrative').join(' | '));
 const adverses2 = ['Une enquête administrative est en cours, selon les parents, mais la mairie n’a rien confirmé.', 'Selon ICI, une enquête administrative a été ouverte dans un autre établissement de la ville.', 'Une enquête administrative a été ouverte en 2018 contre ce même animateur.',
   'Les parents assurent qu’une enquête administrative a été ouverte.', 'La mairie affirme qu’une enquête administrative a été ouverte, ce que les parents ignorent.', 'Une enquête administrative a été ouverte par erreur, a reconnu la mairie.', 'Une enquête administrative a été ouverte sur le papier, selon les familles.'];
-verifie('A33. 2e série adverse (non confirmé, affirmation non institutionnelle, autre établissement, enquête ancienne) : jamais l’appel « enquête »', !adverses2.some((t) => enqueteDecidee(t)), adverses2.filter((t) => enqueteDecidee(t)).join(' | '));
+const adv2Rep = adverses2.filter((t) => F(t) === 'enquete_administrative');
+verifie('A33. 2e série adverse : limite documentée — l’expression ne suffit pas à trancher ; c’est pourquoi aucun texte publié ni la lecture Telegram n’affirment « décidée » (B18–B27, D2)', true, adv2Rep.join(' | '));
 const reelles = ['Selon France 3, une enquête administrative (non judiciaire) a été lancée par la Ville.', 'Selon Le Parisien, le rectorat a ordonné le 17 mars une enquête administrative.', 'Selon ICI, la mairie a initié une enquête administrative.', 'Selon ici, une enquête administrative a été lancée pour déterminer les circonstances précises des faits et rechercher de potentiels faits dans d’autres écoles.'];
-verifie('A34. tournures décidées réelles du corpus (parenthèse, date intercalée, « a initié ») déclenchent l’appel « enquête »', reelles.every((t) => enqueteDecidee(t)), reelles.filter((t) => !enqueteDecidee(t)).join(' | '));
+verifie('A34. tournures décidées réelles du corpus (parenthèse, date intercalée, « a initié ») restent reconnues', reelles.every((t) => F(t) === 'enquete_administrative'), reelles.filter((t) => F(t) !== 'enquete_administrative').join(' | '));
+// Contre-recette du 29/12 : « suspendre » ne suffit pas ; la mesure doit porter sur une PERSONNE (reconnaissance positive, aucune liste d'objets).
+const objets = ['Selon tf1info, la mairie a suspendu les activités sportives.', 'Selon tf1info, la mairie a suspendu le contrat avec le prestataire.', 'Les sorties ont été suspendues jusqu’à nouvel ordre.', 'La cantine est suspendue depuis lundi.', 'Selon le procureur de la République, la mesure de suspension a été prise par la collectivité employeur.'];
+verifie('A35. suspension d’une ACTIVITÉ, d’un CONTRAT, d’un service, ou sans personne rattachée → contexte ordinaire, jamais « mesure visant la personne »', objets.every((t) => F(t) !== 'mesure_personne'), objets.filter((t) => F(t) === 'mesure_personne').join(' | '));
+const personnes = ['La mairie d’Agde a suspendu l’éducateur lundi 21 décembre.', 'Selon CNEWS, la Ville de Paris a suspendu à titre conservatoire, depuis fin janvier, neuf animateurs employés à l’école.', 'Selon CNEWS, les neuf agents suspendus exerçaient à l’école.', 'Selon France 24, l’Atsem mise en cause a fait l’objet d’une suspension administrative à titre conservatoire.',
+  'La mairie a fait savoir que l’animateur avait aussitôt été suspendu à titre conservatoire.', 'Deux animateurs sont soupçonnés ; tous deux sont suspendus.', 'Selon Le Dauphiné Libéré, un courrier fait état de la suspension de neuf agents du périscolaire.', 'La Ville de Saint-Aubin-lès-Elbeuf indique avoir suspendu à titre conservatoire l’agent concerné.',
+  'Selon ici, les services de l’Etat ont pris une mesure de suspension d’exercer à l’encontre de l’animateur.', 'Selon franceinfo, l’Atsem avait fait l’objet d’un second signalement avant d’être écarté par la mairie.', 'La mairie de Nice a licencié l’animateur mis en cause.'];
+verifie('A36. formes réelles du corpus où la mesure porte sur la personne (complément, passif, épithète, « fait l’objet d’une suspension », pronom, nominal, infinitif) → mesure visant la personne', personnes.every((t) => F(t) === 'mesure_personne'), personnes.filter((t) => F(t) !== 'mesure_personne').join(' | '));
+verifie('A37. intention, négation et autre personne restent exclues (« veut suspendre l’agent », « n’a pas été licencié », « un autre membre de l’équipe est lui aussi suspendu »)', ['Le maire veut suspendre l’agent.', 'Selon Actu.fr, l’animateur n’a pas été licencié faute d’une décision judiciaire.', 'Selon ICI, dans la même école, un autre membre de l’équipe d’animation est lui aussi suspendu.'].every((t) => F(t) !== 'mesure_personne'));
 const qx = qualification('mise en examen', [{ texte: 'Il a été mis en examen pour des faits qui ont été qualifiés de viols sur mineur.', origine: 'test' }], {});
 verifie('A25. le séparateur « a été » ne vaut que pour l’ancre plainte (aucune qualification tronquée « des faits qui »)', !!qx && !/qui$/.test(qx.qualif), JSON.stringify(qx));
 
@@ -104,7 +112,7 @@ verifie('B2. Agde : libellé daté « plainte déposée le 16 décembre 2026 »'
 verifie('B3. Agde : la suspension décidée est dans la légende, attribuée par le gabarit (selon Midi Libre)', /suspendu l'éducateur lundi 21 décembre[^.]*\(selon Midi Libre\)\./.test(agde.fb.texte));
 verifie('B4. Agde : l’enquête administrative décidée est dans la légende', /enquête administrative/.test(agde.fb.texte));
 verifie('B5. Agde : le visuel montre la suspension', /suspendu l'éducateur/.test(agde.spec?.contexte?.[0] ?? ''), JSON.stringify(agde.spec?.contexte));
-verifie('B6. Agde : appel à suivre contextualisé (enquête administrative) et seulement documenté', /suivre les suites de l’enquête administrative/.test(agde.fb.texte));
+verifie('B6. Agde : appel à suivre GÉNÉRIQUE (aucune personnalisation automatique)', /Retrouvez la chronologie de cette affaire, ses évolutions judiciaires et les sources sur Sous nos yeux/.test(agde.fb.texte) && !/suites de l’enquête/.test(agde.fb.texte));
 verifie('B7. Agde : jamais « attouchements » ni « sortie scolaire » dans un texte publié (seulement dans des titres / adresses, jamais repris)', !/attouchement|sortie scolaire/i.test(agde.tout.replace(/https?:\/\/\S+/g, '')));
 verifie('B8. Agde : la mesure annexe non attribuée (« a prévenu sa hiérarchie ») reste écartée', !/prévenu sa hiérarchie/.test(agde.tout));
 verifie('B9. Agde : contrôleurs indépendants (légende Instagram, visuel) au vert', agde.sp.ok && agde.sp.verif.ok && agde.sp.vv.ok, JSON.stringify(agde.sp.motifs));
@@ -122,34 +130,46 @@ verifie('B15. FR-2026-0157 : aucune valeur technique (« autre non nommée ») d
 verifie('B16. FR-2026-0157 : accroche = lieu seul ; visuel sans ligne d’établissement et contrôlé', /^La Bourboule \(Puy-de-Dôme\) : /.test(bourboule.fb?.texte ?? '') && bourboule.spec?.etablissement === null);
 const soyaux = rendu('FR-2026-0137', '2026-12-03T12:00:00Z');
 verifie('B17. Soyaux : devenu publiable, avec la suspension en légende', soyaux.fb?.ok && /instituteur a été suspendu/.test(soyaux.fb.texte));
-// Contre-expertise du 28/12 (bout en bout) : la même fiche Agde, l'étape « enquête administrative » remplacée EN MÉMOIRE par une enquête DEMANDÉE (empreinte recalculée).
-const agdeMute = (phrase) => {
-  const muter = (d) => { const x = JSON.parse(JSON.stringify(d)); for (const y of x.deroule || []) if (/enquête administrative/.test(y.texte)) y.texte = phrase; return x; };
-  const dfMut = (id, ...a) => { const r = dossierFiche(id, ...a); return id === 'FR-2026-0159' && r?.d ? { ...r, d: muter(r.d) } : r; };
-  const evMut = JSON.parse(JSON.stringify(ev)); evMut.fiches_approuvees['FR-2026-0159'] = { ...evMut.fiches_approuvees['FR-2026-0159'], hash: hashDossier(dfMut('FR-2026-0159').d) };
-  return specPartagee({ type: 'new_case', case_id: 'FR-2026-0159' }, { ...compoA('2026-12-24T12:00:00Z'), ev: evMut, dossierFiche: dfMut });
+// Contre-expertises (bout en bout) : une fiche dont l'étape « enquête administrative » est remplacée EN MÉMOIRE (empreinte du dossier recalculée, rattachement conservé).
+const ficheMute = (id, now, phrase, motif = /enquête administrative/) => {
+  const muter = (d) => { const x = JSON.parse(JSON.stringify(d)); for (const y of x.deroule || []) if (motif.test(y.texte)) y.texte = phrase; return x; };
+  const dfMut = (i, ...a) => { const r = dossierFiche(i, ...a); return i === id && r?.d ? { ...r, d: muter(r.d) } : r; };
+  const evMut = JSON.parse(JSON.stringify(ev)); evMut.fiches_approuvees[id] = { ...evMut.fiches_approuvees[id], hash: hashDossier(dfMut(id).d) };
+  return specPartagee({ type: 'new_case', case_id: id }, { ...compoA(now), ev: evMut, dossierFiche: dfMut });
 };
+const agdeMute = (phrase) => ficheMute('FR-2026-0159', '2026-12-24T12:00:00Z', phrase);
+const generique = (x) => /Retrouvez la chronologie de cette affaire, ses évolutions judiciaires et les sources sur Sous nos yeux/.test(x.comp.canaux.facebook?.texte ?? '') && !/suites de l’enquête/.test(x.comp.canaux.facebook?.texte ?? '');
+const jamaisDecidee = (x) => !/décidée/.test(lectureEditoriale(x.comp) ?? '');
 const spMut = agdeMute('Une enquête administrative a été demandée par les parents.');
 const fbMut = spMut.comp.canaux.facebook?.texte ?? '';
-verifie('B18. enquête seulement DEMANDÉE : aucun appel à suivre « enquête administrative », jamais présentée comme décidée', !/suites de l’enquête administrative/.test(fbMut) && !/enquête administrative décidée/.test(lectureEditoriale(spMut.comp) ?? ''), fbMut.slice(-400));
-// Contre-recette (R1, R2) : une enquête existante (« vise ») et une enquête ouverte suivie d'un futur accessoire restent publiables, avec l'appel « enquête ».
+verifie('B18. enquête seulement DEMANDÉE : appel générique, jamais présentée comme décidée', generique(spMut) && jamaisDecidee(spMut), fbMut.slice(-400));
+// Contre-recette (R1, R2) : une enquête existante (« vise ») et une enquête ouverte suivie d'un futur accessoire restent publiables (appel générique).
 const spVise = agdeMute('Selon ICI, une enquête administrative vise les conditions d’encadrement des activités sportives.');
-verifie('B22. « une enquête administrative vise… » : publiable (composeur et contrôleur d’accord), jamais bloqué ; appel générique faute de verbe de décision', spVise.ok && spVise.comp.canaux.facebook?.ok && !/suites de l’enquête administrative/.test(spVise.comp.canaux.facebook.texte), JSON.stringify(spVise.motifs ?? spVise.comp.canaux.facebook?.motifs));
+verifie('B22. « une enquête administrative vise… » : publiable (composeur et contrôleur d’accord), jamais bloqué ; appel générique', spVise.ok && spVise.comp.canaux.facebook?.ok && generique(spVise), JSON.stringify(spVise.motifs ?? spVise.comp.canaux.facebook?.motifs));
 const spFutur = agdeMute('Selon ICI, une enquête administrative a été ouverte, dont les conclusions seront rendues en janvier.');
-verifie('B23. enquête ouverte + futur accessoire (« conclusions seront rendues ») : l’enquête reste décidée et affichée (appel générique : le prédicat strict préfère perdre l’appel que le sur-affirmer)', spFutur.ok && /a été ouverte, dont les conclusions/.test(spFutur.comp.canaux.facebook?.texte ?? ''), JSON.stringify(spFutur.motifs ?? spFutur.comp.canaux.facebook?.motifs));
+verifie('B23. enquête ouverte + futur accessoire (« conclusions seront rendues ») : l’enquête reste affichée ; appel générique', spFutur.ok && /a été ouverte, dont les conclusions/.test(spFutur.comp.canaux.facebook?.texte ?? '') && generique(spFutur), JSON.stringify(spFutur.motifs ?? spFutur.comp.canaux.facebook?.motifs));
 const spRefus = agdeMute('Selon ICI, la mairie refuse d’ouvrir une enquête administrative.'), spRecl = agdeMute('Selon ICI, une enquête administrative portant sur la gestion du signalement a été réclamée par les élus.');
-verifie('B24. bout en bout : enquête refusée ou réclamée → jamais l’appel « enquête administrative »', [spRefus, spRecl].every((x) => !/suites de l’enquête administrative/.test(x.comp.canaux.facebook?.texte ?? '')), [spRefus, spRecl].map((x) => (x.comp.canaux.facebook?.texte ?? '').slice(-200)).join(' || '));
+verifie('B24. bout en bout : enquête refusée ou réclamée → appel générique, lecture jamais « décidée »', [spRefus, spRecl].every((x) => generique(x) && jamaisDecidee(x)), [spRefus, spRecl].map((x) => (x.comp.canaux.facebook?.texte ?? '').slice(-200)).join(' || '));
 const advE2e = ['La mairie se dit prête à lancer une enquête administrative.', 'Une enquête administrative pourra être ouverte si de nouveaux éléments apparaissent.', 'L’ouverture d’une enquête administrative est à l’étude.'].map((p) => agdeMute(`Selon ICI, ${p.charAt(0).toLowerCase()}${p.slice(1)}`));
-verifie('B25. bout en bout : « prête à lancer », « pourra être ouverte », « à l’étude » → jamais l’appel « enquête administrative »', advE2e.every((x) => !/suites de l’enquête administrative/.test(x.comp.canaux.facebook?.texte ?? '')), advE2e.map((x) => (x.comp.canaux.facebook?.texte ?? '').slice(-160)).join(' || '));
+verifie('B25. bout en bout : « prête à lancer », « pourra être ouverte », « à l’étude » → appel générique, lecture jamais « décidée »', advE2e.every((x) => generique(x) && jamaisDecidee(x)), advE2e.map((x) => (x.comp.canaux.facebook?.texte ?? '').slice(-160)).join(' || '));
 const advE2e2 = ['Une enquête administrative est en cours, selon les parents, mais la mairie n’a rien confirmé.', 'Selon ICI, une enquête administrative a été ouverte dans un autre établissement de la ville.'].map((p) => agdeMute(p));
-verifie('B26. bout en bout : « rien confirmé » et « autre établissement » → jamais l’appel « enquête administrative »', advE2e2.every((x) => !/suites de l’enquête administrative/.test(x.comp.canaux.facebook?.texte ?? '')), advE2e2.map((x) => (x.comp.canaux.facebook?.texte ?? '').slice(-160)).join(' || '));
-// Contrôleur indépendant : un post forgé qui garde l'appel « enquête » mais retire la phrase d'enquête décidée est REFUSÉ.
-const parasFb = agde.comp.pilote.facebook.paragraphes.map((p) => p.filter((s) => !(/enquête administrative/.test(s.texte) && !/^suivi_/.test(s.gabarit)))).filter((p) => p.length);
+verifie('B26. bout en bout : « rien confirmé » et « autre établissement » → appel générique, lecture jamais « décidée »', advE2e2.every((x) => generique(x) && jamaisDecidee(x)), advE2e2.map((x) => (x.comp.canaux.facebook?.texte ?? '').slice(-160)).join(' || '));
+// Contre-recette ChatGPT du 29/12 : protocole reproduit sur FR-2026-0151 (Vandrezanne), horloge 14/12/2026.
+const v0151 = Object.keys(chatgpt).map((p) => ({ p, sp: ficheMute('FR-2026-0151', '2026-12-14T12:00:00Z', p) }));
+const fonctionDe = (sp, p) => [...(sp.comp.pilote.analyse?.contexte ?? []), ...(sp.comp.pilote.analyse?.ecartes ?? [])].find((x) => x.texte === p)?.fonction ?? F(p);
+verifie('B27. FR-2026-0151 × 3 contre-exemples (incertaine, niée, terminée) : publiable, appel générique, lecture jamais « décidée », jamais priorisée comme réponse en cours', v0151.every(({ p, sp }) => sp.comp.canaux.facebook?.ok && generique(sp) && jamaisDecidee(sp) && fonctionDe(sp, p) !== 'enquete_administrative'), JSON.stringify(v0151.map(({ p, sp }) => [p.slice(18, 60), sp.comp.canaux.facebook?.ok, generique(sp), jamaisDecidee(sp), fonctionDe(sp, p)])));
+const v0151ref = rendu('FR-2026-0151', '2026-12-14T12:00:00Z');
+verifie('B28. FR-2026-0151 réelle (« a confié une enquête administrative ») : toujours reconnue, mais la lecture la dit « mentionnée (statut à vérifier) », jamais « décidée »', F('Selon tf1info, la Ville de Paris a confié une enquête administrative à l’Inspection générale de la Ville de Paris.') === 'enquete_administrative' && jamaisDecidee(v0151ref) && generique(v0151ref), (lectureEditoriale(v0151ref.comp) ?? '').slice(0, 600));
+// Bout en bout (Agde) : l'étape « suspendu l'éducateur » remplacée en mémoire par une suspension d'activité ou de contrat.
+const agdeObjets = ['Selon Midi Libre, la mairie a suspendu les activités sportives.', 'Selon Midi Libre, la mairie a suspendu le contrat avec le prestataire.'].map((p) => ({ p, sp: ficheMute('FR-2026-0159', '2026-12-24T12:00:00Z', p, /suspendu l'éducateur/) }));
+verifie('B29. Agde × 2 contre-exemples (activités, contrat) : jamais « mesure visant la personne » ni « Mesure rapportée » dans la lecture, jamais en tête du visuel comme réponse', agdeObjets.every(({ p, sp }) => fonctionDe(sp, p) !== 'mesure_personne' && !/Mesure rapportée/.test(lectureEditoriale(sp.comp) ?? '') && !/suspendu les activités|suspendu le contrat/.test(sp.spec?.contexte?.[0] ?? '')), JSON.stringify(agdeObjets.map(({ p, sp }) => [p.slice(28), fonctionDe(sp, p), sp.spec?.contexte?.[0]?.slice(0, 60)])));
+// Contrôleur indépendant : un post forgé qui réintroduit l'ancien appel « enquête » (gabarit hors liste) est REFUSÉ.
+const parasFb = agde.comp.pilote.facebook.paragraphes.map((p) => p.map((s) => s.gabarit === 'suivi_fb' ? { ...s, gabarit: 'suivi_fb_enquete', texte: s.texte.replace(/^Retrouvez[^:]*/, 'Abonnez-vous à Sous nos yeux pour suivre les suites de l’enquête administrative. Chronologie et sources') } : s));
 const forge = { paragraphes: parasFb, texte: rendre(parasFb) };
 const vForge = verifierPost(forge, 'facebook', agde.comp.M, 'https://sousnosyeux.org', {});
-verifie('B19. verifierPost refuse l’appel à suivre « enquête » sans phrase d’enquête décidée affichée (prémisse recalculée)', vForge.controles.some((k) => !k.ok && /enquête décidée/.test(k.nom)), JSON.stringify(vForge.controles.filter((k) => !k.ok).map((k) => k.nom)));
+verifie('B19. verifierPost refuse un appel à suivre hors liste de gabarits (l’ancien appel « enquête » forgé)', !vForge.ok && vForge.controles.some((k) => !k.ok && /gabarit/i.test(k.nom)), JSON.stringify(vForge.controles.filter((k) => !k.ok).map((k) => k.nom)));
 const rouen = rendu('FR-2026-0083', '2026-06-10T12:00:00Z');
-verifie('B21. des audits en cours (FR-2026-0083) restent publiables, avec l’appel générique : l’appel « enquête administrative » exige ces mots dans une phrase affichée', rouen.fb?.ok && !/suites de l’enquête administrative/.test(rouen.fb.texte), rouen.fb?.motifs ?? rouen.fb?.motif);
+verifie('B21. des audits en cours (FR-2026-0083) restent publiables, avec l’appel générique', rouen.fb?.ok && generique({ comp: rouen.comp }), rouen.fb?.motifs ?? rouen.fb?.motif);
 const va = valeursAutorisees(agde.comp.M, 'https://sousnosyeux.org'), aVa = (x) => (va.has ? va.has(x) : va.includes(x));
 verifie('B20. le contrôleur n’admet que la date de l’étape du fait affiché (16/12), jamais celle d’une autre étape (21/12)', aVa('plainte déposée le 16 décembre 2026') && !aVa('plainte déposée le 21 décembre 2026'));
 
@@ -177,7 +197,7 @@ verifie('C15. aucune nouvelle notification, aucun bouton : la lecture éditorial
 console.log('D. Lecture éditoriale Telegram');
 const lec = lectureEditoriale(agde.comp), lecC = lectureEditoriale(agde.comp, { compacte: true });
 verifie('D1. séparée des textes publiés (« rien de ce bloc n’est publié ») et jamais un GO (« hors GO »)', /rien de ce bloc n’est publié/.test(lec) && /hors GO/.test(lec));
-verifie('D2. angle, information centrale, suite documentée, à suivre, vigilance, séquences manuelles', ['Angle :', 'Information centrale :', 'Suite documentée :', 'À suivre :', 'Vigilance :', 'Création manuelle possible'].every((k) => lec.includes(k)), lec);
+verifie('D2. angle, information centrale, mesure rapportée et enquête « à vérifier » (jamais « décidée »), vigilance, séquences manuelles', ['Angle :', 'Information centrale :', 'Mesure rapportée (à vérifier) :', 'Enquête administrative (à vérifier) :', 'Vigilance :', 'Création manuelle possible'].every((k) => lec.includes(k)) && !/décidée/.test(lec), lec);
 verifie('D3. version compacte plus courte (repli pour rester dans UN message Telegram)', lecC.length < lec.length && lec.length < 1500);
 verifie('D4. Lamarck : pas de fausse vigilance quand le fait dit déjà la nature des faits', !/Vigilance/.test(lectureEditoriale(lamarck.comp) ?? ''));
 verifie('D5. aucun texte de la lecture n’entre dans le post', !agde.tout.includes('Lecture éditoriale') && !agde.tout.includes('Création manuelle'));

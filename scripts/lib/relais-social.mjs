@@ -544,7 +544,7 @@ export function ligneAngleActualite(c, ident) {
  * d'une création manuelle. Tout vient de l'analyse du composeur (phrases approuvées, fonctions éditoriales) : rien n'est rédigé, rien n'est publié, aucun bouton.
  * @returns {string|null} HTML Telegram (échappé)
  */
-const LIB_FONCTION = Object.freeze({ mesure_personne: 'mesure visant la personne mise en cause', enquete_administrative: 'enquête administrative décidée', mobilisation: 'mobilisation de parents ou d’un collectif', annonce: 'mesure annoncée, non confirmée' });
+const LIB_FONCTION = Object.freeze({ mesure_personne: 'mesure visant la personne mise en cause (à vérifier dans la phrase citée)', enquete_administrative: 'enquête administrative mentionnée (statut à vérifier dans la phrase citée)', mobilisation: 'mobilisation de parents ou d’un collectif', annonce: 'mesure annoncée, non confirmée' });
 const LIB_FAMILLE = Object.freeze({ nouvelle_affaire: 'nouvelle affaire', evolution: 'évolution judiciaire', declaration_victime: 'prise de parole', declaration_association: 'déclaration d’association' });
 export function lectureEditoriale(comp, { compacte = false } = {}) {
   const a = comp?.pilote?.analyse;
@@ -557,7 +557,7 @@ export function lectureEditoriale(comp, { compacte = false } = {}) {
   const l = ['🧭 <b>Lecture éditoriale</b> — aide à la décision ; rien de ce bloc n’est publié'];
   l.push(`Angle : ${esc(LIB_FAMILLE[comp.famille] ?? comp.famille)}${[...rep, ...mob].length ? ` — ${esc([...new Set([...rep, ...mob].map((x) => LIB_FONCTION[x.fonction]))].join(', '))}` : ''}`);
   if (a.libelle) l.push(`Information centrale : ${esc(a.libelle)}${a.qualif ? ` pour ${esc(a.qualif)}` : ''}`);
-  for (const x of [...rep, ...mob]) l.push(`${x.fonction === 'enquete_administrative' ? 'À suivre' : x.fonction === 'mesure_personne' ? 'Suite documentée' : 'Mobilisation (revue humaine)'} : ${esc(court(x.texte, 160))} — ${visuel.has(x.texte) ? 'visuel + légendes' : 'légendes seulement'}`);
+  for (const x of [...rep, ...mob]) l.push(`${x.fonction === 'enquete_administrative' ? 'Enquête administrative (à vérifier)' : x.fonction === 'mesure_personne' ? 'Mesure rapportée (à vérifier)' : 'Mobilisation (revue humaine)'} : ${esc(court(x.texte, 160))} — ${visuel.has(x.texte) ? 'visuel + légendes' : 'légendes seulement'}`);
   if (compacte) return l.join('\n');
   for (const x of (a.ecartes || []).slice(0, 3)) l.push(`Non retenu : ${esc(court(x.texte, 110))} — ${esc(x.motif)}`);
   // La vigilance ne s'affiche que si AUCUNE phrase « fait » retenue ne dit la nature des faits (Lamarck : « agressions sexuelles présumées » est dans le fait → pas d'alerte).
