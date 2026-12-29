@@ -554,7 +554,7 @@ const RE_MESURE_PERSONNE = new RegExp([
 ].join('|'), 'iu');
 const RE_OBJET_MESURE = /suspen|écart|éloign|évinc|révoqu|licenci|mis(?:e|es)? à pied|inspection|enquête administrative|audit/iu;
 const RE_ENQUETE_ADM = /enquêtes? administratives?|(?<!\p{L})(?:une|l['’])\s?inspection(?! d['’]académie| académique| de l['’]éducation| du travail)|\baudits?\b/iu;
-const RE_MOBILISATION = /\b(?:parents?|familles|collectifs?)\b[^.]{0,80}?(?:rassembl|manifest|pétition|mobilis|lettre ouverte|marche blanche)|(?:rassemblement|manifestation|pétition|mobilisation|marche blanche)[^.]{0,60}?\b(?:parents?|familles|collectifs?)\b/i;
+const RE_MOBILISATION = /\b(?:parents?|familles|collectifs?)\b[^.]{0,80}?(?:rassembl|manifest|pétition|mobilis|lettre ouverte|marche blanche|tribune)|(?:rassemblement|manifestation|pétition|mobilisation|marche blanche|tribune)[^.]{0,60}?\b(?:parents?|familles|collectifs?)\b/i;
 // « les familles ont demandé la suspension » : une mesure DEMANDÉE (grille D : demandée ≠ annoncée ≠ décidée).
 // Les deux ordres : « ont demandé la suspension » et « la suspension a été demandée / réclamée par… » (contre-expertise du 28/12).
 const RE_DEMANDE_MESURE = /(?<!\p{L})(?<!(?:à la|sur) )(?:demand|réclam|exig|revendiqu|sollicit)\p{L}*[^.;]{0,60}?(?:suspen|écart|éloign|inspection|enquête administrative|audit|mesures?)|(?:suspen|écart|éloign|inspection|enquête administrative|audit)\p{L}*(?: [\p{L}'’]+){0,4}? (?:a|ont) été (?:demandé|réclamé|exigé|sollicité)e?s?(?!\p{L})/iu;
@@ -567,7 +567,9 @@ export function fonctionEditoriale(c) {
   const t = String(c?.texte ?? c ?? '');
   if (RE_ANNONCE_SEULE.test(t)) return 'annonce';
   // Contre-recette (adverses) : non confirmé ou contesté (« aurait été écarté, ce que la mairie conteste », « susceptible d'être suspendu », « prête à lancer », « à l'étude », « appelle à », « votera ») → annonce.
-  if (/(?<!\p{L})(?:aurai(?:t|ent)|pourr(?:a|ont)|susceptibles?|dément\p{L}*|démenti\p{L}*|contest\p{L}*|prête?s? à|intention de|à l['’]étude|appel\p{L}* à|voter\p{L}*|pour obtenir|s['’](?:est|sont) engagée?s? à)(?!\p{L})/iu.test(t)) return 'annonce';
+  // 29/12 : la contestation ne rend « non confirmée » qu'une phrase qui parle d'une mesure — « la personne mise en cause conteste les faits » (PARIS-004) n'annonce rien.
+  if (RE_OBJET_MESURE.test(t) && /(?<!\p{L})contest\p{L}*/iu.test(t)) return 'annonce';
+  if (/(?<!\p{L})(?:aurai(?:t|ent)|pourr(?:a|ont)|susceptibles?|dément\p{L}*|démenti\p{L}*|prête?s? à|intention de|à l['’]étude|appel\p{L}* à|voter\p{L}*|pour obtenir|s['’](?:est|sont) engagée?s? à)(?!\p{L})/iu.test(t)) return 'annonce';
   // Mesure close (« ouverte puis classée », « avant d'être abandonnée ») : plus une réponse en cours.
   if (/(?<!\p{L})(?:puis|avant d['’]être) (?:classée?s?|abandonnée?s?|clôturée?s?|levée?s?)(?!\p{L})/iu.test(t)) return 'autre';
   // Contre-recette du 29/12 : sur une phrase qui parle d'une mesure, « doit préciser si », « nie avoir… » = non confirmé ; « désormais terminée / close / achevée » = plus en cours.
