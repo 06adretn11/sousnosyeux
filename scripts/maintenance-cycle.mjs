@@ -55,6 +55,7 @@ import {
   claimDejaEtabli, memoireFaitEcran, versionAuMoins, requetePreuve, actes, estRegression, STAGE_ACTE, jetonsEtab, racineCommune,
   suffisance, entreeCache, entreeDepuisBase, evenementDejaValide,
 } from './lib/routage-veille.mjs';
+import { issueIncompatible } from './lib/stade-judiciaire.mjs';
 import { trouverSources, canonique, lirePage } from './lib/preuve-claim.mjs';
 import { suivrePistes, estFaitDeTerritoireNomme, PISTES_PAR_SOURCE } from './lib/pistes.mjs';
 import { extraireReactions, dateEcrite, separerParPortee } from './lib/evenement-institutionnel.mjs';
@@ -328,6 +329,12 @@ async function viaModele({ fiche, article, modele, F }) {
     && estRegression(fiche.statut_judiciaire, reponse.resulting_state);
   if (regression) gardes.push(`GARDE_C_REGRESSION — « ${fiche.statut_judiciaire} » → « ${reponse.resulting_state} » : régression non établie, ramenée à AMBIGUOUS`);
 
+  // GARDE D — NATURE D'ISSUE (28/12/2026). Condamnation, relaxe et alternative aux poursuites sont des natures distinctes : une alternative exige une
+  // clôture APRÈS EXÉCUTION citée (une mesure proposée ou en cours n'établit rien) ; une citation d'alternative n'établit ni relaxe ni condamnation.
+  // Rabat vers la relecture humaine, comme la garde C.
+  const natureKo = reponse.expected_action === 'STATE_CHANGE' ? issueIncompatible(reponse.resulting_state, verifiees) : null;
+  if (natureKo) gardes.push(`GARDE_D_NATURE_ISSUE — « ${reponse.resulting_state} » : ${natureKo}, ramenée à AMBIGUOUS`);
+
   // Le modèle ne respecte pas toujours le schéma : observé `event_date`
   // à "UNKNOWN" au lieu de null, ce que Postgres refuse. On n'accepte
   // qu'une date ISO ; tout le reste devient null. Ne jamais faire
@@ -337,7 +344,7 @@ async function viaModele({ fiche, article, modele, F }) {
 
   // Une evidence invalide bloque la proposition : on retombe sur une
   // demande de relecture, jamais sur un changement d'état.
-  const change = !evidenceInvalide && !regression
+  const change = !evidenceInvalide && !regression && !natureKo
     && (reponse.expected_action === 'STATE_CHANGE' || reponse.expected_action === 'AMBIGUOUS');
   return {
     case_id: fiche.case_id,
@@ -787,6 +794,7 @@ if (SOURCES_SUIVIES) {
 }
 
 // ARCHIVE MUSE : même règle — la panne de cette étape (fichier absent, en retard, invalide, dépôt inaccessible, original illisible) est DITE par un motif et le cycle continue.
+let finMuse = null;   // mémoire Muse + clôture du rattrapage : appelée après la boucle par affaire (voir etapeMuseInbox)
 if (MUSE_INBOX) {
   try { await etapeMuseInbox(); }
   catch (e) { F.muse_inbox = { erreur: String(e?.name || 'Error').slice(0, 40) }; console.error(`  ! archive Muse : étape interrompue (${e?.name || 'erreur'}) — maintenance des affaires poursuivie`); }
@@ -858,18 +866,26 @@ async function etapeMuseInbox() {
   const ctx = { fiches: fichesMuse, parId: new Map(fichesMuse.map((f) => [f.case_id, f])), comptes: M.indexComptes(registre), dry: DRY, vusCycle: new Map(), maintenant };
   const signaux = await M.traiterFichiers({ enregs, ctx, ports });
   const R = M.rapportMuse({ enregs, signaux, dry: DRY });
-  if (!DRY) R.memoire_ecriture = await memoire.ecrire();
   // État du passage consigné une fois par jour (clé/valeur existante discovery_etat, Neon déjà réveillé par l'étape) : lu par le rapport du lundi.
   if (!DRY) {
     const jourEtat = new Date().toISOString().slice(0, 10);
     try { await sql`insert into discovery_etat (cle, valeur) values (${`muse:etat:${jourEtat}`}, ${`${R.etat}:lus=${R.signaux.length}:pistes=${R.pistes}:veilles=${R.veilles}`}) on conflict (cle) do update set valeur = excluded.valeur`; }
     catch { console.error('  ! archive Muse : état du passage non consigné'); }
   }
-  // Rattrapage consigné seulement si TOUT a été lu et traité : un fichier en panne ou une piste non écrite le laisse ouvert (relu au passage suivant).
-  if (!DRY && museRattrapage && R.etat !== 'DEFAUT_RACCORDEMENT') {
-    try { await sql`insert into discovery_etat (cle, valeur) values (${`muse:rattrapage:${museRattrapage}`}, ${new Date().toISOString().slice(0, 10)}) on conflict (cle) do nothing`; console.log(`  Archive Muse : rattrapage depuis le ${museRattrapage} consigné — fenêtre nominale dès le prochain passage`); }
-    catch { console.error('  ! archive Muse : rattrapage non consigné (relu au passage suivant)'); }
-  }
+  // DURABILITÉ (contre-expertise du 27/12) : les signaux remis à la veille ne sont instruits que par la BOUCLE PAR AFFAIRE, plus bas. La mémoire des
+  // permaliens et la clôture du rattrapage sont donc écrites APRÈS cette boucle (finMuse) : un cycle interrompu entre-temps n'a rien mémorisé, et tout est
+  // relu au passage suivant (pistes : on conflict do nothing ; propositions : déjà présentes ; veille : réinjectée) — jamais « vu » sans avoir été instruit.
+  finMuse = async () => {
+    // --case : la boucle n'instruit qu'UNE affaire ; les signaux remis aux autres ne seraient jamais instruits — rien n'est mémorisé.
+    if (DRY || ONLY) return;
+    try { R.memoire_ecriture = await memoire.ecrire(); }
+    catch { console.error('  ! archive Muse : mémoire non écrite (publications relues au passage suivant)'); return; }
+    // Rattrapage consigné seulement sans INCIDENT TECHNIQUE (M.rattrapageConsignable) : un fichier en panne, une exception ou une piste non écrite le laisse ouvert.
+    if (museRattrapage && M.rattrapageConsignable(R.etat)) {
+      try { await sql`insert into discovery_etat (cle, valeur) values (${`muse:rattrapage:${museRattrapage}`}, ${new Date().toISOString().slice(0, 10)}) on conflict (cle) do nothing`; console.log(`  Archive Muse : rattrapage depuis le ${museRattrapage} consigné — fenêtre nominale dès le prochain passage`); }
+      catch { console.error('  ! archive Muse : rattrapage non consigné (relu au passage suivant)'); }
+    }
+  };
   F.muse_inbox = { version: R.version, fichiers: R.fichiers.map((f) => ({ chemin: f.chemin, commit: f.commit, sha256: f.sha256, resultat: f.resultat, motif: f.motif, statut_collecte: f.statut_collecte, comptes_inaccessibles: f.comptes_inaccessibles, corrections: f.corrections })), signaux: R.signaux.length, par_destination: R.par_destination,
     corrections_a_reexaminer: R.corrections_a_reexaminer, propositions_nouvelles: R.propositions_nouvelles, propositions_deja_presentes: R.propositions_deja_presentes, propositions_a_ecrire: R.propositions_a_ecrire, etat: R.etat, pistes: R.pistes, veilles: R.veilles };
   detail.push({ muse_inbox: R });
@@ -1381,6 +1397,9 @@ for (const r of rapport.results) {
       candidats: candidats.length, sorties });
   }
 }
+
+// Archive Muse : mémoire des permaliens et clôture du rattrapage, une fois les signaux remis à la veille instruits par la boucle ci-dessus.
+if (finMuse) await finMuse();
 
 // --- sortie -----------------------------------------------------------
 const duree = Date.now() - t0;

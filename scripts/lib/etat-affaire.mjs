@@ -55,6 +55,7 @@ const AVANCEMENT = {
   'condamnation non définitive': 5,
   'condamnation définitive': 6,
   'relaxe / non-lieu / classement': -1,
+  'alternative aux poursuites': 5, // issue terminale SANS jugement : ni condamnation ni relaxe (jamais -1, « issue favorable »)
 };
 
 /** Table de formulation publique — contrat éditorial §2. */
@@ -67,6 +68,7 @@ const WORDING = {
     'Une source publique rapporte une condamnation non définitive, susceptible d’appel.',
   'condamnation définitive': 'Une source publique rapporte une condamnation définitive.',
   'relaxe / non-lieu / classement': 'Une source publique rapporte une relaxe.',
+  'alternative aux poursuites': 'Une source publique rapporte que la procédure a été close après une mesure alternative aux poursuites, sans jugement.',
 };
 
 /** Mention obligatoire et non supprimable — contrat éditorial §2. */
@@ -78,6 +80,7 @@ const MENTIONS = {
   'enquête': 'L’ouverture d’une enquête ne préjuge pas de la culpabilité.',
   'mise en examen': 'La mise en examen ne vaut pas culpabilité.',
   'procès': 'La tenue d’un procès ne vaut pas culpabilité.',
+  'alternative aux poursuites': 'Une alternative aux poursuites n’est pas un jugement : elle ne vaut ni condamnation ni relaxe.',
 };
 
 export function libellePublic(statut) {

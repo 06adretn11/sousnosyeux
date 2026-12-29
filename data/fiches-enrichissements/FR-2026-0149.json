@@ -1,0 +1,29 @@
+{
+  "case_id": "FR-2026-0149",
+  "base_hash": "e01f1cc21374792a",
+  "redige_le": "2026-12-26",
+  "motif": "RM-20261128-03, arbitrage d'Adrien du 26/12 (lieu des faits conservé « non nommé », RM-20261128-04) : mesures de la Ville rapportées par L'Observateur de Beauvais (20/11, lu le 26/12), rédigées SANS nommer le centre où l'animateur exerçait et SANS décompte de familles. Cette matière remplace la reprise « regenerer » prévue le 23/12 : le générateur aurait pu reprendre le nom du centre et le nombre de familles cités par l'article ; la source est retirée de data/fiches-sources-extra.json.",
+  "deroule_presse": [
+    {
+      "date": null,
+      "date_nature": "article",
+      "type": "mesure_collectivite",
+      "acteur": "Ville de Beauvais (mairie)",
+      "texte": "Selon L'Observateur de Beauvais, la Ville indique avoir effectué un signalement auprès du service départemental à la jeunesse, à l'engagement et aux sports (SDJES), et avoir reçu individuellement les familles dont les enfants avaient signalé le comportement de l'animateur.",
+      "source": { "url": "https://www.lobservateurdebeauvais.fr/animateur-periscolaire-enquete-suspension-soutien/", "acces": "libre", "media": "L'Observateur de Beauvais", "publie_le": "2026-11-20" }
+    },
+    {
+      "date": null,
+      "date_nature": "article",
+      "type": "mesure_collectivite",
+      "acteur": "Ville de Beauvais (mairie)",
+      "texte": "Selon L'Observateur de Beauvais, la Ville a mis en place un numéro vert, un référent chargé d'orienter les familles et un accueil par un psychologue, dispositif annoncé jusqu'à la fin de l'année.",
+      "source": { "url": "https://www.lobservateurdebeauvais.fr/animateur-periscolaire-enquete-suspension-soutien/", "acces": "libre", "media": "L'Observateur de Beauvais", "publie_le": "2026-11-20" }
+    }
+  ],
+  "inconnues": [
+    "Aucun jugement sur le fond n’est rapporté par les sources lues : la suite de la procédure est inconnue.",
+    "Lieu des faits allégués : non établi par les sources lues.",
+    "Le dossier repose sur les articles lus du Figaro, du Bien Public, de Sud Ouest et de L'Observateur de Beauvais."
+  ]
+}

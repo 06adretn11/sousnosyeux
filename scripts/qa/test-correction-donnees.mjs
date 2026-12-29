@@ -1,7 +1,7 @@
 // Garde-fous de la correction de données appliquée à Neon par la CI (sny-correction-donnees). Sans base ni réseau.
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { validerNom, confirmationValide, jugerInstruction, preparer, KINDS_019 } from '../lib/correction-donnees.mjs';
+import { validerNom, confirmationValide, jugerInstruction, preparer, KINDS_019, attendus } from '../lib/correction-donnees.mjs';
 
 let n = 0; const t = (nom, f) => { f(); n++; console.log(`  ✓ ${nom}`); };
 const lire = (f) => readFileSync(new URL(`../../${f}`, import.meta.url), 'utf8').replace(/\r\n/g, '\n');
@@ -77,5 +77,36 @@ t('exception de schéma FERMÉE : migration 030 admise (additive), toute autre m
   assert.deepEqual([...KINDS_019], ['passage', 'clic', 'clic_echec', 'clic_ignore', 'test_envoye', 'test_recu', 'application']);
   const a = lire('scripts/appliquer-correction.mjs');
   assert.ok(a.includes('annulation_volontaire') && a.includes('hors de la nouvelle liste') && a.includes('INCHANGÉE'), 'dry run réel : essai annulé, lignes hors liste, définition relue');
+});
+// Exception nominative n° 3 (28/12, FR-2026-0151) : faits ACCEPT corrigeables seulement par un fichier épinglé, jamais en général.
+t('state_proposals : refusé hors fichier épinglé ; 040 épinglé admis (2 UPDATE de facts + 1 INSERT reviews) ; retouche d’un octet ⇒ refusé', () => {
+  const nom40 = '040_fr_2026_0151_parole_doublon.sql';
+  const t40 = lire(`supabase/migrations/${nom40}`);
+  const ok = preparer(t40, nom40);
+  assert.ok(ok.ok && ok.resume.update === 2 && ok.resume.insert === 1, JSON.stringify(ok.refus));
+  assert.ok(!preparer(t40).ok, 'sans nom : refusé');
+  assert.ok(!preparer(t40, '041_autre.sql').ok, 'autre nom : refusé');
+  assert.ok(!preparer(t40.replace('2026-12', '2026-11'), nom40).ok, 'fichier retouché : empreinte différente ⇒ refusé');
+  assert.ok(preparer(t40.replace(/\n/g, '\r\n'), nom40).ok, 'fins de ligne CRLF (poste Windows) : même empreinte');
+  assert.equal(jugerInstruction("update state_proposals p set facts = '[]'::jsonb where p.case_id = 'FR-2026-0151'").ok, false, 'non épinglé');
+});
+t('exception n° 3 : même épinglée, seul « set facts » sur UNE affaire et les seules propositions ACCEPT', () => {
+  const o = { faitsAccept: true };
+  assert.equal(jugerInstruction("update state_proposals p set facts = ('[]'::jsonb) where p.case_id = 'FR-2026-0151' and p.decision = 'ACCEPT'", o).ok, true);
+  assert.equal(jugerInstruction("update state_proposals p set decision = 'ACCEPT' where p.case_id = 'FR-2026-0151' and p.decision = 'ACCEPT'", o).ok, false, 'decision');
+  assert.equal(jugerInstruction("update state_proposals p set facts = ('[]'::jsonb), decision = 'REJECT' where p.case_id = 'FR-2026-0151' and p.decision = 'ACCEPT'", o).ok, false, 'deux champs');
+  assert.equal(jugerInstruction("update state_proposals p set facts = ('[]'::jsonb) where p.decision = 'ACCEPT'", o).ok, false, 'sans affaire');
+  assert.equal(jugerInstruction("update state_proposals p set facts = ('[]'::jsonb) where p.case_id = 'FR-2026-0151'", o).ok, false, 'sans ACCEPT');
+});
+t('contrôles SQL d’état : lus seulement dans un fichier épinglé ; 040 en déclare 1 avant et 2 après', () => {
+  const nom40 = '040_fr_2026_0151_parole_doublon.sql';
+  const t40 = lire(`supabase/migrations/${nom40}`);
+  const a = attendus(t40, nom40);
+  assert.ok(a.ok && a.controleAvant.length === 1 && a.controleApres.length === 2, JSON.stringify(a.refus));
+  assert.equal(attendus(t40).ok, false, 'sans épinglage : @controle refusé');
+  assert.equal(attendus('-- @controle apres: exists (select 1 from cases)').ok, false);
+  const r = lire('scripts/appliquer-correction.mjs');
+  assert.ok(r.includes('preparer(texte, nom)') && r.includes('attendus(texte, nom)') && r.includes('att.controleApres.map') && r.includes('controlesFaux(att.controleAvant)') && r.includes('controlesFaux(att.controleApres)'),
+    'runner : contrôles AVANT, APRÈS dans la transaction, relecture après validation');
 });
 console.log(`\n  ${n} contrôles : OK`);

@@ -10,6 +10,7 @@
 // =====================================================================
 import { createHash } from 'node:crypto';
 import { exploitable } from './parametres.mjs';
+import { stadeEtabli } from './stade-judiciaire.mjs';
 import { quantites, nomsPresents, anonymiserNoms, designationMisEnCause, RE_NOMBRE_ENFANTS, RE_AGE_MIS_EN_CAUSE, RE_AGE_ENFANT, quantitesNonAttestees, valeursDivergentes, issuesPortees } from './fiche-extraction.mjs';
 
 export const plat = (s) => String(s ?? '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
@@ -56,7 +57,7 @@ const recaser = (s) => s.replace(/^(Selon [^,]{1,60}, )(\S[\s\S]*)$/, (_, a, b) 
 const MOIS_FR = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'];
 const dateFr = (iso) => { const m = /^(\d{4})-(\d{2})(?:-(\d{2}))?$/.exec(iso || ''); if (!m) return null; return `${m[3] ? `${Number(m[3])} ` : ''}${MOIS_FR[Number(m[2]) - 1]} ${m[1]}`; };
 
-export const RANG = { plainte: 1, 'enquête': 2, 'mise en examen': 3, 'procès': 4, 'condamnation non définitive': 5, 'condamnation définitive': 5, 'relaxe / non-lieu / classement': 5 };
+export const RANG = { plainte: 1, 'enquête': 2, 'mise en examen': 3, 'procès': 4, 'condamnation non définitive': 5, 'condamnation définitive': 5, 'relaxe / non-lieu / classement': 5, 'alternative aux poursuites': 5 };
 const SUJET_INSTITUTIONNEL = /^(selon|d['’]après|le tribunal|la cour|le parquet|la procureure|le procureur|le rectorat|la rectrice|le recteur|l['’]académie|la mairie|le maire|la ville|le conseil|l['’]établissement|l['’]inspection|le ministère|le ministre|la ministre|la direction|le juge|la juge|les juges|le département|la préfecture|le préfet|la préfète|l['’]enseignement|la justice)\b/i;
 // « le document indique que » n'est pas une attribution : on ne garde que le média. Un reproche fait à une institution (« n'a engagé aucune poursuite ») n'est jamais écrit comme un
 // fait établi : il est TOUJOURS attribué au média, même quand le sujet est une institution.
@@ -287,7 +288,10 @@ export function composer({ c, extractions, aujourdhui = new Date().toISOString()
   const PROCEDURE_ANTERIEURE = /\b(?:ant[ée]rieure?s?|pr[ée]c[ée]dente?s?|rouverte?s?|r[ée]ouverte?s?|premi[eè]re plainte|premier signalement)\b/i;
   // Le mot ne décide pas seul : il faut AUSSI une date (ou une année écrite dans la citation) STRICTEMENT antérieure à une autre issue DATÉE de l'affaire.
   // Sans issue datée pour comparer, ou sans date au classement, la contradiction reste à trancher par un humain.
-  const tousIssues = pertinentes.filter((x) => x.v.issue).map((x) => ({ ...x.v.issue, doc: x.doc }));
+  // Alternative aux poursuites (28/12/2026) : un « classement » dont la citation établit une mesure alternative CLOSE APRÈS EXÉCUTION (lib/stade-judiciaire) est une
+  // issue de nature propre, ni relaxe ni condamnation. Le nom d'une mesure seul (proposée, en cours) ne requalifie rien.
+  const tousIssues = pertinentes.filter((x) => x.v.issue).map((x) => ({ ...x.v.issue, doc: x.doc }))
+    .map((i) => (i.citation && stadeEtabli('alternative aux poursuites', [i.citation]).ok ? { ...i, nature: 'alternative' } : i));
   const anneeDe = (i) => (i.date ? Number(String(i.date).slice(0, 4)) : Number((/\b(19|20)\d{2}\b/.exec(String(i.citation || '')) || [])[0]) || null);
   const anterieure = (i) => ['classement', 'non_lieu'].includes(i.nature) && PROCEDURE_ANTERIEURE.test(String(i.citation || '')) && anneeDe(i)
     && tousIssues.some((o) => o !== i && !['classement', 'non_lieu'].includes(o.nature) && o.date && Number(String(o.date).slice(0, 4)) > anneeDe(i));
@@ -310,7 +314,7 @@ export function composer({ c, extractions, aujourdhui = new Date().toISOString()
   }
   let etatSources = null;
   if (issue) {
-    etatSources = issue.nature === 'condamnation' ? (issue.definitive === 'OUI' ? 'condamnation définitive' : 'condamnation non définitive') : ['relaxe', 'non_lieu', 'classement', 'acquittement'].includes(issue.nature) ? 'relaxe / non-lieu / classement' : null;
+    etatSources = issue.nature === 'condamnation' ? (issue.definitive === 'OUI' ? 'condamnation définitive' : 'condamnation non définitive') : ['relaxe', 'non_lieu', 'classement', 'acquittement'].includes(issue.nature) ? 'relaxe / non-lieu / classement' : issue.nature === 'alternative' ? 'alternative aux poursuites' : null;
   } else {
     // L'ÉTAT judiciaire ne vient que d'actes judiciaires : une enquête purement administrative (inspection, enquête interne de la Ville ou du rectorat) n'est pas une « enquête » au sens de l'état.
     const JUDICIAIRE = /parquet|procureur|police|gendarm|brigade|juge d['’]instruction|information judiciaire|enquête (?:préliminaire|pénale|judiciaire)|enquêteurs/i;
@@ -331,6 +335,9 @@ export function composer({ c, extractions, aujourdhui = new Date().toISOString()
   }
   const carte = c.statut_judiciaire;
   let propositionEtat = null, statutAffiche = carte;
+  // Alternative aux poursuites (28/12/2026) : plus de blocage permanent. Même règle que les autres issues (R5) : la régénération conserve l'état si une source
+  // lue établit la clôture après exécution ; une relaxe, un classement simple ou une condamnation lus à la place sont une contradiction de même rang (bloquée,
+  // procédures distinctes possibles) ; sans issue lue, ETAT_NON_ETAYE. Les mises à jour factuelles d'un dossier clos passent aussi par `enrichir`.
   if (pertinentes.length && !blocages.some((b) => b.code === 'STATUT_CONTRADICTOIRE')) {
     if (/^relaxe/.test(carte) && etatSources !== 'relaxe / non-lieu / classement') bloque('ETAT_NON_ETAYE', `La carte affiche « ${carte} » mais aucune décision de relaxe, non-lieu ou classement n’est lue dans les sources : doctrine R5, jamais sans preuve.`);
     else if (/^condamnation définitive/.test(carte) && etatSources !== 'condamnation définitive') bloque('ETAT_NON_ETAYE', 'La carte affiche une condamnation définitive que aucune source lue n’établit explicitement (une absence d’appel ne rend rien définitif).');
@@ -357,9 +364,9 @@ export function composer({ c, extractions, aujourdhui = new Date().toISOString()
     ?? deroule.find((d) => d.type === 'decision' && issuesPortees(d.texte).includes(NATURE_STEM[issue.nature])));
   // Une issue établie mais sans étape « décision » dans le déroulé (le modèle n'a rendu que l'issue) : la chronologie la porte quand même, en phrase STRUCTURÉE (nature + date écrite).
   if (issue && !decisionEvt) {
-    const NOM = { condamnation: 'une condamnation', relaxe: 'une relaxe', non_lieu: 'un non-lieu', classement: 'un classement sans suite', acquittement: 'un acquittement' };
+    const NOM = { condamnation: 'une condamnation', relaxe: 'une relaxe', non_lieu: 'un non-lieu', classement: 'un classement sans suite', acquittement: 'un acquittement', alternative: 'une procédure close après exécution d’une mesure alternative aux poursuites' };
     decisionEvt = { date: issue.date, date_nature: issue.date_nature, type: 'decision', acteur: null, source: SOURCE(issue.doc), _tri: issue.date || issue.doc.publication_date || '',
-      texte: `Selon ${issue.doc.media}, ${NOM[issue.nature]} est rapporté${issue.nature === 'condamnation' || issue.nature === 'relaxe' ? 'e' : ''}${issue.date && issue.date_nature === 'evenement' ? ` (décision du ${dateFr(issue.date)})` : ''}.`,
+      texte: `Selon ${issue.doc.media}, ${NOM[issue.nature]} est rapporté${['condamnation', 'relaxe', 'alternative'].includes(issue.nature) ? 'e' : ''}${issue.date && issue.date_nature === 'evenement' ? ` (décision du ${dateFr(issue.date)})` : ''}.`,
       _preuves: [{ url: issue.doc.url, media: issue.doc.media, citation: issue.citation }] };
     deroule.push(decisionEvt);
     deroule.sort((a, b) => a._tri.localeCompare(b._tri) || ORDRE_TYPE.indexOf(a.type) - ORDRE_TYPE.indexOf(b.type));
@@ -372,8 +379,8 @@ export function composer({ c, extractions, aujourdhui = new Date().toISOString()
   let developpements = [];
   if (issue) {
     // Sans phrase de décision extraite : phrase STRUCTURÉE (nature + date écrite), jamais la citation brute (elle peut contenir un âge, un nom, un nombre d'enfants).
-    const NOM_ISSUE = { condamnation: 'une condamnation', relaxe: 'une relaxe', non_lieu: 'un non-lieu', classement: 'un classement sans suite', acquittement: 'un acquittement' };
-    const phrase = decisionEvt?.texte ?? `Selon ${issue.doc.media}, ${NOM_ISSUE[issue.nature]} est rapporté${issue.nature === 'condamnation' || issue.nature === 'relaxe' ? 'e' : ''}${issue.date && issue.date_nature === 'evenement' ? ` (décision du ${dateFr(issue.date)})` : ''}.`;
+    const NOM_ISSUE = { condamnation: 'une condamnation', relaxe: 'une relaxe', non_lieu: 'un non-lieu', classement: 'un classement sans suite', acquittement: 'un acquittement', alternative: 'une procédure close après exécution d’une mesure alternative aux poursuites' };
+    const phrase = decisionEvt?.texte ?? `Selon ${issue.doc.media}, ${NOM_ISSUE[issue.nature]} est rapporté${['condamnation', 'relaxe', 'alternative'].includes(issue.nature) ? 'e' : ''}${issue.date && issue.date_nature === 'evenement' ? ` (décision du ${dateFr(issue.date)})` : ''}.`;
     if (phrase) etat_actuel.push(phrase);
     else signale('majeur', 'DECISION_NON_RESTITUABLE', 'La décision est établie mais sa formulation source contient un nom ou un nombre d’enfants : phrase à rédiger par un humain.');
     etat_actuel.push(issue.appel === 'OUI'
@@ -408,8 +415,8 @@ export function composer({ c, extractions, aujourdhui = new Date().toISOString()
   // Couleur = nature de l'information (mêmes règles que statutCat du site), jamais une appréciation de culpabilité. Rien n'est inventé : pas d'état établi → pas de bloc.
   let situation;
   if (etatSources && etat_actuel.length) {
-    const CAT = { 'condamnation non définitive': 'red', 'condamnation définitive': 'red', 'mise en examen': 'blue', 'enquête': 'blue', 'procès': 'blue', plainte: 'orange', 'relaxe / non-lieu / classement': 'green' };
-    const NOM_ISSUE_TITRE = { condamnation: 'Condamnation', relaxe: 'Relaxe', non_lieu: 'Non-lieu', classement: 'Classement sans suite', acquittement: 'Acquittement' };
+    const CAT = { 'condamnation non définitive': 'red', 'condamnation définitive': 'red', 'mise en examen': 'blue', 'enquête': 'blue', 'procès': 'blue', plainte: 'orange', 'relaxe / non-lieu / classement': 'green', 'alternative aux poursuites': 'slate' };
+    const NOM_ISSUE_TITRE = { condamnation: 'Condamnation', relaxe: 'Relaxe', non_lieu: 'Non-lieu', classement: 'Classement sans suite', acquittement: 'Acquittement', alternative: 'Alternative aux poursuites' };
     const NOM_ETAT_TITRE = { 'mise en examen': 'Mise en examen', 'enquête': 'Enquête', plainte: 'Plainte', 'procès': 'Audience tenue' };
     const TYPE_DE_L_ETAT = { 'procès': 'audience', 'mise en examen': 'mise_en_examen', 'enquête': 'enquete', plainte: 'plainte' }[etatSources];
     const evtEtat = issue ? decisionEvt : [...deroule].reverse().find((d) => d.type === TYPE_DE_L_ETAT && faitEtatJudiciaire(d));
@@ -423,7 +430,8 @@ export function composer({ c, extractions, aujourdhui = new Date().toISOString()
     // Audience annoncée dont la date est passée, sans compte rendu : ni « à venir », ni « tenue » (même règle que INCONNUE_ETAPE_NON_ETABLIE).
     const audiencePassee = !issue && !futureAudience && etatSources !== 'procès' && [...deroule].reverse().find((d) => d.type === 'audience' && d.date && d.date <= aujourdhui && annonceAnterieure(d));
     const suite = issue
-      ? (issue.appel === 'OUI' ? { label: 'Suite · recours', titre: 'Appel rapporté', meta: `selon ${issue.doc.media}`, cat: 'orange', lignes: ['Décision non définitive.', ...(ligneAppel ? [ligneAppel] : [])] }
+      ? (issue.nature === 'alternative' ? { label: 'Suite', titre: 'Procédure close sans jugement', meta: `selon ${issue.doc.media}`, cat: 'slate', lignes: ['Ni une condamnation ni une relaxe.'] }
+        : issue.appel === 'OUI' ? { label: 'Suite · recours', titre: 'Appel rapporté', meta: `selon ${issue.doc.media}`, cat: 'orange', lignes: ['Décision non définitive.', ...(ligneAppel ? [ligneAppel] : [])] }
         : appelAnnonce ? { label: 'Suite · recours', titre: 'Appel annoncé', meta: `selon ${appelAnnonce.source.media}`, cat: 'orange', lignes: [etat_actuel[1]] }
         : issue.definitive === 'OUI' ? { label: 'Suite · recours', titre: 'Décision devenue définitive', meta: `selon ${issue.doc.media}`, cat: 'blue', lignes: [] }
           : { label: 'Suite · recours', titre: 'Aucun appel rapporté', meta: 'dans les sources consultées', cat: 'blue', lignes: [etat_actuel[1]].filter(Boolean) })

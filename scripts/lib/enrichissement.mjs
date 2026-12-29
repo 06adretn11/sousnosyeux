@@ -113,6 +113,9 @@ export function composerEnrichissement({ approuve, patch, statutCarte = null, so
     dossier.faits = texte;
     dossier.synthese = { ...(dossier.synthese || {}), decision: texte };
     dossier.situation = { ...(dossier.situation || {}), decision: { label: 'Situation judiciaire', titre, meta, cat: cat ?? 'blue', texte } };
+    // Procédure close sans jugement : le bloc Suite générique « Issue de la procédure à documenter » ne vaut plus (ses lignes sont conservées).
+    if (statut_affiche === 'alternative aux poursuites' && dossier.situation.suite?.titre === 'Issue de la procédure à documenter')
+      dossier.situation.suite = { ...dossier.situation.suite, titre: 'Procédure close sans jugement', meta: 'dans les sources consultées', cat: 'slate' };
   }
   // Fusion (18/12/2026) : une matière nouvelle AJOUTE au bloc approuvé ; elle ne remplace jamais un acteur ni un point déjà approuvés.
   if (patch.acteurs_de_terrain) dossier.acteurs_de_terrain = fusionnerActeurs(dossier.acteurs_de_terrain, patch.acteurs_de_terrain);

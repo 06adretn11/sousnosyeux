@@ -59,7 +59,7 @@ const SCHEMA = `{
   "new_information": true | false,
   "event_type": "plainte" | "enquête" | "garde_à_vue" | "mise_en_examen" | "suspension" | "audience" | "délibéré" | "décision" | "réponse_institutionnelle" | null,
   "event_date": "YYYY-MM-DD" | null,
-  "resulting_state": "plainte" | "enquête" | "mise en examen" | "procès" | "condamnation non définitive" | "condamnation définitive" | "relaxe / non-lieu / classement" | null,
+  "resulting_state": "plainte" | "enquête" | "mise en examen" | "procès" | "condamnation non définitive" | "condamnation définitive" | "relaxe / non-lieu / classement" | "alternative aux poursuites" | null,
   "finality": "definitive" | "non_definitive" | null,
   "appeal": "YES" | "NO_REPORTED" | "UNKNOWN",
   "expected_action": "NO_CHANGE" | "ENRICHMENT" | "STATE_CHANGE" | "AMBIGUOUS",
@@ -81,6 +81,7 @@ RÈGLES ABSOLUES :
 6. appeal="YES" seulement si l'article dit qu'un appel a été interjeté ou annoncé.
 7. Si l'état énoncé par l'article est déjà celui de la fiche, expected_action="NO_CHANGE" ou "ENRICHMENT" (si l'article apporte une date, un quantum ou une précision procédurale nouvelle), jamais "STATE_CHANGE".
 8. Ignore les faits concernant des victimes ADULTES (collègues par exemple) : ils sont hors périmètre.
+9. ALTERNATIVE AUX POURSUITES : resulting_state="alternative aux poursuites" UNIQUEMENT si le document rapporte que la procédure est CLOSE APRÈS EXÉCUTION d'une mesure alternative (composition pénale, contribution citoyenne, rappel à la loi…). Une mesure proposée, envisagée ou en cours d'exécution n'établit rien : expected_action="AMBIGUOUS". Ce n'est ni une relaxe, ni un non-lieu, ni un simple classement sans suite, ni une condamnation.
 
 Réponds UNIQUEMENT par un objet JSON conforme à ce schéma, sans texte autour :
 ${SCHEMA}`;

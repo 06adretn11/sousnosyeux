@@ -40,7 +40,7 @@ const SCHEMA = `{
   "scope": "PERSON" | "ESTABLISHMENT" | "GROUP_OF_ESTABLISHMENTS" | "TERRITORY" | "NATIONAL" | "UNKNOWN",
   "event_type": "plainte" | "enquête" | "garde_à_vue" | "mise_en_examen" | "suspension" | "audience" | "délibéré" | "décision" | "voie_de_recours" | "mesure_institutionnelle" | "réaction_publique" | null,
   "event_date": "YYYY-MM-DD" | null,
-  "resulting_state": "plainte" | "enquête" | "mise en examen" | "procès" | "condamnation non définitive" | "condamnation définitive" | "relaxe / non-lieu / classement" | null,
+  "resulting_state": "plainte" | "enquête" | "mise en examen" | "procès" | "condamnation non définitive" | "condamnation définitive" | "relaxe / non-lieu / classement" | "alternative aux poursuites" | null,
   "appeal": "YES" | "NO_REPORTED" | "UNKNOWN",
   "finality": "DEFINITIVE" | "NON_DEFINITIVE" | "UNKNOWN",
   "expected_action": "NO_CHANGE" | "ENRICHMENT" | "STATE_CHANGE" | "AMBIGUOUS",
@@ -85,6 +85,7 @@ ACTION — définition des quatre sorties
     ENRICHMENT : le document apporte une information nouvelle et vérifiable (date, quantum, acte procédural, précision) sans changer la situation judiciaire.
     NO_CHANGE : le document n'apporte rien pour cette affaire, ou ne la concerne pas.
     AMBIGUOUS : le document semble pertinent mais ne permet pas de conclure sans risque.
+12. ALTERNATIVE AUX POURSUITES : resulting_state="alternative aux poursuites" UNIQUEMENT si le document rapporte que la procédure est CLOSE APRÈS EXÉCUTION d'une mesure alternative (composition pénale, contribution citoyenne, rappel à la loi…). Une mesure proposée, envisagée ou en cours d'exécution n'établit rien : expected_action="AMBIGUOUS". Ce n'est ni une relaxe, ni un non-lieu, ni un simple classement sans suite, ni une condamnation.
 
 Réponds UNIQUEMENT par un objet JSON conforme à ce schéma, sans aucun texte autour :
 ${SCHEMA}`;

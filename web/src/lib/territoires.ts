@@ -54,6 +54,7 @@ export const STATUT_LABELS: Record<string, string> = {
   'condamnation non définitive': 'Condamnation non définitive',
   'condamnation définitive': 'Condamnation définitive',
   'relaxe / non-lieu / classement': 'Relaxe / non-lieu / classement',
+  'alternative aux poursuites': 'Alternative aux poursuites',
   'à qualifier': 'À qualifier',
 };
 
@@ -66,8 +67,9 @@ export const STATUT_LABELS: Record<string, string> = {
 export const libelleStatut = (s: string, etat: { finalite?: string | null; suites?: string[] } | null = null): string =>
   finaliteNonEtablie(s, etat) ? 'Condamnation' : (STATUT_LABELS[s] ?? s);
 
-export const statutCat = (s: string): 'red' | 'blue' | 'orange' | 'green' =>
-  ['condamnation définitive', 'condamnation non définitive'].includes(s) ? 'red'
+export const statutCat = (s: string): 'red' | 'blue' | 'orange' | 'green' | 'slate' =>
+  s === 'alternative aux poursuites' ? 'slate'   // procédure close sans jugement : ni condamnation (rouge) ni relaxe (vert)
+  : ['condamnation définitive', 'condamnation non définitive'].includes(s) ? 'red'
   : ['mise en examen', 'enquête', 'procès'].includes(s) ? 'blue'
   : ['plainte', 'à qualifier'].includes(s) ? 'orange'
   : 'green';

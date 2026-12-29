@@ -56,7 +56,8 @@ const sortedCases = [...allCases].sort((a, b) => {
 
 
 // Helpers statut → catégorie et libellé court
-function statutCat(s: string): 'red' | 'blue' | 'orange' | 'green' | 'muted' {
+function statutCat(s: string): 'red' | 'blue' | 'orange' | 'green' | 'slate' | 'muted' {
+  if (s === 'alternative aux poursuites') return 'slate'; // procédure close sans jugement : ni condamnation ni relaxe
   if (['condamnation définitive', 'condamnation non définitive'].includes(s)) return 'red';
   if (['mise en examen', 'enquête', 'procès'].includes(s)) return 'blue';
   if (['plainte', 'à qualifier'].includes(s)) return 'orange';
@@ -75,6 +76,7 @@ function statutLabel(s: string, etat: { suites?: string[]; finalite?: string | n
     'procès':                       'Procès',
     'plainte':                      'Plainte',
     'relaxe / non-lieu / classement': 'Classé / Relaxé',
+    'alternative aux poursuites':   'Alternative aux poursuites',
     'à qualifier':                  'À qualifier',
   };
   // Un recours en cours se lit dans le libellé : « Relaxé » seul se lirait comme acquis.
@@ -126,6 +128,9 @@ function caseYear(c: typeof allCases[0]): string {
       <button class="tb-btn" data-filter="green" aria-pressed="false">
         <span class="tb-dot" style="background:var(--green)" aria-hidden="true"></span>Classé / Relaxé
       </button>
+      <button class="tb-btn" data-filter="slate" aria-pressed="false">
+        <span class="tb-dot" style="background:var(--slate)" aria-hidden="true"></span>Alternative aux poursuites
+      </button>
     </div>
   </div>
 
@@ -144,6 +149,7 @@ function caseYear(c: typeof allCases[0]): string {
           <li><span class="ldot" style="background:var(--blue)"></span>En cours</li>
           <li><span class="ldot" style="background:var(--orange)"></span>Allégué / Plainte</li>
           <li><span class="ldot" style="background:var(--green)"></span>Classé / Relaxé</li>
+          <li><span class="ldot" style="background:var(--slate)"></span>Alternative aux poursuites</li>
         </ul>
         <p class="legend-count">{geocodedCount} affaires · score ≥ 8/10</p>
       </div>
@@ -247,6 +253,7 @@ function caseYear(c: typeof allCases[0]): string {
 
     // ── Catégorie de statut → couleur B2 ──
     function statutCat(s: string): string {
+      if (s === 'alternative aux poursuites') return 'slate';
       if (['condamnation définitive', 'condamnation non définitive'].includes(s)) return 'red';
       if (['mise en examen', 'enquête', 'procès'].includes(s)) return 'blue';
       if (['plainte', 'à qualifier'].includes(s)) return 'orange';
@@ -259,6 +266,7 @@ function caseYear(c: typeof allCases[0]): string {
       blue:   '#457B9D',
       orange: '#D97706',
       green:  '#2D6A4F',
+      slate:  '#5E6B7D',
       muted:  '#8B9BAD',
     };
 
@@ -375,6 +383,7 @@ function caseYear(c: typeof allCases[0]): string {
         'blue',   '#457B9D',
         'orange', '#D97706',
         'green',  '#2D6A4F',
+        'slate',  '#5E6B7D',
         '#8B9BAD',
       ];
 
@@ -951,6 +960,7 @@ function caseYear(c: typeof allCases[0]): string {
     .cat-blue   { background: var(--blue); }
     .cat-orange { background: var(--orange); }
     .cat-green  { background: var(--green); }
+    .cat-slate  { background: var(--slate); }
     .cat-muted  { background: #CBD5E1; }
 
     .case-content {
@@ -1019,6 +1029,7 @@ function caseYear(c: typeof allCases[0]): string {
     .badge-blue   { background: var(--blue-bg);   color: var(--blue); }
     .badge-orange { background: var(--orange-bg); color: var(--orange); }
     .badge-green  { background: var(--green-bg);  color: var(--green); }
+    .badge-slate  { background: var(--slate-bg);  color: var(--slate); }
     .badge-muted  { background: #F1F5F9; color: #64748B; }
 
     /* ── POPUP ── */

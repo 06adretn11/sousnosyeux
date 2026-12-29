@@ -223,5 +223,5 @@ export function detecterActesProcéduraux(citations, { pubDate = null, courant =
   return faits;
 }
 // Stade de l'état de la fiche (même échelle que routage-veille.STADE_ETAT) et stade MAXIMAL jusqu'auquel chaque acte reste une actualité.
-const STADE_BORNE = { 'à qualifier': 0, plainte: 1, 'enquête': 2, 'mise en examen': 3, 'procès': 4, 'condamnation non définitive': 5, 'relaxe / non-lieu / classement': 5, 'condamnation définitive': 6 };
+const STADE_BORNE = { 'à qualifier': 0, plainte: 1, 'enquête': 2, 'mise en examen': 3, 'procès': 4, 'condamnation non définitive': 5, 'relaxe / non-lieu / classement': 5, 'alternative aux poursuites': 5, 'condamnation définitive': 6 };
 const BORNE_MESURE = { garde_a_vue: 2, interpellation: 2, presentation_sans_mise_en_examen: 2, non_mise_en_examen: 2, detention_provisoire: 4, remise_en_liberte: 4, remise_en_liberte_controle: 4, appel_parquet: 6, appel_défense: 6, appel: 6, audience_annoncee: 6 };
