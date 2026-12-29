@@ -134,7 +134,7 @@ function corps(s) {
     case 'F': return `<p class="guil">«</p><p class="cit">${typo(s.citation.texte)}</p><p class="aut">${typo(s.citation.auteur)}</p>${s.citation.note ? `<p class="note">${typo(s.citation.note)}</p>` : ''}`;
     case 'N': {
       const statut = `<div class="statut" style="background:${/^#[0-9A-Fa-f]{6}$/.test(s.couleur || '') ? s.couleur : COULEURS_STATUT[s.statut] ?? '#64748B'}">${typo(s.libelle)}</div>${s.qualif ? `<p class="pour">pour ${typo(s.qualif)}</p>` : ''}`;
-      const tete = `<h1>${typo(s.commune)}${s.departement ? `<small>(${typo(s.departement)})</small>` : ''}</h1><p class="etab">${typo(s.etablissement)}</p>${statut}`;
+      const tete = `<h1>${typo(s.commune)}${s.departement ? `<small>(${typo(s.departement)})</small>` : ''}</h1>${s.etablissement ? `<p class="etab">${typo(s.etablissement)}</p>` : ''}${statut}`;
       const faits = `${(s.faits || []).map((t) => `<p class="fait">${typo(t)}</p>`).join('')}<div id="ctx">${(s.contexte || []).map((t) => `<p class="ctx">${typo(t)}</p>`).join('')}</div>${(s.reserves || []).map((t) => `<p class="res">${typo(t)}</p>`).join('')}`;
       const srcs = `<div class="srcs">${(s.sources || []).map((t) => `<p class="src">${typo(t)}</p>`).join('')}</div>`;
       return P ? `<div class="col">${tete}${srcs}</div><div class="col">${faits}</div>` : `${tete}${faits}${srcs}`;

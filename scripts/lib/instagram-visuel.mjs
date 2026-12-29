@@ -19,7 +19,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { ENTETE } from './diffusion-sociale.mjs';
-import { gardes } from './social-editorial.mjs';
+import { gardes, RANG_FONCTION, etablissementPublic } from './social-editorial.mjs';
 import { htmlCarte } from './visuels-sny.mjs';
 
 /**
@@ -36,6 +36,14 @@ export const HAUTEUR = 1350;
 export const SIGNATURE = 'sousnosyeux.org';
 const MAX_SOURCES_AFFICHEES = 3;
 const MAX_CONTEXTE_AFFICHE = 1; // « quelques mots de contexte » : une seule phrase approuvée, retirée la première si elle ne tient pas
+/**
+ * CONTEXTE DU VISUEL (maintenance sociale, 28/12/2026) : la phrase de contexte la plus SIGNIFICATIVE de la légende — réponse décidée visant la personne, puis enquête
+ * administrative, puis le reste, dans l'ordre de la légende (RANG_FONCTION de social-editorial). Le visuel ne montre toujours qu'une phrase, copie exacte d'un segment.
+ */
+// Une « suite » (« Selon ici, A. B. » → « B. ») lue seule sur l'image perdrait son attribution : elle n'est remontée que si c'était déjà le choix d'avant (1re phrase).
+const estSuite = (s) => String(s.champs?.phrase?.origine ?? '').startsWith('suite:');
+export const contexteVisuel = (segs) => segs.filter((s) => s.role === 'contexte').map((s, i) => ({ s, i, r: RANG_FONCTION[s.fonction] ?? RANG_FONCTION.autre }))
+  .filter((x) => x.i === 0 || !estSuite(x.s)).sort((a, b) => a.r - b.r || a.i - b.i).slice(0, MAX_CONTEXTE_AFFICHE).map((x) => x.s.texte);
 /** Plus petit corps toléré (facteur sur les tailles de base) : en dessous, le texte serait illisible sur un téléphone ⇒ pas de visuel ⇒ pas de proposition. */
 export const ECHELLES = Object.freeze([1, 0.95, 0.9, 0.85, 0.8, 0.76, 0.73]);
 
@@ -64,7 +72,7 @@ export function specVisuel(type, post, statut = null) {
     commune: val('commune'), departement: val('departement'), etablissement: val('etablissement'), libelle: val('libelle'), qualif: val('qualif'),
     couleur: COULEUR_STATUT[statut] ?? '#8B9BAD',
     faits: segs.filter((s) => s.role === 'fait').map((s) => s.texte),
-    contexte: segs.filter((s) => s.role === 'contexte').map((s) => s.texte).slice(0, MAX_CONTEXTE_AFFICHE),
+    contexte: contexteVisuel(segs),
     reserves: segs.filter((s) => s.role === 'reserve').map((s) => s.texte),
     sources: segs.filter((s) => s.role === 'attribution').map((s) => s.texte),
     signature: SIGNATURE,
@@ -85,7 +93,7 @@ export function verifierVisuel(spec, post, type, entree = null) {
   ok('en-tête = libellé fixe de la liste blanche', spec.kicker === ENTETE[type], String(spec.kicker));
   ok('signature = libellé fixe', spec.signature === SIGNATURE);
   ok('gabarit et pied = charte sociale V2, carte d’actualité (libellé fixe)', spec.gabarit === GABARIT_VISUEL && spec.famille === 'N' && spec.mise === 'portrait' && spec.pied === PIED_ACTUALITE, `${spec.gabarit}/${spec.famille}/${spec.mise}/${spec.pied}`);
-  ok('lieu, établissement et pastille = champs de l’accroche de la légende', !!accroche && spec.commune === champ('commune') && spec.departement === champ('departement') && spec.etablissement === champ('etablissement') && spec.libelle === champ('libelle') && spec.qualif === champ('qualif') && !!spec.commune && !!spec.etablissement && !!spec.libelle,
+  ok('lieu, établissement et pastille = champs de l’accroche de la légende', !!accroche && spec.commune === champ('commune') && spec.departement === champ('departement') && spec.etablissement === champ('etablissement') && spec.libelle === champ('libelle') && spec.qualif === champ('qualif') && !!spec.commune && (!!spec.etablissement || (!!entree && etablissementPublic(entree) === null)) && !!spec.libelle,
     'un champ affiché diffère de la légende');
   const dans = (liste, role) => liste.every((t) => parRole(role).has(t));
   ok('faits affichés = segments « fait » de la légende (copie exacte)', dans(spec.faits, 'fait'), spec.faits.filter((t) => !parRole('fait').has(t)).map((t) => t.slice(0, 40)).join(' | '));
@@ -95,6 +103,7 @@ export function verifierVisuel(spec, post, type, entree = null) {
   ok('au moins une réserve judiciaire visible sur l’image', spec.reserves.length >= 1 || spec.faits.some((t) => /ne vaut pas culpabilit|présum|non définiti|pas définiti|caractère définitif|n['’]établit pas/i.test(t)), 'aucune réserve judiciaire sur le visuel');
   ok('sources affichées = lignes « Source » de la légende (média + date)', spec.sources.length >= 1 && dans(spec.sources, 'attribution'), 'source absente ou différente de la légende');
   ok('TOUTES les sources de la légende sont affichées (attribution exacte)', spec.sources.length === segs.filter((s) => s.role === 'attribution').length && spec.sources.length <= MAX_SOURCES_AFFICHEES, `${spec.sources.length} source(s) affichée(s)`);
+  ok('aucune valeur technique comme établissement (« non nommé », « autre »)', !/non nomm|type non précisé/i.test(String(spec.etablissement ?? '')) && String(spec.etablissement ?? '').toLowerCase() !== 'autre', String(spec.etablissement));
   const tout = [spec.commune, spec.departement, spec.etablissement, spec.libelle, spec.qualif, ...spec.faits, ...spec.contexte, ...spec.reserves, ...spec.sources].filter(Boolean).join(' \n ');
   ok('aucune adresse ni lien sur l’image', !/https?:\/\/|www\./i.test(tout));
   ok('aucun texte tronqué (pas de « … » ni « ... »)', !/\.\.\.|…/.test(tout));
@@ -146,7 +155,7 @@ footer i{width:56px;height:6px;background:#E63946;display:block}
 <header><div class="logo">${LOGO}<b>sousnosyeux</b></div><div class="kicker">${esc(spec.kicker)}</div></header>
 <main id="corps">
 <h1>${esc(spec.commune)}${spec.departement ? `<small>(${esc(spec.departement)})</small>` : ''}</h1>
-<p class="etab">${esc(spec.etablissement)}</p>
+${spec.etablissement ? `<p class="etab">${esc(spec.etablissement)}</p>` : ''}
 <div class="chip">${esc(spec.libelle)}</div>${spec.qualif ? `\n<p class="pour">pour ${esc(spec.qualif)}</p>` : ''}
 ${spec.faits.map((t) => `<p class="fait">${esc(t)}</p>`).join('\n')}
 <div id="ctx">${ctx}</div>

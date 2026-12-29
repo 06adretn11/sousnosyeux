@@ -118,6 +118,26 @@ export function sujetsDepuisMatiere({ paris, ressources = null, aujourdhui }) {
   return out;
 }
 
+/**
+ * ACCROCHE SOCIALE (28/12/2026, décision d'Adrien après K.7) — champ FACULTATIF `accroche_sociale` d'un thème ou d'un item de suivi de la page publiée : une formulation
+ * sociale APPROUVÉE, plus courte que la question documentaire du site. Jamais générée. Admise seulement si c'est UNE question (un seul « ? », final), sans chiffre et sans
+ * troncature ; sinon ignorée avec une alerte. Cible indicative de 65 caractères, aucun plafond bloquant (la carte refuse ce qui ne tient pas, jamais coupé).
+ * Elle n'entre PAS dans l'empreinte de la matière : refus, propositions restées sans GO, délais de reprise et doublons restent indexés sur la matière, qu'une nouvelle
+ * accroche ne peut donc pas contourner ; un GO reste invalidé par tout changement de texte ou de carte (recontrôle de publication, inchangé).
+ */
+export function accrocheSociale(v) {
+  if (v == null) return { texte: null, refus: null };
+  const t = typeof v === 'string' ? v.replace(/\s+/g, ' ').trim() : '';
+  const refus = !t ? 'vide' : !/\?$/.test(t) || (t.match(/\?/g) || []).length !== 1 ? 'doit être UNE question terminée par « ? »' : /\d/.test(t) ? 'aucun chiffre (aucun fait nouveau)' : /\.\.\.|…/.test(t) ? 'texte tronqué' : null;
+  return refus ? { texte: null, refus } : { texte: t, refus: null };
+}
+const champsAccroche = (x) => { const a = accrocheSociale(x?.accroche_sociale); return { accroche: a.texte, accroche_refusee: a.refus }; };
+/** Titre social : l'accroche approuvée tant que la question n'a pas reçu de réponse documentée ; sinon la question, comme avant. */
+const accrocheActive = (sujet, q) => !!sujet.accroche && !q.reponse && !reponseA(sujet.accroche, sujet.segments); // une accroche à laquelle un segment répond déjà n'est plus une question
+const titreSocial = (sujet, q) => (accrocheActive(sujet, q) ? sujet.accroche : q.questions[0] ?? null);
+/** Questions complémentaires conservées dans la légende : toutes celles de la page (sauf un doublon exact de l'accroche) quand l'accroche est le titre ; sinon les suivantes. */
+const questionsRestantes = (sujet, q) => (accrocheActive(sujet, q) ? q.questions.filter((x) => x !== sujet.accroche) : q.questions.slice(1));
+
 function seg(role, texte, source, extra = {}) {
   return { role, texte: String(texte).trim(), media: source?.media ?? null, date: source?.publie_le ?? extra.date ?? null, url: source?.url ?? null, ...extra };
 }
@@ -146,7 +166,7 @@ function sujetTheme(t, consulte) {
   const terme = v.statut === 'fait_selon_ville' ? 'FAIT' : v.statut === 'en_cours_selon_ville' ? 'EN COURS' : null;
   const tampon = terme && auteurVille && !mixte && datePoint(src.publie_le) ? { terme, attribution: `selon la Ville de Paris · ${datePoint(src.publie_le)}` } : null;
   return { id: `paris/tableau/${slug(t.theme)}`, origine: 'tableau', territoire: 'paris', theme: t.theme, categorie: 'analyse', nature: 'analyse', statut_ville: v.statut,
-    segments, questions, constats, tampon, destination: DESTINATIONS.paris, consulte, illustration: illustrationPour(t.theme) };
+    segments, questions, constats, tampon, destination: DESTINATIONS.paris, consulte, illustration: illustrationPour(t.theme), ...champsAccroche(t) };
 }
 
 const NATURE_ANGLE = { recommandation: 'B', loi_adoptee: 'C', decision: 'C', annonce: 'A', mise_en_oeuvre: 'E' };
@@ -164,7 +184,7 @@ function sujetSuivi(i, consulte) {
   const reste = i.reste ? phrases(i.reste) : [];
   return { id: `paris/suivi/${slug(i.id)}`, origine: 'suivi', territoire: 'paris', theme: i.theme, categorie: 'analyse', nature: 'analyse', segments,
     questions: reste.filter((x) => /\?$/.test(x)), constats: reste.filter((x) => !/\?$/.test(x)), tampon: null, destination: DESTINATIONS.paris, consulte,
-    illustration: illustrationPour(i.theme) };
+    illustration: illustrationPour(i.theme), ...champsAccroche(i) };
 }
 
 /** Prises de parole récentes avec citation exacte entre guillemets (« … ») : famille F, relecture humaine obligatoire. */
@@ -321,6 +341,7 @@ export function qualifierSujet(sujet, ctx) {
   //  - sinon (actualité, prise de parole) : jamais ; la reformuler n'est pas informer.
   let reprise = null, repriseIdentique = null, prochaine = null, canaux = [...CANAUX_SOCIAUX];
   const alertes = [];
+  if (sujet.accroche_refusee) alertes.push(`accroche sociale de la page ignorée (${sujet.accroche_refusee}) : la question documentaire est utilisée`);
   const diffs = diffusionsDuSujet(sujet, ctx);
   if (diffs.length) {
     const ref = diffs.map((d) => d.date).sort().at(-1);
@@ -424,7 +445,7 @@ function piedDe(sujet, reseau) {
 
 /** Texte Instagram ou Facebook : accroche, faits attribués, apport SNY, question restante, renvoi, invitation à suivre, sources. Jamais coupé : on retire des acteurs, puis des compléments. */
 function composerLong(sujet, q, reseau) {
-  const accroche = q.questions[0] ?? (sujet.origine === 'parole' || sujet.origine === 'contacts' ? null : sujet.theme);
+  const accroche = titreSocial(sujet, q) ?? (sujet.origine === 'parole' || sujet.origine === 'contacts' ? null : sujet.theme);
   const hashtags = sujet.origine === 'fiche' ? HASHTAGS_PARENTS : HASHTAGS;
   for (let nActeurs = 2; nActeurs >= 0; nActeurs--) {
     const paras = [];
@@ -433,7 +454,7 @@ function composerLong(sujet, q, reseau) {
     for (const b of blocsLongs(sujet, q, nActeurs)) paras.push(b);
     const apport = apportDe(sujet, q);
     if (apport) paras.push([apport]);
-    if (q.questions.length > 1) paras.push(q.questions.slice(1));
+    if (questionsRestantes(sujet, q).length) paras.push(questionsRestantes(sujet, q));
     paras.push(piedDe(sujet, reseau));
     if (sujet.consulte) paras.push([`Sources consultées le ${dateLongue(sujet.consulte)}.`]);
     paras.push([hashtags]);
@@ -469,7 +490,7 @@ function composerX(sujet, q) {
     const ph = phrases(doc.texte);
     if (ph.length > 1 && !ph.slice(1).some((x) => RE_ABSENCE.test(x) || /\bpas\b|\bni\b|\bnon\b/.test(x))) variantesFait.push(avecAttribution(doc, ph[0]));
   }
-  const question = q.questions[0] ?? (sujet.origine === 'fiche' ? sujet.theme : null);
+  const question = titreSocial(sujet, q) ?? (sujet.origine === 'fiche' ? sujet.theme : null);
   const essais = [];
   for (const fait of variantesFait) {
     for (const avecQ of [true, false]) {
@@ -492,7 +513,7 @@ function cartesDe(sujet, q) {
   const src = doc ?? q.declencheur ?? sujet.segments[0];
   const pied = sujet.origine === 'fiche' ? PHRASES_FIXES.piedFiche : src?.media ? `${src.media} · ${datePoint(src.date) ?? ''}`.replace(/ · $/, '') : 'Dossier Paris · SousNosYeux';
   const base = { gabarit: GABARIT_SNY, theme: 'papier', kicker, pied };
-  const question = q.questions[0] ?? null;
+  const question = titreSocial(sujet, q);
   const ph1 = doc ? phrases(doc.texte) : [];
   let principale;
   if (sujet.origine === 'parole') {
@@ -563,7 +584,7 @@ function autorisesDe(sujet, q, cartes) {
     ajoute(`${s.acteur} : ${minusculeInitiale(sansPointFinal(s.texte))}.`);
     if (s.media) ajoute(`${s.media} · ${datePoint(s.date) ?? ''}`.replace(/ · $/, ''));
   }
-  [...sujet.questions, ...sujet.constats, sujet.theme, `Paris / ${sujet.theme}`, 'Dossier Paris · SousNosYeux', 'Ville de Paris'].forEach(ajoute);
+  [...sujet.questions, ...sujet.constats, sujet.theme, `Paris / ${sujet.theme}`, 'Dossier Paris · SousNosYeux', 'Ville de Paris', accrocheSociale(sujet.accroche).texte].forEach(ajoute);
   if (sujet.tampon) { ajoute(sujet.tampon.terme); ajoute(sujet.tampon.attribution); }
   if (sujet.citation) { ajoute(sujet.citation.texte); ajoute(`${sujet.citation.acteur} · ${sujet.segments[0].media} · ${datePoint(sujet.segments[0].date)}`); }
   if (sujet.contacts) { const { ville, autres } = sujet.contacts; ville.valeurs.forEach((v) => ajoute(v.texte)); autres.forEach((x) => { ajoute(x.libelle); ajoute(x.valeurs.map((v) => v.texte).join(' ou ')); }); }
@@ -637,7 +658,7 @@ export function residu(texte, sujet, q) {
     if (s.media) morceaux.add(s.media);
     if (s.date) morceaux.add(dateLongue(s.date));
   }
-  for (const v of [...sujet.questions, ...sujet.constats, sujet.theme]) morceaux.add(sansPointFinal(v));
+  for (const v of [...sujet.questions, ...sujet.constats, sujet.theme, accrocheSociale(sujet.accroche).texte].filter(Boolean)) morceaux.add(sansPointFinal(v));
   if (sujet.citation) { morceaux.add(sujet.citation.texte); morceaux.add(sujet.citation.acteur); }
   if (sujet.contacts) { const { ville, autres } = sujet.contacts; morceaux.add(ville.libelle); ville.valeurs.forEach((v) => morceaux.add(v.texte)); autres.forEach((a) => { morceaux.add(a.libelle); a.valeurs.forEach((v) => morceaux.add(v.texte)); }); }
   for (const f of Object.values(PHRASES_FIXES)) morceaux.add(f);
@@ -654,6 +675,8 @@ export function verifierComposition(comp, sujet) {
   const c = [];
   const ok = (nom, cond, detail = '') => c.push({ nom, ok: !!cond, detail: cond ? '' : String(detail).slice(0, 300) });
   const q = comp.qualification;
+  // Accroche sociale : revalidée ici, indépendamment du constructeur du sujet (une question, sans chiffre, approuvée dans la page).
+  if (sujet.accroche != null) ok('accroche sociale : une seule question, sans chiffre ni troncature', accrocheSociale(sujet.accroche).texte === sujet.accroche, sujet.accroche);
   const textes = [comp.textes.instagram, comp.textes.facebook, comp.textes.x, comp.textes.facebook_commentaire].filter(Boolean);
   for (const [k, t] of Object.entries({ instagram: comp.textes.instagram, facebook: comp.textes.facebook, x: comp.textes.x, commentaire: comp.textes.facebook_commentaire })) {
     if (!t) continue;
