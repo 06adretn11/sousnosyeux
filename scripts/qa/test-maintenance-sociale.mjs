@@ -9,7 +9,8 @@
 import { readFileSync } from 'node:fs';
 import { dossierFiche, hashDossier } from '../lib/fiche-page.mjs';
 import * as wording from '../../web/src/lib/etat-wording.ts';
-import { quandEtape, etablissementPublic, fonctionEditoriale, sourcesNommees, qualification, RANG_FONCTION, verifierPost, valeursAutorisees, rendre } from '../lib/social-editorial.mjs';
+import * as SE from '../lib/social-editorial.mjs';
+import { etablissementPublic, fonctionEditoriale, sourcesNommees, qualification, RANG_FONCTION, verifierPost, valeursAutorisees, rendre } from '../lib/social-editorial.mjs';
 import { specPartagee, composerInstagram, specPaysage, texteAlternatif, cleEvenementDe, examinerInstagram, recontroleVisuel } from '../lib/relais-instagram.mjs';
 import { empreinteSpec, gabaritDe } from '../lib/instagram-visuel.mjs';
 import { contexteVisuel } from '../lib/instagram-visuel.mjs';
@@ -106,22 +107,13 @@ verifie('A37. intention, négation et autre personne restent exclues (« veut su
 // Contre-recette du 29/12 (§6, générique, aucune exception d'affaire) : une inquiétude ou revendication familiale attribuée n'est pas reléguée comme « annonce ».
 verifie('A38. tribune de parents attribuée (« dénoncent… craignent… », la personne « conteste les faits ») → mobilisation, jamais « annonce »', F('Selon 20 Minutes, des parents d’élèves dénoncent, dans une tribune publiée par Libération, des défaillances de la justice, et craignent que l’instruction n’aboutisse à un non-lieu ; la personne mise en cause conteste les faits.') === 'mobilisation');
 verifie('A39. « le mis en cause conteste les faits » n’est pas une annonce ; une mesure contestée reste non confirmée', F('Selon Actu.fr, le mis en cause conteste les faits présumés.') === 'autre' && F('Selon les parents, l’animateur aurait été écarté, ce que la mairie conteste.') === 'annonce' && F('La suspension de l’agent est contestée par son avocat.') === 'annonce');
-{ // A40 (29/12) : la date du libellé « nouvelle affaire » n'est jamais celle d'un événement POSTÉRIEUR à l'acte (FR-2026-0005 : « sept mois après sa mise en examen, … le 24 novembre »).
-  const iso = lire('data/hub-matiere/isoles.json').dossiers;
-  const d5 = iso['FR-2026-0005'];
-  const d69 = iso['FR-2026-0069'];
-  verifie('A40. FR-2026-0005 : « mise en examen » jamais datée du 24 novembre (remise en liberté postérieure) ; FR-2026-0069 : « enquête ouverte » jamais datée après l’article qui la rapporte ; une plainte datée par sa propre étape le reste',
-    quandEtape(d5, d5.etat_actuel[0], 'mise en examen') === null
-    && quandEtape(d69, d69.deroule.find((x) => x.date === '2025-05-02').texte, 'enquête ouverte') === null
-    && quandEtape({ deroule: [{ texte: 'Selon ici, une plainte a été déposée le 16 décembre.', date: '2026-12-16', date_nature: 'evenement' }] }, 'Selon ici, une plainte a été déposée le 16 décembre.', 'plainte déposée') === 'le 16 décembre 2026');
-}
 const qx = qualification('mise en examen', [{ texte: 'Il a été mis en examen pour des faits qui ont été qualifiés de viols sur mineur.', origine: 'test' }], {});
 verifie('A25. le séparateur « a été » ne vaut que pour l’ancre plainte (aucune qualification tronquée « des faits qui »)', !!qx && !/qui$/.test(qx.qualif), JSON.stringify(qx));
 
 console.log('B. Cas réels (lecture seule)');
 const agde = rendu('FR-2026-0159', '2026-12-24T12:00:00Z');
 verifie('B1. Agde : composition OK, Facebook, X et Instagram composés', agde.comp.pilote.etat === 'OK' && agde.fb?.ok && agde.x?.ok && agde.ig.ok, JSON.stringify(agde.comp.pilote.motifs));
-verifie('B2. Agde : libellé daté « plainte déposée le 16 décembre 2026 »', agde.spec?.libelle === 'plainte déposée le 16 décembre 2026', agde.spec?.libelle);
+verifie('B2. Agde : libellé sûr « plainte déposée », sans date déduite du déroulé (arbitrage du 29/12)', agde.spec?.libelle === 'plainte déposée', agde.spec?.libelle);
 verifie('B3. Agde : la suspension décidée est dans la légende, attribuée par le gabarit (selon Midi Libre)', /suspendu l'éducateur lundi 21 décembre[^.]*\(selon Midi Libre\)\./.test(agde.fb.texte));
 verifie('B4. Agde : l’enquête administrative décidée est dans la légende', /enquête administrative/.test(agde.fb.texte));
 verifie('B5. Agde : le visuel montre la suspension', /suspendu l'éducateur/.test(agde.spec?.contexte?.[0] ?? ''), JSON.stringify(agde.spec?.contexte));
@@ -184,7 +176,23 @@ verifie('B19. verifierPost refuse un appel à suivre hors liste de gabarits (l�
 const rouen = rendu('FR-2026-0083', '2026-06-10T12:00:00Z');
 verifie('B21. des audits en cours (FR-2026-0083) restent publiables, avec l’appel générique', rouen.fb?.ok && generique({ comp: rouen.comp }), rouen.fb?.motifs ?? rouen.fb?.motif);
 const va = valeursAutorisees(agde.comp.M, 'https://sousnosyeux.org'), aVa = (x) => (va.has ? va.has(x) : va.includes(x));
-verifie('B20. le contrôleur n’admet que la date de l’étape du fait affiché (16/12), jamais celle d’une autre étape (21/12)', aVa('plainte déposée le 16 décembre 2026') && !aVa('plainte déposée le 21 décembre 2026'));
+verifie('B20. le contrôleur n’admet plus aucun libellé daté par déduction (ni 16/12, ni 21/12) ; le libellé sûr reste admis', aVa('plainte déposée') && !aVa('plainte déposée le 16 décembre 2026') && !aVa('plainte déposée le 21 décembre 2026'));
+// B30 (29/12, contre-recette) : le circuit complet n'attribue jamais à l'acte du libellé la date d'un autre événement. Phrase d'état ET étape du déroulé remplacées
+// en mémoire, date d'étape conservée, empreinte recalculée, vrai specPartagee.
+const ficheRemplace = (id, now, ancien, phrase) => {
+  const muter = (d) => { const x = JSON.parse(JSON.stringify(d)); x.etat_actuel = (x.etat_actuel || []).map((y) => (y === ancien ? phrase : y)); for (const y of x.deroule || []) if (y.texte === ancien) y.texte = phrase; return x; };
+  const dfMut = (i, ...a) => { const r = dossierFiche(i, ...a); return i === id && r?.d ? { ...r, d: muter(r.d) } : r; };
+  const evMut = JSON.parse(JSON.stringify(ev)); evMut.fiches_approuvees[id] = { ...evMut.fiches_approuvees[id], hash: hashDossier(dfMut(id).d) };
+  return specPartagee({ type: 'new_case', case_id: id }, { ...compoA(now), ev: evMut, dossierFiche: dfMut });
+};
+const sansFausseDate = (sp) => { const tx = [sp.comp?.canaux?.facebook?.texte, sp.comp?.canaux?.x?.texte, JSON.stringify(sp.spec ?? {}), JSON.stringify(sp.specX ?? {})].join(' '); return !/mise en examen le \d|mise en examen le 1er/.test(tx) && !/^mise en examen .+/.test(sp.spec?.libelle ?? ''); };
+const e48 = dossierFiche('FR-2026-0048').d.etat_actuel[0];
+const sp48 = ficheRemplace('FR-2026-0048', '2026-07-07T12:00:00Z', e48, 'Selon le parquet, l’animateur mis en examen en mars a été remis en liberté le 9 avril.');
+verifie('B30. FR-2026-0048 muté (« mis en examen en mars a été remis en liberté le 9 avril », étape datée du 9 avril) : jamais « mise en examen le 9 avril 2026 »', sansFausseDate(sp48) && (sp48.spec ? sp48.spec.libelle === 'mise en examen' : true), sp48.spec?.libelle);
+const e05 = dossierFiche('FR-2026-0005').d.etat_actuel[0];
+const contre = ['Le 24 novembre, un animateur mis en examen en avril a été remis en liberté.', 'Un animateur a été remis en liberté le 24 novembre, sept mois après avoir été mis en examen.', 'Un animateur mis en examen en avril sera entendu le 24 novembre.'];
+verifie('B31. trois formulations (FR-2026-0005, étape du 24 novembre) : la date n’est jamais attribuée à la mise en examen par le circuit', contre.every((p) => sansFausseDate(ficheRemplace('FR-2026-0005', '2026-11-26T12:00:00Z', e05, p))));
+verifie('B32. aucune fonction de datation du libellé n’est exportée (la date déduite du déroulé est retirée, pas contournée)', !('quandEtape' in SE));
 
 console.log('C. Garde-fous (15 cas de sécurité)');
 const corpus = [agde, lamarck, perreux, tarnos, bourboule, soyaux];

@@ -594,20 +594,6 @@ export function fonctionEditoriale(c) {
 /** Rang de sélection (nouvelle affaire) et d'affichage sur le visuel : réponse décidée d'abord ; mobilisation et contexte au même rang (la nouveauté départage) ; annonce en dernier. */
 export const RANG_FONCTION = Object.freeze({ mesure_personne: 0, enquete_administrative: 1, mobilisation: 2, autre: 2, annonce: 3 });
 const REPONSES = new Set(['mesure_personne', 'enquete_administrative']);
-/** Date d'ÉVÉNEMENT (jour connu) de l'étape du dossier qui porte EXACTEMENT ce texte : « le 16 décembre 2026 ». Jamais une date d'article. */
-export function quandEtape(d, texte, libelle = null) {
-  const x = (d?.deroule || []).find((y) => texte && y.texte === texte);
-  // 29/12 (FR-2026-0005) : la phrase situe l'acte du libellé AVANT l'événement daté (« sept mois après sa mise en examen, … remis en liberté le 24 novembre ») —
-  // la date de l'étape n'est pas celle de l'acte : aucune date plutôt qu'une date fausse.
-  const acte = String(libelle ?? '').split(' ')[0];
-  if (acte && new RegExp('(?<!\\p{L})après (?:sa|son|leur|la|le|l[\'’]) ?' + acte, 'iu').test(String(texte ?? ''))) return null;
-  // … ni une date POSTÉRIEURE à la publication de l'article qui rapporte l'acte comme accompli (FR-2026-0069 : enquête « ouverte le 2 mai », article du 1er mai),
-  // sauf quand la phrase approuvée écrit elle-même ce jour (« condamné ce lundi 7 décembre ») : la date est alors celle de la phrase, pas une déduction.
-  const pub = String(x?.source?.publie_le ?? '').slice(0, 10);
-  const jour = String(dateLongue(x?.date) ?? '').replace(/ \d{4}$/, '');
-  if (libelle && /^\d{4}-\d{2}-\d{2}$/.test(pub) && String(x?.date ?? '') > pub && !(jour && String(texte ?? '').includes(jour))) return null;
-  return x && x.date_nature === 'evenement' && /^\d{4}-\d{2}-\d{2}$/.test(String(x.date ?? '')) ? quandFait(x.date) : null;
-}
 
 // ---------------------------------------------------------------------
 // V4 — DÉCLARATIONS (arbitrages éditoriaux n°2 et n°3). Trois contrôles indépendants ; tout échec bloque. Une déclaration n'est JAMAIS conforme d'office.
@@ -671,9 +657,8 @@ export function composerPilote({ scenario, M, publiques, site, redirections = {}
     }
     sourcesFait = principal.length ? sourcesDePhrase(principal[0].texte, M) : [];
     libelle = LIBELLES.nouvelle_affaire[e.statut_judiciaire] ?? null;
-    // 28/12 : la date de l'étape approuvée qui porte ce fait, quand la fiche la donne comme date d'événement (« plainte déposée le 16 décembre 2026 ») — jamais une date d'article.
-    const qd = libelle ? quandEtape(d, principal[0]?.texte, libelle) : null;
-    if (qd) libelle = `${libelle} ${qd}`;
+    // 29/12 (arbitrage définitif) : aucune date déduite du déroulé dans ce libellé — une date d'étape n'est pas forcément celle de l'acte
+    // (« mis en examen en mars, remis en liberté le 9 avril »). La date reste celle écrite dans la phrase approuvée. Date structurée rattachée à l'acte : hors périmètre.
   } else if (scenario.famille === 'evolution') {
     evt = (M.evenements || []).find((x) => x.event_id === scenario.event_id) ?? null;
     if (!evt) bloque.push('événement non rattaché à cette affaire (absent des événements validés de la fiche) : aucune attribution par ressemblance');
@@ -1134,8 +1119,7 @@ export function valeursAutorisees(M, site) {
   for (const s of M.sources.values()) { add(s.media); add(s.url); add(dateLongue(s.publie_le)); }
   add('date non précisée');
   // Libellés fixes (avec date d'un événement validé de CETTE affaire) et liens SNY de CETTE affaire.
-  // Date admise : seulement celle de l'étape du déroulé qui porte une phrase d'ÉTAT approuvée (le fait affiché), jamais celle d'une autre étape (contre-expertise du 28/12).
-  for (const l of Object.values(LIBELLES.nouvelle_affaire)) { add(l); for (const t of M.d?.etat_actuel || []) { const q = quandEtape(M.d, t, l); if (q) add(`${l} ${q}`); } }
+  for (const l of Object.values(LIBELLES.nouvelle_affaire)) add(l);
   // Chaque libellé situé par la date de CET événement, sinon par la date de son information ; jamais un « le » vide (A, 11/12 — l'ancienne liste admettait « … le »).
   for (const k of Object.keys(LIBELLES.evolution)) for (const x of M.evenements || []) add(libelleEvolution(k, x));
   for (const x of M.matiere || []) add(LIBELLES.declaration_association.replace('{acteur}', x.acteur));
