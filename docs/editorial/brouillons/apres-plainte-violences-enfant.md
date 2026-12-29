@@ -4,14 +4,14 @@ nature: guide
 sujet: apres-plainte-violences-enfant
 proposition: docs/editorial/propositions/soupcon-ecole-periscolaire-que-faire.md
 go_sujet: Adrien, 28/12/2026
-version: 3
+version: 3.1
 redige_le: 2026-12-28
-remplace: c776cdf6b01df8db (V2, fond conservé, rendu refait) ; 46146f7454c129e7 (V1)
+remplace: 202b3178a71a0c46 (V3) ; c776cdf6b01df8db (V2) ; 46146f7454c129e7 (V1)
 matrice: docs/editorial/matrices/apres-plainte-violences-enfant.md
-audit: docs/editorial/AUDIT_V3_APRES_PLAINTE_28_12.md
+audit: docs/editorial/AUDIT_V31_APRES_PLAINTE_28_12.md
 reactions: sans objet — page pédagogique ; les prises de position sont suivies dans les dossiers et les articles
 blocs_promis: Votre enfant vient de vous parler : par où commencer | Deux parcours qui n'avancent pas au même rythme | Donner l'alerte et porter plainte | L'enquête et la place de l'enfant | Ce que décide la justice | Protéger les enfants sans attendre le jugement | Quand rien ne semble avancer | Lire les mots d'une fiche SousNosYeux | Qui peut vous accompagner
-empreinte_brouillon: 202b3178a71a0c46
+empreinte_brouillon: 976e5df45f497e99
 go_publication: requis sur CETTE empreinte, calculée sur tout le texte sous cet en-tête — toute modification exige un nouveau GO
 ---
 # Violences sur un enfant : que se passe-t-il après une plainte ou un signalement ?
@@ -26,10 +26,12 @@ La justice enquête, et d'autres autorités peuvent éloigner un adulte des enfa
 <p><span class="num"><a href="tel:116006">116 006</a></span> Votre enfant est victime. Gratuit, tous les jours de 9 h à 20 h.</p>
 </aside>
 
+<p class="d-perimetre">Cette page concerne les violences signalées dans un lieu qui accueille des enfants : école, périscolaire, crèche, assistante maternelle, club, association. Elle ne décrit pas toutes les mesures de protection de l’enfance, comme celles du juge des enfants. Pour des violences dans la famille, appelez le 119.</p>
+
 <div class="d-bref">
 <p class="d-k">L’essentiel</p>
 <ul>
-<li><strong>Deux parcours avancent en parallèle.</strong> La justice recherche une infraction. L’employeur et l’État peuvent protéger les enfants dès maintenant.</li>
+<li><strong>Deux parcours avancent en parallèle.</strong> La justice recherche une infraction. L’employeur et d’autres autorités peuvent protéger les enfants dès maintenant.</li>
 <li><strong>Portez plainte, et envoyez-en une copie au procureur en recommandé.</strong> Cet envoi ouvre un recours si rien n’avance.</li>
 <li><strong>Un silence ou un classement ne ferment pas toutes les portes.</strong> Des recours existent, avec des délais à respecter.</li>
 </ul>
@@ -57,7 +59,7 @@ La justice enquête, et d'autres autorités peuvent éloigner un adulte des enfa
 <div class="d-pas">
 
 1. **Écoutez-le, sans le faire répéter.** Notez ses mots exacts, avec la date. Poser les questions est le travail des enquêteurs. Vous lui en avez déjà posé ? Dites-le-leur simplement.
-2. **Si les faits sont récents, voyez vite un médecin.** En cas de violences sexuelles, évitez si possible de laver l'enfant avant, et gardez les vêtements portés sans les laver. Une unité médico-judiciaire peut le recevoir même sans plainte : demandez où au commissariat ou au <a href="tel:116006">116 006</a>.
+2. **Faites d'abord soigner votre enfant.** S'il est blessé, s'il souffre ou s'il va mal, consultez tout de suite. En cas d'urgence, appelez le <a href="tel:15">15</a> ou le <a href="tel:112">112</a>. Les soins passent avant les preuves. Si des violences sexuelles sont récentes et que son état le permet, évitez de le laver avant l'examen, et gardez les vêtements portés sans les laver. Une unité médico-judiciaire (UMJ) ou une unité pédiatrique spécialisée (UAPED) peut parfois le recevoir sans plainte. Selon les lieux, il faut passer par un médecin ou par la justice : appelez avant de vous déplacer. Le commissariat ou le <a href="tel:116006">116 006</a> peuvent vous orienter.
 3. **Portez plainte**, au commissariat, à la gendarmerie ou par courrier au procureur, le magistrat qui dirige l'enquête et décide des poursuites. Avant de vous déplacer, appelez pour savoir si votre enfant doit venir, puis demandez où et comment il sera entendu.
 4. **Prévenez l'employeur de l'adulte**, si possible après avoir demandé aux enquêteurs comment faire. Pour le périscolaire, c'est souvent la mairie. Demandez si cette personne sera demain au contact des enfants. Le périscolaire est facultatif : vous pouvez ne pas y laisser votre enfant en attendant la réponse. Ne citez ni le nom de cet adulte ni celui de votre enfant en ligne ou dans un groupe de parents.
 5. **Faites-vous aider** par le <a href="tel:116006">116 006</a>. C'est gratuit, même sans plainte.
@@ -91,7 +93,7 @@ La justice enquête, et d'autres autorités peuvent éloigner un adulte des enfa
 <p class="rythme">Parfois le jour même</p>
 <ul>
 <li><strong>L’employeur</strong> Il peut suspendre la personne ou la mettre à pied, dans l’attente d’une décision.</li>
-<li><strong>Le rectorat</strong> Il peut suspendre un enseignant.</li>
+<li><strong>Le rectorat</strong> Il peut suspendre un enseignant du public, ou du privé sous contrat.</li>
 <li><strong>Le préfet</strong> Il peut agir en urgence dans les accueils de loisirs déclarés et les clubs de sport.</li>
 <li><strong>Le département</strong> Il contrôle les crèches et peut suspendre l’agrément d’une assistante maternelle.</li>
 <li class="parfois"><em>Selon les affaires</em> <strong>Enquête interne et sanction</strong> Possibles même sans condamnation, si la faute est établie.</li>
@@ -118,18 +120,18 @@ Une enquête n'écarte pas automatiquement un adulte, mais il peut l'être bien 
 <h3>Saint-Aubin-d’Aubigné <small>Ille-et-Vilaine · périscolaire</small></h3>
 <p class="etat">Mise en examen · faits allégués</p>
 <ol class="frise">
-<li class="p"><time datetime="2026-06-28">28 juin 2026</time> <strong>La mairie met à pied l’animateur</strong>, en apprenant une première plainte, selon <span class="nb">Ouest-France</span>.</li>
-<li class="j"><time datetime="2026-09-22">22 septembre 2026</time> <strong>Le parquet annonce sa mise en examen</strong> et l’interdiction, par la justice, de travailler auprès de mineurs.</li>
+<li class="p"><time datetime="2026-06-28">28 juin 2026</time> <strong>La mairie met à pied l’animateur, à titre conservatoire</strong>, en apprenant une première plainte, selon <span class="nb">Ouest-France</span>.</li>
+<li class="j"><time datetime="2026-09-22">22 septembre 2026</time> <strong>Le parquet annonce sa mise en examen.</strong> Son contrôle judiciaire lui interdit notamment toute activité professionnelle impliquant un contact habituel avec des mineurs.</li>
 </ol>
 <p class="lecon">La mairie a agi près de trois mois avant l’annonce du parquet (les services du procureur).</p>
-<p class="reserve">Selon La Croix, l’animateur conteste les faits. Aucun jugement n’est rapporté à notre connaissance : il est présumé innocent. <a href="/affaires/fr-2026-0117/">Lire la fiche et ses sources</a></p>
+<p class="reserve">L’animateur conteste les faits, selon <span class="nb">Ouest-France</span> et TF1 INFO. Aucun jugement n’est rapporté à notre connaissance : il est présumé innocent. <a href="/affaires/fr-2026-0117/">Lire la fiche et ses sources</a></p>
 </article>
 
 <span class="d-ancre" id="plainte"></span>
 
 ## Donner l'alerte et porter plainte
 
-**Un signalement alerte** sur la situation d'un enfant. Le 119 le transmet au département, qui l'évalue et prévient la justice si nécessaire. Si vous avez alerté le département, vous pouvez lui demander les suites données. Il doit répondre dans les trois mois, dans les limites du secret et de l'intérêt de l'enfant.
+**Un signalement alerte** sur la situation d'un enfant. Le 119 le transmet au département, qui l'évalue et prévient la justice si nécessaire. Si vous avez alerté le département, vous pouvez lui demander les suites données. Il a trois mois pour vous répondre, à compter de votre demande, dans les limites du secret et de l'intérêt de l'enfant.
 
 **Une plainte saisit la justice** de faits précis. Vous pouvez la déposer au nom de votre enfant. Un mineur peut aussi le faire lui-même.
 
@@ -147,13 +149,15 @@ Une enquête n'écarte pas automatiquement un adulte, mais il peut l'être bien 
 
 **Comment l'enfant est-il entendu ?** Pour les infractions sexuelles, son audition est filmée, sauf impossibilité technique. Elle peut se limiter au son si c'est dans son intérêt. Elle a parfois lieu à l'hôpital, dans une unité spécialisée pour les enfants (UAPED).
 
-**Peut-il être accompagné ?** Oui, à sa demande, par un parent et par un adulte de son choix, qui peut être un avocat, dès l'enquête. La justice peut refuser, en expliquant pourquoi. Vous pouvez aussi demander la présence d'un psychologue ou d'un médecin spécialiste de l'enfance : c'est le procureur ou le juge qui décide.
+**Peut-il être accompagné ?** Oui, à sa demande et à tous les stades, par son représentant légal et par un adulte de son choix, qui peut être un avocat. Une association d'aide aux victimes conventionnée peut aussi l'accompagner. La justice peut refuser, en expliquant pourquoi. Pour les infractions sexuelles, vous pouvez en plus demander la présence d'un psychologue ou d'un médecin spécialiste de l'enfance : c'est le procureur ou le juge qui décide.
 
 **Sera-t-il entendu plusieurs fois ?** C'est possible. L'enregistrement aide à limiter les répétitions, mais la loi ne garantit pas une audition unique.
 
-**Et si les parents ne peuvent pas défendre ses intérêts ?** C'est le cas, par exemple, si l'un d'eux est mis en cause. La justice désigne alors une autre personne, l'administrateur ad hoc, qui exerce les droits de l'enfant.
+**Et si les parents ne peuvent pas défendre ses intérêts ?** C'est le cas, par exemple, si l'un d'eux est mis en cause. La justice désigne alors une autre personne, l'administrateur ad hoc, qui protège les intérêts de l'enfant et peut exercer ses droits à leur place.
 
-**Combien de temps cela dure-t-il ?** Souvent des mois, parfois des années. La loi limite l'enquête préliminaire, menée sous l'autorité du procureur, à deux ans, avec des prolongations possibles. Ce délai ne part pas de votre plainte et ne concerne ni l'instruction ni le procès. Il commence quand une personne soupçonnée est entendue, placée en garde à vue ou perquisitionnée.
+**Combien de temps cela dure-t-il ?** Souvent des mois, parfois des années. En principe, l'enquête préliminaire, menée sous l'autorité du procureur, dure deux ans au plus. Elle peut être prolongée d'un an, et davantage à titre exceptionnel. Ce délai ne part pas de votre plainte : il commence quand une personne soupçonnée est entendue librement, placée en garde à vue ou perquisitionnée. Il ne concerne ni l'instruction ni le procès.
+
+**Pouvez-vous lire le dossier ?** Pas de plein droit pendant l'enquête. Le procureur peut décider d'en ouvrir tout ou partie, à vous ou à votre avocat. Pendant une instruction, la partie civile peut en demander une copie, par son avocat si elle en a un. Le juge peut refuser, en expliquant pourquoi ; ce refus peut être contesté.
 
 <span class="d-ancre" id="justice"></span>
 
@@ -172,7 +176,7 @@ Une enquête n'écarte pas automatiquement un adulte, mais il peut l'être bien 
 
 <p class="d-phrase">Rester libre ne veut dire ni être mis hors de cause, ni être coupable.</p>
 
-**La loi prévoit que vous soyez prévenus avant une sortie de prison.** Depuis le 25 décembre 2026, pour les infractions sexuelles notamment, la justice doit informer les représentants légaux de l'enfant avant toute libération, même temporaire. Cela ne concerne pas une fin de garde à vue. Vérifiez que le tribunal a vos coordonnées.
+**La loi prévoit que vous soyez prévenus avant une sortie de prison.** Depuis le 25 décembre 2026, si la personne est incarcérée pour une infraction sexuelle ou une autre infraction visée par la loi, la justice doit prévenir les représentants légaux de l'enfant avant sa libération, même temporaire. Certaines violences physiques n'entrent pas dans cette règle. Une fin de garde à vue non plus. Vérifiez que le tribunal a vos coordonnées.
 
 ### Ce que veulent dire les décisions
 
@@ -190,11 +194,11 @@ Il ne permet pas non plus de présenter la personne comme coupable.
 
 ### Participer au procès et faire appel
 
-**Porter plainte ne suffit pas pour participer au procès.** Il faut se constituer **partie civile** au nom de l'enfant. Cela permet de prendre part à la procédure et, si vous le souhaitez, de demander réparation. C'est possible pendant l'instruction, avant l'audience ou à l'audience. Devant le tribunal correctionnel, faites-le avant que le procureur ne demande une peine.
+**Être entendu au procès et être partie civile, ce n'est pas la même chose.** Le tribunal peut entendre un parent comme témoin sans qu'il soit partie civile. Mais porter plainte ne suffit pas pour avoir les droits d'une partie au procès : il faut se constituer **partie civile** au nom de l'enfant. Cela permet de prendre part à la procédure et, si vous le souhaitez, de demander réparation. C'est possible pendant l'instruction, avant l'audience ou à l'audience. Devant le tribunal correctionnel, faites-le avant que le procureur ne demande une peine.
 
 **L'enfant peut avoir son avocat.** Pour des violences sexuelles, il en a forcément un devant le juge d'instruction : s'il n'en a pas, le juge en fait désigner un.
 
-**Les recours sont courts : dix jours en général.** Pour un jugement, ils partent le plus souvent du jour où il est prononcé, pas d'un courrier. Le parquet peut faire appel d'une relaxe ou d'un acquittement. Si vous êtes partie civile, vous ne pouvez contester que l'indemnisation. Vous pouvez aussi faire appel d'un non-lieu, dans les dix jours qui suivent sa notification.
+**Les recours sont courts : dix jours en général.** Pour un jugement, ils partent le plus souvent du jour où il est prononcé, pas d'un courrier. Le parquet peut faire appel d'une relaxe. Pour un acquittement, cette décision revient au procureur général. Si vous êtes partie civile, vous ne pouvez contester que l'indemnisation. Vous pouvez aussi faire appel d'un non-lieu, dans les dix jours qui suivent sa notification.
 
 <span class="d-ancre" id="proteger"></span>
 
@@ -206,11 +210,11 @@ Il ne permet pas non plus de présenter la personne comme coupable.
 <figcaption id="titre-cadres"><span class="d-k">Agir</span> Qui peut protéger, selon le lieu</figcaption>
 <ul>
 <li><img src="/visuels/apres-plainte/cadre-ecole-publique-328b9b8a.svg" width="112" height="112" loading="lazy" alt=""><h3>École publique</h3>
-<dl><div><dt>Qui peut agir</dt><dd>L’employeur : la mairie pour un agent municipal, l’Éducation nationale pour un enseignant.</dd></div><div><dt>Mesure</dt><dd><strong>Suspendre</strong> L’agent peut l’être dès qu’une faute grave est soupçonnée, sans attendre la justice. Quatre mois au plus.</dd></div><div><dt>À contacter</dt><dd>La direction de l’école, la mairie ou le rectorat.</dd></div></dl>
-<details><summary>Et après quatre mois ?</summary><p>Sans sanction ni poursuites pénales, l’agent reprend son poste, même si une enquête continue. S’il est poursuivi, il peut rester suspendu ou être affecté ailleurs. <strong>Avant la fin des quatre mois, demandez ce qui est prévu.</strong> La règle est proche pour un agent contractuel. Pour un vacataire, demandez à la mairie quelle règle s’applique.</p></details></li>
+<dl><div><dt>Qui peut agir</dt><dd>L’employeur : la mairie pour un agent municipal, l’Éducation nationale pour un enseignant.</dd></div><div><dt>Mesure</dt><dd><strong>Suspendre</strong> L’agent peut être suspendu dès qu’une faute grave est soupçonnée, sans attendre la justice. Quatre mois, en principe.</dd></div><div><dt>À contacter</dt><dd>La direction de l’école, la mairie ou le rectorat.</dd></div></dl>
+<details><summary>Et après quatre mois ?</summary><p>Pour un fonctionnaire, si rien n’est décidé et s’il n’est pas poursuivi pénalement, il reprend son poste, même si une enquête continue. S’il est poursuivi, il le reprend aussi, sauf si une décision de justice ou l’intérêt du service s’y oppose. Il peut alors être affecté ailleurs, sur un poste compatible, ou rester suspendu. <strong>Avant la fin des quatre mois, demandez ce qui est prévu.</strong> La règle est proche pour un agent contractuel. Pour un vacataire, demandez à la mairie quelle règle s’applique.</p></details></li>
 <li><img src="/visuels/apres-plainte/cadre-ecole-privee-62df3e13.svg" width="112" height="112" loading="lazy" alt=""><h3>École privée sous contrat</h3>
-<dl><div><dt>Qui peut agir</dt><dd>Le chef d’établissement peut proposer la suspension d’un enseignant ; c’est le rectorat qui la décide.</dd></div><div><dt>Mesure</dt><dd><strong>Suspendre</strong> L’enseignant peut l’être immédiatement.</dd></div><div><dt>À contacter</dt><dd>Le chef d’établissement et le rectorat.</dd></div></dl>
-<details><summary>Pour combien de temps ?</summary><p>Le rectorat doit statuer dans les quatre mois, ou après la décision définitive de la justice en cas de poursuites.</p></details></li>
+<dl><div><dt>Qui peut agir</dt><dd>Pour un enseignant contractuel ou agréé par l’État, le chef d’établissement propose la suspension ; c’est le rectorat qui la décide. Pour un autre salarié, c’est son employeur.</dd></div><div><dt>Mesure</dt><dd><strong>Suspendre</strong> Un enseignant contractuel ou agréé peut être suspendu immédiatement, si une faute grave est soupçonnée.</dd></div><div><dt>À contacter</dt><dd>Le chef d’établissement et le rectorat.</dd></div></dl>
+<details><summary>Pour combien de temps ?</summary><p>Pour ces enseignants, le rectorat doit statuer dans les quatre mois, ou après la décision définitive de la justice en cas de poursuites. Pour un autre salarié, voyez « Association ou entreprise ».</p></details></li>
 <li><img src="/visuels/apres-plainte/cadre-periscolaire-b39b0f91.svg" width="112" height="112" loading="lazy" alt=""><h3>Périscolaire, centre de loisirs, séjour</h3>
 <dl><div><dt>Qui peut agir</dt><dd>L’employeur, souvent la mairie. Et le préfet, si l’accueil est déclaré : demandez si l’accueil est déclaré à l’État.</dd></div><div><dt>Mesure</dt><dd><strong>Suspendre, mettre à pied, interdire d’exercer</strong> L’employeur peut suspendre la personne ou la mettre à pied. Le préfet peut la suspendre en urgence, ou lui interdire d’exercer.</dd></div><div><dt>À contacter</dt><dd>L’employeur, et le service départemental à la jeunesse, à l’engagement et aux sports (SDJES), à la direction académique.</dd></div></dl>
 <details><summary>Pour combien de temps ?</summary><p>La suspension décidée par le préfet dure six mois au plus, ou jusqu’à la décision définitive en cas de poursuites. Si l’employeur est la mairie, il peut aussi suspendre son agent, comme à l’école publique.</p></details></li>
@@ -228,14 +232,15 @@ Il ne permet pas non plus de présenter la personne comme coupable.
 
 - **Une suspension n'est ni une sanction ni une preuve de culpabilité.** Elle protège en attendant.
 - **Un changement de poste ne suffit pas toujours.** Il peut laisser la personne au contact d'autres enfants.
-- **L'employeur n'est pas toujours au courant.** Le parquet doit avertir l'administration qui emploie la personne ou contrôle son activité si un juge lui interdit le contact avec des mineurs, ou si elle est condamnée pour ces faits. Après une simple mise en examen, il peut le faire, sans y être obligé. Un employeur privé n'est pas forcément prévenu.
+- **L'employeur n'est pas toujours au courant.** Quand une personne travaille au contact de mineurs sous le contrôle de l'administration, le parquet doit avertir celle-ci dans deux cas, pour les infractions listées par la loi : une condamnation, même non définitive, ou un contrôle judiciaire qui interdit ce contact. Après une simple mise en examen, il peut le faire s'il l'estime nécessaire, sans y être obligé. Cette information est confidentielle : l'administration ne peut pas vous la transmettre. Un employeur privé n'est pas forcément prévenu.
 
 ### Un message à adapter
 
 <div class="d-lettre">
 <img src="/visuels/apres-plainte/message-918d7435.webp" width="400" height="393" loading="lazy" alt="">
-<blockquote><p>Bonjour, une plainte a été déposée le [jour] pour des faits concernant mon enfant, accueilli à [lieu]. Merci de m’indiquer par écrit :</p>
+<div><blockquote data-modele><p>Bonjour, une plainte a été déposée le [jour] pour des faits concernant mon enfant, accueilli à [lieu]. Merci de m’indiquer par écrit :</p>
 <ul><li>si le procureur a été prévenu, et quand ;</li><li>si la personne concernée est encore en contact avec des enfants, ici ou ailleurs ;</li><li>quelles mesures les protègent dès maintenant ;</li><li>si une enquête interne est ouverte ;</li><li>quel soutien est proposé aux enfants et aux familles.</li></ul></blockquote>
+<p class="d-copier"><button type="button" data-copier>Copier le message</button><span class="copie-ok" role="status" aria-live="polite"></span></p></div>
 </div>
 
 Envoyez-le à la direction, à la mairie, à l'association ou au rectorat. N'y racontez pas les faits en détail : gardez-les pour les enquêteurs. S'il faut préciser de qui il s'agit, faites-le auprès de la direction seulement, et écrivez que la personne est « mise en cause », pas qu'elle est coupable.
@@ -277,13 +282,15 @@ On peut refuser de vous répondre sur l'enquête ou sur la situation d'un agent,
 </ul>
 </figure>
 
-L'enquête est secrète : on ne vous dira pas tout, et la loi en vigueur ne fixe pas de délai de réponse. Une loi votée en décembre 2026, pas encore en vigueur, prévoit une information régulière des victimes dans certaines affaires.
+L'enquête est secrète : on ne vous dira pas tout, et la loi en vigueur ne fixe pas de délai de réponse.
 
 <span class="d-ancre" id="juge"></span>
 
 ### Avant de saisir un juge d'instruction
 
 Cela se fait par une plainte avec constitution de partie civile, après trois mois sans réponse. **Attention :** ces trois mois ne partent pas d'une plainte déposée au commissariat. Ils partent de la plainte, ou de sa copie, envoyée au procureur en recommandé ou remise contre récépissé. Pour un crime, ou après un classement, vous n'avez pas à attendre.
+
+**C'est vous qui agissez, au nom de l'enfant**, comme représentant légal. Si ses intérêts ne sont pas complètement protégés par ses parents ou par l'un d'eux, la justice désigne un administrateur ad hoc, qui agit à leur place. Le juge fait alors désigner un avocat pour l'enfant, s'il n'en a pas.
 
 Le juge peut demander une somme d'argent, sauf aide juridictionnelle ou dispense, avec une date limite à respecter. Faites-vous conseiller par un avocat.
 
@@ -294,7 +301,7 @@ Le juge peut demander une somme d'argent, sauf aide juridictionnelle ou dispense
 <ol class="frise">
 <li class="j"><time datetime="2022-12">Vers décembre 2022</time> <strong>Une plainte est classée sans suite</strong>, selon BFM DICI.</li>
 <li class="p"><time datetime="2025-04">Vers avril 2025</time> <strong>L’enseignant est suspendu par l’Éducation nationale</strong>, alors qu’une nouvelle enquête s’ouvre.</li>
-<li class="j"><time datetime="2025-06-21">21 juin 2025</time> <strong>La plainte classée a été rouverte</strong>, rapporte BFM DICI.</li>
+<li class="j"><time datetime="2025-06-21">21 juin 2025</time> <strong>BFM DICI rapporte que la plainte classée a été rouverte.</strong> L’article ne dit pas à quelle date.</li>
 <li class="j"><time datetime="2025-11-26">26 novembre 2025</time> <strong>Le tribunal le condamne pour une partie des faits</strong> et le relaxe pour les autres.</li>
 </ol>
 <p class="lecon">Un classement n’est pas toujours la fin.</p>
@@ -303,17 +310,18 @@ Le juge peut demander une somme d'argent, sauf aide juridictionnelle ou dispense
 
 ### Si les faits sont anciens
 
-Après un certain délai, appelé prescription, des faits ne peuvent plus être jugés. Aujourd'hui, ce délai est :
+Après un certain délai, appelé prescription, des faits ne peuvent plus être jugés. Le délai dépend des faits, et de la date à partir de laquelle on compte.
 
-<ul class="d-delais">
-<li><b>30 ans</b> après les 18 ans de la victime, pour un viol sur mineur.</li>
-<li><b>10 ou 20 ans</b> après ses 18 ans : 10 ans pour la plupart des autres infractions sexuelles, 20 ans dans certains cas graves, notamment des agressions sexuelles sur un enfant de moins de 15 ans.</li>
-<li><b>6 ans, parfois moins</b> pour des violences physiques : 6 ans après les faits en général, mais un an seulement pour certaines violences légères. Pour les plus graves, le délai peut aller jusqu’à 20 ans après ses 18 ans, voire plus.</li>
-</ul>
+<dl class="d-lexique d-delais">
+<div><dt>Viol sur mineur</dt><dd><b>30 ans</b> à partir des 18 ans de la victime.</dd></div>
+<div><dt>Agression sexuelle sur un enfant de moins de 15 ans</dt><dd><b>20 ans</b> à partir des 18 ans de la victime. Même délai pour certaines atteintes sexuelles aggravées.</dd></div>
+<div><dt>La plupart des autres délits sexuels sur mineur</dt><dd><b>10 ans</b> à partir des 18 ans de la victime.</dd></div>
+<div><dt>Violences physiques</dt><dd><b>6 ans</b> à partir des faits, en général. Un an seulement pour certaines violences légères. Pour les plus graves, le délai est plus long et peut partir des 18 ans de la victime.</dd></div>
+</dl>
 
-Il existe des exceptions : ne renoncez pas sans avoir vérifié. Ne supposez pas non plus qu'une simple plainte arrête le délai. Une plainte avec constitution de partie civile, elle, peut l'interrompre. Voyez un avocat sans attendre.
+Ce sont les règles actuelles. Il existe des exceptions, par exemple si la même personne a fait plus tard une autre victime mineure. Pour des faits anciens, les lois précédentes comptent aussi : ne renoncez pas sans avoir vérifié. Ne supposez pas non plus qu'une simple plainte arrête le délai. Une plainte avec constitution de partie civile, elle, peut l'interrompre. Voyez un avocat sans attendre.
 
-**Une loi votée en décembre 2026, pas encore en vigueur au 28 décembre, doit supprimer ce délai pour les viols sur mineurs.** N'attendez pas cette loi : elle ne rouvrira pas les dossiers dont le délai est déjà dépassé. [Où en est cette loi](/articles/loi-protection-des-enfants-2026/)
+**Une loi votée en décembre 2026, pas encore en vigueur au 28 décembre, doit changer le délai pour les viols sur mineurs.** Ne l'attendez pas : elle ne rouvrira pas les dossiers dont le délai est déjà dépassé. [Suivre cette loi](/articles/loi-protection-des-enfants-2026/)
 
 <span class="d-ancre" id="fiches"></span>
 
@@ -358,11 +366,11 @@ Vérifiées le 28 décembre 2026.
 
 <details class="d-sources"><summary>Voir les textes de loi et les fiches officielles</summary>
 
-- **Premiers réflexes** : Service-Public.fr, [Infraction sexuelle sur un mineur](https://www.service-public.gouv.fr/particuliers/vosdroits/F2274) ; Éduscol, [Enfants en danger](https://eduscol.education.gouv.fr/4974/enfants-en-danger-comment-les-reperer-et-que-faire), dont les conseils s'adressent aux personnels de l'École.
-- **Signalement, plainte et enquête** : code de l'action sociale et des familles, articles L. 226-3, L. 226-5 et L. 226-6 ; code de procédure pénale, articles 11, 15-3, 40 à 40-3, 75-3, 79, 85, 88 et R. 155 ; Service-Public.fr, [Porter plainte](https://www.service-public.gouv.fr/particuliers/vosdroits/F1435) et [Un mineur peut-il porter plainte ?](https://www.service-public.gouv.fr/particuliers/vosdroits/F1567). Sur la durée de l'enquête, certaines fiches officielles indiquent encore une autre règle que l'article 75-3.
+- **Premiers réflexes** : Service-Public.fr, [Infraction sexuelle sur un mineur](https://www.service-public.gouv.fr/particuliers/vosdroits/F2274) ; Éduscol, [Enfants en danger](https://eduscol.education.gouv.fr/4974/enfants-en-danger-comment-les-reperer-et-que-faire), dont les conseils s'adressent aux personnels de l'École ; ministère des Solidarités, [La santé des enfants protégés et vulnérables](https://solidarites.gouv.fr/la-sante-des-enfants-proteges-et-vulnerables), sur l'accès aux UAPED.
+- **Signalement, plainte et enquête** : code de l'action sociale et des familles, articles L. 226-3, L. 226-5 et L. 226-6 ; code de procédure pénale, articles 11, 15-3, 40 à 40-3, 75-3, 77-2, 79, 85, 88, 114 et R. 155 ; Service-Public.fr, [Porter plainte](https://www.service-public.gouv.fr/particuliers/vosdroits/F1435) et [Un mineur peut-il porter plainte ?](https://www.service-public.gouv.fr/particuliers/vosdroits/F1567). Sur la durée de l'enquête, la page suit l'article 75-3.
 - **Prescription** : code de procédure pénale, articles 7, 8, 9 et 9-2 ; code pénal, articles 222-12, 222-13, 222-29-1, 227-26, R. 624-1 et R. 625-1.
 - **Enfant victime** : code de procédure pénale, articles 10-2 et 706-47 à 706-53 ; ministère de la Justice, [Aide aux victimes](https://www.justice.gouv.fr/grands-dossiers/prise-charge-victimes-dinfractions-penales).
-- **Instruction, jugement et recours** : code de procédure pénale, article préliminaire et articles 80-1, 113-2, 113-3, 137, 138, 144, 177, 186, 188, 190, 380-2, 380-16, 397-1-1, 420-1, 421, 497, 498 et 568 ; Service-Public.fr, [Information judiciaire](https://www.service-public.gouv.fr/particuliers/vosdroits/F1456).
+- **Instruction, jugement et recours** : code de procédure pénale, article préliminaire et articles 80-1, 113-2, 113-3, 137, 138, 144, 177, 186, 188, 190, 380-2, 380-16, 397-1-1, 418, 420-1, 421, 422, 437, 497, 498 et 568 ; Service-Public.fr, [Information judiciaire](https://www.service-public.gouv.fr/particuliers/vosdroits/F1456).
 - **Information avant une libération** : code de procédure pénale, article 10-2-1, créé par la [loi du 23 décembre 2026](https://www.vie-publique.fr/loi/303206-loi-violences-sexuelles-information-victimes-liberation-23-decembre-2026).
 - **Mesures de protection** : code général de la fonction publique, articles L. 531-1 à L. 531-5 ; Service-Public.fr, [Suspension d'un agent public](https://www.service-public.gouv.fr/particuliers/vosdroits/F13970) ; code de l'éducation, articles L. 216-1, L. 551-1 et R. 914-104 ; code de l'action sociale et des familles, articles L. 227-10, L. 421-6 et R. 421-24 ; code du sport, article L. 212-13 ; code de la santé publique, articles L. 2111-1, L. 2112-1 et L. 2324-3 ; code du travail, article L. 1332-3 ; ministère chargé de la Jeunesse, [Accueils collectifs de mineurs](https://www.jeunes.gouv.fr/parents-ce-qu-il-faut-savoir-sur-les-accueils-collectifs-de-mineurs-211) ; ministère des Sports, [Signaler une violence](https://www.sports.gouv.fr/signaler-une-violence-501) ; code de procédure pénale, articles 11-2 et 706-47-4 ; ministère de la Fonction publique, [La discipline](https://www.fonction-publique.gouv.fr/etre-agent-public/mes-droits-et-obligations/la-discipline-dans-la-fonction-publique-de-letat).
 - **Aide juridictionnelle** : [Service-Public.fr](https://www.service-public.gouv.fr/particuliers/vosdroits/F18074).

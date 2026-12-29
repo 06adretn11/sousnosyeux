@@ -122,6 +122,11 @@
 
   .d-lettre { max-width: 860px; margin: 1rem 0 1.4rem; display: grid; grid-template-columns: 200px 1fr; gap: 1.6rem; align-items: center; }
   .d-lettre blockquote { margin: 0; padding: 1.2rem 1.3rem; background: #fff; border: 1px solid #CFCFCB; border-top: 5px solid #1A1A1A; }
+  .d-lettre > div { min-width: 0; }
+  .d-copier { margin: 0.8rem 0 0; }
+  .d-copier button { min-height: 44px; padding: 0 1.1rem; background: #fff; color: #B3202D; border: 1px solid #B3202D; font: 600 0.95rem var(--sans); cursor: pointer; }
+  .d-copier button:focus-visible { outline: 3px solid #111; outline-offset: 2px; }
+  .dossier .d-perimetre { max-width: none; margin: 0 0 1.8rem; font-size: 0.95rem; color: #3d3d42; }
   .d-lettre blockquote p { margin: 0 0 0.6rem; }
   .d-lettre blockquote ul { margin: 0; padding-left: 1.1rem; }
 
@@ -140,9 +145,7 @@
   .d-arbre ol ul li { position: relative; margin: 0; padding: 0.55rem 0 0.55rem 1.3rem; border-top: 1px solid #CFCFCB; font-size: 0.95rem; line-height: 1.5; }
   .d-arbre ol ul li::before { content: '→'; position: absolute; left: 0; color: var(--red); font-weight: 700; }
 
-  .d-delais { list-style: none; padding: 0 !important; }
-  .d-delais li { padding: 0.8rem 0; margin: 0; border-top: 1px solid #CFCFCB; }
-  .d-delais b { display: block; font: 700 clamp(1.9rem, 6vw, 2.6rem)/1.1 var(--display); color: var(--red); }
+  .d-delais b { display: block; font: 700 1.5rem/1.2 var(--display); color: #B3202D; }
 
   .dossier > .d-mentions { max-width: 760px; }
   .dossier table { width: 100%; border-collapse: collapse; margin-top: 1rem; margin-bottom: 1.4rem; font-size: 0.95rem; line-height: 1.45; }

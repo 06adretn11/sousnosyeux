@@ -3,6 +3,8 @@
 import Layout from '../../layouts/Layout.astro';
 import { createMarkdownProcessor } from '@astrojs/markdown-remark';
 import HabillageDossier from '../../components/articles/HabillageDossier.astro';
+import CopierMessage from '../../components/CopierMessage.astro';
+import LienApresPlainte from '../../components/articles/LienApresPlainte.astro';
 import { articlesPublies, cheminArticle } from '../../lib/articles';
 
 export function getStaticPaths() {
@@ -31,8 +33,9 @@ const jsonld = {
   <article class:list={['prose', 'article-editorial', { dossier }]} data-empreinte={a.empreinte_go}>
     <p class="mini"><a href="/articles/">Comprendre</a> · publié le {jour(a.publie_le)}{a.mis_a_jour_le && ` · mis à jour le ${jour(a.mis_a_jour_le)}`}</p>
     <Fragment set:html={code} />
+    <LienApresPlainte sauf={a.slug} />
   </article>
-  {dossier && <HabillageDossier />}
+  {dossier && <><HabillageDossier /><CopierMessage /></>}
 </Layout>
 
 <style is:global>

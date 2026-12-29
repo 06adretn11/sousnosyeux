@@ -13,6 +13,7 @@
 import Chronologie from './Chronologie.astro';
 import Paroles from './Paroles.astro';
 import ActeurTerrain from './ActeurTerrain.astro';
+import LienApresPlainte from './articles/LienApresPlainte.astro';
 import { ficheDe, evenementsDe, fichePubliee, matiereFiche } from '../lib/fiche';
 import { libelleStatut, statutCat, statutCourant, libre } from '../lib/territoires';
 import { dateLongue } from '../lib/etat-wording';
@@ -109,6 +110,8 @@ const blocs = ['situation', reperes.length ? 'reperes' : null, deroule.length ? 
       {situation.ouvert && <p class="ligne"><span class="k">Ce qui reste ouvert</span> {situation.ouvert}</p>}
     </section>
   )}
+
+  <LienApresPlainte variante="fiche" />
 
   {reperes.length > 0 && (
     <section aria-label="Repères essentiels">

@@ -1,0 +1,12 @@
+---
+// Copie d'un modèle de message : bouton [data-copier], texte [data-modele], retour .copie-ok. Rien n'est envoyé ni enregistré.
+---
+<script>
+  document.querySelector('[data-copier]')?.addEventListener('click', async () => {
+    const el = document.querySelector('[data-modele]') as HTMLElement | null;
+    const ok = document.querySelector('.copie-ok');
+    if (!el) return;
+    try { await navigator.clipboard.writeText(el.innerText); if (ok) ok.textContent = ' Message copié.'; }
+    catch { if (ok) ok.textContent = ' Copie impossible : sélectionnez le texte.'; }
+  });
+</script>
