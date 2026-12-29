@@ -4,6 +4,7 @@
 // Rejoue le NO GO du 19/12/2026 : le fichier figé de main (6b5884a2) doit être refusé pour les mêmes raisons que l'éditeur.
 // =====================================================================
 import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
 import { readFileSync, readdirSync, existsSync } from 'node:fs';
 
 const { lireBrouillon, controlerBrouillon, autoriserPublication, sceller, lireMatrice } = await import('../lib/brouillon-article.mjs');
@@ -116,6 +117,28 @@ await t('principes éditoriaux : décompte d’enfants, média payant, lien vers
   assert.ok(anomalies((x) => x.replace('(/ressources/parents/)', '(/brouillons/ressources/parents/)')).includes('LIEN_NON_PUBLIC'));
 });
 
+await t('images d’article : le nom porte l’empreinte du contenu, donc l’empreinte du texte fige aussi les dessins ; aucune image orpheline', () => {
+  const cites = new Set();
+  for (const f of ['brouillons', 'publies'].flatMap((d) => readdirSync(new URL(`../../docs/editorial/${d}/`, import.meta.url), { recursive: true }).map((x) => `${d}/${String(x).replaceAll('\\', '/')}`)).filter((x) => x.endsWith('.md'))) {
+    for (const [, dossier, nom, h] of src(`docs/editorial/${f}`).matchAll(/src="\/visuels\/([a-z0-9-]+)\/([a-z0-9-]+-([0-9a-f]{8})\.(?:svg|webp))"/g)) {
+      const octets = readFileSync(new URL(`../../web/public/visuels/${dossier}/${nom}`, import.meta.url));
+      assert.equal(createHash('sha256').update(octets).digest('hex').slice(0, 8), h, nom);
+      cites.add(`${dossier}/${nom}`);
+    }
+  }
+  assert.ok(cites.size > 0);
+  for (const d of new Set([...cites].map((x) => x.split('/')[0]))) for (const n of readdirSync(new URL(`../../web/public/visuels/${d}/`, import.meta.url))) assert.ok(cites.has(`${d}/${n}`), `orpheline : ${n}`);
+});
+
+await t('guide : réactions dispensées seulement avec un motif écrit ; un article ne peut pas s’en dispenser ; les autres contrôles restent', () => {
+  const G = src('docs/editorial/brouillons/apres-plainte-violences-enfant.md');
+  const v = (f) => codes(controlerBrouillon(sceller(f(G)).texte, { lireFichier }));
+  assert.deepEqual(v((x) => x), []);
+  assert.ok(v((x) => x.replace(/^reactions: .*$/m, 'reactions: sans objet')).includes('REACTIONS'));
+  assert.ok(v((x) => x.replace('nature: guide', 'nature: article')).includes('REACTIONS'));
+  assert.ok(v((x) => x.replace('C\'est l\'article 15-3', 'C\'est l\'article 15')).includes('MATRICE'));
+});
+
 console.log('D. Dépôt et chaîne');
 await t('tout brouillon du dépôt : empreinte couvrant tout le texte, un titre, aucune section en double ; un article est entièrement conforme', () => {
   const dir = new URL('../../docs/editorial/brouillons/', import.meta.url);
@@ -124,7 +147,7 @@ await t('tout brouillon du dépôt : empreinte couvrant tout le texte, un titre,
   for (const f of fichiers) {
     const tx = src(`docs/editorial/brouillons/${f}`); const a = controlerBrouillon(tx, { lireFichier });
     for (const k of ['EMPREINTE_ABSENTE', 'EMPREINTE_DIVERGENTE', 'TITRE_MULTIPLE', 'SECTION_DUPLIQUEE', 'ENTETE_ABSENT']) assert.ok(!a.some((x) => x.code === k), `${f} : ${k}`);
-    if (lireBrouillon(tx).entete.nature === 'article') assert.deepEqual(a, [], f);
+    if (['article', 'guide'].includes(lireBrouillon(tx).entete.nature)) assert.deepEqual(a, [], f);
   }
 });
 await t('une seule empreinte : empreinteBrouillon (PR 234, annonce) et lireBrouillon (porte de publication) donnent le même résultat', () => {

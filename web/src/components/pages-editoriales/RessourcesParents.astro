@@ -6,6 +6,8 @@
 // appel à suivre SNY après le premier parcours et en fin de page. Aucune collecte : le modèle de message reste chez le parent.
 import AVerifier from './AVerifier.astro';
 import SuivreSNY from './SuivreSNY.astro';
+import CopierMessage from '../CopierMessage.astro';
+import LienApresPlainte from '../articles/LienApresPlainte.astro';
 import { publiable, lienPage } from '../../../../scripts/lib/pages-editoriales.mjs';
 import { dateLongue } from '../../lib/etat-wording';
 import paris from '../../../../data/pages-editoriales/paris.json';
@@ -115,6 +117,7 @@ const lien = (l: any) => (l.interne === 'paris' ? (lienParis ? { ...l, url: lien
     <section id="vers-qui" class="bloc" aria-labelledby="h-vers-qui">
       <h2 id="h-vers-qui">{p.vers_qui.titre}</h2>
       <p class="intro">{p.vers_qui.intro}</p>
+      <LienApresPlainte variante="parents" />
       <div class="situations">
         {p.vers_qui.situations.map((s: any) => (
           <div class={`situation${s.a_verifier ? ' a-verif' : ''}`}>
@@ -175,19 +178,14 @@ const lien = (l: any) => (l.interne === 'paris' ? (lienParis ? { ...l, url: lien
   </section>
 </div>
 
+<CopierMessage />
+
 <script>
-  // Impression de la seule fiche de questions ; copie du modèle de message dans le presse-papiers (rien n'est envoyé ni enregistré).
+  // Impression de la seule fiche de questions.
   document.querySelector('[data-imprimer]')?.addEventListener('click', () => {
     document.body.classList.add('imprimer-questions');
     window.print();
     setTimeout(() => document.body.classList.remove('imprimer-questions'), 500);
-  });
-  document.querySelector('[data-copier]')?.addEventListener('click', async () => {
-    const el = document.querySelector('[data-modele]') as HTMLElement | null;
-    const ok = document.querySelector('.copie-ok');
-    if (!el) return;
-    try { await navigator.clipboard.writeText(el.innerText); if (ok) ok.textContent = ' Message copié.'; }
-    catch { if (ok) ok.textContent = ' Copie impossible : sélectionnez le texte.'; }
   });
 </script>
 

@@ -97,7 +97,8 @@ export function controlerBrouillon(texte, { lireFichier = () => null } = {}) {
 
   const nature = b.entete.nature ?? 'ebauche';
   if (nature === 'ebauche') { ko('EBAUCHE', 'ébauche automatique : à rédiger avant toute relecture ou tout GO'); return a; }
-  if (nature !== 'article') { ko('NATURE', `nature inconnue : ${nature}`); return a; }
+  // guide = page pédagogique pérenne : mêmes contrôles qu'un article, sauf la section des réactions, dispensée par un motif écrit.
+  if (nature !== 'article' && nature !== 'guide') { ko('NATURE', `nature inconnue : ${nature}`); return a; }
 
   for (const g of GABARITS) { const m = g.exec(b.corps); if (m) ko('GABARIT', `marqueur ou gabarit restant : « ${m[0].slice(0, 60)} »`); }
   if (/\d+\s+(enfants|élèves|victimes|fillettes|garçons)\b/i.test(b.corps)) ko('DECOMPTE_ENFANTS', 'nombre exact d’enfants (principe éditorial)');
@@ -122,10 +123,12 @@ export function controlerBrouillon(texte, { lireFichier = () => null } = {}) {
     }
   }
 
+  const sansReactions = nature === 'guide' && /^sans objet — .{10,}/.test(b.entete.reactions ?? '');
   // Réactions : recherche datée ; chaque réaction attribuée, datée et liée à son original ; une absence est dite explicitement.
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(b.entete.recherche_reactions_le ?? '')) ko('REACTIONS', 'recherche_reactions_le absente : la recherche des réactions doit être datée');
+  if (!sansReactions && !/^\d{4}-\d{2}-\d{2}$/.test(b.entete.recherche_reactions_le ?? '')) ko('REACTIONS', 'recherche_reactions_le absente : la recherche des réactions doit être datée');
   const sr = h2.find((x) => /reaction/.test(norm(x.titre)));
-  if (!sr) ko('REACTIONS', 'section des réactions absente');
+  if (sansReactions) { /* dispense motivée */ }
+  else if (!sr) ko('REACTIONS', 'section des réactions absente');
   else {
     const puces = sr.texte.split('\n').filter((l) => /^- /.test(l));
     if (!puces.length) ko('REACTIONS', 'section des réactions vide');
