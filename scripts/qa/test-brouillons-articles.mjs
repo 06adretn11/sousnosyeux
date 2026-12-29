@@ -119,8 +119,8 @@ await t('principes éditoriaux : décompte d’enfants, média payant, lien vers
 
 await t('images d’article : le nom porte l’empreinte du contenu, donc l’empreinte du texte fige aussi les dessins ; aucune image orpheline', () => {
   const cites = new Set();
-  for (const f of readdirSync(new URL('../../docs/editorial/brouillons/', import.meta.url)).filter((x) => x.endsWith('.md'))) {
-    for (const [, dossier, nom, h] of src(`docs/editorial/brouillons/${f}`).matchAll(/src="\/visuels\/([a-z0-9-]+)\/([a-z0-9-]+-([0-9a-f]{8})\.(?:svg|webp))"/g)) {
+  for (const f of ['brouillons', 'publies'].flatMap((d) => readdirSync(new URL(`../../docs/editorial/${d}/`, import.meta.url), { recursive: true }).map((x) => `${d}/${String(x).replaceAll('\\', '/')}`)).filter((x) => x.endsWith('.md'))) {
+    for (const [, dossier, nom, h] of src(`docs/editorial/${f}`).matchAll(/src="\/visuels\/([a-z0-9-]+)\/([a-z0-9-]+-([0-9a-f]{8})\.(?:svg|webp))"/g)) {
       const octets = readFileSync(new URL(`../../web/public/visuels/${dossier}/${nom}`, import.meta.url));
       assert.equal(createHash('sha256').update(octets).digest('hex').slice(0, 8), h, nom);
       cites.add(`${dossier}/${nom}`);
