@@ -9,7 +9,8 @@
     "depuis": "date d’activation : les pistes plus anciennes ne sont pas traitées automatiquement, sauf instruction rédigée ou stock_historique: true",
     "regle": "Tout passage à « actif » demande le GO d’Adrien."
   },
-  "mode": "simulation",
-  "depuis": null,
-  "stock_historique": false
+  "mode": "actif",
+  "depuis": "2026-12-31",
+  "stock_historique": false,
+  "go": "Fusion de la PR d’activation par Adrien Etienne"
 }
