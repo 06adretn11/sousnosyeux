@@ -86,7 +86,7 @@ export function enrichirPage(page, entrees) {
   const p = structuredClone(page); const texte = JSON.stringify(page);
   for (const c of [...entrees].reverse()) {
     if (c.sources.every((s) => texte.includes(s.url))) continue;
-    const e = { date: c.evenement_le ?? c.publie_le, texte: c.texte, ...(c.destination?.statut === 'a_valider' ? { apercu: true } : {}), sources: c.sources.map(({ media, url, publie_le }) => ({ media, url, ...(publie_le ? { publie_le } : {}) })), contribution: c.id };
+    const e = { date: c.evenement_le ?? c.publie_le, texte: [c.texte, ...(c.precisions ?? [])].join(' '), ...(c.destination?.statut === 'a_valider' ? { apercu: true } : {}), sources: c.sources.map(({ media, url, publie_le }) => ({ media, url, ...(publie_le ? { publie_le } : {}) })), contribution: c.id };
     const n = cle(c.acteur.nom);
     const a = p.collectifs?.acteurs?.find((x) => cle(x.nom) === n && !x.a_verifier), d = p.debats?.personnes?.find((x) => cle(x.nom) === n);
     if (d) (d.interventions ??= []).unshift({ ...e, nature: c.categorie === 'PROJET' || c.nature_debat === 'proposition' ? 'proposition' : NATURE_DEBAT[c.qualification] });
@@ -114,7 +114,7 @@ export function enrichirGroupes(groupes, entrees) {
 export function enrichirRessources(page, entrees) {
   if (!entrees.length || !page.complementaires) return page;
   const p = structuredClone(page), connues = JSON.stringify(page);
-  for (const c of entrees) if (!c.sources.every((s) => connues.includes(s.url))) p.complementaires.items.push({ type: CATEGORIES[c.categorie], nom: c.titre, texte: c.texte, liens: c.sources.map((s) => ({ libelle: s.media, url: s.url })), contribution: c.id, ...(c.destination?.statut === 'a_valider' ? { apercu: true } : {}) });
+  for (const c of entrees) if (!c.sources.every((s) => connues.includes(s.url))) p.complementaires.items.push({ type: CATEGORIES[c.categorie], nom: c.titre, texte: [c.texte, ...(c.precisions ?? [])].join(' '), liens: c.sources.map((s) => ({ libelle: s.media, url: s.url })), contribution: c.id, ...(c.destination?.statut === 'a_valider' ? { apercu: true } : {}) });
   return p;
 }
 

@@ -316,7 +316,7 @@ const sommaire = [
         <h3 class="sous">Autres actions et prises de parole</h3>
         <ul class="liste">
           {p.collectifs.autres_actions.map((x: any) => (
-            <li data-contribution={x.contribution}><strong>{x.titre}</strong> — {x.apercu && <strong class="src">[Proposition non publiée] </strong>}{x.texte} <em>{(QUALIFICATIONS as any)[x.qualification].libelle}.</em>
+            <li data-contribution={x.contribution}><strong>{x.titre}</strong> <span class="date">({x.acteur}, {dateLongue(x.date)})</span> — {x.apercu && <strong class="src">[Proposition non publiée] </strong>}{x.texte} <em>{(QUALIFICATIONS as any)[x.qualification].libelle}.</em>
               <span class="src"> (Source : {x.sources.map((s: any) => <a href={s.url} {...ext}>{s.media}{dateSrc(s)}</a>)})</span></li>
           ))}
         </ul>
