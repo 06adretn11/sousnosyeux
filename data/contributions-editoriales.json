@@ -4,5 +4,89 @@
     "ecriture": "scripts/integrer-contributions.mjs, après VALIDATE ; la fusion de la PR publie.",
     "retrait": "statut « retire » avec motif : l’entrée disparaît du site, sa trace reste ici."
   },
-  "contributions": []
+  "contributions": [
+    {
+      "id": "46c61fad",
+      "ref": "46c61fad",
+      "titre": "Rassemblement de familles place d’Italie",
+      "categorie": "MOBILISATION",
+      "qualification": "CONFIRME",
+      "acteur": {
+        "nom": "Parents de l’école Vandrezanne"
+      },
+      "evenement_le": "2026-12-18",
+      "publie_le": "2026-12-18",
+      "texte": "Des familles se sont rassemblées place d’Italie (13e), à l’initiative de parents de l’école Vandrezanne, rapporte Entrevue. Elles demandaient une meilleure protection des enfants, des procédures plus rapides et des responsabilités clarifiées.",
+      "precisions": [],
+      "sources": [
+        {
+          "media": "Entrevue",
+          "url": "https://entrevue.fr/societe/violences-sexuelles-dans-le-periscolaire-parisien-la-colere-des-parents/",
+          "publie_le": "2026-12-18",
+          "nature": "independante"
+        }
+      ],
+      "doublons": [
+        "432f1b26"
+      ],
+      "destinations": [
+        {
+          "objet": "page:paris",
+          "statut": "a_valider",
+          "version": "58e342f8"
+        },
+        {
+          "objet": "fiche:FR-2026-0151",
+          "statut": "a_valider",
+          "version": "aa3a82aa"
+        }
+      ],
+      "historique": [
+        {
+          "le": "2026-12-30",
+          "quoi": "première version"
+        },
+        {
+          "le": "2026-12-30",
+          "quoi": "rattachée à fiche:FR-2026-0151"
+        }
+      ]
+    },
+    {
+      "id": "fb55291f",
+      "ref": "fb55291f",
+      "titre": "Demande d’une obligation légale de photo dans les trombinoscopes",
+      "categorie": "REPONSE_INSTITUTIONNELLE",
+      "qualification": "POSITION",
+      "acteur": {
+        "nom": "Emmanuel Grégoire"
+      },
+      "evenement_le": null,
+      "publie_le": "2026-12-15",
+      "texte": "Après le remplacement de la photo d’un agent par celle d’un crocodile sur le trombinoscope d’une école du 13e, le maire juge la situation inacceptable et plaide pour que la photo des agents devienne une obligation légale.",
+      "precisions": [],
+      "sources": [
+        {
+          "media": "Instagram — Emmanuel Grégoire",
+          "url": "https://www.instagram.com/reel/Dg-nOYftXwv/",
+          "publie_le": "2026-12-15",
+          "nature": "acteur"
+        }
+      ],
+      "nature_debat": "proposition",
+      "destinations": [
+        {
+          "objet": "page:paris",
+          "statut": "a_valider",
+          "version": "2031dee0"
+        }
+      ],
+      "historique": [
+        {
+          "le": "2026-12-30",
+          "quoi": "première version"
+        }
+      ]
+    }
+  ]
 }
