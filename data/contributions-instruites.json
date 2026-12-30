@@ -187,7 +187,7 @@
           "elements": [
             {
               "dimension": "texte législatif",
-              "valeur": "pjl25-911 — intitulé approchant (2 mot(s) distinctif(s) commun(s))",
+              "valeur": "pjl25-911, vérifié",
               "force": "RESSEMBLANCE"
             },
             {
@@ -216,9 +216,7 @@
               "force": "RESSEMBLANCE"
             }
           ],
-          "limites": [
-            "texte de loi nommé de façon approchante : vérifier qu’il s’agit bien du dossier pjl25-911"
-          ],
+          "limites": [],
           "deja_couvert": null,
           "circuit": "nouvelle version du brouillon, puis GO sur sa nouvelle empreinte"
         }
