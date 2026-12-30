@@ -231,6 +231,21 @@ verifie('D2. angle, information centrale, mesure rapportée et enquête « à v�
 verifie('D3. version compacte plus courte (repli pour rester dans UN message Telegram)', lecC.length < lec.length && lec.length < 1500);
 verifie('D4. Lamarck : pas de fausse vigilance quand le fait dit déjà la nature des faits', !/Vigilance/.test(lectureEditoriale(lamarck.comp) ?? ''));
 verifie('D5. aucun texte de la lecture n’entre dans le post', !agde.tout.includes('Lecture éditoriale') && !agde.tout.includes('Création manuelle'));
+// D6–D7 (30/12) : les deux états d'Agde rejoués EN MÉMOIRE, indépendamment de la version approuvée du jour (une nouvelle approbation ne les rend pas caducs).
+// Le titre et l'URL de l'article ICI portent « attouchements » et « sortie scolaire » dans les deux scénarios : seule la phrase approuvée change.
+const etatAgde = dossierFiche('FR-2026-0159').d.etat_actuel[0];
+const textesDe = (sp) => [sp.comp?.canaux?.facebook?.texte, sp.comp?.canaux?.x?.texte, JSON.stringify(sp.spec ?? {}), JSON.stringify(sp.specX ?? {})].join(' ').replace(/https?:\/\/\S+/g, '');
+const agdeSansQualif = ficheRemplace('FR-2026-0159', '2026-12-24T12:00:00Z', etatAgde, 'Selon ici, une plainte a été déposée le 16 décembre 2026 au commissariat d’Agde.');
+verifie('D6. Agde historique (phrase approuvée SANS qualification) : qualification absente, jamais reprise du titre ou de l’URL ; libellé sûr ; « Vigilance » signalée',
+  agdeSansQualif.spec?.qualif == null && !/attouchement|sortie scolaire/i.test(textesDe(agdeSansQualif)) && agdeSansQualif.spec?.libelle === 'plainte déposée' && /Vigilance :/.test(lectureEditoriale(agdeSansQualif.comp) ?? ''),
+  JSON.stringify({ qualif: agdeSansQualif.spec?.qualif, libelle: agdeSansQualif.spec?.libelle }));
+const PHRASE_QUALIF = 'Selon ici, une plainte pour des faits présumés d’attouchements sexuels a été déposée le 16 décembre 2026 au commissariat d’Agde.';
+const agdeAvecQualif = ficheRemplace('FR-2026-0159', '2026-12-24T12:00:00Z', etatAgde, PHRASE_QUALIF);
+const qualifAvec = (agdeAvecQualif.comp.pilote.facebook?.paragraphes || []).flat().find((s) => s.champs?.qualif)?.champs.qualif;
+verifie('D7. Agde enrichi (qualification explicitement APPROUVÉE) : reprise comme extrait exact de la phrase approuvée ; pas de fausse « Vigilance » ; jamais « sortie scolaire »',
+  agdeAvecQualif.spec?.qualif === 'des faits présumés d’attouchements sexuels' && /^extrait:dossier\./.test(qualifAvec?.origine ?? '') && PHRASE_QUALIF.includes(qualifAvec?.valeur ?? '\u0000')
+    && !/Vigilance :/.test(lectureEditoriale(agdeAvecQualif.comp) ?? '') && !/sortie scolaire/i.test(textesDe(agdeAvecQualif)),
+  JSON.stringify({ qualif: agdeAvecQualif.spec?.qualif, origine: qualifAvec?.origine }));
 
 console.log('E. Accroche sociale (fond Paris)');
 verifie('E1. une question, sans chiffre → admise', accrocheSociale('Que deviennent les alertes reçues par la Ville ?').texte === 'Que deviennent les alertes reçues par la Ville ?');
@@ -289,6 +304,9 @@ const r8 = await simuler('FR-2026-0159', AUJ_AGDE, [ancien({ decision: 'GO_I', r
 verifie('F8. GO devenu obsolète au recontrôle (texte ou visuel changé) : nouvelle proposition si l’affaire reste fraîche, jamais de publication silencieuse', r8.etat === 'ok', r8.etat);
 const r9 = await simuler('FR-2026-0157', AUJ, [ancien({ decision: 'GO_I', resolution: 'obsolete: contenu modifié' })]);
 verifie('F9. GO obsolète sur une affaire non fraîche (0157) : rien n’est publié ni reproposé', r9.etat === 'silence' && /non récente|ancien/.test(r9.motif ?? ''), `${r9.etat} ${r9.motif ?? ''}`);
+// F10 (30/12) : la même reproposition d'Agde, 10 jours après la source centrale (28/12) : la protection de fraîcheur joue aussi pour Agde (aucun rattrapage).
+const r10 = await simuler('FR-2026-0159', AUJ, [ancien({ decision: 'EXPIREE', resolution: 'expiree' })]);
+verifie('F10. Agde à J+10 de la source centrale : silence « non récente » — jamais de reproposition d’une actualité devenue trop ancienne', r10.etat === 'silence' && /non récente|ancien/.test(r10.motif ?? ''), `${r10.etat} ${r10.motif ?? ''}`);
 
 console.log('G. Un ancien GO n’autorise jamais un nouveau visuel (recontrôle avant envoi)');
 {
