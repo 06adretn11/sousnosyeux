@@ -1201,6 +1201,10 @@ export function verifierPost(post, canal, M, site, redirections = {}) {
   // 28/12 : jamais une valeur de substitution comme nom d'établissement (« autre non nommée », « Collège non nommé ») — même contrôle que le composeur, recalculé ici.
   const techniques = segs.flatMap((s) => Object.entries(s.champs).filter(([k, v]) => ['etablissement', 'lieu'].includes(k) && (RE_SANS_NOM.test(String(v.valeur)) || plat(v.valeur) === 'autre')).map(([, v]) => String(v.valeur)));
   ok('aucune valeur technique de présentation (établissement « non nommé », « autre »)', !techniques.length, techniques.join(' | '));
+  // 30/12 (contre-expertise PR 281) : la même règle sur TOUT le texte publié (hors adresses), pas seulement les champs établissement / lieu — une phrase approuvée
+  // qui porterait « autre non nommée » ou « (type non précisé) » n'est jamais publiée. Échec fermé par post (proposition et recontrôle au GO), jamais un veto web.
+  const techniqueTexte = RE_SANS_NOM.exec(post.texte.replace(/https?:\/\/\S+/g, ''));
+  ok('aucune valeur technique de présentation dans le texte (« non nommé(e) », « type non précisé »)', !techniqueTexte, techniqueTexte?.[0] ?? '');
   ok('aucune donnée interne (identifiant, champ technique)', !/FR-2026-\d{4}(?!\/|\?|-)|POC-\d+(?![\w/?-])|statut_judiciaire|undefined|null\b/i.test(post.texte.replace(/https?:\/\/\S+/g, '')));
   return { ok: c.every((x) => x.ok), controles: c };
 }
