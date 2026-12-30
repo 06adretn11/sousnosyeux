@@ -27,25 +27,35 @@ const CONCRET = /\brencontr\w+|\brecue?s? par\b|\breunion\b|\bun rassemblement\b
 /** Outil mis à disposition des familles ou des équipes, présenté d'emblée (jamais un « guide » cité au milieu d'une liste de mesures). */
 const OUTIL = /\b(?:livrets?|guide|memo|court-metrage|documentaire|\w+ometre|outil (?:pedagogique|de prevention)|bande dessinee)\b/;
 export const outilPresente = (texte) => OUTIL.test(plat(texte).replace(/\s*\([^)]*\)/g, '').slice(0, 170));
+/** Carte, liste ou décompte d'enquêtes et de signalements : ni une parole, ni du bruit. Des établissements y sont nommés ⇒ lecture humaine, jamais un texte automatique. */
+const RECENSEMENT = /\b(?:cartographi\w+|carte|recensement|recense\w*|base de donnees)\b[^.]{0,120}\b(?:enquetes?|signalements?|incidents?|suspensions?|plaintes?)\b/;
+export const MOTIF_RECENSEMENT = 'recensement d’enquêtes ou de signalements dans des lieux d’accueil';
+/** Action accomplie, racontée à la troisième personne : « ses interventions … ont sensibilisé », « l'association a animé ». */
+const ACTION_FAITE = /\b(?:ses|leurs) (?:interventions?|ateliers?|equipes|actions?)\b[^.;]{0,220}\b(?:ont|a) (?:sensibilis|anim|form|accompagn|recu|men|soutenu|realis)\w*/;
+/** Interpellation de candidats ou d'élus nationaux par un acteur de la protection de l'enfance. */
+const INTERPELLATION = /\bcandidat\w* a l'(?:election )?presidentielle\b|\bpacte citoyen\b/;
 const RELAIS = /\b(?:relaie|repartage|partage|reprend)(?:nt)?\b[^.;]{0,40}\b(?:article|reportage|enquete|interview|video de|dossier)\b/;
 const THEMES_FORTS = new Set(['controle-encadrants', 'reforme-legislative', 'traitement-judiciaire', 'evaluation-publique']);
 
 /** Lien avec l'objet de SNY (violences faites aux enfants dans les lieux d'accueil, et réponses à ces violences). @returns {{ pertinent:boolean, motif:string }} */
 export function pertinence(texte, { referentiel, unites = [], affaires = [], acteur_suivi = false, affaire_possible = false }) {
-  const t = plat(texte), d = dimensions(texte, referentiel);
+  const t = plat(texte).replace(/\bvacances scolaires\b/g, 'vacances'), d = dimensions(texte, referentiel); // une période de l'année n'est pas un lieu d'accueil
   const lien = affaires.some((a) => a.force === 2 || /commune écrits/.test(a.motif ?? '')) ? 'affaire suivie nommée'
     : d.textes.length ? 'texte de loi suivi' : ENFANCE.test(t) && VIOLENCE.test(t) ? 'violences ou protection, et enfance'
     : ENFANCE.test(t) && d.thematiques.some((x) => THEMES_FORTS.has(x)) ? 'réponse publique concernant l’accueil des enfants'
+    : acteur_suivi && ENFANCE.test(t) && outilPresente(texte) ? 'outil d’un acteur suivi, destiné aux enfants' : acteur_suivi && INTERPELLATION.test(t) ? 'interpellation publique par un acteur suivi'
     : acteur_suivi && ENFANCE.test(t) && CONCRET.test(t) ? 'action d’un acteur suivi en faveur des enfants' : acteur_suivi && ACCUEIL.test(t) && /\bmobilis\w+/.test(t) ? 'mobilisation d’un acteur suivi' : null;
   if (affaire_possible) return { pertinent: true, motif: 'affaire possible : lieu d’accueil et acte judiciaire cités' };
+  if (RECENSEMENT.test(t) && ACCUEIL.test(t)) return { pertinent: true, motif: MOTIF_RECENSEMENT };
   if (!lien) return { pertinent: false, motif: 'lien non établi avec les violences faites aux enfants ou avec les réponses qui leur sont apportées' };
   const nomme = lien === 'affaire suivie nommée' || d.textes.length > 0, outil = outilPresente(texte);
-  if (!nomme && !outil && !ACCUEIL.test(t) && !REPONSE.test(t)) return { pertinent: false, motif: 'violences évoquées sans lieu d’accueil ni réponse publique : hors du périmètre de SNY' };
+  if (!nomme && !outil && !ACCUEIL.test(t) && !REPONSE.test(t) && !INTERPELLATION.test(t)) return { pertinent: false, motif: 'violences évoquées sans lieu d’accueil ni réponse publique : hors du périmètre de SNY' };
   if (!nomme && !outil && GENERAL.test(t) && !CONCRET.test(t)) return { pertinent: false, motif: 'appel aux dons, conseil général ou vie interne : aucune action ni événement à documenter' };
   if (outil && ENFANCE.test(t)) return { pertinent: true, motif: 'outil de prévention mis à disposition' };
-  const propres = unites.filter((u) => ['ACTION_AUTEUR', 'ANNONCE_EVENEMENT', 'DECLARATION'].includes(u.type) || VOIX.test(t.replace(RELAIS, ' ')));
+  // La voix est cherchée dans le TEXTE, qu'il ait donné des unités ou non : sans cela, « l'association s'interroge sur les moyens » passait pour muet.
+  const propre = unites.some((u) => ['ACTION_AUTEUR', 'ANNONCE_EVENEMENT', 'DECLARATION'].includes(u.type)) || VOIX.test(t.replace(RELAIS, ' ')) || ACTION_FAITE.test(t) || INTERPELLATION.test(t);
   if (RELAIS.test(t) && !unites.some((u) => ['ACTION_AUTEUR', 'ANNONCE_EVENEMENT', 'DECLARATION'].includes(u.type))) return { pertinent: false, motif: 'simple relais d’un article : il relève de la veille presse' };
-  if (!propres.length && !unites.some((u) => ['PISTE_JUDICIAIRE', 'INFORMATION_INSTITUTION'].includes(u.type))) return { pertinent: false, motif: 'ni action, ni annonce, ni prise de position identifiable' };
+  if (!propre && !unites.some((u) => ['PISTE_JUDICIAIRE', 'INFORMATION_INSTITUTION'].includes(u.type))) return { pertinent: false, motif: d.textes.length ? 'rapporte une étape de la loi, sans parole propre : elle relève du suivi législatif' : 'ni action, ni annonce, ni prise de position identifiable' };
   return { pertinent: true, motif: lien };
 }
 

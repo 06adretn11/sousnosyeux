@@ -23,6 +23,8 @@ export function chargerFiches(racine = RACINE) {
 }
 /** Interrupteur de la filière (fichier versionné). Illisible ou absent ⇒ inactif. */
 export function chargerActivation(racine = RACINE) { try { return acces(racine).lire('data/contributions-activation.json'); } catch { return null; } }
+/** Décisions d'identité des comptes suivis (data/comptes-suivis.json). Absent ⇒ null ; ILLISIBLE ⇒ erreur : jamais « tout le monde est vérifié ». */
+export const chargerIdentites = (racine = RACINE) => acces(racine).lire('data/comptes-suivis.json');
 /** Contributions publiées ou à valider (data/contributions-editoriales.json). */
 export const chargerMagasin = (racine = RACINE) => acces(racine).lire('data/contributions-editoriales.json') ?? { contributions: [] };
 /** Instructions éditoriales rédigées et relues à la main (propositions argumentées) : { ref → instruction }. */

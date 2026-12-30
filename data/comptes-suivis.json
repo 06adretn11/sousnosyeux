@@ -1,0 +1,283 @@
+{
+  "_meta": {
+    "role": "Identité des comptes suivis : décisions humaines, preuves, échéances. Lu par scripts/lib/comptes-suivis.mjs. Une décision s’écrit par scripts/comptes-suivis.mjs et prend effet à la fusion.",
+    "regle": "Authentifier un compte dit QUI parle, jamais que ce qui est dit est vrai. Aucune machine ne pose AUTHENTIFIE.",
+    "perimetre": "Seuls figurent ici des acteurs publics dont le lien avec le compte est documenté publiquement, ou contredit par leur propre site. L’inventaire complet n’est pas publié."
+  },
+  "comptes": [
+    {
+      "compte": "enfantbleu_lyon",
+      "nom": "L’Enfant Bleu Lyon",
+      "nature": "association",
+      "acteur_id": "enfant-bleu-lyon",
+      "statut": "AUTHENTIFIE",
+      "preuves": [
+        {
+          "type": "site_officiel",
+          "url": "https://www.enfantbleu-lyon.fr/",
+          "lu_le": "2026-12-30"
+        }
+      ],
+      "valide_par": "registre des acteurs (décision antérieure)",
+      "valide_le": "2026-12-19",
+      "revoir_le": "2027-12-19",
+      "historique": [
+        {
+          "le": "2026-12-19",
+          "par": "registre des acteurs",
+          "de": "A_CONFIRMER",
+          "vers": "AUTHENTIFIE",
+          "motif": "décision reprise de data/associations-watchlist.json"
+        }
+      ]
+    },
+    {
+      "compte": "metooecole",
+      "nom": "MeTooEcole",
+      "nature": "collectif",
+      "acteur_id": "metooecole",
+      "statut": "AUTHENTIFIE",
+      "preuves": [
+        {
+          "type": "autre_compte_officiel",
+          "url": "https://www.change.org/p/metooecole-parce-qu-aucun-enfant-ne-devrait-avoir-peur-d-aller-à-l-école",
+          "lu_le": "2026-12-19"
+        }
+      ],
+      "valide_par": "registre des acteurs (décision antérieure)",
+      "valide_le": "2026-12-19",
+      "revoir_le": "2027-12-19",
+      "historique": [
+        {
+          "le": "2026-12-19",
+          "par": "registre des acteurs",
+          "de": "A_CONFIRMER",
+          "vers": "AUTHENTIFIE",
+          "motif": "décision reprise de data/associations-watchlist.json"
+        }
+      ]
+    },
+    {
+      "compte": "mouv_enfants",
+      "nom": "Mouv’Enfants",
+      "nature": "association",
+      "acteur_id": "mouvenfants",
+      "statut": "AUTHENTIFIE",
+      "preuves": [
+        {
+          "type": "site_officiel",
+          "url": "https://mouvenfants.fr/",
+          "lu_le": "2026-12-30"
+        }
+      ],
+      "valide_par": "registre des acteurs (décision antérieure)",
+      "valide_le": "2026-12-19",
+      "revoir_le": "2027-12-19",
+      "historique": [
+        {
+          "le": "2026-12-19",
+          "par": "registre des acteurs",
+          "de": "A_CONFIRMER",
+          "vers": "AUTHENTIFIE",
+          "motif": "décision reprise de data/associations-watchlist.json"
+        }
+      ]
+    },
+    {
+      "compte": "lenfantbleu.enfancemaltraitee",
+      "nom": "L’Enfant Bleu – Enfance Maltraitée",
+      "nature": "association",
+      "acteur_id": "enfant-bleu",
+      "statut": "A_CONFIRMER",
+      "preuves": [
+        {
+          "type": "site_officiel",
+          "url": "https://enfantbleu.org/",
+          "lu_le": "2026-12-30"
+        }
+      ]
+    },
+    {
+      "compte": "colosseauxpiedsdargile",
+      "nom": "Colosse aux pieds d’argile",
+      "nature": "association",
+      "acteur_id": "colosse",
+      "statut": "A_CONFIRMER",
+      "preuves": [
+        {
+          "type": "site_officiel",
+          "url": "https://colosse.fr/",
+          "lu_le": "2026-12-30"
+        }
+      ]
+    },
+    {
+      "compte": "innocenceendangerofficial",
+      "nom": "Innocence en Danger",
+      "nature": "association",
+      "acteur_id": "innocence-en-danger",
+      "statut": "A_CONFIRMER",
+      "preuves": [
+        {
+          "type": "site_officiel",
+          "url": "https://www.innocenceendanger.org/",
+          "lu_le": "2026-12-30"
+        }
+      ]
+    },
+    {
+      "compte": "associationlespapillons",
+      "nom": "Les Papillons",
+      "nature": "association",
+      "statut": "A_CONFIRMER",
+      "preuves": [
+        {
+          "type": "site_officiel",
+          "url": "https://www.associationlespapillons.org/",
+          "lu_le": "2026-12-30"
+        }
+      ]
+    },
+    {
+      "compte": "transparencecitoyenne",
+      "nom": "Transparence Citoyenne",
+      "nature": "association",
+      "statut": "A_CONFIRMER",
+      "preuves": [
+        {
+          "type": "site_officiel",
+          "url": "https://transparencecitoyenne.fr/",
+          "lu_le": "2026-12-30"
+        }
+      ]
+    },
+    {
+      "compte": "weblame_",
+      "nom": "We Blame",
+      "nature": "association",
+      "statut": "A_CONFIRMER",
+      "preuves": [
+        {
+          "type": "site_officiel",
+          "url": "https://weblame.org/",
+          "lu_le": "2026-12-30"
+        }
+      ]
+    },
+    {
+      "compte": "virginiericaud_avocat",
+      "nom": "Virginie Ricaud",
+      "nature": "avocat",
+      "statut": "A_CONFIRMER",
+      "preuves": [
+        {
+          "type": "site_officiel",
+          "url": "https://koubbi-ricaud.fr/",
+          "lu_le": "2026-12-30"
+        }
+      ]
+    },
+    {
+      "compte": "davidkoubbi",
+      "nom": "David Koubbi",
+      "nature": "avocat",
+      "statut": "A_CONFIRMER",
+      "preuves": [
+        {
+          "type": "site_officiel",
+          "url": "https://koubbi-ricaud.fr/",
+          "lu_le": "2026-12-30"
+        }
+      ]
+    },
+    {
+      "compte": "vspillebout",
+      "nom": "Violette Spillebout",
+      "nature": "elu",
+      "statut": "A_CONFIRMER",
+      "preuves": [
+        {
+          "type": "site_officiel",
+          "url": "https://vspillebout.fr/",
+          "lu_le": "2026-12-30"
+        }
+      ]
+    },
+    {
+      "compte": "plarrouturou",
+      "nom": "Paul Larrouturou",
+      "nature": "journaliste",
+      "statut": "A_CONFIRMER",
+      "preuves": [
+        {
+          "type": "autre_compte_officiel",
+          "url": "https://x.com/PaulLarrouturou/status/2129841847849652511",
+          "lu_le": "2026-12-30",
+          "note": "publication de son compte X qui nomme ce compte, lue dans un résultat de recherche"
+        },
+        {
+          "type": "tiers_identifie",
+          "url": "https://www.wikidata.org/wiki/Q130278004",
+          "lu_le": "2026-12-30"
+        }
+      ]
+    },
+    {
+      "compte": "emmanuel_gregoire",
+      "nom": "Emmanuel Grégoire",
+      "nature": "elu",
+      "statut": "A_CONFIRMER",
+      "preuves": [
+        {
+          "type": "autre_compte_officiel",
+          "url": "https://www.youtube.com/@emmanuel-gregoire",
+          "lu_le": "2026-12-30",
+          "note": "sa chaîne YouTube renvoie vers ce compte, lu dans un résultat de recherche ; son site n’a pas pu être ouvert"
+        }
+      ]
+    },
+    {
+      "compte": "ayda_deputee",
+      "nom": "Ayda Hadizadeh",
+      "nature": "elu",
+      "statut": "A_CONFIRMER",
+      "preuves": [
+        {
+          "type": "indice",
+          "url": "https://www.instagram.com/ayda_deputee/",
+          "lu_le": "2026-12-30"
+        }
+      ],
+      "motif": "son site officiel renvoie vers un AUTRE compte (ayda.hadizadeh) : ancien nom ou second compte, à éclaircir"
+    },
+    {
+      "compte": "la_cause_des_enfants",
+      "nom": "La Cause des Enfants (Évreux)",
+      "nature": "association",
+      "statut": "A_CONFIRMER",
+      "preuves": [
+        {
+          "type": "indice",
+          "lu_le": "2026-12-30",
+          "note": "nom et département concordants"
+        }
+      ],
+      "motif": "son site officiel renvoie vers un AUTRE compte (lacausedesenfants)"
+    },
+    {
+      "compte": "sosperiscolaire",
+      "nom": "SOS Périscolaire",
+      "nature": "collectif",
+      "acteur_id": "sos-periscolaire",
+      "statut": "A_CONFIRMER",
+      "preuves": [
+        {
+          "type": "tiers_identifie",
+          "url": "https://france3-regions.franceinfo.fr/paris-ile-de-france/paris/violences-sexuelles-dans-le-periscolaire-on-a-recu-une-deferlante-de-temoignages-quand-des-collectifs-de-parents-deviennent-des-lanceurs-d-alerte-3255346.html",
+          "lu_le": "2026-12-30",
+          "note": "France 3 présente le collectif et intègre une publication de ce compte"
+        }
+      ]
+    }
+  ]
+}
