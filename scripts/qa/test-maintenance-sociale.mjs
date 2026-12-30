@@ -7,7 +7,7 @@
 // C. Garde-fous : 15 cas de sécurité. D. Lecture éditoriale Telegram (hors texte publié, jamais un GO). E. Accroche sociale (fond Paris) et empreinte.
 // =====================================================================
 import { readFileSync } from 'node:fs';
-import { dossierFiche, hashDossier } from '../lib/fiche-page.mjs';
+import { dossierFiche as dossierFicheReel, hashDossier } from '../lib/fiche-page.mjs';
 import * as wording from '../../web/src/lib/etat-wording.ts';
 import * as SE from '../lib/social-editorial.mjs';
 import { etablissementPublic, fonctionEditoriale, sourcesNommees, qualification, RANG_FONCTION, verifierPost, valeursAutorisees, rendre } from '../lib/social-editorial.mjs';
@@ -20,8 +20,13 @@ import { accrocheSociale, sujetsDepuisMatiere, qualifierSujet, composerSujet, ve
 let echecs = 0, total = 0;
 const verifie = (nom, cond, detail = '') => { total++; if (cond) console.log(`  ✅ ${nom}`); else { echecs++; console.log(`  ❌ ${nom}${detail ? `\n     → ${String(detail).slice(0, 400)}` : ''}`); } };
 const lire = (f) => JSON.parse(readFileSync(new URL(`../../${f}`, import.meta.url), 'utf8'));
-const cases = lire('data/cases.json').cases;
+// Cas réels rejoués sur MATIÈRE FIGÉE (fixture) : une approbation ultérieure (statut, source, qualification, établissement nommé) ne rend pas la recette caduque.
+// La fixture porte l'empreinte de chaque dossier : toute retouche manuelle est détectée (F0).
+const FIG = JSON.parse(readFileSync(new URL('./fixtures/maintenance-sociale-cas.json', import.meta.url), 'utf8'));
+const dossierFiche = (id, ...a) => (FIG.dossiers[id] ? { hub: FIG.dossiers[id].hub, d: FIG.dossiers[id].d, verifie_le: FIG.dossiers[id].verifie_le } : dossierFicheReel(id, ...a));
+const cases = lire('data/cases.json').cases.map((c) => FIG.cases[c.case_id] ?? c);
 const ev = lire('data/evenements.json');
+for (const id of Object.keys(FIG.dossiers)) ev.fiches_approuvees[id] = { ...(ev.fiches_approuvees[id] ?? {}), hash: FIG.dossiers[id].hash };
 const compoA = (now) => ({ cases: new Map(cases.map((c) => [c.case_id, c])), ev, evocations: lire('data/evocations-paroles.json').evocations ?? [], redirections: lire('data/redirections-affaires.json').redirections ?? {},
   wording, dossierFiche, site: 'https://sousnosyeux.org', exceptionsFraicheur: [], now: new Date(now) });
 const rendu = (id, now) => {
@@ -31,6 +36,9 @@ const rendu = (id, now) => {
   return { sp, ig, comp: sp.comp, segs, fb: sp.comp.canaux.facebook, x: sp.comp.canaux.x, spec: sp.spec, tout: [sp.comp.canaux.facebook?.texte, sp.comp.canaux.x?.texte, ig.texte, sp.spec ? texteAlternatif(sp.spec) : '', JSON.stringify(sp.spec ?? {}), sp.spec ? JSON.stringify(specPaysage(sp.spec)) : ''].join('\n') };
 };
 
+console.log('F0. Matière figée');
+verifie('F0a. fixture intègre : chaque dossier figé a l’empreinte consignée (aucune retouche silencieuse)', Object.values(FIG.dossiers).every((x) => hashDossier(x.d) === x.hash));
+verifie('F0b. contre-épreuve : une retouche d’un dossier figé change son empreinte (le contrôle F0a sait échouer)', (() => { const x = JSON.parse(JSON.stringify(FIG.dossiers['FR-2026-0159'])); x.d.etat_actuel = ['retouche']; return hashDossier(x.d) !== x.hash; })());
 console.log('A. Fonctions pures');
 const E = (etablissement, type_structure = null) => ({ etablissement, type_structure });
 verifie('A1. nom propre conservé (« École Aqueduc »)', etablissementPublic(E('École Aqueduc')) === 'École Aqueduc');
