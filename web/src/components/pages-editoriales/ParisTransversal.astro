@@ -13,12 +13,15 @@ import { fichePubliee, dossierDe } from '../../lib/fiche';
 import { chargerHub, libelleDate } from '../../lib/hub-matiere';
 import { dateLongue } from '../../lib/etat-wording';
 import { qualification, cheminDossier } from '../../../../scripts/lib/qualification-hubs.mjs';
+import { contributionsDe } from '../../lib/contributions';
+import { enrichirPage, QUALIFICATIONS } from '../../../../scripts/lib/contributions-publiees.mjs';
 import casesDoc from '../../../../data/cases.json';
 import parents from '../../../../data/pages-editoriales/ressources-parents.json';
 
 interface Props { page: any; brouillon?: boolean }
 const { page: brut, brouillon = false } = Astro.props;
-const p = brouillon ? brut : publiable(brut);
+// Contributions validées : ajoutées aux rubriques EXISTANTES (portrait de l'acteur, interventions d'élus, autres actions), jamais une rubrique de plus.
+const p = enrichirPage(brouillon ? brut : publiable(brut), contributionsDe('page:paris'));
 const ext = { target: '_blank', rel: 'noopener noreferrer' };
 const STATUT_VILLE: Record<string, string> = {
   fait_selon_ville: 'Fait selon la Ville', en_cours_selon_ville: 'En cours selon la Ville', a_venir_selon_ville: 'À venir selon la Ville',
@@ -293,7 +296,7 @@ const sommaire = [
             {a.apport?.sources?.length > 0 && <p class="src">Sources : {a.apport.sources.map((s: any) => <a href={s.url} {...ext}>{s.media}{dateSrc(s)}</a>)}</p>}
             {a.actions?.length > 0 && <ul class="actions">
               {a.actions.map((x: any) => (
-                <li class={x.a_verifier ? 'a-verif' : ''}><span class="date">{dateLongue(x.date)}</span> — {x.texte}
+                <li class={x.a_verifier ? 'a-verif' : ''}><span class="date">{dateLongue(x.date)}</span> — {x.apercu && <strong class="src">[Proposition non publiée] </strong>}{x.texte}
                   {x.sources?.length > 0 && <span class="src"> ({x.sources.map((s: any) => <>{prov(s) && <span class="prov">{prov(s)}</span>}<a href={s.url} {...ext}>{s.media}</a></>)})</span>}
                   {x.a_verifier && <AVerifier motif={x.a_verifier_motif} />}</li>
               ))}
@@ -308,6 +311,17 @@ const sommaire = [
         </article>
       ))}
     </div>
+    {p.collectifs.autres_actions?.length > 0 && (
+      <>
+        <h3 class="sous">Autres actions et prises de parole</h3>
+        <ul class="liste">
+          {p.collectifs.autres_actions.map((x: any) => (
+            <li data-contribution={x.contribution}><strong>{x.titre}</strong> <span class="date">({x.acteur}, {dateLongue(x.date)})</span> — {x.apercu && <strong class="src">[Proposition non publiée] </strong>}{x.texte} <em>{(QUALIFICATIONS as any)[x.qualification].libelle}.</em>
+              <span class="src"> (Source : {x.sources.map((s: any) => <a href={s.url} {...ext}>{s.media}{dateSrc(s)}</a>)})</span></li>
+          ))}
+        </ul>
+      </>
+    )}
     {acteursAutres.length > 0 && (
       <>
         <h3 class="sous">Autres ressources</h3>
@@ -335,7 +349,7 @@ const sommaire = [
             {x.interventions.map((i: any) => (
               <dd class={i.a_verifier ? 'a-verif' : ''} data-nature={i.nature}>
                 {i.a_verifier && <AVerifier motif={i.a_verifier_motif} />}
-                <span class="statut-ville">{NATURE[i.nature] ?? i.nature}</span> <span class="date">{dateLongue(i.date)}</span> — {i.texte}
+                <span class="statut-ville">{NATURE[i.nature] ?? i.nature}</span> <span class="date">{dateLongue(i.date)}</span> — {i.apercu && <strong class="src">[Proposition non publiée] </strong>}{i.texte}
                 {i.sources.length > 0 && <span class="src"> ({i.sources.map((s: any) => <a href={s.url} {...ext}>{s.media}{dateSrc(s)}</a>)})</span>}
               </dd>
             ))}</div>

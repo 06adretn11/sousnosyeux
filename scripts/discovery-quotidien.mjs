@@ -20,15 +20,14 @@
 // Régime nominal : 0 signal jamais traité → 0 appel modèle → 0 proposition → 0 message.
 // Dépôt public ⇒ logs publics : sans --verbose, seuls des compteurs sont affichés (jamais un titre, un lieu, une URL).
 // =====================================================================
-import { createHash } from 'node:crypto';
 import { connecter } from './lib/neon.mjs';
 import { scannerFenetre, GRILLE } from './lib/discovery-presse.mjs';
 import { scannerBing } from './lib/scan-bing.mjs';
-import { aplatir, filtrer } from './lib/capteurs.mjs';
+import { filtrer } from './lib/capteurs.mjs';
 import { construireIndex, resoudre } from './lib/resolver.mjs';
 import { evaluer, DECIDEUR_MACHINE, entreeDepuisStock } from './lib/qualifier-signal.mjs';
 import { messageDecision } from './lib/discovery-messages.mjs';
-import { composerFile, PLAFOND } from './lib/discovery-file.mjs';
+import { composerFile, PLAFOND, cleSignal } from './lib/discovery-file.mjs';
 
 const A = process.argv.slice(2);
 const flag = (n) => A.includes(n);
@@ -46,7 +45,6 @@ const iso = (d) => d.toISOString().slice(0, 10);
 const v = (...x) => { if (VERBOSE) console.log(...x); };
 
 const { sql } = connecter();
-const cleSignal = (titre) => createHash('sha1').update(aplatir(titre).slice(0, 80)).digest('hex').slice(0, 20);
 
 // --- schéma : fail closed -------------------------------------------------
 const tables = await sql`select table_name from information_schema.tables where table_schema = 'public' and table_name in ('discovery_signaux', 'discovery_etat', 'new_case_proposals')`;

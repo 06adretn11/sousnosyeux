@@ -17,6 +17,7 @@ const { groupes } = Astro.props;
           <li>
             <span class="quand">{repere(r).libelle}</span>
             <span class="acteur">{r.acteur}</span>
+            {r.apercu && <p><strong>[Proposition non publiée]</strong></p>}
             <p>{r.texte}</p>
             <p class="src">
               {r.source?.url

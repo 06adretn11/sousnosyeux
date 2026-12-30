@@ -1,0 +1,46 @@
+# SNY — porte les contributions VALIDÉES sur Telegram dans une PULL REQUEST. Déclenchement MANUEL seulement (aucun horaire, aucun enchaînement).
+# Rien n'est publié : la fusion de la PR par l'éditeur publie. Neon est lu, jamais écrit ; aucun message n'est envoyé.
+name: sny-integrer-contributions
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write        # pousser la branche de proposition, jamais main
+  pull-requests: write   # ouvrir la PR
+
+concurrency:
+  group: sny-integrer-contributions
+  cancel-in-progress: false
+
+jobs:
+  integrer:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - name: Écrire les contributions validées (fichiers seulement)
+        env:
+          NEON_DATABASE_URL: ${{ secrets.NEON_DATABASE_URL }}
+        run: node scripts/integrer-contributions.mjs --ecrire
+      # Une PR ouverte par le jeton du workflow ne déclenche pas sny-qa-pr : la porte de publication est donc passée ICI, avant la PR.
+      - name: QA (porte de publication)
+        run: node scripts/qa/run-all.mjs
+      - name: Ouvrir la PR
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git add data/contributions-editoriales.json docs/editorial/brouillons
+          if git diff --cached --quiet; then echo "aucune contribution validée à intégrer"; exit 0; fi
+          b="contributions/$(date -u +%Y%m%d-%H%M)"
+          git config user.name "sny-bot"
+          git config user.email "sny-bot@users.noreply.github.com"
+          git switch -c "$b"
+          git commit -m "contributions: textes validés à intégrer"
+          git push origin "$b"
+          gh pr create --base main --head "$b" --title "Contributions validées à publier" --body "Textes validés sur Telegram. La fusion publie. Un article modifié attend en plus son GO par empreinte."

@@ -18,8 +18,11 @@
 //     plus à l'expiration ; une place réservée inutilisée revient aux autres, et inversement.
 // Le délai d'expiration (21 jours après la première détection) et les critères éditoriaux ne changent pas.
 // =====================================================================
+import { createHash } from 'node:crypto';
 import { aplatir } from './capteurs.mjs';
 
+/** Identité d'un signal de presse : son titre. Partagée par le passage quotidien et par les contributions sociales (lib/contributions.mjs). */
+export const cleSignal = (titre) => createHash('sha1').update(aplatir(titre).slice(0, 80)).digest('hex').slice(0, 20);
 export const ATTENTE_JOURS = 21;
 export const PLAFOND = 16;
 export const PART_REEXAMEN = 4;

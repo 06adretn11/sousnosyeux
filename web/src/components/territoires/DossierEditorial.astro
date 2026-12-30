@@ -12,6 +12,8 @@ import '../../styles/editorial.css';
 import { casesParIds, libelleStatut, statutCat, statutCourant, idsAffichables } from '../../lib/territoires';
 import { chargerHub, libelleDate } from '../../lib/hub-matiere';
 import { fichePubliee, dossierDe } from '../../lib/fiche';
+import { contributionsDe } from '../../lib/contributions';
+import { enrichirGroupes } from '../../../../scripts/lib/contributions-publiees.mjs';
 import { dateLongue } from '../../lib/etat-wording';
 import { cheminDossier } from '../../../../scripts/lib/qualification-hubs.mjs';
 import { lienPage } from '../../../../scripts/lib/pages-editoriales.mjs';
@@ -20,7 +22,8 @@ import pageParis from '../../../../data/pages-editoriales/paris.json';
 interface Props { slug: string }
 const { slug } = Astro.props;
 const { matiere } = chargerHub(slug);
-const de = matiere.dossier_editorial;
+// Contributions validées : ajoutées au groupe existant des réponses (familles et associations, ou institutions). Aucune section de plus.
+const de = { ...matiere.dossier_editorial, reponses: enrichirGroupes(matiere.dossier_editorial.reponses ?? [], [...contributionsDe(`dossier:${slug}`), ...contributionsDe(`hub:${slug}`)]) };
 const brouillon = Astro.url.pathname.startsWith('/brouillons');
 const precision = Object.fromEntries((de.affaires ?? []).map((a: any) => [a.case_id, a.precision]));
 const cases = casesParIds(idsAffichables((de.affaires ?? []).map((a: any) => a.case_id)));
@@ -160,7 +163,7 @@ const sommaireDossier = [
       {(de.reponses ?? []).map((g: any) => (
         <div class="groupe ed-bloc ville">
           <h3>{g.titre}</h3>
-          <ul>{(g.items ?? []).map((i: any) => <li><p class="quand"><span class="ed-date">{dateEvo(i.date)}</span> <span class="ed-tag">{NIVEAU[i.niveau] ?? i.niveau}</span></p><strong>{i.acteur}</strong> — {i.texte} <span class="src">(<Src l={i.sources} />)</span></li>)}</ul>
+          <ul>{(g.items ?? []).map((i: any) => <li><p class="quand"><span class="ed-date">{dateEvo(i.date)}</span> <span class="ed-tag">{NIVEAU[i.niveau] ?? i.niveau}</span></p><strong>{i.acteur}</strong> — {i.apercu && <strong>[Proposition non publiée] </strong>}{i.texte} <span class="src">(<Src l={i.sources} />)</span></li>)}</ul>
         </div>
       ))}
     </div>

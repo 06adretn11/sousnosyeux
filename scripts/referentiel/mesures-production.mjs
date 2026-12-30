@@ -23,6 +23,8 @@ import { cleEvenement } from '../lib/diffusion-sociale.mjs';
 import { typeEtapeRelayee } from '../lib/social-editorial.mjs';
 import { readdirSync } from 'node:fs';
 import { chargerDecisionsPistes, pistesOuvertes } from '../lib/pistes-a-qualifier.mjs';
+import { chargerMemoire, indicateurs, activation } from '../lib/contributions.mjs';
+import { chargerInstructions, chargerMagasin, chargerActivation } from '../lib/contributions-disque.mjs';
 
 export const FENETRE = '7 days';
 const ETAPES = ['detectees', 'qualifiees', 'ecartees', 'proposees', 'approuvees', 'publiees', 'verifiees'];
@@ -492,6 +494,17 @@ export async function mesurer(sql) {
       let hubs = []; try { hubs = readdirSync('data/hub-matiere').filter((f) => /^[a-z0-9-]+\.json$/.test(f) && f !== 'isoles.json').map((f) => f.slice(0, -5)); } catch { hubs = []; }
       sortie.muse.ouvertes = pistesOuvertes(notifiees, decisions, { hubs });
       sortie.muse.decisions = decisions.size;
+      // ÉTATS des contributions (lib/contributions.mjs) : « notifiée » n'est pas « traitée ». Codes, âges et références seulement.
+      const toutes = await lire(trous, 'contributions : états', () => sql`/* m:contributions */ select piste_id, decouvert_le::text decouvert_le, envoyee_le from pistes_a_qualifier`);
+      const memo = toutes && dispo('discovery_etat') ? await lire(trous, 'contributions : mémoire', () => chargerMemoire(sql)) : null;
+      if (memo) {
+        const { etats, ...chiffres } = indicateurs({ lignes: toutes, memoire: memo, redigees: chargerInstructions(), decisionsFichier: decisions, publiees: chargerMagasin(), aujourdhui: new Date().toISOString().slice(0, 10) }); const parEtat = {};
+        for (const e of etats) { const x = (parEtat[e.etat] ??= { n: 0, age_max: 0, refs: [] }); x.n++; x.age_max = Math.max(x.age_max, e.age_jours); if (x.refs.length < 12) x.refs.push(e.ref); }
+        sortie.muse.contributions = parEtat; sortie.muse.contributions_chiffres = { mode: activation(chargerActivation()).mode, ...chiffres };
+        // Décisions prises par bouton : elles closent la piste comme une entrée du fichier versionné.
+        const closes = new Set(etats.filter((e) => ['VALIDEE_A_INTEGRER', 'PUBLIEE', 'SANS_SUITE', 'TRAITEE'].includes(e.etat) && !decisions.has(e.ref)).map((e) => e.ref));
+        sortie.muse.ouvertes = sortie.muse.ouvertes.filter((p) => !closes.has(p.ref)); sortie.muse.decisions += closes.size;
+      }
     }
   }
   trous.push('pistes : la décision (traitée / rejetée) vit dans data/pistes-decisions.json, pas en base — une piste reste ouverte tant qu\'elle n\'y figure pas');

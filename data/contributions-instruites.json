@@ -1,0 +1,12 @@
+{
+  "_meta": {
+    "role": "Instructions éditoriales RÉDIGÉES de contributions (Muse, comptes suivis) : proposition argumentée soumise à l’éditeur par Telegram (scripts/lib/contributions.mjs). Lu par telegram-v0 (notifier) et par le rapport du lundi.",
+    "regles": [
+      "Une instruction n’est jamais une autorisation de publication : le contenu ne change que par son circuit (version d’article et GO, PR, GO de hub).",
+      "Dépôt public : aucun texte de l’archive Muse, aucun nom de personne mise en cause, aucun nombre d’enfants.",
+      "La fusion d’une instruction « prête » déclenche UN message d’arbitrage au passage suivant ; la modifier (proposition ou destination) en déclenche un nouveau.",
+      "« doublons » : références de la même information, regroupées sur un seul message et une seule décision."
+    ]
+  },
+  "contributions": []
+}

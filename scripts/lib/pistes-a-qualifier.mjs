@@ -21,6 +21,7 @@ export const LONGUEUR_MESSAGE_MAX = 3500; // Telegram refuse au-delà de 4096 ca
 
 /** Vocabulaire FERMÉ des motifs : le libellé est celui-ci, jamais la phrase du compte. */
 export const MOTIFS = Object.freeze({
+  CONTRIBUTION_EDITORIALE: 'prise de position ou action publique rattachable à un contenu du site',
   PLAINTE_ACCUEIL: 'déclaration du compte sur l’accueil des plaintes (refus ou difficulté de dépôt déclarés par le compte lui-même)',
   ARTICLE_PRESSE_CITE: 'article ou journaliste cité par le compte (relais de presse : l’article reste à retrouver, il ne prouve pas ce que le compte en dit)',
   LETTRE_OU_DEMANDE_PUBLIQUE: 'lettre ouverte, pétition ou demande publique du compte',
