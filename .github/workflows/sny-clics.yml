@@ -27,6 +27,7 @@ permissions:
 concurrency:
   group: sny-telegram
   cancel-in-progress: false
+  queue: max
 
 jobs:
   clics:

@@ -2,8 +2,8 @@
 //   1. garde des passages (scripts/garde-passage.mjs) : un passage n'est sauté que si rien n'a pu changer la mémoire ; tout doute ⇒ passage complet ;
 //   2. lecture ciblée des dossiers (lib/promouvoir-fiche : affairesAJour) : écarter les affaires à jour ne change JAMAIS le plan de promotion.
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
-import { decider, deciderQuotidien, principal, SANS_EFFET, MARQUEUR_RESTE } from '../garde-passage.mjs';
+import { readFileSync, readdirSync } from 'node:fs';
+import { decider, deciderQuotidien, deciderAppliquer, principal, SANS_EFFET, MARQUEUR_RESTE } from '../garde-passage.mjs';
 import { FENETRE_UTC } from '../lib/reprise-bornee.mjs';
 import { hashDossier } from '../lib/fiche-page.mjs';
 import { evaluerPromotions, affairesAJour } from '../lib/promouvoir-fiche.mjs';
@@ -192,6 +192,73 @@ t('quotidien · câblage : cycle et discovery relayés par CHAQUE sny-clics réu
     assert.match(travail, /concurrency:\r?\n\s+group: sny-telegram\r?\n\s+cancel-in-progress: false/, `${f} : exclusion mutuelle conservée`);
     assert.match(travail, /garde-quotidien\.mjs verifier/, `${f} : le garde-fou quotidien (Neon) reste l'autorité`);
   }
+});
+
+// ---------------------------------------------------------------- 1 quater. file native du groupe sny-telegram (29/12/2026)
+// Avant : GitHub ne gardait qu'UN run en attente par groupe ; une correction lancée à la main (041, 29/12 09:28) attendait puis était remplacée par
+// un sny-clics. Désormais `queue: max` partout (un seul consommateur sans elle annule les autres : vérifié sur GitHub le 29/12, groupe zz-recette-M),
+// et le job « tour » de sny-telegram regroupe les rafales de clics sans rien annuler.
+t('file · appliquer : un clic plus récent ENREGISTRÉ qui attend ⇒ ce passage est sauté ; sinon, ou dans le doute ⇒ application', () => {
+  assert.equal(deciderAppliquer({ plusRecents: [{ id: 5, status: 'pending', enregistrer: 'success' }] }).complet, false);
+  assert.equal(deciderAppliquer({ plusRecents: [{ id: 5, status: 'in_progress', enregistrer: 'in_progress' }] }).complet, true, 'enregistrement en cours : rien ne garantit qu’il appliquera');
+  assert.equal(deciderAppliquer({ plusRecents: [{ id: 5, status: 'pending', enregistrer: 'failure' }] }).complet, true, 'enregistrement en échec : son application n’aura pas lieu');
+  assert.equal(deciderAppliquer({ plusRecents: [{ id: 5, status: 'completed', enregistrer: null }] }).complet, true, 'déjà terminé : il ne repassera pas');
+  assert.equal(deciderAppliquer({ plusRecents: [] }).complet, true);
+  assert.equal(deciderAppliquer({ plusRecents: null }).complet, true);
+});
+const simulerA = ({ moiVu = true, recents = [], panne = false } = {}) => async (url) => {
+  const rep = (o) => ({ ok: true, status: 200, json: async () => o });
+  if (panne) return { ok: false, status: 502, json: async () => ({}) };
+  if (url.endsWith(`/actions/runs/${MOI}`)) return rep({ id: MOI, created_at: '2026-12-29T09:00:00Z' });
+  if (url.includes('workflows/sny-telegram.yml/runs')) return rep({ workflow_runs: [...recents.map((r) => ({ id: r.id, status: r.status, created_at: r.created_at })), ...(moiVu ? [{ id: MOI, status: 'in_progress', created_at: '2026-12-29T09:00:00Z' }] : []), { id: 1, status: 'completed', created_at: '2026-12-29T08:00:00Z' }] });
+  const m = /\/runs\/(\d+)\/jobs/.exec(url);
+  if (m) { const r = recents.find((x) => String(x.id) === m[1]); return rep({ jobs: [{ name: 'enregistrer', conclusion: r?.enr ?? null }, { name: 'tour', conclusion: null }] }); }
+  throw new Error(`URL non simulée ${url}`);
+};
+const pa = async (o) => (await principal(['appliquer'], ENV, simulerA(o), a(30))).complet;
+console.log = () => {};
+const A_ = {
+  rafale: await pa({ recents: [{ id: 12, status: 'pending', created_at: '2026-12-29T09:02:00Z', enr: 'success' }, { id: 11, status: 'pending', created_at: '2026-12-29T09:01:00Z', enr: 'success' }] }),
+  dernierEnCours: await pa({ recents: [{ id: 12, status: 'in_progress', created_at: '2026-12-29T09:02:00Z', enr: 'in_progress' }, { id: 11, status: 'pending', created_at: '2026-12-29T09:01:00Z', enr: 'success' }] }),
+  seulEnCours: await pa({ recents: [{ id: 12, status: 'in_progress', created_at: '2026-12-29T09:02:00Z', enr: 'in_progress' }] }),
+  seul: await pa({}), termine: await pa({ recents: [{ id: 12, status: 'completed', created_at: '2026-12-29T09:02:00Z', enr: 'success' }] }),
+  horsPage: await pa({ moiVu: false }), panne: await pa({ panne: true }),
+};
+console.log = sortieConsole;
+t('file · collecte appliquer : rafale ⇒ sauté (le plus récent enregistré appliquera) ; plus récent encore en enregistrement mais un intermédiaire enregistré ⇒ sauté', () => { assert.equal(A_.rafale, false); assert.equal(A_.dernierEnCours, false); });
+t('file · collecte appliquer : dernier clic, plus récent non enregistré ou déjà terminé, historique hors page, API en panne ⇒ application', () => {
+  assert.equal(A_.seul, true); assert.equal(A_.seulEnCours, true); assert.equal(A_.termine, true); assert.equal(A_.horsPage, true); assert.equal(A_.panne, true);
+});
+t('file · TOUS les consommateurs du groupe sny-telegram : cancel-in-progress false + queue: max (un seul oubli annulerait les autres)', () => {
+  const dir = new URL('../../.github/workflows/', import.meta.url);
+  let n = 0;
+  for (const f of readdirSync(dir).filter((x) => /\.ya?ml$/.test(x))) {
+    const y = readFileSync(new URL(f, dir), 'utf8').replace(/\r\n/g, '\n');
+    const occ = y.split('\n').filter((l) => /^\s*group:\s*sny-telegram\s*$/.test(l)).length;
+    const ok = [...y.matchAll(/\n( *)group: sny-telegram\n\1cancel-in-progress: false\n\1queue: max\n/g)].length;
+    assert.equal(ok, occ, `${f} : ${occ - ok} consommateur(s) du groupe sans « cancel-in-progress: false » + « queue: max »`);
+    assert.ok(!/group:\s*sny-telegram[^\n]*\$\{\{/.test(y), `${f} : groupe dynamique`);
+    n += occ;
+  }
+  assert.ok(n >= 11, `11 consommateurs attendus (10 workflows dont sny-telegram × 2 jobs), ${n} trouvés`);
+});
+t('file · sny-telegram : « tour » dans le groupe, GitHub seulement, avant « appliquer » ; seul un « false » explicite saute l’application', () => {
+  const y = readFileSync(new URL('../../.github/workflows/sny-telegram.yml', import.meta.url), 'utf8').replace(/\r\n/g, '\n');
+  const tour = y.split('\n  tour:\n')[1]?.split('\n  appliquer:\n')[0] || '';
+  const app = y.split('\n  appliquer:\n')[1] || '';
+  assert.match(tour, /needs: enregistrer\n/);
+  assert.match(tour, /group: sny-telegram\n\s+cancel-in-progress: false\n\s+queue: max/);
+  assert.match(tour, /node scripts\/garde-passage\.mjs appliquer/);
+  assert.ok(!/NEON_DATABASE_URL|secrets\./.test(tour), 'la garde ne reçoit aucun secret');
+  assert.match(app, /^\s+needs: \[enregistrer, tour\]\n/);
+  assert.match(app, /if: \$\{\{ !cancelled\(\) && needs\.enregistrer\.result == 'success' && needs\.tour\.outputs\.complet != 'false' \}\}/);
+});
+t('file · garde-fou quotidien : un passage retardé au-delà de la fenêtre s’arrête AVANT toute lecture Neon', () => {
+  const g = readFileSync(new URL('../garde-quotidien.mjs', import.meta.url), 'utf8');
+  const iHors = g.indexOf("cmd === 'verifier' && !(new Date().getUTCHours() >= FENETRE_UTC.debut");
+  const iSelect = g.indexOf('select valeur from discovery_etat');
+  assert.ok(iHors > 0 && iHors < iSelect, 'contrôle de la fenêtre avant la première requête');
+  assert.match(g.slice(iHors, iSelect), /skip=true/);
 });
 
 // ---------------------------------------------------------------- 2. lecture ciblée des dossiers
