@@ -118,7 +118,14 @@ verifie('B3. Agde : la suspension décidée est dans la légende, attribuée par
 verifie('B4. Agde : l’enquête administrative décidée est dans la légende', /enquête administrative/.test(agde.fb.texte));
 verifie('B5. Agde : le visuel montre la suspension', /suspendu l'éducateur/.test(agde.spec?.contexte?.[0] ?? ''), JSON.stringify(agde.spec?.contexte));
 verifie('B6. Agde : appel à suivre GÉNÉRIQUE (aucune personnalisation automatique)', /Retrouvez la chronologie de cette affaire, ses évolutions judiciaires et les sources sur Sous nos yeux/.test(agde.fb.texte) && !/suites de l’enquête/.test(agde.fb.texte));
-verifie('B7. Agde : jamais « attouchements » ni « sortie scolaire » dans un texte publié (seulement dans des titres / adresses, jamais repris)', !/attouchement|sortie scolaire/i.test(agde.tout.replace(/https?:\/\/\S+/g, '')));
+// Depuis l'approbation du 29/12 (7643a9ef → 762ec1ab), une phrase approuvée lue dans le corps de l'article ICI porte la qualification :
+// elle peut alors être reprise, mais seulement comme extrait exact de cette phrase. « sortie scolaire » n'est portée par aucune phrase approuvée.
+const qualifAgde = (agde.comp.pilote.facebook?.paragraphes || []).flat().find((s) => s.champs?.qualif)?.champs.qualif;
+const approuveAgde = JSON.stringify(dossierFiche('FR-2026-0159')?.d ?? {}).replace(/https?:\/\/[^"\s]+/g, '');
+const qualifAgdeSure = agde.spec?.qualif == null
+  || (!!qualifAgde && /^extrait:dossier\./.test(qualifAgde.origine) && qualifAgde.valeur === agde.spec.qualif && approuveAgde.includes(agde.spec.qualif));
+const texteAgdeHorsExtrait = agde.tout.replace(/https?:\/\/\S+/g, '').split(agde.spec?.qualif || '\u0000').join('');
+verifie('B7. Agde : « attouchements » seulement comme extrait exact d’une phrase approuvée, jamais « sortie scolaire » (titres / adresses jamais repris)', qualifAgdeSure && !/attouchement|sortie scolaire/i.test(texteAgdeHorsExtrait));
 verifie('B8. Agde : la mesure annexe non attribuée (« a prévenu sa hiérarchie ») reste écartée', !/prévenu sa hiérarchie/.test(agde.tout));
 verifie('B9. Agde : contrôleurs indépendants (légende Instagram, visuel) au vert', agde.sp.ok && agde.sp.verif.ok && agde.sp.vv.ok, JSON.stringify(agde.sp.motifs));
 const lamarck = rendu('FR-2026-0153', '2026-12-15T12:00:00Z');
@@ -196,7 +203,7 @@ verifie('B32. aucune fonction de datation du libellé n’est exportée (la date
 
 console.log('C. Garde-fous (15 cas de sécurité)');
 const corpus = [agde, lamarck, perreux, tarnos, bourboule, soyaux];
-verifie('C1. aucune information reconstruite depuis un titre, une adresse ou une catégorie (Agde : la qualification reste absente)', agde.spec?.qualif === null);
+verifie('C1. aucune information reconstruite depuis un titre, une adresse ou une catégorie (Agde : qualification absente, ou extrait exact d’une phrase approuvée)', qualifAgdeSure, JSON.stringify(qualifAgde ?? null));
 verifie('C2. une demande n’est jamais une décision (A13, B12)', F('Les parents réclament la suspension de l\'animateur.') !== 'mesure_personne');
 verifie('C3. une absence de mesure n’est jamais une mesure (A12)', F('L\'agent n\'a pas été suspendu.') !== 'mesure_personne');
 verifie('C4. une mesure visant une autre personne n’est jamais mise en avant (A14, B14)', F('Une autre animatrice a été écartée.') !== 'mesure_personne');
@@ -218,10 +225,27 @@ verifie('C15. aucune nouvelle notification, aucun bouton : la lecture éditorial
 console.log('D. Lecture éditoriale Telegram');
 const lec = lectureEditoriale(agde.comp), lecC = lectureEditoriale(agde.comp, { compacte: true });
 verifie('D1. séparée des textes publiés (« rien de ce bloc n’est publié ») et jamais un GO (« hors GO »)', /rien de ce bloc n’est publié/.test(lec) && /hors GO/.test(lec));
-verifie('D2. angle, information centrale, mesure rapportée et enquête « à vérifier » (jamais « décidée »), vigilance, séquences manuelles', ['Angle :', 'Information centrale :', 'Mesure rapportée (à vérifier) :', 'Enquête administrative (à vérifier) :', 'Vigilance :', 'Création manuelle possible'].every((k) => lec.includes(k)) && !/décidée/.test(lec), lec);
+// « Vigilance » n'est attendue que si le fait ne dit pas la nature des faits (cf. D4) : depuis le 29/12, la qualification d'Agde est approuvée.
+const vigilanceAttendue = agde.spec?.qualif == null;
+verifie('D2. angle, information centrale, mesure rapportée et enquête « à vérifier » (jamais « décidée »), vigilance si la nature des faits manque, séquences manuelles', ['Angle :', 'Information centrale :', 'Mesure rapportée (à vérifier) :', 'Enquête administrative (à vérifier) :', 'Création manuelle possible'].every((k) => lec.includes(k)) && /Vigilance :/.test(lec) === vigilanceAttendue && !/décidée/.test(lec), lec);
 verifie('D3. version compacte plus courte (repli pour rester dans UN message Telegram)', lecC.length < lec.length && lec.length < 1500);
 verifie('D4. Lamarck : pas de fausse vigilance quand le fait dit déjà la nature des faits', !/Vigilance/.test(lectureEditoriale(lamarck.comp) ?? ''));
 verifie('D5. aucun texte de la lecture n’entre dans le post', !agde.tout.includes('Lecture éditoriale') && !agde.tout.includes('Création manuelle'));
+// D6–D7 (30/12) : les deux états d'Agde rejoués EN MÉMOIRE, indépendamment de la version approuvée du jour (une nouvelle approbation ne les rend pas caducs).
+// Le titre et l'URL de l'article ICI portent « attouchements » et « sortie scolaire » dans les deux scénarios : seule la phrase approuvée change.
+const etatAgde = dossierFiche('FR-2026-0159').d.etat_actuel[0];
+const textesDe = (sp) => [sp.comp?.canaux?.facebook?.texte, sp.comp?.canaux?.x?.texte, JSON.stringify(sp.spec ?? {}), JSON.stringify(sp.specX ?? {})].join(' ').replace(/https?:\/\/\S+/g, '');
+const agdeSansQualif = ficheRemplace('FR-2026-0159', '2026-12-24T12:00:00Z', etatAgde, 'Selon ici, une plainte a été déposée le 16 décembre 2026 au commissariat d’Agde.');
+verifie('D6. Agde historique (phrase approuvée SANS qualification) : qualification absente, jamais reprise du titre ou de l’URL ; libellé sûr ; « Vigilance » signalée',
+  agdeSansQualif.spec?.qualif == null && !/attouchement|sortie scolaire/i.test(textesDe(agdeSansQualif)) && agdeSansQualif.spec?.libelle === 'plainte déposée' && /Vigilance :/.test(lectureEditoriale(agdeSansQualif.comp) ?? ''),
+  JSON.stringify({ qualif: agdeSansQualif.spec?.qualif, libelle: agdeSansQualif.spec?.libelle }));
+const PHRASE_QUALIF = 'Selon ici, une plainte pour des faits présumés d’attouchements sexuels a été déposée le 16 décembre 2026 au commissariat d’Agde.';
+const agdeAvecQualif = ficheRemplace('FR-2026-0159', '2026-12-24T12:00:00Z', etatAgde, PHRASE_QUALIF);
+const qualifAvec = (agdeAvecQualif.comp.pilote.facebook?.paragraphes || []).flat().find((s) => s.champs?.qualif)?.champs.qualif;
+verifie('D7. Agde enrichi (qualification explicitement APPROUVÉE) : reprise comme extrait exact de la phrase approuvée ; pas de fausse « Vigilance » ; jamais « sortie scolaire »',
+  agdeAvecQualif.spec?.qualif === 'des faits présumés d’attouchements sexuels' && /^extrait:dossier\./.test(qualifAvec?.origine ?? '') && PHRASE_QUALIF.includes(qualifAvec?.valeur ?? '\u0000')
+    && !/Vigilance :/.test(lectureEditoriale(agdeAvecQualif.comp) ?? '') && !/sortie scolaire/i.test(textesDe(agdeAvecQualif)),
+  JSON.stringify({ qualif: agdeAvecQualif.spec?.qualif, origine: qualifAvec?.origine }));
 
 console.log('E. Accroche sociale (fond Paris)');
 verifie('E1. une question, sans chiffre → admise', accrocheSociale('Que deviennent les alertes reçues par la Ville ?').texte === 'Que deviennent les alertes reçues par la Ville ?');
@@ -261,22 +285,28 @@ const simuler = async (id, now, props, { publie = false } = {}) => {
   return examinerInstagram({ c, base, deps: d, act: { t0: new Date('2026-11-16T18:37:00Z') } });
 };
 const AUJ = '2026-12-28T15:00:00Z';
+// Agde : depuis l'approbation du 29/12, l'information centrale est la plainte rapportée par ICI le 18/12 (fraîcheur comptée de là) ;
+// le mécanisme de reproposition se recette donc à une date où elle est encore fraîche (< 7 jours).
+const AUJ_AGDE = '2026-12-24T15:00:00Z';
 const ancien = (o = {}) => ({ proposal_id: 'aaaaaaaa-0', decision: null, resolution: null, expire_at: '2026-12-27T00:00:00Z', identite: { canaux: { instagram: { contenu: 'contenu-avant-fusion' } } }, ...o });
-const r1 = await simuler('FR-2026-0159', AUJ, [ancien({ expire_at: '2026-12-30T00:00:00Z' })]);
+const r1 = await simuler('FR-2026-0159', AUJ_AGDE, [ancien({ expire_at: '2026-12-30T00:00:00Z' })]);
 verifie('F1. proposition OUVERTE (Agde 969a53bd) : rien de nouveau, on attend la décision', r1.etat === 'ouverte', r1.etat);
-const r2 = await simuler('FR-2026-0159', AUJ, [ancien({ decision: 'EXPIREE', resolution: 'expiree' })]);
-verifie('F2. expirée sans décision, contenu amélioré, affaire encore fraîche : UNE reproposition (Agde seulement, source du 23/12)', r2.etat === 'ok', r2.etat + (r2.motif ?? ''));
-const r3 = r2.etat === 'ok' ? await simuler('FR-2026-0159', AUJ, [ancien({ decision: 'EXPIREE', resolution: 'expiree' }), ancien({ proposal_id: 'bbbbbbbb-0', k: 'y', decision: 'EXPIREE', resolution: 'expiree', identite: { canaux: { instagram: { contenu: r2.contenu } } } })]) : { etat: '—' };
+const r2 = await simuler('FR-2026-0159', AUJ_AGDE, [ancien({ decision: 'EXPIREE', resolution: 'expiree' })]);
+verifie('F2. expirée sans décision, contenu amélioré, affaire encore fraîche : UNE reproposition (Agde, plainte rapportée le 18/12, à J+6)', r2.etat === 'ok', r2.etat + (r2.motif ?? ''));
+const r3 = r2.etat === 'ok' ? await simuler('FR-2026-0159', AUJ_AGDE, [ancien({ decision: 'EXPIREE', resolution: 'expiree' }), ancien({ proposal_id: 'bbbbbbbb-0', k: 'y', decision: 'EXPIREE', resolution: 'expiree', identite: { canaux: { instagram: { contenu: r2.contenu } } } })]) : { etat: '—' };
 verifie('F3. la reproposition expire à son tour : jamais une deuxième fois à l’identique', r3.etat === 'ignore', r3.etat);
-verifie('F4. REFUS : jamais reproposé, quel que soit le nouveau contenu', (await simuler('FR-2026-0159', AUJ, [ancien({ decision: 'REFUS', resolution: 'refus' })])).etat === 'ignore');
-verifie('F5. GO Instagram déjà donné : jamais reproposé (la publication suit son recontrôle)', (await simuler('FR-2026-0159', AUJ, [ancien({ decision: 'GO_I' })])).etat === 'ignore');
-verifie('F6. déjà publié sur Instagram : jamais reproposé', (await simuler('FR-2026-0159', AUJ, [], { publie: true })).etat === 'ignore');
+verifie('F4. REFUS : jamais reproposé, quel que soit le nouveau contenu', (await simuler('FR-2026-0159', AUJ_AGDE, [ancien({ decision: 'REFUS', resolution: 'refus' })])).etat === 'ignore');
+verifie('F5. GO Instagram déjà donné : jamais reproposé (la publication suit son recontrôle)', (await simuler('FR-2026-0159', AUJ_AGDE, [ancien({ decision: 'GO_I' })])).etat === 'ignore');
+verifie('F6. déjà publié sur Instagram : jamais reproposé', (await simuler('FR-2026-0159', AUJ_AGDE, [], { publie: true })).etat === 'ignore');
 const r7 = await simuler('FR-2026-0157', AUJ, [ancien({ decision: 'EXPIREE', resolution: 'expiree' })]);
 verifie('F7. affaire NON fraîche (0157, source du 18/12) : aucune reproposition — pas de vague d’historique', r7.etat === 'silence' && /non récente|ancien/.test(r7.motif ?? ''), `${r7.etat} ${r7.motif ?? ''}`);
-const r8 = await simuler('FR-2026-0159', AUJ, [ancien({ decision: 'GO_I', resolution: 'obsolete: contenu modifié' })]);
+const r8 = await simuler('FR-2026-0159', AUJ_AGDE, [ancien({ decision: 'GO_I', resolution: 'obsolete: contenu modifié' })]);
 verifie('F8. GO devenu obsolète au recontrôle (texte ou visuel changé) : nouvelle proposition si l’affaire reste fraîche, jamais de publication silencieuse', r8.etat === 'ok', r8.etat);
 const r9 = await simuler('FR-2026-0157', AUJ, [ancien({ decision: 'GO_I', resolution: 'obsolete: contenu modifié' })]);
 verifie('F9. GO obsolète sur une affaire non fraîche (0157) : rien n’est publié ni reproposé', r9.etat === 'silence' && /non récente|ancien/.test(r9.motif ?? ''), `${r9.etat} ${r9.motif ?? ''}`);
+// F10 (30/12) : la même reproposition d'Agde, 10 jours après la source centrale (28/12) : la protection de fraîcheur joue aussi pour Agde (aucun rattrapage).
+const r10 = await simuler('FR-2026-0159', AUJ, [ancien({ decision: 'EXPIREE', resolution: 'expiree' })]);
+verifie('F10. Agde à J+10 de la source centrale : silence « non récente » — jamais de reproposition d’une actualité devenue trop ancienne', r10.etat === 'silence' && /non récente|ancien/.test(r10.motif ?? ''), `${r10.etat} ${r10.motif ?? ''}`);
 
 console.log('G. Un ancien GO n’autorise jamais un nouveau visuel (recontrôle avant envoi)');
 {

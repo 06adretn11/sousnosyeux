@@ -7,7 +7,7 @@
     "source": "neon",
     "note": "Artefact COMPILÉ depuis Neon par scripts/project-public.mjs. Ne pas éditer à la main.",
     "projection": "public-whitelist-v0",
-    "generated_at": "2026-12-29"
+    "generated_at": "2026-12-30"
   },
   "cases": [
     {
@@ -2958,13 +2958,6 @@
           "is_primary": true
         },
         {
-          "url": "https://actu.fr/normandie/rots_14543/soupcons-dagressions-sexuelles-sur-des-enfants-pres-de-caen-ou-en-est-lenquete_65094458.html",
-          "media": "Actu.fr",
-          "publication_date": "2026-11-24",
-          "source_type": "presse",
-          "is_primary": false
-        },
-        {
           "url": "https://actu.fr/normandie/rots_14543/enfants-agresses-au-centre-de-loisirs-de-rots-les-parents-manifestent-et-demandent-des-comptes-a-la-maire_65064968.html",
           "media": "Actu.fr",
           "publication_date": "2026-11-17",
@@ -2975,6 +2968,13 @@
           "url": "https://actu.fr/normandie/rots_14543/apres-des-signalements-dagressions-sexuelles-un-animateur-de-centre-de-loisirs-suspendu-pres-de-caen_64893972.html",
           "media": "Actu.fr",
           "publication_date": "2026-10-07",
+          "source_type": "presse",
+          "is_primary": false
+        },
+        {
+          "url": "https://actu.fr/normandie/rots_14543/soupcons-dagressions-sexuelles-sur-des-enfants-pres-de-caen-ou-en-est-lenquete_65094458.html",
+          "media": "Actu.fr",
+          "publication_date": "2026-11-24",
           "source_type": "presse",
           "is_primary": false
         },
@@ -3000,7 +3000,7 @@
           "is_primary": false
         },
         {
-          "url": "https://www.ici.fr/emissions/l-info-d-ici-ici-normandie-calvados-orne/un-animateur-du-centre-de-loisirs-de-rots-dans-le-calvados-suspendu-pour-agression-sexuelle-4108671",
+          "url": "https://www.ici.fr/normandie/calvados-14/rots/info-ici-normandie-un-animateur-du-centre-de-loisirs-de-rots-dans-le-calvados-suspendu-pour-agression-sexuelle-8073918",
           "media": "ici",
           "publication_date": "2026-10-07",
           "source_type": "presse",
@@ -3021,7 +3021,7 @@
           "is_primary": false
         },
         {
-          "url": "https://www.ici.fr/normandie/calvados-14/rots/info-ici-normandie-un-animateur-du-centre-de-loisirs-de-rots-dans-le-calvados-suspendu-pour-agression-sexuelle-8073918",
+          "url": "https://www.ici.fr/emissions/l-info-d-ici-ici-normandie-calvados-orne/un-animateur-du-centre-de-loisirs-de-rots-dans-le-calvados-suspendu-pour-agression-sexuelle-4108671",
           "media": "ici",
           "publication_date": "2026-10-07",
           "source_type": "presse",
@@ -3298,6 +3298,13 @@
           "url": "https://www.tendanceouest.com/actualite-444090-pres-de-rouen-un-agent-du-periscolaire-suspendu-pour-des-faits-visiblement-graves-une-enquete-est-en-cours",
           "media": "Tendance Ouest",
           "publication_date": "2026-11-10",
+          "source_type": "presse",
+          "is_primary": false
+        },
+        {
+          "url": "https://www.ici.fr/normandie/seine-maritime-76/saint-aubin-les-elbeuf/un-animateur-periscolaire-condamne-a-18-mois-de-prison-ferme-pour-avoir-filme-12-fillettes-a-leur-insu-pres-de-rouen-1601397",
+          "media": "ici",
+          "publication_date": "2026-12-07",
           "source_type": "presse",
           "is_primary": false
         },
