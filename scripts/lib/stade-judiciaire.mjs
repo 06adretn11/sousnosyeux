@@ -106,3 +106,86 @@ export function issueIncompatible(statut, citations = []) {
     return `alternative aux poursuites citée, pas « ${statut} »`;
   return null;
 }
+
+// COHÉRENCE STATUT AFFICHÉ ↔ DÉCISION ACTUELLE (arbitrage d'Adrien, 30/12/2026 : ni règle absolue, ni exception propre à une affaire).
+// Une fiche peut légitimement parler d'une autre personne, d'une autre procédure ou d'une décision antérieure : le texte ne décide donc
+// jamais seul. Deux niveaux :
+//   - « certaine » : incohérence STRUCTURELLE — la couleur du bloc Situation affirme une issue de nature opposée au statut affiché
+//     (ex. statut « alternative aux poursuites » / « relaxe » et bloc rouge ; statut « condamnation » et bloc vert). Bloquante en QA.
+//     Un bloc neutre (bleu/orange) sur une issue n'est pas opposé (FR-2026-0024 : classement rapporté au conditionnel, bloc bleu voulu).
+//   - « probable » : la décision ACTUELLE rédigée (titre, texte du bloc, première phrase d'état) ou « Ce que l'on ne sait pas » affirme une
+//     issue d'une autre nature. Négations (« ni une condamnation ni une relaxe », « n'a pas été condamné »), réquisitions, plaidoiries et
+//     hypothèses ne comptent pas ; décisions successives : la DERNIÈRE affirmée prime ; mention d'une autre personne ou procédure : alerte
+//     marquée « à vérifier », jamais blocage. Alerte majeure avant approbation humaine ; avertissement listé en QA, jamais bloquant.
+// La chronologie (deroule) et l'historique ne sont pas lus : une condamnation passée n'y contredit rien.
+const FAMILLE = (s) => (/^condamnation/.test(s || '') ? 'condamnation' : /^relaxe/.test(s || '') ? 'relaxe' : /^alternative/.test(s || '') ? 'alternative'
+  : ['plainte', 'enquête', 'mise en examen', 'procès'].includes(s) ? 'en cours' : null);
+const LIBELLE = { condamnation: 'une condamnation', relaxe: 'une relaxe, un non-lieu ou un classement', alternative: 'une alternative aux poursuites', 'en cours': 'une procédure en cours' };
+// Couleurs du bloc de NATURE OPPOSÉE au statut (mêmes couleurs que statutCat du site : red = condamnation, green = relaxe/classement, slate = alternative).
+const CAT_OPPOSEE = { condamnation: ['green', 'slate'], relaxe: ['red', 'slate'], alternative: ['red', 'green'], 'en cours': ['red', 'green', 'slate'] };
+const MENTIONS = [
+  ['condamnation', /\bcondamn\w*|\breconnue?s? coupables?|\b(?:a|ont|avait|vient d'|viennent d') ?ecope\w*/g],
+  ['relaxe', /\brelax\w*|\bacquitt\w*|\bnon-lieu\b|\bclasse\w* sans suite|\bclassement sans suite/g],
+  ['alternative', new RegExp(MESURE_ALT.source, 'g')],
+];
+const NEGATION = /^(?:ni|aucun|aucune|sans|pas|jamais|non|ne|nullement|n'\w*)$/;
+// Énumération de possibles inconnus (« issue non documentée (mise en examen, non-lieu, renvoi) ») : rien n'est affirmé.
+const NON_ETABLI = /non document\w*|inconnu\w*|non etabli\w*|non precise\w*|non confirme\w*|ignore\w*/;
+const NON_AFFIRME = /^(?:requis\w*|requiert|requisitions?|plaid\w*|demand\w*|sollicit\w*|encour\w*|risqu\w*|pourrai\w*|pourra|passible|envisag\w*|propos\w*|sera|seront|si|attend\w*|eventuel\w*|reclam\w*|crai\w*|craign\w*|redout\w*|esper\w*)$/;
+const AUTRE = /\bautres? (?:procedure|plainte|enquete|affaire|dossier|personne|animat|enseign|agent|salari|homme|femme|mis en cause|ecole|creche|etablissement)|\bdistinct\w*|\bco-?prevenu|\bcomplice|premiere plainte|premier signalement|\banterieur\w*|\bprecedent\w*|\bdeuxieme\b|\bun(?:e)? collegue|\bdeja\b/;
+
+/** Issues AFFIRMÉES dans un texte, dans l'ordre de lecture : [{ famille, autre, extrait }]. Pure. */
+export function issuesAffirmees(texte) {
+  const out = [];
+  for (const prop of norm(texte).split(/[.;:!?]|\bpuis\b|\bmais\b|\bavant d'/)) {
+    const alt = MESURE_ALT.test(prop) && !NON_ACQUIS.test(prop);
+    const trouvees = [];
+    for (const [famille, re] of MENTIONS) for (const m of prop.matchAll(re)) trouvees.push({ famille, i: m.index, mot: m[0] });
+    for (const t of trouvees.sort((a, b) => a.i - b.i)) {
+      // Dans une proposition qui nomme une mesure alternative, « classée sans suite » ou « condamné » ne valent ni relaxe ni condamnation (même règle que lire()).
+      if (t.famille !== 'alternative' && MESURE_ALT.test(prop)) continue;
+      if (t.famille === 'alternative' && !alt) continue;
+      const avant = prop.slice(0, t.i).trim().split(/\s+/).filter(Boolean);
+      const apres = prop.slice(t.i + t.mot.length).trim().split(/\s+/).slice(0, 2);
+      if (avant.slice(-4).some((w) => NEGATION.test(w)) || NON_ETABLI.test(prop.slice(0, t.i))) continue;
+      if (avant.slice(-7).some((w) => NON_AFFIRME.test(w)) || apres.some((w) => /^(?:requis\w*|demande\w*|plaide\w*|envisage\w*)$/.test(w))) continue;
+      out.push({ famille: t.famille, autre: AUTRE.test(prop), extrait: prop.trim().slice(0, 140) });
+    }
+  }
+  return out;
+}
+
+/**
+ * Contradictions entre le statut affiché d'une fiche et ce qu'elle affirme de la décision actuelle. Pure.
+ * @param {object} dossier  fiche (statut_affiche, situation.decision, etat_actuel, synthese, inconnues)
+ * @param {{statut?:string}} [o]  statut de repli si la fiche n'en porte pas (carte)
+ * @returns {{niveau:'certaine'|'probable', motif:string, texte:string}[]}
+ */
+export function situationContradictoire(dossier, { statut = null } = {}) {
+  const s = dossier?.statut_affiche ?? statut, fam = FAMILLE(s);
+  if (!fam) return [];
+  const r = [];
+  const dec = dossier.situation?.decision;
+  if (dec?.cat && CAT_OPPOSEE[fam].includes(dec.cat))
+    r.push({ niveau: 'certaine', motif: 'CATEGORIE_OPPOSEE', texte: `Statut affiché « ${s} » ; le bloc Situation est de couleur « ${dec.cat} » (nature opposée) : incohérence de structure, à corriger avant toute publication.` });
+  const enConflit = (f) => f !== fam && !(fam === 'en cours' && f === 'en cours');
+  // Décision actuelle : la dernière issue affirmée prime (« relaxé en première instance, puis condamné en appel ») ; une issue qui concerne
+  // peut-être une autre personne ou procédure ne l'emporte que s'il n'y en a pas d'autre.
+  // Chaque surface affichée est jugée SÉPARÉMENT (titre et texte du bloc, phrase d'état, synthèse) : une surface juste ne couvre pas une surface fausse.
+  for (const courant of new Set([dec?.titre, dec?.texte, dossier.etat_actuel?.[0], dossier.synthese?.decision].filter(Boolean))) {
+    const aff = issuesAffirmees(courant);
+    const retenue = [...aff].reverse().find((y) => !y.autre) ?? aff[aff.length - 1];
+    const texte = retenue && `Statut affiché « ${s} » ; la décision actuelle rédigée affirme ${LIBELLE[retenue.famille]} (« ${retenue.extrait} »)${retenue.autre ? ' — peut concerner une autre personne ou une autre procédure, à vérifier' : ''} : contradiction probable, à trancher avant approbation.`;
+    if (retenue && enConflit(retenue.famille) && !r.some((y) => y.texte === texte)) r.push({ niveau: 'probable', motif: retenue.autre ? 'AUTRE_PERSONNE_OU_PROCEDURE_POSSIBLE' : 'DECISION_ACTUELLE', texte });
+  }
+  for (const inc of dossier.inconnues || []) {
+    const x = issuesAffirmees(inc).find((y) => enConflit(y.famille));
+    if (x) r.push({ niveau: 'probable', motif: x.autre ? 'AUTRE_PERSONNE_OU_PROCEDURE_POSSIBLE' : 'INCONNUES', texte: `Statut affiché « ${s} » ; « Ce que l’on ne sait pas » affirme ${LIBELLE[x.famille]} (« ${x.extrait} »)${x.autre ? ' — peut concerner une autre personne ou une autre procédure, à vérifier' : ''} : contradiction probable, à trancher avant approbation.` });
+  }
+  if (fam !== 'en cours' && ['blue', 'orange'].includes(dec?.cat))
+    r.push({ niveau: 'probable', motif: 'BLOC_NEUTRE_SUR_UNE_ISSUE', texte: `Statut affiché « ${s} » ; le bloc Situation est neutre (« ${dec.cat} ») : légitime si l’issue n’est que rapportée au conditionnel, sinon à aligner.` });
+  return r;
+}
+
+/** Points d'attention (niveau majeur, code SITUATION_CONTRADICTOIRE) pour le message d'approbation : toutes les contradictions, certaines et probables. */
+export const alertesSituation = (dossier, o) => situationContradictoire(dossier, o).map((x) => ({ niveau: 'majeur', code: 'SITUATION_CONTRADICTOIRE', texte: x.texte }));

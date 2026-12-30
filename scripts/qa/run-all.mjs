@@ -198,6 +198,11 @@ export const ETAPES = [
     bloquant: true,
   },
   {
+    nom: 'Cohérence statut affiché ↔ décision actuelle (arbitrage du 30/12) — moteur sur fixture 0155 et cas synthétiques ; fiches réelles : bloc de nature opposée bloquant, contradiction probable listée (alerte majeure avant approbation, jamais un veto)',
+    script: 'scripts/qa/test-coherence-judiciaire.mjs',
+    bloquant: true,
+  },
+  {
     nom: 'Nouveau Hub actionnable (PRÉPARER LE HUB → dossier consultable, rejeu sans doublon, rien publié) · « À lire aussi » = piste, jamais preuve (article lié, date, portée)',
     script: 'scripts/qa/test-hub-et-pistes.mjs',
     bloquant: true,

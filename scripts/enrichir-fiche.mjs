@@ -83,6 +83,7 @@ const generation = {
   attention: [
     ...(patch.attention?.length ? patch.attention.map((a) => ({ niveau: a.niveau ?? 'majeur', code: 'ENRICHISSEMENT_REDIGE', texte: a.texte })) : [{ niveau: 'majeur', code: 'ENRICHISSEMENT_REDIGE', texte: `Matière rédigée (sans modèle) : ${patch.motif ?? 'motif non renseigné'}` }]),
     ...(revision ? [{ niveau: 'majeur', code: 'REVISION_REDIGEE', texte: `Révision rédigée (sans modèle, intégrité vérifiée) : ${revision.retirees.length} élément(s) retiré(s) ou remplacé(s) avec motif, dont ${revision.remplacees} remplacement(s)${revision.sources_retirees.length ? ` ; source(s) retirée(s) : ${revision.sources_retirees.map((s) => s.url.replace(/^https:\/\/(www\.)?/, '').split('/')[0]).join(', ')}` : ''}.` }] : []),
+    ...(comp.attention || []),   // SITUATION_CONTRADICTOIRE (statut affiché ↔ décision actuelle), calculé sur le dossier produit
     ...(corrections.length ? [{ niveau: 'majeur', code: 'CORRECTION_CIBLEE', texte: `Correction ciblée de ${corrections.length} passage(s), sans autre changement (intégrité vérifiée) : ${corrections.map((k) => k.champ).join(', ')}` }] : []),
     ...((patch.acteurs_de_terrain || []).length || (patch.deroule_ajouts || []).length ? [{ niveau: 'mineur', code: 'DOCUMENTS_D_ACTEUR', texte: 'Les documents d’acteur ne sont pas des sources de presse : ils ne sont ni rattachés à la mémoire de l’affaire ni ajoutés aux sources de la carte.' }] : []),
   ],

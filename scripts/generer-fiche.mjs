@@ -28,6 +28,7 @@ import { conserverAcquis, rangEtat, refsEtape } from './lib/fiche-acquis.mjs';
 import { canonique } from './lib/preuve-claim.mjs';
 import { exploitable } from './lib/parametres.mjs';
 import { dossierFiche, hashDossier } from './lib/fiche-page.mjs';
+import { alertesSituation } from './lib/stade-judiciaire.mjs';
 import { rendreMarkdown } from './lib/fiche-rendu.mjs';
 import { holdsPour } from './lib/holds.mjs';
 
@@ -154,7 +155,8 @@ for (const id of ids) {
         dossier = { ...dossier, situation: { ...dossier.situation, suite: { ...dossier.situation.suite, lignes: [...sans.slice(0, 1), l, ...sans.slice(1)] } }, etat_actuel: [...(dossier.etat_actuel || []).filter((x) => !PROCES.test(x)), l] };
       }
     }
-    attention = [...r.attention, ...m.attention];
+    // Cohérence statut ↔ décision recalculée sur la version FUSIONNÉE (celle que l'éditeur approuve), sans doublon avec celle de la relecture seule.
+    attention = [...r.attention.filter((a) => a.code !== 'SITUATION_CONTRADICTOIRE'), ...m.attention, ...alertesSituation(dossier, { statut: c.statut_judiciaire })];
     // L'état de la carte est étayé par la version approuvée quand la relecture (source payante, bloquée…) ne le retrouve pas : ce n'est pas « aucune source ne l'établit ».
     const rangCarte = RANG[c.statut_judiciaire] ?? 99;
     blocages = r.blocages.filter((b) => !(b.code === 'ETAT_NON_ETAYE' && rangEtat(approuve.d.situation) >= rangCarte));
