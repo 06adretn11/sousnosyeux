@@ -33,7 +33,10 @@ import { porteeRelais, evolutionSignificative } from './lib/diffusion-sociale.mj
 import { portNeon } from './lib/relais-social-db.mjs';
 import { enregistrerDecision, verifierActivation, ACTIONS_SOCIALES } from './lib/relais-social.mjs';
 import { apercuInformation, aSolliciter, complementDecision } from './lib/sources-suivies.mjs';
-import { envoyerPistes } from './lib/pistes-a-qualifier.mjs';
+import { envoyerPistes, chargerDecisionsPistes } from './lib/pistes-a-qualifier.mjs';
+import { traiterContributions, enregistrerDecisionContribution } from './lib/contributions.mjs';
+import { chargerReferentiel, chargerFiches, chargerInstructions } from './lib/contributions-disque.mjs';
+import { rechercherBing } from './lib/preuve-claim.mjs';
 import { defautsStructurels } from './lib/appliquer-contrat.mjs';
 import { defautsChronologie, appliquerRelectures } from './lib/chronologie.mjs';
 import { holdsPour } from './lib/holds.mjs';
@@ -446,6 +449,11 @@ async function clicNouvelle(cb, d, cle) {
   const [pr] = await sql`select proposal_id::text pid, payload, recommendation, decision::text decision
                            from new_case_proposals where proposal_id::text like ${cle + '%'}`;
   if (!pr) {
+    // Même format de clic qu'une proposition : la clé peut être la référence d'une CONTRIBUTION (lib/contributions.mjs).
+    const c = await enregistrerDecisionContribution({ sql, action: d, ref: cle, redigees: chargerInstructions() });
+    if (c.issue === 'renvoyee') { await tg('answerCallbackQuery', { callback_query_id: cb.id, text: 'Autre destination proposée.' }).catch(() => {}); await envoyer(c.message.texte, c.message.boutons); return 'renvoyee'; }
+    if (c.issue === 'enregistree') { await accuser(cb, `✅ <b>Décision enregistrée</b> (${cle})\n${esc(c.texte)}`); return 'enregistree'; }
+    if (c.issue !== 'introuvable') { await accuser(cb, `ℹ️ ${esc(c.texte)} (${cle})`); return c.issue; }
     console.log(`clé inconnue sur ${cle} : aucune écriture`);
     await tg('answerCallbackQuery', { callback_query_id: cb.id, text: 'Proposition introuvable.' }).catch(() => {});
     return 'introuvable';
@@ -748,6 +756,16 @@ async function notifier(max = 10) {
  * Une piste n'est envoyée qu'une fois (envoyee_le posée avec le message) ; un échec d'envoi la laisse en attente. Table absente : rien à envoyer.
  */
 async function notifierPistes(max = 8) {
+  // Contributions INSTRUITES (lib/contributions.mjs) : un message par contribution tranchable, avec boutons ; les autres avancent sans solliciter l'éditeur.
+  // L'envoi groupé historique ne sert plus que de secours : si l'instruction échoue, aucune piste n'est perdue.
+  try {
+    const b = await traiterContributions({ sql, envoyer, rechercher: rechercherBing, referentiel: chargerReferentiel(), fiches: chargerFiches(), redigees: chargerInstructions(), decisionsFichier: chargerDecisionsPistes(), max: Math.min(max, 4), dry: Boolean(process.env.SNY_DRY) });
+    console.log(`contributions : ${b.envoyees} proposition(s) envoyée(s), ${b.restantes} au prochain passage · ${b.enquetes} enquête(s), ${b.transmis_discovery} titre(s) transmis à Discovery · ${Object.entries(b.par_etat).map(([k, n]) => `${k} ${n}`).join(' · ')}`);
+    return;
+  } catch (e) {
+    if (/pistes_a_qualifier/.test(String(e?.message)) && /does not exist/.test(String(e?.message))) { console.log('pistes : migration 028 non appliquée — rien à envoyer'); return; }
+    console.error(`contributions : passage impossible (${String(e?.message ?? e).slice(0, 80)}) — envoi groupé de secours`);
+  }
   const r = await envoyerPistes({ sql, envoyer, max, dry: Boolean(process.env.SNY_DRY) });
   if (r.statut === 'table_absente') console.log('pistes : migration 028 non appliquée — rien à envoyer');
   else if (r.statut === 'aucune') console.log('pistes : aucune en attente');

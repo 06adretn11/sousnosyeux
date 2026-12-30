@@ -143,6 +143,11 @@ export const ETAPES = [
     bloquant: true,
   },
   {
+    nom: 'Contributions éditoriales : référentiel dérivé, unités d’information, rattachement par dimensions, enquête Discovery, états et arbitrage',
+    script: 'scripts/qa/test-contributions-editoriales.mjs',
+    bloquant: true,
+  },
+  {
     nom: 'Pistes à qualifier (comptes suivis) — une signature seule ne déclenche rien, la déclaration du texte oui ; aucune affaire, aucune fiche ; UNE notification groupée ; table absente tolérée ; pilote inactif (légendes FICTIVES)',
     script: 'scripts/qa/test-pistes-a-qualifier.mjs',
     bloquant: true,

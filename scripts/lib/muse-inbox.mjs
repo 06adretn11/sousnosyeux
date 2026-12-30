@@ -362,7 +362,9 @@ export async function traiterPublication(pub, ctx, ports) {
     }
     const issue = await ports.ecrirePiste({ piste_id: pisteId(pub.permalien, empreinteReperage), doc_key: cleDocument(pub.permalien), emetteur: `@${pub.compte_auteur} (repéré par Muse)`,
       compte_url: `https://www.instagram.com/${pub.compte_auteur}/`, url: pub.permalien, publie_le: pub.jour_publication, motif: p.motif_code, destination: p.destination,
-      territoire: p.territoire, hub_id: p.hub_id, classement: p.classement, extrait: p.passage });
+      territoire: p.territoire, hub_id: p.hub_id, classement: p.classement, extrait: p.passage,
+      // Pour l'instruction (lib/contributions.mjs) : jamais écrits dans la table, jamais journalisés.
+      matiere: { permalien: pub.permalien, compte: pub.compte_auteur, synthese: pub.synthese, acteur_id: acteur?.identite_verifiee ? acteur.acteur_id : null, identite_verifiee: Boolean(acteur?.identite_verifiee) } });
     sig.piste = { motif: p.motif_code, destination: p.destination, hub_id: p.hub_id || null, issue };
     if (issue === 'ecrite' || issue === 'a_blanc') return fin('PISTE_A_QUALIFIER', `${p.motif_code} ; ${p.classement} : piste écrite pour revue humaine (aucune affaire, aucune publication)`, { empreinte: empreinteReperage });
     return fin('PISTE_NON_ECRITE', `piste non écrite (${issue}) : publication laissée à réexaminer`, { definitif: false });

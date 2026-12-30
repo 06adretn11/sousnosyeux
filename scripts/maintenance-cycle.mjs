@@ -855,7 +855,20 @@ async function etapeMuseInbox() {
   //   piste → table pistes_a_qualifier (notification groupée telegram-v0) ; dry-run : rien écrit ;
   //   acte judiciaire énoncé pour une affaire → veille de l'affaire (chaîne par claim : preuve de presse exigée avant toute proposition).
   const P = await import('./lib/pistes-a-qualifier.mjs');
-  const ecrirePiste = async (p) => (DRY ? 'a_blanc' : P.ecrirePiste(sql, p));
+  // Une piste écrite est INSTRUITE aussitôt (unités, contenus concernés), sur l'original quand le compte est vérifié et lisible, sinon sur le résumé (repérage).
+  // Sans effet sur la piste : une instruction impossible est reprise à la notification, depuis l'extrait.
+  const ecrirePiste = async (p) => {
+    if (DRY) return 'a_blanc';
+    const issue = await P.ecrirePiste(sql, p);
+    if (issue === 'ecrite' && p.matiere) await instruirePiste(p, async () => {
+      const lu = p.matiere.identite_verifiee ? await lireOriginal({ permalien: p.matiere.permalien, compte: p.matiere.compte }) : null;
+      const V = lu?.ok ? await import('./lib/veille-instagram.mjs') : null; const doc = V ? V.postVersDocument({ ...lu.post, url: p.matiere.permalien }) : null;
+      if (doc?.ecarte) return null; // témoignage sensible : texte ni lu ni conservé
+      const original = doc && String(lu.post.auteur ?? p.matiere.compte).toLowerCase() === p.matiere.compte && doc.corps;
+      return { texte: original || p.matiere.synthese, original_lu: Boolean(original), identite_verifiee: p.matiere.identite_verifiee, acteur_id: p.matiere.acteur_id };
+    });
+    return issue;
+  };
   const signalerVeille = async ({ case_id, titre, publie_le, url }) => {
     let res = rapport.results.find((x) => x.case_id === case_id);
     if (!res) rapport.results.push(res = { case_id, query: 'archive Muse', new_articles: [] });
@@ -892,6 +905,17 @@ async function etapeMuseInbox() {
   if (val('--apercu-muse')) writeFileSync(resolve(ROOT, val('--apercu-muse')), JSON.stringify({ genere_le: new Date().toISOString(), ...R }, null, 1));
   // Dépôt public ⇒ journaux CI publics : chemin, commit court, résultat et compteurs — jamais un résumé, une légende, un compte ni un motif par publication.
   console.log(`\n  Archive Muse : ${R.fichiers.map((f) => `${f.chemin} @ ${String(f.commit ?? '—').slice(0, 8)} → ${f.resultat}${f.statut_collecte === 'partiel' ? ' [collecte partielle]' : ''}${f.motif ? ` (${f.motif.split(':')[0]})` : ''}`).join(' · ') || 'aucun fichier'} · ${R.signaux.length} signal(aux) · ${R.corrections_a_reexaminer} correction(s) à réexaminer · ${R.propositions_nouvelles} proposition(s) nouvelle(s)${DRY ? ` (${R.propositions_a_ecrire} à écrire : dry-run)` : ''} · état ${R.etat} · ${R.pistes} piste(s), ${R.veilles} veille(s) d’affaire · ${JSON.stringify(R.par_destination)}`);
+}
+
+let ctxInstruction = null;
+/** Instruction hors ligne d'une piste (lib/contributions.mjs), mémorisée dans discovery_etat. Ne fait jamais échouer le cycle. */
+async function instruirePiste(p, matiereDe) {
+  try {
+    const C = await import('./lib/contributions.mjs'); const D = await import('./lib/contributions-disque.mjs');
+    ctxInstruction ??= { referentiel: D.chargerReferentiel(), fiches: D.chargerFiches() };
+    const matiere = await matiereDe(); if (!matiere?.texte) return;
+    await C.memoriserInstruction(sql, C.instruire(p, matiere, ctxInstruction));
+  } catch { console.error('  ! contribution : instruction impossible (reprise à la notification)'); }
 }
 
 async function etapeSourcesSuivies() {
@@ -1055,6 +1079,8 @@ async function etapeSourcesSuivies() {
           X.pistes_erreur = r === 'table_absente' ? 'table absente (migration 028 non appliquée) : piste non écrite, document laissé à réexaminer' : 'écriture impossible : piste non écrite, document laissé à réexaminer';
           ligne.incident = X.pistes_erreur; lignes.push(ligne); continue;
         }
+        await instruirePiste({ piste_id: P.pisteId(d.url, d.empreinte), emetteur: d.emetteur || d.organisme?.nom, url: d.url, publie_le: d.publie_le || null, motif: d.piste.motif_code, territoire: d.piste.territoire },
+          async () => ({ texte: d.doc?.corps, original_lu: true, identite_verifiee: Boolean(d.organisme?.verifie_le) && d.organisme?.role !== 'identite_a_confirmer', acteur_id: d.organisme?.id ?? null }));
       }
     }
     memoire.noterSucces({ doc_key: k, case_ids: d.case_ids || [], titre: String(d.doc?.titre || d.titre_index || '').slice(0, 300), publisher_domain: (() => { try { return new URL(d.url).hostname; } catch { return null; } })(),
