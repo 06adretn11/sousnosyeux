@@ -2101,7 +2101,14 @@
         {
           "url": "https://www.aa.com.tr/fr/monde/france-plaintes-pour-violences-physiques-et-sexuelles-dans-un-college-prive-catholique-a-Ustaritz/3557049",
           "media": "Anadolu Agency",
-          "publication_date": "2025-05-01",
+          "publication_date": "2025-05-04",
+          "source_type": "presse",
+          "is_primary": false
+        },
+        {
+          "url": "https://www.sudouest.fr/pyrenees-atlantiques/ustaritz/pays-basque-11-plaintes-deposees-apres-les-auditions-de-victimes-du-college-saint-francois-xavier-d-ustaritz-27306970.php",
+          "media": "Sud Ouest",
+          "publication_date": "2026-01-19",
           "source_type": "presse",
           "is_primary": false
         }
