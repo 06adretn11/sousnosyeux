@@ -204,7 +204,7 @@
     },
     "FR-2026-0117": {
       "appel": false,
-      "faits": "Selon 20 Minutes, un animateur exerçant dans une école de Saint-Aubin-d'Aubigné, au nord de Rennes, a été mis en examen pour viols et agressions sexuelles sur mineurs. Selon 20 Minutes, Employé depuis septembre 2023 au sein de l'école Paul-Gauguin, il travaillait depuis septembre 2025 avec les maternelles.",
+      "faits": "Selon 20 Minutes, un animateur exerçant dans une école de Saint-Aubin-d'Aubigné, au nord de Rennes, a été mis en examen pour viols et agressions sexuelles sur mineurs. Selon 20 Minutes, employé depuis septembre 2023 au sein de l'école Paul-Gauguin, il travaillait depuis septembre 2025 avec les maternelles.",
       "deroule": [
         {
           "date": "2026-06",
@@ -16301,120 +16301,120 @@
       "statut_affiche": "mise en examen"
     },
     "FR-2026-0142": {
-      "etat_actuel": [
-        "Selon franceinfo, l’enseignant d’un lycée non nommé du secteur d’Orange a été mis en examen dans le cadre d’une information judiciaire ouverte pour des faits présumés de viols, d’agressions sexuelles et de tentative d’agression sexuelle ; le parquet de Carpentras l’a annoncé le 2 juillet 2026 (franceinfo situe l’interpellation et la mise en examen le 1er juillet ; L’Alsace et France 3 parlent d’une présentation au parquet le jeudi : la date exacte de la mise en examen n’est pas établie)."
-      ],
       "appel": false,
-      "faits": "Selon franceinfo, un enseignant exerçant dans un lycée non nommé du secteur d’Orange (Vaucluse) a été interpellé et mis en examen pour des faits présumés de viols, d’agressions sexuelles et de tentative d’agression sexuelle. Selon franceinfo, les faits dénoncés par plusieurs victimes, dont des mineures au moment des faits, se seraient déroulés entre 2003 et 2026.",
+      "faits": "Selon franceinfo, un enseignant exerçant dans un lycée du secteur d’Orange (Vaucluse) a été interpellé et mis en examen pour des faits présumés de viols, d’agressions sexuelles et de tentative d’agression sexuelle. Selon franceinfo, les faits dénoncés par plusieurs victimes, dont des mineures au moment des faits, se seraient déroulés entre 2003 et 2026.",
       "deroule": [
         {
           "date": "2026-07-01",
-          "date_nature": "evenement",
           "type": "garde_a_vue",
+          "texte": "Selon franceinfo, un enseignant exerçant dans un lycée du secteur d’Orange (Vaucluse) a été interpellé le mercredi 1er juillet.",
           "acteur": null,
-          "texte": "Selon franceinfo, un enseignant exerçant dans un lycée non nommé du secteur d’Orange (Vaucluse) a été interpellé le mercredi 1er juillet.",
           "source": {
-            "media": "franceinfo",
             "url": "https://www.franceinfo.fr/faits-divers/dans-le-vaucluse-un-enseignant-interpelle-et-mis-en-examen-pour-viols-et-agressions-sexuelles-sur-au-moins-sept-personnes-dont-cinq-mineurs_8090678.html",
-            "publie_le": "2026-07-02",
-            "acces": "libre"
-          }
+            "acces": "libre",
+            "media": "franceinfo",
+            "publie_le": "2026-07-02"
+          },
+          "date_nature": "evenement"
         },
         {
           "date": null,
-          "date_nature": "article",
           "type": "mise_en_examen",
-          "acteur": null,
           "texte": "Selon franceinfo, l’enseignant, interpellé le mercredi 1er juillet, a été mis en examen dans le cadre d’une information judiciaire ouverte pour des faits présumés de viols, d’agressions sexuelles et de tentative d’agression sexuelle, a annoncé le procureur de la République de Carpentras le jeudi 2 juillet.",
+          "acteur": null,
           "source": {
-            "media": "franceinfo",
             "url": "https://www.franceinfo.fr/faits-divers/dans-le-vaucluse-un-enseignant-interpelle-et-mis-en-examen-pour-viols-et-agressions-sexuelles-sur-au-moins-sept-personnes-dont-cinq-mineurs_8090678.html",
-            "publie_le": "2026-07-02",
-            "acces": "libre"
+            "acces": "libre",
+            "media": "franceinfo",
+            "publie_le": "2026-07-02"
           },
+          "date_nature": "article",
           "sources_complementaires": [
             {
-              "media": "L'Alsace",
               "url": "https://www.lalsace.fr/faits-divers-justice/2026/07/02/un-enseignant-mis-en-examen-pour-viols-et-agressions-sexuelles-sur-mineurs",
-              "publie_le": "2026-07-02",
-              "acces": "libre"
+              "acces": "libre",
+              "media": "L'Alsace",
+              "publie_le": "2026-07-02"
             },
             {
-              "media": "France 3",
               "url": "https://france3-regions.franceinfo.fr/provence-alpes-cote-d-azur/vaucluse/avignon/viols-agressions-sexuelles-enquete-ce-que-l-on-sait-de-la-mise-en-examen-d-un-enseignant-soupconne-de-violences-sexuelles-sur-plusieurs-eleves-3380596.html",
-              "publie_le": "2026-07-02",
-              "acces": "libre"
+              "acces": "libre",
+              "media": "France 3",
+              "publie_le": "2026-07-02"
             }
           ]
         },
         {
           "date": null,
-          "date_nature": "article",
           "type": "enquete",
-          "acteur": "parquet",
           "texte": "Selon L'Alsace, après avoir recueilli les témoignages de plusieurs victimes présumées, le parquet a ouvert une information judiciaire notamment en vue d'identifier d'éventuelles victimes supplémentaires.",
+          "acteur": "parquet",
           "source": {
-            "media": "L'Alsace",
             "url": "https://www.lalsace.fr/faits-divers-justice/2026/07/02/un-enseignant-mis-en-examen-pour-viols-et-agressions-sexuelles-sur-mineurs",
-            "publie_le": "2026-07-02",
-            "acces": "libre"
+            "acces": "libre",
+            "media": "L'Alsace",
+            "publie_le": "2026-07-02"
           },
+          "date_nature": "article",
           "sources_complementaires": [
             {
-              "media": "franceinfo",
               "url": "https://www.franceinfo.fr/faits-divers/dans-le-vaucluse-un-enseignant-interpelle-et-mis-en-examen-pour-viols-et-agressions-sexuelles-sur-au-moins-sept-personnes-dont-cinq-mineurs_8090678.html",
-              "publie_le": "2026-07-02",
-              "acces": "libre"
+              "acces": "libre",
+              "media": "franceinfo",
+              "publie_le": "2026-07-02"
             },
             {
-              "media": "France 3",
               "url": "https://france3-regions.franceinfo.fr/provence-alpes-cote-d-azur/vaucluse/avignon/viols-agressions-sexuelles-enquete-ce-que-l-on-sait-de-la-mise-en-examen-d-un-enseignant-soupconne-de-violences-sexuelles-sur-plusieurs-eleves-3380596.html",
-              "publie_le": "2026-07-02",
-              "acces": "libre"
+              "acces": "libre",
+              "media": "France 3",
+              "publie_le": "2026-07-02"
             }
           ]
         },
         {
           "date": null,
-          "date_nature": "article",
           "type": "audience",
-          "acteur": "parquet de Carpentras",
           "texte": "Selon France 3, le procureur avait requis le placement en détention provisoire de l'enseignant présenté au parquet.",
+          "acteur": "parquet de Carpentras",
           "source": {
-            "media": "France 3",
             "url": "https://france3-regions.franceinfo.fr/provence-alpes-cote-d-azur/vaucluse/avignon/viols-agressions-sexuelles-enquete-ce-que-l-on-sait-de-la-mise-en-examen-d-un-enseignant-soupconne-de-violences-sexuelles-sur-plusieurs-eleves-3380596.html",
-            "publie_le": "2026-07-02",
-            "acces": "libre"
-          }
+            "acces": "libre",
+            "media": "France 3",
+            "publie_le": "2026-07-02"
+          },
+          "date_nature": "article"
         },
         {
           "date": null,
-          "date_nature": "article",
           "type": "decision",
-          "acteur": "juge des libertés et de la détention",
           "texte": "Selon franceinfo, après la mise en examen, le juge des libertés et de la détention a ordonné le placement sous contrôle judiciaire, assorti de plusieurs obligations et interdictions, notamment l’interdiction d’exercer une activité professionnelle en contact avec des mineurs et d’entrer en relation avec les victimes, et l’obligation de se soumettre à un suivi médical ou à des soins.",
+          "acteur": "juge des libertés et de la détention",
           "source": {
-            "media": "franceinfo",
             "url": "https://www.franceinfo.fr/faits-divers/dans-le-vaucluse-un-enseignant-interpelle-et-mis-en-examen-pour-viols-et-agressions-sexuelles-sur-au-moins-sept-personnes-dont-cinq-mineurs_8090678.html",
-            "publie_le": "2026-07-02",
-            "acces": "libre"
+            "acces": "libre",
+            "media": "franceinfo",
+            "publie_le": "2026-07-02"
           },
+          "date_nature": "article",
           "sources_complementaires": [
             {
-              "media": "France 3",
               "url": "https://france3-regions.franceinfo.fr/provence-alpes-cote-d-azur/vaucluse/avignon/viols-agressions-sexuelles-enquete-ce-que-l-on-sait-de-la-mise-en-examen-d-un-enseignant-soupconne-de-violences-sexuelles-sur-plusieurs-eleves-3380596.html",
-              "publie_le": "2026-07-02",
-              "acces": "libre"
+              "acces": "libre",
+              "media": "France 3",
+              "publie_le": "2026-07-02"
             },
             {
-              "media": "L'Alsace",
               "url": "https://www.lalsace.fr/faits-divers-justice/2026/07/02/un-enseignant-mis-en-examen-pour-viols-et-agressions-sexuelles-sur-mineurs",
-              "publie_le": "2026-07-02",
-              "acces": "libre"
+              "acces": "libre",
+              "media": "L'Alsace",
+              "publie_le": "2026-07-02"
             }
           ]
         }
       ],
+      "synthese": {
+        "decision": "Selon franceinfo, l’enseignant d’un lycée du secteur d’Orange a été mis en examen dans le cadre d’une information judiciaire ouverte pour des faits présumés de viols, d’agressions sexuelles et de tentative d’agression sexuelle ; le parquet de Carpentras l’a annoncé le 2 juillet 2026 (franceinfo situe l’interpellation et la mise en examen le 1er juillet ; L’Alsace et France 3 parlent d’une présentation au parquet le jeudi : la date exacte de la mise en examen n’est pas établie)."
+      },
       "inconnues": [
         "Aucun jugement sur le fond n’est rapporté par les sources lues : la suite de la procédure est inconnue.",
         "Date exacte de la mise en examen : franceinfo situe l’interpellation et la mise en examen au 1er juillet 2026 ; L’Alsace et France 3 indiquent une présentation au parquet le jeudi (2 juillet). Seule l’annonce du parquet, le 2 juillet, est établie.",
@@ -16422,55 +16422,55 @@
         "Mesures prises par l’établissement ou les autorités (suspension, procédure disciplinaire, accompagnement des familles) : non documentées dans les sources lues.",
         "Le dossier ne repose que sur 3 articles lus (L'Alsace, France 3, franceinfo)."
       ],
-      "synthese": {
-        "decision": "Selon franceinfo, l’enseignant d’un lycée non nommé du secteur d’Orange a été mis en examen dans le cadre d’une information judiciaire ouverte pour des faits présumés de viols, d’agressions sexuelles et de tentative d’agression sexuelle ; le parquet de Carpentras l’a annoncé le 2 juillet 2026 (franceinfo situe l’interpellation et la mise en examen le 1er juillet ; L’Alsace et France 3 parlent d’une présentation au parquet le jeudi : la date exacte de la mise en examen n’est pas établie)."
-      },
       "reactions": [
         {
-          "paraphrase": "Contexte dans l’article (L'Alsace) : Après avoir recueilli les témoignages de plusieurs victimes présumées qui ont dénoncé des faits qui auraient été commis entre 2003 et 2026, le parquet a ouvert une information judiciaire « notamment en vue d'identifier d'éventuelles victimes supplémentaires ».",
-          "acteur": "parquet de Carpentras",
-          "qualite": "propos rapportés par L'Alsace",
           "date": "2026-07-02",
-          "date_nature": "article",
+          "acteur": "parquet de Carpentras",
+          "etabli": "Établi : propos rapportés par L'Alsace. Une prise de parole n’établit pas son contenu.",
           "portee": "affaire",
-          "attribution": "POSITION_ATTRIBUEE",
+          "source": {
+            "url": "https://www.lalsace.fr/faits-divers-justice/2026/07/02/un-enseignant-mis-en-examen-pour-viols-et-agressions-sexuelles-sur-mineurs",
+            "acces": "libre",
+            "media": "L'Alsace",
+            "publie_le": "2026-07-02"
+          },
+          "qualite": "propos rapportés par L'Alsace",
           "a_propos": "objet de l'information judiciaire ouverte",
           "citations": [
             {
-              "texte": "notamment en vue d'identifier d'éventuelles victimes supplémentaires",
-              "pour": "objet de l'information judiciaire ouverte"
+              "pour": "objet de l'information judiciaire ouverte",
+              "texte": "notamment en vue d'identifier d'éventuelles victimes supplémentaires"
             }
           ],
-          "etabli": "Établi : propos rapportés par L'Alsace. Une prise de parole n’établit pas son contenu.",
-          "source": {
-            "media": "L'Alsace",
-            "url": "https://www.lalsace.fr/faits-divers-justice/2026/07/02/un-enseignant-mis-en-examen-pour-viols-et-agressions-sexuelles-sur-mineurs",
-            "publie_le": "2026-07-02",
-            "acces": "libre"
-          },
-          "validation": "POSITION_ATTRIBUEE"
+          "paraphrase": "Contexte dans l’article (L'Alsace) : Après avoir recueilli les témoignages de plusieurs victimes présumées qui ont dénoncé des faits qui auraient été commis entre 2003 et 2026, le parquet a ouvert une information judiciaire « notamment en vue d'identifier d'éventuelles victimes supplémentaires ».",
+          "validation": "POSITION_ATTRIBUEE",
+          "attribution": "POSITION_ATTRIBUEE",
+          "date_nature": "article"
         }
       ],
-      "statut_affiche": "mise en examen",
       "situation": {
-        "decision": {
-          "label": "Situation judiciaire",
-          "titre": "Mise en examen",
-          "meta": "Annoncée le 2 juillet 2026 · parquet de Carpentras",
-          "cat": "blue",
-          "texte": "Selon franceinfo, l’enseignant d’un lycée non nommé du secteur d’Orange a été mis en examen dans le cadre d’une information judiciaire ouverte pour des faits présumés de viols, d’agressions sexuelles et de tentative d’agression sexuelle ; le parquet de Carpentras l’a annoncé le 2 juillet 2026 (franceinfo situe l’interpellation et la mise en examen le 1er juillet ; L’Alsace et France 3 parlent d’une présentation au parquet le jeudi : la date exacte de la mise en examen n’est pas établie)."
-        },
         "suite": {
+          "cat": "blue",
+          "meta": "dans les sources consultées",
           "label": "Suite",
           "titre": "Jugement sur le fond non documenté",
-          "meta": "dans les sources consultées",
-          "cat": "blue",
           "lignes": [
             "La personne mise en cause est présumée innocente.",
             "Après la mise en examen, le juge des libertés et de la détention a ordonné un contrôle judiciaire, alors que le parquet avait requis la détention provisoire (franceinfo ; France 3)."
           ]
+        },
+        "decision": {
+          "cat": "blue",
+          "meta": "Annoncée le 2 juillet 2026 · parquet de Carpentras",
+          "label": "Situation judiciaire",
+          "texte": "Selon franceinfo, l’enseignant d’un lycée du secteur d’Orange a été mis en examen dans le cadre d’une information judiciaire ouverte pour des faits présumés de viols, d’agressions sexuelles et de tentative d’agression sexuelle ; le parquet de Carpentras l’a annoncé le 2 juillet 2026 (franceinfo situe l’interpellation et la mise en examen le 1er juillet ; L’Alsace et France 3 parlent d’une présentation au parquet le jeudi : la date exacte de la mise en examen n’est pas établie).",
+          "titre": "Mise en examen"
         }
-      }
+      },
+      "etat_actuel": [
+        "Selon franceinfo, l’enseignant d’un lycée du secteur d’Orange a été mis en examen dans le cadre d’une information judiciaire ouverte pour des faits présumés de viols, d’agressions sexuelles et de tentative d’agression sexuelle ; le parquet de Carpentras l’a annoncé le 2 juillet 2026 (franceinfo situe l’interpellation et la mise en examen le 1er juillet ; L’Alsace et France 3 parlent d’une présentation au parquet le jeudi : la date exacte de la mise en examen n’est pas établie)."
+      ],
+      "statut_affiche": "mise en examen"
     },
     "PARIS-004": {
       "etat_actuel": [
@@ -25525,10 +25525,12 @@
         }
       ],
       "synthese": {
-        "decision": "Selon L'Est Républicain, une enquête en « découverte des causes de la mort » a été confiée aux gendarmes de la Communauté de brigades de Marnay et se poursuit après la mort d'un animateur du périscolaire d'Étuz sur son lieu de travail."
+        "decision": "Selon L'Est Républicain, citant le parquet de Vesoul : procédure close le 28 janvier 2026 après exécution d'une mesure alternative aux poursuites (contribution citoyenne). Il n'y a pas eu de jugement : ce n'est ni une condamnation ni une relaxe."
       },
       "inconnues": [
-        "Le dossier ne repose que sur 3 articles lus (Police & Réalités, Actu.fr, L'Est Républicain)."
+        "Deux procédures distinctes : la procédure ouverte en 2025 après la plainte est close depuis le 28 janvier 2026 (alternative aux poursuites, sans jugement) ; l'enquête « en découverte des causes de la mort », confiée aux gendarmes de Marnay en décembre 2026, en est distincte. Aucun lien entre les deux n'est établi dans les sources lues.",
+        "Résultat de l'enquête sur les causes de la mort : non connu dans les sources lues.",
+        "Le dossier repose sur les articles lus de Police & Réalités, d'Actu.fr et de L'Est Républicain."
       ],
       "reactions": [
         {
@@ -25580,10 +25582,10 @@
       ],
       "situation": {
         "suite": {
-          "cat": "blue",
+          "cat": "slate",
           "meta": "dans les sources consultées",
           "label": "Suite",
-          "titre": "Issue de la procédure à documenter",
+          "titre": "Procédure close sans jugement",
           "lignes": [
             "La personne mise en cause est présumée innocente.",
             "Mesure institutionnelle (distincte de la décision judiciaire) : selon Police & Réalités, la présidente de la communauté de communes du Pays Riolais indique avoir reçu l'agent en 2025 et avoir pris un arrêté de blâme, sur les conseils du centre de gestion, en attendant l'aboutissement de la procédure pénale.",
@@ -25591,17 +25593,17 @@
           ]
         },
         "decision": {
-          "cat": "blue",
-          "meta": "Gendarmes de la Communauté de brigades de Marnay",
+          "cat": "slate",
+          "meta": "Parquet de Vesoul, cité par L'Est Républicain",
           "label": "Situation judiciaire",
-          "texte": "Selon L'Est Républicain, une enquête en « découverte des causes de la mort » a été confiée aux gendarmes de la Communauté de brigades de Marnay et se poursuit après la mort d'un animateur du périscolaire d'Étuz sur son lieu de travail.",
-          "titre": "Enquête"
+          "texte": "Selon L'Est Républicain, citant le parquet de Vesoul : procédure close le 28 janvier 2026 après exécution d'une mesure alternative aux poursuites (contribution citoyenne). Il n'y a pas eu de jugement : ce n'est ni une condamnation ni une relaxe.",
+          "titre": "Alternative aux poursuites"
         }
       },
       "etat_actuel": [
-        "Selon L'Est Républicain, une enquête en « découverte des causes de la mort » a été confiée aux gendarmes de la Communauté de brigades de Marnay et se poursuit après la mort d'un animateur du périscolaire d'Étuz sur son lieu de travail."
+        "Selon L'Est Républicain, citant le parquet de Vesoul : procédure close le 28 janvier 2026 après exécution d'une mesure alternative aux poursuites (contribution citoyenne). Il n'y a pas eu de jugement : ce n'est ni une condamnation ni une relaxe."
       ],
-      "statut_affiche": "enquête"
+      "statut_affiche": "alternative aux poursuites"
     },
     "FR-2026-0157": {
       "appel": false,
@@ -25799,13 +25801,13 @@
         {
           "date": "2026-12-16",
           "type": "plainte",
-          "texte": "Selon Midi Libre, une plainte a été déposée au commissariat d'Agde contre un éducateur de tennis employé par la mairie d'Agde.",
+          "texte": "Selon ici, une plainte pour des faits présumés d’attouchements sexuels a été déposée le 16 décembre 2026 au commissariat d’Agde.",
           "acteur": null,
           "source": {
-            "url": "https://www.midilibre.fr/2026/12/23/plainte-pour-attouchements-a-agde-un-educateur-de-tennis-ecarte-plusieurs-autres-jeunes-filles-disent-avoir-ete-genees-13717627.php",
+            "url": "https://www.ici.fr/occitanie/herault-34/agde/un-educateur-sportif-ecarte-apres-une-plainte-pour-attouchements-sexuels-lors-d-une-sortie-scolaire-a-agde-4091273",
             "acces": "libre",
-            "media": "Midi Libre",
-            "publie_le": "2026-12-23"
+            "media": "ici",
+            "publie_le": "2026-12-18"
           },
           "date_nature": "evenement"
         },
@@ -25900,7 +25902,7 @@
         }
       ],
       "synthese": {
-        "decision": "Selon Midi Libre, une plainte a été déposée au commissariat d'Agde contre un éducateur de tennis employé par la mairie d'Agde."
+        "decision": "Selon ici, une plainte pour des faits présumés d’attouchements sexuels a été déposée le 16 décembre 2026 au commissariat d’Agde."
       },
       "inconnues": [
         "Le dossier ne repose que sur 2 articles lus (ici, Midi Libre)."
@@ -25969,12 +25971,12 @@
           "cat": "orange",
           "meta": "16 décembre 2026",
           "label": "Situation judiciaire",
-          "texte": "Selon Midi Libre, une plainte a été déposée au commissariat d'Agde contre un éducateur de tennis employé par la mairie d'Agde.",
+          "texte": "Selon ici, une plainte pour des faits présumés d’attouchements sexuels a été déposée le 16 décembre 2026 au commissariat d’Agde.",
           "titre": "Plainte"
         }
       },
       "etat_actuel": [
-        "Selon Midi Libre, une plainte a été déposée au commissariat d'Agde contre un éducateur de tennis employé par la mairie d'Agde."
+        "Selon ici, une plainte pour des faits présumés d’attouchements sexuels a été déposée le 16 décembre 2026 au commissariat d’Agde."
       ],
       "statut_affiche": "plainte"
     },

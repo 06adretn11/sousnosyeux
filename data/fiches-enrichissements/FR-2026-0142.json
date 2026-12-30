@@ -1,0 +1,39 @@
+{
+  "case_id": "FR-2026-0142",
+  "base_hash": "e723564d191547d7",
+  "redige_le": "2026-12-29",
+  "motif": "Valeur technique « non nommé » retirée des passages publiés (la source dit « un lycée du secteur d’Orange »).",
+  "etat": {
+    "statut_affiche": "mise en examen",
+    "titre": "Mise en examen",
+    "meta": "Annoncée le 2 juillet 2026 · parquet de Carpentras",
+    "cat": "blue",
+    "texte": "Selon franceinfo, l’enseignant d’un lycée du secteur d’Orange a été mis en examen dans le cadre d’une information judiciaire ouverte pour des faits présumés de viols, d’agressions sexuelles et de tentative d’agression sexuelle ; le parquet de Carpentras l’a annoncé le 2 juillet 2026 (franceinfo situe l’interpellation et la mise en examen le 1er juillet ; L’Alsace et France 3 parlent d’une présentation au parquet le jeudi : la date exacte de la mise en examen n’est pas établie)."
+  },
+  "revision": {
+    "remplacer_etapes": [
+      {
+        "index": 0,
+        "texte_avant": "Selon franceinfo, un enseignant exerçant dans un lycée non nommé du secteur d’Orange (Vaucluse) a été interpellé le mercredi 1er juillet.",
+        "etape": {
+          "date": "2026-07-01",
+          "date_nature": "evenement",
+          "type": "garde_a_vue",
+          "acteur": null,
+          "texte": "Selon franceinfo, un enseignant exerçant dans un lycée du secteur d’Orange (Vaucluse) a été interpellé le mercredi 1er juillet.",
+          "source": {
+            "media": "franceinfo",
+            "url": "https://www.franceinfo.fr/faits-divers/dans-le-vaucluse-un-enseignant-interpelle-et-mis-en-examen-pour-viols-et-agressions-sexuelles-sur-au-moins-sept-personnes-dont-cinq-mineurs_8090678.html",
+            "publie_le": "2026-07-02",
+            "acces": "libre"
+          }
+        },
+        "justification": "« non nommé » est une valeur de présentation de la base, jamais écrite par franceinfo ; le sens est inchangé."
+      }
+    ],
+    "faits": {
+      "texte": "Selon franceinfo, un enseignant exerçant dans un lycée du secteur d’Orange (Vaucluse) a été interpellé et mis en examen pour des faits présumés de viols, d’agressions sexuelles et de tentative d’agression sexuelle. Selon franceinfo, les faits dénoncés par plusieurs victimes, dont des mineures au moment des faits, se seraient déroulés entre 2003 et 2026.",
+      "justification": "« etat » réécrit « faits » : texte approuvé conservé, sans la valeur technique « non nommé »."
+    }
+  }
+}

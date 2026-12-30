@@ -54,14 +54,20 @@ const patch = JSON.parse(lire('data/fiches-enrichissements/FR-2026-0155.json'));
 const isoles = JSON.parse(lire('data/hub-matiere/isoles.json'));
 const trouve = (o) => { if (!o || typeof o !== 'object') return null; if (o['FR-2026-0155']?.deroule) return o['FR-2026-0155']; for (const v of Object.values(o)) { const r = trouve(v); if (r) return r; } return null; };
 const d = trouve(isoles);
-verifie('version approuvée retrouvée et hash conforme à la matière', !!d && hashDossier(d) === patch.base_hash, d ? hashDossier(d) : 'absente');
-if (d) {
+// Une fois la matière approuvée (29/12/2026), la version approuvée EST la fiche enrichie : son hash n'est plus base_hash.
+// On vérifie alors directement le contenu approuvé, avec les mêmes contrôles de contenu.
+const integree = !!d && hashDossier(d) !== patch.base_hash && d.statut_affiche === A;
+verifie('version approuvée retrouvée : hash conforme à la matière, ou matière déjà intégrée par approbation', !!d && (hashDossier(d) === patch.base_hash || integree), d ? hashDossier(d) : 'absente');
+let x = integree ? d : null;
+if (d && !integree) {
   const avant = composerEnrichissement({ approuve: { d }, patch, statutCarte: 'relaxe / non-lieu / classement' });
   verifie('tant que 039 n’est pas appliquée (carte « relaxe »), la matière est REFUSÉE (fail closed)', !avant.ok && avant.refus.some((r) => /état de la carte/.test(r)), JSON.stringify(avant.refus));
   const r = composerEnrichissement({ approuve: { d }, patch, statutCarte: A });
   verifie('après 038 + 039 : matière acceptée', r.ok, JSON.stringify(r.refus));
-  if (r.ok) {
-    const x = r.dossier;
+  if (r.ok) x = r.dossier;
+}
+{
+  if (x) {
     verifie('fiche : statut « alternative aux poursuites », bloc Situation judiciaire « slate » portant la phrase validée', x.statut_affiche === A && x.situation.decision.cat === 'slate'
       && x.situation.decision.texte.includes("procédure close le 28 janvier 2026 après exécution d'une mesure alternative aux poursuites (contribution citoyenne)"));
     verifie('faits approuvés conservés à l’identique', x.faits === d.faits);
