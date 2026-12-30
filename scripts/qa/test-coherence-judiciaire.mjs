@@ -103,6 +103,26 @@ const code = (r) => r.attention.filter((a) => a.code === 'SITUATION_CONTRADICTOI
   verifie('enrichir-fiche et generer-fiche portent ces points dans generation.attention', /\.\.\.\(comp\.attention \|\| \[\]\)/.test(lire('scripts/enrichir-fiche.mjs')) && /alertesSituation\(dossier, \{ statut: c\.statut_judiciaire \}\)/.test(lire('scripts/generer-fiche.mjs')));
 }
 
+// ---- 9 bis. Message Telegram RENDU (contre-recette PR 289) : le point est présent dans le texte envoyé, même long, même si le producteur ne l'a pas calculé ----
+{
+  const { payloadFiche } = await import('../lib/fiche-page.mjs');
+  const { messageDecision } = await import('../lib/discovery-messages.mjs');
+  const mute = { ...x, inconnues: [...x.inconnues, 'Le tribunal a relaxé l’animateur.'] };
+  const L = 'x'.repeat(300);
+  const gen = (n, avecSit) => ({ qualification: 'A_REVOIR', contrat: 'enrichissement-redige-1', modele: null, sources: [], ecartes: [],
+    attention: [...Array.from({ length: n }, (_, i) => ({ niveau: 'majeur', code: 'ENRICHISSEMENT_REDIGE', texte: `Point majeur n°${i + 1} ${L}` })), ...(avecSit ? alertesSituation(mute, { statut: A }) : [])],
+    acquis: { conservees: [], references_ajoutees: [], retirees: Array.from({ length: 8 }, (_, i) => ({ texte: `Étape retirée ${i} ${L}`, motif: `motif ${L}` })), non_relues: [] } });
+  const c0 = { case_id: 'FR-TEST-0001', etablissement: 'École Test', commune: 'Ville', statut_judiciaire: A, sources: [] };
+  const rendu = (n, maj, avecSit) => messageDecision(payloadFiche({ c: c0, dossier: { hub: null, d: mute, verifie_le: '2026-12-30' }, precedent: maj ? { hub: null, d } : null, sourcesNeon: [], nbEvenements: 0, previewBase: null, generation: gen(n, avecSit) }), 'REVIEW');
+  const vu = (m) => /À trancher : Statut affiché « alternative aux poursuites » ; « Ce que l’on ne sait pas » affirme une relaxe/.test(m);
+  const cas = [[1, false, true], [6, false, true], [1, true, true], [3, true, true], [6, true, true], [1, true, false], [1, false, false]].map(([n, maj, s]) => ({ n, maj, s, m: rendu(n, maj, s) }));
+  verifie('message rendu : SITUATION_CONTRADICTOIRE présent en création et en mise à jour, avec 1 à 6 autres points majeurs (réduction de longueur comprise), message < 4096', cas.every((k) => vu(k.m) && k.m.length < 4096), cas.map((k) => `${k.n}/${k.maj ? 'maj' : 'création'}/${k.s ? 'calculé' : 'absent'} : ${vu(k.m)} ${k.m.length}`).join(' · '));
+  verifie('message rendu : point recalculé sur le dossier soumis même quand la génération ne le porte pas (producteur qui ne l’a pas calculé)', cas.filter((k) => !k.s).every((k) => vu(k.m)));
+  verifie('message rendu : les points majeurs au-delà du palier sont comptés (« + N autre(s) point(s) à trancher »), jamais tus', /\+ \d+ autre\(s\) point\(s\) à trancher/.test(cas[4].m));
+  verifie('payload : la limite à 6 points ne retire jamais SITUATION_CONTRADICTOIRE', payloadFiche({ c: c0, dossier: { hub: null, d: mute, verifie_le: '2026-12-30' }, sourcesNeon: [], nbEvenements: 0, previewBase: null, generation: gen(6, true) }).page.generation.attention.some((a) => a.code === 'SITUATION_CONTRADICTOIRE'));
+  verifie('message rendu : fiche conforme ⇒ aucun point SITUATION', !/Statut affiché « /.test(messageDecision(payloadFiche({ c: c0, dossier: { hub: null, d: x, verifie_le: '2026-12-30' }, sourcesNeon: [], nbEvenements: 0, previewBase: null, generation: gen(1, false) }), 'REVIEW')));
+}
+
 // ---- 9. Fiches réelles : certaine = bloquant ; probable = avertissement listé (examiné à la main, jamais un veto web) ----
 const cases = new Map(JSON.parse(lire('data/cases.json')).cases.map((c) => [c.case_id, c]));
 const reelles = readdirSync(new URL('../../data/hub-matiere/', import.meta.url)).filter((f) => f.endsWith('.json'))

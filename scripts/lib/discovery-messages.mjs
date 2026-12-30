@@ -10,7 +10,7 @@
 import { porteeRelais } from './diffusion-sociale.mjs';
 import { preuvesDe, SEUIL_PUBLICATION } from './preuves.mjs';
 import { moisFr } from './evenement-institutionnel.mjs';
-import { stadeCite } from './stade-judiciaire.mjs';
+import { stadeCite, alertesSituation } from './stade-judiciaire.mjs';
 import { comparerEtablissements } from './rapprochement-garde.mjs';
 import { diffCourt } from './hub-maj.mjs';
 import { parImportance } from './fiche-page.mjs';
@@ -252,10 +252,21 @@ export function messagePublication(p) {
   ].join('\n').replace(/\n{3,}/g, '\n\n');
 }
 
+// COHÉRENCE STATUT ↔ DÉCISION (contre-recette PR 289) : le point est RECALCULÉ ici sur le dossier soumis (payload.page.dossier), quel que soit le producteur
+// (generer-fiche, enrichir-fiche, script ponctuel, fichier retouché), et réuni à ceux de la génération. Il est listé EN PREMIER et n'est jamais retiré par
+// la réduction de longueur : c'est le seul signal d'une contradiction qui n'est plus bloquante.
+const EST_SITUATION = (a) => a?.code === 'SITUATION_CONTRADICTOIRE' || /^Statut affiché « /.test(a?.texte || '');
+function pointsSituation(x) {
+  const recalc = x.dossier ? alertesSituation(x.dossier, { statut: x.statut_judiciaire }) : [];
+  const deGeneration = (x.generation?.attention || []).filter(EST_SITUATION).filter((a) => !recalc.some((r) => r.texte.slice(0, 300) === String(a.texte).slice(0, 300)));
+  return [...recalc, ...deGeneration];
+}
+
 /** FICHE INDIVIDUELLE À APPROUVER : une page (pas l'affaire) ; APPROUVER = GO éditorial de la PAGE uniquement. */
 export function messageFiche(p) {
   const x = p.page;
   if (x.mise_a_jour) return messageFicheMiseAJour(p);
+  const situ = pointsSituation(x), autres = (x.generation?.attention || []).filter((a) => !EST_SITUATION(a));
   return [
     `📄 <b>FICHE INDIVIDUELLE À APPROUVER</b> · ${esc(x.case_id)}`,
     '',
@@ -268,7 +279,7 @@ export function messageFiche(p) {
     ...trois(x.sources_directes, 4).map(lien),
     x.sources_a_rattacher?.length ? `🔗 ${x.sources_a_rattacher.length} source(s) lue(s) pour la fiche seront rattachées à l’affaire dans la mémoire (APPROUVER vaut aussi cet accord).` : '',
     '<b>Inconnues</b> : ' + (x.inconnues || []).map((i) => esc(cut(i, 120))).join(' · '),
-    ...(x.generation?.attention?.length ? ['', '<b>⚠ Points d’attention</b>', ...x.generation.attention.map((a) => `• ${esc(cut(a.texte, 200))}`)] : []),
+    ...(situ.length || autres.length ? ['', '<b>⚠ Points d’attention</b>', ...situ.map((a) => `• ⚠ À trancher : ${esc(cut(a.texte, 420))}`), ...autres.map((a) => `• ${esc(cut(a.texte, 200))}`)] : []),
     '',
     x.preview_url ? `👁 Aperçu : ${esc(x.preview_url)}` : '👁 Aperçu : captures de la page jointes à ce message (desktop et mobile)',
     '<b>Diff de publication</b> :',
@@ -289,7 +300,7 @@ function messageFicheMiseAJour(p) {
   const x = p.page, m = x.mise_a_jour;
   const quand = (e) => (e.date ? e.date : e.publie_le ? `date non écrite · paru le ${e.publie_le}` : 'date non établie');
   const plus = (l, n) => (l.length > n ? [`   (+ ${l.length - n} autre(s) : voir l’aperçu complet)`] : []);
-  const retirees = m.retirees || [], aTrancher = (x.generation?.attention || []).filter((a) => a.niveau === 'majeur');
+  const retirees = m.retirees || [], situ = pointsSituation(x), aTrancher = (x.generation?.attention || []).filter((a) => a.niveau === 'majeur' && !EST_SITUATION(a));
   const nonRelues = m.non_relues || [], refs = m.references_ajoutees || [], seco = m.devenues_secondaires || [];
   const effet = m.effet || {};
   // L'ESSENTIEL D'ABORD : la situation judiciaire de la version proposée (et ce qu'elle était), puis les ajouts classés par importance (décision, appel, audience… avant le contexte).
@@ -327,7 +338,10 @@ function messageFicheMiseAJour(p) {
     // Jamais de retrait passé sous silence (20/12/2026) : au-delà des 4 détaillés, le nombre est dit et renvoie à l'aperçu complet.
     ...(Math.max(retirees.length, m.retirees_total ?? 0) > 4 ? [`➖ + ${Math.max(retirees.length, m.retirees_total ?? 0) - 4} autre(s) retrait(s) ou remplacement(s), chacun avec son motif : voir l’aperçu complet`] : []),
     ...(m.sources_retirees || []).slice(0, 2).map((s) => `➖ Source retirée : ${esc(s.media || '')} → ${esc(s.url)}`),
+    // Contradiction statut ↔ décision : TOUJOURS listée, à longueur fixe, quel que soit le palier (jamais retirée pour tenir sous 4096 caractères).
+    ...situ.map((a) => `⚠ À trancher : ${esc(cut(a.texte, 420))}`),
     ...aTrancher.slice(0, att).map((a) => `⚠ À trancher : ${esc(cut(a.texte, ct + 160))}`),
+    ...(aTrancher.length > att ? [`⚠ + ${aTrancher.length - att} autre(s) point(s) à trancher : voir l’aperçu complet`] : []),
     '',
     '<b>Ajouté</b>',
     ...ajoutees.slice(0, na).map((e) => `➕ ${esc(cut(e.texte, ca))}\n   (${esc(quand(e))}${e.media ? ' · ' + esc(e.media) : ''})`),

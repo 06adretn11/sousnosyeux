@@ -201,6 +201,8 @@ export function resumeGeneration(g) {
     sources_lues: g.sources.filter((s) => (s.acces === 'libre' || s.acces === 'partiel') && s.pertinence === 'CETTE_AFFAIRE').length, sources_total: g.sources.length,
     elements_ecartes: g.ecartes.length,
     ...(g.acquis ? { acquis: { conservees: g.acquis.conservees.length, references_ajoutees: g.acquis.references_ajoutees.length, retirees: g.acquis.retirees.length, non_relues: g.acquis.non_relues.length, inchange: g.acquis.inchange } } : {}),
-    attention: g.attention.filter((a) => a.niveau !== 'mineur').concat(g.attention.filter((a) => a.niveau === 'mineur')).slice(0, 6).map((a) => ({ niveau: a.niveau, texte: a.texte.slice(0, 360) })),
+    // SITUATION_CONTRADICTOIRE d'abord (contre-recette PR 289) : la limite à 6 points ne l'écarte jamais au profit d'un autre point majeur.
+    attention: [...g.attention.filter((a) => a.code === 'SITUATION_CONTRADICTOIRE'), ...g.attention.filter((a) => a.code !== 'SITUATION_CONTRADICTOIRE' && a.niveau !== 'mineur'), ...g.attention.filter((a) => a.code !== 'SITUATION_CONTRADICTOIRE' && a.niveau === 'mineur')]
+      .slice(0, 6).map((a) => ({ niveau: a.niveau, ...(a.code === 'SITUATION_CONTRADICTOIRE' ? { code: a.code } : {}), texte: a.texte.slice(0, 360) })),
   };
 }
