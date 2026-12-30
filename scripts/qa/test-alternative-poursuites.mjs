@@ -53,13 +53,12 @@ verifie('styles « slate » : variables globales, fiche (bloc + bandeau), dossie
 const patch = JSON.parse(lire('data/fiches-enrichissements/FR-2026-0155.json'));
 const isoles = JSON.parse(lire('data/hub-matiere/isoles.json'));
 const trouve = (o) => { if (!o || typeof o !== 'object') return null; if (o['FR-2026-0155']?.deroule) return o['FR-2026-0155']; for (const v of Object.values(o)) { const r = trouve(v); if (r) return r; } return null; };
-const d = trouve(isoles);
-// Une fois la matière approuvée (29/12/2026), la version approuvée EST la fiche enrichie : son hash n'est plus base_hash.
-// On vérifie alors directement le contenu approuvé, avec les mêmes contrôles de contenu.
-const integree = !!d && hashDossier(d) !== patch.base_hash && d.statut_affiche === A;
-verifie('version approuvée retrouvée : hash conforme à la matière, ou matière déjà intégrée par approbation', !!d && (hashDossier(d) === patch.base_hash || integree), d ? hashDossier(d) : 'absente');
-let x = integree ? d : null;
-if (d && !integree) {
+// A — non-régression : la matière est composée sur le dossier de base FIGÉ (fixture, empreinte = base_hash), jamais sur la fiche du jour,
+// qu'une approbation ultérieure (correction de date, reformulation, nouvelle étape, nouveau statut) peut légitimement faire évoluer.
+const d = JSON.parse(lire('scripts/qa/fixtures/alternative-poursuites-0155-base.json')).d;
+verifie('dossier de base figé : empreinte = base_hash de la matière (fixture intègre)', hashDossier(d) === patch.base_hash, hashDossier(d));
+let x = null;
+{
   const avant = composerEnrichissement({ approuve: { d }, patch, statutCarte: 'relaxe / non-lieu / classement' });
   verifie('tant que 039 n’est pas appliquée (carte « relaxe »), la matière est REFUSÉE (fail closed)', !avant.ok && avant.refus.some((r) => /état de la carte/.test(r)), JSON.stringify(avant.refus));
   const r = composerEnrichissement({ approuve: { d }, patch, statutCarte: A });
@@ -76,6 +75,19 @@ if (d && !integree) {
     verifie('aucune mention de relaxe ou de condamnation affirmée dans les blocs réécrits', !/relax[ée]|condamn[ée]/i.test([x.situation.decision.texte.replace('ni une condamnation ni une relaxe', ''), ...x.inconnues].join(' ')));
   }
 }
+
+// B — conformité de la fiche réelle (données courantes) : une fiche « alternative aux poursuites » n'est jamais présentée comme une relaxe ou une condamnation.
+// Contre-expertise PR 281 (30/12) : mêmes blocs que l'ancien contrôle — décision ET inconnues — et toutes les fiches réelles « alternative », pas seulement 0155.
+const affirme = (y) => /relax[ée]|condamn[ée]/i.test([y.situation?.decision?.texte, ...(y.inconnues || [])].map((t) => String(t ?? '').replace('ni une condamnation ni une relaxe', '')).join(' '));
+const conforme = (y) => y.statut_affiche !== A || (y.situation?.decision?.cat === 'slate' && !affirme(y));
+const reelle = trouve(isoles);
+const { readdirSync } = await import('node:fs');
+const nonConformes = readdirSync(new URL('../../data/hub-matiere/', import.meta.url)).filter((f) => f.endsWith('.json'))
+  .flatMap((f) => Object.entries(JSON.parse(lire(`data/hub-matiere/${f}`)).dossiers ?? {})).filter(([, y]) => !conforme(y)).map(([id]) => id);
+verifie('fiches réelles « alternative aux poursuites » (toutes) : bloc « slate », ni relaxe ni condamnation affirmée (décision, inconnues)', !!reelle && !nonConformes.length, nonConformes.join(', '));
+verifie('contre-épreuve : « relaxé » dans les inconnues est refusé', !conforme({ ...reelle, statut_affiche: A, inconnues: [...(reelle.inconnues || []), 'Le tribunal a relaxé l’animateur.'] }));
+verifie('contre-épreuve : la même fiche rendue « verte » ou disant « relaxé » est refusée', !conforme({ ...reelle, statut_affiche: A, situation: { ...reelle.situation, decision: { ...reelle.situation.decision, cat: 'green' } } })
+  && !conforme({ ...reelle, statut_affiche: A, situation: { ...reelle.situation, decision: { ...reelle.situation.decision, texte: 'Le tribunal a relaxé l’animateur.' } } }));
 
 // ---- Preuve : la NATURE de l'issue, pas son rang (correctif 28/12/2026) ----
 const ALT_CLOSE = "Selon le parquet de Vesoul, la procédure a été clôturée le 28 janvier 2026 après le paiement d'une contribution citoyenne.";

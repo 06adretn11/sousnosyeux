@@ -250,9 +250,13 @@ await t('première détection : une reprise sur place ne redéfinit pas la déco
 });
 await t('rattachement : le repère chronologique (mois évoqué = premier événement daté de l’affaire) est dit dans la justification', () => {
   const r = faits[0].repere_chronologique;
+  // Le jour vient de la chronologie approuvée du jour (une correction de date de l'étape est une évolution légitime) ; le mois reste celui attesté par le document A.
+  const premier = contexte.dates.get('POC-05')[0], jour = Number(premier.slice(8, 10)) === 1 ? '1er' : String(Number(premier.slice(8, 10)));
+  assert.ok(premier.startsWith('2025-04'), `la chronologie de POC-05 commence en avril 2025 (${premier})`);
   assert.match(r, /la publication évoque la suspension d’un animateur en avril 2025/);
-  assert.match(r, /premier événement daté de la chronologie de l’affaire \(9 avril 2025\)/);
+  assert.ok(r.includes(`premier événement daté de la chronologie de l’affaire (${jour} avril 2025)`), r);
+  assert.ok(!r.includes(`(${jour === '1er' ? '2' : '1er'} avril 2025)`), 'contre-épreuve : aucun autre jour d’avril cité');
   assert.ok(src('scripts/maintenance-cycle.mjs').includes('repère chronologique : ${declares[0].repere_chronologique}'));
-  assert.ok(message.includes('repère chronologique : la publication évoque la suspension d’un animateur en avril 2025 ; ce mois est celui du premier événement daté de la chronologie de l’affaire (9 avril 2025) ; la publication ne précise ni la procédure ni son étape.'));
+  assert.ok(message.includes(`repère chronologique : la publication évoque la suspension d’un animateur en avril 2025 ; ce mois est celui du premier événement daté de la chronologie de l’affaire (${jour} avril 2025) ; la publication ne précise ni la procédure ni son étape.`));
 });
 console.log(`\n  ${n} vérifications — raccord éditorial des déclarations d'organismes conforme\n`);

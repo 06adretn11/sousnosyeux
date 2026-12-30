@@ -49,6 +49,9 @@ const MOTS_COURANTS = new Set("le la les l un une des du de d deux trois quatre 
 const MIN = (s) => { const mot = (/^[\p{L}]+/u.exec(String(s ?? '')) || [''])[0].toLowerCase(); return s && MOTS_COURANTS.has(mot) ? s[0].toLowerCase() + s.slice(1) : s; };
 // Lignes « mesure » du bloc Suite, dérivées du déroulé. Exportées (19/12/2026) pour que la révision rédigée les recalcule :
 // sans cela, une étape retirée ou remplacée restait affichée dans le bloc Suite (revue indépendante, H11).
+// Limite connue (30/12/2026, FR-2026-0144 et FR-2026-0005) : seules les DEUX PREMIÈRES étapes mesure_* du déroulé sont reprises (slice(0, 2)),
+// recalculées à chaque révision. Remplacer ou retirer une étape mesure peut donc faire changer la ligne « Suite » affichée sans que la matière
+// ne le dise. Comportement conservé tel quel ; à vérifier à la lecture de chaque proposition qui touche une étape mesure.
 export const RE_LIGNE_MESURE = /^(Mesure institutionnelle \(distincte de la décision judiciaire\) : |Mesure annoncée)/;
 export const lignesMesures = (deroule) => (deroule || []).filter((d) => /^mesure_/.test(d.type)).slice(0, 2)
   .map((d) => (/^Mesure annoncée/.test(d.texte) ? d.texte : `Mesure institutionnelle (distincte de la décision judiciaire) : ${MIN(d.texte)}`));
