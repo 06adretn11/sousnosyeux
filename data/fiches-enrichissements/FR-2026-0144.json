@@ -1,0 +1,28 @@
+{
+  "case_id": "FR-2026-0144",
+  "base_hash": "58bf29b2265c47ba",
+  "redige_le": "2026-12-29",
+  "motif": "Source : l’étape citait la page de la commune sur ici (page de liste datée du 9/11), non l’article — remplacée par l’article du 7/12/2026 qui rapporte la condamnation.",
+  "revision": {
+    "remplacer_etapes": [
+      {
+        "index": 38,
+        "texte_avant": "Selon ici, un animateur périscolaire de l'école Marcel-Touchard à Saint-Aubin-lès-Elbeuf a été condamné ce lundi 7 décembre à 36 mois de prison, dont 18 fermes.",
+        "etape": {
+          "date": "2026-12-07",
+          "type": "decision",
+          "texte": "Selon ici, un animateur périscolaire de l'école Marcel-Touchard à Saint-Aubin-lès-Elbeuf a été condamné ce lundi 7 décembre à 36 mois de prison, dont 18 fermes.",
+          "acteur": null,
+          "source": {
+            "url": "https://www.ici.fr/normandie/seine-maritime-76/saint-aubin-les-elbeuf/un-animateur-periscolaire-condamne-a-18-mois-de-prison-ferme-pour-avoir-filme-12-fillettes-a-leur-insu-pres-de-rouen-1601397",
+            "acces": "libre",
+            "media": "ici",
+            "publie_le": "2026-12-07"
+          },
+          "date_nature": "evenement"
+        },
+        "justification": "Lu le 29/12 : « Publié le lundi 7 décembre 2026 à 19h29 » ; « a été condamné ce lundi 7 décembre à 36 mois de prison, dont 18 fermes » ; école Marcel-Touchard, Saint-Aubin-lès-Elbeuf. Texte et date de l’étape inchangés."
+      }
+    ]
+  }
+}
