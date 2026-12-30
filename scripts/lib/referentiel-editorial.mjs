@@ -40,6 +40,7 @@ export const INSTITUTIONS = Object.freeze([
   { id: 'conseil-constitutionnel', libelle: 'Conseil constitutionnel', re: /\bconseil constitutionnel\b/ },
   { id: 'senat', libelle: 'Sénat', re: /\bsenat\b|\bsenateurs?\b|\bsenatrices?\b/ },
   { id: 'assemblee-nationale', libelle: 'Assemblée nationale', re: /\bassemblee nationale\b|\bdeputee?s?\b/ },
+  { id: 'parlement', libelle: 'Parlement', re: /\bparlement\b/ },
   { id: 'gouvernement', libelle: 'Gouvernement', re: /\bgouvernement\b|\bministeres?\b|\bministres?\b/ },
   { id: 'barreau-de-paris', libelle: 'Barreau de Paris', re: /\bbarreau de paris\b|\bconseil de l'ordre\b/ },
   { id: 'defenseur-des-droits', libelle: 'Défenseur des droits', re: /\bdefenseure? des droits\b/ },
@@ -56,7 +57,7 @@ export function textesSuivis(themes = THEMES) {
   const out = [];
   for (const t of themes) for (const s of t.sources_officielles ?? []) {
     const id = (String(s.url).match(/\b((?:pjl|ppl)\d{2}-\d{3})\b/) || [])[1]; if (!id) continue;
-    out.push({ id, nature: id.startsWith('pjl') ? 'projet de loi' : 'proposition de loi', intitule: s.attendu, exact: plat(s.attendu), racines: racines(s.attendu), url: s.url, sujet: t.slug });
+    out.push({ id, nature: id.startsWith('pjl') ? 'projet de loi' : 'proposition de loi', intitule: s.attendu, exact: plat(s.attendu), racines: racines(s.attendu), dispositions: s.dispositions ?? [], url: s.url, sujet: t.slug });
   }
   return out;
 }
@@ -69,6 +70,8 @@ export function textesDe(texte, suivis = textesSuivis()) {
   for (const s of suivis) {
     if (t.includes(s.id)) { out.push({ id: s.id, certitude: 'EXACT', element: `numéro de dossier ${s.id}` }); continue; }
     if (new RegExp(`\\b(?:pro(?:jet|position) de )?loi (?:relati(?:f|ve) (?:a|au) (?:la |le |l')?|visant a |pour )?${s.exact.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}`).test(t)) { out.push({ id: s.id, certitude: 'EXACT', element: `intitulé « ${s.intitule} »` }); continue; }
+    // Une DISPOSITION propre au texte, votée ou adoptée, le désigne sans le nommer (« le Parlement a voté l'imprescriptibilité des viols sur mineurs »). Approchant : à vérifier.
+    if (s.dispositions?.some((r) => r.test(t))) { out.push({ id: s.id, certitude: 'APPROCHANT', element: 'disposition votée de ce texte', score: 2 }); continue; }
     // Approchant : dans les 90 caractères qui suivent « loi », au moins deux mots distinctifs du titre officiel (« loi protection de l'enfance »).
     let mieux = 0;
     for (const m of t.matchAll(/\blois?\b/g)) { const f = racines(t.slice(m.index, m.index + 90)); mieux = Math.max(mieux, s.racines.filter((r) => f.includes(r)).length); }

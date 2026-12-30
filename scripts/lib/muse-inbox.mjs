@@ -17,6 +17,8 @@ import { canonique } from './preuve-claim.mjs';
 import { classer, passages, cleDocument, empreinteSubstance, METHODE } from './sources-suivies.mjs';
 import { postVersDocument } from './veille-instagram.mjs';
 import { validerPseudo } from './business-discovery.mjs';
+import { appliquerIdentites } from './comptes-suivis.mjs';
+import { lireCouverture } from './lecture-muse.mjs';
 import { fingerprint } from './etat-affaire.mjs';
 import { NOM_INITIALE, NOMBRE_ENFANTS } from './paroles-attribuees.mjs';
 import { relaisPresse, pisteId } from './pistes-a-qualifier.mjs';
@@ -75,6 +77,7 @@ function validerPublication(p) {
   return { pub: {
     permalien: permalienCanonique(permalien), compte_auteur: compte, publie_le: p.publie_le, jour_publication: jourParis(p.publie_le), date_du_fait: p.date_du_fait ?? null,
     synthese, etablissement: p.etablissement?.trim() || null, commune: p.commune?.trim() || null, source_primaire_url: p.source_primaire_url ? canonique(p.source_primaire_url) : null, provenance,
+    ...(p.lecture === undefined ? {} : { lecture: lireCouverture(p.lecture) }),
   } };
 }
 
@@ -202,7 +205,8 @@ export async function lireFichiersMuse({ jours, lire, maintenant = new Date().to
 // ---------------------------------------------------------------------
 /** Identité vérifiée = organisme daté (`verifie_le`) dont l'identité n'est pas « à confirmer » et dont la page du compte ne porte pas de réserve. Sinon : piste. */
 export const identiteVerifiee = (o, page) => Boolean(o?.verifie_le) && o.role !== 'identite_a_confirmer' && page?.identite_non_demontree !== true;
-export function indexComptes(registre) {
+/** `identites` : décisions humaines (data/comptes-suivis.json) ; elles priment sur le registre, dans les deux sens. */
+export function indexComptes(registre, identites = null, jour = new Date().toISOString().slice(0, 10)) {
   const m = new Map();
   // Comptes SUIVIS (veille, suivi.pages) et comptes seulement IDENTIFIÉS (comptes_identifies : reconnus quand Muse les signale, jamais collectés).
   for (const o of registre.organismes || []) for (const p of [...(o.suivi?.pages || []), ...(o.comptes_identifies || []).filter((c) => c.reseau === 'instagram').map((c) => ({ ...c, type: 'instagram' }))]) {
@@ -211,6 +215,7 @@ export function indexComptes(registre) {
     // un même compte déclaré par deux organismes : identité ambiguë, jamais vérifiée
     m.set(cle, m.has(cle) && m.get(cle).organisme.id !== o.id ? { ...m.get(cle), identite_verifiee: false, ambigu: true } : { organisme: o, page: p, acteur_id: o.id, identite_verifiee: identiteVerifiee(o, p) });
   }
+  if (identites) appliquerIdentites(m, identites, jour, registre.organismes || []);
   return m;
 }
 
@@ -376,7 +381,7 @@ export async function traiterPublication(pub, ctx, ports) {
       compte_url: `https://www.instagram.com/${pub.compte_auteur}/`, url: pub.permalien, publie_le: pub.jour_publication, motif: p.motif_code, destination: p.destination,
       territoire: p.territoire, hub_id: p.hub_id, classement: p.classement, extrait: p.passage,
       // Pour l'instruction (lib/contributions.mjs) : jamais écrits dans la table, jamais journalisés.
-      matiere: { permalien: pub.permalien, compte: pub.compte_auteur, synthese: pub.synthese, acteur_id: acteur?.identite_verifiee ? acteur.acteur_id : null, identite_verifiee: Boolean(acteur?.identite_verifiee) } });
+      matiere: { permalien: pub.permalien, compte: pub.compte_auteur, synthese: pub.synthese, acteur_id: acteur?.identite_verifiee ? acteur.acteur_id : null, identite_verifiee: Boolean(acteur?.identite_verifiee), nom_acteur: acteur?.identite_verifiee ? acteur.organisme.nom : null, lecture: pub.lecture ?? null } });
     sig.piste = { motif: p.motif_code, destination: p.destination, hub_id: p.hub_id || null, issue };
     if (issue === 'ecrite' || issue === 'a_blanc') return fin('PISTE_A_QUALIFIER', `${p.motif_code} ; ${p.classement} : piste écrite pour revue humaine (aucune affaire, aucune publication)`, { empreinte: empreinteReperage });
     return fin('PISTE_NON_ECRITE', `piste non écrite (${issue}) : publication laissée à réexaminer`, { definitif: false });
@@ -384,7 +389,7 @@ export async function traiterPublication(pub, ctx, ports) {
   // Le tri par motif concret laisse de côté des positions pourtant rattachables (un texte de loi suivi, un hub) : le moteur éditorial les examine.
   // Port absent (filière non active) : comportement inchangé.
   if (['POSITION_GENERALE', 'SIGNAL_AFFAIRE_POSSIBLE', 'HORS_PERIMETRE'].includes(rep.destination) && ports.examinerContribution && ports.ecrirePiste) {
-    const piste_id = pisteId(pub.permalien, empreinteReperage); const matiere = { permalien: pub.permalien, compte: pub.compte_auteur, synthese: pub.synthese, acteur_id: acteur?.identite_verifiee ? acteur.acteur_id : null, identite_verifiee: Boolean(acteur?.identite_verifiee) };
+    const piste_id = pisteId(pub.permalien, empreinteReperage); const matiere = { permalien: pub.permalien, compte: pub.compte_auteur, synthese: pub.synthese, acteur_id: acteur?.identite_verifiee ? acteur.acteur_id : null, identite_verifiee: Boolean(acteur?.identite_verifiee), nom_acteur: acteur?.identite_verifiee ? acteur.organisme.nom : null, lecture: pub.lecture ?? null };
     const base = { piste_id, emetteur: `@${pub.compte_auteur} (repéré par Muse)`, url: pub.permalien, publie_le: pub.jour_publication, motif: 'CONTRIBUTION_EDITORIALE', territoire: null };
     if (await ports.examinerContribution(base, matiere)) {
       const issue = await ports.ecrirePiste({ ...base, doc_key: cleDocument(pub.permalien), compte_url: `https://www.instagram.com/${pub.compte_auteur}/`, destination: 'THEMATIQUE', hub_id: null, classement: 'retenue par le moteur éditorial : pertinente et rattachable', extrait: cut(pub.synthese, 300), matiere });

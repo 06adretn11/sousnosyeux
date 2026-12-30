@@ -873,7 +873,7 @@ async function etapeMuseInbox() {
       const V = lu?.ok ? await import('./lib/veille-instagram.mjs') : null; const doc = V ? V.postVersDocument({ ...lu.post, url: p.matiere.permalien }) : null;
       if (doc?.ecarte) return null; // témoignage sensible : texte ni lu ni conservé
       const original = doc && String(lu.post.auteur ?? p.matiere.compte).toLowerCase() === p.matiere.compte && doc.corps;
-      return { texte: p.matiere.synthese, original: original || null, identite_verifiee: p.matiere.identite_verifiee, acteur_id: p.matiere.acteur_id };
+      return { texte: p.matiere.synthese, original: original || null, identite_verifiee: p.matiere.identite_verifiee, acteur_id: p.matiere.acteur_id, nom_acteur: p.matiere.nom_acteur, lecture: p.matiere.lecture };
     });
     return issue;
   };
@@ -886,12 +886,12 @@ async function etapeMuseInbox() {
   // Positions laissées de côté par le tri : examinées par le moteur éditorial. En simulation, seulement comptées (la piste n'est pas écrite).
   let rattrapables = 0; const mode = await modeContributions();
   const examinerContribution = mode === 'inactif' ? undefined : async (p, matiere) => {
-    try { const C = await import('./lib/contributions.mjs'); const oui = C.meriteUnePiste(C.instruire(p, { texte: matiere.synthese, identite_verifiee: matiere.identite_verifiee, acteur_id: matiere.acteur_id }, await contexteInstruction())); if (oui) rattrapables++; return oui && mode === 'actif'; }
+    try { const C = await import('./lib/contributions.mjs'); const oui = C.meriteUnePiste(C.instruire(p, { texte: matiere.synthese, identite_verifiee: matiere.identite_verifiee, acteur_id: matiere.acteur_id, nom_acteur: matiere.nom_acteur, lecture: matiere.lecture }, await contexteInstruction())); if (oui) rattrapables++; return oui && mode === 'actif'; }
     catch { return false; }
   };
   let ports = M.portsNeon({ sql, publiques, holds: holdsPour('enrichissement'), fiches: fichesMuse, dossierDe: (id) => dossierFiche(id)?.d ?? null, memoire, lireOriginal, assurerArticle, enregistrerProposition, maintenant, ecrirePiste, signalerVeille, examinerContribution });
   if (museReprise) ports = M.portsReprise(ports, memoire);
-  const ctx = { fiches: fichesMuse, parId: new Map(fichesMuse.map((f) => [f.case_id, f])), comptes: M.indexComptes(registre), dry: DRY, vusCycle: new Map(), maintenant };
+  const ctx = { fiches: fichesMuse, parId: new Map(fichesMuse.map((f) => [f.case_id, f])), comptes: M.indexComptes(registre, (await import('./lib/contributions-disque.mjs')).chargerIdentites(), maintenant.slice(0, 10)), dry: DRY, vusCycle: new Map(), maintenant };
   const signaux = await M.traiterFichiers({ enregs, ctx, ports });
   const R = M.rapportMuse({ enregs, signaux, dry: DRY });
   if (mode !== 'inactif') console.log(`  Contributions (${mode}) : ${rattrapables} position(s) générale(s) ${mode === 'actif' ? 'retenue(s) comme pistes' : 'seraient retenues comme pistes (rien écrit)'}`);

@@ -19,7 +19,7 @@ import { jetonsEtablissement } from './rapprochement-garde.mjs';
 import { admissible } from './preuve-claim.mjs';
 import { filtrer } from './capteurs.mjs';
 import { cleSignal } from './discovery-file.mjs';
-import { pertinence, rediger, outilPresente, dateLongue } from './redaction-contribution.mjs';
+import { pertinence, rediger, outilPresente, dateLongue, MOTIF_RECENSEMENT } from './redaction-contribution.mjs';
 import { CATEGORIES, QUALIFICATIONS, TITRE_SECTION, defautsContenu } from './contributions-publiees.mjs';
 
 export const VERSION_CONTRIBUTIONS = 'contributions-0.2.0';
@@ -119,7 +119,7 @@ const NATIONAL = /\b(?:senat|assemblee nationale|parlement\w*|conseil constituti
 /** Commune connue de SNY ÉCRITE comme lieu (« à Paris », « Paris 13e »). Une institution nationale citée : le lieu n'est qu'une adresse, aucun territoire. */
 export function territoireEcrit(texte, fiches) {
   const t = plat(texte); if (NATIONAL.test(t)) return null;
-  const communes = [...new Set(fiches.map((f) => String(f.commune ?? '').replace(/\s+\d+\s*(?:er|e)$/, '')))].filter((c) => c.length > 3 && new RegExp('\\b(?:a|de|d\'|en|ville de|mairie de) ?' + plat(c).replace(/[^a-z0-9' -]/g, '.') + '(?![a-z-])').test(t));
+  const communes = [...new Set(fiches.map((f) => String(f.commune ?? '').replace(/\s+\d+\s*(?:er|e)$/, '')))].filter((c) => { const n = plat(c).replace(/[^a-z0-9' -]/g, '.'); return c.length > 3 && (new RegExp('\\b(?:a|de|d\'|en|ville de|mairie de) ?' + n + '(?![a-z-])').test(t) || new RegExp('\\b' + n + ' \\d{1,2}(?:er|e)\\b').test(t)); });
   return communes.length === 1 ? communes[0] : null; // plusieurs communes : on ne choisit pas
 }
 /** Un outil mis à disposition des familles a sa place dans la page de ressources : c'est sa nature, pas une ressemblance de sujet. */
@@ -132,7 +132,7 @@ function rattachementOutil(referentiel) {
 /**
  * Instruction d'une contribution, sans réseau. Le texte source n'est PAS conservé : seul le contenu proposé l'est.
  * @param {{ piste_id:string, url:string, publie_le?:string|null, emetteur?:string, motif?:string, territoire?:string|null }} ligne
- * @param {{ texte:string, original?:string|null, original_lu?:boolean, identite_verifiee?:boolean, acteur_id?:string|null, support?:string, extrait?:boolean }} matiere
+ * @param {{ texte:string, original?:string|null, original_lu?:boolean, identite_verifiee?:boolean, acteur_id?:string|null, nom_acteur?:string|null, lecture?:object|null, support?:string, extrait?:boolean }} matiere
  *   `texte` : relevé neutre (Muse) ; `original` : légende lue à la source, pour contrôle seulement.
  */
 export function instruire(ligneBrute, matiere, { referentiel, fiches = [] }) {
@@ -142,12 +142,13 @@ export function instruire(ligneBrute, matiere, { referentiel, fiches = [] }) {
   const organisme = referentiel.organismes.find((o) => o.id === matiere.acteur_id);
   // Personne ou organisme déjà présenté dans une page publiée : son nom d'usage y est écrit. Sinon, le compte, tel quel.
   const connu = compte && referentiel.objets.flatMap((o) => o.sections).find((s) => s.niveau === 3 && plat(s.titre).replace(/[^a-z0-9]/g, '') === compte.toLowerCase().replace(/[^a-z0-9]/g, ''))?.titre;
-  const auteur = organisme?.nom ?? connu ?? (compte ? '@' + compte : String(ligne.emetteur ?? 'auteur'));
+  const auteur = organisme?.nom ?? (matiere.identite_verifiee ? matiere.nom_acteur : null) ?? connu ?? (compte ? '@' + compte : String(ligne.emetteur ?? 'auteur'));
   const institutionnel = Boolean(connu) && referentiel.objets.some((o) => o.sections.some((s) => s.titre === connu && s.parent === 'debats'));
-  const identite = Boolean(matiere.identite_verifiee || connu);
+  // Un pseudo qui ressemble au nom d'une personne présentée sur le site donne son NOM D'USAGE, jamais son identité : seule une décision humaine l'établit.
+  const identite = Boolean(matiere.identite_verifiee);
   const unites = decomposer({ texte, publie_le: ligne.publie_le, auteur, identite_verifiee: identite, original_lu: matiere.original_lu, support: matiere.support, extrait: matiere.extrait });
   const affaires = chercherAffaires(texte, fiches);
-  const p = pertinence(texte, { referentiel, unites, affaires, acteur_suivi: Boolean(organisme), affaire_possible: ligne.motif === 'AFFAIRE_POSSIBLE_HORS_CARTE' });
+  const p = pertinence(texte, { referentiel, unites, affaires, acteur_suivi: Boolean(organisme || matiere.identite_verifiee), affaire_possible: ligne.motif === 'AFFAIRE_POSSIBLE_HORS_CARTE' });
   const outil = p.pertinent && outilPresente(texte) ? rattachementOutil(referentiel) : [];
   const rattachements = [...rattachementsFiches(affaires, fiches), ...outil, ...rattacher({ texte, unites, url: ligne.url, publie_le: ligne.publie_le, acteur_id: matiere.acteur_id, auteur: ligne.emetteur, territoires: ligne.territoire ? [ligne.territoire] : [], sujet_etabli: p.pertinent }, referentiel)].filter((r, n, tous) => r.statut !== 'EXCLU' && tous.findIndex((x) => x.objet === r.objet) === n).slice(0, 6);
   const judiciaire = unites.some((u) => u.type === 'PISTE_JUDICIAIRE') || ligne.motif === 'AFFAIRE_POSSIBLE_HORS_CARTE';
@@ -157,8 +158,11 @@ export function instruire(ligneBrute, matiere, { referentiel, fiches = [] }) {
   // Une personne ou un ordre professionnel cités dans une prise de position ne désignent pas une affaire : il faut un lieu d'accueil nommé.
   const enquetable = lieuNomme && noms.some((n) => !communes.has(plat(n))) && !affaires.length;
   const r = rediger({ synthese: texte, compte, nom: auteur, publie_le: ligne.publie_le, url: ligne.url, identite_verifiee: identite, original: matiere.original ?? null, institutionnel });
+  if (p.motif === MOTIF_RECENSEMENT) r.refus.push('recensement d’établissements : aucun texte automatique'); // jamais de bouton VALIDATE
+  // Ce qui n'a pas été lu est DIT, et retient la proposition : un carrousel lu à moitié ne donne pas un texte « prêt ». Couverture inconnue : avertissement existant.
+  const manques = matiere.lecture?.couverture === 'PARTIELLE' ? matiere.lecture.manques : []; if (manques.length) r.incertitudes.push('lecture incomplète de la publication : ' + manques.join(', '));
   const i = { version: VERSION_CONTRIBUTIONS, ref: refDe(ligne.piste_id), url: ligne.url, publie_le: ligne.publie_le ?? null, auteur, identite_verifiee: identite, original_lu: Boolean(matiere.original ?? matiere.original_lu),
-    unites: unites.map(({ passage, ...u }) => u), pertinent: p.pertinent, pertinence: p.motif, contenu: r.contenu, refus: r.refus, sensible: r.sensible, incertitudes: r.incertitudes, rattachements, demarche: demarche(texte), dates: [...new Set(unites.flatMap((u) => u.dates_evenement))].sort(),
+    unites: unites.map(({ passage, ...u }) => u), pertinent: p.pertinent, pertinence: p.motif, contenu: r.contenu, refus: r.refus, sensible: r.sensible, incertitudes: r.incertitudes, ...(manques.length ? { lecture_incomplete: true } : {}), rattachements, demarche: demarche(texte), dates: [...new Set(unites.flatMap((u) => u.dates_evenement))].sort(),
     discovery: judiciaire && p.pertinent ? { requise: enquetable, affaires, noms, enquete: null, ...(enquetable ? {} : { motif: affaires.length ? 'affaire déjà connue' : 'aucun lieu d’accueil distinctif dans le texte : recherche de presse impossible' }) } : null };
   return { ...i, ...conclure(i) };
 }
@@ -173,6 +177,7 @@ export function conclure(i) {
   const couvert = i.rattachements?.[0]?.deja_couvert;
   if (couvert?.motif?.startsWith('cette publication est déjà') || (couvert && couvert.entree)) return { etat: 'TRAITEE', motif: 'déjà publiée : ' + couvert.motif + ' (' + i.rattachements[0].url + ')' };
   if (i.pertinent === false) return { etat: 'SANS_SUITE', motif: i.pertinence };
+  if (i.pertinence === MOTIF_RECENSEMENT) return { etat: 'INTERVENTION_HUMAINE', motif: 'recensement d’établissements : ouvrir l’original ; aucun établissement n’est repris sans source propre, chaque cas inconnu relève de Discovery' };
   const dest = destinationsDe(i), pret = i.contenu && !i.refus?.length;
   if (i.discovery?.requise && !i.discovery.close && !(pret && dest.length)) return { etat: 'DISCOVERY_EN_COURS', motif: i.discovery.enquete ? 'titres de presse transmis à Discovery, ou recherche à reprendre' : 'recherche de presse à faire' };
   if (i.discovery?.close) return { etat: 'INTERVENTION_HUMAINE', motif: 'recherche de presse sans décision dans le délai : piste conservée, enquête documentée' };
@@ -181,6 +186,7 @@ export function conclure(i) {
   if (i.sensible) return { etat: 'INTERVENTION_HUMAINE', motif: i.sensible };
   if (!dest.length) return { etat: 'EN_ATTENTE_DESTINATION', motif: 'contenu qualifié et prêt ; aucun contenu publié ne lui correspond par un élément vérifiable' + (i.identite_verifiee ? '' : ' ; compte à confirmer') };
   if (!i.identite_verifiee) return { etat: 'INTERVENTION_HUMAINE', motif: 'contenu prêt ; valider revient à confirmer que ce compte est bien celui de l’acteur' };
+  if (i.lecture_incomplete) return { etat: 'INTERVENTION_HUMAINE', motif: 'lecture incomplète : ouvrir l’original avant de décider' };
   return { etat: 'PROPOSITION_PRETE', motif: 'contenu attribué à un acteur identifié, destination vérifiable (' + i.pertinence + ')' };
 }
 

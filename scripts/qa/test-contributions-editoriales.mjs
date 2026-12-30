@@ -6,15 +6,17 @@
 // =====================================================================
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { construireReferentiel, textesDe } from '../lib/referentiel-editorial.mjs';
+import { construireReferentiel, textesDe, plat } from '../lib/referentiel-editorial.mjs';
 import { decomposer, datesCitees, realisation, demarche } from '../lib/unites-information.mjs';
 import { rattacher } from '../lib/rattachement-editorial.mjs';
 import * as C from '../lib/contributions.mjs';
 import * as P from '../lib/contributions-publiees.mjs';
 import { rediger } from '../lib/redaction-contribution.mjs';
-import { traiterPublication, relisible, portsReprise } from '../lib/muse-inbox.mjs';
+import { traiterPublication, indexComptes, relisible, portsReprise } from '../lib/muse-inbox.mjs';
 import { envoyerPistes } from '../lib/pistes-a-qualifier.mjs';
-import { RACINE, acces, chargerReferentiel, chargerFiches, chargerInstructions, chargerMagasin, chargerActivation } from '../lib/contributions-disque.mjs';
+import * as I from '../lib/comptes-suivis.mjs';
+import { lireCouverture, origineCitation } from '../lib/lecture-muse.mjs';
+import { RACINE, acces, chargerReferentiel, chargerFiches, chargerInstructions, chargerMagasin, chargerActivation, chargerIdentites } from '../lib/contributions-disque.mjs';
 import { sceller, lireBrouillon, controlerBrouillon } from '../lib/brouillon-article.mjs';
 import { empreinteBrouillon } from '../lib/opportunites.mjs';
 import { decoderCallback } from '../lib/telegram-clics.mjs';
@@ -122,6 +124,38 @@ verifie('saisine du Conseil constitutionnel = étape législative : aucune enqu�
 verifie('nom d’un seul mot ou « non précisé » : jamais rapproché d’un mot courant', C.chercherAffaires('Des violences volontaires, non prouvées, à Paris', fiches).length === 0 && C.chercherAffaires('À l’école Volontaires, à Paris', fiches).some((x) => x.case_id === 'POC-10'));
 const ex = fiches.find((f) => /[A-Z][a-zé]+-[A-Z]/.test(f.etablissement) && !/non nomm/i.test(f.etablissement));
 verifie('établissement et commune écrits ⇒ destination « fiche », section dédiée', C.instruire(ligne(11), { texte: `Le collectif appelle à un rassemblement le 20 décembre devant ${ex.etablissement}, à ${ex.commune.replace(/\s+\d+e$/, "")}, contre les violences faites aux enfants à l’école.`, ...SUIVI }, ctx).rattachements.some((r) => r.objet === 'fiche:' + ex.case_id && r.section.id === 'actions-publiques'));
+
+console.log('E2. IDENTITÉ DES COMPTES et matière auparavant perdue');
+{
+  const doc = chargerIdentites(), J = '2026-12-30', reg = A.lire('data/associations-watchlist.json');
+  verifie('fichier des identités conforme', I.defauts(doc).length === 0, I.defauts(doc));
+  verifie('aucune identité posée par la machine : tout « authentifié » porte une preuve suffisante, un auteur, une date, une échéance', doc.comptes.filter((c) => c.statut === 'AUTHENTIFIE').every((c) => c.valide_par && c.revoir_le > c.valide_le && c.preuves.some((p) => p.type !== 'indice')));
+  const base = { compte: 'compte_test', nom: 'Association test', nature: 'association', statut: 'A_CONFIRMER', preuves: [{ type: 'site_officiel', url: 'https://exemple.org/', lu_le: J }] }; const D = { comptes: [base] };
+  const ok = I.decider(D, { compte: 'compte_test', decision: 'AUTHENTIFIE', par: 'Éditeur', jour: J }); const idx = (d, jour = J) => indexComptes({ organismes: [] }, d, jour).get('compte_test');
+  verifie('à confirmer ⇒ inconnu du moteur ; validé ⇒ vérifié, avec son nom', idx(D) === undefined && idx(ok)?.identite_verifiee === true && idx(ok).organisme.nom === 'Association test' && D.comptes[0].statut === 'A_CONFIRMER');
+  verifie('échéance passée ⇒ de nouveau non vérifié, et signalé', idx(ok, '2027-12-31') === undefined && I.etatCompte(ok.comptes[0], '2027-12-31').etat === 'A_REVOIR' && I.aTraiter(ok, '2027-12-15').length === 1);
+  const rev = I.decider(ok, { compte: 'compte_test', decision: 'REVOQUE', par: 'Éditeur', jour: '2027-01-10', motif: 'compte renommé' });
+  verifie('révocation : non vérifié, historique complet conservé', idx(rev) === undefined && rev.comptes[0].historique.map((h) => h.vers).join() === 'AUTHENTIFIE,REVOQUE' && !rev.comptes[0].valide_par);
+  const refuse = (f) => { try { f(); return false; } catch { return true; } };
+  verifie('décision refusée : indice seul, sans auteur, refus sans motif, compte absent, révocation d’un compte jamais validé', refuse(() => I.decider({ comptes: [{ ...base, preuves: [{ type: 'indice', lu_le: J }] }] }, { compte: 'compte_test', decision: 'AUTHENTIFIE', par: 'x', jour: J })) && refuse(() => I.decider(D, { compte: 'compte_test', decision: 'AUTHENTIFIE', par: '', jour: J })) && refuse(() => I.decider(D, { compte: 'compte_test', decision: 'REFUSE', par: 'x', jour: J })) && refuse(() => I.decider(D, { compte: 'autre', decision: 'AUTHENTIFIE', par: 'x', jour: J })) && refuse(() => I.decider(D, { compte: 'compte_test', decision: 'REVOQUE', par: 'x', jour: J, motif: 'y' })));
+  verifie('la décision PRIME sur le registre : un compte révoqué n’est plus vérifié', (() => { const c = doc.comptes.find((x) => x.compte === 'metooecole'); const r = I.decider(doc, { compte: c.compte, decision: 'REVOQUE', par: 'x', jour: J, motif: 'test' }); return indexComptes(reg).get('metooecole').identite_verifiee === true && indexComptes(reg, doc, J).get('metooecole').identite_verifiee === true && indexComptes(reg, r, J).get('metooecole').identite_verifiee === false; })());
+  const inst = (texte, m = {}, n = 5) => C.instruire(ligne(n, { emetteur: '@compte_test (repéré par Muse)' }), { texte, identite_verifiee: true, nom_acteur: 'Association test', ...m }, ctx);
+  verifie('AUTHENTIFIER n’est pas CROIRE : même compte vérifié, ce qu’il dit d’un tiers ou d’une procédure reste à corroborer', decomposer({ texte: 'L’association affirme que la Ville de Paris a suspendu un animateur mis en examen.', publie_le: J, auteur: 'x', original_lu: true, identite_verifiee: true }).filter((u) => ['PISTE_JUDICIAIRE', 'INFORMATION_INSTITUTION'].includes(u.type)).every((u) => u.preuve === 'A_CORROBORER'));
+  verifie('pseudo ressemblant à un nom présenté sur le site : nom d’usage, jamais identité', (() => { const n = A.lire('data/pages-editoriales/paris.json').debats.personnes[0].nom; const i = C.instruire(ligne(5, { emetteur: '@' + plat(n).replace(/[^a-z]+/g, '_') }), { texte: 'Il demande un contrôle des animateurs dans les écoles de Paris.' }, ctx); return i.auteur === n && i.identite_verifiee === false && i.etat === 'INTERVENTION_HUMAINE'; })());
+  const carte = inst('Selon @compte_test, une cartographie des enquêtes et signalements recense des écoles maternelles de Paris, avec des établissements nommés.');
+  verifie('RECENSEMENT : lecture humaine, jamais écarté, jamais de VALIDATE', carte.etat === 'INTERVENTION_HUMAINE' && /Discovery/.test(carte.motif) && C.propositionsDe(carte).every((p) => !C.boutonsArbitrage(p).inline_keyboard[0].some((b) => /VALIDATE/.test(b.text))), carte.motif);
+  const livret = inst('Selon @compte_test, l’association met à disposition des livrets adaptés aux enfants pour les aider à mettre des mots sur ce qu’ils vivent.');
+  verifie('OUTIL d’un acteur suivi : page de ressources, même sans le mot « violence »', livret.etat === 'PROPOSITION_PRETE' && C.destinationsDe(livret)[0].objet === 'page:ressources-parents', livret.motif);
+  const vote = inst('Selon @compte_test, le Parlement a voté l’imprescriptibilité des viols commis sur des mineurs ; l’association salue cette avancée.');
+  verifie('disposition votée, loi non nommée : rattachée à la bonne loi, à vérifier', C.destinationsDe(vote)[0]?.objet === LOI && C.destinationsDe(vote)[0].limites.some((x) => /vérifier/.test(x)), vote.rattachements);
+  verifie('interventions accomplies et interpellation de candidats : conservées', [inst('Selon @compte_test, ses interventions de prévention des violences dans l’Eure, au centre de loisirs, ont sensibilisé des enfants.'), inst('Selon @compte_test, un auteur interroge les candidats à l’élection présidentielle sur le Pacte Citoyen de l’association.')].every((i) => i.etat === 'EN_ATTENTE_DESTINATION'));
+  const lu = lireCouverture({ support: 'mixte', legende: { texte: 'Une légende.' }, visuels: { total: 2, lus: 2, textes: [{ rang: 2, texte: 'Nous demandons un contrôle annuel.' }] }, audio: { parole: true, transcription: 'Il faut écouter les enfants dans les écoles.' } });
+  verifie('LECTURE complète, partielle, inconnue', lu.couverture === 'COMPLETE' && lireCouverture({ support: 'carrousel', legende: { presente: false }, visuels: { total: 8, lus: 3 } }).manques.join() === '3 visuel(s) lu(s) sur 8' && lireCouverture({ support: 'video', legende: { texte: 'x' } }).manques.join() === 'son non écouté' && lireCouverture({ support: 'video', legende: { texte: 'x' }, audio: { parole: false } }).couverture === 'COMPLETE' && [undefined, null, 'x', [], { support: 'autre' }, { support: 'carrousel', visuels: { total: 2, lus: 5 } }].every((x) => lireCouverture(x).couverture === 'INCONNUE'));
+  verifie('citation : origine donnée seulement si elle est retrouvée mot pour mot', origineCitation('Nous demandons un contrôle annuel', lu) === 'visuel 2' && origineCitation('il faut écouter les enfants', lu) === 'son' && origineCitation('nous exigeons un contrôle annuel', lu) === null);
+  const S2 = 'Selon @compte_test, l’association demande un contrôle des animateurs dans les écoles de Paris.'; const part = lireCouverture({ support: 'carrousel', legende: { texte: 'x' }, visuels: { total: 8, lus: 3 } });
+  verifie('lecture PARTIELLE : jamais « prête », et le manque est dit dans le message', inst(S2).etat === 'PROPOSITION_PRETE' && inst(S2, { lecture: lu }).etat === 'PROPOSITION_PRETE' && inst(S2, { lecture: part }).etat === 'INTERVENTION_HUMAINE' && C.messageArbitrage(C.propositionsDe(inst(S2, { lecture: part }))[0]).includes('3 visuel(s) lu(s) sur 8'));
+  verifie('« vacances scolaires » n’est pas un lieu d’accueil ; vote relaté sans parole propre : motif exact', inst('Selon @compte_test, les vacances scolaires et les fêtes sont difficiles pour les victimes d’inceste ; l’association rappelle qu’elles n’ont aucune obligation.').etat === 'SANS_SUITE' && /suivi législatif/.test(inst('Selon @compte_test, le projet de loi relatif à la protection des enfants est définitivement adopté.').motif));
+}
 
 console.log('F. ACTIVATION, ARBITRAGE et CYCLE DE VIE (base simulée, atomicité comprise)');
 function base(lignes) {
