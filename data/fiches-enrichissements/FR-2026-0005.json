@@ -1,8 +1,8 @@
 {
   "case_id": "FR-2026-0005",
   "base_hash": "8c6c1329726519ea",
-  "redige_le": "2026-12-29",
-  "motif": "Typage : l’étape du 24/11/2026 rapporte une remise en liberté (décision de justice), pas une mise en examen — statut judiciaire inchangé.",
+  "redige_le": "2026-12-30",
+  "motif": "Typage : l’étape du 24/11/2026 rapporte une remise en liberté (décision de justice), pas une mise en examen. Ajouts attribués : sommation interpellative du 13/11 et réponse de la Ville (franceinfo avec AFP, 14/11, source rattachée par GO-044), compte rendu de l’enquête de l’IGVP et plannings erronés (même article), communiqué de l’avocat de la famille plaignante (BFMTV, 15/04). Statut judiciaire inchangé.",
   "revision": {
     "remplacer_etapes": [
       {
@@ -50,5 +50,59 @@
         "justification": "Le texte approuvé (Actu.fr) dit « sept mois après sa mise en examen … a été remis en liberté sous bracelet électronique le mardi 24 novembre par la justice » : l’acte daté du 24/11 est la remise en liberté. Le modèle n’a pas de type « remise en liberté » ; « decision » est le type admis le plus proche (même type que l’étape de la chambre de l’instruction). Texte, date, source et statut inchangés."
       }
     ]
-  }
+  },
+  "deroule_presse": [
+    {
+      "date": "2026-11-13",
+      "date_nature": "evenement",
+      "type": "fait_rapporte",
+      "acteur": "famille plaignante",
+      "texte": "Selon franceinfo, qui cite l’AFP, des parents d’élèves de l’école maternelle Saint-Dominique ont engagé le vendredi 13 novembre une « sommation interpellative » pour que la Ville de Paris leur fournisse les plannings des animateurs, a annoncé leur avocate ; face au « refus constaté par huissier » de la Direction des affaires scolaires, la famille annonce une plainte pour « entrave à la justice ».",
+      "source": {
+        "url": "https://www.franceinfo.fr/societe/education/violences-dans-le-periscolaire/periscolaire-a-paris-une-famille-de-l-ecole-saint-dominique-somme-la-mairie-de-fournir-les-plannings-des-animateurs_8282189.html",
+        "acces": "libre",
+        "media": "franceinfo",
+        "publie_le": "2026-11-14"
+      }
+    },
+    {
+      "date": null,
+      "date_nature": "article",
+      "type": "fait_rapporte",
+      "acteur": "Ville de Paris",
+      "texte": "Selon franceinfo, la Ville de Paris a indiqué à l’AFP que « les réquisitions de police portent sur 14 agents » de l’établissement, que « l’ensemble des éléments demandés a été transmis aux enquêteurs » et qu’elle « s’est également engagée à transmettre aux familles les plannings vérifiés, la semaine prochaine ».",
+      "source": {
+        "url": "https://www.franceinfo.fr/societe/education/violences-dans-le-periscolaire/periscolaire-a-paris-une-famille-de-l-ecole-saint-dominique-somme-la-mairie-de-fournir-les-plannings-des-animateurs_8282189.html",
+        "acces": "libre",
+        "media": "franceinfo",
+        "publie_le": "2026-11-14"
+      }
+    },
+    {
+      "date": null,
+      "date_nature": "article",
+      "type": "fait_rapporte",
+      "acteur": "Ville de Paris",
+      "texte": "Selon franceinfo, la Ville de Paris a rendu compte début novembre aux parents de l’école d’une enquête diligentée par l’Inspection générale de la ville (IGVP) ; lors de cette réunion, selon le collectif de parents Les petits héros de Saint-Do, la Direction des affaires scolaires « a reconnu elle-même que les premiers plannings transmis aux familles comportaient de nombreuses erreurs ».",
+      "source": {
+        "url": "https://www.franceinfo.fr/societe/education/violences-dans-le-periscolaire/periscolaire-a-paris-une-famille-de-l-ecole-saint-dominique-somme-la-mairie-de-fournir-les-plannings-des-animateurs_8282189.html",
+        "acces": "libre",
+        "media": "franceinfo",
+        "publie_le": "2026-11-14"
+      }
+    },
+    {
+      "date": null,
+      "date_nature": "article",
+      "type": "fait_rapporte",
+      "acteur": "avocat de la famille plaignante",
+      "texte": "Selon BFMTV, l’avocat de la famille qui a porté plainte contre l’émission Cash Investigation précise dans un communiqué que « plusieurs enfants ont révélé avoir subi des viols et des agressions sexuelles commis entre le tournage et la diffusion de l’émission », et dénonce « un délit d’autant plus grave qu’un signalement aurait permis de protéger » ces victimes. L’équipe de l’émission et sa société de production ont réfuté auprès de l’AFP des accusations « inexactes et mensongères ».",
+      "source": {
+        "url": "https://www.bfmtv.com/police-justice/periscolaire-parisien-des-parents-portent-plainte-contre-cash-investigation-pour-non-denonciation-de-mauvais-traitements_AN-202604150598.html",
+        "acces": "libre",
+        "media": "BFMTV",
+        "publie_le": "2026-04-15"
+      }
+    }
+  ]
 }
