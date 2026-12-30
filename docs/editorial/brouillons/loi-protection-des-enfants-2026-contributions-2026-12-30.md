@@ -1,17 +1,17 @@
 ---
-statut: brouillon — NON PUBLIÉ ; la version servie reste 84049452bd13cda3 tant que celle-ci n'a pas de GO
+statut: brouillon — NON PUBLIÉ ; la version servie reste 84049452bd13cda3 tant que celle-ci n’a pas de GO
 nature: article
 sujet: lois-protection-des-enfants-2026
 opportunite: df557b17591135ef
 proposition: 1eaad9be
 version: 5
 redige_le: 2026-12-30
-remplace: 84049452bd13cda3 (version servie depuis le 29/12/2026), 5bd8032aa69967bc (version servie depuis le 20/12/2026), fff7aaeaa56ea5be (citation 112-2 resourcée, fusionnée sur main, PR 236), b3e1e2ab30eff5b0 (revue ciblée, PR 235), fe9ad95a91a75068 (PR 234), c22acd72403e60e9 (v2, non fusionnée), a5c7f0f7939b0862 (NO GO éditorial du 19/12/2026)
-version_publique: 84049452bd13cda3 — servie depuis docs/editorial/publies/loi-protection-des-enfants-2026/84049452bd13cda3.md (mise en ligne 2026-12-29)
+remplace: 84049452bd13cda3, 5bd8032aa69967bc (version servie depuis le 20/12/2026), fff7aaeaa56ea5be (citation 112-2 resourcée, fusionnée sur main, PR 236), b3e1e2ab30eff5b0 (revue ciblée, PR 235), fe9ad95a91a75068 (PR 234), c22acd72403e60e9 (v2, non fusionnée), a5c7f0f7939b0862 (NO GO éditorial du 19/12/2026)
+version_publique: 5bd8032aa69967bc — servie depuis docs/editorial/publies/loi-protection-des-enfants-2026/5bd8032aa69967bc.md (mise en ligne 2026-12-20) ; fff7aaeaa56ea5be historisée
 matrice: docs/editorial/matrices/lois-protection-des-enfants-2026.md
 recherche_reactions_le: 2026-12-19
 blocs_promis: L'essentiel en 30 secondes | Ce qui va changer dans le quotidien des enfants | Ce qui va changer pour les victimes et leurs familles | Les mesures encore en discussion | Les réactions des associations et collectifs | Les prochaines échéances que SousNosYeux suivra
-empreinte_brouillon: cb8abf09a151da1e
+empreinte_brouillon: 596a9e6df9cf09a3
 go_publication: requis sur CETTE empreinte, calculée sur tout le texte sous cet en-tête — toute modification exige un nouveau GO
 ---
 # Protection des enfants : ce qui va changer dans les écoles, les crèches et le périscolaire
@@ -103,7 +103,7 @@ Les positions ci-dessous sont celles de leurs auteurs, pas des faits établis. N
 
 - **CNAPE, UNICEF France et GEPSo**, communiqué commun du 18 décembre 2026, après le vote du Sénat. Les trois organisations regrettent que la loi « ne soit pas à la hauteur de la refondation promise ». Elles saluent l'élargissement du contrôle d'honorabilité à l'ensemble des professionnels et bénévoles, mais regrettent l'absence de financement supplémentaire et de réponse sur la gouvernance ou l'attractivité des métiers. Leur périmètre est la protection de l'enfance au sens large (aide sociale à l'enfance), plus que l'école ou le périscolaire. [Communiqué de la CNAPE](https://www.cnape.fr/la-cnape-unicef-france-et-le-gepso-reagissent-a-ladoption-de-la-loi-relative-a-la-protection-des-enfants/)
 - **UNICEF France**, déclaration de sa présidente Adeline Hazan, 9 décembre 2026, après le vote de l'Assemblée nationale. Elle salue comme « une avancée majeure » l'élargissement du contrôle d'honorabilité. Elle regrette que l'imprescriptibilité ait été limitée aux crimes sexuels sur mineurs, alors que l'Assemblée voulait l'étendre aux autres crimes sur enfants. [Déclaration d'UNICEF France](https://www.unicef.fr/article/protection-de-lenfance-la-refondation-promise-naura-pas-lieu/)
-- **Mouv'Enfants**, association. Le 14 décembre 2026, avant le vote définitif du Sénat, elle a appelé sur son compte Instagram à réunir soixante députés ou soixante sénateurs pour saisir le Conseil constitutionnel de la loi. Elle annonçait aussi un rassemblement devant le Sénat le 16 décembre ; nous n'avons pas trouvé de source confirmant qu'il a eu lieu. Aucun lien n'est établi entre cet appel et la saisine annoncée par le Sénat le 28 décembre. [Publication de Mouv'Enfants](https://www.instagram.com/p/Dg7wFz-jRfk/)
+- **Mouv’Enfants**, publication du 14 décembre 2026. Avant le vote définitif du Sénat, l’association a appelé sur son compte Instagram à réunir soixante députés ou soixante sénateurs pour saisir le Conseil constitutionnel de la loi. Elle annonçait aussi un rassemblement devant le Sénat le 16 décembre. Nous n’avons pas trouvé de source indiquant si ce rassemblement a eu lieu, ni de lien entre cet appel et la saisine annoncée par le Sénat le 28 décembre. [Instagram — Mouv’Enfants](https://www.instagram.com/p/Dg7wFz-jRfk/)
 
 ### Témoignages de collectifs
 
@@ -126,7 +126,7 @@ Les positions ci-dessous sont celles de leurs auteurs, pas des faits établis. N
 
 ## Historique des mises à jour
 
-- **30 décembre 2026** : appel de l'association Mouv'Enfants à saisir le Conseil constitutionnel ajouté aux réactions. Le contenu des mesures votées n'a pas changé.
+- **30 décembre 2026** : appel à saisir le Conseil constitutionnel (Mouv’Enfants) ajouté à la section « Réactions d'associations ».
 - **29 décembre 2026** : saisine du Conseil constitutionnel ajoutée. Le contenu des mesures votées n'a pas changé.
 - **19 décembre 2026** : première publication, après l'adoption définitive de la loi par le Sénat (17 décembre 2026).
 
@@ -155,6 +155,6 @@ Les positions ci-dessous sont celles de leurs auteurs, pas des faits établis. N
 - CNCDH, avis du 10 novembre 2026 : https://www.cncdh.fr/publications/avis-sur-la-proposition-de-loi-integrale-contre-les-violences-sexuelles-et-sexistes
 - CNAPE, UNICEF France, GEPSo, 18 décembre 2026 : https://www.cnape.fr/la-cnape-unicef-france-et-le-gepso-reagissent-a-ladoption-de-la-loi-relative-a-la-protection-des-enfants/
 - UNICEF France, 9 décembre 2026 : https://www.unicef.fr/article/protection-de-lenfance-la-refondation-promise-naura-pas-lieu/
-- Mouv'Enfants, 14 décembre 2026 : https://www.instagram.com/p/Dg7wFz-jRfk/
 - franceinfo, 9 décembre 2026 : https://www.franceinfo.fr/societe/enfance-et-adolescence/un-jour-historique-salue-le-mouvement-be-brave-france-apres-le-vote-de-l-imprescriptibilite-des-crimes-sexuels-sur-mineurs_8322147.html
 - RMC, 18 décembre 2026 : https://rmc.bfmtv.com/actualites/societe/elisabeth-guthmann-cofondatrice-du-collectif-sos-periscolaire-les-affaires-continuent-on-constate-que-des-dysfonctionnements-majeurs-persistent_AV-202612180628.html
+- Instagram — Mouv’Enfants, 14 décembre 2026 : https://www.instagram.com/p/Dg7wFz-jRfk/

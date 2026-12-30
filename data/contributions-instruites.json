@@ -2,10 +2,11 @@
   "_meta": {
     "role": "Instructions éditoriales RÉDIGÉES de contributions (Muse, comptes suivis) : proposition argumentée soumise à l’éditeur par Telegram (scripts/lib/contributions.mjs). Lu par telegram-v0 (notifier) et par le rapport du lundi.",
     "regles": [
-      "Une instruction n’est jamais une autorisation de publication : le contenu ne change que par son circuit (version d’article et GO, PR, GO de hub).",
+      "Une instruction n’est jamais une autorisation de publication : VALIDATE retient un texte, la fusion d’une PR le publie ; un article exige en plus un GO sur son empreinte.",
       "Dépôt public : aucun texte de l’archive Muse, aucun nom de personne mise en cause, aucun nombre d’enfants.",
-      "La fusion d’une instruction « prête » déclenche UN message d’arbitrage au passage suivant ; la modifier (proposition ou destination) en déclenche un nouveau.",
-      "« doublons » : références de la même information, regroupées sur un seul message et une seule décision."
+      "Filière active : une instruction prête déclenche UNE proposition par destination ; la modifier en crée une nouvelle version et périme l’ancienne.",
+      "« doublons » : références du même événement, regroupées dans une seule entrée.",
+      "Une annonce, un projet ou une demande se publient comme tels : l’absence de réalisation ou de presse n’est pas un motif de retenue."
     ]
   },
   "contributions": [
@@ -14,12 +15,44 @@
       "auteur": "Les Petits Parisiens (@lespetitsparisiensassociation)",
       "instruite_le": "2026-12-30",
       "etat": "INTERVENTION_HUMAINE",
-      "motif": "texte prêt ; il reste à confirmer que ce compte est bien celui de l’association",
-      "recommandation": "REVIEW",
-      "proposition": {
-        "resume": "Ajouter, attribuée à l’association, sa participation à l’Observatoire parisien du périscolaire, et rendre public son portrait, aujourd’hui masqué.",
-        "texte": "Sur son compte Instagram, l’association indique le 15 décembre avoir participé au premier Observatoire parisien du périscolaire. Le visuel qu’elle publie date cette réunion du 1er décembre 2026 et mentionne la direction des affaires scolaires. La Ville avait annoncé cet observatoire le 4 décembre ; sa composition, ses missions et ses éventuelles décisions ne sont pas documentées à ce jour."
+      "motif": "texte prêt ; valider revient à confirmer que ce compte est bien celui de l’association",
+      "identite_verifiee": false,
+      "pertinent": true,
+      "contenu": {
+        "titre": "Participation déclarée au premier Observatoire parisien du périscolaire",
+        "categorie": "DEMARCHE",
+        "qualification": "DECLARE",
+        "acteur": {
+          "nom": "Les Petits Parisiens"
+        },
+        "evenement_le": "2026-12-01",
+        "publie_le": "2026-12-15",
+        "texte": "Sur son compte Instagram, l’association indique avoir participé au premier Observatoire parisien du périscolaire. Le visuel qu’elle publie date cette réunion du 1er décembre 2026 et mentionne la direction des affaires scolaires de la Ville.",
+        "precisions": [
+          "La Ville de Paris a présenté cet observatoire publiquement le 4 décembre. Ses conclusions éventuelles ne sont pas documentées à ce jour."
+        ],
+        "sources": [
+          {
+            "media": "Instagram — Les Petits Parisiens",
+            "url": "https://www.instagram.com/p/Dg_FOojEeeo/",
+            "publie_le": "2026-12-15",
+            "nature": "acteur"
+          },
+          {
+            "media": "France 3 Paris Île-de-France",
+            "url": "https://france3-regions.franceinfo.fr/paris-ile-de-france/periscolaire-parisien-controles-renforces-transparence-vis-a-vis-des-familles-face-a-l-ampleur-du-scandale-emmanuel-gregoire-defend-son-plan-de-refondation-3461180.html",
+            "publie_le": "2026-12-04",
+            "nature": "independante"
+          }
+        ]
       },
+      "refus": [],
+      "sensible": null,
+      "incertitudes": [
+        "compte : le nom, le sujet et la régularité concordent, mais ni site officiel ni tiers identifié n’y renvoie (3 recherches ; profil fermé sans connexion)",
+        "établi : l’existence de l’observatoire (annonce de la Ville). Déclaré par l’association : la réunion du 1er décembre et sa participation",
+        "ne pas confondre avec observatoireduperiscolaire.org, initiative citoyenne indépendante"
+      ],
       "rattachements": [
         {
           "objet": "page:paris",
@@ -33,61 +66,114 @@
           "elements": [
             {
               "dimension": "territoire",
-              "valeur": "Paris",
-              "force": "EXACT"
+              "valeur": "paris",
+              "force": "VERIFIABLE"
             },
             {
               "dimension": "institution",
-              "valeur": "direction des affaires scolaires",
-              "force": "EXACT"
+              "valeur": "Ville de Paris",
+              "force": "VERIFIABLE"
             },
             {
-              "dimension": "dispositif",
-              "valeur": "Observatoire du périscolaire, déjà cité dans la page",
-              "force": "EXACT"
+              "dimension": "institution",
+              "valeur": "Direction des affaires scolaires (Paris)",
+              "force": "VERIFIABLE"
             },
             {
-              "dimension": "acteur",
-              "valeur": "Les Petits Parisiens, portrait existant masqué",
-              "force": "EXACT"
+              "dimension": "thématique",
+              "valeur": "périscolaire",
+              "force": "RESSEMBLANCE"
+            },
+            {
+              "dimension": "thématique",
+              "valeur": "observation et évaluation des politiques publiques",
+              "force": "RESSEMBLANCE"
             }
           ],
           "limites": [],
-          "circuit": "PR sur data/pages-editoriales/paris.json (la fusion vaut mise en ligne)"
-        }
-      ],
-      "limites": [
-        "Identité du compte non vérifiée au registre",
-        "Aucune source institutionnelle ne confirme la date du 1er décembre, antérieure à l’annonce publique du 4",
-        "Une participation n’établit ni décision ni résultat",
-        "À ne pas confondre avec observatoireduperiscolaire.org, initiative citoyenne indépendante"
-      ],
-      "sources": [
-        {
-          "media": "France 3 Paris Île-de-France",
-          "url": "https://france3-regions.franceinfo.fr/paris-ile-de-france/periscolaire-parisien-controles-renforces-transparence-vis-a-vis-des-familles-face-a-l-ampleur-du-scandale-emmanuel-gregoire-defend-son-plan-de-refondation-3461180.html",
-          "date": "2026-12-04"
+          "deja_couvert": null,
+          "circuit": "modification de data/pages-editoriales, relue en PR : la fusion vaut GO"
         },
         {
-          "media": "ICI Paris Île-de-France",
-          "url": "https://www.ici.fr/ile-de-france/paris-75/paris/periscolaire-a-paris-108-animateurs-suspendus-cette-annee-pour-suspicions-de-violences-sexuelles-9689690",
-          "date": "2026-12-04"
+          "objet": "dossier:paris-11e",
+          "url": "/territoires/paris/periscolaire/",
+          "titre": "Violences dans le périscolaire parisien : quelles réponses institutionnelles ?",
+          "section": {
+            "id": "mobilisations-des-familles-et-des-collectifs",
+            "titre": "Mobilisations des familles et des collectifs"
+          },
+          "statut": "SUGGERE",
+          "elements": [
+            {
+              "dimension": "territoire",
+              "valeur": "paris",
+              "force": "VERIFIABLE"
+            },
+            {
+              "dimension": "institution",
+              "valeur": "Ville de Paris",
+              "force": "VERIFIABLE"
+            },
+            {
+              "dimension": "institution",
+              "valeur": "Direction des affaires scolaires (Paris)",
+              "force": "VERIFIABLE"
+            },
+            {
+              "dimension": "thématique",
+              "valeur": "périscolaire",
+              "force": "RESSEMBLANCE"
+            },
+            {
+              "dimension": "thématique",
+              "valeur": "observation et évaluation des politiques publiques",
+              "force": "RESSEMBLANCE"
+            }
+          ],
+          "limites": [],
+          "deja_couvert": null,
+          "circuit": "passage relu puis approuvé (instruction-dossier), ou PR"
         }
       ],
-      "doublons": []
+      "discovery": null,
+      "doublons": [],
+      "prochaine_action": "Adrien : confirmer le compte (réponse de l’association, ou lien depuis un canal officiel)"
     },
     {
       "ref": "59f30583",
       "auteur": "Mouv’Enfants (@mouv_enfants)",
       "instruite_le": "2026-12-30",
       "etat": "PROPOSITION_PRETE",
-      "demarche": "APPEL_A_SAISIR",
-      "motif": "même loi vérifiée, auteur identifié au registre, brouillon d’article prêt",
-      "recommandation": "VALIDATE",
-      "proposition": {
-        "resume": "Ajouter à l’article sur la loi l’appel de Mouv’Enfants à saisir le Conseil constitutionnel, sans le relier à la saisine du 28 décembre. Brouillon : docs/editorial/brouillons/loi-protection-des-enfants-2026-mobilisations.md.",
-        "texte": "Mouv’Enfants. Le 14 décembre 2026, avant le vote définitif du Sénat, l’association a appelé sur son compte Instagram à réunir soixante députés ou soixante sénateurs pour saisir le Conseil constitutionnel. Elle annonçait aussi un rassemblement devant le Sénat le 16 décembre ; nous n’avons pas trouvé de source confirmant qu’il a eu lieu. Aucun lien n’est établi entre cet appel et la saisine annoncée par le Sénat le 28 décembre."
+      "motif": "appel attribué à un acteur du registre ; même loi, vérifiée par son numéro",
+      "identite_verifiee": true,
+      "pertinent": true,
+      "contenu": {
+        "titre": "Appel à saisir le Conseil constitutionnel",
+        "categorie": "MOBILISATION",
+        "qualification": "ANNONCE",
+        "acteur": {
+          "nom": "Mouv’Enfants"
+        },
+        "evenement_le": null,
+        "publie_le": "2026-12-14",
+        "texte": "Avant le vote définitif du Sénat, l’association a appelé sur son compte Instagram à réunir soixante députés ou soixante sénateurs pour saisir le Conseil constitutionnel de la loi. Elle annonçait aussi un rassemblement devant le Sénat le 16 décembre.",
+        "precisions": [
+          "Nous n’avons pas trouvé de source indiquant si ce rassemblement a eu lieu, ni de lien entre cet appel et la saisine annoncée par le Sénat le 28 décembre."
+        ],
+        "sources": [
+          {
+            "media": "Instagram — Mouv’Enfants",
+            "url": "https://www.instagram.com/p/Dg7wFz-jRfk/",
+            "publie_le": "2026-12-14",
+            "nature": "acteur"
+          }
+        ]
       },
+      "refus": [],
+      "sensible": null,
+      "incertitudes": [
+        "un appel à saisir n’est pas une saisine"
+      ],
       "rattachements": [
         {
           "objet": "article:loi-protection-des-enfants-2026",
@@ -95,54 +181,68 @@
           "titre": "Protection des enfants : ce qui va changer dans les écoles, les crèches et le périscolaire",
           "section": {
             "id": "reactions-d-associations",
-            "titre": "Réactions d’associations"
+            "titre": "Réactions d'associations"
           },
           "statut": "VERIFIE",
           "elements": [
             {
               "dimension": "texte législatif",
-              "valeur": "loi relative à la protection des enfants (pjl25-911)",
-              "force": "EXACT"
+              "valeur": "pjl25-911 — intitulé approchant (2 mot(s) distinctif(s) commun(s))",
+              "force": "RESSEMBLANCE"
             },
             {
               "dimension": "institution",
               "valeur": "Conseil constitutionnel",
-              "force": "EXACT"
+              "force": "VERIFIABLE"
             },
             {
-              "dimension": "démarche",
-              "valeur": "saisine par soixante parlementaires",
-              "force": "EXACT"
+              "dimension": "institution",
+              "valeur": "Sénat",
+              "force": "VERIFIABLE"
+            },
+            {
+              "dimension": "institution",
+              "valeur": "Assemblée nationale",
+              "force": "VERIFIABLE"
+            },
+            {
+              "dimension": "thématique",
+              "valeur": "réforme législative",
+              "force": "RESSEMBLANCE"
+            },
+            {
+              "dimension": "thématique",
+              "valeur": "mobilisations et demandes des associations",
+              "force": "RESSEMBLANCE"
             }
           ],
-          "limites": [],
-          "circuit": "nouvelle version de l’article, avec ton GO sur son empreinte"
+          "limites": [
+            "texte de loi nommé de façon approchante : vérifier qu’il s’agit bien du dossier pjl25-911"
+          ],
+          "deja_couvert": null,
+          "circuit": "nouvelle version du brouillon, puis GO sur sa nouvelle empreinte"
         }
       ],
-      "limites": [
-        "Appel à saisir : ce n’est pas une saisine",
-        "Tenue du rassemblement du 16 décembre non confirmée",
-        "Aucune causalité établie avec la saisine par plus de soixante députés"
-      ],
-      "sources": [
-        {
-          "media": "Sénat",
-          "url": "https://www.senat.fr/dossier-legislatif/pjl25-911.html",
-          "date": "2026-12-28"
-        }
-      ],
-      "doublons": []
+      "discovery": null,
+      "doublons": [],
+      "prochaine_action": "VALIDATE, puis GO sur l’empreinte de la nouvelle version de l’article"
     },
     {
       "ref": "5875689d",
       "auteur": "Innocence en Danger (@innocenceendangerofficial)",
       "instruite_le": "2026-12-30",
       "etat": "DISCOVERY_EN_COURS",
-      "motif": "aucune affaire SousNosYeux ne correspond ; les articles de presse sont transmis à Discovery, qui proposera l’affaire",
-      "recommandation": null,
-      "proposition": {
-        "resume": "Nouvelle affaire possible : établissement et village d’enfants de Riaumont, à Liévin (Pas-de-Calais). Procès pour violences volontaires renvoyé en juin 2027, donc non tenu."
-      },
+      "motif": "aucune affaire SousNosYeux ne correspond ; trois articles transmis à Discovery, qui proposera l’affaire",
+      "identite_verifiee": true,
+      "pertinent": true,
+      "contenu": null,
+      "refus": [],
+      "sensible": null,
+      "incertitudes": [
+        "le renvoi du procès est établi par la presse, pas par la publication",
+        "la constitution de partie civile de l’association n’est pas confirmée par la presse lue",
+        "procédures à ne pas fusionner : ce procès, la condamnation frappée d’appel d’un ancien responsable, deux informations judiciaires ouvertes"
+      ],
       "rattachements": [],
       "discovery": {
         "requise": true,
@@ -183,52 +283,164 @@
         },
         "close": false
       },
-      "limites": [
-        "Le renvoi du procès est établi par la presse, pas par la publication",
-        "La constitution de partie civile de l’association n’est pas confirmée par la presse lue",
-        "Procédures distinctes à ne pas fusionner : celle-ci, la condamnation frappée d’appel d’un ancien responsable, et deux informations judiciaires ouvertes"
-      ],
-      "sources": [
-        {
-          "media": "ICI",
-          "url": "https://www.ici.fr/hauts-de-france/pas-de-calais-62/bethune/le-proces-des-religieux-du-village-de-riaumont-renvoye-a-juin-2027-9506617",
-          "date": "2026-12-14"
-        }
-      ],
-      "doublons": []
+      "doublons": [],
+      "prochaine_action": "Discovery qualifie ; retour à l’éditeur au plus tard sous 21 jours"
     },
     {
       "ref": "393befae",
       "auteur": "David Koubbi, avocat (@davidkoubbi)",
       "instruite_le": "2026-12-30",
-      "etat": "INTERVENTION_HUMAINE",
-      "motif": "projet annoncé, non créé : rien à publier aujourd’hui ; matière conservée pour une éventuelle page nationale",
-      "recommandation": "REVIEW",
-      "proposition": {
-        "resume": "Ne rien publier maintenant. Reprendre le dossier si l’observatoire indépendant du traitement judiciaire des violences sexuelles sur mineurs est effectivement créé.",
-        "sans_validation": true
+      "etat": "EN_ATTENTE_DESTINATION",
+      "motif": "annonce documentée et prête ; aucun contenu publié ne traite du traitement judiciaire au plan national",
+      "identite_verifiee": true,
+      "pertinent": true,
+      "contenu": {
+        "titre": "Projet d’observatoire du traitement judiciaire des violences sexuelles sur mineurs",
+        "categorie": "PROJET",
+        "qualification": "ANNONCE",
+        "acteur": {
+          "nom": "David Koubbi, avocat"
+        },
+        "evenement_le": null,
+        "publie_le": "2026-12-13",
+        "texte": "Dans un extrait d’entretien publié sur son compte Instagram, l’avocat annonce vouloir créer, avec l’avocate Virginie Ricaud, un observatoire indépendant du traitement judiciaire des violences sexuelles sur mineurs. Il dit souhaiter l’appui du conseil de l’Ordre.",
+        "precisions": [
+          "Il s’agit d’un projet : aucune création ni décision de l’Ordre n’a été trouvée au 30 décembre 2026."
+        ],
+        "sources": [
+          {
+            "media": "Instagram — David Koubbi",
+            "url": "https://www.instagram.com/reel/Dg5nqDsIRIp/",
+            "publie_le": "2026-12-13",
+            "nature": "acteur"
+          },
+          {
+            "media": "Instagram — David Koubbi",
+            "url": "https://www.instagram.com/reel/DhBcqpdBOyF/",
+            "publie_le": "2026-12-16",
+            "nature": "acteur"
+          },
+          {
+            "media": "Village de la Justice",
+            "url": "https://www.village-justice.com/articles/proteger-les-enfants-barreau-paris-peut-porter-les-solutions,60523.html",
+            "publie_le": "2026-12-07",
+            "nature": "acteur"
+          }
+        ]
       },
-      "rattachements": [],
-      "limites": [
-        "Intention annoncée : l’observatoire n’existe pas",
-        "Le soutien de l’Ordre des avocats est un souhait, aucune décision trouvée",
-        "Entretien complet non retrouvé : l’extrait est monté et tronqué",
-        "Portée nationale : Paris et Bétharram ne sont cités qu’en exemples, donc pas de rattachement au hub Paris"
+      "refus": [],
+      "sensible": null,
+      "incertitudes": [
+        "son de la vidéo non transcrit : le texte suit la légende et la tribune écrite, il ne cite aucun propos oral",
+        "Paris et Bétharram ne sont que des exemples : pas de rattachement au hub Paris"
       ],
-      "sources": [],
-      "doublons": []
+      "rattachements": [
+        {
+          "objet": "article:apres-plainte-violences-enfant",
+          "url": "/articles/apres-plainte-violences-enfant/",
+          "titre": "Violences sur un enfant : que se passe-t-il après une plainte ou un signalement ?",
+          "section": null,
+          "statut": "SUGGERE",
+          "elements": [
+            {
+              "dimension": "thématique",
+              "valeur": "périscolaire",
+              "force": "RESSEMBLANCE"
+            },
+            {
+              "dimension": "thématique",
+              "valeur": "traitement judiciaire des violences sexuelles",
+              "force": "RESSEMBLANCE"
+            }
+          ],
+          "limites": [
+            "ressemblance de sujet seulement : aucun élément vérifiable, non proposable en l’état"
+          ],
+          "deja_couvert": null,
+          "circuit": "nouvelle version du brouillon, puis GO sur sa nouvelle empreinte"
+        },
+        {
+          "objet": "article:loi-protection-des-enfants-2026",
+          "url": "/articles/loi-protection-des-enfants-2026/",
+          "titre": "Protection des enfants : ce qui va changer dans les écoles, les crèches et le périscolaire",
+          "section": {
+            "id": "avis-institutionnel",
+            "titre": "Avis institutionnel"
+          },
+          "statut": "SUGGERE",
+          "elements": [
+            {
+              "dimension": "thématique",
+              "valeur": "périscolaire",
+              "force": "RESSEMBLANCE"
+            },
+            {
+              "dimension": "thématique",
+              "valeur": "traitement judiciaire des violences sexuelles",
+              "force": "RESSEMBLANCE"
+            }
+          ],
+          "limites": [
+            "ressemblance de sujet seulement : aucun élément vérifiable, non proposable en l’état"
+          ],
+          "deja_couvert": null,
+          "circuit": "nouvelle version du brouillon, puis GO sur sa nouvelle empreinte"
+        }
+      ],
+      "discovery": null,
+      "doublons": [
+        "82b37703"
+      ],
+      "prochaine_action": "rattachement recalculé à chaque nouveau contenu ; REVIEW permet de le placer à la main"
     },
     {
       "ref": "46c61fad",
       "auteur": "Du bruit pour les enfants (@dubruitpourlesenfants)",
       "instruite_le": "2026-12-30",
       "etat": "PROPOSITION_PRETE",
-      "motif": "l’appel est daté et la tenue du rassemblement est confirmée par un article lu en entier",
-      "recommandation": "VALIDATE",
-      "proposition": {
-        "resume": "Ajouter à la page Paris le rassemblement de familles du 18 décembre, place d’Italie.",
-        "texte": "Le 18 décembre, des familles se sont rassemblées place d’Italie (13e), à l’initiative de parents de l’école Vandrezanne, rapporte Entrevue. Elles demandaient une meilleure protection des enfants, des procédures plus rapides et des responsabilités clarifiées. Le collectif Du bruit pour les enfants avait relayé l’appel."
+      "motif": "appel daté, tenue rapportée par un article indépendant lu en entier",
+      "identite_verifiee": true,
+      "pertinent": true,
+      "contenu": {
+        "titre": "Rassemblement de familles place d’Italie",
+        "categorie": "MOBILISATION",
+        "qualification": "CONFIRME",
+        "acteur": {
+          "nom": "Parents de l’école Vandrezanne"
+        },
+        "evenement_le": "2026-12-18",
+        "publie_le": "2026-12-18",
+        "texte": "Des familles se sont rassemblées place d’Italie (13e), à l’initiative de parents de l’école Vandrezanne, rapporte Entrevue. Elles demandaient une meilleure protection des enfants, des procédures plus rapides et des responsabilités clarifiées.",
+        "precisions": [
+          "Le collectif Du bruit pour les enfants avait relayé l’appel."
+        ],
+        "sources": [
+          {
+            "media": "Entrevue",
+            "url": "https://entrevue.fr/societe/violences-sexuelles-dans-le-periscolaire-parisien-la-colere-des-parents/",
+            "publie_le": "2026-12-18",
+            "nature": "independante"
+          },
+          {
+            "media": "Instagram — Du bruit pour les enfants",
+            "url": "https://www.instagram.com/p/Dg-e10Bo4-Q/",
+            "publie_le": "2026-12-15",
+            "nature": "acteur"
+          },
+          {
+            "media": "Instagram — Les Petits Parisiens",
+            "url": "https://www.instagram.com/p/Dg_ETw5xT-8/",
+            "publie_le": "2026-12-15",
+            "nature": "acteur"
+          }
+        ]
       },
+      "refus": [],
+      "sensible": null,
+      "incertitudes": [
+        "tenue établie par un seul article lu en entier",
+        "les demandes sont attribuées aux participants, ce ne sont pas des faits établis"
+      ],
       "rattachements": [
         {
           "objet": "page:paris",
@@ -242,52 +454,97 @@
           "elements": [
             {
               "dimension": "territoire",
-              "valeur": "Paris 13e",
-              "force": "EXACT"
+              "valeur": "paris",
+              "force": "VERIFIABLE"
             },
             {
               "dimension": "thématique",
               "valeur": "périscolaire",
-              "force": "EXACT"
+              "force": "RESSEMBLANCE"
             },
             {
-              "dimension": "événement",
-              "valeur": "rassemblement du 18 décembre 2026",
-              "force": "EXACT"
+              "dimension": "thématique",
+              "valeur": "mobilisations et demandes des associations",
+              "force": "RESSEMBLANCE"
             }
           ],
           "limites": [],
-          "circuit": "PR sur data/pages-editoriales/paris.json (la fusion vaut mise en ligne)"
-        }
-      ],
-      "limites": [
-        "Tenue confirmée par un seul article lu en entier",
-        "Un second article (Blast) n’a pu être lu que par son titre",
-        "Revendications attribuées aux participants, pas des faits établis"
-      ],
-      "sources": [
+          "deja_couvert": null,
+          "circuit": "modification de data/pages-editoriales, relue en PR : la fusion vaut GO"
+        },
         {
-          "media": "Entrevue",
-          "url": "https://entrevue.fr/societe/violences-sexuelles-dans-le-periscolaire-parisien-la-colere-des-parents/",
-          "date": "2026-12-18"
+          "objet": "fiche:FR-2026-0151",
+          "url": "/affaires/fr-2026-0151/",
+          "titre": "école maternelle Vandrezanne (Paris 13e)",
+          "section": {
+            "id": "actions-publiques",
+            "titre": "Actions et prises de parole publiques"
+          },
+          "statut": "VERIFIE",
+          "elements": [
+            {
+              "dimension": "affaire",
+              "valeur": "école Vandrezanne nommée par l’article comme origine de l’appel",
+              "force": "VERIFIABLE"
+            }
+          ],
+          "limites": [
+            "l’action vise le périscolaire parisien dans son ensemble, pas seulement cette affaire"
+          ],
+          "deja_couvert": null,
+          "circuit": "PR sur data/contributions-editoriales.json ; le dossier approuvé de la fiche n’est pas modifié"
+        },
+        {
+          "objet": "dossier:paris-11e",
+          "url": "/territoires/paris/periscolaire/",
+          "titre": "Violences dans le périscolaire parisien : quelles réponses institutionnelles ?",
+          "section": {
+            "id": "mobilisations-des-familles-et-des-collectifs",
+            "titre": "Mobilisations des familles et des collectifs"
+          },
+          "statut": "SUGGERE",
+          "elements": [
+            {
+              "dimension": "territoire",
+              "valeur": "paris",
+              "force": "VERIFIABLE"
+            },
+            {
+              "dimension": "thématique",
+              "valeur": "périscolaire",
+              "force": "RESSEMBLANCE"
+            },
+            {
+              "dimension": "thématique",
+              "valeur": "mobilisations et demandes des associations",
+              "force": "RESSEMBLANCE"
+            }
+          ],
+          "limites": [],
+          "deja_couvert": null,
+          "circuit": "passage relu puis approuvé (instruction-dossier), ou PR"
         }
       ],
+      "discovery": null,
       "doublons": [
         "432f1b26"
-      ]
+      ],
+      "prochaine_action": "deux propositions, à trancher séparément"
     },
     {
       "ref": "432f1b26",
       "auteur": "Les Petits Parisiens (@lespetitsparisiensassociation)",
       "instruite_le": "2026-12-30",
       "etat": "TRAITEE",
-      "motif": "même appel que 46c61fad (affiche, changement de lieu) : traité avec lui",
-      "recommandation": null,
+      "motif": "même événement que 46c61fad : ajoutée comme source, une seule entrée",
+      "identite_verifiee": false,
+      "pertinent": true,
+      "contenu": null,
+      "refus": [],
+      "sensible": null,
+      "incertitudes": [],
       "rattachements": [],
-      "limites": [
-        "Publication sans légende"
-      ],
-      "sources": [],
+      "discovery": null,
       "doublons": []
     },
     {
@@ -296,11 +553,36 @@
       "instruite_le": "2026-12-30",
       "etat": "PROPOSITION_PRETE",
       "motif": "parole propre d’un élu déjà suivi dans la page, sur un thème déjà traité",
-      "recommandation": "VALIDATE",
-      "proposition": {
-        "resume": "Ajouter aux interventions du maire, en nature « proposition », sa demande d’une obligation légale de photo dans les trombinoscopes.",
-        "texte": "Le 15 décembre, après le remplacement de la photo d’un agent par celle d’un crocodile sur le trombinoscope d’une école du 13e, le maire juge la situation inacceptable et plaide pour que la photo des agents devienne une obligation légale."
+      "identite_verifiee": true,
+      "pertinent": true,
+      "contenu": {
+        "titre": "Demande d’une obligation légale de photo dans les trombinoscopes",
+        "categorie": "REPONSE_INSTITUTIONNELLE",
+        "qualification": "POSITION",
+        "acteur": {
+          "nom": "Emmanuel Grégoire"
+        },
+        "evenement_le": null,
+        "publie_le": "2026-12-15",
+        "texte": "Après le remplacement de la photo d’un agent par celle d’un crocodile sur le trombinoscope d’une école du 13e, le maire juge la situation inacceptable et plaide pour que la photo des agents devienne une obligation légale.",
+        "precisions": [],
+        "sources": [
+          {
+            "media": "Instagram — Emmanuel Grégoire",
+            "url": "https://www.instagram.com/reel/Dg-nOYftXwv/",
+            "publie_le": "2026-12-15",
+            "nature": "acteur"
+          }
+        ],
+        "nature_debat": "proposition"
       },
+      "refus": [],
+      "sensible": null,
+      "incertitudes": [
+        "légende lue, vidéo non transcrite",
+        "la loi votée prévoit l’identité et la fonction, pas la photo",
+        "son affirmation sur les moyens renforcés n’est pas reprise"
+      ],
       "rattachements": [
         {
           "objet": "page:paris",
@@ -308,55 +590,89 @@
           "titre": "Périscolaire à Paris : après les affaires, qu’est-ce qui change ?",
           "section": {
             "id": "debats/emmanuel-gregoire",
-            "titre": "Débats publics › Emmanuel Grégoire"
+            "titre": "Emmanuel Grégoire"
           },
           "statut": "VERIFIE",
           "elements": [
             {
-              "dimension": "acteur",
-              "valeur": "Emmanuel Grégoire",
-              "force": "EXACT"
+              "dimension": "territoire",
+              "valeur": "paris",
+              "force": "VERIFIABLE"
             },
             {
-              "dimension": "territoire",
-              "valeur": "Paris 13e",
-              "force": "EXACT"
+              "dimension": "institution",
+              "valeur": "Ville de Paris",
+              "force": "VERIFIABLE"
             },
             {
               "dimension": "thématique",
-              "valeur": "badge et trombinoscope",
-              "force": "EXACT"
+              "valeur": "périscolaire",
+              "force": "RESSEMBLANCE"
+            },
+            {
+              "dimension": "thématique",
+              "valeur": "contrôle des adultes encadrants",
+              "force": "RESSEMBLANCE"
             }
           ],
           "limites": [],
-          "circuit": "PR sur data/pages-editoriales/paris.json (la fusion vaut mise en ligne)"
+          "deja_couvert": null,
+          "circuit": "modification de data/pages-editoriales, relue en PR : la fusion vaut GO"
+        },
+        {
+          "objet": "dossier:paris-11e",
+          "url": "/territoires/paris/periscolaire/",
+          "titre": "Violences dans le périscolaire parisien : quelles réponses institutionnelles ?",
+          "section": {
+            "id": "mobilisations-des-familles-et-des-collectifs",
+            "titre": "Mobilisations des familles et des collectifs"
+          },
+          "statut": "SUGGERE",
+          "elements": [
+            {
+              "dimension": "territoire",
+              "valeur": "paris",
+              "force": "VERIFIABLE"
+            },
+            {
+              "dimension": "institution",
+              "valeur": "Ville de Paris",
+              "force": "VERIFIABLE"
+            },
+            {
+              "dimension": "thématique",
+              "valeur": "périscolaire",
+              "force": "RESSEMBLANCE"
+            },
+            {
+              "dimension": "thématique",
+              "valeur": "contrôle des adultes encadrants",
+              "force": "RESSEMBLANCE"
+            }
+          ],
+          "limites": [],
+          "deja_couvert": null,
+          "circuit": "passage relu puis approuvé (instruction-dossier), ou PR"
         }
       ],
-      "limites": [
-        "Légende lue, vidéo non transcrite",
-        "Demande politique : la loi votée prévoit l’identité et la fonction, pas la photo",
-        "Le renforcement des moyens affirmé par le maire n’est pas repris : affirmation non vérifiée ici"
-      ],
-      "sources": [],
-      "doublons": []
+      "discovery": null,
+      "doublons": [],
+      "prochaine_action": "VALIDATE"
     },
     {
       "ref": "e548fd05",
       "auteur": "Les Petits Parisiens (@lespetitsparisiensassociation)",
       "instruite_le": "2026-12-30",
-      "etat": "INTERVENTION_HUMAINE",
-      "motif": "photo d’une affiche de grève, auteur inconnu, aucune source ne la confirme",
-      "recommandation": "REJECT",
-      "proposition": {
-        "resume": "Rejeter : grève du périscolaire annoncée dans le 14e du 8 au 18 décembre, non confirmée malgré la recherche, et sans portée durable pour la page Paris.",
-        "sans_validation": true
-      },
+      "etat": "SANS_SUITE",
+      "motif": "lien non établi avec les violences faites aux enfants ou avec les réponses qui leur sont apportées : grève du périscolaire dans le 14e, dont l’affiche ne donne pas le motif",
+      "identite_verifiee": false,
+      "pertinent": false,
+      "contenu": null,
+      "refus": [],
+      "sensible": null,
+      "incertitudes": [],
       "rattachements": [],
-      "limites": [
-        "Affiche photographiée, sans légende ni auteur identifiable",
-        "Aucun article ni communiqué trouvé au 30 décembre"
-      ],
-      "sources": [],
+      "discovery": null,
       "doublons": []
     },
     {
@@ -365,37 +681,14 @@
       "instruite_le": "2026-12-30",
       "etat": "TRAITEE",
       "motif": "déjà publiée : la page Paris mentionne cette action du 10 décembre au portrait d’Innocence en Danger",
-      "recommandation": null,
-      "rattachements": [
-        {
-          "objet": "page:paris",
-          "url": "/territoires/paris/",
-          "titre": "Périscolaire à Paris : après les affaires, qu’est-ce qui change ?",
-          "section": {
-            "id": "collectifs/innocence-en-danger",
-            "titre": "Innocence en Danger"
-          },
-          "statut": "VERIFIE",
-          "elements": [
-            {
-              "dimension": "acteur",
-              "valeur": "Innocence en Danger",
-              "force": "EXACT"
-            },
-            {
-              "dimension": "territoire",
-              "valeur": "Paris",
-              "force": "EXACT"
-            }
-          ],
-          "limites": [],
-          "circuit": "PR sur data/pages-editoriales/paris.json (la fusion vaut mise en ligne)"
-        }
-      ],
-      "limites": [
-        "Référence déduite de l’ordre des envois : la base n’a pas été lue"
-      ],
-      "sources": [],
+      "identite_verifiee": true,
+      "pertinent": true,
+      "contenu": null,
+      "refus": [],
+      "sensible": null,
+      "incertitudes": [],
+      "rattachements": [],
+      "discovery": null,
       "doublons": []
     }
   ]

@@ -4,5 +4,146 @@
     "ecriture": "scripts/integrer-contributions.mjs, après VALIDATE ; la fusion de la PR publie.",
     "retrait": "statut « retire » avec motif : l’entrée disparaît du site, sa trace reste ici."
   },
-  "contributions": []
+  "contributions": [
+    {
+      "id": "c6a68502",
+      "ref": "c6a68502",
+      "titre": "Participation déclarée au premier Observatoire parisien du périscolaire",
+      "categorie": "DEMARCHE",
+      "qualification": "DECLARE",
+      "acteur": {
+        "nom": "Les Petits Parisiens"
+      },
+      "evenement_le": "2026-12-01",
+      "publie_le": "2026-12-15",
+      "texte": "Sur son compte Instagram, l’association indique avoir participé au premier Observatoire parisien du périscolaire. Le visuel qu’elle publie date cette réunion du 1er décembre 2026 et mentionne la direction des affaires scolaires de la Ville.",
+      "precisions": [
+        "La Ville de Paris a présenté cet observatoire publiquement le 4 décembre. Ses conclusions éventuelles ne sont pas documentées à ce jour."
+      ],
+      "sources": [
+        {
+          "media": "Instagram — Les Petits Parisiens",
+          "url": "https://www.instagram.com/p/Dg_FOojEeeo/",
+          "publie_le": "2026-12-15",
+          "nature": "acteur"
+        },
+        {
+          "media": "France 3 Paris Île-de-France",
+          "url": "https://france3-regions.franceinfo.fr/paris-ile-de-france/periscolaire-parisien-controles-renforces-transparence-vis-a-vis-des-familles-face-a-l-ampleur-du-scandale-emmanuel-gregoire-defend-son-plan-de-refondation-3461180.html",
+          "publie_le": "2026-12-04",
+          "nature": "independante"
+        }
+      ],
+      "destinations": [
+        {
+          "objet": "page:paris",
+          "statut": "a_valider",
+          "version": "8ec8ac06"
+        }
+      ],
+      "historique": [
+        {
+          "le": "2026-12-30",
+          "quoi": "première version"
+        }
+      ]
+    },
+    {
+      "id": "46c61fad",
+      "ref": "46c61fad",
+      "titre": "Rassemblement de familles place d’Italie",
+      "categorie": "MOBILISATION",
+      "qualification": "CONFIRME",
+      "acteur": {
+        "nom": "Parents de l’école Vandrezanne"
+      },
+      "evenement_le": "2026-12-18",
+      "publie_le": "2026-12-18",
+      "texte": "Des familles se sont rassemblées place d’Italie (13e), à l’initiative de parents de l’école Vandrezanne, rapporte Entrevue. Elles demandaient une meilleure protection des enfants, des procédures plus rapides et des responsabilités clarifiées.",
+      "precisions": [
+        "Le collectif Du bruit pour les enfants avait relayé l’appel."
+      ],
+      "sources": [
+        {
+          "media": "Entrevue",
+          "url": "https://entrevue.fr/societe/violences-sexuelles-dans-le-periscolaire-parisien-la-colere-des-parents/",
+          "publie_le": "2026-12-18",
+          "nature": "independante"
+        },
+        {
+          "media": "Instagram — Du bruit pour les enfants",
+          "url": "https://www.instagram.com/p/Dg-e10Bo4-Q/",
+          "publie_le": "2026-12-15",
+          "nature": "acteur"
+        },
+        {
+          "media": "Instagram — Les Petits Parisiens",
+          "url": "https://www.instagram.com/p/Dg_ETw5xT-8/",
+          "publie_le": "2026-12-15",
+          "nature": "acteur"
+        }
+      ],
+      "doublons": [
+        "432f1b26"
+      ],
+      "destinations": [
+        {
+          "objet": "page:paris",
+          "statut": "a_valider",
+          "version": "f6da68d0"
+        },
+        {
+          "objet": "fiche:FR-2026-0151",
+          "statut": "a_valider",
+          "version": "b06e080a"
+        }
+      ],
+      "historique": [
+        {
+          "le": "2026-12-30",
+          "quoi": "première version"
+        },
+        {
+          "le": "2026-12-30",
+          "quoi": "rattachée à fiche:FR-2026-0151"
+        }
+      ]
+    },
+    {
+      "id": "fb55291f",
+      "ref": "fb55291f",
+      "titre": "Demande d’une obligation légale de photo dans les trombinoscopes",
+      "categorie": "REPONSE_INSTITUTIONNELLE",
+      "qualification": "POSITION",
+      "acteur": {
+        "nom": "Emmanuel Grégoire"
+      },
+      "evenement_le": null,
+      "publie_le": "2026-12-15",
+      "texte": "Après le remplacement de la photo d’un agent par celle d’un crocodile sur le trombinoscope d’une école du 13e, le maire juge la situation inacceptable et plaide pour que la photo des agents devienne une obligation légale.",
+      "precisions": [],
+      "sources": [
+        {
+          "media": "Instagram — Emmanuel Grégoire",
+          "url": "https://www.instagram.com/reel/Dg-nOYftXwv/",
+          "publie_le": "2026-12-15",
+          "nature": "acteur"
+        }
+      ],
+      "nature_debat": "proposition",
+      "destinations": [
+        {
+          "objet": "page:paris",
+          "statut": "a_valider",
+          "version": "2031dee0"
+        }
+      ],
+      "historique": [
+        {
+          "le": "2026-12-30",
+          "quoi": "première version"
+        }
+      ]
+    }
+  ]
 }
