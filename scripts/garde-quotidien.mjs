@@ -17,7 +17,7 @@
 // =====================================================================
 import { appendFileSync } from 'node:fs';
 import { connecter } from './lib/neon.mjs';
-import { decisionGarde, valeurIncompletsApres, REPRISES_MAX } from './lib/reprise-bornee.mjs';
+import { decisionGarde, valeurIncompletsApres, REPRISES_MAX, FENETRE_UTC } from './lib/reprise-bornee.mjs';
 
 const [cmd, nom] = process.argv.slice(2);
 if (!['verifier', 'marquer', 'incomplet'].includes(cmd) || !/^[a-z-]{3,20}$/.test(nom || '')) {
@@ -29,7 +29,11 @@ const cleIncomplets = `quotidien:${nom}:incomplets`;
 const aujourdhui = new Date().toISOString().slice(0, 10);
 const { sql } = connecter();
 
-if (cmd === 'verifier') {
+if (cmd === 'verifier' && !(new Date().getUTCHours() >= FENETRE_UTC.debut && new Date().getUTCHours() < FENETRE_UTC.fin)) {
+  // File native (29/12/2026) : un passage mis en attente dans le groupe sny-telegram peut démarrer après la fenêtre — il s'arrête sans réveiller Neon.
+  console.log(`${nom} : hors fenêtre de travail (${FENETRE_UTC.debut}h–${FENETRE_UTC.fin}h UTC) → ce créneau ne fait rien (Neon non sollicité)`);
+  if (process.env.GITHUB_OUTPUT) appendFileSync(process.env.GITHUB_OUTPUT, 'skip=true\n');
+} else if (cmd === 'verifier') {
   const [r] = await sql`select valeur from discovery_etat where cle = ${cle}`;
   const [i] = await sql`select valeur from discovery_etat where cle = ${cleIncomplets}`;
   // Fenêtre de travail (UTC) : un relais livré en pleine nuit n'envoie pas de message Telegram à 3 h du matin.

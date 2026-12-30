@@ -1101,40 +1101,6 @@
       }
     },
     {
-      "id": "0cfab5504386",
-      "nature": "parole",
-      "libelle": "Parole attribuée — cette mère : « Depuis qu'il a commencé à parler, il ne s'arrête plus de me parler »",
-      "realisation": "inconnue",
-      "portee": "établissement",
-      "acteur": "cette mère",
-      "territoire": null,
-      "date": null,
-      "periode": "2026-09",
-      "source": {
-        "media": "France Info",
-        "url": "https://www.franceinfo.fr/societe/education/violences-dans-le-periscolaire/temoignages-realiser-que-quelqu-un-a-brise-ton-enfant-c-est-impardonnable-la-colere-des-parents-apres-de-nouvelles-accusations-de-violences-sexuelles-dans-le-periscolaire-a-paris_8327787.html",
-        "publie_le": "2026-12-13"
-      },
-      "parole": {
-        "acteur": "cette mère",
-        "qualite": null,
-        "citations": [
-          {
-            "texte": "Depuis qu'il a commencé à parler, il ne s'arrête plus de me parler"
-          }
-        ],
-        "extrait_partiel": false,
-        "contexte": "propos rapportés par le média, locuteur et qualité tels qu’écrits."
-      },
-      "etablissement": "école maternelle Vandrezanne",
-      "case_id": "FR-2026-0151",
-      "event_id": null,
-      "destinations": {
-        "fiche": "FR-2026-0151",
-        "hubs": []
-      }
-    },
-    {
       "id": "0d05a28a6d70",
       "nature": "parole",
       "libelle": "Parole attribuée — une personne citée par l’article : « A l'issue, le mis en cause a été déféré et jugé en comparution immédiate pour acquisition, détention d'images pédopornographiques, consultation habituelle d'un service de communication au public en ligne mettant à disposition l'image ou la représentation pornographique de mineurs, voyeurisme commis sur un mineur, utilisation d'un moyen pour apercevoir à son insu et sans son consentement ses parties intimes »",
@@ -3122,6 +3088,40 @@
       }
     },
     {
+      "id": "861e95bd4c60",
+      "nature": "parole",
+      "libelle": "Parole attribuée — Cassandre : « Il va me raconter d'autres scènes mettant en cause d'autres personnes »",
+      "realisation": "inconnue",
+      "portee": "établissement",
+      "acteur": "Cassandre",
+      "territoire": null,
+      "date": null,
+      "periode": "2026-12",
+      "source": {
+        "media": "France Info",
+        "url": "https://www.franceinfo.fr/societe/education/violences-dans-le-periscolaire/temoignages-realiser-que-quelqu-un-a-brise-ton-enfant-c-est-impardonnable-la-colere-des-parents-apres-de-nouvelles-accusations-de-violences-sexuelles-dans-le-periscolaire-a-paris_8327787.html",
+        "publie_le": "2026-12-13"
+      },
+      "parole": {
+        "acteur": "Cassandre",
+        "qualite": null,
+        "citations": [
+          {
+            "texte": "Il va me raconter d'autres scènes mettant en cause d'autres personnes"
+          }
+        ],
+        "extrait_partiel": false,
+        "contexte": "propos rapportés par le média, locuteur et qualité tels qu’écrits."
+      },
+      "etablissement": "école maternelle Vandrezanne",
+      "case_id": "FR-2026-0151",
+      "event_id": null,
+      "destinations": {
+        "fiche": "FR-2026-0151",
+        "hubs": []
+      }
+    },
+    {
       "id": "88927cb9a5fc",
       "nature": "mesure",
       "libelle": "Selon la presse, un contrôle ou une inspection a été annoncé.",
@@ -3575,40 +3575,6 @@
       }
     },
     {
-      "id": "a36318a513ff",
-      "nature": "parole",
-      "libelle": "Parole attribuée — Cassandre : « Il va me raconter d'autres scènes mettant en cause d'autres personnes »",
-      "realisation": "inconnue",
-      "portee": "établissement",
-      "acteur": "Cassandre",
-      "territoire": null,
-      "date": null,
-      "periode": "2026-09",
-      "source": {
-        "media": "France Info",
-        "url": "https://www.franceinfo.fr/societe/education/violences-dans-le-periscolaire/temoignages-realiser-que-quelqu-un-a-brise-ton-enfant-c-est-impardonnable-la-colere-des-parents-apres-de-nouvelles-accusations-de-violences-sexuelles-dans-le-periscolaire-a-paris_8327787.html",
-        "publie_le": "2026-12-13"
-      },
-      "parole": {
-        "acteur": "Cassandre",
-        "qualite": null,
-        "citations": [
-          {
-            "texte": "Il va me raconter d'autres scènes mettant en cause d'autres personnes"
-          }
-        ],
-        "extrait_partiel": false,
-        "contexte": "propos rapportés par le média, locuteur et qualité tels qu’écrits."
-      },
-      "etablissement": "école maternelle Vandrezanne",
-      "case_id": "FR-2026-0151",
-      "event_id": null,
-      "destinations": {
-        "fiche": "FR-2026-0151",
-        "hubs": []
-      }
-    },
-    {
       "id": "a7056f035ba4",
       "nature": "mobilisation",
       "libelle": "Selon la presse, un collectif ou une association a annoncé un rassemblement.",
@@ -3706,6 +3672,40 @@
       "event_id": "35e25593-99f7-48be-b7c1-ed6fa3ae0b35",
       "destinations": {
         "fiche": "FR-2026-0139",
+        "hubs": []
+      }
+    },
+    {
+      "id": "ada528ba4ee7",
+      "nature": "parole",
+      "libelle": "Parole attribuée — Cassandre : « comme une chute libre sauf que vous ne touchez jamais le sol »",
+      "realisation": "inconnue",
+      "portee": "établissement",
+      "acteur": "Cassandre",
+      "territoire": null,
+      "date": null,
+      "periode": "2026-12",
+      "source": {
+        "media": "France Info",
+        "url": "https://www.franceinfo.fr/societe/education/violences-dans-le-periscolaire/temoignages-realiser-que-quelqu-un-a-brise-ton-enfant-c-est-impardonnable-la-colere-des-parents-apres-de-nouvelles-accusations-de-violences-sexuelles-dans-le-periscolaire-a-paris_8327787.html",
+        "publie_le": "2026-12-13"
+      },
+      "parole": {
+        "acteur": "Cassandre",
+        "qualite": null,
+        "citations": [
+          {
+            "texte": "comme une chute libre sauf que vous ne touchez jamais le sol"
+          }
+        ],
+        "extrait_partiel": false,
+        "contexte": "propos rapportés par le média, locuteur et qualité tels qu’écrits."
+      },
+      "etablissement": "école maternelle Vandrezanne",
+      "case_id": "FR-2026-0151",
+      "event_id": null,
+      "destinations": {
+        "fiche": "FR-2026-0151",
         "hubs": []
       }
     },
@@ -4208,40 +4208,6 @@
       }
     },
     {
-      "id": "c9b2a716ede3",
-      "nature": "parole",
-      "libelle": "Parole attribuée — Cassandre : « comme une chute libre sauf que vous ne touchez jamais le sol »",
-      "realisation": "inconnue",
-      "portee": "établissement",
-      "acteur": "Cassandre",
-      "territoire": null,
-      "date": null,
-      "periode": "2026-09",
-      "source": {
-        "media": "France Info",
-        "url": "https://www.franceinfo.fr/societe/education/violences-dans-le-periscolaire/temoignages-realiser-que-quelqu-un-a-brise-ton-enfant-c-est-impardonnable-la-colere-des-parents-apres-de-nouvelles-accusations-de-violences-sexuelles-dans-le-periscolaire-a-paris_8327787.html",
-        "publie_le": "2026-12-13"
-      },
-      "parole": {
-        "acteur": "Cassandre",
-        "qualite": null,
-        "citations": [
-          {
-            "texte": "comme une chute libre sauf que vous ne touchez jamais le sol"
-          }
-        ],
-        "extrait_partiel": false,
-        "contexte": "propos rapportés par le média, locuteur et qualité tels qu’écrits."
-      },
-      "etablissement": "école maternelle Vandrezanne",
-      "case_id": "FR-2026-0151",
-      "event_id": null,
-      "destinations": {
-        "fiche": "FR-2026-0151",
-        "hubs": []
-      }
-    },
-    {
       "id": "cc7d7496276a",
       "nature": "mobilisation",
       "libelle": "Selon la presse, des parents et des enseignants ont tenu un rassemblement.",
@@ -4668,6 +4634,40 @@
       "event_id": null,
       "destinations": {
         "fiche": "FR-2026-0137",
+        "hubs": []
+      }
+    },
+    {
+      "id": "f5dd2b2b41b4",
+      "nature": "parole",
+      "libelle": "Parole attribuée — Cassandre : « Depuis qu'il a commencé à parler, il ne s'arrête plus de me parler »",
+      "realisation": "inconnue",
+      "portee": "établissement",
+      "acteur": "Cassandre",
+      "territoire": null,
+      "date": null,
+      "periode": "2026-12",
+      "source": {
+        "media": "France Info",
+        "url": "https://www.franceinfo.fr/societe/education/violences-dans-le-periscolaire/temoignages-realiser-que-quelqu-un-a-brise-ton-enfant-c-est-impardonnable-la-colere-des-parents-apres-de-nouvelles-accusations-de-violences-sexuelles-dans-le-periscolaire-a-paris_8327787.html",
+        "publie_le": "2026-12-13"
+      },
+      "parole": {
+        "acteur": "Cassandre",
+        "qualite": null,
+        "citations": [
+          {
+            "texte": "Depuis qu'il a commencé à parler, il ne s'arrête plus de me parler"
+          }
+        ],
+        "extrait_partiel": false,
+        "contexte": "propos rapportés par le média, locuteur et qualité tels qu’écrits."
+      },
+      "etablissement": "école maternelle Vandrezanne",
+      "case_id": "FR-2026-0151",
+      "event_id": null,
+      "destinations": {
+        "fiche": "FR-2026-0151",
         "hubs": []
       }
     },

@@ -9,6 +9,7 @@
 //
 //   node scripts/garde-passage.mjs clics          → sny-clics : complet=true|false (GITHUB_OUTPUT) + motif
 //   node scripts/garde-passage.mjs suite <run_id> → sny-maj-fiches : complet seulement si le sny-clics déclencheur a fait un passage complet
+//   node scripts/garde-passage.mjs appliquer      → sny-telegram (job « tour ») : complet=false si un clic plus récent, enregistré, attend son tour
 //   node scripts/garde-passage.mjs quotidien <sny-cycle.yml|sny-discovery.yml>
 //                                                 → passage quotidien : complet=false seulement si le garde-fou quotidien (Neon) dirait
 //                                                   « déjà passé » ou « hors fenêtre » ; il reste l'autorité, cette garde lui épargne les réveils.
@@ -71,6 +72,20 @@ export function deciderQuotidien({ maintenant, fenetre, passes }) {
   return { complet: true, motif: 'aucun passage consigné aujourd’hui — le garde-fou quotidien décide' };
 }
 
+/**
+ * Décision pure du mode « appliquer » (sny-telegram, file native du 29/12/2026) : quand vient son tour dans le groupe, ce clic peut laisser
+ * l'application à un clic PLUS RÉCENT dont l'enregistrement a réussi et qui n'a pas encore tourné — celui-ci appliquera toutes les décisions en base.
+ * Regroupe une rafale (13 clics mesurés) en une application, comme le remplacement d'avant, sans annuler les autres workflows du groupe.
+ * @param {{plusRecents: {id:number, status:string, enregistrer:string|null}[]|null}} o  null = historique illisible
+ * @returns {{complet: boolean, motif: string}}
+ */
+export function deciderAppliquer({ plusRecents }) {
+  if (!Array.isArray(plusRecents)) return { complet: true, motif: 'historique sny-telegram illisible — application par prudence' };
+  const relais = plusRecents.find((r) => r.status !== 'completed' && r.enregistrer === 'success');
+  if (relais) return { complet: false, motif: `le clic plus récent (run ${relais.id}) est enregistré et attend son tour : il appliquera toutes les décisions en base` };
+  return { complet: true, motif: plusRecents.length ? 'clic(s) plus récent(s) pas encore enregistré(s) ou déjà terminé(s) — application' : 'aucun clic plus récent — application' };
+}
+
 /** Collecte (GitHub + getWebhookInfo) puis décision. Injectable pour les tests : argv, env, fetch, horloge. */
 export async function principal(argv = process.argv.slice(2), env = process.env, fetch = globalThis.fetch, maintenant = new Date()) {
   const [mode, runId] = argv;
@@ -126,6 +141,19 @@ export async function principal(argv = process.argv.slice(2), env = process.env,
         r.sansTravail = r.conclusion === 'success' && travail.every((s) => s.conclusion === 'skipped');
       }
       res = decider({ maintenant, force, dernier, headMain, runs, runsComplets, telegram });
+    } else if (mode === 'appliquer') {
+      const moi = await api(`actions/runs/${MOI}`);
+      const page = (await api('actions/workflows/sny-telegram.yml/runs?per_page=50')).workflow_runs || [];
+      // Page pleine sans remonter jusqu'à ce run : on ne sait pas tout ⇒ application.
+      const vus = page.some((r) => r.id === MOI);
+      const recents = page.filter((r) => r.id !== MOI && r.created_at > moi.created_at);
+      let plusRecents = vus ? [] : null;
+      if (vus) for (const r of recents.sort((x, y) => y.created_at.localeCompare(x.created_at))) {
+        const j = r.status === 'completed' ? null : await jobDe(r.id, 'enregistrer');
+        plusRecents.push({ id: r.id, status: r.status, enregistrer: j?.conclusion ?? null });
+        if (j?.conclusion === 'success') break;
+      }
+      res = deciderAppliquer({ plusRecents });
     } else if (mode === 'quotidien') {
       if (!/^sny-[a-z-]{2,30}\.yml$/.test(String(runId || ''))) throw new Error('workflow attendu (sny-….yml)');
       // Import local : la garde de sny-clics n'extrait que ce fichier (sparse-checkout).
@@ -148,7 +176,7 @@ export async function principal(argv = process.argv.slice(2), env = process.env,
       }
       res = deciderQuotidien({ maintenant, fenetre, passes });
     } else {
-      res = { complet: true, motif: 'usage : garde-passage.mjs clics | suite <run_id> | quotidien <workflow.yml> — passage complet par prudence' };
+      res = { complet: true, motif: 'usage : garde-passage.mjs clics | suite <run_id> | appliquer | quotidien <workflow.yml> — passage complet par prudence' };
     }
   } catch (e) {
     res = { complet: true, motif: `garde indisponible (${e.message}) — passage complet par prudence` };
