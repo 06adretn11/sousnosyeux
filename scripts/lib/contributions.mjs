@@ -20,6 +20,8 @@ import { admissible } from './preuve-claim.mjs';
 import { filtrer } from './capteurs.mjs';
 import { cleSignal } from './discovery-file.mjs';
 import { pertinence, rediger, outilPresente, dateLongue, MOTIF_RECENSEMENT } from './redaction-contribution.mjs';
+import { comptesManquants } from './comptes-suivis.mjs';
+import { citationsDe, origineCitation, renvoieAuVisuel } from './lecture-muse.mjs';
 import { CATEGORIES, QUALIFICATIONS, TITRE_SECTION, defautsContenu } from './contributions-publiees.mjs';
 
 export const VERSION_CONTRIBUTIONS = 'contributions-0.2.0';
@@ -29,6 +31,7 @@ export const ETATS = Object.freeze({
   EN_ATTENTE_QUALIFICATION: 'en attente de qualification',
   DISCOVERY_EN_COURS: 'investigation Discovery en cours',
   EN_ATTENTE_DESTINATION: 'qualifiée, en attente de destination',
+  EN_ATTENTE_IDENTITE: 'contenu conservé, compte à authentifier',
   PROPOSITION_PRETE: 'proposition prête à arbitrer',
   INTERVENTION_HUMAINE: 'nécessite une intervention humaine',
   A_CORRIGER: 'correction demandée par l’éditeur',
@@ -47,6 +50,9 @@ const JOUR = /^\d{4}-\d{2}-\d{2}$/;
  */
 export function activation(doc, jour = new Date().toISOString().slice(0, 10)) {
   const mode = MODES.includes(doc?.mode) ? doc.mode : 'inactif';
+  const r = activationSansStock(doc, jour, mode); return JOUR.test(doc?.stock_depuis ?? '') ? { ...r, stock_depuis: doc.stock_depuis } : r;
+}
+function activationSansStock(doc, jour, mode) {
   const depuis = JOUR.test(doc?.depuis ?? '') ? doc.depuis : null;
   if (mode === 'pilote') {
     const refs = Array.isArray(doc.refs) ? [...new Set(doc.refs)] : [];
@@ -160,9 +166,16 @@ export function instruire(ligneBrute, matiere, { referentiel, fiches = [] }) {
   const r = rediger({ synthese: texte, compte, nom: auteur, publie_le: ligne.publie_le, url: ligne.url, identite_verifiee: identite, original: matiere.original ?? null, institutionnel });
   if (p.motif === MOTIF_RECENSEMENT) r.refus.push('recensement d’établissements : aucun texte automatique'); // jamais de bouton VALIDATE
   // Ce qui n'a pas été lu est DIT, et retient la proposition : un carrousel lu à moitié ne donne pas un texte « prêt ». Couverture inconnue : avertissement existant.
-  const manques = matiere.lecture?.couverture === 'PARTIELLE' ? matiere.lecture.manques : []; if (manques.length) r.incertitudes.push('lecture incomplète de la publication : ' + manques.join(', '));
+  // INCONNUE (Muse n'a rien attesté) vaut INCOMPLÈTE : l'absence de déclaration ne donne jamais un texte « prêt ».
+  const couverture = matiere.lecture?.couverture ?? 'INCONNUE';
+  const manques = couverture === 'COMPLETE' || !/instagram\.com\//.test(ligne.url ?? '') ? [] : couverture === 'PARTIELLE' ? matiere.lecture.manques : ['Muse n’a pas attesté ce qu’il a lu (visuels, son)'];
+  if (manques.length) { r.incertitudes.push('lecture incomplète de la publication : ' + manques.join(', ')); if (renvoieAuVisuel(texte)) r.refus.push('le texte repose sur une image ou un propos filmé qui n’a pas été lu en entier'); }
+  // Guillemets : mots EXACTS retrouvés dans ce qui a été lu (légende, visuel, son), sinon aucun texte à valider.
+  const lu = { textes: [...(matiere.lecture?.textes ?? []), ...(matiere.original ? [{ origine: 'légende', texte: matiere.original }] : [])] };
+  const citations = [];
+  for (const c of citationsDe([r.contenu?.titre, r.contenu?.texte].join(' '))) { const origine = origineCitation(c, lu); if (origine) citations.push({ origine, texte: c }); else r.refus.push('citation non retrouvée mot pour mot dans la publication : « ' + c.slice(0, 60) + ' »'); }
   const i = { version: VERSION_CONTRIBUTIONS, ref: refDe(ligne.piste_id), url: ligne.url, publie_le: ligne.publie_le ?? null, auteur, identite_verifiee: identite, original_lu: Boolean(matiere.original ?? matiere.original_lu),
-    unites: unites.map(({ passage, ...u }) => u), pertinent: p.pertinent, pertinence: p.motif, contenu: r.contenu, refus: r.refus, sensible: r.sensible, incertitudes: r.incertitudes, ...(manques.length ? { lecture_incomplete: true } : {}), rattachements, demarche: demarche(texte), dates: [...new Set(unites.flatMap((u) => u.dates_evenement))].sort(),
+    unites: unites.map(({ passage, ...u }) => u), pertinent: p.pertinent, pertinence: p.motif, contenu: r.contenu, refus: r.refus, sensible: r.sensible, incertitudes: r.incertitudes, ...(manques.length ? { lecture_incomplete: true } : {}), ...(citations.length ? { citations } : {}), rattachements, demarche: demarche(texte), dates: [...new Set(unites.flatMap((u) => u.dates_evenement))].sort(),
     discovery: judiciaire && p.pertinent ? { requise: enquetable, affaires, noms, enquete: null, ...(enquetable ? {} : { motif: affaires.length ? 'affaire déjà connue' : 'aucun lieu d’accueil distinctif dans le texte : recherche de presse impossible' }) } : null };
   return { ...i, ...conclure(i) };
 }
@@ -183,9 +196,12 @@ export function conclure(i) {
   if (i.discovery?.close) return { etat: 'INTERVENTION_HUMAINE', motif: 'recherche de presse sans décision dans le délai : piste conservée, enquête documentée' };
   if (!i.contenu && !i.discovery?.requise && !i.discovery?.affaires?.length && !i.rattachements?.some((r) => r.statut === 'VERIFIE')) return { etat: 'SANS_SUITE', motif: 'procédure sans lieu d’accueil nommé : elle relève de la veille presse' };
   if (!pret) return { etat: 'INTERVENTION_HUMAINE', motif: 'texte non rédigeable automatiquement : ' + (i.refus?.join(' ; ') || 'aucun contenu') };
-  if (i.sensible) return { etat: 'INTERVENTION_HUMAINE', motif: i.sensible };
+  const social = i.contenu.sources?.some((s) => s.nature !== 'independante' && /instagram\.com\//.test(s.url));
+  if (i.sensible && (i.identite_verifiee || !social)) return { etat: 'INTERVENTION_HUMAINE', motif: i.sensible };
   if (!dest.length) return { etat: 'EN_ATTENTE_DESTINATION', motif: 'contenu qualifié et prêt ; aucun contenu publié ne lui correspond par un élément vérifiable' + (i.identite_verifiee ? '' : ' ; compte à confirmer') };
-  if (!i.identite_verifiee) return { etat: 'INTERVENTION_HUMAINE', motif: 'contenu prêt ; valider revient à confirmer que ce compte est bien celui de l’acteur' };
+  // Un clic ne vaut jamais authentification : la décision d'identité passe par data/comptes-suivis.json, avec sa preuve. Le contenu, lui, est conservé.
+  if (social && !i.identite_verifiee) return { etat: 'EN_ATTENTE_IDENTITE', motif: 'contenu conservé ; compte à authentifier dans le référentiel des comptes suivis' };
+  if (!i.identite_verifiee) return { etat: 'INTERVENTION_HUMAINE', motif: 'contenu prêt ; émetteur à confirmer avant de décider' };
   if (i.lecture_incomplete) return { etat: 'INTERVENTION_HUMAINE', motif: 'lecture incomplète : ouvrir l’original avant de décider' };
   return { etat: 'PROPOSITION_PRETE', motif: 'contenu attribué à un acteur identifié, destination vérifiable (' + i.pertinence + ')' };
 }
@@ -243,7 +259,7 @@ export function cleEvenement(i) {
 /** Plusieurs relais du même événement : UNE contribution, plusieurs sources. La première identifiée porte le texte ; les autres deviennent ses sources. */
 export function regrouper(liste, deja = new Set()) {
   const groupes = new Map(), sortie = [];
-  for (const i of liste) { const k = ['PROPOSITION_PRETE', 'INTERVENTION_HUMAINE', 'EN_ATTENTE_DESTINATION'].includes(i.etat) ? cleEvenement(i) : null; if (!k) { sortie.push(i); continue; } if (!groupes.has(k)) groupes.set(k, []); groupes.get(k).push(i); }
+  for (const i of liste) { const k = ['PROPOSITION_PRETE', 'INTERVENTION_HUMAINE', 'EN_ATTENTE_DESTINATION', 'EN_ATTENTE_IDENTITE'].includes(i.etat) ? cleEvenement(i) : null; if (!k) { sortie.push(i); continue; } if (!groupes.has(k)) groupes.set(k, []); groupes.get(k).push(i); }
   for (const g of groupes.values()) {
     if (g.length === 1) { sortie.push(g[0]); continue; }
     // Celle qui a déjà été proposée garde la main : un relais plus récent, même mieux identifié, ne relance pas l'éditeur.
@@ -275,6 +291,20 @@ export function propositionsDe(i) {
 }
 const alleger = (d) => ({ objet: d.objet, url: d.url, titre: d.titre, section: d.section ?? null, elements: d.elements ?? [], limites: d.limites ?? [], circuit: d.circuit ?? null });
 
+/**
+ * Instruction RÉDIGÉE à la main : mêmes exigences que l'automatique. Son champ « identite_verifiee » n'est jamais cru : le référentiel des comptes fait foi, au jour du passage.
+ * Lecture incomplète : admise seulement si l'instruction écrit que le contenu manquant n'est pas nécessaire, et pourquoi. Citation : avec son origine.
+ */
+export function controlerRedigee(i, comptes) {
+  if (!i?.contenu || !['PROPOSITION_PRETE', 'INTERVENTION_HUMAINE'].includes(i.etat)) return i;
+  const manquants = comptesManquants(i.contenu, comptes), n = { ...i, identite_verifiee: !manquants.length };
+  if (manquants.length) return { ...n, etat: 'EN_ATTENTE_IDENTITE', motif: 'contenu conservé ; à authentifier : ' + manquants.join(', ') };
+  const sansOrigine = citationsDe([i.contenu.titre, i.contenu.texte, ...(i.contenu.precisions ?? [])].join(' ')).filter((c) => !origineCitation(c, { textes: (i.citations ?? []).filter((x) => x?.origine && x.texte) }));
+  if (sansOrigine.length) return { ...n, etat: 'INTERVENTION_HUMAINE', motif: 'citation sans origine vérifiée', refus: [...(i.refus ?? []), 'citation sans origine : « ' + sansOrigine[0].slice(0, 60) + ' »'] };
+  const social = i.contenu.sources.some((s) => s.nature !== 'independante' && /instagram\.com\//.test(s.url)), l = i.lecture;
+  if (social && l?.couverture !== 'COMPLETE' && !(l?.necessaire === false && String(l.motif ?? '').trim())) return { ...n, etat: 'INTERVENTION_HUMAINE', motif: 'lecture de l’original non attestée', refus: [...(i.refus ?? []), 'lecture de l’original non attestée'] };
+  return n;
+}
 /** Instruction RÉDIGÉE en attente de Discovery : au-delà du délai, elle revient à l'éditeur au lieu de rester « en cours » indéfiniment. */
 export function aJour(i, jour) {
   if (i?.etat !== 'DISCOVERY_EN_COURS' || !i.instruite_le || (Date.parse(jour) - Date.parse(i.instruite_le)) / 864e5 < DISCOVERY_JOURS_MAX) return i;
@@ -381,6 +411,8 @@ const siAbsent = async (sql, cle, v) => (await sql`insert into discovery_etat (c
 /** Décision : la première l'emporte ; seule une revue en cours peut encore être suivie d'une décision finale. Deux clics simultanés ⇒ un seul gagne. */
 const decider = async (sql, cle, v) => (await sql`insert into discovery_etat (cle, valeur) values (${K.d(cle)}, ${JSON.stringify(v)}) on conflict (cle) do update set valeur = excluded.valeur, maj = now() where discovery_etat.valeur like '%"decision":"A_REVOIR"%' returning cle`).length > 0;
 export const memoriserInstruction = (sql, i) => ecrire(sql, K.i(i.ref), i);
+/** À la collecte : une instruction déjà en mémoire (corrigée, mise en attente, enquêtée) n'est jamais écrasée par une relecture. */
+export const memoriserSiAbsente = (sql, i) => siAbsent(sql, K.i(i.ref), i);
 /** @returns {{ instructions:Map, propositions:Map, decisions:Map, envois:Map, options:Map }} */
 export async function chargerMemoire(sql) {
   const m = { instructions: new Map(), propositions: new Map(), decisions: new Map(), envois: new Map(), options: new Map() };
@@ -407,7 +439,7 @@ const meme = (a, b) => a && b && ['titre', 'texte', 'qualification', 'categorie'
  * Un passage. Hors du mode « actif », renvoie le même bilan sans rien écrire, envoyer ni chercher.
  * Au plus `max` messages ; propositions prêtes d'abord ; jamais de rappel. Une instruction rédigée l'emporte sur l'automatique.
  */
-export async function traiterContributions({ sql: brut, envoyer, rechercher, referentiel, fiches, redigees = [], decisionsFichier = new Map(), publiees = null, active = { mode: 'inactif' }, max = 4, maxEnquetes = 4, maintenant = new Date().toISOString() }) {
+export async function traiterContributions({ sql: brut, envoyer, rechercher, referentiel, fiches, redigees = [], decisionsFichier = new Map(), publiees = null, comptes = null, active = { mode: 'inactif' }, max = 4, maxEnquetes = 4, maintenant = new Date().toISOString() }) {
   // Pilote : mêmes écritures, mêmes envois que le mode actif, mais pour les seules références nommées ET rédigées ; aucune recherche, rien vers Discovery.
   const pilote = active.mode === 'pilote', actif = active.mode === 'actif' || pilote; const sql = actif ? brut : lectureSeule(brut); const jour = maintenant.slice(0, 10);
   const toutes = await sql`select piste_id, emetteur, url, publie_le::text publie_le, motif, territoire, extrait, decouvert_le::text decouvert_le, envoyee_le, message_id from pistes_a_qualifier order by decouvert_le, created_at`;
@@ -422,8 +454,15 @@ export async function traiterContributions({ sql: brut, envoyer, rechercher, ref
     // Stock antérieur à l'activation : visible au rapport, jamais traité en silence, sauf instruction rédigée, reprise explicite, ou piste RELUE par la reprise
     // (« reprise_depuis » : son instruction est alors en mémoire — en dehors du mode actif, aucune n'est jamais mémorisée).
     if (actif && !main.has(ref) && !(active.reprise_depuis && m.instructions.has(ref)) && !active.stock_historique && String(l.decouvert_le).slice(0, 10) < active.depuis) { bilan.hors_activation++; compter(etatContribution({ ligne: l, aujourdhui: jour }).etat); continue; }
-    let i = main.get(ref) ? { ...aJour(main.get(ref), jour), url: l.url, publie_le: l.publie_le } : m.instructions.get(ref) ?? null;
-    if (!i && l.extrait) i = instruire(l, { texte: l.extrait }, { referentiel, fiches });
+    let i = main.get(ref) ? { ...controlerRedigee(aJour(main.get(ref), jour), comptes), url: l.url, publie_le: l.publie_le } : m.instructions.get(ref) ?? null;
+    const compte = (/@([\w.]+)/.exec(l.emetteur ?? '') ?? [])[1]?.toLowerCase(), a = compte ? comptes?.get(compte) : null, verifie = Boolean(a?.identite_verifiee);
+    const identite = { identite_verifiee: verifie, ...(verifie ? { acteur_id: a.acteur_id, nom_acteur: a.organisme.nom } : {}) };
+    // Compte authentifié depuis : reprise sur l'extrait conservé (nom d'usage compris) ; sans extrait, sur le texte retenu. Compte révoqué depuis : le contenu attend de nouveau.
+    // Ce qui avait été attesté à la première lecture (couverture, citations retrouvées) suit le contenu.
+    const lue = i ? { couverture: i.lecture_incomplete ? 'INCONNUE' : 'COMPLETE', manques: [], textes: i.citations ?? [] } : null;
+    if (i?.etat === 'EN_ATTENTE_IDENTITE' && !main.has(ref) && verifie && l.extrait) i = null;
+    if (!i && l.extrait) i = instruire(l, { texte: l.extrait, lecture: lue, ...identite }, { referentiel, fiches });
+    else if (i?.contenu && !main.has(ref) && compte && i.identite_verifiee !== verifie && ['EN_ATTENTE_IDENTITE', 'PROPOSITION_PRETE', 'INTERVENTION_HUMAINE'].includes(i.etat)) { i = { ...i, identite_verifiee: verifie }; i = { ...i, ...conclure(i) }; }
     if (!i) { compter(etatContribution({ ligne: l, publiees: servies, aujourdhui: jour }).etat); continue; }
     bilan.examinees++;
     // En attente de destination : le patrimoine a pu grandir depuis. Le rattachement est recalculé sur le texte retenu, sans relire la source.
@@ -437,13 +476,14 @@ export async function traiterContributions({ sql: brut, envoyer, rechercher, ref
     if (actif && !pilote && main.has(ref) && i.etat === 'DISCOVERY_EN_COURS' && i.discovery?.enquete?.presse?.length) bilan.transmis_discovery += await alimenterDiscovery(sql, i);
     lot.push({ l, i });
   }
+  if (pilote) bilan.refs_bloquees = lot.filter((x) => !['PROPOSITION_PRETE'].includes(x.i.etat)).map((x) => x.i.ref + ' ' + x.i.etat);
   const lignes = new Map(lot.map((x) => [x.i.ref, x.l])); const couverts = new Set(redigees.flatMap((x) => x.doublons ?? []));
   const instruites = regrouper(lot.map((x) => x.i), new Set([...m.propositions.values()].map((p) => p.ref)));
   const file = [];
   for (const i of instruites) {
     const l = lignes.get(i.ref);
     if (actif && !main.has(i.ref)) await memoriserInstruction(sql, i);
-    if (actif && l.extrait && !['EN_ATTENTE_QUALIFICATION', 'NOUVELLE'].includes(i.etat)) await sql`update pistes_a_qualifier set extrait = null where piste_id = ${l.piste_id}`;
+    if (actif && l.extrait && !['EN_ATTENTE_QUALIFICATION', 'NOUVELLE', 'EN_ATTENTE_IDENTITE'].includes(i.etat)) await sql`update pistes_a_qualifier set extrait = null where piste_id = ${l.piste_id}`;
     const connues = [...m.propositions.values()].filter((p) => p.url === i.url || p.ref === i.ref);
     compter(etatContribution({ ligne: l, instruction: i, propositions: connues, decisions: m.decisions, publiees: servies, aujourdhui: jour }).etat);
     if (couverts.has(i.ref) || i.etat === 'TRAITEE') continue;
@@ -487,7 +527,7 @@ export async function traiterContributions({ sql: brut, envoyer, rechercher, ref
  * @returns {{ issue:'introuvable'|'enregistree'|'double_clic'|'obsolete'|'revue'|'corrigee', texte?:string, message?:{texte:string,boutons:object}, apres?:(mid:number)=>Promise<void> }}
  *   `apres` : à appeler une fois le message suivant réellement envoyé.
  */
-export async function enregistrerDecisionContribution({ sql, action, cle, redigees = [], active = { mode: 'inactif' }, maintenant = new Date().toISOString() }) {
+export async function enregistrerDecisionContribution({ sql, action, cle, redigees = [], comptes = null, active = { mode: 'inactif' }, maintenant = new Date().toISOString() }) {
   if (!['actif', 'pilote'].includes(active.mode) || !CLE8.test(cle) || !['VALIDATE', 'REVIEW', 'REJECT'].includes(action)) return { issue: 'introuvable' };
   const m = await chargerMemoire(sql), le = maintenant.slice(0, 10); const instruction = (ref) => redigees.find((x) => x.ref === ref) ?? m.instructions.get(ref) ?? null;
   const o = m.options.get(cle);
@@ -505,6 +545,8 @@ export async function enregistrerDecisionContribution({ sql, action, cle, redige
   const p = m.propositions.get(cle); if (!p || !ouvertePour(active, p.ref)) return { issue: 'introuvable' };
   if (p.remplacee_par) return { issue: 'obsolete', texte: 'Cette proposition a été remplacée par une version plus récente. Aucune décision enregistrée.' };
   if (action === 'VALIDATE' && (!p.contenu || !p.destination)) return { issue: 'introuvable' };
+  // Identité relue AU CLIC : un compte révoqué ou arrivé à échéance depuis l'envoi ne peut plus être validé.
+  const manquants = action === 'VALIDATE' ? comptesManquants(p.contenu, comptes) : []; if (manquants.length) return { issue: 'obsolete', texte: 'Compte non authentifié (' + manquants.join(', ') + '). Aucune décision enregistrée.' };
   const decision = { VALIDATE: 'VALIDEE', REVIEW: 'A_REVOIR', REJECT: 'REJETEE' }[action];
   if (action === 'REVIEW' && m.decisions.get(cle)?.decision === 'A_REVOIR') { const op = optionsRevue(p, instruction(p.ref)); return { issue: 'revue', message: messageRevue(p, op) }; }
   if (!(await decider(sql, cle, { decision, le, ref: p.ref, objet: p.destination?.objet ?? null }))) return { issue: 'double_clic', texte: 'Déjà enregistrée (' + (m.decisions.get(cle)?.decision ?? 'à l’instant') + ').' };
@@ -522,7 +564,7 @@ export function indicateurs({ lignes, memoire, redigees = [], decisionsFichier =
     propositions: props.length, envoyees: [...memoire.envois.values()].filter((x) => x.message_id).length, validees: dec('VALIDEE'), refusees: dec('REJETEE'), revues: dec('A_REVOIR') + dec('A_CORRIGER'), publiees: servies.size, ecartees: n('SANS_SUITE'), restant: reste.length, restant_age_max: Math.max(0, ...reste.map((x) => x.age_jours)) };
 }
 /** Publication que le tri de Muse laissait de côté (« position générale ») : à retenir comme piste ? Seulement si elle est pertinente ET rattachable ou rédigeable. */
-export const meriteUnePiste = (i) => ['PROPOSITION_PRETE', 'EN_ATTENTE_DESTINATION'].includes(i.etat) || (i.etat === 'INTERVENTION_HUMAINE' && destinationsDe(i).length > 0);
+export const meriteUnePiste = (i) => ['PROPOSITION_PRETE', 'EN_ATTENTE_DESTINATION', 'EN_ATTENTE_IDENTITE'].includes(i.etat) || (i.etat === 'INTERVENTION_HUMAINE' && destinationsDe(i).length > 0);
 /** Propositions validées, à porter dans une PR (lecture seule). */
 export async function aIntegrer(sql) {
   const m = await chargerMemoire(sql);

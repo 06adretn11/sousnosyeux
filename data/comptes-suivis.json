@@ -15,6 +15,7 @@
         {
           "type": "site_officiel",
           "url": "https://www.enfantbleu-lyon.fr/",
+          "lien": "https://www.instagram.com/enfantbleu_lyon/",
           "lu_le": "2026-12-30"
         }
       ],
@@ -41,7 +42,9 @@
         {
           "type": "autre_compte_officiel",
           "url": "https://www.change.org/p/metooecole-parce-qu-aucun-enfant-ne-devrait-avoir-peur-d-aller-à-l-école",
-          "lu_le": "2026-12-19"
+          "lien": "@metooecole",
+          "lu_le": "2026-12-19",
+          "note": "la pétition du collectif écrit « Instagram @metooecole »"
         }
       ],
       "valide_par": "registre des acteurs (décision antérieure)",
@@ -67,6 +70,7 @@
         {
           "type": "site_officiel",
           "url": "https://mouvenfants.fr/",
+          "lien": "https://www.instagram.com/mouv_enfants/",
           "lu_le": "2026-12-30"
         }
       ],
@@ -88,12 +92,27 @@
       "nom": "L’Enfant Bleu – Enfance Maltraitée",
       "nature": "association",
       "acteur_id": "enfant-bleu",
-      "statut": "A_CONFIRMER",
+      "statut": "AUTHENTIFIE",
       "preuves": [
         {
           "type": "site_officiel",
           "url": "https://enfantbleu.org/",
-          "lu_le": "2026-12-30"
+          "lien": "https://www.instagram.com/lenfantbleu.enfancemaltraitee/",
+          "lu_le": "2026-12-30",
+          "note": "la page porte aussi un lien plus ancien vers enfantbleunational"
+        }
+      ],
+      "motif": "GO du 30/12/2026, sous réserve d’une preuve reliant le compte exact : preuve relevée le 30/12/2026",
+      "valide_par": "Adrien Etienne",
+      "valide_le": "2026-12-30",
+      "revoir_le": "2027-12-30",
+      "historique": [
+        {
+          "le": "2026-12-30",
+          "par": "Adrien Etienne",
+          "de": "A_CONFIRMER",
+          "vers": "AUTHENTIFIE",
+          "motif": "GO du 30/12/2026, sous réserve d’une preuve reliant le compte exact : preuve relevée le 30/12/2026"
         }
       ]
     },
@@ -102,12 +121,26 @@
       "nom": "Colosse aux pieds d’argile",
       "nature": "association",
       "acteur_id": "colosse",
-      "statut": "A_CONFIRMER",
+      "statut": "AUTHENTIFIE",
       "preuves": [
         {
           "type": "site_officiel",
           "url": "https://colosse.fr/",
+          "lien": "https://www.instagram.com/colosseauxpiedsdargile/",
           "lu_le": "2026-12-30"
+        }
+      ],
+      "motif": "GO du 30/12/2026, sous réserve d’une preuve reliant le compte exact : preuve relevée le 30/12/2026",
+      "valide_par": "Adrien Etienne",
+      "valide_le": "2026-12-30",
+      "revoir_le": "2027-12-30",
+      "historique": [
+        {
+          "le": "2026-12-30",
+          "par": "Adrien Etienne",
+          "de": "A_CONFIRMER",
+          "vers": "AUTHENTIFIE",
+          "motif": "GO du 30/12/2026, sous réserve d’une preuve reliant le compte exact : preuve relevée le 30/12/2026"
         }
       ]
     },
@@ -116,12 +149,26 @@
       "nom": "Innocence en Danger",
       "nature": "association",
       "acteur_id": "innocence-en-danger",
-      "statut": "A_CONFIRMER",
+      "statut": "AUTHENTIFIE",
       "preuves": [
         {
           "type": "site_officiel",
           "url": "https://www.innocenceendanger.org/",
+          "lien": "https://instagram.com/innocenceendangerofficial",
           "lu_le": "2026-12-30"
+        }
+      ],
+      "motif": "GO du 30/12/2026, sous réserve d’une preuve reliant le compte exact : preuve relevée le 30/12/2026",
+      "valide_par": "Adrien Etienne",
+      "valide_le": "2026-12-30",
+      "revoir_le": "2027-12-30",
+      "historique": [
+        {
+          "le": "2026-12-30",
+          "par": "Adrien Etienne",
+          "de": "A_CONFIRMER",
+          "vers": "AUTHENTIFIE",
+          "motif": "GO du 30/12/2026, sous réserve d’une preuve reliant le compte exact : preuve relevée le 30/12/2026"
         }
       ]
     },
@@ -129,12 +176,26 @@
       "compte": "associationlespapillons",
       "nom": "Les Papillons",
       "nature": "association",
-      "statut": "A_CONFIRMER",
+      "statut": "AUTHENTIFIE",
       "preuves": [
         {
           "type": "site_officiel",
           "url": "https://www.associationlespapillons.org/",
+          "lien": "https://www.instagram.com/associationlespapillons/?hl=fr",
           "lu_le": "2026-12-30"
+        }
+      ],
+      "motif": "GO du 30/12/2026, sous réserve d’une preuve reliant le compte exact : preuve relevée le 30/12/2026",
+      "valide_par": "Adrien Etienne",
+      "valide_le": "2026-12-30",
+      "revoir_le": "2027-12-30",
+      "historique": [
+        {
+          "le": "2026-12-30",
+          "par": "Adrien Etienne",
+          "de": "A_CONFIRMER",
+          "vers": "AUTHENTIFIE",
+          "motif": "GO du 30/12/2026, sous réserve d’une preuve reliant le compte exact : preuve relevée le 30/12/2026"
         }
       ]
     },
@@ -142,12 +203,26 @@
       "compte": "transparencecitoyenne",
       "nom": "Transparence Citoyenne",
       "nature": "association",
-      "statut": "A_CONFIRMER",
+      "statut": "AUTHENTIFIE",
       "preuves": [
         {
           "type": "site_officiel",
           "url": "https://transparencecitoyenne.fr/",
+          "lien": "https://www.instagram.com/transparencecitoyenne/",
           "lu_le": "2026-12-30"
+        }
+      ],
+      "motif": "GO du 30/12/2026, sous réserve d’une preuve reliant le compte exact : preuve relevée le 30/12/2026",
+      "valide_par": "Adrien Etienne",
+      "valide_le": "2026-12-30",
+      "revoir_le": "2027-12-30",
+      "historique": [
+        {
+          "le": "2026-12-30",
+          "par": "Adrien Etienne",
+          "de": "A_CONFIRMER",
+          "vers": "AUTHENTIFIE",
+          "motif": "GO du 30/12/2026, sous réserve d’une preuve reliant le compte exact : preuve relevée le 30/12/2026"
         }
       ]
     },
@@ -155,12 +230,26 @@
       "compte": "weblame_",
       "nom": "We Blame",
       "nature": "association",
-      "statut": "A_CONFIRMER",
+      "statut": "AUTHENTIFIE",
       "preuves": [
         {
           "type": "site_officiel",
           "url": "https://weblame.org/",
+          "lien": "https://www.instagram.com/weblame_/",
           "lu_le": "2026-12-30"
+        }
+      ],
+      "motif": "GO du 30/12/2026, sous réserve d’une preuve reliant le compte exact : preuve relevée le 30/12/2026",
+      "valide_par": "Adrien Etienne",
+      "valide_le": "2026-12-30",
+      "revoir_le": "2027-12-30",
+      "historique": [
+        {
+          "le": "2026-12-30",
+          "par": "Adrien Etienne",
+          "de": "A_CONFIRMER",
+          "vers": "AUTHENTIFIE",
+          "motif": "GO du 30/12/2026, sous réserve d’une preuve reliant le compte exact : preuve relevée le 30/12/2026"
         }
       ]
     },
@@ -168,12 +257,27 @@
       "compte": "virginiericaud_avocat",
       "nom": "Virginie Ricaud",
       "nature": "avocat",
-      "statut": "A_CONFIRMER",
+      "statut": "AUTHENTIFIE",
       "preuves": [
         {
           "type": "site_officiel",
           "url": "https://koubbi-ricaud.fr/",
-          "lu_le": "2026-12-30"
+          "lien": "https://www.instagram.com/virginiericaud_avocat/",
+          "lu_le": "2026-12-30",
+          "note": "site du cabinet"
+        }
+      ],
+      "motif": "GO du 30/12/2026, sous réserve d’une preuve reliant le compte exact : preuve relevée le 30/12/2026",
+      "valide_par": "Adrien Etienne",
+      "valide_le": "2026-12-30",
+      "revoir_le": "2027-12-30",
+      "historique": [
+        {
+          "le": "2026-12-30",
+          "par": "Adrien Etienne",
+          "de": "A_CONFIRMER",
+          "vers": "AUTHENTIFIE",
+          "motif": "GO du 30/12/2026, sous réserve d’une preuve reliant le compte exact : preuve relevée le 30/12/2026"
         }
       ]
     },
@@ -181,12 +285,27 @@
       "compte": "davidkoubbi",
       "nom": "David Koubbi",
       "nature": "avocat",
-      "statut": "A_CONFIRMER",
+      "statut": "AUTHENTIFIE",
       "preuves": [
         {
           "type": "site_officiel",
           "url": "https://koubbi-ricaud.fr/",
-          "lu_le": "2026-12-30"
+          "lien": "https://www.instagram.com/davidkoubbi/",
+          "lu_le": "2026-12-30",
+          "note": "site du cabinet"
+        }
+      ],
+      "motif": "GO du 30/12/2026, sous réserve d’une preuve reliant le compte exact : preuve relevée le 30/12/2026",
+      "valide_par": "Adrien Etienne",
+      "valide_le": "2026-12-30",
+      "revoir_le": "2027-12-30",
+      "historique": [
+        {
+          "le": "2026-12-30",
+          "par": "Adrien Etienne",
+          "de": "A_CONFIRMER",
+          "vers": "AUTHENTIFIE",
+          "motif": "GO du 30/12/2026, sous réserve d’une preuve reliant le compte exact : preuve relevée le 30/12/2026"
         }
       ]
     },
@@ -194,12 +313,26 @@
       "compte": "vspillebout",
       "nom": "Violette Spillebout",
       "nature": "elu",
-      "statut": "A_CONFIRMER",
+      "statut": "AUTHENTIFIE",
       "preuves": [
         {
           "type": "site_officiel",
           "url": "https://vspillebout.fr/",
+          "lien": "https://www.instagram.com/vspillebout/",
           "lu_le": "2026-12-30"
+        }
+      ],
+      "motif": "GO du 30/12/2026, sous réserve d’une preuve reliant le compte exact : preuve relevée le 30/12/2026",
+      "valide_par": "Adrien Etienne",
+      "valide_le": "2026-12-30",
+      "revoir_le": "2027-12-30",
+      "historique": [
+        {
+          "le": "2026-12-30",
+          "par": "Adrien Etienne",
+          "de": "A_CONFIRMER",
+          "vers": "AUTHENTIFIE",
+          "motif": "GO du 30/12/2026, sous réserve d’une preuve reliant le compte exact : preuve relevée le 30/12/2026"
         }
       ]
     },
@@ -212,12 +345,14 @@
         {
           "type": "autre_compte_officiel",
           "url": "https://x.com/PaulLarrouturou/status/2129841847849652511",
+          "lien": "@plarrouturou",
           "lu_le": "2026-12-30",
-          "note": "publication de son compte X qui nomme ce compte, lue dans un résultat de recherche"
+          "note": "sa publication X écrit « Instagram et TikTok : @plarrouturou »"
         },
         {
           "type": "tiers_identifie",
           "url": "https://www.wikidata.org/wiki/Q130278004",
+          "lien": "https://www.instagram.com/plarrouturou/",
           "lu_le": "2026-12-30"
         }
       ]
@@ -231,8 +366,16 @@
         {
           "type": "autre_compte_officiel",
           "url": "https://www.youtube.com/@emmanuel-gregoire",
+          "lien": "https://www.instagram.com/emmanuel_gregoire/",
           "lu_le": "2026-12-30",
-          "note": "sa chaîne YouTube renvoie vers ce compte, lu dans un résultat de recherche ; son site n’a pas pu être ouvert"
+          "note": "lien de sa chaîne YouTube"
+        },
+        {
+          "type": "autre_compte_officiel",
+          "url": "https://linktr.ee/emmanuelgregoire",
+          "lien": "https://instagram.com/emmanuel_gregoire",
+          "lu_le": "2026-12-30",
+          "note": "sa page de liens ; le compte Instagram porte le badge « Vérifié » dans la publication intégrée. Son site n’a pas pu être ouvert"
         }
       ]
     },
@@ -244,11 +387,13 @@
       "preuves": [
         {
           "type": "indice",
-          "url": "https://www.instagram.com/ayda_deputee/",
-          "lu_le": "2026-12-30"
+          "url": "https://ayda-deputee.fr/",
+          "lien": "https://www.instagram.com/ayda.hadizadeh/",
+          "lu_le": "2026-12-30",
+          "note": "le site officiel renvoie vers un autre compte"
         }
       ],
-      "motif": "son site officiel renvoie vers un AUTRE compte (ayda.hadizadeh) : ancien nom ou second compte, à éclaircir"
+      "motif": "son site officiel renvoie vers ayda.hadizadeh. Ancien nom, second compte ou compte tiers : non établi, à demander à la députée. Rien n’indique une fraude"
     },
     {
       "compte": "la_cause_des_enfants",
@@ -258,24 +403,130 @@
       "preuves": [
         {
           "type": "indice",
+          "url": "https://www.lacausedesenfants.com/",
+          "lien": "https://www.instagram.com/lacausedesenfants/",
           "lu_le": "2026-12-30",
-          "note": "nom et département concordants"
+          "note": "le site officiel renvoie vers un autre compte"
         }
       ],
-      "motif": "son site officiel renvoie vers un AUTRE compte (lacausedesenfants)"
+      "motif": "son site officiel renvoie vers lacausedesenfants. Ancien nom, second compte ou compte tiers : non établi, à demander à l’association. Rien n’indique une fraude"
     },
     {
       "compte": "sosperiscolaire",
       "nom": "SOS Périscolaire",
       "nature": "collectif",
       "acteur_id": "sos-periscolaire",
+      "statut": "AUTHENTIFIE",
+      "preuves": [
+        {
+          "type": "site_officiel",
+          "url": "https://www.sosperiscolaire.fr/",
+          "lien": "https://www.instagram.com/sosperiscolaire/",
+          "lu_le": "2026-12-30",
+          "note": "lien affiché une fois la page chargée dans un navigateur"
+        }
+      ],
+      "motif": "GO du 30/12/2026, sous réserve d’une preuve reliant le compte exact : preuve relevée le 30/12/2026",
+      "valide_par": "Adrien Etienne",
+      "valide_le": "2026-12-30",
+      "revoir_le": "2027-12-30",
+      "historique": [
+        {
+          "le": "2026-12-30",
+          "par": "Adrien Etienne",
+          "de": "A_CONFIRMER",
+          "vers": "AUTHENTIFIE",
+          "motif": "GO du 30/12/2026, sous réserve d’une preuve reliant le compte exact : preuve relevée le 30/12/2026"
+        }
+      ]
+    },
+    {
+      "compte": "ayda.hadizadeh",
+      "nom": "Ayda Hadizadeh",
+      "nature": "elu",
       "statut": "A_CONFIRMER",
       "preuves": [
         {
-          "type": "tiers_identifie",
-          "url": "https://france3-regions.franceinfo.fr/paris-ile-de-france/paris/violences-sexuelles-dans-le-periscolaire-on-a-recu-une-deferlante-de-temoignages-quand-des-collectifs-de-parents-deviennent-des-lanceurs-d-alerte-3255346.html",
-          "lu_le": "2026-12-30",
-          "note": "France 3 présente le collectif et intègre une publication de ce compte"
+          "type": "site_officiel",
+          "url": "https://ayda-deputee.fr/",
+          "lien": "https://www.instagram.com/ayda.hadizadeh/",
+          "lu_le": "2026-12-30"
+        },
+        {
+          "type": "autre_compte_officiel",
+          "url": "https://linktr.ee/ayda.hadizadeh",
+          "lien": "https://www.instagram.com/ayda.hadizadeh/",
+          "lu_le": "2026-12-30"
+        }
+      ]
+    },
+    {
+      "compte": "lacausedesenfants",
+      "nom": "La Cause des Enfants (Évreux)",
+      "nature": "association",
+      "statut": "A_CONFIRMER",
+      "preuves": [
+        {
+          "type": "site_officiel",
+          "url": "https://www.lacausedesenfants.com/",
+          "lien": "https://www.instagram.com/lacausedesenfants/",
+          "lu_le": "2026-12-30"
+        }
+      ]
+    },
+    {
+      "compte": "centre.boriscyrulnik_ose",
+      "nom": "Centre Boris-Cyrulnik (OSE)",
+      "nature": "institution",
+      "statut": "A_CONFIRMER",
+      "preuves": [
+        {
+          "type": "site_officiel",
+          "url": "https://www.ose-france.org/centre-boris-cyrulnik/",
+          "lien": "https://www.instagram.com/centre.boriscyrulnik_ose/",
+          "lu_le": "2026-12-30"
+        }
+      ]
+    },
+    {
+      "compte": "ose_france",
+      "nom": "Œuvre de secours aux enfants (OSE)",
+      "nature": "association",
+      "statut": "A_CONFIRMER",
+      "preuves": [
+        {
+          "type": "site_officiel",
+          "url": "https://www.ose-france.org/centre-boris-cyrulnik/",
+          "lien": "https://www.instagram.com/ose_france/",
+          "lu_le": "2026-12-30"
+        }
+      ]
+    },
+    {
+      "compte": "stopveoofficiel",
+      "nom": "StopVEO, Enfance sans violences",
+      "nature": "association",
+      "statut": "A_CONFIRMER",
+      "preuves": [
+        {
+          "type": "site_officiel",
+          "url": "https://stopveo.org/",
+          "lien": "https://www.instagram.com/stopveoofficiel/",
+          "lu_le": "2026-12-30"
+        }
+      ]
+    },
+    {
+      "compte": "fcpeparis",
+      "nom": "FCPE Paris",
+      "nature": "association",
+      "statut": "A_CONFIRMER",
+      "preuves": [
+        {
+          "type": "site_officiel",
+          "url": "https://www.fcpe75.org/",
+          "lien": "https://www.instagram.com/fcpeparis/",
+          "lu_le": "2026-12-30"
         }
       ]
     }

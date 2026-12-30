@@ -8,10 +8,12 @@
       "actif": "propositions à boutons ; exige « depuis »"
     },
     "depuis": "date d’activation : les pistes plus anciennes ne sont pas traitées automatiquement, sauf instruction rédigée ou stock_historique: true",
-    "reprise_depuis": "mode actif seulement : relit UNE fois l’archive Muse depuis cette date (31 jours au plus) pour les publications écartées ou notifiées avant l’activation ; rien d’autre n’est relu",
+    "stock_depuis": "PRÉSERVATION, dans tous les modes : date depuis laquelle les publications Muse restent éligibles, quelle que soit la date d’activation. Le passage vérifie qu’aucun jour ne manque dans l’archive privée ; il ne traite rien",
+    "reprise_depuis": "TRAITEMENT, mode actif seulement : relit l’archive Muse depuis cette date, par tranches de 7 jours et par passage, sans limite d’ancienneté ; une instruction déjà en mémoire n’est jamais écrasée",
     "regle": "Tout passage à « pilote » ou « actif » demande le GO d’Adrien, nommé dans « go »."
   },
   "mode": "simulation",
   "depuis": null,
+  "stock_depuis": "2026-12-11",
   "stock_historique": false
 }

@@ -22,13 +22,25 @@ export function lireCouverture(l) {
   }
   if (['video', 'mixte'].includes(l.support)) {
     const a = l.audio ?? {};
-    if (a.parole === true) { const t = texte(a.transcription, 20000); if (t) textes.push({ origine: 'son', texte: t }); else manques.push('paroles non transcrites'); if (a.complet === false) manques.push('vidéo écoutée en partie'); }
+    if (a.parole === true) {
+      // Extraits exacts et horodatés de préférence à la transcription intégrale (minimisation) : ils suffisent à vérifier une citation.
+      const t = texte(a.transcription, 20000); if (t) textes.push({ origine: 'son', texte: t });
+      for (const x of Array.isArray(a.extraits) ? a.extraits.slice(0, 5) : []) { const e = texte(x?.texte, 400); if (e) textes.push({ origine: 'son' + (/^\d{1,2}:\d{2}$/.test(x.debut ?? '') ? ' à ' + x.debut : ''), texte: e }); }
+      if (!textes.some((x) => x.origine.startsWith('son'))) manques.push('paroles non relevées');
+      if (a.complet !== true) manques.push('écoute complète non attestée');
+      if (!['ecoute', 'sous_titres'].includes(a.methode)) manques.push('mode de lecture du son non précisé');
+    }
     else if (a.parole !== false) manques.push('son non écouté');
   }
   return { couverture: manques.length ? 'PARTIELLE' : 'COMPLETE', manques, textes };
 }
+/** Passages entre guillemets d'un texte proposé. */
+export const citationsDe = (t) => [...String(t ?? '').matchAll(/[«“"]\s*([^»”"]{2,600}?)\s*[»”"]/gu)].map((m) => m[1].replace(/[\s.,;:!?…]+$/u, ''));
+/** Le relevé renvoie à une image ou à un propos filmé : ce contenu est NÉCESSAIRE à la proposition. */
+const RENVOI = /\b(?:dans (?:la|sa|une|cette) vid[ée]o|sur (?:le visuel|l['’]image|l['’]affiche|une affiche|un visuel)|\u00e0 l['’]image|face cam[ée]ra|t[ée]moignage (?:vid[ée]o|film[ée])|(?:propos|intervention) film[ée]e?s?)\b/iu;
+export const renvoieAuVisuel = (synthese) => RENVOI.test(String(synthese ?? '').replace(/\([^)]*\)/g, ' '));
 /** Une citation n'est recevable que retrouvée MOT POUR MOT dans ce qui a été lu. @returns {string|null} son origine */
 export function origineCitation(citation, lu) {
   const n = (s) => String(s).normalize('NFC').replace(/[’‘]/g, "'").replace(/\s+/g, ' ').trim().toLowerCase(); const c = n(citation);
-  return c.length < 12 ? null : lu.textes.find((t) => n(t.texte).includes(c))?.origine ?? null;
+  return c.length < 3 ? null : lu.textes.find((t) => n(t.texte).includes(c))?.origine ?? null;
 }

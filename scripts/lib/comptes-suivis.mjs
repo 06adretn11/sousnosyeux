@@ -28,7 +28,10 @@ export const PREUVES = Object.freeze({
 const JOUR = /^\d{4}-\d{2}-\d{2}$/, PSEUDO = /^[a-z0-9._]{1,30}$/;
 const MOIS_REVISION = 12, ALERTE_JOURS = 30;
 const plusMois = (jour, n) => { const d = new Date(jour + 'T00:00:00Z'); d.setUTCMonth(d.getUTCMonth() + n); return d.toISOString().slice(0, 10); };
-const preuveSuffisante = (p) => p.type !== 'indice' && p.type in PREUVES && JOUR.test(p.lu_le ?? '') && (p.type === 'contact_direct' || /^https:\/\/\S+$/.test(p.url ?? ''));
+/** Le lien relevé désigne-t-il EXACTEMENT ce compte ? `lien` : adresse Instagram trouvée sur la page, ou « @compte » quand la page l'écrit en toutes lettres. */
+export const lienExact = (lien, compte) => { const m = /^(?:https?:\/\/(?:www\.)?instagram\.com\/([a-z0-9._]+)\/?(?:[?#].*)?|@([a-z0-9._]+))$/i.exec(String(lien ?? '').trim()); return Boolean(m) && (m[1] ?? m[2]).toLowerCase() === compte; };
+/** Une page officielle ne suffit pas : elle doit porter un lien vers CE compte. Seul le contact direct s'en dispense. */
+const preuveSuffisante = (p, compte) => p.type !== 'indice' && p.type in PREUVES && JOUR.test(p.lu_le ?? '') && (p.type === 'contact_direct' || (/^https:\/\/\S+$/.test(p.url ?? '') && lienExact(p.lien, compte)));
 
 /** Défauts d'un fichier (barrière de QA). */
 export function defauts(doc) {
@@ -39,7 +42,7 @@ export function defauts(doc) {
     if (!(c.statut in STATUTS)) e('statut inconnu'); if (!(c.nature in NATURES)) e('nature inconnue'); if (!c.nom) e('nom absent');
     for (const p of c.preuves ?? []) if (!(p.type in PREUVES) || !JOUR.test(p.lu_le ?? '')) e('preuve sans type connu ou sans date');
     if (c.statut === 'AUTHENTIFIE') {
-      if (!(c.preuves ?? []).some(preuveSuffisante)) e('authentifié sans preuve suffisante');
+      if (!(c.preuves ?? []).some((p) => preuveSuffisante(p, c.compte))) e('authentifié sans preuve suffisante (type, date, et lien exact vers ce compte)');
       if (!c.valide_par || !JOUR.test(c.valide_le ?? '') || !JOUR.test(c.revoir_le ?? '')) e('authentifié sans auteur, date ou échéance de la décision');
     }
     if (['REFUSE', 'REVOQUE'].includes(c.statut) && !c.motif) e('refus ou révocation sans motif');
@@ -79,9 +82,22 @@ export function decider(doc, { compte, decision, par, jour, motif = null, preuve
   const d = defauts({ comptes: [n] }); if (d.length) throw new Error(d.join(' ; '));
   return { ...doc, comptes: doc.comptes.map((x) => (x.compte === compte ? n : x)) };
 }
+/**
+ * Comptes Instagram dont un CONTENU dépend (sources « acteur ») et qui ne sont pas authentifiés aujourd'hui. [] = rien ne manque.
+ * Source sociale sans compte nommé ⇒ manquante (échec fermé). Un contenu fondé sur une source indépendante seule ne dépend d'aucun compte.
+ */
+export function comptesManquants(contenu, comptes) {
+  const out = new Set();
+  for (const s of contenu?.sources ?? []) {
+    let hote = ''; try { hote = new URL(s.url).hostname; } catch { hote = 'instagram.com'; }
+    if (s.nature === 'independante' || !/(?:^|\.)instagram\.com$/.test(hote)) continue;
+    const c = String(s.compte ?? '').toLowerCase(); if (!c) out.add('compte non renseigné'); else if (!comptes?.get(c)?.identite_verifiee) out.add('@' + c);
+  }
+  return [...out];
+}
 /** À faire : décisions attendues, révisions proches ou passées. */
 export function aTraiter(doc, jour) {
   const bientot = new Date(Date.parse(jour) + ALERTE_JOURS * 864e5).toISOString().slice(0, 10);
-  return (doc?.comptes ?? []).flatMap((c) => (c.statut === 'A_CONFIRMER' ? [{ compte: c.compte, quoi: 'décision attendue', prouve: (c.preuves ?? []).some(preuveSuffisante) }]
+  return (doc?.comptes ?? []).flatMap((c) => (c.statut === 'A_CONFIRMER' ? [{ compte: c.compte, quoi: 'décision attendue', prouve: (c.preuves ?? []).some((p) => preuveSuffisante(p, c.compte)) }]
     : c.statut === 'AUTHENTIFIE' && c.revoir_le <= bientot ? [{ compte: c.compte, quoi: c.revoir_le < jour ? 'révision en retard : compte redevenu non vérifié' : `à revoir avant le ${c.revoir_le}`, prouve: true }] : []));
 }

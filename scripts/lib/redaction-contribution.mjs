@@ -136,7 +136,7 @@ export function rediger(q) {
   const t = plat(texte); const { titre, categorie } = titreEtCategorie(t, { types, evenement_le, nom: p.nom, institutionnel: p.institutionnel, outil: outilPresente(p.synthese), nomme: (/«\s*Op[ée]ration[^»]{2,40}»/u.exec(texte) ?? [])[0] });
   const annonce = types.has('ANNONCE_EVENEMENT') || categorie === 'PROJET' || /^Appel|^Constitution/.test(titre);
   const qualification = annonce && !(evenement_le && evenement_le < p.publie_le) ? 'ANNONCE' : types.has('ACTION_AUTEUR') ? 'DECLARE' : 'POSITION';
-  const contenu = { titre, categorie, qualification, acteur: { nom: p.nom }, evenement_le, publie_le: p.publie_le, texte, precisions: [], sources: [{ media: `Instagram — ${p.nom}`, url: p.url, publie_le: p.publie_le, nature: 'acteur' }],
+  const contenu = { titre, categorie, qualification, acteur: { nom: p.nom }, evenement_le, publie_le: p.publie_le, texte, precisions: [], sources: [{ media: `Instagram — ${p.nom}`, url: p.url, publie_le: p.publie_le, nature: 'acteur', ...(p.compte ? { compte: p.compte.toLowerCase() } : {}) }],
     ...(p.institutionnel && /^Proposition/.test(titre) ? { nature_debat: 'proposition' } : {}) };
   if (types.has('INFORMATION_INSTITUTION') && !p.institutionnel) incertitudes.push('ce que l’acteur dit d’une institution n’établit ni sa décision, ni sa mise en œuvre');
   if (p.original) {

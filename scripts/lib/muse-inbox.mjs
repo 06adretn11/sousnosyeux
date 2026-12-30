@@ -164,11 +164,30 @@ export async function lireDepotMuse({ jour, jeton, depot = DEPOT_MUSE, branche =
  * piste dont l'ancien envoi groupé a effacé l'extrait, est marquée « lue ». Ces issues-là, et elles seules, sont RELUES une fois. Tout le reste (parole déjà proposée,
  * affaire, veille, témoignage écarté) garde sa mémoire. Une publication remise à la veille d'une affaire ne l'est pas une seconde fois (signalerVeille neutre).
  */
+export const TRANCHE_REPRISE = 7; // jours d'archive relus par passage
+/** Tranche suivante de la reprise. `curseur` : premier jour non encore relu (null au départ) ou « termine ». @returns {{ jours:string[], suite:string }|null} */
+export function trancheReprise({ depuis, curseur = null, jusqua, taille = TRANCHE_REPRISE }) {
+  const J = /^\d{4}-\d{2}-\d{2}$/; if (!J.test(depuis ?? '') || !J.test(jusqua ?? '') || curseur === 'termine') return null;
+  const debut = J.test(curseur ?? '') ? curseur : depuis; if (debut > jusqua) return null;
+  const jours = []; let t = Date.parse(debut + 'T00:00:00Z'); while (jours.length < taille) { const j = new Date(t).toISOString().slice(0, 10); if (j > jusqua) break; jours.push(j); t += 864e5; }
+  const suite = new Date(t).toISOString().slice(0, 10); return { jours, suite: suite > jusqua ? 'termine' : suite };
+}
+/** Stock préservé : jours attendus depuis `depuis` et fichiers absents de l'archive. Ne lit aucun contenu. */
+export function etatStock({ depuis, jusqua, fichiers }) {
+  const la = new Set(fichiers.map((f) => /^(\d{4}-\d{2}-\d{2})\.md$/.exec(f)?.[1])); const attendus = trancheReprise({ depuis, jusqua, taille: 4000 })?.jours ?? [];
+  return { jours: attendus.length, presents: attendus.filter((j) => la.has(j)).length, manquants: attendus.filter((j) => !la.has(j)) };
+}
+/** Noms des fichiers de l'archive (un seul GET, lecture seule). Null : non vérifié, jamais « rien ne manque ». */
+export async function listerArchive({ jeton, depot = DEPOT_MUSE, fetchImpl = fetch }) {
+  if (!/^[A-Za-z0-9_]{20,255}$/.test(String(jeton ?? ''))) return null;
+  try { const r = await fetchImpl(`https://api.github.com/repos/${depot}/contents/instagram?ref=main`, { headers: { authorization: `Bearer ${jeton}`, accept: 'application/vnd.github+json', 'user-agent': 'sousnosyeux-maintenance' }, redirect: 'error', signal: AbortSignal.timeout(20000) }); const l = r.status === 200 ? await r.json() : null; return Array.isArray(l) ? l.map((x) => String(x.name)) : null; } catch { return null; }
+}
 const RELISIBLES = /MUSE:(?:POSITION_GENERALE|HORS_PERIMETRE|ANNONCE_TRANSVERSALE_A_EXAMINER|PISTE_A_QUALIFIER)$/;
 export const relisible = (ligne) => ligne?.fetch_status === 'OK' && RELISIBLES.test(String(ligne.resolution_method ?? ''));
-export function portsReprise(ports, memoire) {
+/** `permis` : permaliens des jours de la TRANCHE en cours (null = tous). Le passage quotidien normal n'est jamais relu. */
+export function portsReprise(ports, memoire, permis = null) {
   const relus = new Set();
-  return { ...ports, relus, connu: (p) => { const l = memoire.get(cleDocument(p)); if (relisible(l) && !relus.has(p)) { relus.add(p); return false; } return ports.connu(p); },
+  return { ...ports, relus, connu: (p) => { const l = memoire.get(cleDocument(p)); if (relisible(l) && !relus.has(p) && (!permis || permis.has(p))) { relus.add(p); return false; } return ports.connu(p); },
     signalerVeille: ports.signalerVeille && (async (x) => (relus.has(x.url) ? 'deja_signale' : ports.signalerVeille(x))) };
 }
 /** Jours à lire : aujourd'hui et la veille (heure de Paris) ; les publications déjà traitées sont reconnues par leur permalien (mémoire), jamais retraitées. */

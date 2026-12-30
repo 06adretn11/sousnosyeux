@@ -5,7 +5,7 @@
 //   node scripts/comptes-suivis.mjs --valider colosseauxpiedsdargile --par "Prénom Nom" [--revoir 2027-12-30] --ecrire
 //   node scripts/comptes-suivis.mjs --refuser <compte> --par "…" --motif "…" --ecrire
 //   node scripts/comptes-suivis.mjs --revoquer <compte> --par "…" --motif "compte renommé" --ecrire
-//   … --preuve <type> --url https://… [--note "…"]   ajoute une preuve à la décision
+//   … --preuve <type> --url https://page-lue --lien https://www.instagram.com/<compte>/ [--note "…"]   ajoute une preuve à la décision ; `lien` = l'adresse exacte relevée sur la page
 //
 // La décision prend effet à la FUSION de la PR qui la porte.
 // =====================================================================
@@ -18,7 +18,7 @@ const jour = new Date().toISOString().slice(0, 10); let doc = JSON.parse(readFil
 const [k, decision] = [['--valider', 'AUTHENTIFIE'], ['--refuser', 'REFUSE'], ['--revoquer', 'REVOQUE'], ['--rouvrir', 'A_CONFIRMER']].find(([x]) => arg(x)) ?? [];
 if (decision) {
   try {
-    for (const compte of arg(k).split(',')) doc = decider(doc, { compte, decision, par: arg('--par'), jour, motif: arg('--motif'), revoir_le: arg('--revoir'), preuve: arg('--preuve') ? { type: arg('--preuve'), url: arg('--url'), note: arg('--note'), lu_le: jour } : null });
+    for (const compte of arg(k).split(',')) doc = decider(doc, { compte, decision, par: arg('--par'), jour, motif: arg('--motif'), revoir_le: arg('--revoir'), preuve: arg('--preuve') ? { type: arg('--preuve'), url: arg('--url'), lien: arg('--lien'), note: arg('--note'), lu_le: jour } : null });
   } catch (e) { console.error('REFUSÉ :', e.message); process.exit(1); }
   if (process.argv.includes('--ecrire')) writeFileSync(F, JSON.stringify(doc, null, 2) + '\n');
   console.log(process.argv.includes('--ecrire') ? 'écrit : prend effet à la fusion' : 'à blanc : rien écrit (ajouter --ecrire)');
