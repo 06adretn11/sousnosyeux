@@ -156,6 +156,18 @@ export async function lireDepotMuse({ jour, jeton, depot = DEPOT_MUSE, branche =
   return { ok: true, ...base, commit, blob: f.corps.sha, sha256: sha256(buf), texte: buf.toString('utf8') };
 }
 
+/**
+ * REPRISE à l'activation de la filière « contributions » (data/contributions-activation.json, « reprise_depuis ») : avant elle, une position écartée par le tri, ou une
+ * piste dont l'ancien envoi groupé a effacé l'extrait, est marquée « lue ». Ces issues-là, et elles seules, sont RELUES une fois. Tout le reste (parole déjà proposée,
+ * affaire, veille, témoignage écarté) garde sa mémoire. Une publication remise à la veille d'une affaire ne l'est pas une seconde fois (signalerVeille neutre).
+ */
+const RELISIBLES = /MUSE:(?:POSITION_GENERALE|HORS_PERIMETRE|ANNONCE_TRANSVERSALE_A_EXAMINER|PISTE_A_QUALIFIER)$/;
+export const relisible = (ligne) => ligne?.fetch_status === 'OK' && RELISIBLES.test(String(ligne.resolution_method ?? ''));
+export function portsReprise(ports, memoire) {
+  const relus = new Set();
+  return { ...ports, relus, connu: (p) => { const l = memoire.get(cleDocument(p)); if (relisible(l) && !relus.has(p)) { relus.add(p); return false; } return ports.connu(p); },
+    signalerVeille: ports.signalerVeille && (async (x) => (relus.has(x.url) ? 'deja_signale' : ports.signalerVeille(x))) };
+}
 /** Jours à lire : aujourd'hui et la veille (heure de Paris) ; les publications déjà traitées sont reconnues par leur permalien (mémoire), jamais retraitées. */
 export function joursALire(maintenant = new Date().toISOString(), n = 2) {
   const t = Date.parse(maintenant); const jours = [];

@@ -801,7 +801,7 @@ if (MUSE_INBOX) {
 }
 
 async function etapeMuseInbox() {
-  let museRattrapage = null;
+  let museRattrapage = null, museReprise = null;
   const M = await import('./lib/muse-inbox.mjs');
   const S = await import('./lib/sources-suivies.mjs');
   const V = await import('./lib/veille-instagram.mjs');
@@ -837,6 +837,14 @@ async function etapeMuseInbox() {
         museRattrapage = depuis;
         console.log(`  Archive Muse : rattrapage depuis le ${depuis} (${n} jours lus)${ecart > 31 ? ` — ATTENTION : ${ecart - 31} jour(s) au-delà de la borne de 31 jours ne sont pas relus` : ''}`);
       }
+    }
+    // REPRISE des contributions, une seule fois (discovery_etat « muse:reprise:<date> ») : seulement en mode actif et si « reprise_depuis » est posée.
+    const { activation } = await import('./lib/contributions.mjs'); const { chargerActivation } = await import('./lib/contributions-disque.mjs');
+    const rd = activation(chargerActivation()).reprise_depuis;
+    if (rd && !DRY && !ONLY && !(await sql`select 1 from discovery_etat where cle = ${`muse:reprise:${rd}`}`).length) {
+      const ecart = Math.floor((Date.parse(maintenant) - Date.parse(`${rd}T00:00:00Z`)) / 864e5) + 1;
+      n = Math.max(n, Math.min(31, ecart)); museReprise = rd;
+      console.log(`  Contributions : reprise unique depuis le ${rd} (${n} jours relus)${ecart > 31 ? ` — ATTENTION : ${ecart - 31} jour(s) au-delà de 31 jours ne sont pas relus` : ''}`);
     }
     jours = M.joursALire(maintenant, n);
     lire = (j) => M.lireDepotMuse({ jour: j, jeton: process.env.SNY_MUSE_INBOX_TOKEN });
@@ -881,11 +889,13 @@ async function etapeMuseInbox() {
     try { const C = await import('./lib/contributions.mjs'); const oui = C.meriteUnePiste(C.instruire(p, { texte: matiere.synthese, identite_verifiee: matiere.identite_verifiee, acteur_id: matiere.acteur_id }, await contexteInstruction())); if (oui) rattrapables++; return oui && mode === 'actif'; }
     catch { return false; }
   };
-  const ports = M.portsNeon({ sql, publiques, holds: holdsPour('enrichissement'), fiches: fichesMuse, dossierDe: (id) => dossierFiche(id)?.d ?? null, memoire, lireOriginal, assurerArticle, enregistrerProposition, maintenant, ecrirePiste, signalerVeille, examinerContribution });
+  let ports = M.portsNeon({ sql, publiques, holds: holdsPour('enrichissement'), fiches: fichesMuse, dossierDe: (id) => dossierFiche(id)?.d ?? null, memoire, lireOriginal, assurerArticle, enregistrerProposition, maintenant, ecrirePiste, signalerVeille, examinerContribution });
+  if (museReprise) ports = M.portsReprise(ports, memoire);
   const ctx = { fiches: fichesMuse, parId: new Map(fichesMuse.map((f) => [f.case_id, f])), comptes: M.indexComptes(registre), dry: DRY, vusCycle: new Map(), maintenant };
   const signaux = await M.traiterFichiers({ enregs, ctx, ports });
   const R = M.rapportMuse({ enregs, signaux, dry: DRY });
   if (mode !== 'inactif') console.log(`  Contributions (${mode}) : ${rattrapables} position(s) générale(s) ${mode === 'actif' ? 'retenue(s) comme pistes' : 'seraient retenues comme pistes (rien écrit)'}`);
+  if (museReprise) console.log(`  Contributions : ${ports.relus.size} publication(s) relue(s) par la reprise`);
   // État du passage consigné une fois par jour (clé/valeur existante discovery_etat, Neon déjà réveillé par l'étape) : lu par le rapport du lundi.
   if (!DRY) {
     const jourEtat = new Date().toISOString().slice(0, 10);
@@ -900,6 +910,10 @@ async function etapeMuseInbox() {
     if (DRY || ONLY) return;
     try { R.memoire_ecriture = await memoire.ecrire(); }
     catch { console.error('  ! archive Muse : mémoire non écrite (publications relues au passage suivant)'); return; }
+    if (museReprise && M.rattrapageConsignable(R.etat)) {
+      try { await sql`insert into discovery_etat (cle, valeur) values (${`muse:reprise:${museReprise}`}, ${new Date().toISOString().slice(0, 10)}) on conflict (cle) do nothing`; }
+      catch { console.error('  ! contributions : reprise non consignée (relue au passage suivant)'); }
+    }
     // Rattrapage consigné seulement sans INCIDENT TECHNIQUE (M.rattrapageConsignable) : un fichier en panne, une exception ou une piste non écrite le laisse ouvert.
     if (museRattrapage && M.rattrapageConsignable(R.etat)) {
       try { await sql`insert into discovery_etat (cle, valeur) values (${`muse:rattrapage:${museRattrapage}`}, ${new Date().toISOString().slice(0, 10)}) on conflict (cle) do nothing`; console.log(`  Archive Muse : rattrapage depuis le ${museRattrapage} consigné — fenêtre nominale dès le prochain passage`); }
@@ -917,7 +931,7 @@ async function etapeMuseInbox() {
 let ctxInstruction = null;
 async function contexteInstruction() { const D = await import('./lib/contributions-disque.mjs'); return (ctxInstruction ??= { referentiel: D.chargerReferentiel(), fiches: D.chargerFiches() }); }
 /** Mode de la filière « contributions » (data/contributions-activation.json). Hors du mode « actif », ce cycle n'écrit rien de nouveau. */
-async function modeContributions() { const C = await import('./lib/contributions.mjs'); const D = await import('./lib/contributions-disque.mjs'); return C.activation(D.chargerActivation()).mode; }
+async function modeContributions() { const C = await import('./lib/contributions.mjs'); const D = await import('./lib/contributions-disque.mjs'); return C.modeCollecte(C.activation(D.chargerActivation())); }
 /** Instruction hors ligne d'une piste (lib/contributions.mjs), mémorisée dans discovery_etat. Ne fait jamais échouer le cycle. */
 async function instruirePiste(p, matiereDe) {
   try {

@@ -758,17 +758,20 @@ async function notifier(max = 10) {
 async function notifierPistes(max = 8) {
   // Contributions INSTRUITES (lib/contributions.mjs) : un message par contribution tranchable, avec boutons ; les autres avancent sans solliciter l'éditeur.
   // ACTIVATION explicite (data/contributions-activation.json) : hors du mode « actif », rien n'est écrit ni envoyé et l'envoi groupé historique continue.
-  const active = activation(chargerActivation()); if (process.env.SNY_DRY && active.mode === 'actif') active.mode = 'simulation';
+  const active = activation(chargerActivation()); if (process.env.SNY_DRY && ['actif', 'pilote'].includes(active.mode)) active.mode = 'simulation';
+  let exclues = [];
   if (active.mode !== 'inactif') try {
     const b = await traiterContributions({ sql, envoyer, rechercher: rechercherBing, referentiel: chargerReferentiel(), fiches: chargerFiches(), redigees: chargerInstructions(), decisionsFichier: chargerDecisionsPistes(), publiees: chargerMagasin(), active, max: Math.min(max, 4) });
-    console.log(`contributions [${b.mode}] : ${b.mode === 'actif' ? '' : `${b.a_envoyer} proposition(s) seraient envoyées, rien écrit · `}${b.envoyees} proposition(s) envoyée(s), ${b.restantes} au prochain passage · ${b.enquetes} enquête(s), ${b.transmis_discovery} titre(s) transmis à Discovery · ${b.hors_activation} antérieure(s) à l’activation · ${Object.entries(b.par_etat).map(([k, n]) => `${k} ${n}`).join(' · ')}`);
+    console.log(`contributions [${b.mode}] : ${b.mode === 'pilote' ? `PILOTE (${active.refs.length} référence(s), jusqu’au ${active.jusqu_au}${b.refs_introuvables.length ? ` ; ${b.refs_introuvables.length} introuvable(s) ou non rédigée(s)` : ''}) · ` : b.mode === 'actif' ? '' : `${b.a_envoyer} proposition(s) seraient envoyées, rien écrit · `}${b.envoyees} proposition(s) envoyée(s), ${b.restantes} au prochain passage · ${b.enquetes} enquête(s), ${b.transmis_discovery} titre(s) transmis à Discovery · ${b.hors_activation} antérieure(s) à l’activation · ${Object.entries(b.par_etat).map(([k, n]) => `${k} ${n}`).join(' · ')}`);
     if (active.mode === 'actif') return b.envoyees;
+    if (active.mode === 'pilote') exclues = active.refs; // l'envoi groupé continue pour le reste ; les références du pilote n'y passent jamais
   } catch (e) {
     if (/pistes_a_qualifier/.test(String(e?.message)) && /does not exist/.test(String(e?.message))) { console.log('pistes : migration 028 non appliquée — rien à envoyer'); return; }
-    console.error(`contributions : passage impossible (${String(e?.message ?? e).slice(0, 80)}) — ${active.mode === 'actif' ? 'repris au prochain passage' : 'sans effet : simulation'}`);
+    console.error(`contributions : passage impossible (${String(e?.message ?? e).slice(0, 80)}) — ${['actif', 'pilote'].includes(active.mode) ? 'repris au prochain passage' : 'sans effet : simulation'}`);
+    if (active.mode === 'pilote') exclues = active.refs;
     if (active.mode === 'actif') return 0; // jamais les deux circuits à la fois : l'envoi groupé marquerait « notifiées » des pistes à arbitrer
   }
-  const r = await envoyerPistes({ sql, envoyer, max, dry: Boolean(process.env.SNY_DRY) });
+  const r = await envoyerPistes({ sql, envoyer, max, dry: Boolean(process.env.SNY_DRY), exclues });
   if (r.statut === 'table_absente') console.log('pistes : migration 028 non appliquée — rien à envoyer');
   else if (r.statut === 'aucune') console.log('pistes : aucune en attente');
   else console.log(`pistes : ${r.envoyees} piste(s) en UNE notification${r.restantes ? ` (${r.restantes} en attente)` : ''}${r.statut === 'a_blanc' ? ' (à blanc : rien marqué)' : ''}`);

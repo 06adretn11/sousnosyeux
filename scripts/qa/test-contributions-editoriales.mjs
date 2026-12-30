@@ -12,7 +12,8 @@ import { rattacher } from '../lib/rattachement-editorial.mjs';
 import * as C from '../lib/contributions.mjs';
 import * as P from '../lib/contributions-publiees.mjs';
 import { rediger } from '../lib/redaction-contribution.mjs';
-import { traiterPublication } from '../lib/muse-inbox.mjs';
+import { traiterPublication, relisible, portsReprise } from '../lib/muse-inbox.mjs';
+import { envoyerPistes } from '../lib/pistes-a-qualifier.mjs';
 import { RACINE, acces, chargerReferentiel, chargerFiches, chargerInstructions, chargerMagasin, chargerActivation } from '../lib/contributions-disque.mjs';
 import { sceller, lireBrouillon, controlerBrouillon } from '../lib/brouillon-article.mjs';
 import { empreinteBrouillon } from '../lib/opportunites.mjs';
@@ -148,12 +149,39 @@ const cleDe = (m, n = 0) => m.k.inline_keyboard[n][0].callback_data.split(':')[3
 
 verifie('interrupteur : absent, illisible, mode inconnu ou « actif » sans date ⇒ INACTIF', [null, {}, { mode: 'oui' }, { mode: 'actif' }, { mode: 'actif', depuis: 'hier' }].every((x) => C.activation(x).mode === 'inactif'));
 {
-  const doc = chargerActivation(); verifie('interrupteur du dépôt lisible ; « actif » seulement avec une date et un GO nommé', C.MODES.includes(doc?.mode) && (doc.mode !== 'actif' || (C.activation(doc).mode === 'actif' && doc.go)), doc);
+  const doc = chargerActivation(); verifie('interrupteur du dépôt lisible ; « actif » seulement avec une date et un GO nommé', C.MODES.includes(doc?.mode) && (!['actif', 'pilote'].includes(doc.mode) || (doc.go && ['actif', 'pilote', 'simulation'].includes(C.activation(doc).mode))), doc);
   const m = await monde([ligne(6), ligne(7, { extrait: t7, motif: 'AFFAIRE_POSSIBLE_HORS_CARTE' })], [i6]); const n0 = m.ecritures();
   const b = await m.passe({ active: { mode: 'simulation' }, rechercher: async () => { throw new Error('réseau appelé en simulation'); } });
   verifie('SIMULATION : bilan et messages calculés ; zéro écriture, zéro envoi, zéro réseau', b.a_envoyer === 1 && b.messages.length === 1 && m.ecritures() === n0 && m.msgs.length === 0, b);
   let leve = false; try { await C.lectureSeule(m.sql)`delete from discovery_etat where cle = ${'x'}`; } catch { leve = true; } verifie('client de simulation : toute écriture est refusée', leve);
   verifie('hors activation, un clic sur une contribution ne décide rien', (await m.clic('VALIDATE', b.propositions[0].cle, { active: { mode: 'simulation' } })).issue === 'introuvable');
+}
+{
+  // PILOTE : vrais messages pour les seules références nommées et rédigées ; le reste comme en simulation.
+  const l6 = ligne(6, { envoyee_le: 'x', decouvert_le: '2026-11-20' }), l8 = ligne(8, { extrait: s8 }), l7 = ligne(7, { extrait: t7, motif: 'AFFAIRE_POSSIBLE_HORS_CARTE' }); const r6 = C.refDe(l6.piste_id);
+  const P0 = { mode: 'pilote', refs: [r6], jusqu_au: '2027-01-15', go: 'test' }, PIL = C.activation(P0, '2026-12-30');
+  verifie('PILOTE mal formé, vide, trop large ou échu ⇒ simulation', PIL.mode === 'pilote' && [{ refs: [] }, { refs: 'x' }, { refs: ['zz'] }, { refs: Array.from({ length: 6 }, (_, n) => 'aaaaaaa' + n) }, { jusqu_au: null }, { jusqu_au: '2026-12-29' }].every((x) => C.activation({ ...P0, ...x }, '2026-12-30').mode === 'simulation'));
+  verifie('PILOTE : la collecte se comporte comme en simulation', C.modeCollecte(PIL) === 'simulation' && C.modeCollecte({ mode: 'actif' }) === 'actif' && PIL.reprise_depuis === undefined);
+  const red = [{ ...i6, instruite_le: '2026-12-30' }, { ...i8, instruite_le: '2026-12-30' }]; const m = await monde([l6, l7, l8], [], { redigees: red, active: PIL, rechercher: async () => { throw new Error('recherche pendant le pilote'); } });
+  const b = await m.passe(); const cle = cleDe(m.msgs[0]);
+  verifie('PILOTE : seule la référence nommée part ; Discovery, les autres pistes et leurs extraits sont intacts', b.envoyees === 1 && b.hors_pilote === 2 && m.signaux.length === 0 && l7.extrait === t7 && l8.extrait === s8 && l8.envoyee_le == null && ![...m.kv.keys()].some((k) => /instruction/.test(k)), b);
+  const sansRedaction = await monde([l8], [], { active: { ...PIL, refs: [C.refDe(l8.piste_id)] } }); const v = await sansRedaction.passe();
+  verifie('PILOTE : référence sans texte rédigé et relu ⇒ rien n’est envoyé, dit au journal', v.envoyees === 0 && v.refs_introuvables.length === 1, v);
+  verifie('PILOTE : clic refusé pour une référence hors liste ou une fois le pilote échu', (await m.clic('VALIDATE', cle, { active: { ...PIL, refs: ['aaaaaaaa'] } })).issue === 'introuvable' && (await m.clic('VALIDATE', cle, { active: C.activation(P0, '2027-01-16') })).issue === 'introuvable');
+  verifie('PILOTE : REVIEW puis VALIDATE corrigé, second clic sans effet, texte retenu à intégrer', await (async () => { const x = { active: PIL, redigees: red }; const op = (await m.clic('REVIEW', cle, x)).message.boutons.inline_keyboard.flat(); const n = await m.clic('VALIDATE', op.find((o) => o.text.includes('Position de l’acteur')).callback_data.split(':')[3], x); const nv = cleDe({ k: n.message.boutons }); return (await m.clic('VALIDATE', nv, x)).issue === 'enregistree' && (await m.clic('VALIDATE', nv, x)).issue === 'double_clic' && (await C.aIntegrer(m.sql)).map((y) => y.cle).join() === nv; })());
+  verifie('PILOTE puis ACTIF : la décision tient, rien n’est renvoyé', (await m.passe({ active: ACTIF, maintenant: j2, rechercher: async () => [], redigees: red.slice(0, 1) })).propositions.every((p) => p.ref !== r6 || m.msgs.length >= 1) && m.msgs.filter((x) => x.t.includes('<code>' + r6)).length === 1, m.msgs.length);
+  let vues = null; await envoyerPistes({ sql: async (s) => (/^select/.test(s.join('').trim()) ? [{ piste_id: r6 + 'suite', motif: 'APPEL_A_TEMOINS', destination: 'THEMATIQUE', url: 'https://www.instagram.com/p/A/', emetteur: '@a', extrait: 'x' }] : []), envoyer: async (t) => { vues = t; return 1; }, exclues: [r6] });
+  verifie('PILOTE : l’ancien envoi groupé n’emporte pas une référence du pilote', vues === null);
+}
+{
+  // REPRISE à l'activation : ce que la simulation n'a pas retenu reste traitable ensuite.
+  const L = (d) => ({ fetch_status: 'OK', resolution_method: 'sources-suivies/MUSE:' + d }); const mem = new Map([['a', L('POSITION_GENERALE')], ['b', L('PISTE_A_QUALIFIER')], ['c', L('PROPOSITION_ENRICHISSEMENT')], ['d', L('ECARTE_TEMOIGNAGE')], ['e', { fetch_status: 'ECHEC', resolution_method: 'x/MUSE:POSITION_GENERALE' }]]);
+  verifie('REPRISE : seules les positions écartées et les pistes sont relisibles ; paroles et témoignages écartés, jamais', ['a', 'b'].every((k) => relisible(mem.get(k))) && ['c', 'd', 'e'].every((k) => !relisible(mem.get(k))) && !relisible(null));
+  const url = 'https://www.instagram.com/p/REPRISE1/'; let veilles = 0; const pr = portsReprise({ connu: () => true, signalerVeille: async () => { veilles++; return 'injecte'; } }, { get: () => L('POSITION_GENERALE') });
+  verifie('REPRISE : relue une fois, puis connue ; jamais une seconde remise à la veille', pr.connu(url) === false && pr.connu(url) === true && (await pr.signalerVeille({ url })) === 'deja_signale' && veilles === 0 && (await pr.signalerVeille({ url: 'https://autre' })) === 'injecte');
+  const vieux = () => [ligne(6, { decouvert_le: '2026-11-20', envoyee_le: 'x' })]; const REP = C.activation({ mode: 'actif', depuis: '2027-01-05', reprise_depuis: '2026-12-11' });
+  verifie('REPRISE : une piste antérieure relue est proposée ; sans reprise, elle reste comptée au rapport', (await (await monde(vieux(), [i6], { active: REP })).passe()).envoyees === 1 && (await (await monde(vieux(), [i6], { active: { ...REP, reprise_depuis: undefined } })).passe()).envoyees === 0 && (await (await monde(vieux(), [], { active: REP })).passe()).hors_activation === 1);
+  verifie('REPRISE : sans effet hors du mode actif', C.activation({ mode: 'simulation', reprise_depuis: '2026-12-11' }).reprise_depuis === undefined);
 }
 {
   const m = await monde([ligne(1, { decouvert_le: '2026-11-20', extrait: s6 }), ligne(2, { decouvert_le: '2026-11-20', envoyee_le: 'x' })]); const b = await m.passe();

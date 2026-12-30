@@ -336,11 +336,13 @@ export async function ecrirePiste(sql, p) {
  * il peut citer des tiers). Échec d'envoi : rien n'est marqué (retenté). Table absente : rien.
  * @returns {{ statut: 'table_absente'|'aucune'|'a_blanc'|'envoye', envoyees?: number, restantes?: number }}
  */
-export async function envoyerPistes({ sql, envoyer, max = 8, dry = false }) {
+export async function envoyerPistes({ sql, envoyer, max = 8, dry = false, exclues = [] }) {
   let rows;
   try {
     rows = await sql`select piste_id, emetteur, compte_url, url, publie_le::text publie_le, motif, destination, territoire, hub_id, classement, extrait from pistes_a_qualifier where envoyee_le is null order by decouvert_le, created_at`;
   } catch (e) { if (TABLE_ABSENTE(e)) return { statut: 'table_absente' }; throw e; }
+  // Références confiées au PILOTE des contributions (8 premiers signes de piste_id) : elles ont leur propre message, à boutons.
+  rows = rows.filter((r) => !exclues.includes(String(r.piste_id).slice(0, 8)));
   if (!rows.length) return { statut: 'aucune' };
   const { message, inclus, ids, restantes } = composerPistes(rows, { max });
   const mid = await envoyer(message); // une erreur d'envoi remonte : rien n'est marqué

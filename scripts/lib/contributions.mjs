@@ -37,13 +37,29 @@ export const ETATS = Object.freeze({
   SANS_SUITE: 'écartée : hors sujet ou sans matière propre',
   TRAITEE: 'définitivement traitée (refus, doublon, déjà publiée)',
 });
-export const MODES = Object.freeze(['inactif', 'simulation', 'actif']);
-/** Activation lue dans le fichier versionné. Absente ou mal formée ⇒ inactif (échec fermé). */
-export function activation(doc) {
+export const MODES = Object.freeze(['inactif', 'simulation', 'pilote', 'actif']);
+export const PILOTE_MAX = 5;
+const JOUR = /^\d{4}-\d{2}-\d{2}$/;
+/**
+ * Activation lue dans le fichier versionné. Absente ou mal formée ⇒ inactif (échec fermé).
+ * PILOTE : vrais messages et vrais boutons, pour les seules références nommées (« refs », 5 au plus) et jusqu'à « jusqu_au » inclus. Liste vide, mal formée,
+ * trop longue ou date passée ⇒ simulation : le pilote s'éteint seul, sans rien perdre.
+ */
+export function activation(doc, jour = new Date().toISOString().slice(0, 10)) {
   const mode = MODES.includes(doc?.mode) ? doc.mode : 'inactif';
-  const depuis = /^\d{4}-\d{2}-\d{2}$/.test(doc?.depuis ?? '') ? doc.depuis : null;
-  return mode === 'actif' && !depuis ? { mode: 'inactif', depuis: null, stock_historique: false } : { mode, depuis, stock_historique: doc?.stock_historique === true };
+  const depuis = JOUR.test(doc?.depuis ?? '') ? doc.depuis : null;
+  if (mode === 'pilote') {
+    const refs = Array.isArray(doc.refs) ? [...new Set(doc.refs)] : [];
+    const valide = refs.length > 0 && refs.length <= PILOTE_MAX && refs.every((r) => /^[0-9a-f]{8}$/.test(r)) && JOUR.test(doc.jusqu_au ?? '') && doc.jusqu_au >= jour;
+    return valide ? { mode, depuis: null, stock_historique: false, refs, jusqu_au: doc.jusqu_au } : { mode: 'simulation', depuis: null, stock_historique: false };
+  }
+  if (mode === 'actif' && !depuis) return { mode: 'inactif', depuis: null, stock_historique: false };
+  return { mode, depuis, stock_historique: doc?.stock_historique === true, ...(mode === 'actif' && JOUR.test(doc?.reprise_depuis ?? '') ? { reprise_depuis: doc.reprise_depuis } : {}) };
 }
+/** Mode vu par la COLLECTE (maintenance-cycle.mjs) : pendant un pilote, elle se comporte exactement comme en simulation. */
+export const modeCollecte = (active) => (active.mode === 'pilote' ? 'simulation' : active.mode);
+/** Une décision, un envoi, une écriture sont-ils ouverts pour cette référence ? */
+export const ouvertePour = (active, ref) => active.mode === 'actif' || (active.mode === 'pilote' && active.refs.includes(ref));
 export const refDe = (piste_id) => String(piste_id ?? '').slice(0, 8);
 const CLE8 = /^[0-9a-f]{8}$/;
 const h8 = (x) => createHash('sha256').update(typeof x === 'string' ? x : JSON.stringify(x)).digest('hex').slice(0, 8);
@@ -386,17 +402,20 @@ const meme = (a, b) => a && b && ['titre', 'texte', 'qualification', 'categorie'
  * Au plus `max` messages ; propositions prêtes d'abord ; jamais de rappel. Une instruction rédigée l'emporte sur l'automatique.
  */
 export async function traiterContributions({ sql: brut, envoyer, rechercher, referentiel, fiches, redigees = [], decisionsFichier = new Map(), publiees = null, active = { mode: 'inactif' }, max = 4, maxEnquetes = 4, maintenant = new Date().toISOString() }) {
-  const actif = active.mode === 'actif'; const sql = actif ? brut : lectureSeule(brut); const jour = maintenant.slice(0, 10);
-  const rows = await sql`select piste_id, emetteur, url, publie_le::text publie_le, motif, territoire, extrait, decouvert_le::text decouvert_le, envoyee_le, message_id from pistes_a_qualifier order by decouvert_le, created_at`;
+  // Pilote : mêmes écritures, mêmes envois que le mode actif, mais pour les seules références nommées ET rédigées ; aucune recherche, rien vers Discovery.
+  const pilote = active.mode === 'pilote', actif = active.mode === 'actif' || pilote; const sql = actif ? brut : lectureSeule(brut); const jour = maintenant.slice(0, 10);
+  const toutes = await sql`select piste_id, emetteur, url, publie_le::text publie_le, motif, territoire, extrait, decouvert_le::text decouvert_le, envoyee_le, message_id from pistes_a_qualifier order by decouvert_le, created_at`;
   const m = await chargerMemoire(sql); const main = new Map(redigees.map((x) => [x.ref, x]));
-  const bilan = { mode: active.mode, recues: rows.length, examinees: 0, hors_activation: 0, enquetes: 0, transmis_discovery: 0, envoyees: 0, restantes: 0, propositions: [], par_etat: {} };
+  const rows = pilote ? toutes.filter((l) => active.refs.includes(refDe(l.piste_id)) && main.has(refDe(l.piste_id))) : toutes;
+  const bilan = { mode: active.mode, recues: toutes.length, ...(pilote ? { hors_pilote: toutes.length - rows.length, refs_introuvables: active.refs.filter((r) => !rows.some((l) => refDe(l.piste_id) === r)) } : {}), examinees: 0, hors_activation: 0, enquetes: 0, transmis_discovery: 0, envoyees: 0, restantes: 0, propositions: [], par_etat: {} };
   const compter = (e) => { bilan.par_etat[e] = (bilan.par_etat[e] ?? 0) + 1; };
   const servies = new Set((publiees?.contributions ?? []).filter((c) => c.destinations.some((d) => d.statut === 'publie')).flatMap((c) => [c.ref ?? c.id, ...(c.doublons ?? [])]));
   let lot = [];
   for (const l of rows) {
     const ref = refDe(l.piste_id), fichier = decisionsFichier.get(ref); if (fichier) { compter('TRAITEE'); continue; }
-    // Stock antérieur à l'activation : visible au rapport, jamais traité en silence, sauf instruction rédigée ou reprise explicite.
-    if (actif && !main.has(ref) && !active.stock_historique && String(l.decouvert_le).slice(0, 10) < active.depuis) { bilan.hors_activation++; compter(etatContribution({ ligne: l, aujourdhui: jour }).etat); continue; }
+    // Stock antérieur à l'activation : visible au rapport, jamais traité en silence, sauf instruction rédigée, reprise explicite, ou piste RELUE par la reprise
+    // (« reprise_depuis » : son instruction est alors en mémoire — en dehors du mode actif, aucune n'est jamais mémorisée).
+    if (actif && !main.has(ref) && !(active.reprise_depuis && m.instructions.has(ref)) && !active.stock_historique && String(l.decouvert_le).slice(0, 10) < active.depuis) { bilan.hors_activation++; compter(etatContribution({ ligne: l, aujourdhui: jour }).etat); continue; }
     let i = main.get(ref) ? { ...aJour(main.get(ref), jour), url: l.url, publie_le: l.publie_le } : m.instructions.get(ref) ?? null;
     if (!i && l.extrait) i = instruire(l, { texte: l.extrait }, { referentiel, fiches });
     if (!i) { compter(etatContribution({ ligne: l, publiees: servies, aujourdhui: jour }).etat); continue; }
@@ -406,10 +425,10 @@ export async function traiterContributions({ sql: brut, envoyer, rechercher, ref
       const rattachements = rattacher({ texte: i.contenu.titre + '. ' + i.contenu.texte, unites: i.unites, url: i.url, publie_le: i.publie_le, auteur: l.emetteur, territoires: l.territoire ? [l.territoire] : [], sujet_etabli: true }, referentiel).filter((r) => r.statut !== 'EXCLU').slice(0, 6);
       i = { ...i, rattachements }; i = { ...i, ...conclure(i) };
     }
-    if (actif && i.discovery?.requise && !i.discovery.close && !main.has(ref) && i.discovery?.enquete?.dernier_essai !== jour && bilan.enquetes < maxEnquetes) {
+    if (actif && !pilote && i.discovery?.requise && !i.discovery.close && !main.has(ref) && i.discovery?.enquete?.dernier_essai !== jour && bilan.enquetes < maxEnquetes) {
       bilan.enquetes++; i = await enqueter(i, { rechercher, maintenant }); bilan.transmis_discovery += await alimenterDiscovery(sql, i);
     }
-    if (actif && main.has(ref) && i.etat === 'DISCOVERY_EN_COURS' && i.discovery?.enquete?.presse?.length) bilan.transmis_discovery += await alimenterDiscovery(sql, i);
+    if (actif && !pilote && main.has(ref) && i.etat === 'DISCOVERY_EN_COURS' && i.discovery?.enquete?.presse?.length) bilan.transmis_discovery += await alimenterDiscovery(sql, i);
     lot.push({ l, i });
   }
   const lignes = new Map(lot.map((x) => [x.i.ref, x.l])); const couverts = new Set(redigees.flatMap((x) => x.doublons ?? []));
@@ -463,12 +482,12 @@ export async function traiterContributions({ sql: brut, envoyer, rechercher, ref
  *   `apres` : à appeler une fois le message suivant réellement envoyé.
  */
 export async function enregistrerDecisionContribution({ sql, action, cle, redigees = [], active = { mode: 'inactif' }, maintenant = new Date().toISOString() }) {
-  if (active.mode !== 'actif' || !CLE8.test(cle) || !['VALIDATE', 'REVIEW', 'REJECT'].includes(action)) return { issue: 'introuvable' };
+  if (!['actif', 'pilote'].includes(active.mode) || !CLE8.test(cle) || !['VALIDATE', 'REVIEW', 'REJECT'].includes(action)) return { issue: 'introuvable' };
   const m = await chargerMemoire(sql), le = maintenant.slice(0, 10); const instruction = (ref) => redigees.find((x) => x.ref === ref) ?? m.instructions.get(ref) ?? null;
   const o = m.options.get(cle);
   if (o) {
     if (action !== 'VALIDATE') return { issue: 'introuvable' };
-    const p = m.propositions.get(o.proposition); if (!p) return { issue: 'introuvable' };
+    const p = m.propositions.get(o.proposition); if (!p || !ouvertePour(active, p.ref)) return { issue: 'introuvable' };
     if (p.remplacee_par) return { issue: 'obsolete', texte: 'Une correction a déjà été appliquée à cette proposition.' };
     if (o.effet.type === 'libre') { await ecrire(sql, K.d(p.cle), { decision: 'A_CORRIGER', le }); return { issue: 'enregistree', texte: 'CORRECTION À RÉDIGER : la contribution est inscrite au rapport du lundi jusqu’à sa reprise. Le bot ne lit pas les messages écrits : donne ta correction en session.' }; }
     if (o.effet.type === 'sans_destination') { const i = instruction(p.ref); await ecrire(sql, K.i(p.ref), { ...i, rattachements: (i?.rattachements ?? []).map((r) => ({ ...r, statut: 'SUGGERE' })), etat: 'EN_ATTENTE_DESTINATION', motif: 'destination écartée par l’éditeur : contenu conservé' }); await ecrire(sql, K.p(p.cle), { ...p, remplacee_par: 'en-attente' }); return { issue: 'enregistree', texte: 'EN ATTENTE DE DESTINATION : le contenu qualifié est conservé, rien ne sera publié.' }; }
@@ -477,7 +496,7 @@ export async function enregistrerDecisionContribution({ sql, action, cle, redige
     await ecrire(sql, K.p(p.cle), { ...p, remplacee_par: n.cle });
     return { issue: 'corrigee', message: { texte: messageArbitrage(n), boutons: boutonsArbitrage(n) }, apres: (mid) => ecrire(sql, K.e(n.cle), { etat: 'envoye', le, message_id: mid ?? 0 }) };
   }
-  const p = m.propositions.get(cle); if (!p) return { issue: 'introuvable' };
+  const p = m.propositions.get(cle); if (!p || !ouvertePour(active, p.ref)) return { issue: 'introuvable' };
   if (p.remplacee_par) return { issue: 'obsolete', texte: 'Cette proposition a été remplacée par une version plus récente. Aucune décision enregistrée.' };
   if (action === 'VALIDATE' && (!p.contenu || !p.destination)) return { issue: 'introuvable' };
   const decision = { VALIDATE: 'VALIDEE', REVIEW: 'A_REVOIR', REJECT: 'REJETEE' }[action];

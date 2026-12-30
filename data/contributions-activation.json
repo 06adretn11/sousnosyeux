@@ -4,10 +4,12 @@
     "modes": {
       "inactif": "rien : l’ancien envoi groupé continue",
       "simulation": "le passage compte et prépare, sans écrire, envoyer ni chercher ; l’ancien envoi groupé continue",
+      "pilote": "vrais messages et vrais boutons pour les SEULES références de « refs » (5 au plus, déjà rédigées), jusqu’à « jusqu_au » inclus ; ensuite, simulation. Rien vers Discovery ; la collecte reste en simulation ; l’ancien envoi groupé continue pour le reste",
       "actif": "propositions à boutons ; exige « depuis »"
     },
     "depuis": "date d’activation : les pistes plus anciennes ne sont pas traitées automatiquement, sauf instruction rédigée ou stock_historique: true",
-    "regle": "Tout passage à « actif » demande le GO d’Adrien."
+    "reprise_depuis": "mode actif seulement : relit UNE fois l’archive Muse depuis cette date (31 jours au plus) pour les publications écartées ou notifiées avant l’activation ; rien d’autre n’est relu",
+    "regle": "Tout passage à « pilote » ou « actif » demande le GO d’Adrien, nommé dans « go »."
   },
   "mode": "simulation",
   "depuis": null,
