@@ -1,0 +1,46 @@
+{
+  "_origine": "Matière POC-05 figée le 2026-12-30 depuis data/cases.json, data/hub-matiere/paris-11e.json et data/evenements.json (main 717576e0). Rejouée par scripts/qa/test-declaration-organisme.mjs pour que les évolutions légitimes de la fiche réelle (date corrigée, inconnue réécrite, libellé d’établissement) ne cassent pas la QA web.",
+  "fiche": {
+    "case_id": "POC-05",
+    "etablissement": "École maternelle Alphonse-Baudin",
+    "commune": "Paris 11e",
+    "departement": "Paris",
+    "role_mis_en_cause": "animateur périscolaire",
+    "statut_judiciaire": "relaxe / non-lieu / classement",
+    "sources_dates": [
+      "2025-11-25",
+      "2026-05-27",
+      "2026-07-07",
+      "2026-07-09",
+      "2026-07-09",
+      "2025-11-14"
+    ]
+  },
+  "dates": [
+    "2025-04-09",
+    "2025-04-11",
+    "2025-06",
+    "2026-05-26",
+    "2026-07-07",
+    "2026-07-08",
+    "2026-07-09"
+  ],
+  "dossier": {
+    "hub": "paris-11e",
+    "inconnues": [
+      "Date de l'audience d'appel : non trouvée au 29 octobre 2026 (recherche de presse ; franceinfo, ICI, France 3, BFMTV).",
+      "Aucune source lue ne dit si la condamnation pour harcèlement sexuel sur des collègues a fait l'objet d'un appel : son caractère définitif n'est pas documenté.",
+      "Les motifs ne sont connus que par la presse : le jugement n'est pas public.",
+      "Le nombre d'enfants concernés diffère selon les articles (procès, calendrier du parquet) : SNY ne le reprend pas.",
+      "Une constitution de partie civile d'associations est évoquée ailleurs ; elle n'est pas confirmée par les articles relus."
+    ]
+  },
+  "inconnues_transversales": [
+    "Éducation nationale (rectorat, DASEN de Paris) : aucune déclaration propre à ces écoles n'a été retrouvée dans les articles accessibles. Cela ne prouve pas qu'il n'y en a pas.",
+    "Commission indépendante de la Ville : conclusions attendues début 2027 selon son président, non publiées au 29 octobre 2026. Rapport du Sénat : publié le 15 octobre 2026 ; les suites données à ses recommandations ne sont pas documentées ici.",
+    "Dates des audiences d'appel (Titon, Alphonse-Baudin) : non trouvées au 29 octobre 2026.",
+    "Une constitution de partie civile de l'association L'Enfant Bleu est évoquée dans d'autres sources ; le communiqué (PDF) n'a pas pu être relu : elle n'est donc pas reprise.",
+    "Deux articles évoquent des antécédents d'un animateur et son maintien en poste (école Bullourde) ; ils n'ont pas pu être relus en entier : SNY ne les reprend pas et n'en tire aucune conclusion sur la responsabilité de la Ville.",
+    "Une suspension d’animatrice pour « violences éducatives ordinaires » à l’école maternelle Faidherbe (Le Parisien, 20 novembre 2025) n’est pas reprise : aucun fait de violence sexuelle ni procédure judiciaire n’y est rapporté dans les sources lues."
+  ]
+}
