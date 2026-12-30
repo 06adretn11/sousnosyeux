@@ -5,8 +5,8 @@
 | | |
 |---|---|
 | Territoire | Seine-Maritime (département : Seine-Maritime) |
-| Généré le | 2026-12-07 |
-| Empreinte du dossier | `7933d9f775ea13b4` |
+| Généré le | 2026-12-30 |
+| Empreinte du dossier | `0b52a77d72788edd` |
 | Page à publier | `/territoires/seine-maritime/` — matière `data/hub-matiere/seine-maritime.json`, empreinte `bdbe12483e5183fa` (c’est elle que « PUBLIER LE HUB » autorise) |
 | Publiable en l’état | ❌ non — aucune page de Hub n’existe pour ce territoire ; la publication est un acte distinct |
 
@@ -15,7 +15,7 @@
 - **Périmètre** : 4 affaire(s) publique(s) dans 3 commune(s) — Rouen, Saint-Valéry-en-Caux, Saint-Aubin-lès-Elbeuf. Ce brouillon ne postule aucun lien entre les affaires : elles ne sont réunies que par le territoire.
 - **Structures et rôles** : lycée, collège, crèche, élémentaire · enseignant, autre, personnel de crèche, animateur périscolaire.
 - **Où en sont les affaires** : 3 × condamnation non définitive · 1 × enquête.
-- **Couverture** : 18 source(s) de presse, 14 média(s) distinct(s), publiées du 17/09/2025 au 12/11/2026.
+- **Couverture** : 19 source(s) de presse, 14 média(s) distinct(s), publiées du 17/09/2025 au 07/12/2026.
 - **Réponses publiques et mobilisations documentées** : 1 (voir ci-dessous).
 
 ## Les affaires du territoire
@@ -25,7 +25,7 @@
 | `FR-2026-0041` | Lycée non nommé | Rouen | lycée · enseignant | condamnation non définitive | 2 | 04/12/2025 |
 | `FR-2026-0045` | Collège Jehan le Povremoyne | Saint-Valéry-en-Caux | collège · autre | condamnation non définitive | 4 | 17/09/2025 |
 | `FR-2026-0083` | Crèche non nommée | Rouen | crèche · personnel de crèche | enquête | 6 | 09/06/2026 |
-| `FR-2026-0144` | école Marcel-Touchard | Saint-Aubin-lès-Elbeuf | élémentaire · animateur périscolaire | condamnation non définitive | 6 | 12/11/2026 |
+| `FR-2026-0144` | école Marcel-Touchard | Saint-Aubin-lès-Elbeuf | élémentaire · animateur périscolaire | condamnation non définitive | 7 | 07/12/2026 |
 
 ## Chronologie du territoire
 
@@ -53,6 +53,7 @@ _Dates de publication des articles, pas dates des faits._
 - **05/2026** : Rouen (5 articles)
 - **06/2026** : Rouen (1 article)
 - **11/2026** : Saint-Aubin-lès-Elbeuf (6 articles)
+- **12/2026** : Saint-Aubin-lès-Elbeuf (1 article)
 
 ## Réponses publiques et mobilisations
 
@@ -86,6 +87,7 @@ _Dates de publication des articles, pas dates des faits._
 - Tendance Ouest (10/11/2026) — https://www.tendanceouest.com/actualite-444090-pres-de-rouen-un-agent-du-periscolaire-suspendu-pour-des-faits-visiblement-graves-une-enquete-est-en-cours
 - ici (12/11/2026) — https://www.ici.fr/normandie/seine-maritime-76/saint-aubin-les-elbeuf/un-animateur-du-periscolaire-a-saint-aubin-les-elbeuf-sera-juge-pour-detention-d-images-pedopornographiques-3490947
 - sweetfm (12/11/2026) — https://www.sweetfm.fr/saint-aubin-les-elbeuf-l-animateur-soupconne-d-avoir-filme-des-fillettes-va-etre-juge
+- ici (07/12/2026) — https://www.ici.fr/normandie/seine-maritime-76/saint-aubin-les-elbeuf/un-animateur-periscolaire-condamne-a-18-mois-de-prison-ferme-pour-avoir-filme-12-fillettes-a-leur-insu-pres-de-rouen-1601397
 
 ## À établir avant toute publication
 
@@ -111,6 +113,6 @@ _Dates de publication des articles, pas dates des faits._
 - [ ] Chaque affirmation relue sur la source citée
 - [ ] Aucune information interdite (nom, âge, nombre exact d’enfants, détail des faits)
 - [ ] L’apport territorial est réel (pas un simple cumul de fiches)
-- [ ] Approbation portant sur l’empreinte `7933d9f775ea13b4`
+- [ ] Approbation portant sur l’empreinte `0b52a77d72788edd`
 
 _Ce dossier est un brouillon. Une page de Hub n’existera qu’après ta validation explicite, sur cette empreinte._
