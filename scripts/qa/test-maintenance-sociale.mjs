@@ -147,6 +147,16 @@ verifie('B13. Tarnos : Facebook et Instagram composés (régression du rejeu v1 
 verifie('B14. Tarnos : la mesure visant un AUTRE animateur n’est jamais sur le visuel', !/second animateur/.test(JSON.stringify(tarnos.spec ?? {})));
 const bourboule = rendu('FR-2026-0157', '2026-12-17T12:00:00Z');
 verifie('B15. FR-2026-0157 : aucune valeur technique (« autre non nommée ») dans les textes, l’alternatif ou les visuels', !/non nomm|autre non/i.test(bourboule.tout));
+{ // B15b (30/12, contre-expertise PR 281) : la protection de B15 ne dépend plus de la fiche du jour — une valeur technique glissée DANS une phrase approuvée
+  // (hors champ établissement) est refusée sur tous les canaux par le contrôle d'exécution (verifierPost), recalculé à la proposition et au GO.
+  const d = JSON.parse(JSON.stringify(FIG.dossiers['FR-2026-0157'].d)), a = d.etat_actuel[0];
+  d.etat_actuel[0] = a.replace(/^(Selon [^,]+, )/, '$1à l’autre non nommée, '); for (const e of d.deroule || []) if (e.texte === a) e.texte = d.etat_actuel[0];
+  const evM = { ...ev, fiches_approuvees: { ...ev.fiches_approuvees, 'FR-2026-0157': { ...ev.fiches_approuvees['FR-2026-0157'], hash: hashDossier(d) } } };
+  const compo = { ...compoA('2026-12-17T12:00:00Z'), ev: evM, dossierFiche: (i, ...x) => (i === 'FR-2026-0157' ? { ...dossierFiche(i), d } : dossierFiche(i, ...x)) };
+  const sp = specPartagee({ type: 'new_case', case_id: 'FR-2026-0157' }, compo), ig = composerInstagram({ type: 'new_case', case_id: 'FR-2026-0157' }, compo);
+  verifie('B15b. valeur technique dans une phrase approuvée (« autre non nommée ») : refusée sur Facebook, X, Instagram et le visuel', d.etat_actuel[0] !== a && !sp.ok && !sp.comp.canaux.facebook?.ok && !sp.comp.canaux.x?.ok && !ig.ok, `visuel ${sp.ok} FB ${sp.comp.canaux.facebook?.ok} X ${sp.comp.canaux.x?.ok} IG ${ig.ok}`);
+  verifie('B15c. contre-épreuve : la fiche figée intacte reste composable (Facebook, Instagram)', bourboule.fb?.ok === true && bourboule.ig.ok === true);
+}
 verifie('B16. FR-2026-0157 : accroche = lieu seul ; visuel sans ligne d’établissement et contrôlé', /^La Bourboule \(Puy-de-Dôme\) : /.test(bourboule.fb?.texte ?? '') && bourboule.spec?.etablissement === null);
 const soyaux = rendu('FR-2026-0137', '2026-12-03T12:00:00Z');
 verifie('B17. Soyaux : devenu publiable, avec la suspension en légende', soyaux.fb?.ok && /instituteur a été suspendu/.test(soyaux.fb.texte));

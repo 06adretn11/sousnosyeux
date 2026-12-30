@@ -77,9 +77,15 @@ let x = null;
 }
 
 // B — conformité de la fiche réelle (données courantes) : une fiche « alternative aux poursuites » n'est jamais présentée comme une relaxe ou une condamnation.
-const conforme = (y) => y.statut_affiche !== A || (y.situation?.decision?.cat === 'slate' && !/relax[ée]|condamn[ée]/i.test(String(y.situation?.decision?.texte ?? '').replace('ni une condamnation ni une relaxe', '')));
+// Contre-expertise PR 281 (30/12) : mêmes blocs que l'ancien contrôle — décision ET inconnues — et toutes les fiches réelles « alternative », pas seulement 0155.
+const affirme = (y) => /relax[ée]|condamn[ée]/i.test([y.situation?.decision?.texte, ...(y.inconnues || [])].map((t) => String(t ?? '').replace('ni une condamnation ni une relaxe', '')).join(' '));
+const conforme = (y) => y.statut_affiche !== A || (y.situation?.decision?.cat === 'slate' && !affirme(y));
 const reelle = trouve(isoles);
-verifie('fiche réelle FR-2026-0155 : si « alternative aux poursuites », bloc « slate » sans relaxe ni condamnation affirmée', !!reelle && conforme(reelle));
+const { readdirSync } = await import('node:fs');
+const nonConformes = readdirSync(new URL('../../data/hub-matiere/', import.meta.url)).filter((f) => f.endsWith('.json'))
+  .flatMap((f) => Object.entries(JSON.parse(lire(`data/hub-matiere/${f}`)).dossiers ?? {})).filter(([, y]) => !conforme(y)).map(([id]) => id);
+verifie('fiches réelles « alternative aux poursuites » (toutes) : bloc « slate », ni relaxe ni condamnation affirmée (décision, inconnues)', !!reelle && !nonConformes.length, nonConformes.join(', '));
+verifie('contre-épreuve : « relaxé » dans les inconnues est refusé', !conforme({ ...reelle, statut_affiche: A, inconnues: [...(reelle.inconnues || []), 'Le tribunal a relaxé l’animateur.'] }));
 verifie('contre-épreuve : la même fiche rendue « verte » ou disant « relaxé » est refusée', !conforme({ ...reelle, statut_affiche: A, situation: { ...reelle.situation, decision: { ...reelle.situation.decision, cat: 'green' } } })
   && !conforme({ ...reelle, statut_affiche: A, situation: { ...reelle.situation, decision: { ...reelle.situation.decision, texte: 'Le tribunal a relaxé l’animateur.' } } }));
 
