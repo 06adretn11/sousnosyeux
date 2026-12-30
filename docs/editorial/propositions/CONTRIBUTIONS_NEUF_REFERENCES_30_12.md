@@ -6,17 +6,17 @@ Propositions soumises à arbitrage. **Rien n'est publié.** VALIDATE retient un 
 
 | Référence | Unités extraites | Qualification | Destination | État | Motif | Prochaine action | Proposition Telegram |
 |---|---|---|---|---|---|---|---|
-| `c6a68502` Les Petits Parisiens | Participation ; existence de l'observatoire | Déclaré par l'acteur | Page Paris › collectifs | Intervention humaine | Compte non authentifié | Adrien confirme le compte | `8ec8ac06` |
+| `c6a68502` Les Petits Parisiens | Participation ; existence de l'observatoire | Déclaré par l'acteur | Page Paris › collectifs | En attente d’identité | Compte non authentifié : contenu conservé, aucun message | Preuve reliant le compte à l’association | Aucune |
 | `59f30583` Mouv'Enfants | Appel à saisir ; rassemblement annoncé | Annoncé | Article sur la loi › réactions d'associations | Prête | Acteur au registre, même loi | VALIDATE, puis GO sur `596a9e6df9cf09a3` | `e19a8d1e` |
 | `5875689d` Innocence en Danger | Procès ; partie civile annoncée | Piste judiciaire | Discovery | Investigation | Aucune affaire connue | Discovery qualifie, retour sous 21 jours | Aucune |
 | `393befae` David Koubbi | Projet d'observatoire ; soutien souhaité | Annoncé | Aucune | En attente de destination | Pas de contenu national adapté | Recalcul à chaque nouveau contenu | Aucune |
-| `46c61fad` Du bruit pour les enfants | Appel ; tenue ; demandes | Confirmé par une autre source | Page Paris **et** fiche FR-2026-0151 | Prête | Article indépendant lu en entier | Deux décisions séparées | `f6da68d0`, `b06e080a` |
-| `432f1b26` Les Petits Parisiens | Même appel | – | – | Traitée | Même événement que `46c61fad` | Aucune : devenue une source | Aucune |
-| `fb55291f` Emmanuel Grégoire | Demande d'obligation légale | Position de l'acteur | Page Paris › interventions du maire | Prête | Élu déjà suivi | VALIDATE | `2031dee0` |
+| `46c61fad` Parents de l’école Vandrezanne | Tenue ; demandes | Établi par la presse, sans source Instagram | Page Paris **et** fiche FR-2026-0151 | Prête | Article indépendant lu en entier | Deux décisions séparées | `58e342f8`, `aa3a82aa` |
+| `432f1b26` Les Petits Parisiens | Même appel | – | – | Traitée | Même événement que `46c61fad` | Aucune | Aucune |
+| `fb55291f` Emmanuel Grégoire | Demande d'obligation légale | Position de l'acteur | Page Paris › interventions du maire | Prête | Élu déjà suivi ; compte à authentifier | Décision d’Adrien sur le compte, puis VALIDATE | `2031dee0` |
 | `e548fd05` Les Petits Parisiens | Affiche de grève | – | – | Écartée | Aucun lien établi avec les violences faites aux enfants | Aucune | Aucune |
 | `3d1dc730` Innocence en Danger | Démarche du 10 décembre | – | Page Paris | Traitée | Déjà publiée | Aucune | Aucune |
 
-**Neuf références, cinq messages.** Quatre contributions donnent cinq propositions, car l'une a deux destinations. Les cinq autres n'en donnent pas : Discovery, attente de destination, doublon, hors sujet, déjà publiée. Le précédent rapport annonçait six messages : Koubbi et la grève en recevaient un sans décision utile à prendre.
+**Neuf références, quatre messages au plus.** Trois contributions donnent quatre propositions, car l'une a deux destinations. Celle de `fb55291f` suppose l'authentification du compte. Les six autres n'en donnent pas : attente d'identité, Discovery, attente de destination, doublon, hors sujet, déjà publiée. Le précédent rapport annonçait six messages : Koubbi et la grève en recevaient un sans décision utile à prendre.
 
 ## Les trois arbitrages révisés
 

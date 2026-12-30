@@ -6,7 +6,8 @@
       "Dépôt public : aucun texte de l’archive Muse, aucun nom de personne mise en cause, aucun nombre d’enfants.",
       "Filière active : une instruction prête déclenche UNE proposition par destination ; la modifier en crée une nouvelle version et périme l’ancienne.",
       "« doublons » : références du même événement, regroupées dans une seule entrée.",
-      "Une annonce, un projet ou une demande se publient comme tels : l’absence de réalisation ou de presse n’est pas un motif de retenue."
+      "Une annonce, un projet ou une demande se publient comme tels : l’absence de réalisation ou de presse n’est pas un motif de retenue.",
+      "Identité : « compte » nomme le compte Instagram de chaque source d’acteur ; data/comptes-suivis.json décide s’il est authentifié, jamais ce fichier. « lecture » dit ce qui n’a pas été lu, et pourquoi ce n’est pas nécessaire au texte."
     ]
   },
   "contributions": [
@@ -15,7 +16,7 @@
       "auteur": "Les Petits Parisiens (@lespetitsparisiensassociation)",
       "instruite_le": "2026-12-30",
       "etat": "INTERVENTION_HUMAINE",
-      "motif": "texte prêt ; valider revient à confirmer que ce compte est bien celui de l’association",
+      "motif": "contenu conservé ; compte à authentifier avant toute proposition",
       "identite_verifiee": false,
       "pertinent": true,
       "contenu": {
@@ -36,7 +37,8 @@
             "media": "Instagram — Les Petits Parisiens",
             "url": "https://www.instagram.com/p/Dg_FOojEeeo/",
             "publie_le": "2026-12-15",
-            "nature": "acteur"
+            "nature": "acteur",
+            "compte": "lespetitsparisiensassociation"
           },
           {
             "media": "France 3 Paris Île-de-France",
@@ -165,7 +167,8 @@
             "media": "Instagram — Mouv’Enfants",
             "url": "https://www.instagram.com/p/Dg7wFz-jRfk/",
             "publie_le": "2026-12-14",
-            "nature": "acteur"
+            "nature": "acteur",
+            "compte": "mouv_enfants"
           }
         ]
       },
@@ -223,7 +226,15 @@
       ],
       "discovery": null,
       "doublons": [],
-      "prochaine_action": "VALIDATE, puis GO sur l’empreinte de la nouvelle version de l’article"
+      "prochaine_action": "VALIDATE, puis GO sur l’empreinte de la nouvelle version de l’article",
+      "lecture": {
+        "couverture": "PARTIELLE",
+        "manques": [
+          "visuels du carrousel"
+        ],
+        "necessaire": false,
+        "motif": "le texte ne reprend que la légende, relue à la source le 30/12/2026"
+      }
     },
     {
       "ref": "5875689d",
@@ -310,19 +321,22 @@
             "media": "Instagram — David Koubbi",
             "url": "https://www.instagram.com/reel/Dg5nqDsIRIp/",
             "publie_le": "2026-12-13",
-            "nature": "acteur"
+            "nature": "acteur",
+            "compte": "davidkoubbi"
           },
           {
             "media": "Instagram — David Koubbi",
             "url": "https://www.instagram.com/reel/DhBcqpdBOyF/",
             "publie_le": "2026-12-16",
-            "nature": "acteur"
+            "nature": "acteur",
+            "compte": "davidkoubbi"
           },
           {
             "media": "Village de la Justice",
             "url": "https://www.village-justice.com/articles/proteger-les-enfants-barreau-paris-peut-porter-les-solutions,60523.html",
             "publie_le": "2026-12-07",
-            "nature": "acteur"
+            "nature": "acteur",
+            "compte": "davidkoubbi"
           }
         ]
       },
@@ -389,15 +403,23 @@
       "doublons": [
         "82b37703"
       ],
-      "prochaine_action": "rattachement recalculé à chaque nouveau contenu ; REVIEW permet de le placer à la main"
+      "prochaine_action": "rattachement recalculé à chaque nouveau contenu ; REVIEW permet de le placer à la main",
+      "lecture": {
+        "couverture": "PARTIELLE",
+        "manques": [
+          "paroles de la vidéo"
+        ],
+        "necessaire": false,
+        "motif": "le texte suit la légende et une tribune écrite ; aucun propos filmé n’est cité"
+      }
     },
     {
       "ref": "46c61fad",
-      "auteur": "Du bruit pour les enfants (@dubruitpourlesenfants)",
+      "auteur": "Parents de l’école maternelle Vandrezanne, d’après Entrevue",
       "instruite_le": "2026-12-30",
       "etat": "PROPOSITION_PRETE",
-      "motif": "appel daté, tenue rapportée par un article indépendant lu en entier",
-      "identite_verifiee": true,
+      "motif": "événement établi par un article de presse lu en entier ; aucun compte Instagram n’est utilisé comme source",
+      "identite_verifiee": false,
       "pertinent": true,
       "contenu": {
         "titre": "Rassemblement de familles place d’Italie",
@@ -409,35 +431,22 @@
         "evenement_le": "2026-12-18",
         "publie_le": "2026-12-18",
         "texte": "Des familles se sont rassemblées place d’Italie (13e), à l’initiative de parents de l’école Vandrezanne, rapporte Entrevue. Elles demandaient une meilleure protection des enfants, des procédures plus rapides et des responsabilités clarifiées.",
-        "precisions": [
-          "Le collectif Du bruit pour les enfants avait relayé l’appel."
-        ],
+        "precisions": [],
         "sources": [
           {
             "media": "Entrevue",
             "url": "https://entrevue.fr/societe/violences-sexuelles-dans-le-periscolaire-parisien-la-colere-des-parents/",
             "publie_le": "2026-12-18",
             "nature": "independante"
-          },
-          {
-            "media": "Instagram — Du bruit pour les enfants",
-            "url": "https://www.instagram.com/p/Dg-e10Bo4-Q/",
-            "publie_le": "2026-12-15",
-            "nature": "acteur"
-          },
-          {
-            "media": "Instagram — Les Petits Parisiens",
-            "url": "https://www.instagram.com/p/Dg_ETw5xT-8/",
-            "publie_le": "2026-12-15",
-            "nature": "acteur"
           }
         ]
       },
       "refus": [],
       "sensible": null,
       "incertitudes": [
-        "tenue établie par un seul article lu en entier",
-        "les demandes sont attribuées aux participants, ce ne sont pas des faits établis"
+        "un seul article indépendant lu en entier ; les autres articles repérés n’ont pas pu être ouverts",
+        "les demandes sont attribuées aux participants, ce ne sont pas des faits établis",
+        "événement repéré par une publication Instagram dont l’auteur n’est pas établi : rien n’en est repris"
       ],
       "rattachements": [
         {
@@ -534,7 +543,7 @@
       "auteur": "Les Petits Parisiens (@lespetitsparisiensassociation)",
       "instruite_le": "2026-12-30",
       "etat": "TRAITEE",
-      "motif": "même événement que 46c61fad : ajoutée comme source, une seule entrée",
+      "motif": "même événement que 46c61fad, établi par la presse : une seule entrée",
       "identite_verifiee": false,
       "pertinent": true,
       "contenu": null,
@@ -569,7 +578,8 @@
             "media": "Instagram — Emmanuel Grégoire",
             "url": "https://www.instagram.com/reel/Dg-nOYftXwv/",
             "publie_le": "2026-12-15",
-            "nature": "acteur"
+            "nature": "acteur",
+            "compte": "emmanuel_gregoire"
           }
         ],
         "nature_debat": "proposition"
@@ -655,7 +665,15 @@
       ],
       "discovery": null,
       "doublons": [],
-      "prochaine_action": "VALIDATE"
+      "prochaine_action": "Adrien : décider de l’authentification du compte ; sans elle, rien n’est envoyé",
+      "lecture": {
+        "couverture": "PARTIELLE",
+        "manques": [
+          "paroles de la vidéo"
+        ],
+        "necessaire": false,
+        "motif": "le texte ne reprend que la légende, relue à la source le 30/12/2026"
+      }
     },
     {
       "ref": "e548fd05",
