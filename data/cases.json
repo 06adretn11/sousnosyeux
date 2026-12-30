@@ -288,16 +288,16 @@
           "is_primary": false
         },
         {
-          "url": "https://www.lejdd.fr/Societe/periscolaire-a-paris-la-mairie-accusee-davoir-maintenu-un-animateur-malgre-une-plainte-pour-agressions-sexuelles-174609",
+          "url": "https://www.lejdd.fr/Societe/scandale-du-periscolaire-nouvelle-plainte-contre-des-responsables-parisiens-185787",
           "media": "Le Journal du Dimanche",
-          "publication_date": "2026-05-23",
+          "publication_date": "2026-10-11",
           "source_type": "presse",
           "is_primary": false
         },
         {
-          "url": "https://www.lejdd.fr/Societe/scandale-du-periscolaire-nouvelle-plainte-contre-des-responsables-parisiens-185787",
+          "url": "https://www.lejdd.fr/Societe/periscolaire-a-paris-la-mairie-accusee-davoir-maintenu-un-animateur-malgre-une-plainte-pour-agressions-sexuelles-174609",
           "media": "Le Journal du Dimanche",
-          "publication_date": "2026-10-11",
+          "publication_date": "2026-05-23",
           "source_type": "presse",
           "is_primary": false
         },
@@ -333,6 +333,13 @@
           "url": "https://www.franceinfo.fr/societe/education/violences-dans-le-periscolaire/violences-dans-le-periscolaire-a-paris-deux-animateurs-mis-en-examen-pour-des-faits-a-caractere-sexuel-et-places-en-detention-provisoire_8022545.html",
           "media": "franceinfo",
           "publication_date": "2026-05-22",
+          "source_type": "presse",
+          "is_primary": false
+        },
+        {
+          "url": "https://www.franceinfo.fr/societe/education/violences-dans-le-periscolaire/periscolaire-a-paris-une-famille-de-l-ecole-saint-dominique-somme-la-mairie-de-fournir-les-plannings-des-animateurs_8282189.html",
+          "media": "franceinfo",
+          "publication_date": "2026-11-14",
           "source_type": "presse",
           "is_primary": false
         },
@@ -2528,9 +2535,16 @@
           "is_primary": false
         },
         {
-          "url": "https://www.sudouest.fr/pyrenees-atlantiques/pays-basque/violences-sexuelles-dans-un-centre-de-loisirs-de-tarnos-le-deuxieme-animateur-ecarte-avait-ete-exclu-du-periscolaire-de-bayonne-30608547.php",
+          "url": "https://www.sudouest.fr/faits-divers/faits-divers-dans-les-landes/violences-sexuelles-au-centre-de-loisirs-de-tarnos-les-auditions-de-101-responsables-legaux-et-36-mineurs-ont-ete-realisees-31459677.php",
           "media": "Sud Ouest",
-          "publication_date": "2026-09-13",
+          "publication_date": "2026-11-09",
+          "source_type": "presse",
+          "is_primary": false
+        },
+        {
+          "url": "https://www.sudouest.fr/landes/tarnos/soupcons-d-agressions-sexuelles-au-centre-de-loisirs-de-tarnos-la-ville-s-est-bien-constituee-partie-civile-30766778.php",
+          "media": "Sud Ouest",
+          "publication_date": "2026-09-24",
           "source_type": "presse",
           "is_primary": false
         },
@@ -2542,16 +2556,9 @@
           "is_primary": false
         },
         {
-          "url": "https://www.sudouest.fr/faits-divers/faits-divers-dans-les-landes/violences-sexuelles-au-centre-de-loisirs-de-tarnos-les-auditions-de-101-responsables-legaux-et-36-mineurs-ont-ete-realisees-31459677.php",
+          "url": "https://www.sudouest.fr/pyrenees-atlantiques/pays-basque/violences-sexuelles-dans-un-centre-de-loisirs-de-tarnos-le-deuxieme-animateur-ecarte-avait-ete-exclu-du-periscolaire-de-bayonne-30608547.php",
           "media": "Sud Ouest",
-          "publication_date": "2026-11-09",
-          "source_type": "presse",
-          "is_primary": false
-        },
-        {
-          "url": "https://www.sudouest.fr/landes/tarnos/soupcons-d-agressions-sexuelles-au-centre-de-loisirs-de-tarnos-la-ville-s-est-bien-constituee-partie-civile-30766778.php",
-          "media": "Sud Ouest",
-          "publication_date": "2026-09-24",
+          "publication_date": "2026-09-13",
           "source_type": "presse",
           "is_primary": false
         },
@@ -2965,6 +2972,13 @@
           "is_primary": true
         },
         {
+          "url": "https://actu.fr/normandie/rots_14543/soupcons-dagressions-sexuelles-sur-des-enfants-pres-de-caen-ou-en-est-lenquete_65094458.html",
+          "media": "Actu.fr",
+          "publication_date": "2026-11-24",
+          "source_type": "presse",
+          "is_primary": false
+        },
+        {
           "url": "https://actu.fr/normandie/rots_14543/enfants-agresses-au-centre-de-loisirs-de-rots-les-parents-manifestent-et-demandent-des-comptes-a-la-maire_65064968.html",
           "media": "Actu.fr",
           "publication_date": "2026-11-17",
@@ -2975,13 +2989,6 @@
           "url": "https://actu.fr/normandie/rots_14543/apres-des-signalements-dagressions-sexuelles-un-animateur-de-centre-de-loisirs-suspendu-pres-de-caen_64893972.html",
           "media": "Actu.fr",
           "publication_date": "2026-10-07",
-          "source_type": "presse",
-          "is_primary": false
-        },
-        {
-          "url": "https://actu.fr/normandie/rots_14543/soupcons-dagressions-sexuelles-sur-des-enfants-pres-de-caen-ou-en-est-lenquete_65094458.html",
-          "media": "Actu.fr",
-          "publication_date": "2026-11-24",
           "source_type": "presse",
           "is_primary": false
         },
