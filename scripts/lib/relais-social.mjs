@@ -23,6 +23,7 @@ import { cleEvenement, evolutionSignificative, ageJours, FENETRE_SOURCE_JOURS, S
 import { diffuserCanal } from './diffusion-flux.mjs';
 import { dateEcriteDans } from './fiche-extraction.mjs';
 import { estJourDePause, pauseEntre, MOTIF_PAUSE, NOTE_GO_PAUSE } from './pauses-sociales.mjs';
+import { unEvenementActif, actualiteALaMiseEnLigne, expireeNotifiee, decisionApresExpiration, motifFenetreFigee, ACCES_VALIDE } from './relais-evenement.mjs';
 import { visuelPartage, recontroleVisuel, imagesDeProps, examinerInstagram, dansPerimetreInstagram, creerPropositionInstagram, verifierActivationInstagram, cleProposition as cleInstagramDe } from './relais-instagram.mjs';
 
 // X et Facebook : propositions jumelées. Instagram a SA proposition indépendante (scripts/lib/relais-instagram.mjs) : il n'entre jamais dans cette liste, donc jamais dans
@@ -231,7 +232,6 @@ export function evaluerCandidat(c, ctx) {
 // ---------------------------------------------------------------------
 // FRAÎCHEUR du fait et de la source (après composition : la source citée par CHAQUE canal). PURE.
 // ---------------------------------------------------------------------
-const ACCES_VALIDE = ['libre', 'événement validé', 'information validée'];
 /** @returns {string[]} raisons de blocage (vide = frais) */
 export function controlerFraicheur({ source, dateFait, now, exception = null, annonce = false }) {
   const r = [];
@@ -268,9 +268,11 @@ export function controlerFraicheur({ source, dateFait, now, exception = null, an
 // `rappel` : fait non daté qui répète une information déjà documentée (A : la nouveauté doit être démontrée).
 // ---------------------------------------------------------------------
 export const RE_MOTIF_TEMPS = /information non récente|republication d’un fait ancien/;
-export function controlerFraicheurMatiere({ source, dateFait, now, exception = null, annonce = false, ajout = null, rappel = null }) {
+export function controlerFraicheurMatiere({ source, dateFait, now, exception = null, annonce = false, ajout = null, rappel = null, figee = null }) {
   const r = controlerFraicheur({ source, dateFait, now, exception, annonce });
   if (rappel) r.push(rappel);
+  // Doctrine « un événement, une fenêtre » (30/12, drapeau) : actualité à sa mise en ligne ⇒ l'horloge 3 ne s'ouvre pas ; le motif de la source est expliqué.
+  if (figee && r.some((m) => RE_MOTIF_TEMPS.test(m))) r.push(motifFenetreFigee(figee));
   if (!ajout) return r;
   const reste = r.filter((m) => !RE_MOTIF_TEMPS.test(m));
   const depuis = dateOuNull(ajout.depuis);
@@ -421,12 +423,17 @@ export function composerEvenement(c, compo) {
   const exceptionFraicheur = (compo.exceptionsFraicheur || []).find((x) => x.case_id === c.case_id && c.type === 'case_update' && x.evenement === c.statut_apres) ?? null;
   // D (11/12) : nouvelle affaire dont la source est ANCIENNE — l'actualité possible est sa première mise en ligne sur SNY (horloge 3), jamais une « nouvelle affaire judiciaire ».
   // Composée alors avec l'en-tête « Nouvelle affaire ajoutée sur Sous nos yeux (information publiée par la presse le …) » ; sans horodatage fiable de mise en ligne : attente.
-  let ajout = null;
+  let ajout = null, fenetreFigee = null;
   if (c.type === 'new_case' && r.etat !== 'BLOQUE' && r.sourcePrincipale) {
     const f0 = controlerFraicheur({ source: M.sources.get(r.sourcePrincipale.url) ?? r.sourcePrincipale, dateFait, now: compo.now });
     if (f0.length && f0.every((m) => RE_MOTIF_TEMPS.test(m))) {
-      ajout = { depuis: c.premiere_mise_en_ligne_at ?? null };
-      if (dateOuNull(ajout.depuis)) r = composerPilote({ scenario, M, publiques: compo.cases, site: compo.site, redirections: compo.redirections, ajout: true, abonnement });
+      // Doctrine « un événement, une fenêtre » (30/12, drapeau) : la qualification « affaire ancienne » est FIGÉE à la première mise en ligne, jamais réévaluée à chaque passage.
+      const q = unEvenementActif(compo) ? actualiteALaMiseEnLigne({ sources: M.sources.values(), depuis: c.premiere_mise_en_ligne_at }) : null;
+      if (q?.actualite) fenetreFigee = q;
+      else {
+        ajout = { depuis: c.premiere_mise_en_ligne_at ?? null };
+        if (dateOuNull(ajout.depuis)) r = composerPilote({ scenario, M, publiques: compo.cases, site: compo.site, redirections: compo.redirections, ajout: true, abonnement });
+      }
     }
   }
   // A (11/12) : fait non daté — la nouveauté doit être démontrée (pas un simple rappel d'une étape déjà documentée par une source plus ancienne).
@@ -452,7 +459,7 @@ export function composerEvenement(c, compo) {
       const bloquantes = attention.filter((a) => /source liée/.test(a));
       motifs.push(...bloquantes);
       const source = canal === 'x' ? p.source : r.sourcePrincipale;
-      motifs.push(...controlerFraicheurMatiere({ source: source ? M.sources.get(source.url) ?? source : null, dateFait, now: compo.now, exception: exceptionFraicheur, annonce, ajout, rappel }));
+      motifs.push(...controlerFraicheurMatiere({ source: source ? M.sources.get(source.url) ?? source : null, dateFait, now: compo.now, exception: exceptionFraicheur, annonce, ajout, rappel, figee: fenetreFigee }));
       if (!motifs.length) {
         const liens = (p.texte.match(/https?:\/\/\S+/g) || []);
         canaux[canal] = { ok: true, texte: p.texte, longueur: canal === 'x' ? poidsX(p.texte) : [...p.texte].length, urls: liens, source: { media: source.media, url: source.url, publie_le: source.publie_le ?? null },
@@ -473,7 +480,7 @@ export function composerEvenement(c, compo) {
     if (gn.bloquants.length) { canaux.facebook.reserves.push(`premier commentaire non proposé : ${gn.bloquants.join(', ')}`); commentaire = null; }
     else canaux.facebook.reserves.push(...gn.attention.map((a) => `premier commentaire : ${a}`));
   }
-  return { premierCommentaire: commentaire, famille, M, canaux, evt, entree, fiche_hash: M.empreinte, lien: { x: lienSny('x'), facebook: lienSny('facebook') }, pilote: r, dateFait, exceptionFraicheur, annonce, ajout, rappel, anteriorite, priorite, now: compo.now };
+  return { premierCommentaire: commentaire, famille, M, canaux, evt, entree, fiche_hash: M.empreinte, lien: { x: lienSny('x'), facebook: lienSny('facebook') }, pilote: r, dateFait, exceptionFraicheur, annonce, ajout, fenetreFigee, rappel, anteriorite, priorite, now: compo.now };
 }
 /** Horloge de fraîcheur retenue (F, 11/12), en clair — même libellé dans la proposition X / Facebook et dans celle d'Instagram. */
 export const horlogeDe = (comp, now) => (comp?.ajout ? `première mise en ligne sur SNY (${String(comp.ajout.depuis instanceof Date ? comp.ajout.depuis.toISOString() : comp.ajout.depuis ?? '?').slice(0, 10)})`
@@ -542,7 +549,7 @@ export const esc = (s) => String(s ?? '').replace(/[&<>]/g, (c) => ({ '&': '&amp
 const jourFr = (iso) => (iso ? new Date(`${String(iso).slice(0, 10)}${/^\d{4}-\d{2}$/.test(String(iso)) ? '-15' : ''}T12:00:00Z`).toLocaleDateString('fr-FR', { ...(/^\d{4}-\d{2}$/.test(String(iso)) ? {} : { day: 'numeric' }), month: 'long', year: 'numeric', timeZone: 'UTC' }) : 'date inconnue'); // mois seul : jamais un jour
 /** Ligne compacte d'une actualité judiciaire : type, apport SNY, nouveau ou reproposition (une seule ligne : jamais de surcharge). PURE. */
 export function ligneAngleActualite(c, ident) {
-  const reprise = /#(reprise|relance|commun):/.test(ident?.event_key ?? c.event_key ?? '') ? 'reproposé' : 'nouveau';
+  const reprise = /#(reprise|relance|commun|apport):/.test(ident?.event_key ?? c.event_key ?? '') ? 'reproposé' : 'nouveau';
   return `🧭 Actualité · apport SNY : fiche datée, sourcée · ${reprise}`;
 }
 /**
@@ -598,6 +605,7 @@ export function messagesProposition({ id8, c, comp, ident, expire_at, site, now,
   const remplace = ident.remplace ?? [];
   const evenement = (ident.complementX ? '➕ <b>X seul</b> — Facebook et Instagram ont déjà été décidés pour cet événement ; seule la rédaction de X est proposée ici (format standard des prises de parole)\n' : '')
     + (remplace.length ? `🔁 <b>Remplace ${remplace.length > 1 ? 'les propositions' : 'la proposition'} ${remplace.map(esc).join(', ')}</b> (jamais décidée${remplace.length > 1 ? 's' : ''}, refermée${remplace.length > 1 ? 's' : ''} sans décision) — même événement, un seul message pour les réseaux\n` : '')
+    + (ident.apport ? `🔁 <b>Reprend la proposition ${esc(ident.apport.reprend)}</b> (expirée sans GO) — apport documentaire : ${esc(ident.apport.source?.media ?? '?')}, ${jourFr(ident.apport.source?.publie_le)}${ident.apport.fin ? ` ; fenêtre de l’événement jusqu’au ${jourFr(ident.apport.fin)}` : ''}\n` : '')
     + (ident.incertain ? '⚠️ <b>Renvoi</b> — un envoi précédent de cette proposition a été interrompu : si vous l’avez déjà reçue, ce message la remplace (mêmes boutons, une seule décision possible)\n' : '')
     + (c.type === 'new_case' ? 'Nouvelle affaire' : c.sous_type === 'acte' ? `Acte de procédure (événement validé) — statut judiciaire inchangé${comp.evt?.date ? ` (${jourFr(comp.evt.date)})` : ''}` : c.sous_type === 'fiche_temoignage' ? 'Parole d’un parent (mise à jour de fiche approuvée) — statut judiciaire inchangé' : c.sous_type === 'fiche_evolution' ? `Évolution de procédure (mise à jour de fiche approuvée) — statut judiciaire inchangé${comp.evt?.date ? ` (${jourFr(comp.evt.date)})` : ''}` : `Évolution judiciaire : ${esc(c.statut_avant ?? '?')} → ${esc(c.statut_apres)}${comp.evt?.date ? ` (${jourFr(comp.evt.date)})` : ''}`);
   const reserves = [...new Set([...['facebook', 'x'].flatMap((k) => comp.canaux[k]?.reserves ?? []), ...(ig?.affichage?.reserves ?? []),
@@ -741,6 +749,19 @@ export async function proposerNouveautes(deps) {
       if (der.decision && RE_REPRISE.test(der.resolution ?? '')) { cleProp = `${c.event_key}#reprise:${String(der.proposal_id).slice(0, 8)}`; prop = null; reprise = true; }
       else prop = der;   // dernière reprise : ouverte (renvoyée si son message n'est pas parti) ou décidée
     }
+    // UN ÉVÉNEMENT, UNE FENÊTRE (doctrine du 30/12, drapeau) : une expiration NOTIFIÉE n'est plus une fin définitive pour X / Facebook, mais seul un APPORT DOCUMENTAIRE
+    // SUBSTANTIEL, dans la fenêtre encore ouverte de l'événement, rouvre le circuit (clé « <événement>#apport:<proposition expirée> ») ; tout autre changement : silence.
+    let apport = null;
+    if (!relanceListe && !reprise && prop && unEvenementActif(compo)) {
+      const chaine = (await port.propositionsDeEvenement(c.event_key)).filter((p) => p.event_key === c.event_key || /^#(?:reprise|apport|commun):/.test(p.event_key.slice(c.event_key.length)));
+      const der = chaine[chaine.length - 1] ?? prop;
+      if (der.decision && RE_REPRISE.test(der.resolution ?? '')) { cleProp = `${c.event_key}#reprise:${String(der.proposal_id).slice(0, 8)}`; prop = null; reprise = true; }
+      else if (expireeNotifiee(der)) {
+        const d = decisionApresExpiration({ expiree: der, premiere: chaine[0] ?? prop, comp: composerEvenement(c, compo), now });
+        if (!d.ok) { const k = classerMotifs([d.motif]); log(`· ${c.type} ${c.case_id} : SILENCE [${k}] — ${motifsPublics(d.motif)}`); qualifier(c, k, d.motif, 'deduplication'); continue; }
+        cleProp = `${c.event_key}#apport:${d.reprend}`; prop = null; reprise = true; apport = { ...d, textes: { x: der.texte_x ?? null, facebook: der.texte_facebook ?? null } };
+      } else prop = der;
+    }
     const relance = relanceListe || reprise;
     // Canaux réellement libres : aucun post publié ou en cours sur ce réseau pour cet événement (un échec archivé ne compte pas).
     const libres = [];
@@ -791,6 +812,10 @@ export async function proposerNouveautes(deps) {
     }
     let proposables = CANAUX_RELAIS.filter((k) => comp.canaux[k]?.ok && (!relance || libres.includes(k)));
     if (relance) for (const k of CANAUX_RELAIS) if (!libres.includes(k) && comp.canaux[k]?.ok) comp.canaux[k] = { ok: false, motifs: ['hors relance (déjà publié ou non relancé)'] };
+    if (apport && proposables.length && proposables.every((k) => comp.canaux[k].texte === apport.textes[k])) {
+      for (const k of proposables) comp.canaux[k] = sansVisuel(comp.canaux[k], k, ['événement déjà proposé : l’apport documentaire ne change pas les textes — jamais reproposé à l’identique']);
+      proposables = [];
+    }
     if (proposables.length) proposables = await appliquerPareFeu({ c: cc, comp, canaux: proposables, port, now });
     let visuel = null;
     if (proposables.length) {
@@ -813,6 +838,7 @@ export async function proposerNouveautes(deps) {
     }
     const ident = identiteDe(cc, comp, visuel);
     if (anterieures.length) ident.remplace = anterieures.map((a) => String(a.proposal_id).slice(0, 8));
+    if (apport) ident.apport = { reprend: apport.reprend, source: apport.apport, fin: apport.fin ? apport.fin.toISOString() : null };
     ident.commun = true;
     log(`· ${c.type} ${c.case_id} : ÉLIGIBLE${anterieures.length ? ' (remplace des propositions antérieures)' : ''} (${[...proposables, ...(igJoint ? ['instagram'] : [])].join(' + ')})${ecrire ? '' : ' — plan, rien enregistré ni envoyé'}`);
     if (!ecrire) { qualifier(c, 'eligible', `éligible : ${proposables.join(' + ')}`, 'proposition'); continue; }

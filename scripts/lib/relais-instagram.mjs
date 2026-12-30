@@ -18,6 +18,7 @@
 // =====================================================================
 import { composerEvenement, evaluerCandidat, controlerFraicheurMatiere, reservesTemps, horlogeDe, controlerPareFeu, esc, sha256, jsonCanonique, motifsPublics, cleBase, VALIDITE_PROPOSITION_H, RE_NON_NOTIFIEE, refermerExpirees, lectureEditoriale } from './relais-social.mjs';
 import { verifierPost, rendre, gardesNoms, ligneReservesAbregee } from './social-editorial.mjs';
+import { unEvenementActif, expireeNotifiee, decisionApresExpiration } from './relais-evenement.mjs';
 import { versInstagram, etablissementPublic } from './social-editorial.mjs';
 import { cleEvenement, ageJours, FENETRE_SOURCE_JOURS } from './diffusion-sociale.mjs';
 import { diffuserCanal } from './diffusion-flux.mjs';
@@ -77,7 +78,7 @@ export function composerInstagram(c, compo) {
   const motifs = [...sp.motifs];
   const source = r.sourcePrincipale ? M.sources.get(r.sourcePrincipale.url) ?? r.sourcePrincipale : null;
   // F (11/12) : la MÊME décision de fraîcheur que X / Facebook (trois horloges, première mise en ligne, rappel non daté) — aucune divergence Instagram.
-  motifs.push(...controlerFraicheurMatiere({ source, dateFait: comp.dateFait, now: compo.now, exception: comp.exceptionFraicheur ?? null, annonce: !!comp.annonce, ajout: comp.ajout ?? null, rappel: comp.rappel ?? null }));
+  motifs.push(...controlerFraicheurMatiere({ source, dateFait: comp.dateFait, now: compo.now, exception: comp.exceptionFraicheur ?? null, annonce: !!comp.annonce, ajout: comp.ajout ?? null, rappel: comp.rappel ?? null, figee: comp.fenetreFigee ?? null }));
   if ([...post.texte].length > LIMITE_LEGENDE) motifs.push(`légende de ${[...post.texte].length} caractères (> ${LIMITE_LEGENDE}, plafond Instagram)`);
   if (/\.\.\.|…\s*$/.test(post.texte)) motifs.push('légende tronquée');
   if (motifs.length) return { ok: false, motifs: [...new Set(motifs)], comp };
@@ -247,6 +248,7 @@ export function messagePropositionInstagram({ id8, ident, affichage, expire_at, 
   const o = (n) => (n < 1024 ? `${n} o` : `${Math.round(n / 1024)} Ko`);
   let t = `📸 <b>RELAIS SOCIAL — proposition INSTAGRAM</b> (${id8})\n<b>${esc(a.etablissement)} — ${esc(a.commune)}</b>\n${esc(a.evenement)}\n`
     + (amorcage ? '🧪 <b>Première publication contrôlée</b> : exception d’amorçage, limitée à CET événement et au canal Instagram — ce n’est pas une réouverture de l’historique.\n' : '')
+    + (ident.apport ? `🔁 <b>Reprend la proposition ${esc(ident.apport.reprend)}</b> (expirée sans GO) — apport documentaire : ${esc(ident.apport.source?.media ?? '?')}, ${jourFr(ident.apport.source?.publie_le)}${ident.apport.fin ? ` ; fenêtre de l’événement jusqu’au ${jourFr(ident.apport.fin)}` : ''}\n` : '')
     + `Source : ${esc(src.media)}, ${jourFr(src.publie_le)}${age != null ? ` (il y a ${Math.max(0, Math.floor(age))} j)` : ''} — ${esc(src.url)}\n`
     + (a.priorite ? `Priorité : ${esc(a.priorite)}\n` : '')
     + `Fiche SNY : ${esc(a.fiche)}\n`
@@ -303,8 +305,17 @@ export async function examinerInstagram({ c, base, deps, act, rejouer = false, i
   if (!ig.ok) return { etat: 'silence', motif: ig.motifs.join(' ; ') };
   const contenu = contenuDe(ig);
   if (!rejouer && props.some((p) => p.identite?.canaux?.instagram?.contenu === contenu)) return { etat: 'ignore' }; // même contenu déjà proposé (expiré, obsolète) : jamais reproposé à l'identique
+  // UN ÉVÉNEMENT, UNE FENÊTRE (doctrine du 30/12, drapeau) : après une expiration NOTIFIÉE, un contenu différent ne suffit plus (correction, bascule d'horloge, visuel) —
+  // seul un apport documentaire substantiel, dans la fenêtre encore ouverte de l'événement, rouvre une proposition. Même décision que X / Facebook.
+  let apport = null;
+  const expirees = props.filter(expireeNotifiee);
+  if (!rejouer && expirees.length && unEvenementActif(compo)) {
+    const d = decisionApresExpiration({ expiree: expirees[expirees.length - 1], premiere: props[0], comp: ig.comp, now });
+    if (!d.ok) return { etat: 'silence', motif: d.motif };
+    apport = { reprend: d.reprend, source: d.apport, fin: d.fin ? d.fin.toISOString() : null };
+  }
   const deja = nonNotifiees.filter((p) => p.identite?.canaux?.instagram?.contenu === contenu);
-  return { etat: 'ok', ig, contenu, amorcage, ...(deja.length ? { reprise: String(deja[deja.length - 1].proposal_id).slice(0, 4) } : {}) };
+  return { etat: 'ok', ig, contenu, amorcage, ...(apport ? { apport } : {}), ...(deja.length ? { reprise: String(deja[deja.length - 1].proposal_id).slice(0, 4) } : {}) };
 }
 
 /** Crée la proposition Instagram (ligne propre, clé `<événement>#instagram:<empreinte>`) avec l'image DÉJÀ produite (`cle` : clé distincte quand une proposition de même contenu vient d'être refermée). null = un autre passage vient de la créer. `commun` : jointe au message X / Facebook. */
@@ -312,6 +323,7 @@ export async function creerPropositionInstagram({ c, base, ex, image, deps, expi
   const ident = identiteInstagram({ ...c, event_key: base }, ex.ig, image);
   ident.affichage = affichageDe(c, ex.ig, deps.compo.site);
   ident.amorcage = ex.amorcage;
+  if (ex.apport) ident.apport = ex.apport;
   if (commun) ident.commun = true;
   return deps.port.creerProposition({ event_key: cle ?? cleProposition(base, ex.contenu), case_id: c.case_id, type_event: c.type, identite: ident, texte_x: null, texte_facebook: null, canaux_proposes: [CANAL_INSTAGRAM],
     empreinte_x: null, empreinte_facebook: null, expire_at });

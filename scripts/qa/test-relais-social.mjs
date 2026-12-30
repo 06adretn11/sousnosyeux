@@ -1020,5 +1020,77 @@ console.log('\nI. Fiabilisation de bout en bout (10/12/2026) : notification, exp
     !/Selon tf1info,[^\n]*\(selon tf1info\)/i.test(textes), textes.slice(0, 200));
 }
 
+// =====================================================================
+console.log('\nU. Doctrine « un événement, une fenêtre » (30/12) — X / Facebook, drapeau SNY_SOCIAL_UN_EVENEMENT (inactif par défaut)');
+// =====================================================================
+{
+  const now = NOUVELLE.now, t0 = T0_DEFAUT(now);
+  const actif = (extra = null) => (compo) => { compo.unEvenement = true; if (extra) extra(compo); };
+  // Apport documentaire : une information validée de CETTE affaire, sourcée le 14/11 (après la proposition du 13/11), lue (« information validée »).
+  const apport = (publie_le = '2026-11-14') => (compo) => { compo.ev.matiere = [...(compo.ev.matiere || []), { case_id: NOUVELLE.id, id: 'u-apport', source: { url: 'https://exemple.test/apport-u', media: 'Exemple', publie_le } }]; };
+  // Proposition initiale notifiée, puis expirée sans GO (passage à +49 h). created_at du double = l'heure simulée (le double l'horodate à l'heure réelle).
+  const expiree = async (mod) => {
+    const w = monde({ t0, candidats: [candNouvelle(t0)] });
+    await executerCycle(deps(w, now, { compoMod: mod }));
+    w.props[0].created_at = now;
+    await executerCycle(deps(w, new Date(now.getTime() + 49 * H), { compoMod: mod }));
+    return w;
+  };
+  const motif = (r) => (r.propositions?.qualifications || []).map((x) => x.motif).join(' | ');
+  let w = await expiree(actif()), r;
+  r = await executerCycle(deps(w, new Date(now.getTime() + 50 * H), { compoMod: actif() }));
+  verifie('U1. expirée APRÈS notification, rien de nouveau (ou changement rédactionnel) : aucune nouvelle sollicitation', w.props.length === 1 && w.props[0].resolution === 'expiree' && propositions(w).length === 1 && /aucun apport documentaire substantiel/.test(motif(r)), motif(r));
+  // U2. Apport substantiel dans la fenêtre (source citée du 11/11 → close le 18/11) : nouvelle proposition « #apport: », qui dit ce qu'elle reprend ; aucun post sans GO.
+  w = await expiree(actif());
+  w.props[0].texte_facebook = 'texte de la proposition expirée'; w.props[0].texte_x = 'texte X de la proposition expirée'; // la matière nouvelle a changé les textes
+  r = await executerCycle(deps(w, new Date(now.getTime() + 50 * H), { compoMod: actif(apport()) }));
+  const pa = w.props.find((p) => /#apport:[0-9a-f]{8}$/.test(p.event_key));
+  verifie('U2. APPORT substantiel (source lue du 14/11) dans la fenêtre : UNE reproposition « #apport: », notifiée, qui cite la proposition reprise et l’apport ; aucun post sans GO',
+    pa && pa.telegram_message_id > 0 && !pa.decision && pa.identite?.apport?.source?.media === 'Exemple' && /Reprend la proposition/.test(propositions(w).at(-1)?.texte ?? '') && w.ecritures() === 0,
+    JSON.stringify(w.props.map((p) => [p.event_key, p.resolution, p.telegram_message_id])));
+  if (pa) {
+    const g = await enregistrerDecision({ port: w.port, action: 'F', cle: pa.proposal_id.slice(0, 8), now: new Date(now.getTime() + 51 * H), actif: true });
+    await executerCycle(deps(w, new Date(now.getTime() + 52 * H), { compoMod: actif(apport()) }));
+    verifie('U2 ter. GO Facebook sur la reproposition « #apport: » : recontrôle complet passé, une publication Facebook, X non publié sans son GO', g.issue === 'enregistree' && w.ledger.filter((l) => l.canal === 'facebook').length === 1 && !w.ledger.some((l) => l.canal === 'x'),
+      JSON.stringify([g.issue, w.ledger.map((l) => [l.event_key, l.canal, l.etat]), w.props.map((p) => [p.event_key, p.resolution])]));
+  }
+  // U2 bis. Même apport, mais textes inchangés : jamais reproposé à l'identique.
+  w = await expiree(actif());
+  r = await executerCycle(deps(w, new Date(now.getTime() + 50 * H), { compoMod: actif(apport()) }));
+  verifie('U2 bis. apport sans effet sur les textes : jamais reproposé à l’identique', w.props.length === 1 && /ne change pas les textes/.test(motif(r)), motif(r));
+  // U3. Apport réel mais hors de la fenêtre figée de l'événement (première proposition sur une source du 05/11 → close le 12/11).
+  w = await expiree(actif());
+  w.props[0].texte_facebook = 'ancien'; w.props[0].texte_x = 'ancien';
+  for (const k of Object.keys(w.props[0].identite.canaux)) w.props[0].identite.canaux[k].source.publie_le = '2026-11-05';
+  r = await executerCycle(deps(w, new Date(now.getTime() + 50 * H), { compoMod: actif(apport()) }));
+  verifie('U3. apport HORS de la fenêtre de l’événement : silence (aucune proposition)', w.props.length === 1 && /hors de la fenêtre de l’événement/.test(motif(r)), motif(r));
+  // U4. Témoin : drapeau INACTIF ⇒ règle actuelle (expiration notifiée = fin définitive pour X / Facebook, même avec un apport) — l'asymétrie que la doctrine corrige.
+  w = await expiree(null);
+  w.props[0].texte_facebook = 'ancien'; w.props[0].texte_x = 'ancien';
+  r = await executerCycle(deps(w, new Date(now.getTime() + 50 * H), { compoMod: apport() }));
+  verifie('U4. témoin drapeau inactif : comportement antérieur inchangé (aucune reproposition X / Facebook, même avec apport)', w.props.length === 1, JSON.stringify(w.props.map((p) => p.event_key)));
+  // U5. Évolution judiciaire significative = NOUVEL événement : une nouvelle affaire expirée sans GO ne bloque pas le case_update de la même affaire.
+  {
+    const t0e = T0_DEFAUT(EVOLUTION.now);
+    const we = monde({ t0: t0e, candidats: [candEvolution(t0e)] });
+    we.props.push({ event_key: `new_case|${EVOLUTION.id}`, case_id: EVOLUTION.id, proposal_id: 'eeeeeeee-0000-4000-8000-000000000000', decision: 'EXPIREE', resolution: 'expiree', telegram_message_id: 9, expire_at: new Date(t0e.getTime() - H), created_at: new Date(t0e.getTime() - 50 * H), identite: { canaux: {} } });
+    await executerCycle(deps(we, EVOLUTION.now, { compoMod: actif() }));
+    verifie('U5. évolution judiciaire (mise en examen) après une nouvelle affaire expirée : proposée comme nouvel événement (clé distincte)', we.props.some((p) => p.event_key === `case_update|${EVOLUTION.id}|mise-en-examen` && p.telegram_message_id > 0), JSON.stringify(we.props.map((p) => p.event_key)));
+  }
+  // U6. GO DISTINCTS conservés sous le drapeau : GO Facebook puis GO X sur la même proposition — deux publications, chacune recontrôlée, empreintes inchangées.
+  {
+    const wg = monde({ t0, candidats: [candNouvelle(t0)] });
+    await executerCycle(deps(wg, now, { compoMod: actif() }));
+    const id = cleDe(wg);
+    const g1 = await enregistrerDecision({ port: wg.port, action: 'F', cle: id, now: new Date(now.getTime() + H), actif: true });
+    await executerCycle(deps(wg, new Date(now.getTime() + 2 * H), { compoMod: actif() }));
+    const g2 = await enregistrerDecision({ port: wg.port, action: 'X', cle: id, now: new Date(now.getTime() + 3 * H), actif: true });
+    await executerCycle(deps(wg, new Date(now.getTime() + 4 * H), { compoMod: actif() }));
+    const canaux = wg.ledger.map((l) => l.canal).sort();
+    verifie('U6. GO Facebook puis GO X sous le drapeau : deux GO enregistrés, deux publications distinctes, aucune autre proposition', g1.issue === 'enregistree' && g2.issue === 'enregistree' && JSON.stringify(canaux) === '["facebook","x"]' && wg.props.length === 1,
+      JSON.stringify([g1.issue, g2.issue, canaux, wg.props.map((p) => [p.event_key, p.decision, p.canaux_autorises])]));
+  }
+}
+
 console.log(ko ? `\n❌ ${ko} vérification(s) en échec` : '\n✅ relais social REVIEW : anti-backfill, GO, retraits, coupe-circuit et absence de contournement démontrés');
 process.exit(ko ? 1 : 0);
