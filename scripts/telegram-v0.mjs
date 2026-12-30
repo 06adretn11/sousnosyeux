@@ -34,8 +34,8 @@ import { portNeon } from './lib/relais-social-db.mjs';
 import { enregistrerDecision, verifierActivation, ACTIONS_SOCIALES } from './lib/relais-social.mjs';
 import { apercuInformation, aSolliciter, complementDecision } from './lib/sources-suivies.mjs';
 import { envoyerPistes, chargerDecisionsPistes } from './lib/pistes-a-qualifier.mjs';
-import { traiterContributions, enregistrerDecisionContribution } from './lib/contributions.mjs';
-import { chargerReferentiel, chargerFiches, chargerInstructions } from './lib/contributions-disque.mjs';
+import { traiterContributions, enregistrerDecisionContribution, activation } from './lib/contributions.mjs';
+import { chargerReferentiel, chargerFiches, chargerInstructions, chargerActivation, chargerMagasin } from './lib/contributions-disque.mjs';
 import { rechercherBing } from './lib/preuve-claim.mjs';
 import { defautsStructurels } from './lib/appliquer-contrat.mjs';
 import { defautsChronologie, appliquerRelectures } from './lib/chronologie.mjs';
@@ -449,9 +449,9 @@ async function clicNouvelle(cb, d, cle) {
   const [pr] = await sql`select proposal_id::text pid, payload, recommendation, decision::text decision
                            from new_case_proposals where proposal_id::text like ${cle + '%'}`;
   if (!pr) {
-    // Même format de clic qu'une proposition : la clé peut être la référence d'une CONTRIBUTION (lib/contributions.mjs).
-    const c = await enregistrerDecisionContribution({ sql, action: d, ref: cle, redigees: chargerInstructions() });
-    if (c.issue === 'renvoyee') { await tg('answerCallbackQuery', { callback_query_id: cb.id, text: 'Autre destination proposée.' }).catch(() => {}); await envoyer(c.message.texte, c.message.boutons); return 'renvoyee'; }
+    // Même format de clic qu'une proposition : la clé peut être celle d'une CONTRIBUTION (lib/contributions.mjs) ou d'une de ses corrections (REVIEW).
+    const c = await enregistrerDecisionContribution({ sql, action: d, cle, redigees: chargerInstructions(), active: activation(chargerActivation()) });
+    if (c.message) { await tg('answerCallbackQuery', { callback_query_id: cb.id, text: c.issue === 'revue' ? 'Choisis la correction.' : 'Version corrigée envoyée.' }).catch(() => {}); const mid = await envoyer(c.message.texte, c.message.boutons); await c.apres?.(mid); return c.issue; }
     if (c.issue === 'enregistree') { await accuser(cb, `✅ <b>Décision enregistrée</b> (${cle})\n${esc(c.texte)}`); return 'enregistree'; }
     if (c.issue !== 'introuvable') { await accuser(cb, `ℹ️ ${esc(c.texte)} (${cle})`); return c.issue; }
     console.log(`clé inconnue sur ${cle} : aucune écriture`);
@@ -757,14 +757,16 @@ async function notifier(max = 10) {
  */
 async function notifierPistes(max = 8) {
   // Contributions INSTRUITES (lib/contributions.mjs) : un message par contribution tranchable, avec boutons ; les autres avancent sans solliciter l'éditeur.
-  // L'envoi groupé historique ne sert plus que de secours : si l'instruction échoue, aucune piste n'est perdue.
-  try {
-    const b = await traiterContributions({ sql, envoyer, rechercher: rechercherBing, referentiel: chargerReferentiel(), fiches: chargerFiches(), redigees: chargerInstructions(), decisionsFichier: chargerDecisionsPistes(), max: Math.min(max, 4), dry: Boolean(process.env.SNY_DRY) });
-    console.log(`contributions : ${b.envoyees} proposition(s) envoyée(s), ${b.restantes} au prochain passage · ${b.enquetes} enquête(s), ${b.transmis_discovery} titre(s) transmis à Discovery · ${Object.entries(b.par_etat).map(([k, n]) => `${k} ${n}`).join(' · ')}`);
-    return;
+  // ACTIVATION explicite (data/contributions-activation.json) : hors du mode « actif », rien n'est écrit ni envoyé et l'envoi groupé historique continue.
+  const active = activation(chargerActivation()); if (process.env.SNY_DRY && active.mode === 'actif') active.mode = 'simulation';
+  if (active.mode !== 'inactif') try {
+    const b = await traiterContributions({ sql, envoyer, rechercher: rechercherBing, referentiel: chargerReferentiel(), fiches: chargerFiches(), redigees: chargerInstructions(), decisionsFichier: chargerDecisionsPistes(), publiees: chargerMagasin(), active, max: Math.min(max, 4) });
+    console.log(`contributions [${b.mode}] : ${b.mode === 'actif' ? '' : `${b.a_envoyer} proposition(s) seraient envoyées, rien écrit · `}${b.envoyees} proposition(s) envoyée(s), ${b.restantes} au prochain passage · ${b.enquetes} enquête(s), ${b.transmis_discovery} titre(s) transmis à Discovery · ${b.hors_activation} antérieure(s) à l’activation · ${Object.entries(b.par_etat).map(([k, n]) => `${k} ${n}`).join(' · ')}`);
+    if (active.mode === 'actif') return b.envoyees;
   } catch (e) {
     if (/pistes_a_qualifier/.test(String(e?.message)) && /does not exist/.test(String(e?.message))) { console.log('pistes : migration 028 non appliquée — rien à envoyer'); return; }
-    console.error(`contributions : passage impossible (${String(e?.message ?? e).slice(0, 80)}) — envoi groupé de secours`);
+    console.error(`contributions : passage impossible (${String(e?.message ?? e).slice(0, 80)}) — ${active.mode === 'actif' ? 'repris au prochain passage' : 'sans effet : simulation'}`);
+    if (active.mode === 'actif') return 0; // jamais les deux circuits à la fois : l'envoi groupé marquerait « notifiées » des pistes à arbitrer
   }
   const r = await envoyerPistes({ sql, envoyer, max, dry: Boolean(process.env.SNY_DRY) });
   if (r.statut === 'table_absente') console.log('pistes : migration 028 non appliquée — rien à envoyer');

@@ -7,7 +7,7 @@
 // C. Garde-fous : 15 cas de sécurité. D. Lecture éditoriale Telegram (hors texte publié, jamais un GO). E. Accroche sociale (fond Paris) et empreinte.
 // =====================================================================
 import { readFileSync } from 'node:fs';
-import { dossierFiche, hashDossier } from '../lib/fiche-page.mjs';
+import { dossierFiche as dossierFicheReel, hashDossier } from '../lib/fiche-page.mjs';
 import * as wording from '../../web/src/lib/etat-wording.ts';
 import * as SE from '../lib/social-editorial.mjs';
 import { etablissementPublic, fonctionEditoriale, sourcesNommees, qualification, RANG_FONCTION, verifierPost, valeursAutorisees, rendre } from '../lib/social-editorial.mjs';
@@ -20,8 +20,13 @@ import { accrocheSociale, sujetsDepuisMatiere, qualifierSujet, composerSujet, ve
 let echecs = 0, total = 0;
 const verifie = (nom, cond, detail = '') => { total++; if (cond) console.log(`  ✅ ${nom}`); else { echecs++; console.log(`  ❌ ${nom}${detail ? `\n     → ${String(detail).slice(0, 400)}` : ''}`); } };
 const lire = (f) => JSON.parse(readFileSync(new URL(`../../${f}`, import.meta.url), 'utf8'));
-const cases = lire('data/cases.json').cases;
+// Cas réels rejoués sur MATIÈRE FIGÉE (fixture) : une approbation ultérieure (statut, source, qualification, établissement nommé) ne rend pas la recette caduque.
+// La fixture porte l'empreinte de chaque dossier : toute retouche manuelle est détectée (F0).
+const FIG = JSON.parse(readFileSync(new URL('./fixtures/maintenance-sociale-cas.json', import.meta.url), 'utf8'));
+const dossierFiche = (id, ...a) => (FIG.dossiers[id] ? { hub: FIG.dossiers[id].hub, d: FIG.dossiers[id].d, verifie_le: FIG.dossiers[id].verifie_le } : dossierFicheReel(id, ...a));
+const cases = lire('data/cases.json').cases.map((c) => FIG.cases[c.case_id] ?? c);
 const ev = lire('data/evenements.json');
+for (const id of Object.keys(FIG.dossiers)) ev.fiches_approuvees[id] = { ...(ev.fiches_approuvees[id] ?? {}), hash: FIG.dossiers[id].hash };
 const compoA = (now) => ({ cases: new Map(cases.map((c) => [c.case_id, c])), ev, evocations: lire('data/evocations-paroles.json').evocations ?? [], redirections: lire('data/redirections-affaires.json').redirections ?? {},
   wording, dossierFiche, site: 'https://sousnosyeux.org', exceptionsFraicheur: [], now: new Date(now) });
 const rendu = (id, now) => {
@@ -31,6 +36,9 @@ const rendu = (id, now) => {
   return { sp, ig, comp: sp.comp, segs, fb: sp.comp.canaux.facebook, x: sp.comp.canaux.x, spec: sp.spec, tout: [sp.comp.canaux.facebook?.texte, sp.comp.canaux.x?.texte, ig.texte, sp.spec ? texteAlternatif(sp.spec) : '', JSON.stringify(sp.spec ?? {}), sp.spec ? JSON.stringify(specPaysage(sp.spec)) : ''].join('\n') };
 };
 
+console.log('F0. Matière figée');
+verifie('F0a. fixture intègre : chaque dossier figé a l’empreinte consignée (aucune retouche silencieuse)', Object.values(FIG.dossiers).every((x) => hashDossier(x.d) === x.hash));
+verifie('F0b. contre-épreuve : une retouche d’un dossier figé change son empreinte (le contrôle F0a sait échouer)', (() => { const x = JSON.parse(JSON.stringify(FIG.dossiers['FR-2026-0159'])); x.d.etat_actuel = ['retouche']; return hashDossier(x.d) !== x.hash; })());
 console.log('A. Fonctions pures');
 const E = (etablissement, type_structure = null) => ({ etablissement, type_structure });
 verifie('A1. nom propre conservé (« École Aqueduc »)', etablissementPublic(E('École Aqueduc')) === 'École Aqueduc');
@@ -139,6 +147,16 @@ verifie('B13. Tarnos : Facebook et Instagram composés (régression du rejeu v1 
 verifie('B14. Tarnos : la mesure visant un AUTRE animateur n’est jamais sur le visuel', !/second animateur/.test(JSON.stringify(tarnos.spec ?? {})));
 const bourboule = rendu('FR-2026-0157', '2026-12-17T12:00:00Z');
 verifie('B15. FR-2026-0157 : aucune valeur technique (« autre non nommée ») dans les textes, l’alternatif ou les visuels', !/non nomm|autre non/i.test(bourboule.tout));
+{ // B15b (30/12, contre-expertise PR 281) : la protection de B15 ne dépend plus de la fiche du jour — une valeur technique glissée DANS une phrase approuvée
+  // (hors champ établissement) est refusée sur tous les canaux par le contrôle d'exécution (verifierPost), recalculé à la proposition et au GO.
+  const d = JSON.parse(JSON.stringify(FIG.dossiers['FR-2026-0157'].d)), a = d.etat_actuel[0];
+  d.etat_actuel[0] = a.replace(/^(Selon [^,]+, )/, '$1à l’autre non nommée, '); for (const e of d.deroule || []) if (e.texte === a) e.texte = d.etat_actuel[0];
+  const evM = { ...ev, fiches_approuvees: { ...ev.fiches_approuvees, 'FR-2026-0157': { ...ev.fiches_approuvees['FR-2026-0157'], hash: hashDossier(d) } } };
+  const compo = { ...compoA('2026-12-17T12:00:00Z'), ev: evM, dossierFiche: (i, ...x) => (i === 'FR-2026-0157' ? { ...dossierFiche(i), d } : dossierFiche(i, ...x)) };
+  const sp = specPartagee({ type: 'new_case', case_id: 'FR-2026-0157' }, compo), ig = composerInstagram({ type: 'new_case', case_id: 'FR-2026-0157' }, compo);
+  verifie('B15b. valeur technique dans une phrase approuvée (« autre non nommée ») : refusée sur Facebook, X, Instagram et le visuel', d.etat_actuel[0] !== a && !sp.ok && !sp.comp.canaux.facebook?.ok && !sp.comp.canaux.x?.ok && !ig.ok, `visuel ${sp.ok} FB ${sp.comp.canaux.facebook?.ok} X ${sp.comp.canaux.x?.ok} IG ${ig.ok}`);
+  verifie('B15c. contre-épreuve : la fiche figée intacte reste composable (Facebook, Instagram)', bourboule.fb?.ok === true && bourboule.ig.ok === true);
+}
 verifie('B16. FR-2026-0157 : accroche = lieu seul ; visuel sans ligne d’établissement et contrôlé', /^La Bourboule \(Puy-de-Dôme\) : /.test(bourboule.fb?.texte ?? '') && bourboule.spec?.etablissement === null);
 const soyaux = rendu('FR-2026-0137', '2026-12-03T12:00:00Z');
 verifie('B17. Soyaux : devenu publiable, avec la suspension en légende', soyaux.fb?.ok && /instituteur a été suspendu/.test(soyaux.fb.texte));

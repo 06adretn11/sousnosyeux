@@ -369,6 +369,18 @@ export async function traiterPublication(pub, ctx, ports) {
     if (issue === 'ecrite' || issue === 'a_blanc') return fin('PISTE_A_QUALIFIER', `${p.motif_code} ; ${p.classement} : piste écrite pour revue humaine (aucune affaire, aucune publication)`, { empreinte: empreinteReperage });
     return fin('PISTE_NON_ECRITE', `piste non écrite (${issue}) : publication laissée à réexaminer`, { definitif: false });
   }
+  // Le tri par motif concret laisse de côté des positions pourtant rattachables (un texte de loi suivi, un hub) : le moteur éditorial les examine.
+  // Port absent (filière non active) : comportement inchangé.
+  if (['POSITION_GENERALE', 'SIGNAL_AFFAIRE_POSSIBLE', 'HORS_PERIMETRE'].includes(rep.destination) && ports.examinerContribution && ports.ecrirePiste) {
+    const piste_id = pisteId(pub.permalien, empreinteReperage); const matiere = { permalien: pub.permalien, compte: pub.compte_auteur, synthese: pub.synthese, acteur_id: acteur?.identite_verifiee ? acteur.acteur_id : null, identite_verifiee: Boolean(acteur?.identite_verifiee) };
+    const base = { piste_id, emetteur: `@${pub.compte_auteur} (repéré par Muse)`, url: pub.permalien, publie_le: pub.jour_publication, motif: 'CONTRIBUTION_EDITORIALE', territoire: null };
+    if (await ports.examinerContribution(base, matiere)) {
+      const issue = await ports.ecrirePiste({ ...base, doc_key: cleDocument(pub.permalien), compte_url: `https://www.instagram.com/${pub.compte_auteur}/`, destination: 'THEMATIQUE', hub_id: null, classement: 'retenue par le moteur éditorial : pertinente et rattachable', extrait: cut(pub.synthese, 300), matiere });
+      sig.piste = { motif: 'CONTRIBUTION_EDITORIALE', destination: 'THEMATIQUE', hub_id: null, issue };
+      if (issue === 'ecrite' || issue === 'a_blanc') return fin('PISTE_A_QUALIFIER', 'CONTRIBUTION_EDITORIALE : piste écrite pour revue humaine (aucune affaire, aucune publication)', { empreinte: empreinteReperage });
+      return fin('PISTE_NON_ECRITE', `piste non écrite (${issue}) : publication laissée à réexaminer`, { definitif: false });
+    }
+  }
   if (rep.destination !== 'AFFAIRE' || rep.case_ids.length !== 1) {
     if (rep.destination === 'RATTACHEMENT_SUSPENDU' || rep.destination === 'AFFAIRE_A_CONFIRMER' || (rep.destination === 'AFFAIRE')) {
       sig.rattachement = { case_id: null, statut: 'SUSPENDU', motif: 'plusieurs affaires, ou identification incomplète : aucun lien forcé, arbitrage humain' };
@@ -618,11 +630,11 @@ export function portsMemoire({ publiques, holds = new Set(), sources = {}, dossi
 // 10. PORTS DE PRODUCTION — Neon (lecture/écriture des propositions) et Business Discovery (lecture de l'original)
 // ---------------------------------------------------------------------
 /** Ports Maintenance. `assurerArticle` / `enregistrerProposition` : fonctions de persist-etat-affaire.mjs, injectées (ce module n'ouvre aucune connexion lui-même). */
-export function portsNeon({ sql, publiques, holds, fiches, dossierDe, memoire, lireOriginal, assurerArticle, enregistrerProposition, maintenant, ecrirePiste = null, signalerVeille = null }) {
+export function portsNeon({ sql, publiques, holds, fiches, dossierDe, memoire, lireOriginal, assurerArticle, enregistrerProposition, maintenant, ecrirePiste = null, signalerVeille = null, examinerContribution = null }) {
   const parId = new Map(fiches.map((f) => [f.case_id, f]));
   return {
     fichesPubliques: publiques, holds,
-    ecrirePiste, signalerVeille,   // injectés par la Maintenance : P.ecrirePiste(sql, …) et la veille de l'affaire (rapport.results) — mêmes briques que les sources suivies
+    ecrirePiste, signalerVeille, examinerContribution,   // injectés par la Maintenance : P.ecrirePiste(sql, …) et la veille de l'affaire (rapport.results) — mêmes briques que les sources suivies
     connu: (p) => memoire.get(cleDocument(p))?.fetch_status === 'OK',
     noter: (p, ligne) => memoire.noterSucces(ligneMemoire(p, ligne, maintenant)),
     sourcesDe: (id) => parId.get(id)?.sources || [],

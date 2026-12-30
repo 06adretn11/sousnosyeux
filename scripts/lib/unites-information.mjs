@@ -80,7 +80,8 @@ export function decomposer(p) {
   const primaire = !p.original_lu ? 'REPERAGE' : p.identite_verifiee ? 'SOURCE_PRIMAIRE' : 'DECLARE_NON_AUTHENTIFIE';
   const tiers = !p.original_lu ? 'REPERAGE' : 'A_CORROBORER';
   for (const s of phrases(p.texte)) {
-    const t = plat(s.replace(/#\S+/g, ' ')); const dates = datesCitees(s, p.publie_le);
+    const t = plat(s.replace(/#\S+/g, ' ')).replace(/\bprojets? de loi\b/g, 'texte de loi'); // « projet de loi » n'est pas un projet de l'auteur
+    const dates = datesCitees(s, p.publie_le);
     const etat = realisation(s, { dates, publie_le: p.publie_le });
     const institutions = INSTITUTIONS.filter((x) => x.re.test(t)).map((x) => x.id);
     // La saisine du Conseil constitutionnel est une étape LÉGISLATIVE : jamais une piste judiciaire.

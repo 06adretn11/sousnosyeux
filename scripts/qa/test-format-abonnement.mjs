@@ -9,7 +9,7 @@
 import { readFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { dossierFiche } from '../lib/fiche-page.mjs';
+import { dossierFiche as dossierFicheReel, hashDossier } from '../lib/fiche-page.mjs';
 import { composerEvenement, identiteDe, messagesProposition, boutonsProposition } from '../lib/relais-social.mjs';
 import { specPartagee, composerInstagram, texteAlternatif } from '../lib/relais-instagram.mjs';
 import { titreEditorial, verifierVisuelAbonnement, jalonsAbonnement, affairesAbonnement, CTA_VISUEL, GABARIT_ABONNEMENT, htmlDe, MAX_SOURCES_COMMENTAIRE } from '../lib/format-abonnement.mjs';
@@ -22,7 +22,12 @@ let echecs = 0;
 const verifie = (nom, cond, detail = '') => { console.log(`  ${cond ? '✅' : '❌'} ${nom}${cond || !detail ? '' : ` — ${String(detail).slice(0, 400)}`}`); if (!cond) echecs++; };
 
 const ID = 'FR-2026-0154';
-const base = { cases: new Map(lire('data/cases.json').cases.map((c) => [c.case_id, c])), ev: lire('data/evenements.json'), evocations: [], redirections: lire('data/redirections-affaires.json').redirections ?? {},
+// FR-2026-0154 rejouée sur MATIÈRE FIGÉE (horloge du 15/12) : une source, une étape ou un statut approuvés plus tard ne rendent pas la recette du format caduque.
+const FIG = JSON.parse(readFileSync(join(racine, 'scripts/qa/fixtures/format-abonnement-cas.json'), 'utf8'));
+const dossierFiche = (i, ...a) => (FIG.dossiers[i] ? { hub: FIG.dossiers[i].hub, d: FIG.dossiers[i].d, verifie_le: FIG.dossiers[i].verifie_le } : dossierFicheReel(i, ...a));
+const evFig = lire('data/evenements.json'); for (const i of Object.keys(FIG.dossiers)) evFig.fiches_approuvees[i] = { ...(evFig.fiches_approuvees[i] ?? {}), hash: FIG.dossiers[i].hash };
+verifie('matière figée intègre (empreinte consignée) ; une retouche est détectée', Object.values(FIG.dossiers).every((x) => hashDossier(x.d) === x.hash) && hashDossier({ ...FIG.dossiers[ID].d, etat_actuel: ['retouche'] }) !== FIG.dossiers[ID].hash);
+const base = { cases: new Map(lire('data/cases.json').cases.map((c) => [c.case_id, FIG.cases[c.case_id] ?? c])), ev: evFig, evocations: [], redirections: lire('data/redirections-affaires.json').redirections ?? {},
   wording, dossierFiche, site: 'https://sousnosyeux.org', now: new Date('2026-12-15T18:00:00Z'), exceptionsFraicheur: [] };
 const avec = { ...base, formatAbonnement: affairesAbonnement(lire('data/social-format-abonnement.json')) };
 const cand = (id) => ({ type: 'new_case', case_id: id, event_key: `new_case|${id}`, fiche_approuvee_at: '2026-12-15T10:00:00Z' });

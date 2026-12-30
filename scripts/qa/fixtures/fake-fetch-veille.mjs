@@ -5,6 +5,14 @@
 //               Epsilon : requête quotée MAIGRE (1 article déjà cité), le REPLI ramène un article NOUVEAU ;
 //               Zeta : requête RICHE (4 articles déjà cités) : pas de repli
 import { writeFileSync } from 'node:fs';
+// Horloge du processus de veille FIGÉE (SNY_FAKE_NOW, ISO) : les pubDate ci-dessous et les sources du test sont datées de novembre 2026 ;
+// la fenêtre de rechercheMaigre (45 j) doit être évaluée à une date maîtrisée, jamais à l'horloge réelle du runner.
+if (process.env.SNY_FAKE_NOW) {
+  const t = Date.parse(process.env.SNY_FAKE_NOW);
+  if (Number.isNaN(t)) throw new Error(`SNY_FAKE_NOW illisible : ${process.env.SNY_FAKE_NOW}`);
+  const Reelle = Date;
+  globalThis.Date = class extends Reelle { constructor(...a) { super(...(a.length ? a : [t])); } static now() { return t; } };
+}
 const mode = process.env.SNY_FAKE_MODE || 'mixte';
 const appels = new Map();
 const flux = (items) => `<?xml version="1.0"?><rss version="2.0"><channel><title>x</title>${items.map((t) => `<item><title>${t}</title><link>https://news.google.com/rss/articles/CBMi${t.length}</link><pubDate>${/NOUVEAU/.test(t) ? 'Fri, 20 Nov 2026 08:00:00 GMT' : 'Mon, 16 Nov 2026 08:00:00 GMT'}</pubDate><source url="https://www.example-presse.fr">Presse Exemple</source></item>`).join('')}</channel></rss>`;

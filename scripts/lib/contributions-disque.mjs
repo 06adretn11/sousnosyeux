@@ -21,6 +21,10 @@ export function chargerFiches(racine = RACINE) {
   const d = acces(racine).lire('data/cases.json');
   return enrichirFiches(Array.isArray(d) ? d : d.cases, chargerAlias(join(racine, 'data', 'alias-etablissements.json')));
 }
+/** Interrupteur de la filière (fichier versionné). Illisible ou absent ⇒ inactif. */
+export function chargerActivation(racine = RACINE) { try { return acces(racine).lire('data/contributions-activation.json'); } catch { return null; } }
+/** Contributions publiées ou à valider (data/contributions-editoriales.json). */
+export const chargerMagasin = (racine = RACINE) => acces(racine).lire('data/contributions-editoriales.json') ?? { contributions: [] };
 /** Instructions éditoriales rédigées et relues à la main (propositions argumentées) : { ref → instruction }. */
 export function chargerInstructions(racine = RACINE) {
   return acces(racine).lire('data/contributions-instruites.json')?.contributions ?? [];

@@ -8,6 +8,8 @@ import Reponses from '../Reponses.astro';
 import Limites from '../Limites.astro';
 import { affairesDuPerimetre } from '../../lib/territoires';
 import { chargerHub } from '../../lib/hub-matiere';
+import { contributionsDe } from '../../lib/contributions';
+import { enrichirGroupes } from '../../../../scripts/lib/contributions-publiees.mjs';
 import { dossierDe } from '../../lib/fiche';
 
 interface Props { hub: string; titre: string }
@@ -18,7 +20,7 @@ const APERCU = ['garde_a_vue', 'mise_en_examen', 'decision', 'renvoi', 'audience
 const dossier = (id: string) => { const d = matiere.dossiers?.[id] ?? dossierDe(id).d ?? {}; return { ...d, apercu_types: d.apercu_types ?? APERCU }; };
 // Réponses d'une affaire gelée ou retirée depuis la rédaction : jamais affichées.
 const visibles = new Set(cases.map((c: any) => c.case_id));
-const groupes = (matiere.reponses ?? []).map((g: any) => ({ ...g, items: g.items.filter((i: any) => !i.case_id || visibles.has(i.case_id)) })).filter((g: any) => g.items.length > 0);
+const groupes = enrichirGroupes(matiere.reponses ?? [], contributionsDe(`hub:${hub}`)).map((g: any) => ({ ...g, items: g.items.filter((i: any) => !i.case_id || visibles.has(i.case_id)) })).filter((g: any) => g.items.length > 0);
 const communes = [...new Set(cases.map((c: any) => c.commune))];
 // Lecture d'un jugement telle que la presse la rapporte (matière déjà rédigée) : affichée DANS le dossier de son affaire, jamais en tableau comparatif.
 const LIGNES: [string, string][] = [['poursuivi', 'Poursuivi'], ['requis', 'Requis par le parquet'], ['retenu', 'Retenu par le tribunal'], ['ecarte', 'Écarté'], ['defense', 'Défense'], ['appel', 'Appel']];

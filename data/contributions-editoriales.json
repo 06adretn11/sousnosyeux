@@ -1,0 +1,8 @@
+{
+  "_meta": {
+    "role": "Contributions publiques affichées par les fiches, hubs et pages (scripts/lib/contributions-publiees.mjs). Une contribution, plusieurs destinations. Seul le statut « publie » est rendu.",
+    "ecriture": "scripts/integrer-contributions.mjs, après VALIDATE ; la fusion de la PR publie.",
+    "retrait": "statut « retire » avec motif : l’entrée disparaît du site, sa trace reste ici."
+  },
+  "contributions": []
+}
