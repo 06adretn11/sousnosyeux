@@ -68,10 +68,13 @@ const cases = { cases: [
   { case_id: 'T-ZETA', etablissement: 'École Exemple Zeta', commune: 'Exemple-sur-Mer', statut_judiciaire: 'enquête', role_mis_en_cause: 'animateur', sources: [{ media: 'Presse Exemple', publication_date: '2026-11-20', url: 'https://www.example-presse.fr/zeta' }] },
 ] };
 writeFileSync(join(dir, 'cases.json'), JSON.stringify(cases));
+// Horloge du passage simulé : 5 jours après la source la plus récente (Zeta, 20/11) et 9 jours après les pubDate du faux flux (16/11).
+// Sans elle, le résultat de 7c dépendait du jour d'exécution (rouge du 31/12/2026 08:00Z au 04/01/2027).
+const HORLOGE = '2026-11-25T09:00:00Z';
 const lancer = (mode, extra = [], env = {}) => {
   const sortie = join(dir, `rapport-${mode}.json`);
   const r = spawnSync(process.execPath, ['--import', pathToFileURLStr(join(ROOT, 'scripts/qa/fixtures/fake-fetch-veille.mjs')), join(ROOT, 'scripts/watch-updates.mjs'), '--json', '--no-context', ...extra],
-    { env: { ...process.env, ...env, SNY_FAKE_MODE: mode,SNY_WATCH_CASES: join(dir, 'cases.json'), SNY_WATCH_REPORT: sortie, SNY_DELAI_RECHERCHE_MS: '0' }, encoding: 'utf8', cwd: ROOT, timeout: 60000 });
+    { env: { ...process.env, SNY_FAKE_NOW: HORLOGE, ...env, SNY_FAKE_MODE: mode,SNY_WATCH_CASES: join(dir, 'cases.json'), SNY_WATCH_REPORT: sortie, SNY_DELAI_RECHERCHE_MS: '0' }, encoding: 'utf8', cwd: ROOT, timeout: 60000 });
   let rapport = null; try { rapport = JSON.parse(readFileSync(sortie, 'utf8')); } catch { /* pas de rapport */ }
   return { code: r.status, out: r.stdout + r.stderr, rapport };
 };
@@ -93,6 +96,10 @@ test('7b. recherche MAIGRE (1 article déjà cité) : le repli ramène le fait n
 });
 test('7c. recherche RICHE (4 résultats) : PAS de repli — jamais un repli à chaque absence de nouveauté', () => {
   const z = par('T-ZETA'); vrai(z?.repli === false && z.n_flux === 4, JSON.stringify(z));
+});
+test('7d. même recherche RICHE, passage du 01/01/2027 : affaire encore active (source à J+42) mais 4 résultats hors fenêtre → repli (règle du 28/11)', () => {
+  const z = lancer('mixte', ['--cases', 'T-ZETA'], { SNY_FAKE_NOW: '2027-01-01T09:00:00Z' }).rapport?.results.find((x) => x.case_id === 'T-ZETA');
+  vrai(z?.repli === true && z.n_flux === 4, JSON.stringify(z));
 });
 test('8. échec définitif : ERREUR consignée, jamais « rien de nouveau » ; la veille n’échoue pas pour autant (succès partiel)', () => {
   const d = par('T-DELTA'); vrai(d?.etat_recherche === 'ERREUR' && d.error && d.new_articles.length === 0, JSON.stringify(d));
