@@ -24,12 +24,16 @@ const src = (f) => texte(f);
 const registre = chargerRegistre(new URL('../../data/associations-watchlist.json', import.meta.url));
 const org = (id) => registre.organismes.find((o) => o.id === id);
 const casesPub = lire('data/cases.json').cases;
-const fiches = casesPub.map((c) => ({ case_id: c.case_id, etablissement: c.etablissement, commune: c.commune, departement: c.departement, role_mis_en_cause: c.role_mis_en_cause,
-  statut_judiciaire: c.statut_judiciaire, sources_dates: (c.sources || []).map((s) => s.publication_date).filter(Boolean) }));
+// POC-05 est rejouée sur une matière FIGÉE (fixture) : une évolution légitime de la fiche réelle (date de la 1re étape corrigée, inconnue réécrite après
+// une décision, libellé d'établissement) ne doit pas bloquer la QA web. Les autres affaires restent lues dans le dépôt (désambiguïsation réelle).
+const FIG = lire('scripts/qa/fixtures/declaration-organisme-poc05.json');
+const fiches = casesPub.filter((c) => c.case_id !== 'POC-05').map((c) => ({ case_id: c.case_id, etablissement: c.etablissement, commune: c.commune, departement: c.departement, role_mis_en_cause: c.role_mis_en_cause,
+  statut_judiciaire: c.statut_judiciaire, sources_dates: (c.sources || []).map((s) => s.publication_date).filter(Boolean) })).concat([FIG.fiche]);
 const alias = aliasOrganismes(registre.organismes);
 const DIR_HUBS = new URL('../../data/hub-matiere/', import.meta.url);
 const contexte = chargerContexteHub(readdirSync(DIR_HUBS).filter((f) => f.endsWith('.json')).map((f) => new URL(f, DIR_HUBS).pathname.replace(/^\/([A-Za-z]:)/, '$1')), new URL('../../data/evenements.json', DIR_HUBS).pathname.replace(/^\/([A-Za-z]:)/, '$1'));
-const fichePOC05 = casesPub.find((c) => c.case_id === 'POC-05');
+contexte.dates.set('POC-05', FIG.dates); contexte.dossiers.set('POC-05', FIG.dossier); contexte.transversales.set('paris-11e', FIG.inconnues_transversales);
+const fichePOC05 = FIG.fiche;
 
 // Document A : publication réelle de L'Enfant Bleu (21/07/2026), extrait public minimal. Date de publication fournie par la page.
 const A = { titre: 'Violences dans le périscolaire | L\'Enfant Bleu accompagne les collectivités', corps: texte('fixtures/sources-suivies/A-enfant-bleu-2026-07-21.txt'),
@@ -79,7 +83,7 @@ await t('ancrage de la portée : mois absent, mois d’une ÉTAPE ultérieure, o
 });
 await t('INCONNUE ajustée, portion STRICTE : deux phrases exactes du Hub Paris 11e (dossier POC-05 + inconnues transversales) ; les autres inconnues ne sont pas touchées', () => {
   const aj = faits[0].ajustements_inconnues; assert.equal(aj.length, 2);
-  const dossier = lire('data/hub-matiere/paris-11e.json'); const d = aj.find((a) => a.cible === 'dossier'), tr = aj.find((a) => a.cible === 'transversale');
+  const dossier = { dossiers: { 'POC-05': FIG.dossier }, inconnues_transversales: FIG.inconnues_transversales }; const d = aj.find((a) => a.cible === 'dossier'), tr = aj.find((a) => a.cible === 'transversale');
   assert.ok(dossier.dossiers['POC-05'].inconnues.includes(d.avant) && dossier.inconnues_transversales.includes(tr.avant), 'texte AVANT exact présent dans le fichier');
   assert.equal(d.avant, "Une constitution de partie civile d'associations est évoquée ailleurs ; elle n'est pas confirmée par les articles relus.");
   assert.equal(d.apres, 'Une constitution de partie civile est déclarée par L’Enfant Bleu dans une publication du 21 juillet 2026 (déclaration non confirmée par une autre source consultée ; date de la démarche et procédure non précisées) ; pour d’autres associations, elle est évoquée ailleurs et n’est pas confirmée par les articles relus.');
