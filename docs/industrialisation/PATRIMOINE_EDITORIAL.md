@@ -1,49 +1,92 @@
-# Maintenance du patrimoine éditorial et des contributions
+# Contributions publiques et maintenance du patrimoine éditorial
 
-## Ce que fait le moteur
+Muse et les comptes suivis alimentent les fiches, les hubs, les pages et les articles. Le système prépare ; l'éditeur décide.
 
-1. **Référentiel** (`scripts/lib/referentiel-editorial.mjs`). Il recense chaque contenu enrichissable à partir des données existantes : articles servis, pages éditoriales, dossiers, hubs approuvés. Un nouvel article ou hub y entre sans développement. Consultation : `node scripts/referentiel-editorial.mjs` (lecture seule).
-2. **Découpage** (`unites-information.mjs`). Une publication est séparée en unités : parole propre, affirmation sur un tiers, annonce, piste judiciaire… Chacune a son niveau de preuve.
-3. **Rattachement** (`rattachement-editorial.mjs`). Il repose sur des éléments nommés : loi, acteur, territoire, institution. Une simple ressemblance est signalée et ne suffit jamais. Aucun rattachement n'est publiable en l'état.
-4. **Instruction et arbitrage** (`contributions.mjs`). Chaque contribution a un état, et l'éditeur n'est sollicité que lorsqu'il peut trancher.
+## Doctrine
+
+- La publication originale d'un acteur **identifié** suffit à établir **ses** déclarations et annonces. L'absence de presse ne bloque pas.
+- Quatre qualifications, affichées telles quelles : *Annoncé*, *Déclaré par l'acteur*, *Position de l'acteur*, *Confirmé par une autre source*.
+- Une publication sociale n'établit jamais une étape judiciaire. Les passages sur une procédure ou un tiers sont retirés du texte et signalés.
+- Témoignages et mises en cause : toujours en revue renforcée, jamais « prêts ».
+- Une publication ancienne peut enrichir le site : la règle des 7 jours ne concerne que les réseaux sociaux.
+
+## Parcours
+
+1. **Lecture** : archive Muse et comptes suivis, inchangée.
+2. **Pertinence** : lien avec les violences faites aux enfants dans les lieux d'accueil, ou avec les réponses à ces violences.
+3. **Rédaction** : titre, catégorie, qualification et texte sont tirés du relevé de Muse, sans modèle de langage. Rien n'est ajouté.
+4. **Rattachement** : par un élément nommé (affaire, loi, acteur, territoire, institution), jamais par simple ressemblance. Le référentiel des contenus est dérivé des données : un nouvel article ou hub y entre sans développement (`node scripts/referentiel-editorial.mjs`).
+5. **Arbitrage** : un message Telegram par destination, avec le texte exact.
+6. **Intégration** : `scripts/integrer-contributions.mjs`, ou le workflow manuel du même nom, ouvre une PR.
+7. **Publication** : la fusion de cette PR. Un article exige en plus un GO sur son empreinte.
+
+## Ce qui est automatique, ce qui est manuel
+
+| Étape | Automatique | Manuel |
+|---|---|---|
+| Tri, texte, qualification, destination | Oui, en mode `actif` | Reprise des cas non rédigeables (légende brute, revue renforcée) |
+| Confirmation d'un compte | Non | Oui, au registre `data/associations-watchlist.json` ou en validant |
+| Regroupement des relais d'un même événement | Oui, si date et nature concordent | Sinon par `doublons` |
+| Confirmation d'une annonce par la presse | Non | Oui, dans une instruction rédigée (`data/contributions-instruites.json`) |
+| Correction demandée par REVIEW | Destination, qualification, première phrase seule | Correction libre, dictée en session |
+| Ouverture de la PR d'intégration | Non : lancement du workflow | Fusion par l'éditeur |
+| Retrait d'une entrée | Non | `--retirer <id> --motif "…"` |
 
 ## États
 
-| État | Sens |
+Nouvelle · En attente de qualification · Investigation Discovery · Qualifiée, en attente de destination · Proposition prête · Intervention humaine · Correction demandée · Validée, à intégrer · Publiée · Écartée · Traitée.
+
+Chaque publication reçue figure dans un seul état. « Notifiée » n'en est pas un. Le rapport du lundi donne les compteurs, le stock restant et son ancienneté.
+
+« En attente de destination » n'est pas un rejet : le rattachement est recalculé à chaque passage, sur le texte conservé.
+
+## Où cela s'affiche
+
+- **Fiche** : section « Actions et prises de parole publiques », après les faits et les suites judiciaires. Absente s'il n'y a rien à montrer. Le dossier approuvé et son empreinte ne changent pas.
+- **Page Paris** : portrait de l'acteur, interventions des élus, ou courte liste « Autres actions ».
+- **Hubs et dossiers** : groupe existant « Familles et associations » ou « institutions ».
+- **Ressources** : carte dans la rubrique existante des ressources complémentaires.
+- **Article** : une puce dans la section désignée, une ligne d'historique, une source.
+
+Tout vient de `data/contributions-editoriales.json` : une entrée, plusieurs destinations. Pour voir les textes « à valider » : build de revue avec `SNY_APERCU_CONTRIBUTIONS=1`, jamais en production.
+
+## Activation
+
+`data/contributions-activation.json` :
+
+| Mode | Effet |
 |---|---|
-| Nouvelle | Pas encore instruite, un jour au plus |
-| En attente de qualification | À instruire, ou revue demandée |
-| Discovery en cours | Recherche de presse, ou articles transmis |
-| Proposition prête | L'éditeur peut trancher |
-| Intervention humaine | Une vérification manque |
-| Validée, à intégrer | Retenue, contenu pas encore modifié |
-| Traitée | Déjà publiée, doublon ou rejet |
+| `inactif` | Rien. L'ancien envoi groupé continue |
+| `simulation` | Compte et prépare. Aucune écriture, aucun envoi, aucune recherche. L'ancien envoi continue |
+| `actif` | Propositions à boutons, à partir de la date `depuis` |
 
-« Notifiée » n'est pas un état : une notification ne vaut pas traitement.
+Un fichier absent ou mal formé vaut `inactif`. Le passage à `actif` demande le GO de l'éditeur. Les pistes antérieures à `depuis` restent au rapport ; seules les instructions rédigées les rouvrent, sauf `stock_historique: true`.
 
-## Arbitrage sur Telegram
+**Limite de la simulation.** Les positions générales que le moteur retiendrait sont comptées, mais Muse les note comme lues. Elles ne seront pas reprises à l'activation.
 
-Un message par contribution, quatre au plus par passage, sans rappel répété. Boutons : **Valider**, **À revoir**, **Autre destination** (s'il en existe une), **Rejeter**. Ils réutilisent un format que le Worker accepte déjà : aucun redéploiement.
+## Portée nationale
 
-Une instruction rédigée à la main (`data/contributions-instruites.json`) l'emporte sur l'automatique et rouvre l'arbitrage d'une piste déjà notifiée.
+Trois piliers : documenter les affaires et leurs suites ; comprendre les mécanismes, institutions et ressources ; documenter les actions entreprises. Aucune page ni entrée de menu n'est créée. À réévaluer lorsque six contributions nationales qualifiées, d'au moins trois acteurs, attendent une destination.
 
-## Garde-fous
+## Limites connues
 
-- Aucune affaire n'est créée. Seuls des **titres de presse** entrent dans la file de Discovery, qui applique ses contrôles.
-- Valider ne publie rien.
-- Une recherche en panne est consignée comme panne, jamais comme absence de résultat.
-- Si le passage échoue, l'ancien envoi groupé prend le relais.
+- Le texte vient du relevé de Muse. Une erreur de Muse s'y retrouve : le message demande d'ouvrir l'original.
+- Le son des vidéos n'est pas transcrit.
+- Le tri est lexical : une formulation inhabituelle peut être écartée. Les motifs restent consultables.
+- Un même appel sans date commune peut donner deux propositions.
+- Le bot ne lit pas les messages écrits.
 
-## Note de sécurité et RGPD
+## Sécurité et données personnelles
 
-- **Exécution** : dans le passage GitHub Actions existant. Aucun nouveau déclencheur, service ou programme au démarrage.
-- **Privilèges et secrets** : inchangés.
-- **Réseau** : le passage de notification interroge désormais Bing Actualités, par noms de lieux ou d'établissements. Quatre enquêtes par passage au plus, deux requêtes chacune.
-- **Stockage** : table `discovery_etat`, déjà en service, clés `contribution:*`. Aucune migration.
-- **Minimisation** : la légende entière n'est jamais conservée. Les courts passages sont retirés après l'envoi. Les journaux ne portent que des comptes et des codes.
-- **Point à connaître** : un nom propre cité dans une contribution peut servir de mot de recherche, et il est gardé dans l'instruction, en base privée.
-- **Revue** : à faire relire si la recherche s'étend à d'autres sources ou à des personnes.
+- **Exécution** : passages GitHub Actions existants. Un seul nouveau workflow, manuel, qui peut pousser une branche et ouvrir une PR. Rien au démarrage.
+- **Privilèges** : ce workflow lit Neon, sans jamais y écrire, et n'a aucun accès à Telegram.
+- **Réseau** : en mode `actif`, Bing Actualités par noms de lieux ou d'établissements ; quatre enquêtes par passage au plus.
+- **Stockage** : table `discovery_etat` existante, clés `contribution:*`. Aucune migration, aucun redéploiement du Worker.
+- **Minimisation** : la légende complète n'est pas conservée ; l'extrait est effacé après instruction. Les journaux ne portent que des comptes et des codes.
+- **Point à connaître** : un nom propre cité peut servir de mot de recherche et reste en base privée. À faire relire si la recherche s'étend à des personnes.
 
 ## Retour arrière
 
-Annuler la PR rétablit l'envoi groupé. Les clés `contribution:*` restent alors en base sans effet.
+1. Remettre `mode` à `inactif` : l'ancien circuit reprend au passage suivant.
+2. Sinon, annuler la PR. Les clés `contribution:*` restent en base, sans effet.
+3. Une entrée publiée se retire avec `--retirer` ; sa trace est conservée.

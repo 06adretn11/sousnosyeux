@@ -1,0 +1,15 @@
+{
+  "_meta": {
+    "role": "INTERRUPTEUR de la filière « contributions sociales » (scripts/lib/contributions.mjs). Changer ce fichier = une activation ou un arrêt, visible dans l’historique du dépôt.",
+    "modes": {
+      "inactif": "rien : l’ancien envoi groupé continue",
+      "simulation": "le passage compte et prépare, sans écrire, envoyer ni chercher ; l’ancien envoi groupé continue",
+      "actif": "propositions à boutons ; exige « depuis »"
+    },
+    "depuis": "date d’activation : les pistes plus anciennes ne sont pas traitées automatiquement, sauf instruction rédigée ou stock_historique: true",
+    "regle": "Tout passage à « actif » demande le GO d’Adrien."
+  },
+  "mode": "simulation",
+  "depuis": null,
+  "stock_historique": false
+}

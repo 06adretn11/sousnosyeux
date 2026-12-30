@@ -161,6 +161,8 @@ export function rapport({ reg = vue(), ecarts = verifier({}).ecarts, b = banc(),
     if (joursMuse.length) L.push(`- Détail : ${joursMuse.map((j) => `${j.jour} ${j.etat} (lus ${nm(j.lus)}, pistes ${nm(j.pistes)}, veilles ${nm(j.veilles)})`).join(' · ')}`);
     L.push(`- Pistes écrites (7 j) ${nm(mu.pistes_ecrites)} dont Muse ${nm(mu.pistes_muse)} · notifiées (7 j) ${nm(mu.pistes_notifiees)} · **en attente de notification ${nm(mu.pistes_en_attente)}** (la plus ancienne : ${nm(mu.attente_max_jours)} j) · motifs : ${liste(mu.pistes_par_motif || {})}`);
     if (mu.contributions) {
+      const k = mu.contributions_chiffres;
+      if (k) L.push(`- **Contributions — filière en mode « ${k.mode} »** : publications retenues ${k.recues} · qualifiées ${k.qualifiees} · en attente de destination ${k.attente_destination} · en investigation Discovery ${k.discovery} · doublons ${k.doublons} · écartées avec motif ${k.ecartees} · propositions générées ${k.propositions} (envoyées ${k.envoyees}) · validées ${k.validees}, refusées ${k.refusees}, revues ${k.revues} · publiées ${k.publiees} · **stock restant ${k.restant}** (la plus ancienne : ${k.restant_age_max} j)`);
       L.push('- **Contributions par état** (une notification n’est pas un traitement) :');
       for (const [etat, lib] of Object.entries(ETATS)) { const x = mu.contributions[etat]; if (x) L.push(`  - ${lib} : **${x.n}** (la plus ancienne : ${x.age_max} j) — ${x.refs.map((r) => `\`${r}\``).join(', ')}${x.n > x.refs.length ? '…' : ''}`); }
     }

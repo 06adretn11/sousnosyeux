@@ -6,7 +6,7 @@
 // RÈGLE DURE : la ressemblance de sujet (thématique, intitulé approchant) SUGGÈRE, elle ne rattache pas. Un rattachement proposable exige au moins un
 // élément VÉRIFIABLE. Chaque rattachement dit ses éléments et ses limites. `publiable` est toujours faux : la décision est celle de l'éditeur.
 // =====================================================================
-import { dimensions, plat, INSTITUTIONS, THEMATIQUES } from './referentiel-editorial.mjs';
+import { dimensions, plat, textesDe, INSTITUTIONS, THEMATIQUES } from './referentiel-editorial.mjs';
 import { datesCitees } from './unites-information.mjs';
 
 /** Le territoire n'est-il cité qu'À TITRE D'EXEMPLE (« il cite notamment … ») ? Alors il ne dit pas où se passe l'information. */
@@ -50,6 +50,7 @@ export function dejaCouvert(objet, { url, dates = [], acteursNoms = [], texte = 
 
 /**
  * @param {{ texte:string, unites?:object[], url?:string, publie_le?:string|null, acteur_id?:string|null, territoires?:string[]|null, case_ids?:string[] }} c
+ *   `sujet_etabli` : la pertinence a été établie en amont (redaction-contribution.pertinence).
  *   `territoires` : territoires NOMMÉS dans le texte (à plat), jamais celui du compte. Vide = information sans territoire (nationale) : aucun malus.
  * @returns {object[]} rattachements triés (à égalité : le contenu mis à jour le plus récemment, donc le plus vivant), éléments et limites explicites
  */
@@ -84,7 +85,7 @@ export function rattacher(c, ref) {
     if (!elements.length) continue;
     // Le territoire seul (« Paris ») ou un acteur seul ne disent pas de QUOI l'on parle : il faut aussi un sujet commun.
     const verifiables = elements.filter((e) => e.force === 'VERIFIABLE');
-    const sujet = elements.some((e) => ['affaire', 'texte législatif', 'institution', 'thématique'].includes(e.dimension));
+    const sujet = elements.some((e) => ['affaire', 'texte législatif', 'institution', 'thématique'].includes(e.dimension)) || (c.sujet_etabli === true && o.portee === 'territoire'); // un contenu territorial traite déjà des violences dans les lieux d'accueil
     // Intitulé de loi approchant + institution commune : deux indices de nature différente. Une institution seule, elle, ne dit pas quel sujet.
     const assez = verifiables.some((e) => e.dimension !== 'institution') || (verifiables.length > 0 && elements.some((e) => ['texte législatif', 'thématique'].includes(e.dimension)));
     const statut = exclu ? 'EXCLU' : assez && sujet ? 'VERIFIE' : 'SUGGERE';
@@ -94,7 +95,7 @@ export function rattacher(c, ref) {
     const couvert = exclu ? null : dejaCouvert(o, { url: c.url, dates: datesEtPublication, acteursNoms: noms, texte: c.texte });
     const poids = { affaire: 6, 'texte législatif': 4, territoire: 3, institution: 2, acteur: 2, thématique: 1 };
     out.push({ objet: o.id, url: o.url, titre: o.titre, circuit: o.circuit, section: section ? { id: section.id, titre: section.titre } : null, statut, elements, limites, deja_couvert: couvert, publiable: false, version_du: o.version.date,
-      score: elements.reduce((n, e) => n + poids[e.dimension] * (e.force === 'RESSEMBLANCE' && e.dimension === 'texte législatif' ? 0.5 : 1), 0) });
+      score: (d.textes.length && o.textes.length && (textesDe(o.titre).length || /^article:loi-/.test(o.id)) ? 3 : 0) /* le contenu dont le sujet EST la loi passe avant celui qui la cite */ + elements.reduce((n, e) => n + poids[e.dimension] * (e.force === 'RESSEMBLANCE' && e.dimension === 'texte législatif' ? 0.5 : 1), 0) });
   }
   const rang = { VERIFIE: 0, SUGGERE: 1, EXCLU: 2 };
   return out.sort((a, b) => rang[a.statut] - rang[b.statut] || b.score - a.score || String(b.version_du).localeCompare(String(a.version_du)) || a.objet.localeCompare(b.objet));

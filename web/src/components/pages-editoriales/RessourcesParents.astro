@@ -10,11 +10,13 @@ import CopierMessage from '../CopierMessage.astro';
 import LienApresPlainte from '../articles/LienApresPlainte.astro';
 import { publiable, lienPage } from '../../../../scripts/lib/pages-editoriales.mjs';
 import { dateLongue } from '../../lib/etat-wording';
+import { contributionsDe } from '../../lib/contributions';
+import { enrichirRessources } from '../../../../scripts/lib/contributions-publiees.mjs';
 import paris from '../../../../data/pages-editoriales/paris.json';
 
 interface Props { page: any; brouillon?: boolean }
 const { page: brut, brouillon = false } = Astro.props;
-const p = brouillon ? brut : publiable(brut);
+const p = enrichirRessources(brouillon ? brut : publiable(brut), contributionsDe('page:ressources-parents'));
 const v = p.vedette;
 const lienParis = lienPage('paris', paris, { brouillon });
 const ext = { target: '_blank', rel: 'noopener noreferrer' };
@@ -150,6 +152,7 @@ const lien = (l: any) => (l.interne === 'paris' ? (lienParis ? { ...l, url: lien
         <article class={`carte${c.a_verifier ? ' a-verif' : ''}`}>
           <p class="type">{c.type}</p>
           <h3>{c.nom}</h3>
+          {c.apercu && <p><strong>[Proposition non publiée]</strong></p>}
           <p>{c.texte}</p>
           <p class="actions">{c.liens.map(lien).filter(Boolean).map((l: any) => <a href={l.url} {...(l.int ? {} : ext)}>{l.libelle}{l.int ? ' →' : ' ↗'}</a>)}</p>
           {c.a_verifier && <AVerifier motif={c.a_verifier_motif} />}

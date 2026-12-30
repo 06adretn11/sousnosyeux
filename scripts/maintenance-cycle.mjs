@@ -865,7 +865,7 @@ async function etapeMuseInbox() {
       const V = lu?.ok ? await import('./lib/veille-instagram.mjs') : null; const doc = V ? V.postVersDocument({ ...lu.post, url: p.matiere.permalien }) : null;
       if (doc?.ecarte) return null; // témoignage sensible : texte ni lu ni conservé
       const original = doc && String(lu.post.auteur ?? p.matiere.compte).toLowerCase() === p.matiere.compte && doc.corps;
-      return { texte: original || p.matiere.synthese, original_lu: Boolean(original), identite_verifiee: p.matiere.identite_verifiee, acteur_id: p.matiere.acteur_id };
+      return { texte: p.matiere.synthese, original: original || null, identite_verifiee: p.matiere.identite_verifiee, acteur_id: p.matiere.acteur_id };
     });
     return issue;
   };
@@ -875,10 +875,17 @@ async function etapeMuseInbox() {
     res.new_articles = [...(res.new_articles || []), { title: titre, published: publie_le || null, source_domain: 'instagram.com', url, media: 'Instagram (repéré par Muse)', via: 'muse' }];
     return 'injecte';
   };
-  const ports = M.portsNeon({ sql, publiques, holds: holdsPour('enrichissement'), fiches: fichesMuse, dossierDe: (id) => dossierFiche(id)?.d ?? null, memoire, lireOriginal, assurerArticle, enregistrerProposition, maintenant, ecrirePiste, signalerVeille });
+  // Positions laissées de côté par le tri : examinées par le moteur éditorial. En simulation, seulement comptées (la piste n'est pas écrite).
+  let rattrapables = 0; const mode = await modeContributions();
+  const examinerContribution = mode === 'inactif' ? undefined : async (p, matiere) => {
+    try { const C = await import('./lib/contributions.mjs'); const oui = C.meriteUnePiste(C.instruire(p, { texte: matiere.synthese, identite_verifiee: matiere.identite_verifiee, acteur_id: matiere.acteur_id }, await contexteInstruction())); if (oui) rattrapables++; return oui && mode === 'actif'; }
+    catch { return false; }
+  };
+  const ports = M.portsNeon({ sql, publiques, holds: holdsPour('enrichissement'), fiches: fichesMuse, dossierDe: (id) => dossierFiche(id)?.d ?? null, memoire, lireOriginal, assurerArticle, enregistrerProposition, maintenant, ecrirePiste, signalerVeille, examinerContribution });
   const ctx = { fiches: fichesMuse, parId: new Map(fichesMuse.map((f) => [f.case_id, f])), comptes: M.indexComptes(registre), dry: DRY, vusCycle: new Map(), maintenant };
   const signaux = await M.traiterFichiers({ enregs, ctx, ports });
   const R = M.rapportMuse({ enregs, signaux, dry: DRY });
+  if (mode !== 'inactif') console.log(`  Contributions (${mode}) : ${rattrapables} position(s) générale(s) ${mode === 'actif' ? 'retenue(s) comme pistes' : 'seraient retenues comme pistes (rien écrit)'}`);
   // État du passage consigné une fois par jour (clé/valeur existante discovery_etat, Neon déjà réveillé par l'étape) : lu par le rapport du lundi.
   if (!DRY) {
     const jourEtat = new Date().toISOString().slice(0, 10);
@@ -908,13 +915,15 @@ async function etapeMuseInbox() {
 }
 
 let ctxInstruction = null;
+async function contexteInstruction() { const D = await import('./lib/contributions-disque.mjs'); return (ctxInstruction ??= { referentiel: D.chargerReferentiel(), fiches: D.chargerFiches() }); }
+/** Mode de la filière « contributions » (data/contributions-activation.json). Hors du mode « actif », ce cycle n'écrit rien de nouveau. */
+async function modeContributions() { const C = await import('./lib/contributions.mjs'); const D = await import('./lib/contributions-disque.mjs'); return C.activation(D.chargerActivation()).mode; }
 /** Instruction hors ligne d'une piste (lib/contributions.mjs), mémorisée dans discovery_etat. Ne fait jamais échouer le cycle. */
 async function instruirePiste(p, matiereDe) {
   try {
-    const C = await import('./lib/contributions.mjs'); const D = await import('./lib/contributions-disque.mjs');
-    ctxInstruction ??= { referentiel: D.chargerReferentiel(), fiches: D.chargerFiches() };
-    const matiere = await matiereDe(); if (!matiere?.texte) return;
-    await C.memoriserInstruction(sql, C.instruire(p, matiere, ctxInstruction));
+    if (await modeContributions() !== 'actif') return;
+    const C = await import('./lib/contributions.mjs'); const matiere = await matiereDe(); if (!matiere?.texte) return;
+    await C.memoriserInstruction(sql, C.instruire(p, matiere, await contexteInstruction()));
   } catch { console.error('  ! contribution : instruction impossible (reprise à la notification)'); }
 }
 

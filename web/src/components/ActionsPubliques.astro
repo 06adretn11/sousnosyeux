@@ -1,0 +1,43 @@
+---
+// « Actions et prises de parole publiques » : mobilisations, démarches, déclarations et réponses liées à une affaire. GÉNÉRIQUE : aucune branche par affaire.
+// Hors du dossier approuvé (faits, déroulé, suites judiciaires) : ne le remplace ni ne le modifie. Rien à montrer ⇒ le composant n'est pas appelé.
+import { TITRE_SECTION, AVERTISSEMENT_SECTION, CATEGORIES, QUALIFICATIONS } from '../../../scripts/lib/contributions-publiees.mjs';
+import { dateLongue } from '../lib/etat-wording';
+
+interface Props { items: any[] }
+const { items } = Astro.props;
+---
+
+<section class="actions-publiques" aria-label={TITRE_SECTION}>
+  <h2>{TITRE_SECTION}</h2>
+  <p class="note">{AVERTISSEMENT_SECTION}</p>
+  <ol>
+    {items.map((c) => (
+      <li data-contribution={c.id} data-statut={c.destination.statut}>
+        {c.destination.statut !== 'publie' && <p class="apercu">Proposition non publiée</p>}
+        <p class="quand"><time datetime={c.evenement_le ?? c.publie_le}>{dateLongue(c.evenement_le ?? c.publie_le)}</time><span class="cat">{(CATEGORIES as any)[c.categorie]}</span></p>
+        <h3>{c.titre}</h3>
+        <p class="acteur">{c.acteur.nom}</p>
+        <p>{c.texte}</p>
+        {(c.precisions ?? []).map((x: string) => <p>{x}</p>)}
+        <p class="qualif"><strong>{(QUALIFICATIONS as any)[c.qualification].libelle}</strong> : {(QUALIFICATIONS as any)[c.qualification].aide}.</p>
+        <p class="src">{c.sources.map((s: any) => <a href={s.url} target="_blank" rel="noopener noreferrer">{s.media}{s.publie_le ? `, publié le ${dateLongue(s.publie_le)}` : ''} ↗</a>)}</p>
+      </li>
+    ))}
+  </ol>
+</section>
+
+<style>
+  h2 { margin: 1.8rem 0 0.7rem; padding-bottom: 6px; border-bottom: 1px solid var(--border); font: 400 0.76rem var(--mono); letter-spacing: 0.14em; text-transform: uppercase; color: #6b6b72; }
+  .note { font-size: 0.82rem; color: var(--muted); margin: 0 0 10px; }
+  ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+  li { padding: 12px 14px; background: var(--bg-card); border: 1px solid var(--border); border-left: 3px solid var(--blue); }
+  li p { margin: 0; font-size: 0.92rem; line-height: 1.5; color: #1f1f23; overflow-wrap: anywhere; }
+  li .quand { display: flex; flex-wrap: wrap; gap: 4px 10px; font: 0.72rem var(--mono); color: #3d3d42; }
+  .cat { color: var(--blue); text-transform: uppercase; letter-spacing: 0.06em; }
+  h3 { margin: 5px 0 1px; font: 700 1.02rem/1.3 var(--sans); }
+  li .acteur { margin-bottom: 6px; font-size: 0.8rem; font-weight: 600; color: #4a4a50; }
+  li .qualif { margin-top: 8px; font-size: 0.8rem; color: #4a4a50; }
+  li .src { display: flex; flex-wrap: wrap; gap: 4px 14px; margin-top: 6px; font-size: 0.8rem; } .src a { color: var(--blue); }
+  li .apercu { display: inline-block; margin-bottom: 6px; padding: 2px 8px; font: 0.68rem var(--mono); background: var(--orange-bg); color: #6b3d00; }
+</style>
