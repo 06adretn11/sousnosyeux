@@ -2,7 +2,7 @@
   "case_id": "FR-2026-0137",
   "base_hash": "75f42d80ebc920a3",
   "redige_le": "2026-12-31",
-  "motif": "Contre-recette du 31/12 de 7be2d982 : « issue non rapportée » supposait une décision. Aucune source ne confirme la tenue de l'audience du 8 décembre ; Sud Ouest (16/12) rapporte la confirmation de la remise en liberté le 11 décembre, source unique signalée. Gardes à vue du 28 juillet et du 12 octobre : deux épisodes distincts, conservés ; la « divergence de dates » était fausse. Carte inchangée.",
+  "motif": "Formulation de référence de l'éditeur (31/12) : audience du 8 décembre annoncée, non confirmée ; décision du 11 décembre selon Sud Ouest seul (16/12) ; date de remise en liberté divergente (1er/2 décembre) ; gardes à vue du 28 juillet et du 12 octobre distinctes. Carte inchangée.",
   "revision": {
     "remplacer_etapes": [
       {
@@ -21,7 +21,7 @@
           },
           "date_nature": "article"
         },
-        "justification": "L'étape était datée au 8 décembre comme une audience tenue ; ce n'est qu'une annonce de l'article du 2 décembre. Elle est datée par l'article, sans supposer la tenue de l'audience."
+        "justification": "Datée comme une audience tenue ; ce n'est qu'une annonce de l'article du 2 décembre."
       }
     ],
     "faits": {
@@ -33,11 +33,11 @@
       "meta": "dans les sources lues au 31 décembre 2026",
       "lignes": [
         "Selon ici (2 décembre 2026), le parquet d'Angoulême a fait appel de la remise en liberté ; sa demande de suspension en urgence a été rejetée par le président de la chambre de l'instruction de la cour d'appel de Bordeaux.",
-        "Selon Sud Ouest (16 décembre), la chambre de l'instruction de Bordeaux a confirmé le 11 décembre la remise en liberté ; aucune autre source consultée ne le rapporte.",
+        "Selon Sud Ouest (article publié le 16 décembre), la chambre de l'instruction de Bordeaux a confirmé le 11 décembre cette remise en liberté ; cette décision n'a pas été corroborée par une seconde source consultée par SousNosYeux.",
         "Aucune source consultée au 31 décembre 2026 ne confirme la tenue de l'audience annoncée pour le 8 décembre.",
         "L'enseignant reste mis en examen et sous contrôle judiciaire ; il est présumé innocent."
       ],
-      "justification": "Le titre « issue non rapportée » supposait une décision sans source ; l'audience du 8 décembre n'est pas confirmée ; Sud Ouest rapporte une décision du 11 décembre, présentée comme source unique."
+      "justification": "Audience du 8 décembre non confirmée ; décision du 11 décembre selon Sud Ouest seul."
     }
   },
   "deroule_presse": [
@@ -46,7 +46,7 @@
       "date_nature": "evenement",
       "type": "decision",
       "acteur": "chambre de l'instruction de la cour d'appel de Bordeaux",
-      "texte": "Selon Sud Ouest (16 décembre 2026), la chambre de l'instruction de la cour d'appel de Bordeaux, saisie par le parquet d'Angoulême qui s'opposait à la remise en liberté, a confirmé le 11 décembre la décision de la juge d'instruction mettant fin à la détention provisoire. L'enseignant reste sous contrôle judiciaire, avec interdiction d'exercer comme professeur des écoles et de paraître en Charente.",
+      "texte": "Selon Sud Ouest (16 décembre 2026), la chambre de l'instruction de la cour d'appel de Bordeaux, saisie par le parquet d'Angoulême qui s'opposait à la remise en liberté, a confirmé le 11 décembre la décision de la juge d'instruction mettant fin à la détention provisoire. L'enseignant reste sous contrôle judiciaire, avec interdiction d'exercer comme professeur des écoles et de paraître en Charente. Cette décision n'a pas été corroborée par une seconde source consultée par SousNosYeux.",
       "source": {
         "media": "Sud Ouest",
         "url": "https://www.sudouest.fr/justice/charente-des-parents-manifestent-contre-la-liberation-d-un-enseignant-poursuivi-pour-agressions-sexuelles-31944424.php",
@@ -58,14 +58,14 @@
   "inconnues": [
     "Aucun jugement sur le fond n’est rapporté par les sources lues au 31 décembre 2026 : la suite de la procédure est inconnue.",
     "Les sources consultées au 31 décembre 2026 ne permettent pas de confirmer la tenue de l'audience annoncée pour le 8 décembre.",
-    "La confirmation de la remise en liberté par la chambre de l'instruction, le 11 décembre, ne repose que sur Sud Ouest (16 décembre 2026, article signalé « réservé aux abonnés ») ; ni le parquet ni une autre source consultée ne la rapportent.",
-    "La date de la remise en liberté diffère selon les sources : « ce mardi », soit le 1er décembre, selon ici (2 décembre 2026) ; le 2 décembre selon Sud Ouest (16 décembre 2026)."
+    "Source unique : la confirmation de la remise en liberté par la chambre de l'instruction, le 11 décembre, ne repose que sur Sud Ouest (16 décembre 2026, article signalé « réservé aux abonnés ») ; elle n'a pas été corroborée par une seconde source consultée par SousNosYeux, ni par le parquet.",
+    "La date de la remise en liberté diffère selon les sources : le 1er décembre selon ici (« ce mardi », 2 décembre 2026) et La Nouvelle République (« mardi 1er décembre », 3 décembre 2026) ; le 2 décembre selon Sud Ouest (16 décembre 2026). Les sources lues ne permettent pas de trancher."
   ],
   "etat": {
     "statut_affiche": "mise en examen",
     "titre": "Mise en examen",
     "meta": "14 octobre 2026 · remise en liberté rapportée le 2 décembre",
     "cat": "blue",
-    "texte": "Selon Sud Ouest, l'enseignant a été mis en examen le 14 octobre 2026 pour des faits d'agressions sexuelles et d'atteinte à la vie privée par fixation d'image, et placé sous le statut de témoin assisté pour les faits de viol. Selon le parquet d'Angoulême, cité par ici le 2 décembre, il a depuis été remis en liberté sous contrôle judiciaire, avec interdiction d'exercer comme professeur des écoles et de paraître en Charente."
+    "texte": "Selon Sud Ouest, l'enseignant a été mis en examen le 14 octobre 2026 pour des faits d'agressions sexuelles et d'atteinte à la vie privée par fixation d'image, et placé sous le statut de témoin assisté pour les faits de viol. Le parquet d'Angoulême a fait appel de la remise en liberté sous contrôle judiciaire de l'enseignant, assortie d'une interdiction d'exercer et de paraître en Charente. Une audience était annoncée pour le 8 décembre 2026. Selon Sud Ouest, dans un article publié le 16 décembre, la chambre de l'instruction de Bordeaux a confirmé cette remise en liberté le 11 décembre. Cette décision n'a pas été corroborée par une seconde source consultée par SousNosYeux."
   }
 }
