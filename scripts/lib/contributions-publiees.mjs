@@ -103,7 +103,9 @@ export function enrichirGroupes(groupes, entrees) {
   const g = structuredClone(groupes ?? []); const connues = JSON.stringify(g);
   for (const c of entrees) {
     if (c.sources.every((s) => connues.includes(s.url))) continue;
-    const inst = c.categorie === 'REPONSE_INSTITUTIONNELLE'; let x = g.find((y) => (inst ? /institution|collectivit|ville/i : /famille|association|collectif/i).test(y.titre));
+    const inst = c.categorie === 'REPONSE_INSTITUTIONNELLE';
+    // Une position d'élu n'est ni un plan d'action de la Ville, ni une mobilisation de familles : groupe « prises de position » s'il existe.
+    let x = (inst && c.qualification === 'POSITION' && g.find((y) => /prises? de position/i.test(y.titre))) || g.find((y) => (inst ? /institution|collectivit|ville/i : /famille|association|collectif/i).test(y.titre));
     if (!x) g.push(x = { titre: inst ? 'Collectivités et institutions' : 'Familles et associations', items: [] });
     const [s] = c.sources; const source = { media: s.media, url: s.url, publie_le: s.publie_le ?? null };
     x.items.push({ date: dernier(c), date_nature: 'evenement', acteur: c.acteur.nom, texte: [c.texte, ...(c.precisions ?? [])].join(' '), source, sources: c.sources, niveau: c.qualification === 'POSITION' ? 'position' : c.categorie === 'MOBILISATION' ? 'mobilisation' : 'annonce', contribution: c.id, ...(c.destination?.statut === 'a_valider' ? { apercu: true } : {}) });

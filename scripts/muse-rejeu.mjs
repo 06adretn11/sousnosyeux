@@ -55,7 +55,7 @@ async function passage(titre, { memoire, proposals }) {
   const enregs = await lecture();
   // `magasin` : propositions PARTAGÉES entre passages (simule la base : même clé d'idempotence qu'en production).
   const portsAvecMagasin = M.portsMemoire({ publiques, holds: new Set(), sources, dossiers, originaux, memoire, maintenant, magasin: proposals });
-  const ctx = { fiches, parId: new Map(fiches.map((f) => [f.case_id, f])), comptes: M.indexComptes(registre), dry: false, vusCycle: new Map(), maintenant };
+  const ctx = { fiches, parId: new Map(fiches.map((f) => [f.case_id, f])), comptes: M.indexComptes(registre, val('--registre') ? null : (await import('./lib/contributions-disque.mjs')).chargerIdentites()), dry: false, vusCycle: new Map(), maintenant };
   const signaux = await M.traiterFichiers({ enregs, ctx, ports: portsAvecMagasin });
   const R = M.rapportMuse({ enregs, signaux, dry: false });
   console.log(`\n=== ${titre} ===`);

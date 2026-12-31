@@ -79,6 +79,7 @@ const tard = await M.lireFichiersMuse({ jours: ['2026-12-11', '2026-12-10'], mai
 verifie('absent après 17 h (jour même) ou la veille ⇒ EN_RETARD, motif consigné', tard.every((e) => e.resultat === 'EN_RETARD' && e.motif === 'ABSENT'), tard.map((e) => e.resultat).join());
 
 console.log('\nC. REGISTRE DES ACTEURS — identité vérifiée ou simple piste');
+verifie('champ facultatif « lecture » : lu s’il est présent, sans effet s’il est absent ou mal formé', (() => { const f = (o) => M.parserFichierMuse(fichierDe([pub('LECTURE01', o)])).fichier.publications[0]; return f({}).lecture === undefined && f({ lecture: { support: 'video', legende: { texte: 'x' } } }).lecture.couverture === 'PARTIELLE' && f({ lecture: 'x' }).lecture.couverture === 'INCONNUE'; })());
 const idx = M.indexComptes(cas.registre);
 verifie('organisme daté (`verifie_le`) et identité établie ⇒ VÉRIFIÉ, lien avec l\'identifiant d\'acteur conservé', idx.get('collectif_test_muse')?.identite_verifiee === true && idx.get('collectif_test_muse')?.acteur_id === 'collectif-test-muse');
 verifie('identité « à confirmer » ou sans date de vérification ⇒ PISTE (non vérifié)', idx.get('collectif_non_verifie')?.identite_verifiee === false);
