@@ -31,6 +31,8 @@ import { dossierFiche, hashDossier } from './lib/fiche-page.mjs';
 import { alertesSituation } from './lib/stade-judiciaire.mjs';
 import { rendreMarkdown } from './lib/fiche-rendu.mjs';
 import { holdsPour } from './lib/holds.mjs';
+import { pointNomsDossier } from './lib/contexte-noms.mjs';
+import { CODE_NOM_POSSIBLE } from './lib/detecteur-noms.mjs';
 
 const A = process.argv.slice(2);
 const val = (k) => { const i = A.indexOf(k); return i >= 0 ? A[i + 1] : null; };
@@ -175,6 +177,11 @@ for (const id of ids) {
     }
     stats = { ...r.stats, etapes: dossier.deroule.length, reactions: (dossier.reactions || []).length, inconnues: (dossier.inconnues || []).length, empreinte: createHash('sha256').update(JSON.stringify(dossier)).digest('hex').slice(0, 16) };
     console.log(`  ◦ acquis : ${m.journal.inchange ? 'rien d’éditorial de nouveau (version approuvée inchangée)' : `${m.journal.conservees.length} étape(s) approuvée(s) conservée(s), ${m.journal.references_ajoutees.length} référence(s) ajoutée(s), ${m.journal.retirees.length} retrait(s) motivé(s)`}`);
+  }
+  if (approuve) {
+    // Détecteur de noms : recalculé sur la version FUSIONNÉE (la version approuvée reprise peut porter un nom que la relecture seule n'avait pas).
+    const nomPossible = pointNomsDossier(dossier);
+    attention = [...attention.filter((a) => a.code !== CODE_NOM_POSSIBLE), ...(nomPossible ? [nomPossible] : [])];
   }
   const qualification = approuve ? qualifier({ blocages, attention, etapes: dossier.deroule.length, reactions: (dossier.reactions || []).length }) : r.qualification;
   const generation = {

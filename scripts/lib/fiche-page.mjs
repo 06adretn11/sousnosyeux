@@ -197,7 +197,7 @@ export function dossierGeneree(id, dossiersDir = new URL('fiches-generees/', DAT
 // POINTS CRITIQUES (PR 289) : points d'attention TOUJOURS conservés, en tête, hors de toute limite de nombre ou de longueur (résumé à 6 points ici,
 // paliers du message Telegram dans lib/discovery-messages). Clé = code ; valeur = début de texte qui les reconnaît quand le code a été perdu
 // (proposition ancienne). PR 295 (détecteur de noms) : ajouter `NOM_POSSIBLE: /^Nom de personne possible/` — rien d'autre à brancher pour la conservation.
-export const POINTS_CRITIQUES = { SITUATION_CONTRADICTOIRE: /^Statut affiché « / };
+export const POINTS_CRITIQUES = { SITUATION_CONTRADICTOIRE: /^Statut affiché « /, NOM_POSSIBLE: /^Nom de personne possible/ };   // NOM_POSSIBLE : PR 295 (détecteur de noms)
 export const estCritique = (a) => !!a && (Object.hasOwn(POINTS_CRITIQUES, a.code ?? '') || Object.values(POINTS_CRITIQUES).some((re) => re.test(a.texte || '')));
 
 /** Résumé de génération porté par la proposition : qualification, points d'attention, mesures — ce que l'humain doit savoir avant d'approuver. */

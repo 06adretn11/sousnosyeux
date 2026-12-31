@@ -11,6 +11,7 @@
 import { createHash } from 'node:crypto';
 import { exploitable } from './parametres.mjs';
 import { stadeEtabli, alertesSituation } from './stade-judiciaire.mjs';
+import { pointNomsDossier } from './contexte-noms.mjs';
 import { quantites, nomsPresents, anonymiserNoms, designationMisEnCause, RE_NOMBRE_ENFANTS, RE_AGE_MIS_EN_CAUSE, RE_AGE_ENFANT, quantitesNonAttestees, valeursDivergentes, issuesPortees } from './fiche-extraction.mjs';
 
 export const plat = (s) => String(s ?? '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
@@ -534,6 +535,10 @@ export function composer({ c, extractions, aujourdhui = new Date().toISOString()
   if (RE_NOMBRE_ENFANTS.test(publie)) bloque('NOMBRE_ENFANTS_DANS_LA_FICHE', 'Un nombre exact d’enfants figure dans la fiche produite.');
   // Cohérence statut affiché ↔ décision actuelle (30/12/2026) : contradiction certaine ou probable ⇒ point MAJEUR avant l'approbation (jamais un blocage ici).
   attention.push(...alertesSituation(dossier, { statut: carte }));
+  // Détecteur de noms (30/12/2026) : tout autre nom de personne possible (particulier, porte-parole ou responsable associatif…) → point MAJEUR non bloquant,
+  // affiché dans le message d'approbation (motif masqué + champ, jamais la valeur). Le détecteur n'est pas exhaustif.
+  const nomPossible = pointNomsDossier(dossier);
+  if (nomPossible) attention.push(nomPossible);
 
   const hors_perimetre = extractions.flatMap((x) => (x.v.hors_perimetre || []).map((h) => ({ ...h, source: x.doc.url })));
   const ecartes = [...extractions.flatMap((x) => (x.v.ecartes || []).map((e) => ({ ...e, source: x.doc.url }))), ...ecartesComposition];
