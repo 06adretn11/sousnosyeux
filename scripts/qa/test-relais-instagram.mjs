@@ -652,6 +652,18 @@ console.log('\nL. Changement de gabarit ig-v1 → sny-v2 (fusion PR 260) : compo
     const w = await base(); await expirer(w, 0, T(1)); const tard = new Date(now.getTime() + 8 * 24 * H); await passe(w, tard); await passe(w, new Date(tard.getTime() + 6e4));
     verifie('L7. ig-v1 expirée dont la source dépasse 7 jours : 1er passage et suivants → silence, jamais reproposée', igProps(w).length === 1 && w.creations() === 0 && (w.journal || []).some((l) => /SILENCE/.test(l) && /7 jours|récen|fraîch/i.test(l)), etat(w) + ' ' + (w.journal || []).filter((l) => /SILENCE/.test(l)).slice(-1));
   }
+  // Doctrine « un événement, une fenêtre » (arbitrage du 31/12), drapeau ACTIF : un changement de gabarit n'est pas un apport — aucune reproposition automatique
+  // après une expiration notifiée ; le GO devenu obsolète garde sa revalidation légitime (jamais de diffusion sous l'ancien GO).
+  {
+    const actif = (w, t) => cycleInstagram(deps(w, t, { compoMod: (c) => { c.unEvenement = true; } }));
+    const w = await base(); await expirer(w, 0, T(1)); await actif(w, T(2)); await actif(w, T(3));
+    verifie('L8. drapeau actif — ig-v1 expirée (notifiée) AVANT la fusion : changement de gabarit seul → AUCUNE reproposition sny-v2, aucun post', igProps(w).length === 1 && w.creations() === 0, etat(w));
+    const w3 = await base(); await actif(w3, T(1)); await expirer(w3, 0, T(2)); await actif(w3, T(3));
+    verifie('L9. drapeau actif — ig-v1 expirée APRÈS la fusion : même issue, aucune reproposition (l’instant de l’expiration est indifférent)', igProps(w3).length === 1 && w3.creations() === 0, etat(w3));
+    const w6 = await base(); await decisionIG(w6, 'I', 0, T(1)); await actif(w6, T(2)); await actif(w6, T(3)); const rejoue = await decisionIG(w6, 'I', 0, T(4)); await actif(w6, T(5));
+    verifie('L10. drapeau actif — GO devenu obsolète (gabarit changé) : jamais de diffusion sous l’ancien GO ; la revalidation légitime (une reproposition sans décision) est maintenue',
+      /^obsolete/.test(igProps(w6)[0].resolution ?? '') && igProps(w6).length === 2 && !igProps(w6)[1].decision && rejoue.issue !== 'enregistree' && w6.creations() === 0, etat(w6));
+  }
 }
 
 // =====================================================================

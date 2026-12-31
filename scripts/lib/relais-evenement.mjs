@@ -3,7 +3,8 @@
 //
 //   · une proposition initiale par événement et par réseau ;
 //   · après une expiration NOTIFIÉE sans GO : aucune relance pour un changement rédactionnel, graphique ou d'angle (correction de fiche, bascule d'horloge, visuel) ;
-//   · reproposition seulement pour un APPORT DOCUMENTAIRE SUBSTANTIEL, et seulement dans la fenêtre encore ouverte de l'événement ;
+//   · reproposition seulement pour un APPORT DOCUMENTAIRE SUBSTANTIEL — un NOUVEL ÉLÉMENT APPROUVÉ de la matière (arbitrage du 31/12 : une source de plus n'en est
+//     jamais un) — et seulement dans la fenêtre initiale, encore ouverte, de l'événement ;
 //   · fenêtre FIGÉE à la première ouverture : une affaire qui était une actualité à sa première mise en ligne n'obtient pas de seconde fenêtre « ajoutée sur SNY » ;
 //   · une évolution judiciaire ou institutionnelle significative a déjà sa propre clé (case_update|…) : c'est un nouvel événement, rien ici ne la touche.
 //
@@ -11,6 +12,7 @@
 // Drapeau absent ⇒ comportement antérieur, à l'identique. Aucune base, aucun réseau, aucune migration : tout se déduit des propositions et de la matière existantes.
 // =====================================================================
 import { FENETRE_SOURCE_JOURS } from './diffusion-sociale.mjs';
+import { typeEtapeRelayee } from './social-editorial.mjs';
 
 export const DRAPEAU_UN_EVENEMENT = 'SNY_SOCIAL_UN_EVENEMENT';
 export const unEvenementActif = (compo) => compo?.unEvenement === true;
@@ -43,23 +45,70 @@ export function actualiteALaMiseEnLigne({ sources, depuis }) {
   return best ? { actualite: t.getTime() - best.j < FENETRE_MS, source: best.s } : { actualite: false, source: null };
 }
 
+/** Types d'étape du déroulé qui ne sont pas un fait de l'affaire (rappel de cadre) : jamais un apport. */
+export const TYPES_HORS_APPORT = Object.freeze(['contexte']);
 /**
- * APPORT DOCUMENTAIRE SUBSTANTIEL (définition fermée) : une source rattachée à l'affaire, LUE par SNY (accès constaté ou validé), dont le jour de publication est
- * STRICTEMENT postérieur au jour de création de la proposition expirée — elle ne pouvait donc pas être dans la matière proposée. Tout le reste (correction de phrase,
- * changement de source principale parmi des sources déjà connues, en-tête d'horloge, visuel, angle) est rédactionnel.
- * @returns {{media,url,publie_le}|null} la plus récente
+ * Évolutions judiciaires qui ont LEUR PROPRE clé d'événement (changement de statut, acte relayé : décision, mise en examen, appel, audience, renvoi, détention,
+ * remise en liberté — même reconnaissance que relais-social-db.repartirEtats) : NOUVEL ÉVÉNEMENT, jamais un apport pour un autre (sinon deux sollicitations pour un même fait).
  */
-export function apportSubstantiel({ sources, apres }) {
+export const TYPES_EVENEMENT_PROPRE = Object.freeze(['decision', 'décision', 'mise_en_examen', 'appel', 'voie_de_recours', 'audience', 'renvoi']);
+/** Parole d'un parent d'enfant concerné : relayée sous sa propre clé (« parole-… », relais-social-db, fiche_temoignage) — nouvel événement, jamais un apport. */
+export const RE_PAROLE_PARENT = /d[’']enfant concerné/;
+export const evenementPropre = (e) => TYPES_EVENEMENT_PROPRE.includes(e?.type) || RE_PAROLE_PARENT.test(e?.acteur ?? '') || (e?.nature !== 'parole' && !!typeEtapeRelayee({ type: e?.type, texte: e?.libelle }));
+const plat = (s) => String(s ?? '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
+const citation0 = (r) => plat((r?.citations || [])[0]?.texte ?? (r?.parole?.citations || [])[0]?.texte ?? r?.paraphrase ?? r?.resume ?? r?.libelle ?? '').slice(0, 60);
+
+/**
+ * ÉLÉMENTS DATÉS ET APPROUVÉS de la matière d'une affaire (mêmes données que la fiche et la proposition — aucune nouvelle source de vérité) :
+ *   · étapes du déroulé de la fiche APPROUVÉE (type, date du fait, source propre) — les `sources_complementaires` d'une étape sont des REPRISES, jamais des éléments ;
+ *   · réactions / paroles attribuées de la fiche approuvée ;
+ *   · événements validés (evenements.json → affaires) ;
+ *   · informations validées (evenements.json → matiere : paroles, mesures, mobilisations).
+ * `famille` : ce qui fait d'un élément le MÊME fait qu'un autre (une réécriture ou une reprise garde la famille ; seule une information nouvelle en crée une).
+ */
+export function elementsMatiere(M) {
+  const out = [];
+  const acces = (s, defaut) => M?.sources?.get?.(s?.url)?.acces ?? s?.acces ?? defaut;
+  for (const e of M?.d?.deroule || []) out.push({ nature: 'étape', type: e.type, date: e.date ?? null, famille: `étape|${e.type}|${e.date ?? '∅'}`, source: e.source ?? null, acces: acces(e.source, null), libelle: e.texte ?? null });
+  for (const r of [...(M?.d?.reactions || []), ...(M?.d?.paroles || [])]) out.push({ nature: 'parole', type: 'parole', date: r.date ?? null, famille: `parole|${plat(r.acteur)}|${citation0(r)}`, source: r.source ?? null, acces: acces(r.source, null), libelle: r.acteur ?? null, acteur: r.acteur ?? null });
+  for (const e of M?.evenements || []) out.push({ nature: 'événement validé', type: e.type, date: e.date ?? null, famille: `événement|${e.type}|${e.date ?? '∅'}|${e.statut ?? ''}`, source: e.source ?? null, acces: 'événement validé', libelle: e.libelle ?? null });
+  for (const x of M?.matiere || []) out.push({ nature: 'information validée', type: x.nature ?? null, date: x.date ?? null, famille: `information|${x.nature ?? ''}|${plat(x.acteur ?? x.parole?.acteur)}|${citation0(x)}`, source: x.source ?? null, acces: 'information validée', libelle: x.libelle ?? null, acteur: x.acteur ?? x.parole?.acteur ?? null });
+  return out;
+}
+
+/**
+ * APPORT DOCUMENTAIRE SUBSTANTIEL (arbitrage d'Adrien, 31/12/2026) : un NOUVEL ÉLÉMENT APPROUVÉ de la matière de l'affaire — étape datée, parole attribuée,
+ * mesure, réponse institutionnelle, mobilisation, évolution — dont la source PROPRE, lue par SNY, est publiée STRICTEMENT après le jour de création de la proposition
+ * expirée, et qui n'est la reprise d'aucun élément déjà connu ce jour-là (même famille ; étape non datée d'un type déjà documenté).
+ * Ne sont JAMAIS un apport : une source de plus sur des faits connus (reprise de dépêche, autre média, nouvelle URL, nouveau titre — dans la fiche, une source
+ * complémentaire d'une étape existante), une correction ou réécriture de fiche, un changement de visuel, de gabarit ou d'angle, une étape de contexte.
+ * Une évolution judiciaire qui a sa propre clé (evenementPropre) n'est pas un apport : c'est un nouvel événement.
+ * Une source seule, même lue et publiée après l'expiration, ne suffit pas.
+ * @returns {{nature,type,date,libelle,media,url,publie_le}|null} le plus récent
+ */
+export function apportSubstantiel({ M, apres }) {
   const ja = jourMs(dateOuNull(apres) ?? '');
   if (!Number.isFinite(ja)) return null;                     // proposition sans date de création : apport non démontrable (échec fermé)
+  const els = elementsMatiere(M);
+  const nouveau = (e) => { const j = jourMs(e.source?.publie_le); return Number.isFinite(j) && j > ja; };
+  // Connu au jour de la proposition : tout élément dont la source propre n'est pas postérieure (ou n'est pas datée : prudence, il est réputé connu).
+  const connus = els.filter((e) => !nouveau(e));
+  const familles = new Set(connus.map((e) => e.famille));
+  const typesEtapes = new Set(connus.filter((e) => e.nature === 'étape').map((e) => e.type));
   let best = null;
-  for (const s of sources || []) {
-    if (!ACCES_VALIDE.includes(s?.acces)) continue;
-    const j = jourMs(s?.publie_le);
-    if (Number.isFinite(j) && j > ja && (!best || j > best.j)) best = { j, s };
+  for (const e of els) {
+    if (!nouveau(e) || !ACCES_VALIDE.includes(e.acces) || TYPES_HORS_APPORT.includes(e.type) || evenementPropre(e)) continue;
+    if (familles.has(e.famille)) continue;                                          // même fait, déjà connu : reprise
+    if (e.nature === 'étape' && e.date == null && typesEtapes.has(e.type)) continue;  // étape non datée d'un type déjà documenté : nouveauté non démontrée
+    const j = jourMs(e.source.publie_le);
+    if (!best || j > best.j) best = { j, e };
   }
-  return best ? { media: best.s.media, url: best.s.url, publie_le: best.s.publie_le } : null;
+  if (!best) return null;
+  const { e } = best;
+  return { nature: e.nature, type: e.type, date: e.date, libelle: e.libelle, media: e.source.media, url: e.source.url, publie_le: e.source.publie_le };
 }
+/** Libellé court d'un apport, pour le message Telegram. */
+export const libelleApport = (a) => (a ? `${a.nature}${a.type && a.type !== 'parole' ? ` « ${a.type} »` : ''}${a.date ? ` du ${String(a.date).slice(0, 10)}` : ''} (${a.media ?? '?'}, ${String(a.publie_le ?? '?').slice(0, 10)})` : '');
 
 /**
  * Fin de la fenêtre de l'événement, FIGÉE à sa première ouverture :
@@ -82,11 +131,11 @@ export function finFenetre({ comp, premiere }) {
  * @returns {{ok:true, apport:object, fin:Date|null, reprend:string}|{ok:false, motif:string}}
  */
 export function decisionApresExpiration({ expiree, premiere, comp, now }) {
-  const apport = apportSubstantiel({ sources: comp?.M?.sources?.values?.() ?? [], apres: expiree?.created_at });
-  if (!apport) return { ok: false, motif: `événement déjà proposé (${id8(expiree)}, expirée sans GO) : aucun apport documentaire substantiel depuis — un changement rédactionnel, graphique ou d’angle ne vaut pas nouvelle sollicitation` };
+  const apport = apportSubstantiel({ M: comp?.M ?? null, apres: expiree?.created_at });
+  if (!apport) return { ok: false, motif: `événement déjà proposé (${id8(expiree)}, expirée sans GO) : aucun apport documentaire substantiel depuis (aucun nouvel élément approuvé dans la matière) — une source de plus sur les mêmes faits, un changement rédactionnel, graphique ou d’angle ne vaut pas nouvelle sollicitation` };
   if (comp?.exceptionFraicheur) return { ok: true, apport, fin: null, reprend: id8(expiree) };   // exception nominative de l'éditeur (F5) : la règle des 7 jours est levée par lui
   const fin = finFenetre({ comp, premiere });
-  if (!fin || now.getTime() >= fin.getTime()) return { ok: false, motif: `apport documentaire (${apport.media}, ${apport.publie_le}) hors de la fenêtre de l’événement${fin ? ` (close le ${jourIso(fin.getTime())})` : ' (fenêtre non datée)'} : information non récente, silence` };
+  if (!fin || now.getTime() >= fin.getTime()) return { ok: false, motif: `apport documentaire (${libelleApport(apport)}) hors de la fenêtre de l’événement${fin ? ` (close le ${jourIso(fin.getTime())})` : ' (fenêtre non datée)'} : information non récente, silence` };
   return { ok: true, apport, fin, reprend: id8(expiree) };
 }
 

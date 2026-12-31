@@ -4,7 +4,7 @@
 //   Nouveauté approuvée → contrôles (T0 global, point de départ Instagram, fraîcheur, fiche servie) → légende V4.1 (dérivée du post Facebook contrôlé) → VISUEL 1080×1350
 //   → image hébergée (URL publique stable, empreinte du CONTENU) → PROPOSITION Telegram Instagram (visuel + légende exacts) → GO Instagram → recontrôle → Buffer → journal
 //
-// INDÉPENDANCE : une proposition Instagram est SA propre ligne (`<événement>#instagram:<empreinte>`), avec SON bouton (GO Instagram) et sa décision (`GO_I`) ; l'absence de GO vaut refus. Quand l'événement a aussi une proposition X / Facebook, le bouton est dans le MÊME message (relais-social.mjs).
+// INDÉPENDANCE : une proposition Instagram est SA propre ligne (`<événement>#instagram:<empreinte>`), avec SON bouton (GO Instagram) et sa décision (`GO_I`) ; sans GO, rien n'est publié : la proposition expire. Une expiration n'est pas un refus explicite (REFUS, définitif) ; ce qui peut la suivre est fixé par relais-evenement.mjs (doctrine du 31/12, sous drapeau : rien, sauf nouvel élément approuvé dans la fenêtre initiale ou nouvel événement). Quand l'événement a aussi une proposition X / Facebook, le bouton est dans le MÊME message (relais-social.mjs).
 // Un GO X / Facebook ne vaut jamais GO Instagram (contrôle « canaux autorisés ⊂ canaux proposés » d'enregistrerDecision) et inversement ; aucun code X / Facebook n'est modifié.
 // Aucune base, aucun réseau, aucun secret ici : tout est INJECTÉ (port, rendu, hébergement, Buffer, Telegram) — le même code tourne en production et dans les tests (mocks).
 //
@@ -19,6 +19,7 @@
 import { composerEvenement, evaluerCandidat, controlerFraicheurMatiere, reservesTemps, horlogeDe, controlerPareFeu, esc, sha256, jsonCanonique, motifsPublics, cleBase, VALIDITE_PROPOSITION_H, RE_NON_NOTIFIEE, refermerExpirees, lectureEditoriale } from './relais-social.mjs';
 import { verifierPost, rendre, gardesNoms, ligneReservesAbregee } from './social-editorial.mjs';
 import { unEvenementActif, expireeNotifiee, decisionApresExpiration } from './relais-evenement.mjs';
+import { unEvenementActif, expireeNotifiee, decisionApresExpiration, libelleApport } from './relais-evenement.mjs';
 import { versInstagram, etablissementPublic } from './social-editorial.mjs';
 import { cleEvenement, ageJours, FENETRE_SOURCE_JOURS } from './diffusion-sociale.mjs';
 import { diffuserCanal } from './diffusion-flux.mjs';
@@ -248,7 +249,7 @@ export function messagePropositionInstagram({ id8, ident, affichage, expire_at, 
   const o = (n) => (n < 1024 ? `${n} o` : `${Math.round(n / 1024)} Ko`);
   let t = `📸 <b>RELAIS SOCIAL — proposition INSTAGRAM</b> (${id8})\n<b>${esc(a.etablissement)} — ${esc(a.commune)}</b>\n${esc(a.evenement)}\n`
     + (amorcage ? '🧪 <b>Première publication contrôlée</b> : exception d’amorçage, limitée à CET événement et au canal Instagram — ce n’est pas une réouverture de l’historique.\n' : '')
-    + (ident.apport ? `🔁 <b>Reprend la proposition ${esc(ident.apport.reprend)}</b> (expirée sans GO) — apport documentaire : ${esc(ident.apport.source?.media ?? '?')}, ${jourFr(ident.apport.source?.publie_le)}${ident.apport.fin ? ` ; fenêtre de l’événement jusqu’au ${jourFr(ident.apport.fin)}` : ''}\n` : '')
+    + (ident.apport ? `🔁 <b>Reprend la proposition ${esc(ident.apport.reprend)}</b> (expirée sans GO) — apport documentaire : ${esc(libelleApport(ident.apport.source))}${ident.apport.fin ? ` ; fenêtre de l’événement jusqu’au ${jourFr(ident.apport.fin)}` : ''}\n` : '')
     + `Source : ${esc(src.media)}, ${jourFr(src.publie_le)}${age != null ? ` (il y a ${Math.max(0, Math.floor(age))} j)` : ''} — ${esc(src.url)}\n`
     + (a.priorite ? `Priorité : ${esc(a.priorite)}\n` : '')
     + `Fiche SNY : ${esc(a.fiche)}\n`

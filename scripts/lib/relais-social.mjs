@@ -23,7 +23,7 @@ import { cleEvenement, evolutionSignificative, ageJours, FENETRE_SOURCE_JOURS, S
 import { diffuserCanal } from './diffusion-flux.mjs';
 import { dateEcriteDans } from './fiche-extraction.mjs';
 import { estJourDePause, pauseEntre, MOTIF_PAUSE, NOTE_GO_PAUSE } from './pauses-sociales.mjs';
-import { unEvenementActif, actualiteALaMiseEnLigne, expireeNotifiee, decisionApresExpiration, motifFenetreFigee, ACCES_VALIDE } from './relais-evenement.mjs';
+import { unEvenementActif, actualiteALaMiseEnLigne, expireeNotifiee, decisionApresExpiration, motifFenetreFigee, ACCES_VALIDE, libelleApport } from './relais-evenement.mjs';
 import { visuelPartage, recontroleVisuel, imagesDeProps, examinerInstagram, dansPerimetreInstagram, creerPropositionInstagram, verifierActivationInstagram, cleProposition as cleInstagramDe } from './relais-instagram.mjs';
 
 // X et Facebook : propositions jumelées. Instagram a SA proposition indépendante (scripts/lib/relais-instagram.mjs) : il n'entre jamais dans cette liste, donc jamais dans
@@ -605,7 +605,7 @@ export function messagesProposition({ id8, c, comp, ident, expire_at, site, now,
   const remplace = ident.remplace ?? [];
   const evenement = (ident.complementX ? '➕ <b>X seul</b> — Facebook et Instagram ont déjà été décidés pour cet événement ; seule la rédaction de X est proposée ici (format standard des prises de parole)\n' : '')
     + (remplace.length ? `🔁 <b>Remplace ${remplace.length > 1 ? 'les propositions' : 'la proposition'} ${remplace.map(esc).join(', ')}</b> (jamais décidée${remplace.length > 1 ? 's' : ''}, refermée${remplace.length > 1 ? 's' : ''} sans décision) — même événement, un seul message pour les réseaux\n` : '')
-    + (ident.apport ? `🔁 <b>Reprend la proposition ${esc(ident.apport.reprend)}</b> (expirée sans GO) — apport documentaire : ${esc(ident.apport.source?.media ?? '?')}, ${jourFr(ident.apport.source?.publie_le)}${ident.apport.fin ? ` ; fenêtre de l’événement jusqu’au ${jourFr(ident.apport.fin)}` : ''}\n` : '')
+    + (ident.apport ? `🔁 <b>Reprend la proposition ${esc(ident.apport.reprend)}</b> (expirée sans GO) — apport documentaire : ${esc(libelleApport(ident.apport.source))}${ident.apport.fin ? ` ; fenêtre de l’événement jusqu’au ${jourFr(ident.apport.fin)}` : ''}\n` : '')
     + (ident.incertain ? '⚠️ <b>Renvoi</b> — un envoi précédent de cette proposition a été interrompu : si vous l’avez déjà reçue, ce message la remplace (mêmes boutons, une seule décision possible)\n' : '')
     + (c.type === 'new_case' ? 'Nouvelle affaire' : c.sous_type === 'acte' ? `Acte de procédure (événement validé) — statut judiciaire inchangé${comp.evt?.date ? ` (${jourFr(comp.evt.date)})` : ''}` : c.sous_type === 'fiche_temoignage' ? 'Parole d’un parent (mise à jour de fiche approuvée) — statut judiciaire inchangé' : c.sous_type === 'fiche_evolution' ? `Évolution de procédure (mise à jour de fiche approuvée) — statut judiciaire inchangé${comp.evt?.date ? ` (${jourFr(comp.evt.date)})` : ''}` : `Évolution judiciaire : ${esc(c.statut_avant ?? '?')} → ${esc(c.statut_apres)}${comp.evt?.date ? ` (${jourFr(comp.evt.date)})` : ''}`);
   const reserves = [...new Set([...['facebook', 'x'].flatMap((k) => comp.canaux[k]?.reserves ?? []), ...(ig?.affichage?.reserves ?? []),
@@ -649,7 +649,7 @@ export function messagesProposition({ id8, c, comp, ident, expire_at, site, now,
   // Les réserves sont abrégées en dernier recours (jamais les textes des posts, jamais les contrôles bloquants).
   return msgs.map((m) => (m.length > 4090 ? m.replace(/\n⚠️ Réserves : [^\n]*/, () => ligneReservesAbregee(reserves, esc)) : m));   // un nom possible reste visible
 }
-/** Un bouton GO par réseau proposé, sur une seule ligne ; pas de bouton « Refuser » : l'absence de GO vaut refus (la proposition expire, rien n'est conservé). */
+/** Un bouton GO par réseau proposé, sur une seule ligne ; pas de bouton « Refuser » : sans GO, rien n'est publié (la proposition expire) ; une expiration n'est pas un refus explicite — sa suite est fixée par relais-evenement.mjs. */
 export function boutonsProposition(id8, canaux, igId8 = null) {
   const b = [];
   if (canaux.includes('facebook')) b.push({ text: 'GO Facebook', callback_data: `sny:SG:F:${id8}` });

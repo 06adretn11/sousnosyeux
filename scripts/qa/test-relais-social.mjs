@@ -1058,6 +1058,26 @@ console.log('\nU. Doctrine « un événement, une fenêtre » (30/12) — X / Fa
   w = await expiree(actif());
   r = await executerCycle(deps(w, new Date(now.getTime() + 50 * H), { compoMod: actif(apport()) }));
   verifie('U2 bis. apport sans effet sur les textes : jamais reproposé à l’identique', w.props.length === 1 && /ne change pas les textes/.test(motif(r)), motif(r));
+  // U7 / U8 (arbitrage du 31/12) : l'apport est un NOUVEL ÉLÉMENT APPROUVÉ de la fiche, jamais une source de plus. Fiche 0146 approuvée, modifiée puis ré-approuvée.
+  const fiche = (mod) => (compo) => {
+    compo.unEvenement = true;
+    const x = JSON.parse(JSON.stringify(compo.dossierFiche(NOUVELLE.id)));
+    mod(x.d);
+    const dfa = compo.dossierFiche;
+    compo.dossierFiche = (k, ...a) => (k === NOUVELLE.id ? x : dfa(k, ...a));
+    compo.ev.fiches_approuvees[NOUVELLE.id] = { hash: hashDossier(x.d) };
+  };
+  const lu14 = (url, media = 'Exemple') => ({ url, media, publie_le: '2026-11-14', acces: 'libre' });
+  w = await expiree(actif());
+  w.props[0].texte_facebook = 'ancien'; w.props[0].texte_x = 'ancien';
+  r = await executerCycle(deps(w, new Date(now.getTime() + 50 * H), { compoMod: fiche((d) => { d.deroule[0].sources_complementaires = [...(d.deroule[0].sources_complementaires || []), lu14('https://exemple.test/reprise-u7')]; }) }));
+  verifie('U7. NOUVELLE SOURCE lue du 14/11 qui ne fait que reprendre une étape connue (source complémentaire) : aucune reproposition X / Facebook', w.props.length === 1 && /aucun apport documentaire substantiel/.test(motif(r)), motif(r));
+  w = await expiree(actif());
+  w.props[0].texte_facebook = 'ancien'; w.props[0].texte_x = 'ancien';
+  r = await executerCycle(deps(w, new Date(now.getTime() + 50 * H), { compoMod: fiche((d) => { d.deroule.push({ type: 'mesure_collectivite', date: '2026-11-13', texte: 'Selon Exemple, la ville a suspendu l’intervenant le 13 novembre.', source: lu14('https://exemple.test/mesure-u8') }); }) }));
+  const pa8 = w.props.find((p) => /#apport:[0-9a-f]{8}$/.test(p.event_key));
+  verifie('U8. NOUVEL ÉLÉMENT approuvé (mesure datée du 13/11, source lue du 14/11) dans la fenêtre : UNE reproposition « #apport: » qui nomme l’élément',
+    pa8 && pa8.identite?.apport?.source?.type === 'mesure_collectivite' && /mesure_collectivite/.test(propositions(w).at(-1)?.texte ?? ''), `${motif(r)} ${JSON.stringify(w.props.map((p) => p.event_key))}`);
   // U3. Apport réel mais hors de la fenêtre figée de l'événement (première proposition sur une source du 05/11 → close le 12/11).
   w = await expiree(actif());
   w.props[0].texte_facebook = 'ancien'; w.props[0].texte_x = 'ancien';
