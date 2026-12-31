@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // scripts/qa/test-articles-publies.mjs — VERSIONS PUBLIÉES FIGÉES ET BROUILLONS INDÉPENDANTS (arbitrage du 19/12/2026, GO publication du 20/12/2026).
 // Recette des six propriétés demandées, sur les données RÉELLES (registre, copies figées, brouillon) et sur des variantes en mémoire.
-// État réel depuis le 31/12/2026 : v6 10c2454fb32173af servie ; 84049452bd13cda3 (v4), 5bd8032aa69967bc (v3) et fff7aaeaa56ea5be (PR 240) historisées.
+// État réel depuis le 31/12/2026 : v7 8128c16d630347e9 servie ; 10c2454fb32173af (v6), 84049452bd13cda3 (v4), 5bd8032aa69967bc (v3) et fff7aaeaa56ea5be (PR 240) historisées.
 // Aucun réseau, aucune écriture, aucune publication.
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
@@ -19,8 +19,9 @@ const corpsDe = (x) => { const s = x.replace(/\r\n/g, '\n'); return s.slice(s.in
 const TOUS = JSON.parse(src('data/articles-publies.json'));
 const REGISTRE = TOUS.filter((a) => a.slug === 'loi-protection-des-enfants-2026');
 const SLUG = 'loi-protection-des-enfants-2026';
-const SERVIE = '10c2454fb32173af'; // v6, GO publication du 31/12/2026 (texte resserré, blocs du site)
-const ANCIENNE = '84049452bd13cda3'; // v4, GO publication du 29/12/2026, historisée
+const SERVIE = '8128c16d630347e9'; // v7, GO publication du 31/12/2026 (avocat dès la plainte)
+const ANCIENNE = '10c2454fb32173af'; // v6, GO publication du 31/12/2026, historisée
+const QUATRIEME = '84049452bd13cda3'; // v4, GO publication du 29/12/2026, historisée
 const TROISIEME = '5bd8032aa69967bc'; // v3, GO publication du 20/12/2026, historisée
 const PREMIERE = 'fff7aaeaa56ea5be'; // PR 236/240, GO du 19/12/2026, historisée
 // Blob git du fichier servi par la PR 240 (main e3807122) : l'ancienne version doit rester CE contenu, octet pour octet.
@@ -30,29 +31,30 @@ const blobGit = (b) => createHash('sha1').update((() => { const buf = Buffer.fro
 
 const F_SERVIE = `${DOSSIER_PUBLIES}/${cheminVersion(SLUG, SERVIE)}`;
 const F_ANCIENNE = `${DOSSIER_PUBLIES}/${cheminVersion(SLUG, ANCIENNE)}`;
+const F_QUATRIEME = `${DOSSIER_PUBLIES}/${cheminVersion(SLUG, QUATRIEME)}`;
 const F_TROISIEME = `${DOSSIER_PUBLIES}/${cheminVersion(SLUG, TROISIEME)}`;
 const F_PREMIERE = `${DOSSIER_PUBLIES}/${cheminVersion(SLUG, PREMIERE)}`;
 const BROUILLON = REGISTRE.find((a) => a.slug === SLUG).brouillon;
-// Registre tel qu'il était avant le GO du 31/12 : sert à rejouer la bascule en mémoire.
-const AVANT = [{ slug: SLUG, empreinte_go: ANCIENNE, go_le: '2026-12-29', verifie_le: '2026-12-29', mis_en_ligne_le: '2026-12-29', premiere_publication_le: '2026-12-19', brouillon: BROUILLON, historique: [{ empreinte: PREMIERE, go_le: '2026-12-19', mis_en_ligne_le: '2026-12-19', remplacee_le: '2026-12-20' }, { empreinte: TROISIEME, go_le: '2026-12-20', mis_en_ligne_le: '2026-12-20', remplacee_le: '2026-12-29' }] }];
+// Registre tel qu'il était avant le GO de la v7 (31/12) : sert à rejouer la bascule en mémoire.
+const AVANT = [{ slug: SLUG, empreinte_go: ANCIENNE, go_le: '2026-12-31', verifie_le: '2026-12-31', mis_en_ligne_le: '2026-12-31', premiere_publication_le: '2026-12-19', brouillon: BROUILLON, historique: [{ empreinte: PREMIERE, go_le: '2026-12-19', mis_en_ligne_le: '2026-12-19', remplacee_le: '2026-12-20' }, { empreinte: TROISIEME, go_le: '2026-12-20', mis_en_ligne_le: '2026-12-20', remplacee_le: '2026-12-29' }, { empreinte: QUATRIEME, go_le: '2026-12-29', mis_en_ligne_le: '2026-12-29', remplacee_le: '2026-12-31' }] }];
 
 // Système de fichiers des copies figées, réel puis altérable en mémoire. `appels` trace TOUT ce que le site demande à lire.
 const figees = (extra = {}) => {
-  const fs = new Map([[cheminVersion(SLUG, SERVIE), src(F_SERVIE)], [cheminVersion(SLUG, ANCIENNE), src(F_ANCIENNE)], [cheminVersion(SLUG, TROISIEME), src(F_TROISIEME)], [cheminVersion(SLUG, PREMIERE), src(F_PREMIERE)], ...Object.entries(extra)]);
+  const fs = new Map([[cheminVersion(SLUG, SERVIE), src(F_SERVIE)], [cheminVersion(SLUG, ANCIENNE), src(F_ANCIENNE)], [cheminVersion(SLUG, QUATRIEME), src(F_QUATRIEME)], [cheminVersion(SLUG, TROISIEME), src(F_TROISIEME)], [cheminVersion(SLUG, PREMIERE), src(F_PREMIERE)], ...Object.entries(extra)]);
   const appels = [];
   return { fs, appels, lire: (rel) => { appels.push(rel); return fs.get(rel); } };
 };
 
 console.log('Articles publiés — versions figées et brouillons indépendants\n');
 
-await t('état réel : v6 10c2454f servie à la même URL, 84049452, 5bd8032a et fff7aaea historisées et vérifiées, dates de publication renseignées', () => {
+await t('état réel : v7 8128c16d servie à la même URL, 10c2454f, 84049452, 5bd8032a et fff7aaea historisées et vérifiées, dates de publication renseignées', () => {
   const { lire, appels } = figees();
   const [a] = resoudreArticles(REGISTRE, lire);
   assert.equal(a.slug, SLUG); assert.equal(a.empreinte_go, SERVIE);
-  assert.deepEqual(appels, [cheminVersion(SLUG, SERVIE), cheminVersion(SLUG, PREMIERE), cheminVersion(SLUG, TROISIEME), cheminVersion(SLUG, ANCIENNE)]);
+  assert.deepEqual(appels, [cheminVersion(SLUG, SERVIE), cheminVersion(SLUG, PREMIERE), cheminVersion(SLUG, TROISIEME), cheminVersion(SLUG, QUATRIEME), cheminVersion(SLUG, ANCIENNE)]);
   assert.equal(a.publie_le, '2026-12-19', 'première publication inchangée');
-  assert.equal(a.mis_a_jour_le, '2026-12-31', 'date effective de mise en ligne de la v6');
-  assert.deepEqual(REGISTRE[0].historique, [{ empreinte: PREMIERE, go_le: '2026-12-19', mis_en_ligne_le: '2026-12-19', remplacee_le: '2026-12-20' }, { empreinte: TROISIEME, go_le: '2026-12-20', mis_en_ligne_le: '2026-12-20', remplacee_le: '2026-12-29' }, { empreinte: ANCIENNE, go_le: '2026-12-29', mis_en_ligne_le: '2026-12-29', remplacee_le: '2026-12-31' }]);
+  assert.equal(a.mis_a_jour_le, '2026-12-31', 'date effective de mise en ligne de la v7');
+  assert.deepEqual(REGISTRE[0].historique, [{ empreinte: PREMIERE, go_le: '2026-12-19', mis_en_ligne_le: '2026-12-19', remplacee_le: '2026-12-20' }, { empreinte: TROISIEME, go_le: '2026-12-20', mis_en_ligne_le: '2026-12-20', remplacee_le: '2026-12-29' }, { empreinte: QUATRIEME, go_le: '2026-12-29', mis_en_ligne_le: '2026-12-29', remplacee_le: '2026-12-31' }, { empreinte: ANCIENNE, go_le: '2026-12-31', mis_en_ligne_le: '2026-12-31', remplacee_le: '2026-12-31' }]);
   assert.ok(!('fichier' in REGISTRE[0]), 'aucun champ « fichier » pointant vers un brouillon');
   // Description (meta + sommaire Comprendre) : le chapô, jamais la note de mise à jour en italique qui ouvre la v3.
   assert.ok(a.description.startsWith('Le Parlement a voté'), `description = chapô : ${a.description.slice(0, 40)}`);
@@ -67,7 +69,7 @@ await t('1. le brouillon peut être modifié sans casser le build ni changer le 
   assert.deepEqual(resoudreArticles(REGISTRE, figees().lire), resoudreArticles(REGISTRE, figees().lire));
 });
 
-await t('2. contenu scellé publié sans modification : corps de la copie figée v6 = corps du brouillon validé ; fff7aaea = blob PR 240', () => {
+await t('2. contenu scellé publié sans modification : corps de la copie figée v7 = corps du brouillon validé ; fff7aaea = blob PR 240', () => {
   assert.equal(corpsDe(src(F_SERVIE)), corpsDe(src(BROUILLON)));
   const e = empreinteBrouillon(src(F_SERVIE));
   assert.ok(e.coherente && e.calculee === SERVIE);
@@ -91,7 +93,7 @@ await t('3. un brouillon non validé ne peut jamais être servi : GO absent de p
 await t('4. une modification non autorisée du contenu publié reste bloquante (corps altéré, copie supprimée, empreinte invalide, dates incohérentes)', () => {
   const alteree = src(F_SERVIE).replace('imprescriptib', 'imprescriptyb');
   assert.notEqual(alteree, src(F_SERVIE));
-  leve(() => resoudreArticles(REGISTRE, figees({ [cheminVersion(SLUG, SERVIE)]: alteree }).lire), /≠ GO 10c2454fb32173af/);
+  leve(() => resoudreArticles(REGISTRE, figees({ [cheminVersion(SLUG, SERVIE)]: alteree }).lire), /≠ GO 8128c16d630347e9/);
   const vide = figees(); vide.fs.delete(cheminVersion(SLUG, SERVIE));
   leve(() => resoudreArticles(REGISTRE, vide.lire), /introuvable/);
   leve(() => resoudreArticles([{ ...REGISTRE[0], empreinte_go: '../brouillons/x' }], figees().lire), /invalide/);
@@ -131,7 +133,7 @@ await t('6. la version précédente reste historisée : présente, intacte, jama
   const suivante = modifiee.replace(`empreinte_brouillon: ${SERVIE}`, `empreinte_brouillon: ${e2}`); // brouillon rescellé
   const { registre } = basculerVersion(REGISTRE, { slug: SLUG, empreinte: e2, go_le: '2027-01-10', mis_en_ligne_le: '2027-01-11', texteBrouillon: suivante });
   assert.equal(registre[0].premiere_publication_le, '2026-12-19');
-  assert.deepEqual(registre[0].historique.map((h) => [h.empreinte, h.mis_en_ligne_le, h.remplacee_le]), [[PREMIERE, '2026-12-19', '2026-12-20'], [TROISIEME, '2026-12-20', '2026-12-29'], [ANCIENNE, '2026-12-29', '2026-12-31'], [SERVIE, '2026-12-31', '2027-01-11']]);
+  assert.deepEqual(registre[0].historique.map((h) => [h.empreinte, h.mis_en_ligne_le, h.remplacee_le]), [[PREMIERE, '2026-12-19', '2026-12-20'], [TROISIEME, '2026-12-20', '2026-12-29'], [QUATRIEME, '2026-12-29', '2026-12-31'], [ANCIENNE, '2026-12-31', '2026-12-31'], [SERVIE, '2026-12-31', '2027-01-11']]);
 });
 
 await t('rendu : corps et chapô calculés comme avant ; avant la bascule du jour, le rendu garde sa propre date de mise à jour', () => {
@@ -142,7 +144,7 @@ await t('rendu : corps et chapô calculés comme avant ; avant la bascule du jou
   assert.equal(a.corps, corps);
   assert.equal(a.description, chapo.split(/(?<=\.)\s/).slice(0, 2).join(' '));
   const [avant] = resoudreArticles(AVANT, figees().lire);
-  assert.equal(avant.publie_le, '2026-12-19'); assert.equal(avant.mis_a_jour_le, '2026-12-29');
+  assert.equal(avant.publie_le, '2026-12-19'); assert.equal(avant.mis_a_jour_le, '2026-12-31');
   const page = src('web/src/pages/articles/[slug].astro');
   assert.ok(page.includes('datePublished: a.publie_le') && page.includes('dateModified: a.mis_a_jour_le') && page.includes('mis à jour le'));
 });

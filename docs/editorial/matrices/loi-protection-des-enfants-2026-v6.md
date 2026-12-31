@@ -110,3 +110,7 @@ Colonne « Article » : `oui` = citée dans le brouillon d'article ; `non — mo
 - Relus le 31/12/2026 dans les textes du Sénat : articles 13, 19, 40, 42, 46 et 47 du texte voté ; articles 30, 31 et 38 bis A de la proposition ; dossiers législatifs et ordre du jour.
 - Relus aussi : page du ministère sur les crèches, plan de la Ville de Paris, synthèse de la mission d'information du Sénat, article de RMC, communiqué commun, page de la CNCDH, fiche POC-04.
 - Articles 7 du code de procédure pénale et 112-2 du code pénal : non relus sur Légifrance, qui refuse les lectures automatiques. La règle sur les prescriptions acquises est recoupée avec le rapport du Sénat n° 338 (2006-2007).
+
+## Ajout de la V7 (31/12/2026)
+
+- Information sur l’avocat et l’aide juridictionnelle dès la plainte : code de procédure pénale, article 15-3-2-2, créé par la loi n° 2026-651 du 23/07/2026, article 1er ; décret n° 2026-1271 du 26/12/2026. Texte distinct des deux textes de cette matrice. Même lecture et mêmes réserves que la ligne C9 de la matrice `apres-plainte-violences-enfant.md`.
