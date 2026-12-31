@@ -49,13 +49,15 @@ Si le texte proposé s'appuie sur une image ou sur un propos filmé non lu en en
 
 Une lecture complète ne prouve ni les faits, ni l'identité du compte.
 
-## Conservation proposée (à arbitrer)
+## Conservation
 
-| Élément | Où | Durée proposée |
+Décision d'Adrien, 31/12/2026 : les transcriptions intégrales réalisées pour l'essai sont supprimées dès la comparaison terminée, 30 jours au plus. Les autres durées restent des propositions.
+
+| Élément | Où | Durée |
 |---|---|---|
 | Couverture (quels éléments ont été lus) | archive privée | celle de l'archive |
 | Extraits cités, avec leur minute | archive privée | tant que la contribution est en attente ou publiée |
-| Transcription intégrale | **hors de l'archive**, seulement pendant l'essai | supprimée après comparaison, 30 jours au plus |
+| Transcription intégrale | **hors de l'archive**, seulement pendant l'essai | **décidé** : supprimée dès la comparaison terminée, 30 jours au plus |
 | Témoignage d'une victime ou d'un parent non public | nulle part | jamais relevé |
 
 Pourquoi ne pas mettre les transcriptions dans l'archive : elle est un dépôt git. Effacer un fichier n'en efface pas l'historique. La même limite vaut pour les extraits : leur suppression effective demanderait une réécriture de l'historique.

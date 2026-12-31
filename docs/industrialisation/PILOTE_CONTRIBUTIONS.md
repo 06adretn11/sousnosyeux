@@ -12,7 +12,7 @@ But : tester les vrais boutons Telegram et toute la chaîne d'intégration sur *
 | `46c61fad` | La même | Fiche FR-2026-0151 | `aa3a82aa` | Deuxième destination, décidée séparément |
 | `fb55291f` | Emmanuel Grégoire, demande d'obligation légale | Page Paris | `2031dee0` | REVIEW, correction réelle, nouveau VALIDATE |
 
-**Condition pour `fb55291f`** : le compte @emmanuel_gregoire doit être authentifié par Adrien. Sans cela, le moteur retient la proposition et le dit au journal.
+**Condition pour `fb55291f`** : compte @emmanuel_gregoire authentifié. Validé par Adrien le 31/12/2026.
 
 **`46c61fad` ne dépend d'aucun compte Instagram** : le texte repose sur un article de presse lu en entier. Il avait été repéré par un compte dont le titulaire n'est pas établi ; rien de ce compte n'est repris.
 

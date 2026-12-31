@@ -340,7 +340,7 @@
       "compte": "plarrouturou",
       "nom": "Paul Larrouturou",
       "nature": "journaliste",
-      "statut": "A_CONFIRMER",
+      "statut": "AUTHENTIFIE",
       "preuves": [
         {
           "type": "autre_compte_officiel",
@@ -355,13 +355,26 @@
           "lien": "https://www.instagram.com/plarrouturou/",
           "lu_le": "2026-12-30"
         }
+      ],
+      "motif": "identité confirmée par Adrien sur les preuves relevées le 30/12/2026",
+      "valide_par": "Adrien Etienne",
+      "valide_le": "2026-12-31",
+      "revoir_le": "2027-12-31",
+      "historique": [
+        {
+          "le": "2026-12-31",
+          "par": "Adrien Etienne",
+          "de": "A_CONFIRMER",
+          "vers": "AUTHENTIFIE",
+          "motif": "identité confirmée par Adrien sur les preuves relevées le 30/12/2026"
+        }
       ]
     },
     {
       "compte": "emmanuel_gregoire",
       "nom": "Emmanuel Grégoire",
       "nature": "elu",
-      "statut": "A_CONFIRMER",
+      "statut": "AUTHENTIFIE",
       "preuves": [
         {
           "type": "autre_compte_officiel",
@@ -376,6 +389,19 @@
           "lien": "https://instagram.com/emmanuel_gregoire",
           "lu_le": "2026-12-30",
           "note": "sa page de liens ; le compte Instagram porte le badge « Vérifié » dans la publication intégrée. Son site n’a pas pu être ouvert"
+        }
+      ],
+      "motif": "identité confirmée par Adrien sur les preuves relevées le 30/12/2026",
+      "valide_par": "Adrien Etienne",
+      "valide_le": "2026-12-31",
+      "revoir_le": "2027-12-31",
+      "historique": [
+        {
+          "le": "2026-12-31",
+          "par": "Adrien Etienne",
+          "de": "A_CONFIRMER",
+          "vers": "AUTHENTIFIE",
+          "motif": "identité confirmée par Adrien sur les preuves relevées le 30/12/2026"
         }
       ]
     },
@@ -478,7 +504,7 @@
       "compte": "centre.boriscyrulnik_ose",
       "nom": "Centre Boris-Cyrulnik (OSE)",
       "nature": "institution",
-      "statut": "A_CONFIRMER",
+      "statut": "AUTHENTIFIE",
       "preuves": [
         {
           "type": "site_officiel",
@@ -486,13 +512,26 @@
           "lien": "https://www.instagram.com/centre.boriscyrulnik_ose/",
           "lu_le": "2026-12-30"
         }
+      ],
+      "motif": "identité confirmée par Adrien sur les preuves relevées le 30/12/2026",
+      "valide_par": "Adrien Etienne",
+      "valide_le": "2026-12-31",
+      "revoir_le": "2027-12-31",
+      "historique": [
+        {
+          "le": "2026-12-31",
+          "par": "Adrien Etienne",
+          "de": "A_CONFIRMER",
+          "vers": "AUTHENTIFIE",
+          "motif": "identité confirmée par Adrien sur les preuves relevées le 30/12/2026"
+        }
       ]
     },
     {
       "compte": "ose_france",
       "nom": "Œuvre de secours aux enfants (OSE)",
       "nature": "association",
-      "statut": "A_CONFIRMER",
+      "statut": "AUTHENTIFIE",
       "preuves": [
         {
           "type": "site_officiel",
@@ -500,13 +539,26 @@
           "lien": "https://www.instagram.com/ose_france/",
           "lu_le": "2026-12-30"
         }
+      ],
+      "motif": "identité confirmée par Adrien sur les preuves relevées le 30/12/2026",
+      "valide_par": "Adrien Etienne",
+      "valide_le": "2026-12-31",
+      "revoir_le": "2027-12-31",
+      "historique": [
+        {
+          "le": "2026-12-31",
+          "par": "Adrien Etienne",
+          "de": "A_CONFIRMER",
+          "vers": "AUTHENTIFIE",
+          "motif": "identité confirmée par Adrien sur les preuves relevées le 30/12/2026"
+        }
       ]
     },
     {
       "compte": "stopveoofficiel",
       "nom": "StopVEO, Enfance sans violences",
       "nature": "association",
-      "statut": "A_CONFIRMER",
+      "statut": "AUTHENTIFIE",
       "preuves": [
         {
           "type": "site_officiel",
@@ -514,19 +566,45 @@
           "lien": "https://www.instagram.com/stopveoofficiel/",
           "lu_le": "2026-12-30"
         }
+      ],
+      "motif": "identité confirmée par Adrien sur les preuves relevées le 30/12/2026",
+      "valide_par": "Adrien Etienne",
+      "valide_le": "2026-12-31",
+      "revoir_le": "2027-12-31",
+      "historique": [
+        {
+          "le": "2026-12-31",
+          "par": "Adrien Etienne",
+          "de": "A_CONFIRMER",
+          "vers": "AUTHENTIFIE",
+          "motif": "identité confirmée par Adrien sur les preuves relevées le 30/12/2026"
+        }
       ]
     },
     {
       "compte": "fcpeparis",
       "nom": "FCPE Paris",
       "nature": "association",
-      "statut": "A_CONFIRMER",
+      "statut": "AUTHENTIFIE",
       "preuves": [
         {
           "type": "site_officiel",
           "url": "https://www.fcpe75.org/",
           "lien": "https://www.instagram.com/fcpeparis/",
           "lu_le": "2026-12-30"
+        }
+      ],
+      "motif": "identité confirmée par Adrien sur les preuves relevées le 30/12/2026",
+      "valide_par": "Adrien Etienne",
+      "valide_le": "2026-12-31",
+      "revoir_le": "2027-12-31",
+      "historique": [
+        {
+          "le": "2026-12-31",
+          "par": "Adrien Etienne",
+          "de": "A_CONFIRMER",
+          "vers": "AUTHENTIFIE",
+          "motif": "identité confirmée par Adrien sur les preuves relevées le 30/12/2026"
         }
       ]
     }

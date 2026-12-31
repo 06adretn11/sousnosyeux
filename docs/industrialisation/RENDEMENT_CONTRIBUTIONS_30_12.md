@@ -31,6 +31,12 @@ La validation des comptes débloque en plus 56e58cf3, 0843d83e, 761e1533 et df44
 - **Exclusions discutables :** 7a0e0f0d, 10c3b381, 59ee9cc2. À relire par un humain.
 - **Autres exclusions :** appels aux dons, conseils généraux, violences dans la famille, hors périmètre. Jugées justifiées.
 
+## Décisions d'Adrien, 31/12/2026
+
+- **Centre Boris-Cyrulnik** : l'ouverture (7a0e0f0d) est réintégrée et réunie avec le bilan 2026 (93b5baf5). Validation éditoriale habituelle.
+- **Sans destination** : ces contributions restent en attente. Aucune page nouvelle.
+- **Dossier national** : huit contributions fortes servent d'indicateur de maturité. La confirmation par la presse n'est pas un prérequis pour documenter les actions propres d'un acteur authentifié ; elles restent attribuées à cet acteur.
+
 ## Limite
 
 Cette relecture porte sur les résumés de Muse. Une matière utile présente seulement dans un visuel ou dans le son d'une vidéo n'est pas visible ici : voir `MUSE_MATIERE_V2.md`. On ne peut donc pas affirmer qu'aucune matière n'est perdue avant la lecture intégrale.
