@@ -2,7 +2,7 @@
   "case_id": "FR-2026-0133",
   "base_hash": "83142fd622ba3fe3",
   "redige_le": "2026-12-31",
-  "motif": "Le bloc Suite annonçait une décision « dans les prochains jours » d'après un article du 20 novembre 2026. Aucune source lue au 31 décembre ne rapporte cette décision. La Situation dit désormais l'essentiel : pas de mise en examen le 19 novembre, appel du parquet. Aucun résultat n'est déduit de l'absence d'information.",
+  "motif": "Ajouts : témoin assisté (Actu.fr, 24 novembre, source unique) et information judiciaire (ici, 20 novembre). Appel du parquet : aucune issue rapportée au 31 décembre, rien n'en est déduit. Divergence « enquête : septembre / 19 novembre » retirée car fausse : elle venait de l'étape doublon du 19 novembre (présentation au juge) ; l'enquête a été ouverte fin septembre.",
   "revision": {
     "retirer_etapes": [
       {
@@ -64,15 +64,52 @@
       "justification": "Une ligne annonçait une décision « dans les prochains jours », délai dépassé ; la présomption d'innocence manquait."
     }
   },
+  "deroule_presse": [
+    {
+      "date": null,
+      "date_nature": "article",
+      "type": "enquete",
+      "acteur": "procureur de Caen",
+      "texte": "Selon ici (article du 20 novembre 2026), le procureur de Caen a ouvert une information judiciaire pour « viol et agression sexuelle sur moins de 15 ans, par personne ayant autorité ». L'article ne date pas cette ouverture.",
+      "source": {
+        "media": "ici",
+        "url": "https://www.ici.fr/normandie/calvados-14/rots/soupcons-de-violences-sexuelles-a-rots-pres-de-caen-l-animateur-n-a-pas-ete-mis-en-examen-le-procureur-fait-appel-1773345",
+        "acces": "libre",
+        "publie_le": "2026-11-20"
+      },
+      "sources_complementaires": [
+        {
+          "url": "https://actu.fr/normandie/rots_14543/soupcons-dagressions-sexuelles-sur-des-enfants-pres-de-caen-ou-en-est-lenquete_65094458.html",
+          "acces": "libre",
+          "media": "Actu.fr",
+          "publie_le": "2026-11-24"
+        }
+      ]
+    },
+    {
+      "date": null,
+      "date_nature": "article",
+      "type": "decision",
+      "acteur": "juge d'instruction",
+      "texte": "Selon Actu.fr (article du 24 novembre 2026), l'animateur a été placé sous le statut de témoin assisté, et non mis en examen.",
+      "source": {
+        "media": "Actu.fr",
+        "url": "https://actu.fr/normandie/rots_14543/soupcons-dagressions-sexuelles-sur-des-enfants-pres-de-caen-ou-en-est-lenquete_65094458.html",
+        "acces": "libre",
+        "publie_le": "2026-11-24"
+      }
+    }
+  ],
   "inconnues": [
     "Les décomptes de plaintes rapportés le 7 octobre 2026 diffèrent selon les articles (deux plaintes, selon France Info et Actu.fr ; une demi-douzaine, dont toutes n'ont pas eu le temps d'être vérifiées, selon ICI) : tous deux sont attribués au procureur de Caen « pour l'instant » et les sources lues n'expliquent pas l'écart.",
-    "La décision de la chambre de l'instruction sur l'appel du parquet n'est pas rapportée par les sources lues au 31 décembre 2026."
+    "La décision de la chambre de l'instruction sur l'appel du parquet n'est pas rapportée par les sources lues au 31 décembre 2026.",
+    "Le statut de témoin assisté n'est rapporté, parmi les sources lues, que par Actu.fr (24 novembre 2026)."
   ],
   "etat": {
     "statut_affiche": "enquête",
     "titre": "Pas de mise en examen à ce stade",
     "meta": "19 novembre 2026 · juge d'instruction",
     "cat": "blue",
-    "texte": "Selon ici, le juge d'instruction n'a pas mis en examen l'animateur le 19 novembre 2026, considérant qu'il n'y avait pas suffisamment d'éléments. Selon Actu.fr, le parquet de Caen avait demandé cette mise en examen. Selon ici, le procureur a décidé de faire appel."
+    "texte": "Selon ici, le juge d'instruction n'a pas mis l'animateur en examen le 19 novembre 2026 ; selon Actu.fr, il a été placé sous statut de témoin assisté. Selon ici, le juge a considéré qu'il n'y avait pas suffisamment d'éléments ; selon Actu.fr, le parquet de Caen avait demandé la mise en examen. Selon ici, le procureur a décidé de faire appel."
   }
 }
