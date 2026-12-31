@@ -25,13 +25,20 @@
   },
   {
     "slug": "apres-plainte-violences-enfant",
-    "empreinte_go": "260975e9d1109fe6",
-    "go_le": "2026-12-29",
-    "verifie_le": "2026-12-29",
+    "empreinte_go": "45c32194e7a306ff",
+    "go_le": "2026-12-31",
+    "verifie_le": "2026-12-31",
     "brouillon": "docs/editorial/brouillons/apres-plainte-violences-enfant.md",
-    "historique": [],
-    "note": "GO publication d'Adrien du 29/12/2026 sur l'empreinte 260975e9d1109fe6. Relevé : docs/editorial/RELEVE_V32_APRES_PLAINTE_29_12.md.",
-    "mis_en_ligne_le": "2026-12-29",
+    "historique": [
+      {
+        "empreinte": "260975e9d1109fe6",
+        "go_le": "2026-12-29",
+        "mis_en_ligne_le": "2026-12-29",
+        "remplacee_le": "2026-12-31"
+      }
+    ],
+    "note": "GO publication d'Adrien du 31/12/2026 (merge de la PR 297) sur l'empreinte 45c32194e7a306ff : information sur l'avocat et l'aide juridictionnelle dès la plainte (article 15-3-2-2 du code de procédure pénale, en vigueur le 01/01/2027). Version précédente 260975e9d1109fe6 historisée, copie figée intacte.",
+    "mis_en_ligne_le": "2026-12-31",
     "premiere_publication_le": "2026-12-29"
   }
 ]

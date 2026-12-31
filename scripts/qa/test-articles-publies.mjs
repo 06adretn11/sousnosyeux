@@ -145,9 +145,9 @@ await t('rendu : corps et chapô calculés comme avant ; avant la bascule du jou
   assert.ok(page.includes('datePublished: a.publie_le') && page.includes('dateModified: a.mis_a_jour_le') && page.includes('mis à jour le'));
 });
 
-await t('tous les articles du registre sont servables depuis leur copie figée ; première publication sans date de mise à jour', () => {
+await t('tous les articles du registre sont servables depuis leur copie figée ; première publication conservée, date de mise à jour de la bascule', () => {
   const a = resoudreArticles(TOUS, (rel) => src(`${DOSSIER_PUBLIES}/${rel}`)).find((x) => x.slug === 'apres-plainte-violences-enfant');
-  assert.equal(a.empreinte_go, '260975e9d1109fe6'); assert.equal(a.publie_le, '2026-12-29'); assert.equal(a.mis_a_jour_le, null);
+  assert.equal(a.empreinte_go, '45c32194e7a306ff'); assert.equal(a.publie_le, '2026-12-29'); assert.equal(a.mis_a_jour_le, '2026-12-31');
   assert.ok(a.description.startsWith('La justice enquête'));
 });
 
