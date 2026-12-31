@@ -1,8 +1,8 @@
 {
   "case_id": "FR-2026-0115",
   "base_hash": "05f44d689b750122",
-  "redige_le": "2026-12-26",
-  "motif": "Arbitrages d'Adrien du 26/12 (RM-20261130-01, RM-20261123-01, RM-20261207-01, RM-20261203-02, RM-20261126-03). (1) Avenant : le procès-verbal du conseil du 10/11/2026 (PDF texte, point 2026-11-164, p. 14 à 24, lu en entier le 26/12) établit l'approbation de l'avenant n° 1 et l'autorisation de signer ; l'étape au futur est retirée et remplacée par ce fait. (2) Réunion du 15/07 : réalisée selon la Ville (12/10, lue). (3) Partie civile : décision n° 301 du 24/08 listée au procès-verbal du 22/09 (liste des décisions, lue) ; la confirmation du 22/09 est conservée. (4) Permanences ADAVEM annoncées le 17/07 (communiqué lu), réalisation non établie. (5) Aucun décompte de chefs de mise en examen : l'inconnue qui en citait est réécrite sans chiffre. Cette matière remplace la reprise « regenerer » prévue pour FR-2026-0115 (le circuit de reprise ne lit pas les PDF).",
+  "redige_le": "2026-12-31",
+  "motif": "Arbitrages d'Adrien du 26/12 (RM-20261130-01, RM-20261123-01, RM-20261207-01, RM-20261203-02, RM-20261126-03). (1) Avenant : le procès-verbal du conseil du 10/11/2026 (PDF texte, point 2026-11-164, p. 14 à 24, lu en entier le 26/12) établit l'approbation de l'avenant n° 1 et l'autorisation de signer ; l'étape au futur est retirée et remplacée par ce fait. (2) Réunion du 15/07 : réalisée selon la Ville (12/10, lue). (3) Partie civile : décision n° 301 du 24/08 listée au procès-verbal du 22/09 (liste des décisions, lue) ; la confirmation du 22/09 est conservée. (4) Permanences ADAVEM annoncées le 17/07 (communiqué lu), réalisation non établie. (5) Aucun décompte de chefs de mise en examen : l'inconnue qui en citait est réécrite sans chiffre. Cette matière remplace la reprise « regenerer » prévue pour FR-2026-0115 (le circuit de reprise ne lit pas les PDF). (6) Complément du 31/12 : la Situation s'arrêtait à l'incarcération ; elle intègre la remise en liberté sous contrôle judiciaire, à une date que les sources ne permettent pas d'établir. L'annonce de fermeture du 15/07 est datée de son article ; sa réalisation n'est pas documentée (page de la Ville du 12/10 relue).",
   "revision": {
     "retirer_etapes": [
       {
@@ -15,7 +15,40 @@
         "texte_avant": "Mesure annoncée, sans confirmation de sa réalisation dans les sources lues : selon Sud Ouest, la validation d'un avenant au contrat de délégation de service public du centre de loisirs sera soumise au vote du prochain Conseil municipal, ce document devant formaliser les durcissements des cahiers des charges.",
         "justification": "Formulation au futur périmée : le procès-verbal du conseil municipal du 10/11/2026 établit l'approbation de l'avenant n° 1 (point 2026-11-164) ; remplacée par ce fait daté."
       }
-    ]
+    ],
+    "remplacer_etapes": [
+      {
+        "index": 6,
+        "texte_avant": "Mesure annoncée, sans confirmation de sa réalisation dans les sources lues : selon Sud Ouest, fermeture du centre de loisirs annoncée pour le mercredi 15 juillet 2026, avec l'accord du maire.",
+        "etape": {
+          "date": null,
+          "date_nature": "article",
+          "type": "mesure_etablissement",
+          "acteur": "La mairie de Tarnos",
+          "texte": "Selon Sud Ouest, dans un article du 9 juillet 2026, la fermeture du centre de loisirs était annoncée pour le mercredi 15 juillet, avec l'accord du maire ; sa réalisation n'est pas documentée par les sources lues.",
+          "source": {
+            "media": "Sud Ouest",
+            "url": "https://www.sudouest.fr/landes/tarnos/violences-sexuelles-dans-le-centre-de-loisirs-de-tarnos-la-mairie-se-tient-au-cote-des-victimes-des-parents-et-des-agents-du-centre-de-loisirs-29872665.php",
+            "publie_le": "2026-07-09",
+            "acces": "libre"
+          }
+        },
+        "justification": "Annonce dont la date est passée : elle est rapportée au passé, sans supposer qu'elle a été suivie d'effet."
+      }
+    ],
+    "faits": {
+      "texte": "Selon La Dépêche, un animateur du centre de loisirs de Tarnos (Landes) a été mis en examen pour des faits de viols et d'agressions sexuelles sur plusieurs enfants.",
+      "justification": "La seconde phrase s'arrêtait à l'incarcération ; la situation actuelle est dite dans le bloc Situation."
+    },
+    "suite": {
+      "titre": "Aucun jugement rapporté",
+      "meta": "dans les sources lues",
+      "lignes": [
+        "Selon La Dépêche, la chambre de l'instruction a justifié la remise en liberté par le fait que la sécurité de l'animateur ne pouvait plus être garantie en détention.",
+        "L'animateur est présumé innocent."
+      ],
+      "justification": "La remise en liberté passe dans le bloc Situation ; la Suite en garde le motif, sans la répéter."
+    }
   },
   "deroule_presse": [
     {
@@ -24,7 +57,12 @@
       "type": "mesure_collectivite",
       "acteur": "Ville de Tarnos (mairie)",
       "texte": "Selon la Ville de Tarnos, une réunion publique a été organisée le 15 juillet 2026 en présence de familles, de la gendarmerie, d'associations d'aide aux victimes et de professionnels.",
-      "source": { "url": "https://www.ville-tarnos.fr/actualites/les-actions-de-la-municipalite-a-la-suite-de-laffaire-du-centre-de-loisirs/", "acces": "libre", "media": "Ville de Tarnos", "publie_le": "2026-10-12" }
+      "source": {
+        "url": "https://www.ville-tarnos.fr/actualites/les-actions-de-la-municipalite-a-la-suite-de-laffaire-du-centre-de-loisirs/",
+        "acces": "libre",
+        "media": "Ville de Tarnos",
+        "publie_le": "2026-10-12"
+      }
     },
     {
       "date": null,
@@ -32,7 +70,12 @@
       "type": "mesure_collectivite",
       "acteur": "Ville de Tarnos (mairie)",
       "texte": "Selon un communiqué de la Ville de Tarnos du 17 juillet 2026, une ligne de la cellule d'urgence médico-psychologique des Landes est ouverte et, en lien avec l'ADAVEM, des permanences d'accueil par un psychologue clinicien sont annoncées en mairie, sur rendez-vous ; leur tenue n'est pas documentée par ce communiqué.",
-      "source": { "url": "https://www.ville-tarnos.fr/actualites/communique/", "acces": "libre", "media": "Ville de Tarnos", "publie_le": "2026-07-17" }
+      "source": {
+        "url": "https://www.ville-tarnos.fr/actualites/communique/",
+        "acces": "libre",
+        "media": "Ville de Tarnos",
+        "publie_le": "2026-07-17"
+      }
     },
     {
       "date": "2026-08-24",
@@ -40,7 +83,12 @@
       "type": "mesure_collectivite",
       "acteur": "Ville de Tarnos (mairie)",
       "texte": "Selon le procès-verbal du conseil municipal de Tarnos du 22 septembre 2026, la décision municipale n° 301 du 24 août 2026 porte constitution de partie civile à la suite des signalements concernant le centre de loisirs.",
-      "source": { "url": "https://www.ville-tarnos.fr/wp-content/uploads/2026/11/Proces-Verbal.pdf", "acces": "libre", "media": "Ville de Tarnos (procès-verbal du conseil municipal)", "publie_le": "2026-11-10" }
+      "source": {
+        "url": "https://www.ville-tarnos.fr/wp-content/uploads/2026/11/Proces-Verbal.pdf",
+        "acces": "libre",
+        "media": "Ville de Tarnos (procès-verbal du conseil municipal)",
+        "publie_le": "2026-11-10"
+      }
     },
     {
       "date": "2026-11-10",
@@ -48,7 +96,12 @@
       "type": "mesure_collectivite",
       "acteur": "conseil municipal de Tarnos",
       "texte": "Selon le procès-verbal du conseil municipal de Tarnos, le conseil a approuvé le 10 novembre 2026 l'avenant n° 1 à la délégation de service public du centre de loisirs, relatif à la sécurité des enfants, aux modalités de signalement et au renforcement du suivi de la délégation (26 voix pour, 6 abstentions), et autorisé le maire à le signer ; la signature et l'application de l'avenant ne sont pas documentées.",
-      "source": { "url": "https://www.ville-tarnos.fr/wp-content/uploads/2026/12/03-Proces-Verbal-10-11-2026.pdf", "acces": "libre", "media": "Ville de Tarnos (procès-verbal du conseil municipal)", "publie_le": "2026-12-15" }
+      "source": {
+        "url": "https://www.ville-tarnos.fr/wp-content/uploads/2026/12/03-Proces-Verbal-10-11-2026.pdf",
+        "acces": "libre",
+        "media": "Ville de Tarnos (procès-verbal du conseil municipal)",
+        "publie_le": "2026-12-15"
+      }
     }
   ],
   "inconnues": [
@@ -56,5 +109,12 @@
     "Les chefs de mise en examen ne sont pas décrits de la même façon selon les sources lues (communiqué du parquet de Dax repris par La Provence avec l’AFP, 9 juillet ; La Dépêche, 4 septembre). Les sources lues ne disent pas si l’écart tient à une évolution de la procédure.",
     "Date de la remise en liberté : « près de quinze jours » après le 8 juillet selon Sud Ouest (9 septembre), « en août » selon La Dépêche (4 septembre). Les sources lues ne permettent pas de trancher.",
     "Contenu détaillé de l’avenant n° 1 : annexé à la délibération, non publié avec le procès-verbal ; sa signature et son application ne sont pas documentées."
-  ]
+  ],
+  "etat": {
+    "statut_affiche": "mise en examen",
+    "titre": "Mise en examen",
+    "meta": "8 juillet 2026 · libre sous contrôle judiciaire",
+    "cat": "blue",
+    "texte": "Selon La Dépêche, l'animateur du centre de loisirs de Tarnos a été mis en examen pour des viols et des agressions sexuelles sur plusieurs enfants et écroué, puis remis en liberté sous contrôle judiciaire par la chambre de l'instruction. La date de cette remise en liberté n'est pas établie : les sources lues divergent."
+  }
 }

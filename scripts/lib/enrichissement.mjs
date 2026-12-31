@@ -13,7 +13,7 @@ import { situationContradictoire, alertesSituation } from './stade-judiciaire.mj
 import { validerActeurs, compterPoints, CATEGORIE_DOCUMENT, fusionnerActeurs } from './acteurs-terrain.mjs';
 import { analyserDate } from './chronologie.mjs';
 import { validerCorrections, appliquerCorrections, dejaAppliquees } from './corrections-ciblees.mjs';
-import { validerRevision, appliquerRevision, integriteRevision } from './revision-redigee.mjs';
+import { validerRevision, appliquerRevision, integriteRevision, appliquerSuite } from './revision-redigee.mjs';
 import { lignesMesures, RE_LIGNE_MESURE } from './fiche-composer.mjs';
 
 export const TYPES_ADMIS = Object.freeze(['rencontre', 'courrier']);
@@ -129,6 +129,7 @@ export function composerEnrichissement({ approuve, patch, statutCarte = null, so
   // Fusion (18/12/2026) : une matière nouvelle AJOUTE au bloc approuvé ; elle ne remplace jamais un acteur ni un point déjà approuvés.
   if (patch.acteurs_de_terrain) dossier.acteurs_de_terrain = fusionnerActeurs(dossier.acteurs_de_terrain, patch.acteurs_de_terrain);
   if (patch.revision?.faits) dossier.faits = patch.revision.faits.texte;   // après `etat`, qui réécrit `faits`
+  if (patch.revision?.suite) revision.retirees.push(...appliquerSuite(dossier, patch.revision.suite));   // après `etat` ; les lignes « mesure » sont recalculées ci-dessous
   // Après une révision, les lignes « mesure » du bloc Suite sont recalculées depuis le déroulé révisé (même règle que le composeur) :
   // une étape retirée ou remplacée ne doit plus y survivre. Les autres lignes (présomption d'innocence, évolutions) sont conservées.
   if (patch.revision !== undefined && Array.isArray(dossier.situation?.suite?.lignes)) {
