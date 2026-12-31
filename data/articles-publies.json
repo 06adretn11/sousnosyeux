@@ -1,10 +1,10 @@
 [
   {
     "slug": "loi-protection-des-enfants-2026",
-    "empreinte_go": "84049452bd13cda3",
-    "go_le": "2026-12-29",
-    "verifie_le": "2026-12-29",
-    "brouillon": "docs/editorial/brouillons/loi-protection-des-enfants-2026-saisine-conseil.md",
+    "empreinte_go": "05fdd901b997be87",
+    "go_le": "2026-12-31",
+    "verifie_le": "2026-12-31",
+    "brouillon": "docs/editorial/brouillons/loi-protection-des-enfants-2026-v6.md",
     "historique": [
       {
         "empreinte": "fff7aaeaa56ea5be",
@@ -17,10 +17,16 @@
         "go_le": "2026-12-20",
         "mis_en_ligne_le": "2026-12-20",
         "remplacee_le": "2026-12-29"
+      },
+      {
+        "empreinte": "84049452bd13cda3",
+        "go_le": "2026-12-29",
+        "mis_en_ligne_le": "2026-12-29",
+        "remplacee_le": "2026-12-31"
       }
     ],
-    "note": "GO publication d'Adrien du 29/12/2026 sur l'empreinte 84049452bd13cda3 : saisine du Conseil constitutionnel (Sénat, 28/12/2026). Versions précédentes 5bd8032aa69967bc et fff7aaeaa56ea5be historisées, copies figées intactes. Statut revérifié le 29/12/2026 avant mise en ligne : ni décision ni promulgation (dossier Sénat pjl25-911).",
-    "mis_en_ligne_le": "2026-12-29",
+    "note": "GO publication d'Adrien du 31/12/2026 (« go après la remise en forme ») : texte de la V6 (79a594d74c80d97e) mis en forme avec les blocs de la page « après une plainte », empreinte 05fdd901b997be87. Version précédente 84049452bd13cda3 historisée, copie figée intacte. Statut revérifié le 31/12/2026 : ni décision ni promulgation (dossier Sénat pjl25-911).",
+    "mis_en_ligne_le": "2026-12-31",
     "premiere_publication_le": "2026-12-19"
   },
   {
