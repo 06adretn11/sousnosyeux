@@ -2,7 +2,7 @@
 // (dépôt public : une requête peut contenir le nom d'une personne). Sans réseau ; requêtes inventées.
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { categoriser, construireReferentiel, carteDemande, formaterCarte, normaliser } from '../seo/lib/carte-demande.mjs';
+import { categoriser, construireReferentiel, carteDemande, formaterCarte, normaliser, gabarit, ventilerPages, ventilerIntentions, formaterVentilation } from '../seo/lib/carte-demande.mjs';
 
 let n = 0; const t = (nom, f) => { f(); n++; console.log(`  ✓ ${nom}`); };
 const cases = [
@@ -73,5 +73,22 @@ t('référentiel réel : data/cases.json se charge, des établissements et des l
   assert.ok(r.etablissements.length > 20);
   assert.ok(r.lieux.size > 20);
   assert.equal(categoriser('maltraitance crèche paris 11e', r).segment, 'territoire');
+});
+t('gabarits : chaque famille d’URL du site', () => {
+  const g = (p) => gabarit('https://sousnosyeux.org' + p);
+  assert.deepEqual(['/', '/affaires/x/', '/territoires/paris/', '/articles/', '/articles/loi/', '/ressources/parents/#parler', '/methodologie/'].map(g), ['accueil', 'fiche', 'territoire', 'comprendre', 'article', 'ressource', 'autre']);
+});
+t('pages : communes, nouvelles et disparues séparées ; une URL avec fragment est la même page', () => {
+  const L = (p, i, c = 0) => ({ keys: ['https://sousnosyeux.org' + p], impressions: i, clicks: c });
+  const v = ventilerPages([L('/affaires/a/', 10, 1), L('/affaires/b/', 50, 5), L('/ressources/parents/', 4), L('/ressources/parents/#parler', 6)], [L('/affaires/a/', 8), L('/affaires/c/', 3), L('/ressources/parents/', 2)]);
+  const f = v.find((x) => x.gabarit === 'fiche'), r = v.find((x) => x.gabarit === 'ressource');
+  assert.deepEqual([f.communes, f.impressions, f.impressions_avant, f.nouvelles, f.impressions_nouvelles, f.disparues], [1, 10, 8, 1, 50, 1]);
+  assert.deepEqual([r.communes, r.impressions, r.nouvelles], [1, 10, 0]);
+});
+t('intentions : décomptes seulement, aucune requête ni nom en sortie', () => {
+  const L = (q) => ({ keys: [q], impressions: 5, clicks: 0 });
+  const v = ventilerIntentions([L('questions conseil d’école'), L('que faire maltraitance crèche'), L('école boulard zorglubine'), L('zorglubine'), L('sous nos yeux')], ref);
+  assert.deepEqual(new Set(v.map((x) => x.intention)), new Set(['préparer un échange', 'agir ou signaler', 'suivre une affaire', 'non classée', 'retrouver le site']));
+  assert.ok(!formaterVentilation([], v).join('\n').includes('zorglubine'));
 });
 console.log(`carte de la demande : ${n} tests OK`);

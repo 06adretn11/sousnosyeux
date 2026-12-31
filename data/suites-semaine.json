@@ -1,0 +1,8 @@
+{
+  "_meta": {
+    "role": "Revue hebdomadaire « Les suites de la semaine », affichée sur /articles/#cette-semaine. Règles et contrôles : scripts/lib/suites-semaine.mjs.",
+    "circuit": "Une édition 'a_valider' n'est visible qu'en build de revue. Pour la publier : GO d'Adrien, puis statut 'publie' et go_le. Une à trois suites par édition, faits substantiels seulement.",
+    "dates": "fait_le = date du fait ; publie_le = date de la source ; lu_le = lecture de la source ; revue_le = relecture de l'édition ; change_le = mise en ligne du changement sur la page liée. Jamais la date de génération du site."
+  },
+  "editions": []
+}

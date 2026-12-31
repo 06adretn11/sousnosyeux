@@ -32,6 +32,11 @@ export const composantDe = (e) => e.composant ?? 'web';
 
 export const ETAPES = [
   {
+    nom: 'Accès directs (ancres du suivi, des cinq questions, des modèles), lien de contexte des fiches parisiennes, suites de la semaine, alertes de relecture',
+    script: 'scripts/qa/test-acces-directs.mjs',
+    bloquant: true,
+  },
+  {
     nom: 'Isolation des composants QA (D10/T3) — un échec social ne bloque pas le web, un échec web ou commun bloque, la porte sociale protège la diffusion',
     script: 'scripts/qa/test-qa-composants.mjs',
     composant: 'commun',

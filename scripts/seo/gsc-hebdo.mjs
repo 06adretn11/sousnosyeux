@@ -16,7 +16,7 @@
 // =====================================================================
 import { createSign, createPrivateKey } from 'node:crypto';
 import { appendFileSync, readFileSync } from 'node:fs';
-import { construireReferentiel, carteDemande, formaterCarte } from './lib/carte-demande.mjs';
+import { construireReferentiel, carteDemande, formaterCarte, ventilerPages, ventilerIntentions, formaterVentilation } from './lib/carte-demande.mjs';
 
 const SITEMAP = 'https://sousnosyeux.org/sitemap.xml';
 const CANDIDATES = ['sc-domain:sousnosyeux.org', 'https://sousnosyeux.org/'];
@@ -110,7 +110,10 @@ try {
 // Informative : son échec n'invalide pas la lecture GSC (avertissement, pas d'erreur bloquante).
 try {
   const cases = JSON.parse(readFileSync(new URL('../../data/cases.json', import.meta.url), 'utf8')).cases;
-  for (const ligne of formaterCarte(carteDemande(await periode(FIN, 28, ['query', 'page']), construireReferentiel(cases)))) dire(ligne);
+  const ref = construireReferentiel(cases);
+  for (const ligne of formaterCarte(carteDemande(await periode(FIN, 28, ['query', 'page']), ref))) dire(ligne);
+  const [pages, avant, requetes] = [await periode(FIN, 28, ['page']), await periode(FIN + 28, 28, ['page']), await periode(FIN, 28, ['query'])];
+  for (const ligne of formaterVentilation(ventilerPages(pages, avant), ventilerIntentions(requetes, ref))) dire(ligne);
 } catch (e) { dire(`- Carte de la demande indisponible : ${String(e.message).slice(0, 120)}`); console.log('::warning title=CARTE_DEMANDE::carte de la demande non calculée'); }
 
 try {

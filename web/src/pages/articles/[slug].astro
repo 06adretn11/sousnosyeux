@@ -6,6 +6,7 @@ import HabillageDossier from '../../components/articles/HabillageDossier.astro';
 import CopierMessage from '../../components/CopierMessage.astro';
 import LienApresPlainte from '../../components/articles/LienApresPlainte.astro';
 import { articlesPublies, cheminArticle } from '../../lib/articles';
+import { poserAncres } from '../../../../scripts/lib/ancres-articles.mjs';
 
 export function getStaticPaths() {
   return articlesPublies().map((a) => ({ params: { slug: a.slug }, props: { a } }));
@@ -32,7 +33,7 @@ const jsonld = {
 <Layout title={`${a.titre} — sousnosyeux`} description={a.description} {jsonld}>
   <article class:list={['prose', 'article-editorial', { dossier }]} data-empreinte={a.empreinte_go}>
     <p class="mini"><a href="/articles/">Comprendre</a> · publié le {jour(a.publie_le)}{a.mis_a_jour_le && ` · mis à jour le ${jour(a.mis_a_jour_le)}`}</p>
-    <Fragment set:html={code} />
+    <Fragment set:html={poserAncres(a.slug, code)} />
     <LienApresPlainte sauf={a.slug} />
   </article>
   {dossier && <><HabillageDossier /><CopierMessage /></>}
