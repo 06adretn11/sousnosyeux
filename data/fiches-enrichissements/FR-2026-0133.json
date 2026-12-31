@@ -1,0 +1,78 @@
+{
+  "case_id": "FR-2026-0133",
+  "base_hash": "83142fd622ba3fe3",
+  "redige_le": "2026-12-31",
+  "motif": "Le bloc Suite annonçait une décision « dans les prochains jours » d'après un article du 20 novembre 2026. Aucune source lue au 31 décembre ne rapporte cette décision. La Situation dit désormais l'essentiel : pas de mise en examen le 19 novembre, appel du parquet. Aucun résultat n'est déduit de l'absence d'information.",
+  "revision": {
+    "retirer_etapes": [
+      {
+        "index": 45,
+        "texte_avant": "Selon Ouest-France, l'animateur a été conduit au tribunal judiciaire de Caen et présenté à un juge d'instruction le 19 novembre 2026 ; le juge ne l'a pas mis en examen au vu des premiers éléments recueillis.",
+        "justification": "Répète l’étape suivante (même article, même date, même décision du juge)."
+      },
+      {
+        "index": 50,
+        "texte_avant": "Selon ici, la chambre de l'instruction de la cour d'appel de Caen se prononcera dans les prochains jours.",
+        "justification": "Répète l'étape de l'appel (même article d'ici), au futur alors que le délai annoncé est passé."
+      }
+    ],
+    "remplacer_etapes": [
+      {
+        "index": 51,
+        "texte_avant": "Le procureur de Caen a décidé de faire appel de cette décision ; la chambre de l'instruction de la cour d'appel de Caen se prononcera dans les prochains jours.",
+        "etape": {
+          "date": null,
+          "type": "appel",
+          "texte": "Selon ici, dans un article du 20 novembre 2026, le procureur de Caen a décidé de faire appel de cette décision ; la chambre de l'instruction de la cour d'appel de Caen devait se prononcer dans les jours suivants. Sa décision n'est pas rapportée par les sources lues.",
+          "acteur": "procureur de Caen",
+          "source": {
+            "url": "https://www.ici.fr/normandie/calvados-14/rots/soupcons-de-violences-sexuelles-a-rots-pres-de-caen-l-animateur-n-a-pas-ete-mis-en-examen-le-procureur-fait-appel-1773345",
+            "acces": "libre",
+            "media": "ici",
+            "publie_le": "2026-11-20"
+          },
+          "date_nature": "article",
+          "sources_complementaires": [
+            {
+              "url": "https://www.ici.fr/normandie/calvados-14/rots/info-ici-normandie-un-animateur-du-centre-de-loisirs-de-rots-dans-le-calvados-suspendu-pour-agression-sexuelle-8073918",
+              "acces": "libre",
+              "media": "ici",
+              "publie_le": "2026-10-07"
+            },
+            {
+              "url": "https://actu.fr/normandie/rots_14543/soupcons-dagressions-sexuelles-sur-des-enfants-pres-de-caen-ou-en-est-lenquete_65094458.html",
+              "acces": "libre",
+              "media": "Actu.fr",
+              "publie_le": "2026-11-24"
+            }
+          ]
+        },
+        "justification": "Annonce au futur datée de son article ; son résultat est dit non rapporté, sans être supposé."
+      }
+    ],
+    "faits": {
+      "texte": "Selon Actu.fr, une enquête a été ouverte fin septembre 2026 pour des agressions sexuelles présumées sur des enfants du centre de loisirs de Rots, commune située à l'ouest de Caen (Calvados). Selon Actu.fr, ce sont des parents qui ont signalé les faits.",
+      "justification": "Faits conservés tels qu’approuvés ; seule la situation judiciaire change."
+    },
+    "suite": {
+      "titre": "Appel du parquet, issue non rapportée",
+      "meta": "dans les sources lues au 31 décembre 2026",
+      "lignes": [
+        "Selon ici (20 novembre 2026), la chambre de l'instruction de la cour d'appel de Caen devait se prononcer dans les jours suivants ; aucune décision n'est rapportée par les sources lues.",
+        "L'animateur est présumé innocent."
+      ],
+      "justification": "Une ligne annonçait une décision « dans les prochains jours », délai dépassé ; la présomption d'innocence manquait."
+    }
+  },
+  "inconnues": [
+    "Les décomptes de plaintes rapportés le 7 octobre 2026 diffèrent selon les articles (deux plaintes, selon France Info et Actu.fr ; une demi-douzaine, dont toutes n'ont pas eu le temps d'être vérifiées, selon ICI) : tous deux sont attribués au procureur de Caen « pour l'instant » et les sources lues n'expliquent pas l'écart.",
+    "La décision de la chambre de l'instruction sur l'appel du parquet n'est pas rapportée par les sources lues au 31 décembre 2026."
+  ],
+  "etat": {
+    "statut_affiche": "enquête",
+    "titre": "Pas de mise en examen à ce stade",
+    "meta": "19 novembre 2026 · juge d'instruction",
+    "cat": "blue",
+    "texte": "Selon ici, le juge d'instruction n'a pas mis en examen l'animateur le 19 novembre 2026, considérant qu'il n'y avait pas suffisamment d'éléments. Selon Actu.fr, le parquet de Caen avait demandé cette mise en examen. Selon ici, le procureur a décidé de faire appel."
+  }
+}
