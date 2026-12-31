@@ -13,6 +13,10 @@ on:
         description: 'Rapport d’exécution éditoriale seul (aucun contrôle, donc aucune alerte Telegram possible)'
         type: boolean
         default: false
+      etat_fiches:
+        description: 'État des propositions de FICHE de ces affaires (FR-AAAA-NNNN,…), lecture seule : rien d’autre ne s’exécute'
+        type: string
+        default: ''
 
 permissions:
   contents: read
@@ -39,18 +43,26 @@ jobs:
           cache: npm
       - run: npm ci --ignore-scripts
       - name: Contrôler les productions (aucune écriture hors journal des signalements)
-        if: ${{ !inputs.rapport_seul }}
+        if: ${{ !inputs.rapport_seul && !inputs.etat_fiches }}
         run: node scripts/controle-productions.mjs | tee .cache-controle.txt   # état du jour, repris par le rapport (section E)
       # Rapport hebdomadaire UNIQUE de l'exécution éditoriale (registre des règles, banc, remontées, GO non aboutis, motifs tracés) : résumé du job,
       # lu avec la mesure SEO par la routine de pilotage du lundi. Comptes et identifiants seulement ; aucun message Telegram.
       - name: Rapport d'exécution éditoriale (lecture seule)
-        if: always()
+        if: ${{ always() && !inputs.etat_fiches }}
         run: node scripts/referentiel/rapport-hebdo.mjs | tee -a "$GITHUB_STEP_SUMMARY"
+
+      # Une proposition « envoyée » n'est ni reçue, ni décidée, ni servie : chaque étape est relue dans Neon (31/12/2026). La saisie passe par l'environnement, le script la valide.
+      - name: État des propositions de fiche (lecture seule)
+        if: ${{ inputs.etat_fiches }}
+        env:
+          ETAT_FICHES: ${{ inputs.etat_fiches }}
+        run: node scripts/etat-decisions.mjs --fiches "$ETAT_FICHES"
 
   # Mesure SEO hebdomadaire (docs/seo/PILOTAGE_SEO.md), lue par la sous-routine Growth & SEO du lundi.
   # Job SÉPARÉ, au moindre privilège : seule la clé GSC propre à SNY (portée webmasters.readonly), ni Neon ni Telegram.
   # Aucune dépendance npm. Job ROUGE sans lecture GSC réelle, avec un code explicite (GSC_SECRET_ABSENT, GSC_JSON_INVALIDE, GSC_AUTH_REFUSEE, GSC_AUCUNE_PROPRIETE, GSC_ERREUR_API). Aucune requête affichée (dépôt public).
   mesure-seo:
+    if: ${{ !inputs.etat_fiches }}
     runs-on: ubuntu-latest
     # 15 min (et non 10) : marge pour l'inspection d'URL, qui croît avec le sitemap (annulée à 10 min le 21/12/2026).
     timeout-minutes: 15
