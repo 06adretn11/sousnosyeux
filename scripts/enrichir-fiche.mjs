@@ -11,6 +11,8 @@
 //   { case_id, base_hash, redige_le, motif, deroule_ajouts: [étape…], acteurs_de_terrain: [acteur…] }
 //   ou, pour une CORRECTION CIBLÉE (RM-20261218-03) : { case_id, base_hash, redige_le, motif, corrections: [{ champ, avant, apres, justification, source }] }
 //   (segment exact et unique d'un passage textuel ; jamais une date structurée, une attribution ni l'état ; voir lib/corrections-ciblees.mjs)
+//   ou, pour une ANONYMISATION D'ACTEUR (30/12/2026) : { case_id, base_hash, redige_le, motif, revision: { anonymiser_reactions: [{ index, empreinte_reaction, acteur, justification }] } }
+//   (seul reactions[index].acteur change ; jamais l'ancien acteur dans la matière ; voir lib/anonymisation-reactions.mjs)
 // Garde-fous : la matière s'applique à UNE version approuvée précise (base_hash) ; si le dossier approuvé a changé, REFUS (jamais d'écrasement) ;
 // étapes et acteurs sont validés (sources https, dates, pas de nom de personne ni de nombre d'enfants dans le bloc) ; aucun modèle n'est appelé.
 // =====================================================================
@@ -21,6 +23,7 @@ import { rendreMarkdown } from './lib/fiche-rendu.mjs';
 import { sourcesActeurs, compterPoints } from './lib/acteurs-terrain.mjs';
 import { holdsPour } from './lib/holds.mjs';
 import { pointNomsDossier } from './lib/contexte-noms.mjs';
+import { attentionAnonymisation } from './lib/anonymisation-reactions.mjs';
 
 const A = process.argv.slice(2);
 const ID = A.find((a) => /^(?:[A-Z]+-\d{4}-\d{4}|POC-\d+)$/.test(a));
@@ -59,7 +62,9 @@ if (!approuve || !c) refus(`${ID} : dossier approuvé ou affaire publique absent
 if (holdsPour('enrichissement').has(ID)) refus(`${ID} est sous HOLD`);   // D3
 const comp = composerEnrichissement({ approuve, patch, statutCarte: c.statut_judiciaire, sourcesAffaire: (c.sources || []).map((s) => s.url) });
 if (!comp.ok) refus(comp.refus.length > 1 ? `matière non conforme :\n  · ${comp.refus.join('\n  · ')}` : comp.refus[0]);
-const { dossier, ajouts, base, apres, corrections = [], revision = null } = comp;
+const { dossier, ajouts, base, apres, corrections = [], revision = null, anonymisations = [] } = comp;
+// Anonymisation d'acteur (30/12/2026) : seule la fonction conservée est montrée — jamais l'ancien acteur.
+for (const k of anonymisations) console.log(`  🕶 acteur anonymisé (réaction ${k.index + 1}, fonction conservée : « ${k.fonction} »${k.collectif ? `, rattachement conservé : « ${k.collectif} »` : ''})`);
 // Révision rédigée (19/12/2026) : chaque retrait ou remplacement d'étape avec son motif — c'est ce que l'éditeur verra (« Retiré · Motif »).
 if (revision) {
   for (const r of revision.retirees) console.log(`  ➖ ${String(r.texte).slice(0, 110)} — ${r.motif}`);
@@ -69,7 +74,7 @@ console.log(`${ID} — version approuvée ${base} → version candidate ${apres}
 // Corrections ciblées (RM-20261218-03) : champ, segment exact avant/après, justification, source — c'est ce que l'éditeur verra dans la proposition.
 for (const k of corrections) console.log(`  ✏️ ${k.champ} : « ${k.avant} » → « ${k.apres} » — ${k.justification} (${k.source.media})`);
 console.log(`  + ${ajouts.length} étape(s) de chronologie · bloc « Acteur de terrain » : ${(patch.acteurs_de_terrain || []).length} acteur(s), ${compterPoints(patch.acteurs_de_terrain)} point(s)`);
-if (apres === base) { console.log(`  rien à ajouter : la version approuvée porte déjà cette matière${patch.corrections ? ' (corrections déjà appliquées)' : ''}`); process.exit(0); }
+if (apres === base) { console.log(`  rien à ajouter : la version approuvée porte déjà cette matière${patch.corrections ? ' (corrections déjà appliquées)' : patch.revision?.anonymiser_reactions ? ' (anonymisation déjà appliquée)' : ''}`); process.exit(0); }
 if (!ECRIRE) { console.log('(plan : rien écrit)'); process.exit(0); }
 
 const sources = [
@@ -85,6 +90,7 @@ const generation = {
     ...(patch.attention?.length ? patch.attention.map((a) => ({ niveau: a.niveau ?? 'majeur', code: 'ENRICHISSEMENT_REDIGE', texte: a.texte })) : [{ niveau: 'majeur', code: 'ENRICHISSEMENT_REDIGE', texte: `Matière rédigée (sans modèle) : ${patch.motif ?? 'motif non renseigné'}` }]),
     ...(revision ? [{ niveau: 'majeur', code: 'REVISION_REDIGEE', texte: `Révision rédigée (sans modèle, intégrité vérifiée) : ${revision.retirees.length} élément(s) retiré(s) ou remplacé(s) avec motif, dont ${revision.remplacees} remplacement(s)${revision.sources_retirees.length ? ` ; source(s) retirée(s) : ${revision.sources_retirees.map((s) => s.url.replace(/^https:\/\/(www\.)?/, '').split('/')[0]).join(', ')}` : ''}.` }] : []),
     ...(comp.attention || []),   // SITUATION_CONTRADICTOIRE (statut affiché ↔ décision actuelle), calculé sur le dossier produit
+    ...(anonymisations.length ? [attentionAnonymisation(anonymisations)] : []),
     ...(corrections.length ? [{ niveau: 'majeur', code: 'CORRECTION_CIBLEE', texte: `Correction ciblée de ${corrections.length} passage(s), sans autre changement (intégrité vérifiée) : ${corrections.map((k) => k.champ).join(', ')}` }] : []),
     // Détecteur de noms (30/12/2026) : point MAJEUR non bloquant sur la version RÉDIGÉE (motif masqué + champ). Placé avant les points mineurs.
     ...[pointNomsDossier(dossier)].filter(Boolean),
@@ -94,6 +100,8 @@ const generation = {
   stats: { sources_pertinentes: sources.length, sources_contributrices: sources.length, etapes: dossier.deroule.length, reactions: (dossier.reactions || []).length, inconnues: (dossier.inconnues || []).length, empreinte: apres },
   cout: { appels: 0, cache: 0, input_tokens: 0, output_tokens: 0, usd: 0 }, ecartes: [], hors_perimetre: [], trace: [], sources,
   ...(corrections.length ? { corrections } : {}),
+  // Anonymisations déclarées (sans l'ancien acteur) : l'admission de proposer-fiche les revérifie contre la version publique (anonymisationsSeules).
+  ...(anonymisations.length ? { anonymisations: anonymisations.map(({ index, acteur, empreinte_reaction, fonction, collectif }) => ({ index, acteur, empreinte_reaction, fonction, collectif })) } : {}),
   // Retraits MOTIVÉS de la révision : le message de proposition les affiche avec leur motif (même champ que la fusion d'une régénération).
   ...(revision ? { acquis: { precedent_hash: base, inchange: false, retirees: revision.retirees, conservees: [], references_ajoutees: [], devenues_secondaires: [], enrichies: [], divergences: [], ambigues: [], non_relues: [],
     reactions_conservees: (dossier.reactions || []).length, reactions_ajoutees: 0 }, revision: { sources_retirees: revision.sources_retirees } } : {}),
