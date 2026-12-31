@@ -214,7 +214,7 @@ export function perimesTextuels(d, aujourdhui) {
 //   COMPLEMENT_DOCUMENTAIRE    étape plus récente que la Situation, sans changement de situation : information, jamais une alerte
 // ---------------------------------------------------------------------------------------------------------------------------------
 const DETENTION = /\b(?:place|maintenu|mis|laisse|est|reste)e?s? (?:\w+ )?en detention|\becrou|\bincarcer/;
-const LIBERATION = /\b(?:a|ont|ete|est|sont) (?:remis|laisse)e?s?(?: [\w']+){0,6} en liberte|\ba (?:ete )?liberee?\b|\bbracelet electronique|\bassign\w+ a residence|\bsurveillance electronique|\b(?:ordonn|confirm|accord|obten)\w*[^.;]{0,90}remise en liberte|\bquitte la (?:detention|prison)/;
+const LIBERATION = /\b(?:a|ont|ete|est|sont|puis|finalement) (?:remis|laisse)e?s?(?: [\w']+){0,6} en liberte|\ba (?:ete )?liberee?\b|\bbracelet electronique|\bassign\w+ a residence|\bsurveillance electronique|\b(?:ordonn|confirm|accord|obten)\w*[^.;]{0,90}remise en liberte|\bquitte la (?:detention|prison)/;
 const CONTROLE = /\b(?:place|mis|plac)\w*(?: [\w']+){0,3} sous (?:un )?controle judiciaire/;
 // Demande, réquisition, refus, peine : aucune remise en liberté effective.
 const NON_EFFECTIVE = /\b(?:demand|sollicit|requ|reclam|refus|rejet)\w*[^.;]{0,90}(?:remise en liberte|controle judiciaire|bracelet)|\bmaintenue?s? en detention|\bprison dont\b|\brequier/;

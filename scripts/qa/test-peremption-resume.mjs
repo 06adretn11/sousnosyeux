@@ -28,6 +28,8 @@ t('libération seulement demandée, requise ou refusée ; libération antérieur
   assert.deepEqual(alertes(fiche(SIT, [ECROU, etape('Selon le média, elle avait été remise en liberté après une première garde à vue.', '2026-02-10')])), []);
   assert.deepEqual(alertes(fiche(SIT, [ECROU, etape('Selon le média, elle a été remise en liberté.', '2026-04-06')], ['Évolution rapportée : Selon le média, elle a été remise en liberté le 6 avril 2026.'])), []);
 });
+t('détention puis libération dites dans la même phrase de la Situation, sans auxiliaire répété : aucune alerte', () =>
+  assert.deepEqual(alertes(fiche('Selon le média, la surveillante a été mise en examen et écrouée, puis remise en liberté sous contrôle judiciaire.', [ECROU, etape('Selon le média, elle a été remise en liberté.', '2026-04-06')])), []));
 t('détention non datée dans la Situation, libération seulement dans la Suite : synthèse dépassée', () =>
   assert.deepEqual(alertes(fiche('Selon le média, la surveillante a été mise en examen, puis écrouée.', [ECROU, etape('Selon le média, elle a été remise en liberté.', '2026-04-06')], ['Évolution rapportée : Selon le média, elle a été remise en liberté.'])), ['SYNTHESE_DEPASSEE']));
 t('échéance : passée au futur → dépassée ; à venir, dite au passé ou suivie sur la même ligne → rien', () => {
