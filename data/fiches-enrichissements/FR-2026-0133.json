@@ -23,7 +23,7 @@
         "etape": {
           "date": null,
           "type": "appel",
-          "texte": "Selon ici, dans un article du 20 novembre 2026, le procureur de Caen a décidé de faire appel de cette décision ; la chambre de l'instruction de la cour d'appel de Caen devait se prononcer dans les jours suivants. Sa décision n'est pas rapportée par les sources lues.",
+          "texte": "Selon ici, dans un article du 20 novembre 2026, le procureur de Caen a décidé de faire appel de cette décision ; la chambre de l'instruction de la cour d'appel de Caen devait se prononcer dans les jours suivants. Les sources consultées au 31 décembre 2026 ne permettent pas de confirmer qu'elle s'est prononcée.",
           "acteur": "procureur de Caen",
           "source": {
             "url": "https://www.ici.fr/normandie/calvados-14/rots/soupcons-de-violences-sexuelles-a-rots-pres-de-caen-l-animateur-n-a-pas-ete-mis-en-examen-le-procureur-fait-appel-1773345",
@@ -47,7 +47,7 @@
             }
           ]
         },
-        "justification": "Annonce au futur datée de son article ; son résultat est dit non rapporté, sans être supposé."
+        "justification": "Annonce au futur datée de son article ; ni la tenue de l'audience ni une décision ne sont supposées."
       }
     ],
     "faits": {
@@ -55,10 +55,10 @@
       "justification": "Faits conservés tels qu’approuvés ; seule la situation judiciaire change."
     },
     "suite": {
-      "titre": "Appel du parquet, issue non rapportée",
+      "titre": "Appel du parquet rapporté",
       "meta": "dans les sources lues au 31 décembre 2026",
       "lignes": [
-        "Selon ici (20 novembre 2026), la chambre de l'instruction de la cour d'appel de Caen devait se prononcer dans les jours suivants ; aucune décision n'est rapportée par les sources lues.",
+        "Selon ici (20 novembre 2026), la chambre de l'instruction de la cour d'appel de Caen devait se prononcer dans les jours suivants ; les sources consultées au 31 décembre 2026 ne permettent pas de confirmer qu'elle s'est prononcée.",
         "L'animateur est présumé innocent."
       ],
       "justification": "Une ligne annonçait une décision « dans les prochains jours », délai dépassé ; la présomption d'innocence manquait."
@@ -66,12 +66,12 @@
   },
   "inconnues": [
     "Les décomptes de plaintes rapportés le 7 octobre 2026 diffèrent selon les articles (deux plaintes, selon France Info et Actu.fr ; une demi-douzaine, dont toutes n'ont pas eu le temps d'être vérifiées, selon ICI) : tous deux sont attribués au procureur de Caen « pour l'instant » et les sources lues n'expliquent pas l'écart.",
-    "La décision de la chambre de l'instruction sur l'appel du parquet n'est pas rapportée par les sources lues au 31 décembre 2026."
+    "Les sources consultées au 31 décembre 2026 ne permettent pas de confirmer que la chambre de l'instruction s'est prononcée sur l'appel du parquet."
   ],
   "etat": {
     "statut_affiche": "enquête",
-    "titre": "Pas de mise en examen à ce stade",
-    "meta": "19 novembre 2026 · juge d'instruction",
+    "titre": "Pas de mise en examen le 19 novembre 2026",
+    "meta": "Juge d'instruction de Caen",
     "cat": "blue",
     "texte": "Selon ici, le juge d'instruction n'a pas mis en examen l'animateur le 19 novembre 2026, considérant qu'il n'y avait pas suffisamment d'éléments. Selon Actu.fr, le parquet de Caen avait demandé cette mise en examen. Selon ici, le procureur a décidé de faire appel."
   }
