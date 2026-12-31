@@ -5,6 +5,7 @@
 // publiée ne bougeait jamais. Ici on ne décide que de la SÉLECTION ; la génération (generer-fiche), l'aperçu, la proposition (proposer-fiche), le clic,
 // la promotion et la vérification du site sont ceux qui existent déjà.
 // =====================================================================
+import { derniereDateEcrite } from './alertes-relecture.mjs';
 import { urlsDe, hashDossier } from './fiche-page.mjs';
 import { payantExclu } from './parametres.mjs';
 import { INCONNUE_SUITE, INCONNUE_AUDIENCE_ANNONCEE, INCONNUE_ETAPE_NON_ETABLIE, inconnueIssueDe, RANG } from './fiche-composer.mjs';
@@ -199,5 +200,71 @@ export function perimesTextuels(d, aujourdhui) {
   const parDate = new Map();
   for (const a of annonces) if (!a.mesure) parDate.set(a.iso, [...(parDate.get(a.iso) || []), a.i]);
   for (const [iso, is] of parDate) if (is.length > 1) constats.push({ code: 'ANNONCE_EN_DOUBLE', echeance: iso, entree: is[1], entrees: is });
+  return constats;
+}
+
+// ---------------------------------------------------------------------------------------------------------------------------------
+// PÉREMPTION DU RÉSUMÉ (GO du 31/12/2026, EN SIMULATION) : `perimesTextuels` ne lit que le déroulé ; ici, les blocs « Situation » et « Suite » sont comparés au
+// déroulé de la MÊME fiche. Complète `situationContradictoire` (lib/stade-judiciaire.mjs), qui compare le statut à l'issue et ne voit pas une détention dépassée
+// quand le statut « mise en examen » reste exact. Détecteur PUR : il classe, il ne corrige rien et ne déduit aucun résultat judiciaire.
+//   CONTRADICTION_JUDICIAIRE   détention dite dans la Situation ; remise en liberté rapportée ensuite par le déroulé, absente de la Situation et de la Suite
+//   SYNTHESE_DEPASSEE          échéance passée encore au futur, ou détention NON DATÉE dans la Situation alors que la Suite rapporte la remise en liberté
+//   DATE_INSUFFISANTE          mesure différente (contrôle judiciaire) sans date établie : l'ordre des deux mesures ne se déduit pas
+//   IDENTITE_INCERTAINE        le déroulé rapporte la mise en examen de plusieurs personnes, la Situation parle d'une seule sans dire laquelle
+//   COMPLEMENT_DOCUMENTAIRE    étape plus récente que la Situation, sans changement de situation : information, jamais une alerte
+// ---------------------------------------------------------------------------------------------------------------------------------
+const DETENTION = /\b(?:place|maintenu|mis|laisse|est|reste)e?s? (?:\w+ )?en detention|\becrou|\bincarcer/;
+const LIBERATION = /\b(?:a|ont|ete|est|sont|puis|finalement) (?:remis|laisse)e?s?(?: [\w']+){0,6} en liberte|\ba (?:ete )?liberee?\b|\bbracelet electronique|\bassign\w+ a residence|\bsurveillance electronique|\b(?:ordonn|confirm|accord|obten)\w*[^.;]{0,90}remise en liberte|\bquitte la (?:detention|prison)/;
+const CONTROLE = /\b(?:place|mis|plac)\w*(?: [\w']+){0,3} sous (?:un )?controle judiciaire/;
+// Demande, réquisition, refus, peine : aucune remise en liberté effective.
+const NON_EFFECTIVE = /\b(?:demand|sollicit|requ|reclam|refus|rejet)\w*[^.;]{0,90}(?:remise en liberte|controle judiciaire|bracelet)|\bmaintenue?s? en detention|\bprison dont\b|\brequier/;
+const RELATIVE = /\b(?:dans|d'ici) (?:les|quelques) (?:tout )?(?:prochain\w* )?(?:heures|jours|semaines)(?: (?:qui viennent|a venir))?|\bla semaine prochaine\b|\bprochainement\b/;
+const FUTUR = /\b(?:se prononcera|statuera|rendra|sera|seront|aura lieu|doit|doivent|devra|se tiendra|est (?:prevu|annonce|attendu)\w*)\b/;
+const NON_SUIVIE = /\b(?:n'est|ne sont|n'a|non)(?: pas)?(?: ete)? (?:rapporte|documente|connu|etabli)|\betai(?:en)?t (?:annonce|prevu|attendu)|\bdevait\b|\baucune (?:decision|source)|\bni sa tenue/;
+const NOMS_PERSONNE = '(?:animateurs?|animatrices?|enseignants?|enseignantes?|agents?|surveillants?|educateurs?|personnes?|hommes?|femmes?|professeurs?|adultes?)';
+const PLUSIEURS_MIS = new RegExp(`\\b(?:deux|trois|quatre|cinq|plusieurs) ${NOMS_PERSONNE}\\b[^.;]{0,170}\\b(?:ont ete|sont|avaient ete) mis(?:es)? en examen`);
+const PLURIEL_OU_RANG = new RegExp(`\\b(?:deux|trois|quatre|cinq|plusieurs|les) ${NOMS_PERSONNE}|\\b(?:premier|premiere|second|seconde|deuxieme|l'autre|l'un)\\b`);
+const DELAI_RELATIF_JOURS = 15;
+const jourDe = (e) => (/^\d{4}-\d{2}-\d{2}/.test(e?.date ?? '') ? e.date.slice(0, 10) : null);
+
+export function perimesResume(d, aujourdhui) {
+  const norme = (s) => sansAccent(s).replaceAll('’', "'");
+  const dec = d?.situation?.decision ?? {}, decision = norme([dec.titre, dec.texte ?? d?.synthese?.decision ?? d?.etat_actuel?.[0]].filter(Boolean).join('. '));
+  if (!decision) return [];
+  const suite = (d?.situation?.suite?.lignes ?? [d?.synthese?.ouvert].filter(Boolean)).map(norme).filter((l) => !/^mesure /.test(l)); // les mesures viennent du déroulé, déjà contrôlé
+  const etapes = (d?.deroule ?? []).map((e, i) => ({ i, t: norme(e?.texte), jour: jourDe(e), paru: e?.source?.publie_le ?? null, type: e?.type })), constats = [];
+  const libere = (t) => LIBERATION.test(t) && !NON_EFFECTIVE.test(t);
+
+  if (DETENTION.test(decision) && !libere(decision)) {
+    // Repère : l'étape de détention la plus ancienne. Une libération compte si elle est datée après, ou si son article est paru après celui de la détention.
+    const det = etapes.filter((e) => DETENTION.test(e.t) && !libere(e.t)).sort((a, b) => String(a.jour ?? a.paru ?? '').localeCompare(String(b.jour ?? b.paru ?? '')))[0];
+    const apres = (e) => !det || (e.jour && det.jour ? e.jour > det.jour : (e.jour ?? e.paru ?? '') > (det.jour ?? det.paru ?? ''));
+    const lib = etapes.find((e) => libere(e.t) && apres(e));
+    if (lib && !suite.some(libere)) constats.push({ code: 'CONTRADICTION_JUDICIAIRE', echeance: lib.jour, entree: lib.i });
+    else if (lib && !/\b(?:19|20)\d\d\b/.test(`${decision} ${norme(dec.meta)}`)) constats.push({ code: 'SYNTHESE_DEPASSEE', echeance: lib.jour, entree: lib.i });
+    else if (!lib) { const ctl = etapes.find((e) => !e.jour && CONTROLE.test(e.t) && !NON_EFFECTIVE.test(e.t) && apres(e)); if (ctl) constats.push({ code: 'DATE_INSUFFISANTE', echeance: null, entree: ctl.i }); }
+  }
+  for (const l of [decision, ...suite]) {
+    if (NON_SUIVIE.test(l)) continue;
+    const m = l.match(ANNONCE_DATEE);
+    if (m) {
+      const an = m[4] ?? (l.match(/\b20\d\d\b/)?.[0] ?? aujourdhui.slice(0, 4)), iso = `${an}-${String(MOIS_FR[m[3]]).padStart(2, '0')}-${m[2].padStart(2, '0')}`;
+      // La même ligne rapporte déjà la suite (« programmé du 16 au 18 novembre… requis le 18 novembre, délibéré au 5 janvier ») : rien à signaler.
+      const dejaSuivie = [...l.slice(m.index + m[0].length).matchAll(/\b(\d{1,2})(?:er)? (janvier|fevrier|mars|avril|mai|juin|juillet|aout|septembre|octobre|novembre|decembre)(?: (20\d\d))?/g)].some((x) => `${x[3] ?? an}-${String(MOIS_FR[x[2]]).padStart(2, '0')}-${x[1].padStart(2, '0')}` >= iso);
+      if (!dejaSuivie && iso < aujourdhui && !(!m[4] && (new Date(aujourdhui) - new Date(iso)) > 300 * 864e5)) constats.push({ code: 'SYNTHESE_DEPASSEE', echeance: iso, entree: null });
+    } else if (RELATIVE.test(l) && FUTUR.test(l)) {
+      // « Dans les prochains jours » n'a de sens qu'à la date de son article : celle de l'étape qui porte la même expression.
+      const paru = etapes.filter((e) => e.t.includes(l.match(RELATIVE)[0])).map((e) => e.paru).filter(Boolean).sort().pop();
+      if (!paru) constats.push({ code: 'DATE_INSUFFISANTE', echeance: null, entree: null });
+      else if ((new Date(aujourdhui) - new Date(paru)) > DELAI_RELATIF_JOURS * 864e5) constats.push({ code: 'SYNTHESE_DEPASSEE', echeance: paru, entree: null });
+    }
+  }
+  const plusieurs = etapes.find((e) => PLUSIEURS_MIS.test(e.t));
+  if (plusieurs && /\bmise? en examen/.test(decision) && !PLURIEL_OU_RANG.test(decision)) constats.push({ code: 'IDENTITE_INCERTAINE', echeance: null, entree: plusieurs.i });
+
+  if (!constats.length) {
+    const ecrite = derniereDateEcrite(`${dec.meta ?? ''} ${dec.texte ?? ''}`), recente = ecrite && etapes.find((e) => (e.jour ?? e.paru ?? '') > ecrite);
+    if (recente) constats.push({ code: 'COMPLEMENT_DOCUMENTAIRE', echeance: recente.jour ?? recente.paru, entree: recente.i });
+  }
   return constats;
 }

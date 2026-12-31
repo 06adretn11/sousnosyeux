@@ -113,6 +113,11 @@ export const ETAPES = [
     bloquant: true,
   },
   {
+    nom: 'Péremption des blocs « Situation » et « Suite » (simulation) — 24 cas qualifiés figés + cas indépendants : contradiction, synthèse dépassée, date insuffisante, identité incertaine, complément',
+    script: 'scripts/qa/test-peremption-resume.mjs',
+    bloquant: true,
+  },
+  {
     nom: 'Sources suivies — publications d’organismes (attribution, rattachement par le texte, mémoire, échecs visibles)',
     script: 'scripts/qa/test-sources-suivies.mjs',
     bloquant: true,
