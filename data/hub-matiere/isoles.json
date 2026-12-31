@@ -10638,7 +10638,7 @@
     },
     "POC-10": {
       "appel": false,
-      "faits": "Selon le JDD (11 octobre 2026), un animateur affecté à l'école Volontaires en décembre 2025, après avoir exercé à l'école Saint-Dominique (7e arrondissement), a été mis en examen et placé en détention provisoire, dans une information judiciaire portant sur des faits qui auraient été commis dans les deux écoles.",
+      "faits": "Selon le JDD (11 octobre 2026), un animateur affecté à l'école Volontaires en décembre 2025, après avoir exercé à l'école Saint-Dominique (7e arrondissement), a été mis en examen, dans une information judiciaire portant sur des faits qui auraient été commis dans les deux écoles.",
       "deroule": [
         {
           "date": null,
@@ -10708,7 +10708,7 @@
         {
           "date": "2026-12-16",
           "type": "appel",
-          "texte": "Selon Le Figaro, la section des mineurs du parquet de Paris avait interjeté appel le 16 décembre de la remise en liberté de ce mis en examen.",
+          "texte": "Selon Le Figaro, le parquet de Paris a fait appel le 16 décembre 2026 de l'ordonnance d'une juge d'instruction prévoyant la remise en liberté de l'animateur.",
           "acteur": "parquet de Paris",
           "source": {
             "url": "https://www.lefigaro.fr/actualite-france/periscolaire-parisien-un-animateur-poursuivi-pour-viol-sur-mineur-remis-en-liberte-sous-bracelet-20261224",
@@ -10732,26 +10732,35 @@
           "date_nature": "article"
         },
         {
-          "date": null,
+          "date": "2026-12-24",
           "type": "decision",
-          "texte": "Selon Le Figaro, la cour d'appel de Paris a ordonné la remise en liberté sous bracelet électronique de l'animateur du périscolaire poursuivi notamment pour viols sur mineur de moins de 15 ans.",
-          "acteur": "cour d'appel de Paris",
+          "texte": "Selon Le Figaro et TF1 Info, avec l'AFP, la chambre de l'instruction de la cour d'appel de Paris a confirmé le jeudi 24 décembre 2026 l'ordonnance de remise en liberté de l'animateur, avec assignation à résidence sous surveillance électronique. Il reste mis en examen.",
+          "acteur": "chambre de l'instruction de la cour d'appel de Paris",
           "source": {
             "url": "https://www.lefigaro.fr/actualite-france/periscolaire-parisien-un-animateur-poursuivi-pour-viol-sur-mineur-remis-en-liberte-sous-bracelet-20261224",
             "acces": "libre",
             "media": "Le Figaro",
             "publie_le": "2026-12-24"
           },
-          "date_nature": "article"
+          "date_nature": "evenement",
+          "sources_complementaires": [
+            {
+              "url": "https://www.tf1info.fr/justice-faits-divers/scandale-du-periscolaire-a-paris-un-animateur-poursuivi-pour-viol-remis-en-liberte-sous-bracelet-electronique-2484681.html",
+              "acces": "libre",
+              "media": "TF1 Info",
+              "publie_le": "2026-12-24"
+            }
+          ]
         }
       ],
       "synthese": {
-        "decision": "Selon le JDD (11 octobre 2026), un animateur affecté à l'école Volontaires en décembre 2025, après avoir exercé à l'école Saint-Dominique (7e arrondissement), a été mis en examen et placé en détention provisoire, dans une information judiciaire portant sur des faits qui auraient été commis dans les deux écoles."
+        "ouvert": "Selon Le Figaro, deux animateurs sont mis en examen dans ce dossier. L'autre, remis en liberté en novembre, est suivi dans l'affaire de l'école maternelle Saint-Dominique (Paris 7e). Les deux animateurs sont présumés innocents.",
+        "decision": "Selon Le Figaro et TF1 Info, avec l'AFP, la chambre de l'instruction a confirmé le 24 décembre 2026 l'ordonnance de remise en liberté de l'animateur, avec assignation à résidence sous surveillance électronique. Le parquet avait fait appel de cette ordonnance le 16 décembre. L'animateur reste mis en examen et est présumé innocent."
       },
       "inconnues": [
         "Selon le JDD (11 octobre 2026), une information judiciaire est ouverte et un animateur passé par les deux écoles a été mis en examen ; les sources lues ne disent pas explicitement que les trois plaintes rapportées en mars 2026 visent ce même animateur.",
         "Le Parisien (10 mars 2026) rapporte que l'animateur est visé par trois plaintes et que les parents d'un enfant scolarisé à Volontaires ont porté plainte mi-février ; il ne précise pas combien des trois plaintes émanent de cette école.",
-        "Le dossier repose sur 3 articles lus (ELLE, Le Parisien, Le JDD)."
+        "Aucun jugement sur le fond n'est rapporté par les sources lues au 31 décembre 2026."
       ],
       "reactions": [
         {
@@ -10874,24 +10883,27 @@
       "situation": {
         "suite": {
           "cat": "blue",
-          "meta": "dans les sources consultées",
+          "meta": "dans les sources lues au 31 décembre 2026",
           "label": "Suite",
-          "titre": "Jugement sur le fond non documenté",
+          "titre": "Aucun jugement rapporté",
           "lignes": [
-            "La personne mise en cause est présumée innocente.",
-            "Mesure institutionnelle (distincte de la décision judiciaire) : selon Le Parisien (10 mars 2026), qui reprend France Inter, l'animateur visé était alors « actuellement suspendu »."
+            "Selon Le Figaro, deux animateurs sont mis en examen dans ce dossier. L'autre, remis en liberté en novembre, est suivi dans l'affaire de l'école maternelle Saint-Dominique (Paris 7e).",
+            "Les deux animateurs sont présumés innocents.",
+            "Mesure institutionnelle (distincte de la décision judiciaire) : selon Le Parisien (article du 10 mars 2026), qui reprend une information de France Inter, l'animateur visé par trois plaintes pour viol sur mineur était alors « actuellement suspendu »."
           ]
         },
         "decision": {
           "cat": "blue",
-          "meta": "rapporté le 11 octobre 2026 · Le JDD",
+          "meta": "24 décembre 2026 · chambre de l'instruction",
           "label": "Situation judiciaire",
-          "texte": "Selon le JDD (11 octobre 2026), un animateur affecté à l'école Volontaires en décembre 2025, après avoir exercé à l'école Saint-Dominique (7e arrondissement), a été mis en examen et placé en détention provisoire, dans une information judiciaire portant sur des faits qui auraient été commis dans les deux écoles.",
+          "texte": "Selon Le Figaro et TF1 Info, avec l'AFP, la chambre de l'instruction a confirmé le 24 décembre 2026 l'ordonnance de remise en liberté de l'animateur, avec assignation à résidence sous surveillance électronique. Le parquet avait fait appel de cette ordonnance le 16 décembre. L'animateur reste mis en examen et est présumé innocent.",
           "titre": "Mise en examen"
         }
       },
       "etat_actuel": [
-        "Selon le JDD (11 octobre 2026), un animateur affecté à l'école Volontaires en décembre 2025, après avoir exercé à l'école Saint-Dominique (7e arrondissement), a été mis en examen et placé en détention provisoire, dans une information judiciaire portant sur des faits qui auraient été commis dans les deux écoles."
+        "Selon Le Figaro et TF1 Info, avec l'AFP, la chambre de l'instruction a confirmé le 24 décembre 2026 l'ordonnance de remise en liberté de l'animateur, avec assignation à résidence sous surveillance électronique. Le parquet avait fait appel de cette ordonnance le 16 décembre. L'animateur reste mis en examen et est présumé innocent.",
+        "Selon Le Figaro, deux animateurs sont mis en examen dans ce dossier. L'autre, remis en liberté en novembre, est suivi dans l'affaire de l'école maternelle Saint-Dominique (Paris 7e).",
+        "Les deux animateurs sont présumés innocents."
       ],
       "statut_affiche": "mise en examen"
     },
