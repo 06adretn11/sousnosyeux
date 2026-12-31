@@ -1,0 +1,161 @@
+{
+  "case_id": "FR-2026-0028",
+  "base_hash": "d39a19b227b385fe",
+  "redige_le": "2026-12-31",
+  "motif": "Reprise des informations propres à FR-2026-0055, fiche du même dossier (même école, même personne, mêmes actes de procédure). Le réquisitoire supplétif du 4 février 2026 (acte du parquet) et la mise en examen supplétive du 10 avril (acte du juge) deviennent deux étapes distinctes.",
+  "revision": {
+    "remplacer_etapes": [
+      {
+        "index": 6,
+        "texte_avant": "Selon Le Parisien, qui cite la procureure de Villefranche-sur-Saône, une mise en examen supplétive a été réalisée le 10 avril 2026, après un réquisitoire supplétif du 4 février 2026. Selon Le Progrès, elle vise des victimes supplémentaires.",
+        "etape": {
+          "date": "2026-04-10",
+          "date_nature": "evenement",
+          "type": "mise_en_examen",
+          "acteur": "juge d'instruction",
+          "texte": "Selon Le Parisien, qui cite la procureure de Villefranche-sur-Saône, une mise en examen supplétive a été réalisée le 10 avril 2026. Selon Le Progrès, elle vise des victimes supplémentaires.",
+          "source": {
+            "media": "Le Parisien",
+            "url": "https://www.leparisien.fr/faits-divers/un-pere-de-famille-mis-en-examen-pour-viols-et-agressions-sexuelles-sur-34-enfants-ages-de-2-a-9-ans-dans-le-rhone-30-04-2026-D4KKMNA3VZEURMLFBP7Q7HKAAI.php",
+            "publie_le": "2026-04-30",
+            "acces": "libre"
+          },
+          "sources_complementaires": [
+            {
+              "media": "Le Progrès",
+              "url": "https://www.leprogres.fr/faits-divers-justice/2026/04/30/127-videos-et-197-photos-34-mineurs-victimes-du-parent-predateur-de-lucenay",
+              "publie_le": "2026-04-30",
+              "acces": "libre"
+            }
+          ]
+        },
+        "justification": "Sépare la mise en examen supplétive (juge, 10 avril) du réquisitoire supplétif (parquet, 4 février), qui a désormais sa propre étape."
+      }
+    ]
+  },
+  "deroule_presse": [
+    {
+      "date": "2026-02-04",
+      "date_nature": "evenement",
+      "type": "communication_parquet",
+      "acteur": "parquet de Villefranche-sur-Saône",
+      "texte": "Selon Le Parisien, qui cite la procureure, le parquet a pris un réquisitoire supplétif le 4 février 2026. Selon RTL, il porte sur des viols, des agressions sexuelles et l'enregistrement et la détention d'images pornographiques de mineurs, avec des qualifications précisées enfant par enfant. Cet acte précède la mise en examen supplétive, réalisée le 10 avril.",
+      "source": {
+        "media": "Le Parisien",
+        "url": "https://www.leparisien.fr/faits-divers/un-pere-de-famille-mis-en-examen-pour-viols-et-agressions-sexuelles-sur-34-enfants-ages-de-2-a-9-ans-dans-le-rhone-30-04-2026-D4KKMNA3VZEURMLFBP7Q7HKAAI.php",
+        "publie_le": "2026-04-30",
+        "acces": "libre"
+      },
+      "sources_complementaires": [
+        {
+          "url": "https://www.rtl.fr/actu/justice-faits-divers/34-victimes-suspect-mis-en-examen-mode-operatoire-ce-que-l-on-sait-de-l-affaire-de-viols-et-d-agressions-sexuelles-sur-mineurs-dans-le-rhone-7900629665",
+          "acces": "libre",
+          "media": "RTL",
+          "publie_le": "2026-04-30"
+        }
+      ]
+    },
+    {
+      "date": "2026-04-29",
+      "date_nature": "evenement",
+      "type": "communication_parquet",
+      "acteur": "parquet de Villefranche-sur-Saône",
+      "texte": "Selon Le Figaro, le parquet de Villefranche-sur-Saône a indiqué le mercredi 29 avril 2026 que ce parent d'élève avait de nouveau été mis en examen le 10 avril.",
+      "source": {
+        "url": "https://www.lefigaro.fr/lyon/la-majorite-des-garcons-de-la-classe-ont-ete-touches-colere-froide-a-lucenay-apres-les-revelations-d-abus-sur-34-enfants-20260430",
+        "acces": "libre",
+        "media": "Le Figaro",
+        "publie_le": "2026-04-30"
+      }
+    },
+    {
+      "date": null,
+      "date_nature": "article",
+      "type": "communication_parquet",
+      "acteur": "parquet de Villefranche-sur-Saône",
+      "texte": "Selon BFMTV, qui cite le parquet de Villefranche-sur-Saône, les victimes ne sont pas forcément toutes scolarisées à l'école primaire de Lucenay ; les faits se seraient déroulés hors de l'école, dans le cadre privé.",
+      "source": {
+        "media": "BFMTV",
+        "url": "https://www.bfmtv.com/lyon/rhone-un-parent-d-eleve-en-detention-provisoire-pour-des-faits-de-viols-et-agressions-sexuelles-a-lucenay_AN-202503130373.html",
+        "publie_le": "2025-03-13",
+        "acces": "libre"
+      }
+    },
+    {
+      "date": null,
+      "date_nature": "article",
+      "type": "fait_rapporte",
+      "acteur": null,
+      "texte": "Selon France 24, les faits se seraient déroulés entre 2020 et 2024 à Lucenay.",
+      "source": {
+        "url": "https://www.france24.com/fr/france/20260430-un-homme-mis-en-examen-pour-viols-et-agressions-sexuelles-sur-34-enfants-pr%C3%A8s-de-lyon",
+        "acces": "libre",
+        "media": "France 24",
+        "publie_le": "2026-04-30"
+      }
+    },
+    {
+      "date": null,
+      "date_nature": "article",
+      "type": "enquete",
+      "acteur": null,
+      "texte": "Selon BFMTV, l'information judiciaire a été ouverte pour permettre de recenser l'intégralité des victimes et les investigations se poursuivent sur commission rogatoire.",
+      "source": {
+        "media": "BFMTV",
+        "url": "https://www.bfmtv.com/lyon/rhone-un-parent-d-eleve-en-detention-provisoire-pour-des-faits-de-viols-et-agressions-sexuelles-a-lucenay_AN-202503130373.html",
+        "publie_le": "2025-03-13",
+        "acces": "libre"
+      }
+    },
+    {
+      "date": null,
+      "date_nature": "article",
+      "type": "contexte",
+      "acteur": null,
+      "texte": "Selon RTL, la mise en examen du 31 janvier 2025 porte sur des viols, des agressions sexuelles, la corruption de mineurs et l'enregistrement et la détention d'images pornographiques de mineurs. Selon France 24, celle d'avril 2026 porte sur des viols et des agressions sexuelles sur mineurs de moins de 15 ans, et sur la fixation et la détention d'images de mineurs à caractère pornographique.",
+      "source": {
+        "url": "https://www.rtl.fr/actu/justice-faits-divers/34-victimes-suspect-mis-en-examen-mode-operatoire-ce-que-l-on-sait-de-l-affaire-de-viols-et-d-agressions-sexuelles-sur-mineurs-dans-le-rhone-7900629665",
+        "acces": "libre",
+        "media": "RTL",
+        "publie_le": "2026-04-30"
+      },
+      "sources_complementaires": [
+        {
+          "url": "https://www.france24.com/fr/france/20260430-un-homme-mis-en-examen-pour-viols-et-agressions-sexuelles-sur-34-enfants-pr%C3%A8s-de-lyon",
+          "acces": "libre",
+          "media": "France 24",
+          "publie_le": "2026-04-30"
+        }
+      ]
+    },
+    {
+      "date": null,
+      "date_nature": "article",
+      "type": "communication_parquet",
+      "acteur": "parquet",
+      "texte": "Selon RTL, le parquet souligne que « les investigations se concentraient rapidement sur l'exploitation du matériel informatique saisi », afin d'identifier les mineurs concernés.",
+      "source": {
+        "url": "https://www.rtl.fr/actu/justice-faits-divers/34-victimes-suspect-mis-en-examen-mode-operatoire-ce-que-l-on-sait-de-l-affaire-de-viols-et-d-agressions-sexuelles-sur-mineurs-dans-le-rhone-7900629665",
+        "acces": "libre",
+        "media": "RTL",
+        "publie_le": "2026-04-30"
+      }
+    },
+    {
+      "date": null,
+      "date_nature": "article",
+      "type": "contexte",
+      "acteur": "un parent d'enfant concerné",
+      "texte": "Selon RTL, un parent d'enfant concerné a réagi devant l'école : « C'est quelque chose qui est effroyable ».",
+      "source": {
+        "url": "https://www.rtl.fr/actu/justice-faits-divers/34-victimes-suspect-mis-en-examen-mode-operatoire-ce-que-l-on-sait-de-l-affaire-de-viols-et-d-agressions-sexuelles-sur-mineurs-dans-le-rhone-7900629665",
+        "acces": "libre",
+        "media": "RTL",
+        "publie_le": "2026-04-30"
+      }
+    }
+  ],
+  "inconnues": [
+    "Aucun jugement sur le fond n'est rapporté par les sources lues : la suite de la procédure est inconnue."
+  ]
+}
