@@ -4,14 +4,14 @@ nature: guide
 sujet: apres-plainte-violences-enfant
 proposition: docs/editorial/propositions/soupcon-ecole-periscolaire-que-faire.md
 go_sujet: Adrien, 28/12/2026
-version: 3.2
+version: 3.3
 redige_le: 2026-12-28
-remplace: 976e5df45f497e99 (V3.1) ; 202b3178a71a0c46 (V3) ; c776cdf6b01df8db (V2) ; 46146f7454c129e7 (V1)
+remplace: 260975e9d1109fe6 (V3.2, servie depuis le 29/12/2026) ; 976e5df45f497e99 (V3.1) ; 202b3178a71a0c46 (V3) ; c776cdf6b01df8db (V2) ; 46146f7454c129e7 (V1)
 matrice: docs/editorial/matrices/apres-plainte-violences-enfant.md
 audit: docs/editorial/RELEVE_V32_APRES_PLAINTE_29_12.md
 reactions: sans objet — page pédagogique ; les prises de position sont suivies dans les dossiers et les articles
 blocs_promis: Votre enfant vient de vous parler : par où commencer | Deux parcours qui n'avancent pas au même rythme | Donner l'alerte et porter plainte | L'enquête et la place de l'enfant | Ce que décide la justice | Protéger les enfants sans attendre le jugement | Quand rien ne semble avancer | Lire les mots d'une fiche SousNosYeux | Qui peut vous accompagner
-empreinte_brouillon: 260975e9d1109fe6
+empreinte_brouillon: 45c32194e7a306ff
 go_publication: requis sur CETTE empreinte, calculée sur tout le texte sous cet en-tête — toute modification exige un nouveau GO
 ---
 # Violences sur un enfant : que se passe-t-il après une plainte ou un signalement ?
@@ -152,6 +152,8 @@ Une enquête n'écarte pas automatiquement un adulte, mais il peut l'être bien 
 **Comment l'enfant est-il entendu ?** Pour les infractions sexuelles et d'autres infractions graves listées par la loi, son audition est filmée, sauf impossibilité technique. L'enregistrement peut se limiter au son si c'est dans son intérêt. Pour un harcèlement moral ou scolaire, il est possible, sans être obligatoire. Beaucoup de violences physiques ne sont pas dans cette liste. L'audition a parfois lieu à l'hôpital, dans une unité spécialisée pour les enfants (UAPED).
 
 **Peut-il être accompagné ?** Oui, à sa demande et à tous les stades, par son représentant légal et par un adulte de son choix, qui peut être un avocat. Une association d'aide aux victimes conventionnée peut aussi l'accompagner. Il y a deux exceptions : la justice refuse, en expliquant pourquoi, ou un administrateur ad hoc a été désigné. Pour les infractions sexuelles et les autres infractions listées, vous pouvez en plus demander la présence d'un psychologue ou d'un médecin spécialiste de l'enfance : c'est le procureur ou le juge qui décide.
+
+**Un avocat peut-il aider dès la plainte ?** Oui. À partir du 1er janvier 2027, la police ou la gendarmerie doit aussi vous le dire, si votre enfant a moins de 15 ans et si vous portez plainte contre un parent, un grand-parent ou une personne qui a autorité sur lui. Elle doit vous informer que vous pouvez demander l'aide juridictionnelle dès ce moment. Cette information est due aussi à sa première audition, même sans plainte. Selon les faits, un enseignant ou un animateur peut être une personne qui a autorité. Si l'on ne vous en parle pas, posez la question. Cette aide dépend en principe des revenus. Des règles plus favorables existent pour les crimes les plus graves, dont le viol : demandez ce qui s'applique dès la plainte.
 
 **Sera-t-il entendu plusieurs fois ?** C'est possible. L'enregistrement aide à limiter les répétitions, mais la loi ne garantit pas une audition unique.
 
@@ -360,7 +362,7 @@ Une fiche dépend de ce que publient la presse et les institutions. Si elle ne m
 - **À Paris**, des [contacts dédiés au périscolaire](/territoires/paris/).
 - **Pour préparer un échange avec l'école ou parler de protection avec votre enfant**, [notre page pour les parents](/ressources/parents/).
 
-*Informations générales, vérifiées le 29 décembre 2026. Elles ne remplacent pas le conseil d'un avocat ou d'une association d'aide aux victimes.*
+*Informations générales, vérifiées le 29 décembre 2026, et le 31 décembre pour l'aide d'un avocat dès la plainte. Elles ne remplacent pas le conseil d'un avocat ou d'une association d'aide aux victimes.*
 
 ## Sources
 
@@ -376,6 +378,6 @@ Vérifiées le 29 décembre 2026.
 - **Information avant une libération** : code de procédure pénale, article 10-2-1, créé par la [loi du 23 décembre 2026](https://www.vie-publique.fr/loi/303206-loi-violences-sexuelles-information-victimes-liberation-23-decembre-2026).
 - **Mesures de protection** : code général de la fonction publique, articles L. 531-1 à L. 531-5 ; Service-Public.fr, [Suspension d'un agent public](https://www.service-public.gouv.fr/particuliers/vosdroits/F13970) ; code de l'éducation, articles L. 216-1, L. 551-1 et R. 914-104 ; code de l'action sociale et des familles, articles L. 227-10, L. 421-6 et R. 421-24 ; code du sport, article L. 212-13 ; code de la santé publique, articles L. 2111-1, L. 2112-1 et L. 2324-3 ; code du travail, article L. 1332-3 ; ministère chargé de la Jeunesse, [Accueils collectifs de mineurs](https://www.jeunes.gouv.fr/parents-ce-qu-il-faut-savoir-sur-les-accueils-collectifs-de-mineurs-211) ; ministère des Sports, [Signaler une violence](https://www.sports.gouv.fr/signaler-une-violence-501) ; code de procédure pénale, articles 11-2 et 706-47-4 ; ministère de la Fonction publique, [La discipline](https://www.fonction-publique.gouv.fr/etre-agent-public/mes-droits-et-obligations/la-discipline-dans-la-fonction-publique-de-letat).
 - **Loi votée en décembre 2026** : Sénat, [état du texte](https://www.senat.fr/dossier-legislatif/pjl25-911.html), consulté le 29 décembre 2026.
-- **Aide juridictionnelle** : [Service-Public.fr](https://www.service-public.gouv.fr/particuliers/vosdroits/F18074).
+- **Aide juridictionnelle** : [Service-Public.fr](https://www.service-public.gouv.fr/particuliers/vosdroits/F18074) ; pour l'avocat dès la plainte, code de procédure pénale, article 15-3-2-2, créé par la loi n° 2026-651 du 23 juillet 2026, et [décret n° 2026-1271 du 26 décembre 2026](https://www.legifrance.gouv.fr/jorf/id/JORFTEXT000055364268), consultés le 31 décembre 2026.
 
 </details>

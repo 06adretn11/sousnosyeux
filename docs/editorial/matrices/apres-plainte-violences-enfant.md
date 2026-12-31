@@ -1,7 +1,7 @@
 ---
 sujet: apres-plainte-violences-enfant
 etabli_le: 2026-12-28
-version: 3.2
+version: 3.3
 statut: matrice de travail interne (non publiée)
 ---
 # Matrice juridique : « Violences sur un enfant : que se passe-t-il après une plainte ou un signalement ? »
@@ -31,6 +31,7 @@ CPP = code de procédure pénale. CASF = code de l'action sociale et des famille
 | C6 | UAPED | ministère de la Justice, prise en charge des victimes ; solidarites.gouv.fr | Pas partout | oui (ancre : `UAPED`) |
 | C7 | Enquête préliminaire : deux ans en principe, un an de plus, davantage à titre exceptionnel ; départ au premier acte visant une personne | CPP 75-3 | Durées plus longues pour la criminalité organisée et le terrorisme, non reprises | oui (ancre : `Ce délai ne part pas de votre plainte`) |
 | C8 | Accès au dossier : pas de droit pendant l’enquête, copie possible pour la partie civile pendant l’instruction | CPP 77-2, I ; CPP 114 | Le procureur peut ouvrir le dossier ; le juge peut refuser la copie par décision motivée | oui (ancre : `Pas de plein droit pendant l'enquête`) |
+| C9 | Avocat et aide juridictionnelle dès la plainte ou la première audition : information obligatoire pour un mineur de quinze ans victime d'un ascendant ou d'une personne ayant autorité | CPP 15-3-2-2, créé par la loi n° 2026-651 du 23/07/2026, art. 1er (texte du JO lu en PDF) ; loi du 10/07/1991, art. 11-2, 5° ; décret n° 2026-1271 du 26/12/2026 (archive officielle DILA du JO du 29/12/2026) | ⚑ L'intitulé du décret parle du « couple ou de la famille », mais la loi et le barème du décret visent toute « personne ayant autorité » : l'application à un enseignant ou à un animateur dépend des faits. Aide réservée à qui remplit les conditions de l'aide juridictionnelle ; la dispense de ressources des crimes les plus graves (G2) n'est pas établie pour le stade de la plainte. Admissions prononcées à compter du 01/01/2027 | oui (ancre : `la police ou la gendarmerie doit aussi vous le dire`) |
 | D1 | Trois voies du procureur ; information motivée en cas de classement | CPP 40-1 et 40-2 | — | oui (ancre : `vous en donner les raisons`) |
 | D2 | Témoin assisté | CPP 113-1, 113-2 et 80-1 | **Corrige la V1** : ce statut ne suppose pas toujours des indices | oui (ancre : `Témoin assisté`) |
 | D3 | Mise en examen : indices graves ou concordants ; libre en principe | CPP 80-1 et 137 | — | oui (ancre : `rendent vraisemblable sa participation`) |
