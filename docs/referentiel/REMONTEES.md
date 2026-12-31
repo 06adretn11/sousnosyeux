@@ -739,3 +739,15 @@ Types : `apport_documentaire` · `fiche_perimee` · `erreur_factuelle_editoriale
 - action : [instruction 23/12] Intégration proposée à la page Paris (data/pages-editoriales/paris.json) après relecture du tableau des délibérations (p. 5) par SNY : vœu rejeté le 03/11, demande et non décision. Absent de la page servie le 23/12. Non rédigée dans ce lot. · avant : [qualification automatique 2026-12-23] page éditoriale : data/pages-editoriales/paris.json — bloc concerné (cette_semaine, suivi, collectifs, maj, journal), PR contrôlée par scripts/qa/test-pages-editoriales.mjs → GO par la fusion · — · suggestion de l’émetteur : Jalon de portée d'arrondissement (E1 : pas une mise à jour des …
 - statut : qualifiee
 - mis_a_jour_le : 2026-12-23
+
+### RM-20261230-01 · Contrôle des déclarations d'organisme — inconnue rattachée au mauvais organisme non détectée
+- emetteur : contre-expertise de la PR 285, 30/12/2026
+- recu_le : 2026-12-30
+- objet : composant:scripts/qa/test-declaration-organisme.mjs
+- observation : Le contrôle vérifie la présence et la cohérence des déclarations d'organisme, mais pas que l'inconnue ajustée vise bien l'organisme déclarant. Mutation N3 (inconnue réattribuée à un autre organisme) non détectée avant ni après la PR 285 (mutations N1, N2, N4, N5, N6 détectées dans les deux cas). Fragilité ancienne, sans effet observé sur une fiche publiée. Consignée sans chantier, sur arbitrage d'Adrien du 30/12.
+- preuves : https://github.com/06adretn11/sousnosyeux/pull/285 (PR 285 fusionnée, 2d1a616f ; mutations rejouées hors dépôt, avant et après fusion)
+- type : erreur_technique
+- regle : T4
+- action : [arbitrage 30/12] Consignée au registre des anomalies résiduelles, sans chantier : aucune correction à ce stade. À reprendre si une fiche publiée présente le cas, ou lors d'une prochaine évolution de ce contrôle (circuit alors : PR corrective + scénario au banc scripts/qa/test-banc-reference.mjs).
+- statut : qualifiee
+- mis_a_jour_le : 2026-12-30
