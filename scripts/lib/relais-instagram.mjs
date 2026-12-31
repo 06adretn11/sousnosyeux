@@ -17,7 +17,7 @@
 //   · silence, refus, expiration, clic rejoué, image altérée ou injoignable ⇒ zéro publication.
 // =====================================================================
 import { composerEvenement, evaluerCandidat, controlerFraicheurMatiere, reservesTemps, horlogeDe, controlerPareFeu, esc, sha256, jsonCanonique, motifsPublics, cleBase, VALIDITE_PROPOSITION_H, RE_NON_NOTIFIEE, refermerExpirees, lectureEditoriale } from './relais-social.mjs';
-import { verifierPost, rendre } from './social-editorial.mjs';
+import { verifierPost, rendre, gardesNoms, ligneReservesAbregee } from './social-editorial.mjs';
 import { versInstagram, etablissementPublic } from './social-editorial.mjs';
 import { cleEvenement, ageJours, FENETRE_SOURCE_JOURS } from './diffusion-sociale.mjs';
 import { diffuserCanal } from './diffusion-flux.mjs';
@@ -81,7 +81,8 @@ export function composerInstagram(c, compo) {
   if ([...post.texte].length > LIMITE_LEGENDE) motifs.push(`légende de ${[...post.texte].length} caractères (> ${LIMITE_LEGENDE}, plafond Instagram)`);
   if (/\.\.\.|…\s*$/.test(post.texte)) motifs.push('légende tronquée');
   if (motifs.length) return { ok: false, motifs: [...new Set(motifs)], comp };
-  const reserves = [...attention.filter((a) => !/source liée/.test(a)), ...reservesTemps({ dateFait: comp.dateFait, ajout: comp.ajout ?? null, anteriorite: !!comp.anteriorite })];
+  const reserves = [...new Set([...attention.filter((a) => !/source liée/.test(a)), ...reservesTemps({ dateFait: comp.dateFait, ajout: comp.ajout ?? null, anteriorite: !!comp.anteriorite })])]
+    .sort((a, b) => Number(/nom de personne possible/.test(b)) - Number(/nom de personne possible/.test(a)));   // jamais coupé par la limite d'affichage
   return { ok: true, motifs: [], texte: post.texte, post, spec, specHash: empreinteSpec(spec), source: { media: source.media, url: source.url, publie_le: source.publie_le ?? null }, reserves,
     controles: [...verif.controles, ...vv.controles], comp };
 }
@@ -110,6 +111,11 @@ export function specPartagee(c, compo) {
   const spec = abo ? specAbonnement(c.type, post, comp.M) : specVisuel(c.type, post, comp.entree?.statut_judiciaire ?? null);
   const vv = abo ? verifierVisuelAbonnement(spec, post, c.type, comp.M) : verifierVisuel(spec, post, c.type, comp.entree);
   if (!vv.ok) motifs.push(...vv.controles.filter((k) => !k.ok).map((k) => `contrôle du visuel « ${k.nom} » : ${k.detail || 'échec'}`));
+  // Détecteur de noms (30/12) : le texte alternatif (publié avec l'image sur X et Facebook) a son propre contrôle — « forte » bloque le visuel, « revue » est signalé ;
+  // le niveau « revue » de la légende l'est aussi (les valeurs incrustées sont contrôlées par verifierVisuel / verifierVisuelAbonnement → gardes).
+  const nomsAlt = gardesNoms(texteAlternatif(spec) ?? '');
+  motifs.push(...nomsAlt.bloquants.map((b) => `texte alternatif : ${b}`));
+  attention.push(...gardesNoms(post.texte).attention, ...nomsAlt.attention.map((a) => `texte alternatif : ${a}`));
   return { ok: !motifs.length, motifs: [...new Set(motifs)], comp, post, spec, specHash: empreinteSpec(spec), verif, vv, attention };
 }
 
@@ -208,6 +214,9 @@ export async function visuelPartage({ c, compo, imageDeps, ecrire, existantes = 
 export const specPaysage = (spec) => (spec?.gabarit === 'sny-v2' && spec.mise === 'portrait' ? { ...spec, mise: 'paysage' } : null);
 export async function recontroleVisuel({ c, compo, stock, stockX = null, imageDeps }) {
   if (!stock?.url || !stock?.sha256 || !stock?.spec_hash) return { motif: 'obsolete: proposition antérieure au visuel partagé (aucune image validée par le GO)' };
+  // Détecteur de noms (31/12) : le texte alternatif PUBLIÉ est celui enregistré dans la proposition (y compris une proposition antérieure à la fusion) — il est recontrôlé tel quel.
+  const altNom = [stock.alt, stockX?.alt].flatMap((a) => gardesNoms(a ?? '').bloquants);
+  if (altNom.length) return { motif: `bloque: texte alternatif validé : ${[...new Set(altNom)].join(' ; ')}` };
   const ig = specPartagee(c, compo);
   if (!ig.ok) return { motif: `bloque: le visuel n’est plus composable (${ig.motifs.join(' ; ').slice(0, 160)})` };
   if (ig.specHash !== stock.spec_hash || stock.gabarit !== gabaritDe(ig.spec)) return { motif: 'obsolete: le visuel validé a changé (spécification ou gabarit)' };
@@ -246,7 +255,7 @@ export function messagePropositionInstagram({ id8, ident, affichage, expire_at, 
     + (a.lecture ? `\n\n${a.lecture}` : '')
     + `\n\n<b>Visuel</b> (envoyé dans le message précédent) : ${esc(ig.image.url)}\n<b>Légende Instagram</b> (${[...ig.texte].length} car.)\n<pre>${esc(ig.texte)}</pre>\n`
     + `\nValable jusqu’au ${new Date(expire_at).toLocaleString('fr-FR', { timeZone: 'Europe/Paris', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' })}. Le GO porte sur CE visuel et CETTE légende, exactement : si l’un d’eux, la fiche, une source ou l’URL de l’image change, il ne vaut plus. Sans GO, rien n’est publié : la proposition expire. La publication est programmée avec un délai d’annulation.`;
-  if (t.length > 4000) t = t.replace(/\n⚠️ Réserves : [^\n]*/, '\n⚠️ Réserves : voir la fiche et le contrôleur (liste trop longue pour ce message)');
+  if (t.length > 4000) t = t.replace(/\n⚠️ Réserves : [^\n]*/, () => ligneReservesAbregee(a.reserves, esc));   // un nom possible reste visible
   // La lecture éditoriale cède en premier (jamais la légende ni les contrôles) : une seule notification, sous la limite de Telegram.
   if (t.length > 4000 && a.lecture) t = t.replace(`\n\n${a.lecture}`, '\n\n🧭 Lecture éditoriale : voir la proposition X / Facebook (message trop long)');
   return t;

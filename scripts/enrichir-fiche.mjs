@@ -20,6 +20,7 @@ import { composerEnrichissement } from './lib/enrichissement.mjs';
 import { rendreMarkdown } from './lib/fiche-rendu.mjs';
 import { sourcesActeurs, compterPoints } from './lib/acteurs-terrain.mjs';
 import { holdsPour } from './lib/holds.mjs';
+import { pointNomsDossier } from './lib/contexte-noms.mjs';
 
 const A = process.argv.slice(2);
 const ID = A.find((a) => /^(?:[A-Z]+-\d{4}-\d{4}|POC-\d+)$/.test(a));
@@ -85,6 +86,8 @@ const generation = {
     ...(revision ? [{ niveau: 'majeur', code: 'REVISION_REDIGEE', texte: `Révision rédigée (sans modèle, intégrité vérifiée) : ${revision.retirees.length} élément(s) retiré(s) ou remplacé(s) avec motif, dont ${revision.remplacees} remplacement(s)${revision.sources_retirees.length ? ` ; source(s) retirée(s) : ${revision.sources_retirees.map((s) => s.url.replace(/^https:\/\/(www\.)?/, '').split('/')[0]).join(', ')}` : ''}.` }] : []),
     ...(comp.attention || []),   // SITUATION_CONTRADICTOIRE (statut affiché ↔ décision actuelle), calculé sur le dossier produit
     ...(corrections.length ? [{ niveau: 'majeur', code: 'CORRECTION_CIBLEE', texte: `Correction ciblée de ${corrections.length} passage(s), sans autre changement (intégrité vérifiée) : ${corrections.map((k) => k.champ).join(', ')}` }] : []),
+    // Détecteur de noms (30/12/2026) : point MAJEUR non bloquant sur la version RÉDIGÉE (motif masqué + champ). Placé avant les points mineurs.
+    ...[pointNomsDossier(dossier)].filter(Boolean),
     ...((patch.acteurs_de_terrain || []).length || (patch.deroule_ajouts || []).length ? [{ niveau: 'mineur', code: 'DOCUMENTS_D_ACTEUR', texte: 'Les documents d’acteur ne sont pas des sources de presse : ils ne sont ni rattachés à la mémoire de l’affaire ni ajoutés aux sources de la carte.' }] : []),
   ],
   proposition_etat: null, citations_recuperees: 0, requetes_decouverte: [], erreurs_decouverte: [],

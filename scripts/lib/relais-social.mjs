@@ -15,7 +15,7 @@
 //   · silence, expiration, bouton obsolète, clic rejoué ⇒ zéro publication ; une décision n'est enregistrée qu'une fois.
 // =====================================================================
 import { createHash } from 'node:crypto';
-import { matiereApprouvee, composerPilote, verifierPost, poidsX, RE_JUGEMENT, typeEtapeRelayee, versInstagram, etablissementPublic } from './social-editorial.mjs';
+import { matiereApprouvee, composerPilote, verifierPost, poidsX, RE_JUGEMENT, typeEtapeRelayee, versInstagram, etablissementPublic, gardesNoms, ligneReservesAbregee } from './social-editorial.mjs';
 import { contexteVisuel } from './instagram-visuel.mjs';
 import { formatAbonnementPour, titreEditorial, premierCommentaire } from './format-abonnement.mjs';
 import { MEDIAS_PAYANTS as PAYANTS_COMMENTAIRE } from './fiche-page.mjs';
@@ -447,7 +447,8 @@ export function composerEvenement(c, compo) {
     else {
       const verif = verifierPost(p, canal, M, compo.site, compo.redirections);
       if (!verif.ok) motifs.push(...verif.controles.filter((k) => !k.ok).map((k) => `contrôle V4.1 « ${k.nom} » : ${k.detail || 'échec'}`));
-      const attention = [...r.attention, ...(p.attention || [])];
+      // Détecteur de noms : le niveau « revue » du texte FINAL est signalé (réserve), le niveau « forte » a déjà échoué au contrôle (gardes de verifierPost).
+      const attention = [...new Set([...r.attention, ...(p.attention || []), ...gardesNoms(p.texte).attention])];
       const bloquantes = attention.filter((a) => /source liée/.test(a));
       motifs.push(...bloquantes);
       const source = canal === 'x' ? p.source : r.sourcePrincipale;
@@ -465,7 +466,13 @@ export function composerEvenement(c, compo) {
   }
   const lienSny = (canal) => lienDiffusion({ site: compo.site, case_id: c.case_id, type: c.type, statut: evt?.statut ?? c.statut_apres ?? null, canal, fiche: !!M.empreinte });
   // Format « abonnement » : premier commentaire Facebook prêt à copier (dépôt manuel, hors GO, hors empreinte).
-  const commentaire = abonnement && canaux.facebook?.ok ? premierCommentaire({ lienFiche: lienSny('facebook'), sources: M.sources, sourceLiee: canaux.facebook.source, payants: PAYANTS_COMMENTAIRE }) : null;
+  let commentaire = abonnement && canaux.facebook?.ok ? premierCommentaire({ lienFiche: lienSny('facebook'), sources: M.sources, sourceLiee: canaux.facebook.source, payants: PAYANTS_COMMENTAIRE }) : null;
+  // Premier commentaire : même détecteur — « forte » ⇒ commentaire non proposé (réserve visible), « revue » ⇒ réserve.
+  if (commentaire?.texte) {
+    const gn = gardesNoms(commentaire.texte);
+    if (gn.bloquants.length) { canaux.facebook.reserves.push(`premier commentaire non proposé : ${gn.bloquants.join(', ')}`); commentaire = null; }
+    else canaux.facebook.reserves.push(...gn.attention.map((a) => `premier commentaire : ${a}`));
+  }
   return { premierCommentaire: commentaire, famille, M, canaux, evt, entree, fiche_hash: M.empreinte, lien: { x: lienSny('x'), facebook: lienSny('facebook') }, pilote: r, dateFait, exceptionFraicheur, annonce, ajout, rappel, anteriorite, priorite, now: compo.now };
 }
 /** Horloge de fraîcheur retenue (F, 11/12), en clair — même libellé dans la proposition X / Facebook et dans celle d'Instagram. */
@@ -593,7 +600,9 @@ export function messagesProposition({ id8, c, comp, ident, expire_at, site, now,
     + (remplace.length ? `🔁 <b>Remplace ${remplace.length > 1 ? 'les propositions' : 'la proposition'} ${remplace.map(esc).join(', ')}</b> (jamais décidée${remplace.length > 1 ? 's' : ''}, refermée${remplace.length > 1 ? 's' : ''} sans décision) — même événement, un seul message pour les réseaux\n` : '')
     + (ident.incertain ? '⚠️ <b>Renvoi</b> — un envoi précédent de cette proposition a été interrompu : si vous l’avez déjà reçue, ce message la remplace (mêmes boutons, une seule décision possible)\n' : '')
     + (c.type === 'new_case' ? 'Nouvelle affaire' : c.sous_type === 'acte' ? `Acte de procédure (événement validé) — statut judiciaire inchangé${comp.evt?.date ? ` (${jourFr(comp.evt.date)})` : ''}` : c.sous_type === 'fiche_temoignage' ? 'Parole d’un parent (mise à jour de fiche approuvée) — statut judiciaire inchangé' : c.sous_type === 'fiche_evolution' ? `Évolution de procédure (mise à jour de fiche approuvée) — statut judiciaire inchangé${comp.evt?.date ? ` (${jourFr(comp.evt.date)})` : ''}` : `Évolution judiciaire : ${esc(c.statut_avant ?? '?')} → ${esc(c.statut_apres)}${comp.evt?.date ? ` (${jourFr(comp.evt.date)})` : ''}`);
-  const reserves = [...new Set([...['facebook', 'x'].flatMap((k) => comp.canaux[k]?.reserves ?? []), ...(ig?.affichage?.reserves ?? [])])];
+  const reserves = [...new Set([...['facebook', 'x'].flatMap((k) => comp.canaux[k]?.reserves ?? []), ...(ig?.affichage?.reserves ?? []),
+    ...(ident.image?.alt ? gardesNoms(ident.image.alt).attention.map((a) => `texte alternatif : ${a}`) : [])])]
+    .sort((a, b) => Number(/nom de personne possible/.test(b)) - Number(/nom de personne possible/.test(a)));   // un nom possible n'est jamais coupé par la limite de 500 caractères
   const bloques = CANAUX_RELAIS.filter((k) => !comp.canaux[k]?.ok && (!ident.complementX || k === 'x')).map((k) => `${NOM_RESEAU[k]} BLOQUÉ : ${esc((comp.canaux[k]?.motifs || []).join(' ; ').slice(0, 300))}`);
   const tete = `📣 <b>RELAIS SOCIAL — proposition</b> (${id8})\n<b>${esc(etablissementPublic(e) ?? 'établissement sans nom public')} — ${esc(e.commune)}</b>\n${evenement}\n`
     + `${ligneAngleActualite(c, ident)}\n`
@@ -630,7 +639,7 @@ export function messagesProposition({ id8, c, comp, ident, expire_at, site, now,
     if (msgs.length <= sans) break;
   }
   // Les réserves sont abrégées en dernier recours (jamais les textes des posts, jamais les contrôles bloquants).
-  return msgs.map((m) => (m.length > 4090 ? m.replace(/\n⚠️ Réserves : [^\n]*/, '\n⚠️ Réserves : voir la fiche et le contrôleur (liste trop longue pour ce message)') : m));
+  return msgs.map((m) => (m.length > 4090 ? m.replace(/\n⚠️ Réserves : [^\n]*/, () => ligneReservesAbregee(reserves, esc)) : m));   // un nom possible reste visible
 }
 /** Un bouton GO par réseau proposé, sur une seule ligne ; pas de bouton « Refuser » : l'absence de GO vaut refus (la proposition expire, rien n'est conservé). */
 export function boutonsProposition(id8, canaux, igId8 = null) {

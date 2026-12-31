@@ -15,6 +15,8 @@ import { hashDossier, urlsDe, MEDIAS_PAYANTS } from './fiche-page.mjs';
 import { RE_NOMBRE_ENFANTS, RE_AGE_ENFANT, RE_AGE_MIS_EN_CAUSE, RE_PROCHE_VICTIME } from './fiche-extraction.mjs';
 import { lienDiffusion, LIMITE_X, LONGUEUR_LIEN_X, STATUTS_DIFFUSABLES, statutDiffusable, rang } from './diffusion-sociale.mjs';
 import { titreEditorial } from './format-abonnement.mjs';
+import { detecterNoms } from './detecteur-noms.mjs';
+import { contexteNoms } from './contexte-noms.mjs';
 
 export const VERSION = 'pilote-social-v4.1';
 export const FAMILLES = Object.freeze(['nouvelle_affaire', 'evolution', 'declaration_association', 'declaration_victime']);
@@ -210,6 +212,22 @@ export const DEROGATIONS_ROLE = Object.freeze(['FR-2026-0149']);
 const RE_PRENOM_INITIALE = /(?<!\p{L})\p{Lu}\p{Ll}+(?:-\p{Lu}\p{Ll}+)*\s+\p{Lu}(?:\.|…)(?!\p{L})/u;
 export const REVUE_FONCTION_UNIQUE = 'fonction unique dans l’établissement (« le directeur », « la directrice »…) : peut désigner la personne — risque d’identification à apprécier (REVUE, n’empêche pas le GO)';
 const RE_SEXE_ENFANT = /\b(?:une|cette|la) enfant\b|\bfillettes?\b|\bpetite fille\b|\bmineure\b/i;
+// Détecteur de noms (30/12/2026, décision d'Adrien) : BLOCAGE seulement au niveau « forte » (civilité + nom, prénom + initiale, Prénom Nom avec un rôle de
+// particulier) ; le niveau « revue » (autre Prénom Nom non exclu, rôle associatif compris) est SIGNALÉ dans la proposition sans bloquer. Jamais la valeur détectée :
+// un motif masqué (« P*** N*** »). Pas une garantie d'anonymisation : nom seul, prénom seul, adresse d'article ne sont pas vus.
+export const PREFIXE_NOM_FORTE = 'nom de personne possible (forte confiance)';
+export const PREFIXE_NOM_REVUE = 'nom de personne possible à vérifier (REVUE, n’empêche pas le GO)';
+export function gardesNoms(texte) {
+  const d = detecterNoms(String(texte ?? '').replace(/https?:\/\/\S+/g, ' '), contexteNoms());
+  const liste = (n) => [...new Set(d.filter((x) => x.niveau === n).map((x) => x.motif))].join(', ');
+  return { bloquants: d.some((x) => x.niveau === 'forte') ? [`${PREFIXE_NOM_FORTE} : ${liste('forte')}`] : [],
+    attention: d.some((x) => x.niveau === 'revue') ? [`${PREFIXE_NOM_REVUE} : ${liste('revue')}`] : [] };
+}
+/** Ligne « Réserves » abrégée d'un message Telegram trop long (31/12) : les alertes de nom possible y restent (≤ 200 car.), le reste renvoie à la fiche. `esc` : échappement HTML de l'appelant. */
+export function ligneReservesAbregee(reserves, esc) {
+  const noms = (reserves || []).filter((r) => /nom de personne possible/.test(r));
+  return `\n⚠️ Réserves : ${noms.length ? `${esc(noms.join(' ; ').slice(0, 200))} ; autres : ` : ''}voir la fiche et le contrôleur (liste trop longue pour ce message)`;
+}
 
 export function gardes(texte, entree) {
   const t = String(texte);
@@ -223,8 +241,10 @@ export function gardes(texte, entree) {
   // D8 (05/12/2026) : le rôle exact de la fiche (« un animateur périscolaire ») n'est plus bloquant — mandat du 01/12 (ETH-01, HUB-02, TXT-08). Les protections
   // effectives restent : nom / prénom + initiale, âge, décompte, parenté (ci-dessus et ci-dessous).
   if (RE_PRENOM_INITIALE.test(t)) bloquants.push('personne désignée par un prénom et une initiale');
+  const noms = gardesNoms(t);
+  bloquants.push(...noms.bloquants);
   if (/\.\.\.|…\s*$/.test(t)) bloquants.push('texte tronqué');
-  const attention = [];
+  const attention = [...noms.attention];
   // V4.1 (S13) puis D8 (05/12/2026, TXT-08) : une fonction UNIQUE (« le directeur de l'école maternelle Goethe ») peut désigner la personne ; elle déclenche une REVUE
   // visible de l'éditeur dans la proposition, sans bloquer le GO. Les fonctions d'institution (« directeur académique des services ») ne sont pas visées.
   if (RE_FONCTION_UNIQUE.test(t)) attention.push(REVUE_FONCTION_UNIQUE);

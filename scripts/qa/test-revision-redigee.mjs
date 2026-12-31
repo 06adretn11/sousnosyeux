@@ -129,5 +129,27 @@ t('message Telegram : révision longue sans ajout ⇒ sous 4096 caractères, cha
   assert.doesNotMatch(msg, /AUCUN MOTIF ÉTABLI/);
 });
 
+console.log('Bloc « Suite » rédigé');
+const SUITE = { titre: 'Aucune décision rapportée', lignes: ['Selon Le Parisien, une audience était annoncée pour le 8 décembre ; son issue n’est pas rapportée par les sources lues.', 'Les personnes mises en cause sont présumées innocentes.'], justification: 'Ligne au futur alors que la date est passée.' };
+const avecSuite = (s) => avec((p) => { p.revision.suite = { ...SUITE, ...s }; });
+t('titre et lignes remplacés, mesures conservées, synthèse et phrase d’état alignées, ligne remplacée montrée avec son motif', () => {
+  const r = composer(avecSuite({})); assert.equal(r.ok, true, r.refus?.join(' | '));
+  const s = r.dossier.situation.suite, mesures = (x) => x.filter((l) => /^Mesure/.test(l));
+  assert.equal(s.titre, SUITE.titre);
+  assert.deepEqual(s.lignes.filter((l) => !/^Mesure/.test(l)), SUITE.lignes);
+  assert.deepEqual(mesures(s.lignes), mesures(R.dossier.situation.suite.lignes));
+  assert.equal(r.dossier.synthese.ouvert, SUITE.lignes.join(' '));
+  assert.deepEqual(r.dossier.etat_actuel.slice(1), SUITE.lignes);
+  assert.ok(r.revision.retirees.some((x) => x.texte === 'La personne mise en cause est présumée innocente.' && /Bloc « Suite » réécrit/.test(x.motif)));
+  assert.deepEqual(r.dossier.situation.decision, R.dossier.situation.decision);
+});
+t('refus : présomption retirée, ligne non attribuée, ligne de mesure, nombre d’enfants, justification absente', () => {
+  refuse(avecSuite({ lignes: [SUITE.lignes[0]] }), /présomption d’innocence ne peut pas/);
+  refuse(avecSuite({ lignes: ['L’audience a eu lieu.', SUITE.lignes[1]] }), /suite, ligne 1/);
+  refuse(avecSuite({ lignes: ['Mesure annoncée, sans confirmation : selon Le Parisien, un audit.', SUITE.lignes[1]] }), /suite, ligne 1/);
+  refuse(avecSuite({ lignes: ['Selon Le Parisien, les faits concernent 12 enfants.', SUITE.lignes[1]] }), /nombre d’enfants/);
+  refuse(avecSuite({ justification: '' }), /suite : justification/);
+});
+
 if (echecs) { console.log(`\n❌ ${echecs} contrôle(s) en échec — révision rédigée`); process.exit(1); }
 console.log('\nRÉVISION RÉDIGÉE OK');

@@ -1,0 +1,27 @@
+---
+// Un lien vers une ancre ouvre le bloc repliable visé (au chargement, au changement de fragment, au second clic sur le même lien).
+// Cible = le <details> lui-même, un élément qui en contient un comme enfant direct, ou un élément placé dans un <details> fermé.
+// Sans JavaScript : l'ancre mène au titre du bloc, qui s'ouvre avec son contrôle natif. Aucune donnée lue ni transmise.
+---
+<script>
+  const ouvrir = () => {
+    let id = '';
+    try { id = decodeURIComponent(location.hash.slice(1)); } catch { return; }
+    const cible = id ? document.getElementById(id) : null;
+    if (!cible) return;
+    const propre = cible instanceof HTMLDetailsElement ? cible : cible.querySelector<HTMLDetailsElement>(':scope > details');
+    if (propre) propre.open = true;
+    // Un parent replié masquait la cible : le navigateur n'a pas pu s'y rendre, on y va après ouverture. Sinon la position native est conservée (retour arrière compris).
+    let masquee = false;
+    for (let d = cible.parentElement?.closest('details') ?? null; d; d = d.parentElement?.closest('details') ?? null) {
+      if (!d.open) { d.open = true; masquee = true; }
+    }
+    if (masquee) cible.scrollIntoView();
+  };
+  ouvrir();
+  window.addEventListener('hashchange', ouvrir);
+  document.addEventListener('click', (e) => {
+    const a = e.target instanceof Element ? e.target.closest<HTMLAnchorElement>('a[href*="#"]') : null;
+    if (a && a.hash && a.hash === location.hash && a.pathname === location.pathname) setTimeout(ouvrir);
+  });
+</script>

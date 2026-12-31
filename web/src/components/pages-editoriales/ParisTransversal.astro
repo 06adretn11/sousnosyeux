@@ -5,6 +5,7 @@
 // Aucun ratio affaires SNY / enquêtes du parquet ; aucun rouge/vert de performance sur les statuts municipaux.
 import AVerifier from './AVerifier.astro';
 import SuivreSNY from './SuivreSNY.astro';
+import OuvrirAncre from '../OuvrirAncre.astro';
 import LienApresPlainte from '../articles/LienApresPlainte.astro';
 import '../../styles/editorial.css';
 import { publiable, lienPage, estParisIntraMuros, arrondissement } from '../../../../scripts/lib/pages-editoriales.mjs';
@@ -247,7 +248,7 @@ const sommaire = [
       <p class="texte">{p.suivi.texte}</p>
       <ol class="suivi">
         {p.suivi.items.map((it: any, n: number) => (
-          <li class={`suivi-item${it.a_verifier ? ' a-verif' : ''}`} data-suivi={it.id}>
+          <li id={it.id} class={`suivi-item ed-ancre${it.a_verifier ? ' a-verif' : ''}`} data-suivi={it.id}>
            <details class="suivi-repli" open={n === 0}>
             <summary>
               <span class="suivi-titre">{it.theme}</span>
@@ -412,6 +413,8 @@ const sommaire = [
     </details>
   )}
 </div>
+
+<OuvrirAncre />
 
 <style>
   .paris-hub .lede { max-width: 780px; }

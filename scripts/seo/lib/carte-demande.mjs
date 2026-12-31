@@ -148,3 +148,66 @@ export function formaterCarte(carte) {
   l.push(`  - Lieux (tirés des fiches publiques) : ${liste(carte.lieux)}`);
   return l;
 }
+
+// ── Ventilation des PAGES par gabarit et des requêtes CONNUES par intention (plan de janvier 2027) ───────────────────────────────────────
+/** Gabarit d'une URL du site. */
+export function gabarit(url) {
+  const p = String(url ?? '').replace(/^https?:\/\/[^/]+/, '').replace(/[?#].*$/, '') || '/';
+  if (p === '/') return 'accueil';
+  if (/^\/affaires\/[^/]+/.test(p)) return 'fiche';
+  if (/^\/territoires(\/|$)/.test(p)) return 'territoire';
+  if (/^\/articles\/[^/]+/.test(p)) return 'article';
+  if (/^\/articles\/?$/.test(p)) return 'comprendre';
+  if (/^\/ressources\//.test(p)) return 'ressource';
+  return 'autre';
+}
+
+/**
+ * Pages de deux fenêtres, par gabarit : présentes dans les deux (comparables), nouvelles, disparues. Une URL nouvelle n'est jamais comptée comme une progression.
+ * Lignes GSC de dimension page.
+ */
+export function ventilerPages(rows, precedentes) {
+  const chemin = (r) => String(r.keys[0]).replace(/[#?].*$/, '');
+  const somme = (rs) => { const m = new Map(); for (const r of rs ?? []) { const x = m.get(chemin(r)) ?? { clics: 0, impressions: 0 }; x.clics += r.clicks; x.impressions += r.impressions; m.set(chemin(r), x); } return m; };
+  const A = somme(rows), B = somme(precedentes), out = new Map();
+  const g = (u) => { const k = gabarit(u); if (!out.has(k)) out.set(k, { gabarit: k, communes: 0, impressions: 0, clics: 0, impressions_avant: 0, clics_avant: 0, nouvelles: 0, impressions_nouvelles: 0, clics_nouvelles: 0, disparues: 0 }); return out.get(k); };
+  for (const [u, a] of A) {
+    const x = g(u), b = B.get(u);
+    if (b) { x.communes++; x.impressions += a.impressions; x.clics += a.clics; x.impressions_avant += b.impressions; x.clics_avant += b.clics; }
+    else { x.nouvelles++; x.impressions_nouvelles += a.impressions; x.clics_nouvelles += a.clics; }
+  }
+  for (const u of B.keys()) if (!A.has(u)) g(u).disparues++;
+  return [...out.values()].sort((a, b) => (b.impressions + b.impressions_nouvelles) - (a.impressions + a.impressions_nouvelles));
+}
+
+/** Intentions, de la plus précise à la plus large : la première reconnue l'emporte. Vocabulaire fixe, mots entiers. */
+export const INTENTIONS = Object.freeze({
+  'préparer un échange': ['questions', 'rendez vous', 'conseil d ecole', 'modele', 'lettre', 'courrier', 'mail', 'reunion'],
+  'agir ou signaler': ['signaler', 'signalement', 'que faire', 'porter plainte', 'alerter', '119', 'comment reagir'],
+  'comprendre la loi ou la procédure': ['loi', 'decret', 'procedure', 'apres une plainte', 'apres plainte', 'mis en examen', 'controle judiciaire', 'classement sans suite', 'definition'],
+  'trouver de l’aide': ['aide', 'association', 'avocat', 'numero', 'contact', 'cellule'],
+});
+
+/** Requêtes connues par intention ; décomptes seulement. */
+export function ventilerIntentions(rows, ref) {
+  const out = new Map();
+  for (const r of rows ?? []) {
+    const q = normaliser(r.keys[0]), k = categoriser(r.keys[0], ref);
+    const i = k.segment === 'marque' ? 'retrouver le site'
+      : Object.entries(INTENTIONS).find(([, ms]) => ms.some((m) => contient(q, m)))?.[0]
+      ?? (k.segment === 'etablissement' ? 'suivre une affaire' : k.segment === 'territoire' ? 'chercher par lieu' : k.segment === 'generique' ? 's’informer sur le thème' : 'non classée');
+    const x = out.get(i) ?? { intention: i, requetes: new Set(), impressions: 0, clics: 0 };
+    x.requetes.add(r.keys[0]); x.impressions += r.impressions; x.clics += r.clicks; out.set(i, x);
+  }
+  return [...out.values()].map((x) => ({ ...x, requetes: x.requetes.size })).sort((a, b) => b.impressions - a.impressions);
+}
+
+/** Lignes Markdown : agrégats seulement. */
+export function formaterVentilation(pages, intentions) {
+  const l = ['- **Pages par gabarit** (28 j vs 28 j précédents ; les URL nouvelles sont comptées à part) :',
+    '  | Gabarit | Pages communes | Impressions (avant) | Clics (avant) | Nouvelles URL | Imp. / clics des nouvelles | Disparues |', '  |---|---|---|---|---|---|---|'];
+  for (const x of pages) l.push('  | ' + [x.gabarit, x.communes, x.impressions + ' (' + x.impressions_avant + ')', x.clics + ' (' + x.clics_avant + ')', x.nouvelles, x.impressions_nouvelles + ' / ' + x.clics_nouvelles, x.disparues].join(' | ') + ' |');
+  l.push('- **Requêtes connues par intention** (28 j ; les requêtes masquées par Google ne sont ni affichées ni estimées) :', '  | Intention | Requêtes | Impressions | Clics |', '  |---|---|---|---|');
+  for (const x of intentions) l.push('  | ' + [x.intention, x.requetes, x.impressions, x.clics].join(' | ') + ' |');
+  return l;
+}

@@ -32,6 +32,11 @@ export const composantDe = (e) => e.composant ?? 'web';
 
 export const ETAPES = [
   {
+    nom: 'Accès directs (ancres du suivi, des cinq questions, des modèles), lien de contexte des fiches parisiennes, suites de la semaine, alertes de relecture',
+    script: 'scripts/qa/test-acces-directs.mjs',
+    bloquant: true,
+  },
+  {
     nom: 'Isolation des composants QA (D10/T3) — un échec social ne bloque pas le web, un échec web ou commun bloque, la porte sociale protège la diffusion',
     script: 'scripts/qa/test-qa-composants.mjs',
     composant: 'commun',
@@ -105,6 +110,11 @@ export const ETAPES = [
   {
     nom: 'Passage d’une échéance sans matière nouvelle — horloge contrôlée : ni « à venir » périmé, ni tenue déduite, une seule sollicitation par version servie',
     script: 'scripts/qa/test-echeance-passee.mjs',
+    bloquant: true,
+  },
+  {
+    nom: 'Péremption des blocs « Situation » et « Suite » (simulation) — 24 cas qualifiés figés + cas indépendants : contradiction, synthèse dépassée, date insuffisante, identité incertaine, complément',
+    script: 'scripts/qa/test-peremption-resume.mjs',
     bloquant: true,
   },
   {
@@ -225,6 +235,12 @@ export const ETAPES = [
   {
     nom: 'Une relecture enrichit les acquis, elle ne les remplace pas — fusion avec la version approuvée, diff sans faux retrait, message de mise à jour, empreinte et clic, faits territoriaux (6 cas réels rejoués)',
     script: 'scripts/qa/test-acquis.mjs',
+    bloquant: true,
+  },
+  {
+    nom: 'Détecteur de noms (30/12) — fiche : point MAJEUR NOM_POSSIBLE non bloquant, visible dans un message long ; social : blocage au seul niveau « forte » (textes, légende, visuel, texte alternatif, premier commentaire), « revue » signalé ; jamais la valeur détectée (noms inventés) — PAS une garantie exhaustive',
+    script: 'scripts/qa/test-detecteur-noms.mjs',
+    composant: 'commun',
     bloquant: true,
   },
   {

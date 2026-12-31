@@ -168,7 +168,7 @@
       {
         "date": "2026-12-17",
         "niveau": "Décidé",
-        "texte": "Cadre national : le Sénat adopte définitivement la loi relative à la protection des enfants. Non promulguée au 19 décembre ; ses dispositions sur le contrôle des antécédents s’appliqueront par décret, au plus tard le 1er septembre 2028.",
+        "texte": "Cadre national : le Sénat adopte définitivement la loi relative à la protection des enfants. Au 31 décembre, elle n’est pas promulguée : le Conseil constitutionnel a été saisi le 28 décembre par au moins soixante députés. Ses dispositions sur le contrôle des antécédents s’appliqueront par décret, au plus tard le 1er septembre 2028.",
         "sources": [
           {
             "media": "Sénat — la loi en clair",
@@ -320,7 +320,7 @@
           ],
           "complements": [
             {
-              "texte": "Cadre national, distinct des mesures municipales : la loi adoptée le 17 décembre prévoit que le contrôle des incapacités est assuré avant l’exercice d’une activité auprès de mineurs « et au minimum une fois par an », au moyen d’une attestation. La liste des activités concernées sera fixée par décret en Conseil d’État ; application au plus tard le 1er septembre 2028. Non promulguée au 19 décembre.",
+              "texte": "Cadre national, distinct des mesures municipales : la loi adoptée le 17 décembre prévoit que le contrôle des incapacités est assuré avant l’exercice d’une activité auprès de mineurs « et au minimum une fois par an », au moyen d’une attestation. La liste des activités concernées sera fixée par décret en Conseil d’État ; application au plus tard le 1er septembre 2028. Non promulguée au 31 décembre : le Conseil constitutionnel a été saisi le 28 décembre.",
               "sources": [
                 {
                   "media": "Sénat — texte définitif",
@@ -331,6 +331,10 @@
                   "media": "Sénat — la loi en clair",
                   "publie_le": "2026-12-17",
                   "url": "https://www.senat.fr/travaux-parlementaires/textes-legislatifs/la-loi-en-clair/projet-de-loi-relatif-a-la-protection-des-enfants.html"
+                },
+                {
+                  "media": "Sénat — dossier législatif",
+                  "url": "https://www.senat.fr/dossier-legislatif/pjl25-911.html"
                 }
               ]
             }
@@ -388,12 +392,16 @@
           ],
           "complements": [
             {
-              "texte": "Cadre national : la loi adoptée le 17 décembre prévoit que les parents des enfants accueillis sur le temps périscolaire sont informés de l’identité et de la fonction des personnes employées ou intervenant dans ces activités (nouvel article L. 551-3 du code de l’éducation). Non promulguée au 19 décembre.",
+              "texte": "Cadre national : la loi adoptée le 17 décembre prévoit que les parents des enfants accueillis sur le temps périscolaire sont informés de l’identité et de la fonction des personnes employées ou intervenant dans ces activités (nouvel article L. 551-3 du code de l’éducation). Non promulguée au 31 décembre : le Conseil constitutionnel a été saisi le 28 décembre.",
               "sources": [
                 {
                   "media": "Sénat — texte définitif",
                   "publie_le": "2026-12-17",
                   "url": "https://www.senat.fr/petite-loi-ameli/2026-2027/234.html"
+                },
+                {
+                  "media": "Sénat — dossier législatif",
+                  "url": "https://www.senat.fr/dossier-legislatif/pjl25-911.html"
                 }
               ]
             }
@@ -627,12 +635,16 @@
               ]
             },
             {
-              "texte": "Cadre national : la loi adoptée le 17 décembre prévoit que les organisateurs du périscolaire transmettent au préfet les sanctions prises contre leur personnel pour des faits de violences sur des enfants. Non promulguée au 19 décembre.",
+              "texte": "Cadre national : la loi adoptée le 17 décembre prévoit que les organisateurs du périscolaire transmettent au préfet les sanctions prises contre leur personnel pour des faits de violences sur des enfants. Non promulguée au 31 décembre : le Conseil constitutionnel a été saisi le 28 décembre.",
               "sources": [
                 {
                   "media": "Sénat — texte définitif",
                   "publie_le": "2026-12-17",
                   "url": "https://www.senat.fr/petite-loi-ameli/2026-2027/234.html"
+                },
+                {
+                  "media": "Sénat — dossier législatif",
+                  "url": "https://www.senat.fr/dossier-legislatif/pjl25-911.html"
                 }
               ]
             }
@@ -1347,7 +1359,7 @@
           {
             "date": "2026-12-17",
             "nature": "decision",
-            "texte": "Adoption définitive du projet de loi relatif à la protection des enfants. Non promulgué au 19 décembre : une décision adoptée n’est pas encore une mesure appliquée. Le contrôle des antécédents s’appliquera par décret, au plus tard le 1er septembre 2028.",
+            "texte": "Adoption définitive du projet de loi relatif à la protection des enfants. Non promulgué au 31 décembre, le Conseil constitutionnel ayant été saisi le 28 décembre par au moins soixante députés : une décision adoptée n’est pas encore une mesure appliquée. Le contrôle des antécédents s’appliquera par décret, au plus tard le 1er septembre 2028.",
             "sources": [
               {
                 "media": "Sénat — la loi en clair",
@@ -1485,7 +1497,7 @@
       },
       {
         "date": "2026-12-17",
-        "texte": "Le Parlement adopte définitivement la loi relative à la protection des enfants (non promulguée au 19 décembre). Elle prévoit notamment un contrôle des antécédents avant toute activité auprès de mineurs puis au minimum une fois par an, mis en place par décret secteur par secteur, au plus tard le 1er septembre 2028 (article 13). Elle prévoit aussi l’information des parents sur l’identité et la fonction des intervenants du périscolaire, y compris pour certains accueils organisés par ou pour une collectivité à destination des élèves hors temps scolaire, vacances comprises (article 47) ; cet article ne fixe pas de date d’application propre.",
+        "texte": "Le Parlement adopte définitivement la loi relative à la protection des enfants (non promulguée au 31 décembre, le Conseil constitutionnel ayant été saisi le 28 décembre). Elle prévoit notamment un contrôle des antécédents avant toute activité auprès de mineurs puis au minimum une fois par an, mis en place par décret secteur par secteur, au plus tard le 1er septembre 2028 (article 13). Elle prévoit aussi l’information des parents sur l’identité et la fonction des intervenants du périscolaire, y compris pour certains accueils organisés par ou pour une collectivité à destination des élèves hors temps scolaire, vacances comprises (article 47) ; cet article ne fixe pas de date d’application propre.",
         "lien": {
           "href": "#suivi",
           "t": "Ce que deviennent les propositions"
@@ -1500,6 +1512,10 @@
             "media": "Sénat — texte définitif",
             "publie_le": "2026-12-17",
             "url": "https://www.senat.fr/petite-loi-ameli/2026-2027/234.html"
+          },
+          {
+            "media": "Sénat — dossier législatif",
+            "url": "https://www.senat.fr/dossier-legislatif/pjl25-911.html"
           }
         ]
       },
@@ -1579,7 +1595,7 @@
             ]
           }
         ],
-        "reste": "Promulgation de la loi. Décret fixant la liste des activités concernées (les animateurs périscolaires n’y sont pas nommés) et les autorités de contrôle. Application échelonnée, au plus tard le 1er septembre 2028. La vérification avant chaque période de vacances, recommandée par le Sénat, ne figure pas dans le texte lu."
+        "reste": "Décision du Conseil constitutionnel, saisi le 28 décembre, puis promulgation de la loi. Décret fixant la liste des activités concernées (les animateurs périscolaires n’y sont pas nommés) et les autorités de contrôle. Application échelonnée, au plus tard le 1er septembre 2028. La vérification avant chaque période de vacances, recommandée par le Sénat, ne figure pas dans le texte lu."
       },
       {
         "id": "fichier",
@@ -1860,6 +1876,10 @@
     ]
   },
   "journal": [
+    {
+      "date": "2026-12-31",
+      "texte": "État de la loi relative à la protection des enfants actualisé : non promulguée, Conseil constitutionnel saisi le 28 décembre (Sénat, dossier législatif). Le reste de la page n’a pas été revérifié à cette date."
+    },
     {
       "date": "2026-12-19",
       "texte": "Loi relative à la protection des enfants (adoptée le 17/12) et budget 2027 de la Ville (adopté le 15/12) intégrés ; nouvelle section « Des propositions aux suites » ; portraits de SOS Périscolaire et de l’OSE enrichis ; affirmations reposant sur des articles payants retirées ; terminologie du Sénat corrigée (mission d’information, rapporteure Agnès Evren) ; affaires regroupées selon le rôle de la personne mise en cause."

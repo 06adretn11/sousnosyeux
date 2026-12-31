@@ -13,7 +13,9 @@ import { moisFr } from './evenement-institutionnel.mjs';
 import { stadeCite, alertesSituation } from './stade-judiciaire.mjs';
 import { comparerEtablissements } from './rapprochement-garde.mjs';
 import { diffCourt } from './hub-maj.mjs';
-import { parImportance, estCritique } from './fiche-page.mjs';
+import { parImportance, estCritique, POINTS_CRITIQUES } from './fiche-page.mjs';
+import { pointNomsDossier } from './contexte-noms.mjs';
+import { CODE_NOM_POSSIBLE } from './detecteur-noms.mjs';
 const esc = (s) => String(s ?? '').replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[c]);
 const cut = (s, n) => (s.length > n ? s.slice(0, n - 1) + '…' : s);
 /** Coupe à une limite de MOTS (jamais « … le 9 novemb ») : pour les réserves et avertissements, dont la fin porte souvent ce qui est contesté. */
@@ -256,10 +258,13 @@ export function messagePublication(p) {
 // (generer-fiche, enrichir-fiche, script ponctuel, fichier retouché), et réuni à ceux de la génération. Il est listé EN PREMIER et n'est jamais retiré par
 // la réduction de longueur : c'est le seul signal d'une contradiction qui n'est plus bloquante.
 // Même traitement pour TOUT point critique de la génération (liste POINTS_CRITIQUES de lib/fiche-page : SITUATION_CONTRADICTOIRE, puis NOM_POSSIBLE avec la PR 295).
-// PR 295 : pour recalculer aussi NOM_POSSIBLE au rendu (producteur qui ne l'aurait pas calculé), l'ajouter à `recalc` ci-dessous, à côté d'alertesSituation.
+// PR 295 : NOM_POSSIBLE est lui aussi RECALCULÉ au rendu sur le dossier soumis (producteur qui ne l'aurait pas calculé, ou avec une version antérieure du détecteur) ;
+// le recalcul remplace alors celui de la génération (un seul point de noms, jamais deux).
+const EST_NOM = (a) => a?.code === CODE_NOM_POSSIBLE || POINTS_CRITIQUES.NOM_POSSIBLE.test(a?.texte || '');
 function pointsCritiques(x) {
-  const recalc = x.dossier ? alertesSituation(x.dossier, { statut: x.statut_judiciaire }) : [];
-  const deGeneration = (x.generation?.attention || []).filter(estCritique).filter((a) => !recalc.some((r) => r.texte.slice(0, 300) === String(a.texte).slice(0, 300)));
+  const recalc = x.dossier ? [...alertesSituation(x.dossier, { statut: x.statut_judiciaire }), ...[pointNomsDossier(x.dossier)].filter(Boolean)] : [];
+  const deGeneration = (x.generation?.attention || []).filter(estCritique).filter((a) => !recalc.some((r) => r.texte.slice(0, 300) === String(a.texte).slice(0, 300)))
+    .filter((a) => !(EST_NOM(a) && recalc.some(EST_NOM)));
   return [...recalc, ...deGeneration];
 }
 

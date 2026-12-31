@@ -15,7 +15,7 @@ import { decoderCallback } from '../lib/telegram-clics.mjs';
 import { DATA_RE } from '../../workers/telegram-webhook/worker.mjs';
 import { executerCycle, enregistrerDecision, verifierActivation, decouperInstructions, instructionDestructrice, suivreEtRetirer, boutonsProposition, ACTIONS_SOCIALES, CANAUX_RELAIS, sha256 } from '../lib/relais-social.mjs';
 import { composerInstagram, proposerInstagram, publierInstagram, confirmerInstagram, cycleInstagram, controlerImageDistante, apresPointDepart, verifierActivationInstagram, cleEvenementDe,
-  boutonsInstagram, messagePropositionInstagram, LIMITE_LEGENDE } from '../lib/relais-instagram.mjs';
+  boutonsInstagram, messagePropositionInstagram, LIMITE_LEGENDE, recontroleVisuel } from '../lib/relais-instagram.mjs';
 import { specVisuel, verifierVisuel, htmlVisuel, pngDimensions, empreinteImage, LARGEUR, HAUTEUR, GABARIT_VISUEL } from '../lib/instagram-visuel.mjs';
 import { mediaGithub, shaBlobGit, urlMedia, BRANCHE_MEDIA } from '../lib/media-github.mjs';
 
@@ -652,6 +652,31 @@ console.log('\nL. Changement de gabarit ig-v1 → sny-v2 (fusion PR 260) : compo
     const w = await base(); await expirer(w, 0, T(1)); const tard = new Date(now.getTime() + 8 * 24 * H); await passe(w, tard); await passe(w, new Date(tard.getTime() + 6e4));
     verifie('L7. ig-v1 expirée dont la source dépasse 7 jours : 1er passage et suivants → silence, jamais reproposée', igProps(w).length === 1 && w.creations() === 0 && (w.journal || []).some((l) => /SILENCE/.test(l) && /7 jours|récen|fraîch/i.test(l)), etat(w) + ' ' + (w.journal || []).filter((l) => /SILENCE/.test(l)).slice(-1));
   }
+}
+
+// =====================================================================
+console.log('\nN. Détecteur de noms (31/12) : un GO déjà donné est RECONTRÔLÉ par gardes() sur le contenu qui serait publié — noms inventés');
+// =====================================================================
+{
+  // Mutation : la fiche approuvée porte désormais un nom à forte confiance (« M. Vardoulec », inventé) ; empreinte approuvée et fiche servie cohérentes avec elle.
+  // (chaque phrase attribuée « Selon Média, … » devient « Selon Média, M. Vardoulec, … » : le composeur ne peut plus l'éviter)
+  const injecte = (o) => (typeof o === 'string' ? o.replace(/^([^,]{3,80}), /, '$1, M. Vardoulec, ') : Array.isArray(o) ? o.map(injecte) : o && typeof o === 'object' ? Object.fromEntries(Object.entries(o).map(([k, v]) => [k, /url|hash|date|publie_le/.test(k) ? v : injecte(v)])) : o);
+  const avecNom = (cp) => { const f = dossierFiche(NOUVELLE.id); const d = { ...f, d: injecte(f.d) }; const avant = cp.dossierFiche; cp.dossierFiche = (id) => (id === NOUVELLE.id ? d : avant(id)); cp.ev.fiches_approuvees[NOUVELLE.id] = { ...cp.ev.fiches_approuvees[NOUVELLE.id], hash: hashDossier(d.d) }; };
+  const w = prepare(); await executerCycle(deps(w, now)); if (!igProps(w).length) await cycleInstagram(deps(w, now));
+  const px = w.props.find((x) => !x.event_key.includes('#instagram:'));
+  const okXF = px && (await enregistrerDecision({ port: w.port, action: 'XF', cle: px.proposal_id.slice(0, 8), now, actif: true })).issue === 'enregistree';
+  const okI = igProps(w).length === 1 && (await decisionIG(w, 'I', 0, now)).issue === 'enregistree';
+  const muteVerifiee = JSON.stringify(injecte(dossierFiche(NOUVELLE.id).d)).includes('Vardoulec');
+  await executerCycle(deps(w, new Date(now.getTime() + 6e4), { compoMod: avecNom }));
+  await cycleInstagram(deps(w, new Date(now.getTime() + 6e4), { compoMod: avecNom }));
+  const rx = w.props.find((x) => x.proposal_id === px?.proposal_id)?.resolution ?? '', ri = igProps(w)[0]?.resolution ?? '';
+  // Publier exige un texte RECOMPOSÉ qui passe gardes() (détecteur compris) ET identique au texte validé : un nom ne peut donc partir ni par le texte enregistré, ni par la recomposition.
+  verifie('N1. GO X+Facebook et GO Instagram donnés, puis la matière porte un nom « forte » : au passage suivant, aucun post (Buffer jamais appelé), les deux GO refermés « bloque » par le détecteur (motif masqué), aucune valeur dans les messages',
+    okXF && okI && muteVerifiee && w.creations() === 0 && /^bloque.*nom de personne possible/.test(rx) && /^bloque.*nom de personne possible/.test(ri) && !w.telegram.some((m) => /Vardoulec/.test(m.alerte ?? m.texte ?? '')), `${rx} | ${ri} | créations ${w.creations()}`);
+  console.log(`     (résolutions observées : X/Facebook « ${rx.slice(0, 140)} » ; Instagram « ${ri.slice(0, 140)} »)`);
+  // Texte alternatif ENREGISTRÉ (celui qui part chez Buffer) : recontrôlé tel quel, même pour une proposition antérieure à la fusion.
+  const r = await recontroleVisuel({ c: {}, compo: {}, stock: { url: 'https://exemple.test/a.png', sha256: 'a', spec_hash: 'b', alt: 'Carte Sous nos yeux — Nouvelle affaire. Ville-Test : selon Média A, M. Vardoulec a été mis en examen.' }, imageDeps: null });
+  verifie('N2. texte alternatif enregistré portant un nom « forte » → GO bloqué avant toute recomposition, motif masqué', /^bloque: texte alternatif validé : nom de personne possible \(forte confiance\) : M\. V\*\*\*/.test(r.motif ?? '') && !/Vardoulec/.test(r.motif), r.motif);
 }
 
 console.log(ko ? `\n❌ ${ko} vérification(s) en échec` : '\n✅ relais Instagram : toutes les vérifications passent');
