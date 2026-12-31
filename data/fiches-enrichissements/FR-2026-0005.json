@@ -1,17 +1,79 @@
 {
   "case_id": "FR-2026-0005",
   "base_hash": "8c6c1329726519ea",
-  "redige_le": "2026-12-30",
-  "motif": "Typage : l’étape du 24/11/2026 rapporte une remise en liberté (décision de justice), pas une mise en examen. Ajouts attribués : sommation interpellative du 13/11 et réponse de la Ville (franceinfo avec AFP, 14/11, source rattachée par GO-044), compte rendu de l’enquête de l’IGVP et plannings erronés (même article), communiqué de l’avocat de la famille plaignante (BFMTV, 15/04). Statut judiciaire inchangé.",
+  "redige_le": "2026-12-31",
+  "motif": "Deux animateurs distincts sont mis en examen dans ce dossier (Le Figaro et TF1 Info, 24/12/2026, lus en entier) ; la fiche les confondait. Le premier a été remis en liberté le 24/11 ; pour le second, la chambre de l'instruction a confirmé la remise en liberté le 24/12. L'étape du 24/11 rapporte une remise en liberté, pas une mise en examen. Ajouts attribués déjà préparés : sommation du 13/11 et réponse de la Ville, enquête de l'IGVP (franceinfo, 14/11), communiqué (BFMTV, 15/04). Statut de la carte inchangé.",
   "revision": {
+    "retirer_etapes": [
+      {
+        "index": 0,
+        "texte_avant": "Selon 20 Minutes, le fils de l'animateur, aujourd'hui majeur, avait porté plainte contre lui en mars 2024 pour des violences, des agressions sexuelles et une tentative de viol qu'il dit avoir subies dans son enfance.",
+        "justification": "Élément relevant de la sphère familiale, sans lien avec l'établissement ni avec les faits suivis par cette fiche : il n'est pas restitué publiquement."
+      },
+      {
+        "index": 31,
+        "texte_avant": "Selon 20 Minutes, l'animateur mis en cause, qui a travaillé à l'école Saint-Dominique, a quitté la détention provisoire et est désormais sous bracelet électronique.",
+        "justification": "Répète la remise en liberté du 24 novembre, déjà datée à l'étape précédente."
+      }
+    ],
     "remplacer_etapes": [
+      {
+        "index": 4,
+        "texte_avant": "Selon Le Journal du Dimanche, l'animateur n'a été ni suspendu, ni signalé au parquet, ni visé par une enquête administrative ; après un simple recadrage, la Ville de Paris a décidé de le déplacer, le 15 décembre, vers l'école Volontaires, dans le 15e arrondissement.",
+        "etape": {
+          "date": "2025-12-15",
+          "type": "mesure_collectivite",
+          "texte": "Selon Le Journal du Dimanche, un animateur de l'école Saint-Dominique, qui a ensuite exercé à l'école Volontaires (15e arrondissement), n'a été ni suspendu, ni signalé au parquet, ni visé par une enquête administrative ; après un simple recadrage, la Ville de Paris a décidé de le déplacer le 15 décembre 2025.",
+          "acteur": "Ville de Paris",
+          "source": {
+            "url": "https://www.lejdd.fr/Societe/scandale-du-periscolaire-nouvelle-plainte-contre-des-responsables-parisiens-185787",
+            "acces": "libre",
+            "media": "Le Journal du Dimanche",
+            "publie_le": "2026-10-11"
+          },
+          "date_nature": "evenement",
+          "sources_complementaires": [
+            {
+              "url": "https://www.bfmtv.com/police-justice/periscolaire-parisien-des-parents-portent-plainte-contre-cash-investigation-pour-non-denonciation-de-mauvais-traitements_AN-202604150598.html",
+              "acces": "libre",
+              "media": "BFMTV",
+              "publie_le": "2026-04-15"
+            },
+            {
+              "url": "https://commons-media.fr/local/violences-dans-le-periscolaire-a-paris-neuf-animateurs-suspendus-apres-une-enquete-en-camera-cachee-cash-investigation-enquetes-administratives-et-judiciaires-en-cours-audits-demandes-a-la-caspe/",
+              "acces": "libre",
+              "media": "Commons Média",
+              "publie_le": "2026-02-01"
+            },
+            {
+              "url": "https://www.sudouest.fr/ile-de-france/paris/periscolaire-a-paris-plainte-contre-cash-investigation-pour-non-denonciation-d-agressions-28698788.php",
+              "acces": "libre",
+              "media": "Sud Ouest",
+              "publie_le": "2026-04-15"
+            },
+            {
+              "url": "https://www.cnews.fr/france/2026-02-16/paris-neuf-animateurs-dune-ecole-maternelle-suspendus-pour-violences-physiques-et",
+              "acces": "libre",
+              "media": "CNEWS",
+              "publie_le": "2026-02-16"
+            },
+            {
+              "url": "https://www.ici.fr/ile-de-france/paris-75/paris/periscolaire-a-paris-de-nouvelles-familles-portent-plainte-dans-le-cadre-de-l-enquete-sur-les-violences-sexuelles-9444315",
+              "acces": "libre",
+              "media": "ici",
+              "publie_le": "2026-10-11"
+            }
+          ]
+        },
+        "justification": "« L'animateur » laissait croire à une seule personne dans tout le dossier. Celui qui a exercé à Volontaires n'est pas celui qui a été remis en liberté en novembre 2026."
+      },
       {
         "index": 30,
         "texte_avant": "Selon Actu.fr, sept mois après sa mise en examen pour agressions sexuelles et exhibition sexuelle sur des enfants, un animateur du périscolaire parisien a été remis en liberté sous bracelet électronique le mardi 24 novembre par la justice.",
         "etape": {
           "date": "2026-11-24",
           "type": "decision",
-          "texte": "Selon Actu.fr, sept mois après sa mise en examen pour agressions sexuelles et exhibition sexuelle sur des enfants, un animateur du périscolaire parisien a été remis en liberté sous bracelet électronique le mardi 24 novembre par la justice.",
+          "texte": "Selon Actu.fr, un premier animateur, mis en examen pour agressions sexuelles et exhibition sexuelle sur des enfants, a été remis en liberté sous bracelet électronique le mardi 24 novembre 2026.",
           "acteur": "justice",
           "source": {
             "url": "https://actu.fr/ile-de-france/paris_75056/violences-dans-le-periscolaire-a-paris-un-animateur-poursuivi-pour-agressions-sexuelles-remis-en-liberte_65102081.html",
@@ -47,9 +109,48 @@
             }
           ]
         },
-        "justification": "Le texte approuvé (Actu.fr) dit « sept mois après sa mise en examen … a été remis en liberté sous bracelet électronique le mardi 24 novembre par la justice » : l’acte daté du 24/11 est la remise en liberté. Le modèle n’a pas de type « remise en liberté » ; « decision » est le type admis le plus proche (même type que l’étape de la chambre de l’instruction). Texte, date, source et statut inchangés."
+        "justification": "L'acte daté du 24 novembre est une remise en liberté, pas une mise en examen. La durée approximative citée par l'article est retirée : aucune date de mise en examen n'en est déduite."
+      },
+      {
+        "index": 32,
+        "texte_avant": "Selon 20 Minutes, la chambre de l'instruction de la cour d'appel de Paris a confirmé la décision de la juge d'instruction plaçant l'animateur sous contrôle judiciaire, alors que le parquet avait fait appel.",
+        "etape": {
+          "date": "2026-11",
+          "type": "decision",
+          "texte": "Selon 20 Minutes, la chambre de l'instruction de la cour d'appel de Paris a confirmé la décision de la juge d'instruction plaçant ce premier animateur sous contrôle judiciaire, alors que le parquet avait fait appel.",
+          "acteur": "chambre de l'instruction de la cour d'appel de Paris",
+          "source": {
+            "url": "https://www.20minutes.fr/justice/4265801-20261125-periscolaire-paris-animateur-poursuivi-agressions-sexuelles-remis-liberte-sous-bracelet-electronique",
+            "acces": "libre",
+            "media": "20 Minutes",
+            "publie_le": "2026-11-25"
+          },
+          "date_nature": "approximative",
+          "sources_complementaires": [
+            {
+              "url": "https://actu.fr/ile-de-france/paris_75056/violences-dans-le-periscolaire-a-paris-un-animateur-poursuivi-pour-agressions-sexuelles-remis-en-liberte_65102081.html",
+              "acces": "libre",
+              "media": "Actu.fr",
+              "publie_le": "2026-11-25"
+            }
+          ]
+        },
+        "justification": "Précise laquelle des deux personnes mises en examen est concernée."
       }
-    ]
+    ],
+    "faits": {
+      "texte": "Selon franceinfo, l’enquête judiciaire concerne un service périscolaire qui accueille des enfants des écoles Saint-Dominique, Rapp et La Rochefoucauld (Paris 7e). Selon CNEWS, neuf agents du périscolaire de l’école Saint-Dominique ont été suspendus à titre conservatoire.",
+      "justification": "Faits conservés tels qu’approuvés ; seule la situation judiciaire change."
+    },
+    "suite": {
+      "titre": "Aucun jugement rapporté",
+      "meta": "dans les sources lues au 31 décembre 2026",
+      "lignes": [
+        "Selon Le Figaro et TF1 Info, le second animateur a aussi exercé à l'école Volontaires (Paris 15e), affaire suivie dans une fiche distincte.",
+        "Les deux animateurs sont présumés innocents."
+      ],
+      "justification": "La ligne précédente parlait de « l'animateur » alors que deux personnes sont mises en examen."
+    }
   },
   "deroule_presse": [
     {
@@ -103,6 +204,37 @@
         "media": "BFMTV",
         "publie_le": "2026-04-15"
       }
+    },
+    {
+      "date": "2026-12-24",
+      "date_nature": "evenement",
+      "type": "decision",
+      "acteur": "chambre de l'instruction de la cour d'appel de Paris",
+      "texte": "Selon Le Figaro et TF1 Info, avec l'AFP, la chambre de l'instruction de la cour d'appel de Paris a confirmé le jeudi 24 décembre 2026 l'ordonnance de remise en liberté du second animateur mis en examen, avec assignation à résidence sous surveillance électronique. Le parquet avait fait appel le 16 décembre. Cet animateur a exercé surtout à l'école Saint-Dominique, et aussi à l'école Volontaires.",
+      "source": {
+        "media": "Le Figaro",
+        "url": "https://www.lefigaro.fr/actualite-france/periscolaire-parisien-un-animateur-poursuivi-pour-viol-sur-mineur-remis-en-liberte-sous-bracelet-20261224",
+        "acces": "libre",
+        "publie_le": "2026-12-24"
+      },
+      "sources_complementaires": [
+        {
+          "media": "TF1 Info",
+          "url": "https://www.tf1info.fr/justice-faits-divers/scandale-du-periscolaire-a-paris-un-animateur-poursuivi-pour-viol-remis-en-liberte-sous-bracelet-electronique-2484681.html",
+          "acces": "libre",
+          "publie_le": "2026-12-24"
+        }
+      ]
     }
-  ]
+  ],
+  "inconnues": [
+    "Aucun jugement sur le fond n'est rapporté par les sources lues au 31 décembre 2026 : la suite de la procédure est inconnue."
+  ],
+  "etat": {
+    "statut_affiche": "mise en examen",
+    "titre": "Deux animateurs mis en examen",
+    "meta": "22 mai 2026 · remises en liberté rapportées les 24 novembre et 24 décembre",
+    "cat": "blue",
+    "texte": "Selon le parquet de Paris, cité par franceinfo, deux animateurs ont été mis en examen et placés en détention provisoire le 22 mai 2026. Selon Actu.fr, le premier a été remis en liberté sous bracelet électronique le 24 novembre. Selon Le Figaro et TF1 Info, la chambre de l'instruction a confirmé le 24 décembre l'ordonnance de remise en liberté du second, avec assignation à résidence sous surveillance électronique. Tous deux restent mis en examen et sont présumés innocents."
+  }
 }
