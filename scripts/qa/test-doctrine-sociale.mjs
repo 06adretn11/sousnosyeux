@@ -143,6 +143,11 @@ const compo0146 = (now) => ({ cases, ev, redirections, wording, dossierFiche, si
   const sans = composerEvenement(cand0146(), compo0146(now));
   verifie('10 bis même cas SANS horodatage fiable de mise en ligne → attente explicable (motif dit), aucun horodatage inventé, motif de la source conservé',
     !ok(sans) && classerMotifs(motifsDe(sans)) === 'attente' && motifsDe(sans).some((m) => /information non récente/.test(m)), JSON.stringify(motifsDe(sans)));
+  // Doctrine « un événement, une fenêtre » (31/12), drapeau ACTIF : une affaire RÉELLEMENT ancienne à sa première mise en ligne (source du 11/11, en ligne le 29/11)
+  // garde sa fenêtre « ajoutée sur Sous nos yeux » — la fenêtre figée ne retire rien à une affaire ancienne nouvellement publiée.
+  const actif = composerEvenement(cand0146({ premiere_mise_en_ligne_at: new Date(now.getTime() - 2 * J) }), { ...compo0146(now), unEvenement: true });
+  verifie('10 ter drapeau actif — affaire ancienne nouvellement publiée : même proposition « ajoutée sur Sous nos yeux » (aucune perte de la première fenêtre)',
+    actif.canaux.facebook?.ok && !!actif.ajout && !actif.fenetreFigee && actif.canaux.facebook.texte === fb?.texte, JSON.stringify([actif.canaux.facebook?.motifs, !!actif.ajout]));
 }
 {
   const now = new Date('2026-12-01T12:00:00Z');
