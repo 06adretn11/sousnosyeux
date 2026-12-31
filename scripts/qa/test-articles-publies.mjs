@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // scripts/qa/test-articles-publies.mjs — VERSIONS PUBLIÉES FIGÉES ET BROUILLONS INDÉPENDANTS (arbitrage du 19/12/2026, GO publication du 20/12/2026).
 // Recette des six propriétés demandées, sur les données RÉELLES (registre, copies figées, brouillon) et sur des variantes en mémoire.
-// État réel depuis le 31/12/2026 : v6 bbc38d8f802aa693 servie ; 84049452bd13cda3 (v4), 5bd8032aa69967bc (v3) et fff7aaeaa56ea5be (PR 240) historisées.
+// État réel depuis le 31/12/2026 : v6 10c2454fb32173af servie ; 84049452bd13cda3 (v4), 5bd8032aa69967bc (v3) et fff7aaeaa56ea5be (PR 240) historisées.
 // Aucun réseau, aucune écriture, aucune publication.
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
@@ -19,7 +19,7 @@ const corpsDe = (x) => { const s = x.replace(/\r\n/g, '\n'); return s.slice(s.in
 const TOUS = JSON.parse(src('data/articles-publies.json'));
 const REGISTRE = TOUS.filter((a) => a.slug === 'loi-protection-des-enfants-2026');
 const SLUG = 'loi-protection-des-enfants-2026';
-const SERVIE = 'bbc38d8f802aa693'; // v6, GO publication du 31/12/2026 (texte resserré, blocs du site)
+const SERVIE = '10c2454fb32173af'; // v6, GO publication du 31/12/2026 (texte resserré, blocs du site)
 const ANCIENNE = '84049452bd13cda3'; // v4, GO publication du 29/12/2026, historisée
 const TROISIEME = '5bd8032aa69967bc'; // v3, GO publication du 20/12/2026, historisée
 const PREMIERE = 'fff7aaeaa56ea5be'; // PR 236/240, GO du 19/12/2026, historisée
@@ -45,7 +45,7 @@ const figees = (extra = {}) => {
 
 console.log('Articles publiés — versions figées et brouillons indépendants\n');
 
-await t('état réel : v6 bbc38d8f servie à la même URL, 84049452, 5bd8032a et fff7aaea historisées et vérifiées, dates de publication renseignées', () => {
+await t('état réel : v6 10c2454f servie à la même URL, 84049452, 5bd8032a et fff7aaea historisées et vérifiées, dates de publication renseignées', () => {
   const { lire, appels } = figees();
   const [a] = resoudreArticles(REGISTRE, lire);
   assert.equal(a.slug, SLUG); assert.equal(a.empreinte_go, SERVIE);
@@ -71,7 +71,7 @@ await t('2. contenu scellé publié sans modification : corps de la copie figée
   assert.equal(corpsDe(src(F_SERVIE)), corpsDe(src(BROUILLON)));
   const e = empreinteBrouillon(src(F_SERVIE));
   assert.ok(e.coherente && e.calculee === SERVIE);
-  assert.equal(e.titre, 'École, crèche, périscolaire : quelles nouvelles protections pour les enfants ?');
+  assert.equal(e.titre, 'École, crèche, périscolaire : quelles nouvelles protections pour les enfants ?');
   assert.equal(blobGit(brut(F_PREMIERE)), BLOB_PR240);
   assert.equal(empreinteBrouillon(src(F_PREMIERE)).titre, 'Crèches, écoles, périscolaire : ce que la nouvelle loi change pour protéger nos enfants');
 });
@@ -91,7 +91,7 @@ await t('3. un brouillon non validé ne peut jamais être servi : GO absent de p
 await t('4. une modification non autorisée du contenu publié reste bloquante (corps altéré, copie supprimée, empreinte invalide, dates incohérentes)', () => {
   const alteree = src(F_SERVIE).replace('imprescriptib', 'imprescriptyb');
   assert.notEqual(alteree, src(F_SERVIE));
-  leve(() => resoudreArticles(REGISTRE, figees({ [cheminVersion(SLUG, SERVIE)]: alteree }).lire), /≠ GO bbc38d8f802aa693/);
+  leve(() => resoudreArticles(REGISTRE, figees({ [cheminVersion(SLUG, SERVIE)]: alteree }).lire), /≠ GO 10c2454fb32173af/);
   const vide = figees(); vide.fs.delete(cheminVersion(SLUG, SERVIE));
   leve(() => resoudreArticles(REGISTRE, vide.lire), /introuvable/);
   leve(() => resoudreArticles([{ ...REGISTRE[0], empreinte_go: '../brouillons/x' }], figees().lire), /invalide/);

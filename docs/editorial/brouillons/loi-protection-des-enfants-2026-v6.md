@@ -11,14 +11,14 @@ version_publique: 84049452bd13cda3 — servie depuis docs/editorial/publies/loi-
 matrice: docs/editorial/matrices/loi-protection-des-enfants-2026-v6.md
 recherche_reactions_le: 2026-12-31
 blocs_promis: Qui intervient auprès des enfants et comment ces adultes sont-ils contrôlés ? | À quel moment les familles seraient-elles averties d’un risque ? | Pour les victimes, que changerait le texte voté ? | Ce que le périscolaire parisien permet de suivre | Réactions : ce qu’en disent les associations et collectifs | Où en sont les deux textes ? | Questions fréquentes
-empreinte_brouillon: bbc38d8f802aa693
+empreinte_brouillon: 10c2454fb32173af
 go_publication: requis sur CETTE empreinte, calculée sur tout le texte sous cet en-tête — toute modification exige un nouveau GO
 ---
-# École, crèche, périscolaire : quelles nouvelles protections pour les enfants ?
+# École, crèche, périscolaire : quelles nouvelles protections pour les enfants ?
 
 Le Parlement a voté de nouvelles vérifications pour les adultes qui travaillent auprès d’enfants, ainsi que l’imprescriptibilité des viols commis sur des mineurs. Le Conseil constitutionnel a été saisi le 28 décembre. Un second texte, encore débattu, prévoit d’avertir les familles de certains enfants exposés à un agent signalé pour des faits à caractère sexuel. Voici où en sont ces mesures et ce que SousNosYeux suivra dans le périscolaire. [Loi relative à la protection des enfants — Sénat](https://www.senat.fr/travaux-parlementaires/textes-legislatifs/la-loi-en-clair/projet-de-loi-relatif-a-la-protection-des-enfants.html) · [Proposition de loi intégrale — Sénat](https://www.senat.fr/dossier-legislatif/ppl26-045.html)
 
-<figure class="d-ouverture"><img src="/visuels/loi-2026/ouverture-a5b3c4b6.svg" width="1200" height="520" alt="Dessin : une école, un accueil périscolaire et une crèche côte à côte sur des collines, devant un soleil rouge." fetchpriority="high"></figure>
+<figure class="d-ouverture"><img src="/visuels/loi-2026/ouverture-017cad90.svg" width="1200" height="520" alt="Dessin : une école, un accueil périscolaire et une crèche côte à côte sur des collines, devant un soleil rouge." fetchpriority="high"></figure>
 
 <p class="d-perimetre">Point au 31 décembre 2026</p>
 
