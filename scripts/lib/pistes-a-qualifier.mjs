@@ -277,8 +277,12 @@ const esc = (s) => String(s ?? '').replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<'
 const couper = (s, n) => (s.length > n ? `${s.slice(0, n - 1)}…` : s);
 const jourFr = (d) => (d ? new Date(`${String(d).slice(0, 10)}T12:00:00Z`).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Europe/Paris' }) : 'date non indiquée');
 const visible = (html) => html.replace(/<[^>]+>/g, '').replace(/&amp;|&lt;|&gt;/g, '.').length;
+// Sans hub : même destination que le rapport du lundi (destinationEnvisagee) — une page publiée qui couvre le territoire (Paris) est nommée, jamais « aucun hub ».
+const sansHub = (p) => { const d = destinationEnvisagee(p); return d.startsWith('hub à orienter')
+  ? `hub à orienter — territoire du propos : ${esc(p.territoire)}, lu dans le texte ; aucun hub ne couvre ce territoire`
+  : `${esc(d)} (territoire du propos : ${esc(p.territoire)}, lu dans le texte ; aucun hub d’arrondissement attribué)`; };
 const libelleDestination = (p) => (p.destination === 'HUB'
-  ? (p.hub_id ? `hub « ${esc(p.hub_id)} » (territoire du propos : ${esc(p.territoire)}, lu dans le texte)` : `hub à orienter — territoire du propos : ${esc(p.territoire)}, lu dans le texte ; aucun hub ne couvre ce territoire`)
+  ? (p.hub_id ? `hub « ${esc(p.hub_id)} » (territoire du propos : ${esc(p.territoire)}, lu dans le texte)` : sansHub(p))
   : 'piste thématique, sans territoire (aucun lieu dans le texte)');
 
 /**
