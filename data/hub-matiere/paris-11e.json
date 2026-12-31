@@ -1420,8 +1420,8 @@
         {
           "date": null,
           "date_nature": "article",
-          "acteur": "Sénat (commission d'enquête)",
-          "texte": "Lancée en juin 2026 avec la sénatrice Agnès Evren pour rapporteure. Dans une audition publiée le 8 octobre, elle entend le DRH et l'ancienne secrétaire générale de la Ville : le DRH présente des excuses pour des propos sur les signalements et affirme que les animateurs visés pour violences sexuelles sont « systématiquement suspendus » ; l'ancienne secrétaire générale affirme que les recommandations d'un rapport de l'inspection générale de 2015 ont été mises en œuvre.",
+          "acteur": "Sénat (mission d'information)",
+          "texte": "Mission d'information de la commission de la culture, dotée des prérogatives d'une commission d'enquête ; la sénatrice Agnès Evren en est la rapporteure. Dans une audition publiée le 8 octobre, elle entend le DRH et l'ancienne secrétaire générale de la Ville : le DRH présente des excuses pour des propos sur les signalements et affirme que les animateurs visés pour violences sexuelles sont « systématiquement suspendus » ; l'ancienne secrétaire générale affirme que les recommandations d'un rapport de l'inspection générale de 2015 ont été mises en œuvre.",
           "source": {
             "media": "Public Sénat",
             "url": "https://www.publicsenat.fr/emission/100-senat/violences-dans-le-periscolaire-parisien-audition-des-services-de-la-ville-e79",
@@ -1568,8 +1568,8 @@
         ]
       },
       {
-        "acteur": "Sénat (commission d’enquête ; rapport présenté le 15 octobre 2026)",
-        "texte": "La commission, dont la sénatrice Agnès Evren est rapporteure, a entendu les services de la Ville (son DRH s’excuse pour des propos tenus sur les signalements), puis rendu un rapport de vingt-cinq propositions, adoptées à l’unanimité le 14 octobre, qui qualifie les défaillances observées de « systémiques ». Ce sont des recommandations : leurs suites ne sont pas documentées ici.",
+        "acteur": "Sénat (mission d’information ; rapport présenté le 15 octobre 2026)",
+        "texte": "La mission d’information, dotée des prérogatives d’une commission d’enquête et dont la sénatrice Agnès Evren est rapporteure, a entendu les services de la Ville (son DRH s’excuse pour des propos tenus sur les signalements), puis rendu un rapport de vingt-cinq propositions, adoptées à l’unanimité le 14 octobre, qui qualifie les défaillances observées de « systémiques ». Ce sont des recommandations : leurs suites ne sont pas documentées ici.",
         "sources": [
           {
             "media": "TIME France",
