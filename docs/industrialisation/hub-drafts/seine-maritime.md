@@ -5,8 +5,8 @@
 | | |
 |---|---|
 | Territoire | Seine-Maritime (département : Seine-Maritime) |
-| Généré le | 2026-12-30 |
-| Empreinte du dossier | `0b52a77d72788edd` |
+| Généré le | 2026-12-31 |
+| Empreinte du dossier | `44d38aa2d2083395` |
 | Page à publier | `/territoires/seine-maritime/` — matière `data/hub-matiere/seine-maritime.json`, empreinte `bdbe12483e5183fa` (c’est elle que « PUBLIER LE HUB » autorise) |
 | Publiable en l’état | ❌ non — aucune page de Hub n’existe pour ce territoire ; la publication est un acte distinct |
 
@@ -24,7 +24,7 @@
 |---|---|---|---|---|---|---|
 | `FR-2026-0041` | Lycée non nommé | Rouen | lycée · enseignant | condamnation non définitive | 2 | 04/12/2025 |
 | `FR-2026-0045` | Collège Jehan le Povremoyne | Saint-Valéry-en-Caux | collège · autre | condamnation non définitive | 4 | 17/09/2025 |
-| `FR-2026-0083` | Crèche non nommée | Rouen | crèche · personnel de crèche | enquête | 6 | 09/06/2026 |
+| `FR-2026-0083` | Crèche Pierre de Lune | Rouen | crèche · personnel de crèche | enquête | 6 | 09/06/2026 |
 | `FR-2026-0144` | école Marcel-Touchard | Saint-Aubin-lès-Elbeuf | élémentaire · animateur périscolaire | condamnation non définitive | 7 | 07/12/2026 |
 
 ## Chronologie du territoire
@@ -72,7 +72,7 @@ _Dates de publication des articles, pas dates des faits._
 - Ouest-France (17/09/2025) — https://www.ouest-france.fr/societe/faits-divers/veritable-predateur-un-surveillant-de-college-condamne-a-6-ans-de-prison-pour-agressions-sexuelles-ed6b8b40-93e1-11f0-ba23-92c6f4a2bc09
 - lamontagne.fr (17/09/2025) — https://www.lamontagne.fr/paris-75000/actualites/il-avait-denude-caresse-et-masturbe-des-ados-a-l-internat-un-surveillant-de-college-condamne_14750246/
 
-**`FR-2026-0083` — Crèche non nommée**
+**`FR-2026-0083` — Crèche Pierre de Lune**
 - Le Parisien (22/05/2026) — https://www.leparisien.fr/faits-divers/rouen-des-agents-de-la-ville-suspendus-apres-des-soupcons-dagressions-sexuelles-dans-une-creche-une-enquete-ouverte-22-05-2026-2RVNT2J7BJFKJCCGXPHBSYKYVI.php
 - BFMTV (23/05/2026) — https://www.bfmtv.com/normandie/une-enquete-ouverte-apres-un-signalement-pour-agression-sexuelle-sur-mineurs-dans-une-creche-de-rouen_AN-202605230256.html
 - Daily8 (23/05/2026) — https://www.daily8.com/fr/article/c45036d6e1af611608ad42b4618dbae2
@@ -113,6 +113,6 @@ _Dates de publication des articles, pas dates des faits._
 - [ ] Chaque affirmation relue sur la source citée
 - [ ] Aucune information interdite (nom, âge, nombre exact d’enfants, détail des faits)
 - [ ] L’apport territorial est réel (pas un simple cumul de fiches)
-- [ ] Approbation portant sur l’empreinte `0b52a77d72788edd`
+- [ ] Approbation portant sur l’empreinte `44d38aa2d2083395`
 
 _Ce dossier est un brouillon. Une page de Hub n’existera qu’après ta validation explicite, sur cette empreinte._
