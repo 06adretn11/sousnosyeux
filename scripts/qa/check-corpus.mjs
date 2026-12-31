@@ -29,7 +29,7 @@ const findings = [...cases.flatMap((c) => checkCase(c, TODAY, { fichesApprouvees
 // R3 SUR LA SURFACE SERVIE (audit du 23/12) : data/cases.json ne porte aucun événement, R3 y était « non exerçable » ; les dossiers
 // réellement servis sont ceux de data/hub-matiere/. Alerte seulement : une échéance passée n'est pas la preuve de sa réalisation,
 // la correction passe par une source (sny-maj-fiches) et le GO habituel. Le message ne cite aucun texte (journaux publics).
-const { perimesTextuels } = await import('../lib/fiche-miseajour.mjs');
+const { perimesTextuels, perimesResume } = await import('../lib/fiche-miseajour.mjs');
 const { readdirSync } = await import('node:fs');
 const LIBELLE_PERIME = { ANNONCE_ECHUE_SANS_SUITE: 'échéance annoncée passée, aucune suite datée dans le déroulé', MESURE_ANNONCEE_ECHUE: 'mesure annoncée échue, réalisation non documentée',
   ANNONCE_EN_DOUBLE: 'même échéance annoncée par plusieurs entrées', ETAT_AU_PRESENT_PERIME: 'détention dite au présent alors que le déroulé rapporte une étape ultérieure' };
@@ -44,6 +44,21 @@ for (const f of readdirSync(resolve(ROOT, 'data/hub-matiere')).filter((x) => x.e
       findings.push({ rule: 'R3b_PEREMPTION_TEXTUELLE', severity: 'alerte', case_id: id, message: LIBELLE_PERIME[c.code], evidence: [c.code, c.echeance].filter(Boolean).join(' ') });
     }
   }
+}
+
+// BLOCS « SITUATION » ET « SUITE » (GO du 31/12/2026) : SIMULATION seulement, sur demande (--simulation-resume). Rien n'est ajouté aux constats de la CI,
+// ni aux rapports, ni à Telegram, tant que l'activation n'est pas décidée. Aucun texte de fiche n'est cité.
+if (process.argv.includes('--simulation-resume')) {
+  const LIBELLE_RESUME = { CONTRADICTION_JUDICIAIRE: 'détention dite dans la Situation, remise en liberté rapportée ensuite', SYNTHESE_DEPASSEE: 'Situation ou Suite matériellement dépassée',
+    DATE_INSUFFISANTE: 'ordre des mesures non établi : à lire dans la source', IDENTITE_INCERTAINE: 'plusieurs personnes mises en examen, une seule dans la Situation', COMPLEMENT_DOCUMENTAIRE: 'complément documentaire, sans changement de situation' };
+  const lignes = [];
+  for (const f of readdirSync(resolve(ROOT, 'data/hub-matiere')).filter((x) => x.endsWith('.json')))
+    for (const [id, d] of Object.entries(JSON.parse(await readFile(resolve(ROOT, 'data/hub-matiere', f), 'utf8')).dossiers ?? {}))
+      if (servis.has(id) && fichesApprouvees.has(id)) for (const c of perimesResume(d, TODAY.toISOString().slice(0, 10))) lignes.push({ id, ...c });
+  const alertesResume = lignes.filter((l) => l.code !== 'COMPLEMENT_DOCUMENTAIRE');
+  console.log(`SIMULATION péremption du résumé : ${alertesResume.length} alerte(s) sur ${new Set(alertesResume.map((l) => l.id)).size} fiche(s), ${lignes.length - alertesResume.length} complément(s) documentaire(s) sans alerte`);
+  for (const l of alertesResume) console.log(`  ${l.id} ${l.code} — ${LIBELLE_RESUME[l.code]}${l.echeance ? ` (${l.echeance})` : ''}`);
+  process.exit(0);
 }
 
 const bloquants = findings.filter((f) => f.severity === 'bloquant');
