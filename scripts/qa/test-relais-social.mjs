@@ -376,7 +376,7 @@ async function aveGo(action, { pre = null, post = null, ficheHashServi = undefin
 }
 
 // =====================================================================
-console.log('\nD2. Un seul message par événement : un GO par réseau (ajoutés les uns aux autres), l’absence de GO vaut refus');
+console.log('\nD2. Un seul message par événement : un GO par réseau (ajoutés les uns aux autres), sans GO rien n’est publié');
 // =====================================================================
 {
   const now = NOUVELLE.now, t0 = T0_DEFAUT(now);
@@ -386,7 +386,7 @@ console.log('\nD2. Un seul message par événement : un GO par réseau (ajoutés
   let w = await depart();
   const boutons = propositions(w)[0].markup.inline_keyboard;
   verifie('D2-1. un seul message, UNE ligne de boutons « GO Facebook » et « GO X » (ni « Refuser », ni « X + Facebook »)', propositions(w).length === 1 && boutons.length === 1 && boutons[0].map((b) => b.text).join() === 'GO Facebook,GO X' && !/:(R|XF):/.test(JSON.stringify(boutons)), JSON.stringify(boutons));
-  verifie('D2-1b. le message n’offre aucun refus : il dit que l’absence de GO vaut refus', /Sans GO, rien n’est publié/.test(propositions(w)[0].texte) && !/Refuser/.test(propositions(w)[0].texte));
+  verifie('D2-1b. le message n’offre aucun refus : il dit que sans GO, rien n’est publié', /Sans GO, rien n’est publié/.test(propositions(w)[0].texte) && !/Refuser/.test(propositions(w)[0].texte));
   // GO Facebook puis, plus tard, GO X sur le MÊME message : les deux comptent
   const r1 = await clic(w, 'F', 10); await executerCycle(deps(w, apres(15)));
   verifie('D2-2. GO Facebook → UN post Facebook, rien sur X', r1.issue === 'enregistree' && w.creations() === 1 && w.posts[0].channelId === 'chF' && w.props[0].decision === 'GO_F', JSON.stringify([r1.issue, w.creations()]));
@@ -401,9 +401,9 @@ console.log('\nD2. Un seul message par événement : un GO par réseau (ajoutés
   const retravaille = (compo) => { const e = casesPubliques.get(NOUVELLE.id); compo.cases = new Map(casesPubliques); compo.cases.set(NOUVELLE.id, { ...e, etablissement: `${e.etablissement} (rédaction retravaillée)` }); };
   await executerCycle(deps(w, apres(15))); await executerCycle(deps(w, apres(30), { compoMod: retravaille }));
   verifie('D2-6. GO X seul : un post X, Facebook jamais publié, aucune nouvelle proposition (pas de « complément »)', w.creations() === 1 && w.posts[0].channelId === 'chX' && w.props.length === 1 && propositions(w).length === 1);
-  // L'absence de GO vaut refus : un GO tardif (après les 48 h) est refusé
+  // Sans GO, rien n'est publié : un GO tardif (après les 48 h) est refusé (expiration ; sa suite est fixée par relais-evenement.mjs)
   const tard = await clic(w, 'F', 61 * 60);
-  verifie('D2-7. absence de GO = refus : un GO Facebook après les 48 h est refusé, Facebook n’est jamais publié', tard.issue === 'expiree' && w.creations() === 1 && !w.props[0].canaux_autorises.includes('facebook'));
+  verifie('D2-7. proposition expirée sans GO : un GO Facebook après les 48 h est refusé, Facebook n’est jamais publié', tard.issue === 'expiree' && w.creations() === 1 && !w.props[0].canaux_autorises.includes('facebook'));
   // Messages déjà envoyés avant ce changement : leurs anciens boutons fonctionnent encore
   w = await depart(); const rr = await clic(w, 'R', 10);
   verifie('D2-8. ancien bouton « Refuser » d’un message déjà envoyé : toujours pris en compte (REFUS, zéro post)', rr.issue === 'enregistree' && w.props[0].decision === 'REFUS' && w.creations() === 0);
@@ -876,7 +876,7 @@ console.log('\nI. Fiabilisation de bout en bout (10/12/2026) : notification, exp
   const rep = w.props.find((p) => p.event_key.includes('#reprise:'));
   verifie('I3. passage suivant → reprise (clé « #reprise: »), notifiée, mêmes contrôles (aucune exception de fraîcheur), aucun post sans GO',
     rep && rep.telegram_message_id > 0 && !rep.decision && propositions(w).length === 1 && w.ecritures() === 0, JSON.stringify(w.props.map((p) => [p.event_key, p.resolution, p.telegram_message_id])));
-  // I4. Expiration APRÈS notification : silence de l'éditeur = refus implicite, jamais repris.
+  // I4. Expiration APRÈS notification, drapeau inactif : jamais reprise (sans GO, rien n'est publié ; une expiration n'est pas un refus explicite — sous drapeau, seule la ligne G, relais-evenement.mjs, peut la suivre : section U).
   w = monde({ t0, candidats: [candNouvelle(t0)] });
   await executerCycle(deps(w, now));
   await executerCycle(deps(w, new Date(now.getTime() + 49 * H)));

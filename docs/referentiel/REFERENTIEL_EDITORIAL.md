@@ -162,6 +162,25 @@ Le score ne remplace ni la preuve, ni le rattachement, ni le GO (PER-01, SRC-01)
 | D | Nouvelle fiche ancienne : « Nouvelle affaire ajoutée sur Sous nos yeux (information publiée par la presse le …) » si la première mise en ligne est récente et prouvée ; sinon attente explicable | — |
 | E | Date relative (« hier », « ce mardi ») jamais reprise sans être résolue par une date écrite ; cohérence des libellés et des dates entre X, Facebook, Instagram | — |
 | F | Trois horloges distinctes : source < 7 j ; échéance judiciaire annoncée ; première mise en ligne SNY (ajout) ; un rappel d’un acte déjà relayé n’est pas une nouveauté | — |
+| G *(en vigueur à l’activation du drapeau)* | Un événement, une fenêtre : une proposition par événement et par réseau ; fenêtre figée à sa première ouverture ; après une expiration notifiée sans GO, plus aucune proposition, sauf un apport documentaire substantiel dans la fenêtre initiale — texte exact ci-dessous | annexe de [DOCTRINE_SOCIALE_11_12.md](DOCTRINE_SOCIALE_11_12.md) §3.4 pour l’expiration notifiée ; précise §3.3 et D |
+
+**Ligne G — un événement, une fenêtre** *(doctrine du 30/12/2026, arbitrage du 31/12/2026 ; principes validés par Adrien le 31/12/2026 ; PR 294).*
+**En vigueur à l’activation du drapeau `SNY_SOCIAL_UN_EVENEMENT=1`**, posé par un GO séparé d’Adrien dans les étapes de relais de `sny-clics.yml` et `sny-telegram.yml`. Tant que le drapeau est absent, la règle antérieure s’applique : pour X et Facebook, une expiration notifiée met fin à l’événement ; pour Instagram, un contenu différent (réécriture, visuel, gabarit) est reproposé. Code : `scripts/lib/relais-evenement.mjs` ; registre : `E4-SOCIAL-FRAICHEUR`.
+
+> **G — Un événement, une fenêtre.** La règle est la même pour X, Facebook et Instagram.
+> 1. **Un événement, une proposition par réseau.** Un événement est une nouvelle affaire, ou une évolution qui a sa propre clé : changement de statut, acte relayé (audience, appel, renvoi, détention, remise en liberté) ou parole d’un parent d’enfant concerné.
+> 2. **Une fenêtre figée à sa première ouverture.** La fenêtre court sept jours après la source la plus récente citée par la première proposition de l’événement. Pour une affaire ancienne nouvellement publiée, elle court sept jours après la mise en ligne ; pour une échéance annoncée, jusqu’au lendemain de celle-ci. Rien ne la rouvre : ni le vieillissement de la source, ni une réécriture, une correction, un visuel, un gabarit ou un angle. Une affaire qui était une actualité à sa première mise en ligne n’a pas de seconde fenêtre « ajoutée sur SNY ». Seule une exception nominative décidée par l’éditeur lève la fenêtre.
+> 3. **Après une expiration notifiée sans GO, plus de proposition.** Seule exception : un apport documentaire substantiel, dans la fenêtre initiale. On propose alors une seule fois par apport, jamais à l’identique, et en nommant l’apport et la proposition reprise. Tant qu’une proposition est ouverte, on ne sollicite rien d’autre.
+> 4. **Apport.** C’est un nouvel élément approuvé de la fiche ou de la matière validée : étape datée, parole attribuée, mesure, réponse institutionnelle ou mobilisation. Sa source propre est lue par SNY et publiée après le jour de création de la proposition expirée. **Une reprise n’est jamais un apport** : même type et même date, même locuteur et même date, ou type déjà connu sans date, quels que soient le texte, le média ou la forme. Ne sont pas non plus des apports :
+>    - une source de plus ;
+>    - un nouveau titre ou une nouvelle URL ;
+>    - une correction ;
+>    - un rappel de contexte ;
+>    - une source non lue ;
+>    - une évolution qui a sa propre clé.
+> 5. **Décisions.** Un refus est définitif. Une publication n’est jamais doublée. Un GO ne vaut que pour la création exacte qu’il a validée (texte et visuel, par réseau) : si elle change avant l’envoi, le GO devenu obsolète n’autorise rien et une nouvelle proposition est envoyée, sans décision. Sans GO, rien n’est publié. Une expiration n’est pas un refus ; une proposition expirée sans avoir été notifiée est reprise.
+
+Recettes : point 1 — U5, H14, H15 ; point 2 — F7b, F10, H3, H7, 10 ter ; point 3 — U1, U2, U2 bis, U8, H1, H2, H4 ; point 4 — U7, U9 à U11, H8 à H13, H16 à H21 ; point 5 — F3 à F6, H5, H6, L10, V0 à V4 (`test-relais-social`, `test-maintenance-sociale`, `test-relais-instagram`, `test-doctrine-sociale`).
 
 **Profil P — page éditoriale pérenne (PR 218, 15/12/2026, à valider par Adrien à la fusion).**
 
@@ -275,5 +294,6 @@ D4, D6, D7, D8, D9 et D10 relèvent de l'exécution d'une décision déjà prise
 | 1.2 | 11/12/2026 | Profil S : doctrine sociale A–F ; B remplace l’arbitrage procès du 03/12 ; SOC-NON-DATE tranché ; contradiction `ACCES_VALIDE` / D2 ouverte (§7 S1) | GO d’Adrien du 11/12 (intégration) ; fusion après GO |
 | 1.3 | 15/12/2026 | Profil P « page éditoriale pérenne » (P1–P8) et ses modalités de mise à jour, sans moteur de Maintenance | demande d’Adrien du 15/12 (consigner) ; à valider à la fusion de la PR 218 |
 | 1.4 | 26/12/2026 | P9 : le relais de fond « Après les annonces » est le seul moteur social autorisé à lire la matière publiée des pages pérennes (Paris, Ressources pour les parents) ; délais de reprise depuis la dernière diffusion effective ; pauses sans annulation des GO valables (drapeau, migration 037, GO par réseau) | GO d’Adrien du 26/12/2026 (arbitrages 1, 3 et 5 de la consolidation de la PR 260) ; registre `E4-SOCIAL-FOND-PERENNE`, `E4-SOCIAL-PAUSES` |
+| 1.5 | 31/12/2026 | Profil S, ligne G « un événement, une fenêtre » (X, Facebook, Instagram), **en vigueur à l’activation du drapeau** `SNY_SOCIAL_UN_EVENEMENT` ; « l’absence de GO vaut refus » remplacé partout par « sans GO, rien n’est publié ; une expiration n’est pas un refus » | principes validés par Adrien le 31/12/2026 (fusion de la PR 294) ; activation soumise à un GO séparé |
 
 Toute évolution : nouvelle ligne ici, et ligne de décision dans l'annexe ou le registre. Une règle change par décision d'Adrien, jamais par un test ou un commit.

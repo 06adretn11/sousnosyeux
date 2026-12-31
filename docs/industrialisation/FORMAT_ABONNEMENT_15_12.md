@@ -20,7 +20,7 @@ Périmètre : `data/social-format-abonnement.json` (aujourd'hui, FR-2026-0154 se
 | Nouvelle affaire recensée ≠ faits récents | En-tête du visuel « Nouvelle affaire recensée » et ligne « Nouvelle affaire recensée par Sous nos yeux. » ; les jalons portent les dates des faits et de la procédure. |
 | X | **Hors du test** (motif nommé dans la proposition) : aucun contournement du blocage X. |
 
-Garanties inchangées : vérification de la fiche servie, fraîcheur (< 7 j), pare-feu, GO par réseau, empreinte du visuel et du texte couverte par le GO, recontrôle avant envoi, expiration sans GO = refus. Le gabarit fait partie de l'empreinte : un GO donné sur l'ancien format ne vaut pas pour le nouveau.
+Garanties inchangées : vérification de la fiche servie, fraîcheur (< 7 j), pare-feu, GO par réseau, empreinte du visuel et du texte couverte par le GO, recontrôle avant envoi, expiration sans GO : rien n'est publié (une expiration n'est pas un refus explicite ; voir la ligne G du référentiel). Le gabarit fait partie de l'empreinte : un GO donné sur l'ancien format ne vaut pas pour le nouveau.
 
 ## 2. Remplacement de la proposition `c3a989dd`
 
@@ -30,7 +30,7 @@ Défaut trouvé : la liste `data/relais-reproposer.json` ne remplaçait plus rie
 
 **Décision prise sur un seul réseau** (tests K0–K5, `test-relais-instagram`) : si l'ancienne proposition a reçu un GO **ou** un refus sur Facebook **ou** sur Instagram, **rien n'est remplacé** : la décision reste enregistrée et intacte, le réseau décidé n'est jamais reproposé, l'autre réseau garde son ancienne proposition (qui expire d'elle-même) et aucun post ne part sans GO. Conséquence : **ne cliquer aucun bouton de `c3a989dd`** avant la fusion, sinon le remplacement n'aura pas lieu.
 
-⚠️ **Délai** : une proposition vit 48 h — `c3a989dd` expire le 17/12 à 14 h 49. Si `c3a989dd` expire avant la fusion, elle vaut refus et rien n'est reproposé automatiquement (il faudrait alors une exception explicite). La source date du 11/12 : la fenêtre de fraîcheur de 7 jours se ferme le 18/12.
+⚠️ **Délai** : une proposition vit 48 h — `c3a989dd` expire le 17/12 à 14 h 49. Si `c3a989dd` expire avant la fusion, rien n'est publié et rien n'est reproposé automatiquement (il faudrait alors une exception explicite). [Note du 31/12/2026 : une expiration n'est pas un refus explicite ; sa suite est fixée par la ligne G du référentiel.] La source date du 11/12 : la fenêtre de fraîcheur de 7 jours se ferme le 18/12.
 
 ## 3. Vérification des sources originales (15/12, lues en accès libre)
 
