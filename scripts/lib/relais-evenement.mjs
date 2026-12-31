@@ -57,6 +57,28 @@ export const RE_PAROLE_PARENT = /d[’']enfant concerné/;
 export const evenementPropre = (e) => TYPES_EVENEMENT_PROPRE.includes(e?.type) || RE_PAROLE_PARENT.test(e?.acteur ?? '') || (e?.nature !== 'parole' && !!typeEtapeRelayee({ type: e?.type, texte: e?.libelle }));
 const plat = (s) => String(s ?? '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
 const citation0 = (r) => plat((r?.citations || [])[0]?.texte ?? (r?.parole?.citations || [])[0]?.texte ?? r?.paraphrase ?? r?.resume ?? r?.libelle ?? '').slice(0, 60);
+/**
+ * TYPE COMMUN aux trois natures (étape de fiche, événement validé, information validée), pour reconnaître le même fait redit sous une autre nature : accents et
+ * séparateurs ignorés ; toutes les mesures et réponses institutionnelles forment une seule famille (prudence : deux mesures du même jour ne font qu'un apport au plus).
+ */
+const MESURES = new Set(['mesure etablissement', 'mesure collectivite', 'mesure etat', 'suspension', 'reponse institutionnelle', 'mesure']);
+export const typeCommun = (t) => { const p = plat(t); return MESURES.has(p) ? 'mesure' : p === 'voie de recours' ? 'appel' : p; };
+const jourFait = (d) => (typeof d === 'string' && /^\d{4}(-\d{2}){0,2}/.test(d) ? d.slice(0, 10) : null);
+/** Deux dates de fait compatibles : égales, ou l'une précise l'autre (« 2026-11 » et « 2026-11-12 »). */
+const datesCompatibles = (a, b) => !!a && !!b && (a.startsWith(b) || b.startsWith(a));
+/**
+ * REPRISE d'un élément connu (contre-recette du 31/12 : « même date, même type, autre texte ») — quelle que soit la nature, le texte ou le média :
+ *   · parole : même locuteur, même date (ou, sans date, même citation) ;
+ *   · autre élément : même type commun et date compatible ; sans date, un type commun déjà documenté.
+ */
+export function estReprise(e, connus) {
+  if (e.nature === 'parole' || e.type === 'parole') {
+    const a = plat(e.acteur ?? e.libelle);
+    return connus.some((k) => (k.nature === 'parole' || k.type === 'parole') && plat(k.acteur ?? k.libelle) === a && (e.date ? datesCompatibles(jourFait(e.date), jourFait(k.date)) : k.famille === e.famille));
+  }
+  const t = typeCommun(e.type), d = jourFait(e.date);
+  return connus.some((k) => k.nature !== 'parole' && k.type !== 'parole' && typeCommun(k.type) === t && (d ? datesCompatibles(d, jourFait(k.date)) : true));
+}
 
 /**
  * ÉLÉMENTS DATÉS ET APPROUVÉS de la matière d'une affaire (mêmes données que la fiche et la proposition — aucune nouvelle source de vérité) :
@@ -79,7 +101,8 @@ export function elementsMatiere(M) {
 /**
  * APPORT DOCUMENTAIRE SUBSTANTIEL (arbitrage d'Adrien, 31/12/2026) : un NOUVEL ÉLÉMENT APPROUVÉ de la matière de l'affaire — étape datée, parole attribuée,
  * mesure, réponse institutionnelle, mobilisation, évolution — dont la source PROPRE, lue par SNY, est publiée STRICTEMENT après le jour de création de la proposition
- * expirée, et qui n'est la reprise d'aucun élément déjà connu ce jour-là (même famille ; étape non datée d'un type déjà documenté).
+ * expirée, et qui n'est la reprise d'aucun élément déjà connu ce jour-là (estReprise : même locuteur et même date ; même type et même date ; sans date, type déjà
+ * documenté — quelle que soit la nature, le texte ou le média).
  * Ne sont JAMAIS un apport : une source de plus sur des faits connus (reprise de dépêche, autre média, nouvelle URL, nouveau titre — dans la fiche, une source
  * complémentaire d'une étape existante), une correction ou réécriture de fiche, un changement de visuel, de gabarit ou d'angle, une étape de contexte.
  * Une évolution judiciaire qui a sa propre clé (evenementPropre) n'est pas un apport : c'est un nouvel événement.
@@ -94,12 +117,10 @@ export function apportSubstantiel({ M, apres }) {
   // Connu au jour de la proposition : tout élément dont la source propre n'est pas postérieure (ou n'est pas datée : prudence, il est réputé connu).
   const connus = els.filter((e) => !nouveau(e));
   const familles = new Set(connus.map((e) => e.famille));
-  const typesEtapes = new Set(connus.filter((e) => e.nature === 'étape').map((e) => e.type));
   let best = null;
   for (const e of els) {
     if (!nouveau(e) || !ACCES_VALIDE.includes(e.acces) || TYPES_HORS_APPORT.includes(e.type) || evenementPropre(e)) continue;
-    if (familles.has(e.famille)) continue;                                          // même fait, déjà connu : reprise
-    if (e.nature === 'étape' && e.date == null && typesEtapes.has(e.type)) continue;  // étape non datée d'un type déjà documenté : nouveauté non démontrée
+    if (familles.has(e.famille) || estReprise(e, connus)) continue;                 // même fait déjà connu, quel que soit le texte, le média ou la nature : reprise
     const j = jourMs(e.source.publie_le);
     if (!best || j > best.j) best = { j, e };
   }

@@ -1078,6 +1078,19 @@ console.log('\nU. Doctrine « un événement, une fenêtre » (30/12) — X / Fa
   const pa8 = w.props.find((p) => /#apport:[0-9a-f]{8}$/.test(p.event_key));
   verifie('U8. NOUVEL ÉLÉMENT approuvé (mesure datée du 13/11, source lue du 14/11) dans la fenêtre : UNE reproposition « #apport: » qui nomme l’élément',
     pa8 && pa8.identite?.apport?.source?.type === 'mesure_collectivite' && /mesure_collectivite/.test(propositions(w).at(-1)?.texte ?? ''), `${motif(r)} ${JSON.stringify(w.props.map((p) => p.event_key))}`);
+  // U9–U11 (contre-recette du 31/12) : REFORMULATION d'un élément connu — même date, même type ou même locuteur, autre texte, autre média, autre nature : jamais un apport.
+  const lu12 = (url) => ({ url, media: 'Exemple', publie_le: '2026-11-12', acces: 'libre' });
+  const proc = (date, texte, source) => ({ acteur: 'le procureur de la République', date, citations: [{ texte }], source });
+  const avecParole = (d) => { d.reactions = [...(d.reactions || []), proc('2026-11-12', 'Une enquête est en cours', lu12('https://exemple.test/proc-u'))]; };
+  const cycleU = async (compoMod) => { const w2 = await expiree(actif()); w2.props[0].texte_facebook = 'ancien'; w2.props[0].texte_x = 'ancien'; return { w2, r2: await executerCycle(deps(w2, new Date(now.getTime() + 50 * H), { compoMod })) }; };
+  let u = await cycleU(fiche((d) => { avecParole(d); d.reactions.push(proc('2026-11-12', 'Les investigations se poursuivent', lu14('https://exemple.test/proc-u9'))); }));
+  verifie('U9. PAROLE REFORMULÉE (même locuteur, même date, autre citation, autre média lu le 14/11) : aucune reproposition X / Facebook', u.w2.props.length === 1 && /aucun apport documentaire substantiel/.test(motif(u.r2)), motif(u.r2));
+  u = await cycleU((compo) => { fiche((d) => { d.deroule.push({ type: 'mesure_collectivite', date: '2026-11-12', texte: 'Selon la presse, la ville a suspendu l’intervenant le 12 novembre.', source: lu12('https://exemple.test/mesure-u') }); })(compo);
+    compo.ev.affaires = { ...compo.ev.affaires, [NOUVELLE.id]: [...(compo.ev.affaires?.[NOUVELLE.id] || []), { event_id: 'u10', date: '2026-11-12', type: 'suspension', statut: null, libelle: 'Selon la presse, l’agent concerné a été suspendu de ses fonctions.', realisation: 'réalisée', source: { media: 'Autre', url: 'https://exemple.test/suspension-u10', publie_le: '2026-11-14' } }] }; });
+  verifie('U10. la même mesure revalidée comme ÉVÉNEMENT (autre nature, autre média lu le 14/11, même date, même famille) : aucune reproposition X / Facebook', u.w2.props.length === 1 && /aucun apport documentaire substantiel/.test(motif(u.r2)), motif(u.r2));
+  u = await cycleU(fiche((d) => { avecParole(d); d.reactions.push(proc('2026-11-14', 'Une information judiciaire sera ouverte', lu14('https://exemple.test/proc-u11'))); }));
+  const pa11 = u.w2.props.find((p) => /#apport:[0-9a-f]{8}$/.test(p.event_key));
+  verifie('U11. témoin : le même locuteur s’exprime à une AUTRE date (14/11, source lue) : UNE reproposition « #apport: » (parole)', pa11 && pa11.identite?.apport?.source?.nature === 'parole', `${motif(u.r2)} ${JSON.stringify(u.w2.props.map((p) => p.event_key))}`);
   // U3. Apport réel mais hors de la fenêtre figée de l'événement (première proposition sur une source du 05/11 → close le 12/11).
   w = await expiree(actif());
   w.props[0].texte_facebook = 'ancien'; w.props[0].texte_x = 'ancien';
