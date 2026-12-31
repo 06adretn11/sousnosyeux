@@ -109,4 +109,13 @@ t('contrôles SQL d’état : lus seulement dans un fichier épinglé ; 040 en d
   assert.ok(r.includes('preparer(texte, nom)') && r.includes('attendus(texte, nom)') && r.includes('att.controleApres.map') && r.includes('controlesFaux(att.controleAvant)') && r.includes('controlesFaux(att.controleApres)'),
     'runner : contrôles AVANT, APRÈS dans la transaction, relecture après validation');
 });
+t('consolidation : plan par défaut ; écriture depuis main seulement, avec confirmation nominative, mandat daté et nombre de sources du plan ; une seule transaction', () => {
+  const y = lire('.github/workflows/sny-correction-donnees.yml'), c = lire('scripts/consolider-doublon.mjs');
+  const e = y.slice(y.indexOf('- name: Consolider'), y.indexOf('- name: Corriger'));
+  assert.ok(e.indexOf('"$GITHUB_REF" != "refs/heads/main"') > e.indexOf('"$ECRIRE" = "true"') && e.indexOf('--ecrire') > e.indexOf('refs/heads/main'), 'écriture depuis main seulement');
+  for (const x of ['GO-CONSOLIDATION-${RETIRE}', '--sources-attendues N', '--mandat JJ/MM/AAAA', 'aDeplacer.length !== Number(ATTENDUES)']) assert.ok(c.includes(x), x);
+  const plan = c.indexOf('if (!ECRIRE) {'), ecr = [...c.matchAll(/sql`(?:update|insert)/g)].map((m) => m.index);
+  assert.ok(ecr.length === 6 && ecr.every((i) => i > plan && c.slice(i - 7, i) === 'E.push('), 'aucune écriture avant la fin du plan, aucune hors transaction');
+  assert.equal(c.split('sql.transaction(E)').length, 2);
+});
 console.log(`\n  ${n} contrôles : OK`);
