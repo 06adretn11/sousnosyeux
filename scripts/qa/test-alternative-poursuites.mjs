@@ -50,12 +50,9 @@ verifie('styles « slate » : variables globales, fiche (bloc + bandeau), dossie
   && /\.chip\.slate/.test(lire('web/src/components/Dossier.astro')) && /slate: '#5E6B7D'/.test(lire('web/src/components/territoires/Paris11e.astro')) && /\.ed-statut\.slate/.test(lire('web/src/styles/editorial.css')));
 
 // ---- Matière Étuz : elle rejoint la carte, conserve les faits, garde l'enquête sur le décès distincte ----
-const patch = JSON.parse(lire('data/fiches-enrichissements/FR-2026-0155.json'));
-const isoles = JSON.parse(lire('data/hub-matiere/isoles.json'));
-const trouve = (o) => { if (!o || typeof o !== 'object') return null; if (o['FR-2026-0155']?.deroule) return o['FR-2026-0155']; for (const v of Object.values(o)) { const r = trouve(v); if (r) return r; } return null; };
-// A — non-régression : la matière est composée sur le dossier de base FIGÉ (fixture, empreinte = base_hash), jamais sur la fiche du jour,
-// qu'une approbation ultérieure (correction de date, reformulation, nouvelle étape, nouveau statut) peut légitimement faire évoluer.
-const d = JSON.parse(lire('scripts/qa/fixtures/alternative-poursuites-0155-base.json')).d;
+// A — non-régression : la matière ET le dossier de base sont FIGÉS (fixture, empreinte = base_hash), jamais la fiche ou la matière du jour,
+// qu'une approbation ultérieure (correction de date, reformulation, nouvelle étape, nouveau statut) peut légitimement faire évoluer (arbitrage du 30/12).
+const { d, patch } = JSON.parse(lire('scripts/qa/fixtures/alternative-poursuites-0155-base.json'));
 verifie('dossier de base figé : empreinte = base_hash de la matière (fixture intègre)', hashDossier(d) === patch.base_hash, hashDossier(d));
 let x = null;
 {
@@ -76,18 +73,9 @@ let x = null;
   }
 }
 
-// B — conformité de la fiche réelle (données courantes) : une fiche « alternative aux poursuites » n'est jamais présentée comme une relaxe ou une condamnation.
-// Contre-expertise PR 281 (30/12) : mêmes blocs que l'ancien contrôle — décision ET inconnues — et toutes les fiches réelles « alternative », pas seulement 0155.
-const affirme = (y) => /relax[ée]|condamn[ée]/i.test([y.situation?.decision?.texte, ...(y.inconnues || [])].map((t) => String(t ?? '').replace('ni une condamnation ni une relaxe', '')).join(' '));
-const conforme = (y) => y.statut_affiche !== A || (y.situation?.decision?.cat === 'slate' && !affirme(y));
-const reelle = trouve(isoles);
-const { readdirSync } = await import('node:fs');
-const nonConformes = readdirSync(new URL('../../data/hub-matiere/', import.meta.url)).filter((f) => f.endsWith('.json'))
-  .flatMap((f) => Object.entries(JSON.parse(lire(`data/hub-matiere/${f}`)).dossiers ?? {})).filter(([, y]) => !conforme(y)).map(([id]) => id);
-verifie('fiches réelles « alternative aux poursuites » (toutes) : bloc « slate », ni relaxe ni condamnation affirmée (décision, inconnues)', !!reelle && !nonConformes.length, nonConformes.join(', '));
-verifie('contre-épreuve : « relaxé » dans les inconnues est refusé', !conforme({ ...reelle, statut_affiche: A, inconnues: [...(reelle.inconnues || []), 'Le tribunal a relaxé l’animateur.'] }));
-verifie('contre-épreuve : la même fiche rendue « verte » ou disant « relaxé » est refusée', !conforme({ ...reelle, statut_affiche: A, situation: { ...reelle.situation, decision: { ...reelle.situation.decision, cat: 'green' } } })
-  && !conforme({ ...reelle, statut_affiche: A, situation: { ...reelle.situation, decision: { ...reelle.situation.decision, texte: 'Le tribunal a relaxé l’animateur.' } } }));
+// B — la conformité des fiches RÉELLES n'est plus vérifiée ici par une règle propre à l'alternative (arbitrage d'Adrien, 30/12 : ni règle absolue, ni exception
+// propre à 0155). Elle relève du contrôle générique de cohérence statut affiché ↔ décision actuelle (lib/stade-judiciaire.situationContradictoire), testé et
+// passé sur toutes les fiches réelles par scripts/qa/test-coherence-judiciaire.mjs : bloc de nature opposée = bloquant ; texte contradictoire = alerte majeure.
 
 // ---- Preuve : la NATURE de l'issue, pas son rang (correctif 28/12/2026) ----
 const ALT_CLOSE = "Selon le parquet de Vesoul, la procédure a été clôturée le 28 janvier 2026 après le paiement d'une contribution citoyenne.";

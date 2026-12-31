@@ -1,7 +1,8 @@
 {
   "_meta": {
-    "role": "Dossier approuvé de FR-2026-0155 AVANT la matière Étuz (empreinte = base_hash de data/fiches-enrichissements/FR-2026-0155.json). Figé : non-régression de composerEnrichissement.",
-    "depuis": "d614b81d^"
+    "role": "Dossier approuvé de FR-2026-0155 AVANT la matière Étuz (`d`) et matière Étuz elle-même (`patch`, empreinte de base = hashDossier(d)). Figés : tests de COMPORTEMENT du moteur (composerEnrichissement, contrôle de cohérence) indépendants de la fiche réelle, qui peut évoluer légitimement.",
+    "depuis": "d614b81d^",
+    "patch_depuis": "data/fiches-enrichissements/FR-2026-0155.json @ origin/main 717576e0"
   },
   "d": {
     "appel": false,
@@ -297,5 +298,29 @@
       "Selon L'Est Républicain, une enquête en « découverte des causes de la mort » a été confiée aux gendarmes de la Communauté de brigades de Marnay et se poursuit après la mort d'un animateur du périscolaire d'Étuz sur son lieu de travail."
     ],
     "statut_affiche": "enquête"
+  },
+  "patch": {
+    "case_id": "FR-2026-0155",
+    "base_hash": "1173e8cef8e914d4",
+    "redige_le": "2026-12-26",
+    "motif": "RM-20261216-02, GO d'Adrien du 26/12 : statut « Alternative aux poursuites » ; situation judiciaire « Procédure close le 28 janvier 2026 après exécution d'une mesure alternative aux poursuites (contribution citoyenne). » ; l'enquête sur les causes du décès reste une étape distincte de la chronologie, sans lien non documenté. Prérequis : migrations 038 puis 039 appliquées (la fiche rejoint la carte, jamais l'inverse). Les faits approuvés sont conservés (révision `faits`, appliquée après `etat`).",
+    "etat": {
+      "statut_affiche": "alternative aux poursuites",
+      "titre": "Alternative aux poursuites",
+      "meta": "Parquet de Vesoul, cité par L'Est Républicain",
+      "cat": "slate",
+      "texte": "Selon L'Est Républicain, citant le parquet de Vesoul : procédure close le 28 janvier 2026 après exécution d'une mesure alternative aux poursuites (contribution citoyenne). Il n'y a pas eu de jugement : ce n'est ni une condamnation ni une relaxe."
+    },
+    "revision": {
+      "faits": {
+        "texte": "Selon Police & Réalités, un animateur du périscolaire d'Étuz a été découvert sans vie dans les locaux de son établissement. Selon Police & Réalités, l'animateur était visé par une plainte pour agression sexuelle déposée en 2025 envers une stagiaire mineure dont il assurait le tutorat.",
+        "justification": "Faits approuvés repris à l'identique : le bloc `etat` réécrit `faits` avec la situation judiciaire, qui ne doit pas remplacer l'exposé des faits."
+      }
+    },
+    "inconnues": [
+      "Deux procédures distinctes : la procédure ouverte en 2025 après la plainte est close depuis le 28 janvier 2026 (alternative aux poursuites, sans jugement) ; l'enquête « en découverte des causes de la mort », confiée aux gendarmes de Marnay en décembre 2026, en est distincte. Aucun lien entre les deux n'est établi dans les sources lues.",
+      "Résultat de l'enquête sur les causes de la mort : non connu dans les sources lues.",
+      "Le dossier repose sur les articles lus de Police & Réalités, d'Actu.fr et de L'Est Républicain."
+    ]
   }
 }
