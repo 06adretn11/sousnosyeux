@@ -233,6 +233,12 @@ export const ETAPES = [
     bloquant: true,
   },
   {
+    nom: 'Détecteur de noms (30/12) — fiche : point MAJEUR NOM_POSSIBLE non bloquant, visible dans un message long ; social : blocage au seul niveau « forte » (textes, légende, visuel, texte alternatif, premier commentaire), « revue » signalé ; jamais la valeur détectée (noms inventés) — PAS une garantie exhaustive',
+    script: 'scripts/qa/test-detecteur-noms.mjs',
+    composant: 'commun',
+    bloquant: true,
+  },
+  {
     nom: 'Information validée → pages existantes — destinations calculées (fiche approuvée, Hub publié), portée jamais devinée, rien d’exposé hors pages publiques',
     script: 'scripts/qa/test-destinations.mjs',
     bloquant: true,
