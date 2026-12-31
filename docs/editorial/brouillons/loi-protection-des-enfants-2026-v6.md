@@ -4,14 +4,14 @@ nature: article
 sujet: lois-protection-des-enfants-2026
 opportunite: df557b17591135ef
 proposition: 1eaad9be
-version: 6.1
+version: 6
 redige_le: 2026-12-31
 remplace: 84049452bd13cda3 (version servie depuis le 29/12/2026) ; historique complet dans data/articles-publies.json
 version_publique: 84049452bd13cda3 — servie depuis docs/editorial/publies/loi-protection-des-enfants-2026/84049452bd13cda3.md (mise en ligne 2026-12-29) ; première publication le 2026-12-19
 matrice: docs/editorial/matrices/loi-protection-des-enfants-2026-v6.md
 recherche_reactions_le: 2026-12-31
 blocs_promis: Qui intervient auprès des enfants et comment ces adultes sont-ils contrôlés ? | À quel moment les familles seraient-elles averties d’un risque ? | Pour les victimes, que changerait le texte voté ? | Ce que le périscolaire parisien permet de suivre | Réactions : ce qu’en disent les associations et collectifs | Où en sont les deux textes ? | Questions fréquentes
-empreinte_brouillon: 05fdd901b997be87
+empreinte_brouillon: bbc38d8f802aa693
 go_publication: requis sur CETTE empreinte, calculée sur tout le texte sous cet en-tête — toute modification exige un nouveau GO
 ---
 # École, crèche, périscolaire : quelles nouvelles protections pour les enfants ?
@@ -200,3 +200,27 @@ Elle concernerait les viols sur mineurs pour lesquels la prescription ne sera pa
 En cas de danger immédiat, appelez le **17** ou le **112**. Le **119** est joignable gratuitement 24 h/24 et 7 j/7 pour une situation d’enfant en danger ou susceptible de l’être. [Allô 119](https://www.allo119.gouv.fr/) · [Ressources pour les parents](/ressources/parents/)
 
 </details>
+
+## Historique des mises à jour
+
+- **31 décembre 2026** : article resserré et réorganisé autour des questions des familles.
+- **29 décembre 2026** : saisine du Conseil constitutionnel ajoutée.
+- **19 décembre 2026** : première publication, après l’adoption définitive de la loi.
+
+## Sources
+
+- [Loi relative à la protection des enfants — Sénat](https://www.senat.fr/travaux-parlementaires/textes-legislatifs/la-loi-en-clair/projet-de-loi-relatif-a-la-protection-des-enfants.html)
+- [Proposition de loi intégrale — Sénat](https://www.senat.fr/dossier-legislatif/ppl26-045.html)
+- [Allô 119](https://www.allo119.gouv.fr/)
+- [Ministère des Solidarités — règles applicables aux crèches](https://honorabilite.social.gouv.fr/qui-est-concerne/je-suis-gestionnaire-detablissement-daccueil-du-jeune-enfant)
+- [Sénat, texte voté le 17 décembre 2026](https://www.senat.fr/petite-loi-ameli/2026-2027/234.html)
+- [Sénat, proposition de loi intégrale transmise](https://www.senat.fr/leg/ppl26-045.html)
+- [Code de procédure pénale, article 7](https://www.legifrance.gouv.fr/codes/article_lc/LEGIARTI000043409351/2026-09-14)
+- [Code pénal, article 112-2](https://www.legifrance.gouv.fr/codes/article_lc/LEGIARTI000006417182)
+- [Sénat, rapport sur l’application des délais de prescription dans le temps](https://www.senat.fr/rap/r06-338/r06-3387.html)
+- [Plan de la Ville de Paris](https://www.paris.fr/pages/un-nouveau-plan-d-action-contre-les-violences-faites-aux-enfants-34461)
+- [Rapport du Sénat](https://www.senat.fr/fileadmin/cru-1796113076/Commissions/Culture_Education_Communication/2025-2026/Essentiel_MI_Violences_periscolaires.pdf)
+- [Entretien sur RMC](https://rmc.bfmtv.com/actualites/societe/elisabeth-guthmann-cofondatrice-du-collectif-sos-periscolaire-les-affaires-continuent-on-constate-que-des-dysfonctionnements-majeurs-persistent_AV-202612180628.html)
+- [Communiqué commun](https://www.cnape.fr/la-cnape-unicef-france-et-le-gepso-reagissent-a-ladoption-de-la-loi-relative-a-la-protection-des-enfants/)
+- [Avis de la CNCDH](https://www.cncdh.fr/publications/avis-sur-la-proposition-de-loi-integrale-contre-les-violences-sexuelles-et-sexistes)
+- [Ordre du jour du Sénat](https://www.senat.fr/ordre-du-jour/files/ODJ_Prochaines_seances_16122026.pdf#page=16)
