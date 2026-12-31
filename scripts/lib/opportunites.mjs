@@ -37,6 +37,8 @@ export const THEMES = [
       // l'adoption définitive du 17/12 — T.A. Sénat n° 53, après T.A. AN n° 394 du 9/12 — figure dans la chronologie du dossier législatif de l'Assemblée
       // nationale (projet_de_loi_relatif_a_la_protection_des_enfants), vérifiée sur la page brute le 19/12, mais hors du texte que lit lireDocument).
       { libelle: 'Sénat — dossier législatif pjl25-911', url: 'https://www.senat.fr/dossier-legislatif/pjl25-911.html', attendu: 'Protection des enfants',
+        // Dispositions propres à ce texte : une publication qui en salue le vote le désigne sans le nommer.
+        dispositions: [/\b(?:vote|adopte)\w*\b[^.;]{0,80}\bimprescriptibilite des (?:viols|crimes sexuels)\b[^.;]{0,40}\bmineurs\b/],
         replis: [{ url: 'https://www.assemblee-nationale.fr/dyn/actualites-accueil-hub/projet-de-loi-relatif-a-la-protection-des-enfants-adoption-du-projet-de-loi-compte-tenu-du-texte-de-la-commission-mixte-paritaire',
           attendu: 'Mercredi 9 décembre 2026, l’Assemblée nationale a adopté le projet de loi relatif à la protection des enfants compte tenu du texte de la commission mixte paritaire' }] },
       { libelle: 'Sénat — dossier législatif ppl26-045', url: 'https://www.senat.fr/dossier-legislatif/ppl26-045.html', attendu: 'réponse intégrale au phénomène des violences sexuelles et sexistes',

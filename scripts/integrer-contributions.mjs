@@ -11,10 +11,11 @@
 // =====================================================================
 import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { RACINE, chargerMagasin, acces } from './lib/contributions-disque.mjs';
+import { RACINE, chargerMagasin, chargerComptes, acces } from './lib/contributions-disque.mjs';
 import { ajouterAuMagasin, retirerDuMagasin, insererDansArticle, versionSuivante, defautsMagasin } from './lib/contributions-publiees.mjs';
 import { aIntegrer, lectureSeule } from './lib/contributions.mjs';
 import { sceller } from './lib/brouillon-article.mjs';
+import { comptesManquants } from './lib/comptes-suivis.mjs';
 
 const arg = (k) => { const i = process.argv.indexOf(k); return i > 0 ? process.argv[i + 1] : null; };
 const ECRIRE = process.argv.includes('--ecrire'), jour = new Date().toISOString().slice(0, 10);
@@ -28,9 +29,11 @@ else {
     if (!process.env.NEON_DATABASE_URL) { console.error('NEON_DATABASE_URL absente : rien à lire (utiliser --fichier pour une recette)'); process.exit(2); }
     const { neon } = await import('@neondatabase/serverless'); props = await aIntegrer(lectureSeule(neon(process.env.NEON_DATABASE_URL)));
   }
+  const comptes = chargerComptes();
   for (const p of props) {
     const objet = p.destination?.objet ?? '';
     try {
+      const m = comptesManquants(p.contenu, comptes); if (m.length) throw new Error('compte non authentifié : ' + m.join(', '));
       if (objet.startsWith('article:')) {
         const slug = objet.slice(8); if (!/^[a-z0-9-]{3,80}$/.test(slug)) throw new Error('article inconnu');
         const a = acces().lire('data/articles-publies.json').find((x) => x.slug === slug); if (!a) throw new Error('article non publié');
