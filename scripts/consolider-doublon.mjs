@@ -2,7 +2,7 @@
 // =====================================================================
 // scripts/consolider-doublon.mjs — réconcilier DEUX fiches qui décrivent UNE affaire (doublon démontré), sans rien supprimer.
 //
-//   node --env-file=.env.local scripts/consolider-doublon.mjs --garde FR-2026-0146 --retire FR-2026-0147 --motif "…" [--ecrire]
+//   node --env-file=.env.local scripts/consolider-doublon.mjs --garde FR-2026-0146 --retire FR-2026-0147 --motif "…" [--ecrire --mandat JJ/MM/AAAA]
 //
 // Même convention que docs/industrialisation/consolidations-30-10.mjs (PARIS-009, PARIS-010…) :
 //   · la fiche CONSERVÉE (canonique) est la plus ancienne et reste publique, inchangée dans son contenu ;
@@ -10,7 +10,7 @@
 //   · la fiche en double passe à « retirée » (aucune suppression : l'affaire, ses sources restantes, ses revues et sa proposition d'origine restent en base) ;
 //   · chaque écriture laisse une revue ; la proposition d'origine garde son identité, sa décision et sa date (seule une note de réconciliation est ajoutée) ;
 //   · l'ancienne adresse est préservée par data/redirections-affaires.json (alias lu par la page d'accueil : /#affaire-<ancien id> → /#affaire-<id conservé>).
-// Aucune approbation humaine n'est créée : le contenu rattaché est celui que l'éditeur a VALIDÉ (clic sur la proposition d'origine) ; la revue le dit.
+// Aucune approbation humaine n'est créée : les sources rattachées figuraient déjà sur la fiche retirée, publiée ; la revue le dit.
 //
 // Refus (échec fermé) : une des deux fiches introuvable ou retirée ; communes différentes ; la fiche conservée n'est pas publique.
 // Sans --ecrire : plan seulement, aucune écriture.
@@ -26,7 +26,10 @@ const ID = /^(?:FR-\d{4}-\d{4}|PARIS-\d{3}|POC-\d{2})$/;
 if (!ID.test(GARDE || '') || !ID.test(RETIRE || '') || GARDE === RETIRE || !MOTIF || MOTIF.length < 30) {
   console.error('usage : --garde <id> --retire <id> --motif "<démonstration de l’identité, ≥ 30 caractères>" [--ecrire]'); process.exit(2);
 }
-const PAR = 'Agent Claude (réconciliation d’un doublon, mandat de l’éditeur du 12/11/2026 — pas un clic Telegram)';
+// Le mandat est celui de CETTE consolidation, daté : jamais celui d'une réconciliation précédente (la revue garde la trace de la décision).
+const MANDAT = val('--mandat');
+if (ECRIRE && !/^\d{2}\/\d{2}\/\d{4}$/.test(MANDAT || '')) { console.error('REFUS : --ecrire exige --mandat JJ/MM/AAAA (date du GO de l’éditeur pour cette consolidation)'); process.exit(2); }
+const PAR = `Agent Claude (réconciliation d’un doublon, mandat de l’éditeur du ${MANDAT} — pas un clic Telegram)`;
 const REDIRECTIONS = new URL('../data/redirections-affaires.json', import.meta.url);
 const { sql } = connecter();
 
@@ -62,7 +65,7 @@ if (!dejaFait) {
   await sql`insert into reviews (case_id, reviewed_by, decision, comment) values (${RETIRE}, ${PAR}, 'retirer',
     ${`[Réconciliation ${new Date().toISOString().slice(0, 10)}] doublon établi de ${GARDE} : ${MOTIF}. Affaire, sources restantes, revues et proposition d’origine CONSERVÉES pour la traçabilité (${quoi}) ; fiche conservée : ${GARDE}. Ancienne adresse préservée par data/redirections-affaires.json.`})`;
   await sql`insert into reviews (case_id, reviewed_by, decision, comment) values (${GARDE}, ${PAR}, 'validé',
-    ${`[Réconciliation ${new Date().toISOString().slice(0, 10)}] fiche conservée : ${RETIRE} décrivait la même affaire (${MOTIF}). ${quoi}. Aucun contenu nouveau, aucune nouvelle approbation : les sources rattachées sont celles que l’éditeur a validées (clic sur la proposition d’origine de ${RETIRE}, avec GO de publication) ; état judiciaire, établissement, rôle et nombre d’enfants de ${GARDE} inchangés.`})`;
+    ${`[Réconciliation ${new Date().toISOString().slice(0, 10)}] fiche conservée : ${RETIRE} décrivait la même affaire (${MOTIF}). ${quoi}. Aucun contenu nouveau, aucune nouvelle approbation : les sources rattachées figuraient déjà sur la fiche publiée ${RETIRE} ; état judiciaire, établissement, rôle et nombre d’enfants de ${GARDE} inchangés.`})`;
   // Trace sur la proposition d'origine de la fiche retirée : identité, décision, auteur et date INTACTES ; une note seulement.
   await sql`update new_case_proposals set decision_comment = left(coalesce(decision_comment, '') || ${` · affaire créée ${RETIRE} réconciliée avec ${GARDE} (doublon établi)`}, 500)
              where created_case_id = ${RETIRE} and coalesce(decision_comment, '') not like '%réconciliée avec%'`;
