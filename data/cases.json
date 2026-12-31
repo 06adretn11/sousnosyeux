@@ -7,7 +7,7 @@
     "source": "neon",
     "note": "Artefact COMPILÉ depuis Neon par scripts/project-public.mjs. Ne pas éditer à la main.",
     "projection": "public-whitelist-v0",
-    "generated_at": "2026-12-30"
+    "generated_at": "2026-12-31"
   },
   "cases": [
     {
@@ -281,6 +281,13 @@
           "is_primary": false
         },
         {
+          "url": "https://www.lejdd.fr/Societe/periscolaire-a-paris-la-mairie-accusee-davoir-maintenu-un-animateur-malgre-une-plainte-pour-agressions-sexuelles-174609",
+          "media": "Le Journal du Dimanche",
+          "publication_date": "2026-05-23",
+          "source_type": "presse",
+          "is_primary": false
+        },
+        {
           "url": "https://www.lejdd.fr/Societe/violences-dans-le-periscolaire-parisien-16-personnes-en-garde-a-vue-pour-des-faits-commis-a-lecole-saint-dominique-174447",
           "media": "Le Journal du Dimanche",
           "publication_date": "2026-05-20",
@@ -291,13 +298,6 @@
           "url": "https://www.lejdd.fr/Societe/scandale-du-periscolaire-nouvelle-plainte-contre-des-responsables-parisiens-185787",
           "media": "Le Journal du Dimanche",
           "publication_date": "2026-10-11",
-          "source_type": "presse",
-          "is_primary": false
-        },
-        {
-          "url": "https://www.lejdd.fr/Societe/periscolaire-a-paris-la-mairie-accusee-davoir-maintenu-un-animateur-malgre-une-plainte-pour-agressions-sexuelles-174609",
-          "media": "Le Journal du Dimanche",
-          "publication_date": "2026-05-23",
           "source_type": "presse",
           "is_primary": false
         },
@@ -2535,13 +2535,6 @@
           "is_primary": false
         },
         {
-          "url": "https://www.sudouest.fr/faits-divers/faits-divers-dans-les-landes/violences-sexuelles-au-centre-de-loisirs-de-tarnos-les-auditions-de-101-responsables-legaux-et-36-mineurs-ont-ete-realisees-31459677.php",
-          "media": "Sud Ouest",
-          "publication_date": "2026-11-09",
-          "source_type": "presse",
-          "is_primary": false
-        },
-        {
           "url": "https://www.sudouest.fr/landes/tarnos/soupcons-d-agressions-sexuelles-au-centre-de-loisirs-de-tarnos-la-ville-s-est-bien-constituee-partie-civile-30766778.php",
           "media": "Sud Ouest",
           "publication_date": "2026-09-24",
@@ -2556,6 +2549,13 @@
           "is_primary": false
         },
         {
+          "url": "https://www.sudouest.fr/faits-divers/faits-divers-dans-les-landes/violences-sexuelles-au-centre-de-loisirs-de-tarnos-les-auditions-de-101-responsables-legaux-et-36-mineurs-ont-ete-realisees-31459677.php",
+          "media": "Sud Ouest",
+          "publication_date": "2026-11-09",
+          "source_type": "presse",
+          "is_primary": false
+        },
+        {
           "url": "https://www.sudouest.fr/pyrenees-atlantiques/pays-basque/violences-sexuelles-dans-un-centre-de-loisirs-de-tarnos-le-deuxieme-animateur-ecarte-avait-ete-exclu-du-periscolaire-de-bayonne-30608547.php",
           "media": "Sud Ouest",
           "publication_date": "2026-09-13",
@@ -2563,14 +2563,14 @@
           "is_primary": false
         },
         {
-          "url": "https://www.ici.fr/emissions/l-invite-d-ici-matin-pays-basque/violences-sexuelles-au-centre-de-loisirs-de-tarnos-il-y-aura-un-avant-et-un-apres-assure-le-maire-marc-mabillet-8534796",
+          "url": "https://www.ici.fr/emissions/l-info-d-ici-au-pays-basque/il-faut-que-les-choses-avancent-a-tarnos-la-mairie-lance-un-plan-d-action-pour-mieux-proteger-les-enfants-2629404",
           "media": "ici",
           "publication_date": "2026-10-07",
           "source_type": "presse",
           "is_primary": false
         },
         {
-          "url": "https://www.ici.fr/emissions/l-info-d-ici-au-pays-basque/il-faut-que-les-choses-avancent-a-tarnos-la-mairie-lance-un-plan-d-action-pour-mieux-proteger-les-enfants-2629404",
+          "url": "https://www.ici.fr/emissions/l-invite-d-ici-matin-pays-basque/violences-sexuelles-au-centre-de-loisirs-de-tarnos-il-y-aura-un-avant-et-un-apres-assure-le-maire-marc-mabillet-8534796",
           "media": "ici",
           "publication_date": "2026-10-07",
           "source_type": "presse",
@@ -3316,6 +3316,13 @@
           "is_primary": false
         },
         {
+          "url": "https://www.ici.fr/normandie/seine-maritime-76/saint-aubin-les-elbeuf",
+          "media": "ici",
+          "publication_date": "2026-11-09",
+          "source_type": "presse",
+          "is_primary": false
+        },
+        {
           "url": "https://www.ici.fr/normandie/seine-maritime-76/saint-aubin-les-elbeuf/un-animateur-periscolaire-condamne-a-18-mois-de-prison-ferme-pour-avoir-filme-12-fillettes-a-leur-insu-pres-de-rouen-1601397",
           "media": "ici",
           "publication_date": "2026-12-07",
@@ -3326,13 +3333,6 @@
           "url": "https://www.ici.fr/normandie/seine-maritime-76/saint-aubin-les-elbeuf/un-animateur-du-periscolaire-a-saint-aubin-les-elbeuf-sera-juge-pour-detention-d-images-pedopornographiques-3490947",
           "media": "ici",
           "publication_date": "2026-11-12",
-          "source_type": "presse",
-          "is_primary": false
-        },
-        {
-          "url": "https://www.ici.fr/normandie/seine-maritime-76/saint-aubin-les-elbeuf",
-          "media": "ici",
-          "publication_date": "2026-11-09",
           "source_type": "presse",
           "is_primary": false
         },
@@ -4450,6 +4450,13 @@
           "url": "https://www.leparisien.fr/paris-75/periscolaire-a-paris-un-animateur-dune-ecole-du-xve-vise-par-trois-plaintes-pour-viol-sur-mineur-10-03-2026-ODNJZZILXJCGHFQHXTLJR7PLJ4.php",
           "media": "Le Parisien",
           "publication_date": "2026-03-10",
+          "source_type": "presse",
+          "is_primary": false
+        },
+        {
+          "url": "https://www.tf1info.fr/justice-faits-divers/scandale-du-periscolaire-a-paris-un-animateur-poursuivi-pour-viol-remis-en-liberte-sous-bracelet-electronique-2484681.html",
+          "media": "TF1 Info",
+          "publication_date": "2026-12-24",
           "source_type": "presse",
           "is_primary": false
         },
