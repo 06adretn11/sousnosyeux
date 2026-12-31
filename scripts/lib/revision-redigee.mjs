@@ -13,6 +13,7 @@
 //                            "justification": "…" }],
 //     "retirer_reactions":[{ "index": 0, "acteur": "<acteur exact>", "justification": "…" }],
 //     "faits":            { "texte": "Selon …", "justification": "…" }                        // appliqué APRÈS `etat` (qui réécrit `faits`)
+//     "suite":            { "titre": "…", "meta": "…", "lignes": ["…"], "justification": "…" } // bloc « Suite », lignes hors mesures (celles-ci viennent du déroulé)
 //   }
 //
 // Garde-fous (échec fermé, jamais d'application partielle) : chaque opération vise un élément par son INDEX dans la version approuvée ET son texte exact
@@ -22,10 +23,14 @@
 // =====================================================================
 import { CIVILITE_NOM, NOMBRE_ENFANTS } from './acteurs-terrain.mjs';
 import { neutraliserDecomptes } from './garde-publique.mjs';
+import { RE_LIGNE_MESURE } from './fiche-composer.mjs';
 
-const OPS = ['retirer_source', 'retirer_etapes', 'remplacer_etapes', 'retirer_reactions', 'faits'];
+const OPS = ['retirer_source', 'retirer_etapes', 'remplacer_etapes', 'retirer_reactions', 'faits', 'suite'];
 const compte = (re, t) => (String(t ?? '').match(new RegExp(re.source, re.flags.includes('g') ? re.flags : re.flags + 'g')) || []).length;
 const justifiee = (o) => String(o?.justification ?? '').trim().length >= 10 && String(o.justification).length <= 500;
+
+// Une ligne du bloc « Suite » est attribuée, ou dit la présomption d'innocence, ou l'absence d'information dans les sources lues.
+const LIGNE_SUITE = /^(?:Évolution rapportée : )?Selon |présumé|^Aucune? |^Les sources lues ne /;
 
 /** Retire `urls` des références secondaires d'une étape ou d'une position (copie) ; supprime la clé si la liste devient vide. */
 function sansUrls(x, urls) {
@@ -91,6 +96,20 @@ export function validerRevision(d, rev, { sourcesFiche = [], problemeDate, types
     if (!justifiee(rev.faits)) refus.push('faits : justification exigée (10 à 500 caractères)');
     if (compte(CIVILITE_NOM, t) > compte(CIVILITE_NOM, d?.faits) || neutraliserDecomptes(t ?? '') !== (t ?? '')) refus.push('faits : nom de personne ou nombre d’enfants introduit');
   }
+  if (rev.suite !== undefined) {
+    const s = rev.suite, lignes = Array.isArray(s?.lignes) ? s.lignes : [], approuvees = (d?.situation?.suite?.lignes || []).join(' ');
+    if (!d?.situation?.suite) refus.push('suite : la version approuvée n’a pas de bloc « Suite »');
+    if (!lignes.length || lignes.length > 6) refus.push('suite : 1 à 6 lignes exigées');
+    for (const [i, l] of lignes.entries()) {
+      if (typeof l !== 'string' || l.length > 700 || !LIGNE_SUITE.test(l)) refus.push(`suite, ligne ${i + 1} : texte attribué (« Selon … »), présomption d’innocence ou absence d’information exigé (700 caractères au plus)`);
+      else if (RE_LIGNE_MESURE.test(l)) refus.push(`suite, ligne ${i + 1} : les lignes de mesure viennent du déroulé, elles ne se rédigent pas ici`);
+    }
+    const t = [s?.titre, s?.meta, ...lignes].filter(Boolean).join(' ');
+    if (/présumé/.test(approuvees) && !/présumé/.test(t)) refus.push('suite : la présomption d’innocence ne peut pas être retirée');
+    for (const k of ['titre', 'meta']) if (s?.[k] !== undefined && (typeof s[k] !== 'string' || !s[k].trim() || s[k].length > 120)) refus.push(`suite : ${k} de 1 à 120 caractères`);
+    if (!justifiee(s)) refus.push('suite : justification exigée (10 à 500 caractères)');
+    if (compte(CIVILITE_NOM, t) > compte(CIVILITE_NOM, approuvees) || compte(NOMBRE_ENFANTS, t) > compte(NOMBRE_ENFANTS, approuvees) || neutraliserDecomptes(t) !== t) refus.push('suite : nom de personne ou nombre d’enfants introduit');
+  }
   // Une source retirée ne peut plus porter une étape ou une position CONSERVÉE (sinon : la retirer aussi, ou la remplacer par une source admissible).
   const touchees = new Set([...(rev.retirer_etapes || []), ...(rev.remplacer_etapes || [])].map((o) => o?.index));
   const reaRetirees = new Set((rev.retirer_reactions || []).map((o) => o?.index));
@@ -118,6 +137,19 @@ export function appliquerRevision(d, rev) {
   });
   const sources_retirees = (rev.retirer_source || []).map((s) => ({ url: s.url, motif: s.justification }));
   return { dossier, retirees, sources_retirees };
+}
+
+/**
+ * Bloc « Suite » rédigé (31/12/2026), appliqué après `etat` : remplace titre, meta et lignes hors mesures. La synthèse et la phrase d'état suivent, pour qu'aucune
+ * ligne remplacée n'y survive. Rend les lignes remplacées, motivées : l'éditeur les voit comme tout autre retrait.
+ */
+export function appliquerSuite(dossier, suite) {
+  const bloc = dossier.situation.suite, mesure = (l) => RE_LIGNE_MESURE.test(l);
+  const avant = (bloc.lignes || []).filter((l) => !mesure(l));
+  dossier.situation.suite = { ...bloc, ...(suite.titre ? { titre: suite.titre } : {}), ...(suite.meta ? { meta: suite.meta } : {}), lignes: [...suite.lignes, ...(bloc.lignes || []).filter(mesure)] };
+  dossier.etat_actuel = [...(dossier.etat_actuel || []).slice(0, 1), ...suite.lignes];
+  dossier.synthese = { ...(dossier.synthese || {}), ouvert: suite.lignes.join(' ') };
+  return avant.filter((l) => !suite.lignes.includes(l)).map((l) => ({ texte: l, media: null, motif: `Bloc « Suite » réécrit : ${suite.justification}` }));
 }
 
 /** Intégrité : hors `deroule`, `reactions` (et des champs que l'enrichissement réécrit ensuite), rien ne change ; les étapes conservées sont identiques à la référence retirée près. */

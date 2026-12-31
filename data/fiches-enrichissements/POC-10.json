@@ -1,43 +1,83 @@
 {
   "case_id": "POC-10",
-  "base_hash": "99673d401ef0fb4e",
-  "redige_le": "2026-12-07",
-  "motif": "Décision de l'éditeur (07/12/2026) : intégrer l'information judiciaire rapportée par le JDD (11/10/2026, article lu en entier) et aligner l'état de la fiche sur « mise en examen » (correction de données 031, GO d'Adrien), en une seule mise à jour.",
+  "base_hash": "6c3a9c2494e806c7",
+  "redige_le": "2026-12-31",
+  "motif": "La fiche présentait encore la détention provisoire rapportée en octobre. Le Figaro et TF1 Info (24/12/2026, avec l'AFP, lus en entier) rapportent la confirmation, par la chambre de l'instruction, de l'ordonnance de remise en liberté sous assignation à résidence avec surveillance électronique. Situation, Suite, déroulé et inconnues alignés. Statut de la carte inchangé : mise en examen.",
+  "revision": {
+    "remplacer_etapes": [
+      {
+        "index": 5,
+        "texte_avant": "Selon Le Figaro, la section des mineurs du parquet de Paris avait interjeté appel le 16 décembre de la remise en liberté de ce mis en examen.",
+        "etape": {
+          "date": "2026-12-16",
+          "type": "appel",
+          "texte": "Selon Le Figaro, le parquet de Paris a fait appel le 16 décembre 2026 de l'ordonnance d'une juge d'instruction prévoyant la remise en liberté de l'animateur.",
+          "acteur": "parquet de Paris",
+          "source": {
+            "url": "https://www.lefigaro.fr/actualite-france/periscolaire-parisien-un-animateur-poursuivi-pour-viol-sur-mineur-remis-en-liberte-sous-bracelet-20261224",
+            "acces": "libre",
+            "media": "Le Figaro",
+            "publie_le": "2026-12-24"
+          },
+          "date_nature": "evenement"
+        },
+        "justification": "Précise ce que vise l'appel : l'ordonnance de la juge d'instruction, et non la décision rendue ensuite par la chambre de l'instruction."
+      }
+    ],
+    "retirer_etapes": [
+      {
+        "index": 7,
+        "texte_avant": "Selon Le Figaro, la cour d'appel de Paris a ordonné la remise en liberté sous bracelet électronique de l'animateur du périscolaire poursuivi notamment pour viols sur mineur de moins de 15 ans.",
+        "justification": "Étape non datée qui présentait la cour d'appel comme ayant ordonné la remise en liberté ; remplacée par la confirmation de l'ordonnance, datée du 24 décembre 2026."
+      }
+    ],
+    "faits": {
+      "texte": "Selon le JDD (11 octobre 2026), un animateur affecté à l'école Volontaires en décembre 2025, après avoir exercé à l'école Saint-Dominique (7e arrondissement), a été mis en examen, dans une information judiciaire portant sur des faits qui auraient été commis dans les deux écoles.",
+      "justification": "Les faits sont conservés ; la détention provisoire, qui n'est plus d'actualité, reste rapportée à sa date dans le déroulé."
+    },
+    "suite": {
+      "titre": "Aucun jugement rapporté",
+      "meta": "dans les sources lues au 31 décembre 2026",
+      "lignes": [
+        "Selon Le Figaro, deux animateurs sont mis en examen dans ce dossier. L'autre, remis en liberté en novembre, est suivi dans l'affaire de l'école maternelle Saint-Dominique (Paris 7e).",
+        "Les deux animateurs sont présumés innocents."
+      ],
+      "justification": "Distingue les deux personnes mises en examen, sans ajouter d'identifiant."
+    }
+  },
   "deroule_presse": [
     {
-      "date": null,
-      "date_nature": "article",
-      "type": "mise_en_examen",
-      "acteur": null,
-      "texte": "Selon le JDD (11 octobre 2026), un animateur affecté à l'école Volontaires en décembre 2025, après avoir exercé à l'école Saint-Dominique (7e arrondissement), « a ensuite été mis en examen et placé en détention provisoire » ; l'information judiciaire porte sur des faits qui auraient été commis dans les deux écoles. L'article ne dit pas si cette procédure correspond aux trois plaintes rapportées en mars 2026.",
+      "date": "2026-12-24",
+      "date_nature": "evenement",
+      "type": "decision",
+      "acteur": "chambre de l'instruction de la cour d'appel de Paris",
+      "texte": "Selon Le Figaro et TF1 Info, avec l'AFP, la chambre de l'instruction de la cour d'appel de Paris a confirmé le jeudi 24 décembre 2026 l'ordonnance de remise en liberté de l'animateur, avec assignation à résidence sous surveillance électronique. Il reste mis en examen.",
       "source": {
-        "media": "Le JDD",
-        "url": "https://www.lejdd.fr/Societe/scandale-du-periscolaire-nouvelle-plainte-contre-des-responsables-parisiens-185787",
-        "publie_le": "2026-10-11",
-        "acces": "libre"
-      }
+        "media": "Le Figaro",
+        "url": "https://www.lefigaro.fr/actualite-france/periscolaire-parisien-un-animateur-poursuivi-pour-viol-sur-mineur-remis-en-liberte-sous-bracelet-20261224",
+        "acces": "libre",
+        "publie_le": "2026-12-24"
+      },
+      "sources_complementaires": [
+        {
+          "media": "TF1 Info",
+          "url": "https://www.tf1info.fr/justice-faits-divers/scandale-du-periscolaire-a-paris-un-animateur-poursuivi-pour-viol-remis-en-liberte-sous-bracelet-electronique-2484681.html",
+          "acces": "libre",
+          "publie_le": "2026-12-24"
+        }
+      ]
     }
   ],
   "inconnues": [
     "Selon le JDD (11 octobre 2026), une information judiciaire est ouverte et un animateur passé par les deux écoles a été mis en examen ; les sources lues ne disent pas explicitement que les trois plaintes rapportées en mars 2026 visent ce même animateur.",
     "Le Parisien (10 mars 2026) rapporte que l'animateur est visé par trois plaintes et que les parents d'un enfant scolarisé à Volontaires ont porté plainte mi-février ; il ne précise pas combien des trois plaintes émanent de cette école.",
-    "Le dossier repose sur 3 articles lus (ELLE, Le Parisien, Le JDD)."
-  ],
-  "attention": [
-    {
-      "niveau": "majeur",
-      "texte": "Matière rédigée (sans modèle) à partir de l'article du JDD du 11/10/2026, lu en entier. L'état passe de « plainte » à « mise en examen », aligné sur la carte (correction de données 031). Réserve conservée en inconnue : aucune source lue ne dit que les trois plaintes rapportées en mars 2026 visent l'animateur mis en examen."
-    },
-    {
-      "niveau": "mineur",
-      "texte": "La date du changement d'affectation diffère selon les sources (15 ou 12 décembre 2025) : la fiche écrit « en décembre 2025 »."
-    }
+    "Aucun jugement sur le fond n'est rapporté par les sources lues au 31 décembre 2026."
   ],
   "etat": {
     "statut_affiche": "mise en examen",
     "titre": "Mise en examen",
-    "meta": "rapporté le 11 octobre 2026 · Le JDD",
+    "meta": "24 décembre 2026 · chambre de l'instruction",
     "cat": "blue",
-    "texte": "Selon le JDD (11 octobre 2026), un animateur affecté à l'école Volontaires en décembre 2025, après avoir exercé à l'école Saint-Dominique (7e arrondissement), a été mis en examen et placé en détention provisoire, dans une information judiciaire portant sur des faits qui auraient été commis dans les deux écoles."
+    "texte": "Selon Le Figaro et TF1 Info, avec l'AFP, la chambre de l'instruction a confirmé le 24 décembre 2026 l'ordonnance de remise en liberté de l'animateur, avec assignation à résidence sous surveillance électronique. Le parquet avait fait appel de cette ordonnance le 16 décembre. L'animateur reste mis en examen et est présumé innocent."
   }
 }
