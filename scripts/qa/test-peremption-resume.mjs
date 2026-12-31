@@ -3,6 +3,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { perimesResume } from '../lib/fiche-miseajour.mjs';
+import { mesurer } from './mesurer-peremption-resume.mjs';
 
 const F = JSON.parse(readFileSync(new URL('./fixtures/peremption-resume.json', import.meta.url), 'utf8'));
 let n = 0; const t = (nom, f) => { f(); n++; console.log(`  ✓ ${nom}`); };
@@ -57,4 +58,21 @@ t('étape plus récente sans changement de situation : complément documentaire,
   assert.deepEqual(perimesResume(d, J).map((c) => c.code), ['COMPLEMENT_DOCUMENTAIRE']);
 });
 t('dossier sans résumé, vide ou incomplet : rien, sans erreur', () => { for (const d of [null, {}, { deroule: [] }, { situation: {}, deroule: [{}] }]) assert.deepEqual(perimesResume(d, J), []); });
+// ---- Mesure sur cas indépendants (mesurer-peremption-resume.mjs) et étape du cycle ----
+const PERIMEE = F.cas.find((c) => c.attendu).dossier, SAINE = F.cas.find((c) => !c.attendu && c.dossier?.situation?.decision).dossier;
+const autre = (d) => ({ ...d, situation: { ...d.situation, decision: { ...d.situation.decision, texte: 'Autre texte.' } } });
+const v = (id, avant, apres) => ({ le: `${J}T10:00:00Z`, id, avant, apres });
+t('mesure : juste, non signalée et ouverte distinguées ; fiche de conception et changement hors Situation/Suite ignorés', () => {
+  const r = mesurer({ aujourdhui: J, conception: { fiches: ['C'] }, versions: [v('A', PERIMEE, autre(PERIMEE)), v('B', SAINE, autre(SAINE)), v('C', PERIMEE, autre(PERIMEE)), v('D', PERIMEE, { ...PERIMEE, inconnues: ['x'] })], servies: { E: PERIMEE, G: SAINE } });
+  assert.deepEqual([r.justes, r.non_signalees, r.ouvertes].map((l) => l.map((x) => x.id)), [['A'], ['B'], ['E']]);
+});
+t('mesure : une fiche de conception ne redevient un cas qu’après une nouvelle version', () => {
+  const m = (versions) => mesurer({ aujourdhui: J, conception: { fiches: ['C'] }, versions, servies: { C: PERIMEE } }).ouvertes.length;
+  assert.equal(m([]), 0); assert.equal(m([v('C', SAINE, autre(SAINE))]), 1);
+});
+t('étape du cycle : sans base, sans Telegram, non bloquante', () => {
+  const y = readFileSync(new URL('../../.github/workflows/sny-cycle.yml', import.meta.url), 'utf8'), b3 = y.slice(y.indexOf('- name: B3.'), y.indexOf('# C-E tournent'));
+  for (const x of ['continue-on-error: true', '--simulation-resume', "NEON_DATABASE_URL: ''", "TELEGRAM_BOT_TOKEN: ''"]) assert.ok(b3.includes(x), x);
+  assert.ok(!/telegram-v0|--ecrire/.test(b3));
+});
 console.log(`\n${n} contrôles péremption du résumé : OK`);

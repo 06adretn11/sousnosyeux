@@ -127,6 +127,15 @@ jobs:
         if: ${{ (!cancelled()) && steps.garde.outputs.skip != 'true' }}
         continue-on-error: true
         run: node scripts/pont-etat-fiche.mjs --ecrire
+      # SIMULATION (GO du 31/12/2026) : blocs « Situation » / « Suite » peut-être périmés. Lit le dépôt seul, écrit dans CE journal seul : ni base, ni Telegram, ni blocage.
+      - name: B3. relecture du résumé des fiches (simulation, aucune notification)
+        if: ${{ (!cancelled()) && steps.garde.outputs.skip != 'true' }}
+        continue-on-error: true
+        env: { NEON_DATABASE_URL: '', OPENROUTER_API_KEY: '', TELEGRAM_BOT_TOKEN: '' }
+        run: |
+          node scripts/qa/check-corpus.mjs --simulation-resume
+          git fetch --quiet --shallow-since=2026-12-28 origin "$GITHUB_SHA"
+          node scripts/qa/mesurer-peremption-resume.mjs
 
       # C-E tournent même si la veille ou la maintenance ont échoué : les clics en attente ne doivent pas attendre.
       - name: "C. notifier (Telegram : information sans bouton, décision avec boutons)"
