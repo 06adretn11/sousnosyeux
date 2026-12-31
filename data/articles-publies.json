@@ -1,10 +1,10 @@
 [
   {
     "slug": "loi-protection-des-enfants-2026",
-    "empreinte_go": "10c2454fb32173af",
+    "empreinte_go": "8128c16d630347e9",
     "go_le": "2026-12-31",
     "verifie_le": "2026-12-31",
-    "brouillon": "docs/editorial/brouillons/loi-protection-des-enfants-2026-v6.md",
+    "brouillon": "docs/editorial/brouillons/loi-protection-des-enfants-2026-v7.md",
     "historique": [
       {
         "empreinte": "fff7aaeaa56ea5be",
@@ -23,9 +23,15 @@
         "go_le": "2026-12-29",
         "mis_en_ligne_le": "2026-12-29",
         "remplacee_le": "2026-12-31"
+      },
+      {
+        "empreinte": "10c2454fb32173af",
+        "go_le": "2026-12-31",
+        "mis_en_ligne_le": "2026-12-31",
+        "remplacee_le": "2026-12-31"
       }
     ],
-    "note": "GO publication d'Adrien du 31/12/2026 (« go après la remise en forme ») : texte de la V6 (79a594d74c80d97e) mis en forme avec les blocs de la page « après une plainte », empreinte 10c2454fb32173af. Version précédente 84049452bd13cda3 historisée, copie figée intacte. Statut revérifié le 31/12/2026 : ni décision ni promulgation (dossier Sénat pjl25-911).",
+    "note": "GO publication d'Adrien du 31/12/2026 (« GO 306 ») sur l'empreinte 8128c16d630347e9 : V6 plus un paragraphe sur l'information relative à l'avocat dès la plainte (article 15-3-2-2 du code de procédure pénale, en vigueur le 01/01/2027). Version précédente 10c2454fb32173af historisée, copie figée intacte.",
     "mis_en_ligne_le": "2026-12-31",
     "premiere_publication_le": "2026-12-19"
   },
