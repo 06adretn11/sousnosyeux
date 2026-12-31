@@ -15,6 +15,7 @@ import { dossierFiche, dossierGeneree, payloadFiche, cleDedupFiche, hashDossier,
 import { messageFiche } from './lib/discovery-messages.mjs';
 import { rectificationDerivee } from './lib/fiche-acquis.mjs';
 import { correctionsSeules } from './lib/corrections-ciblees.mjs';
+import { anonymisationsSeules } from './lib/anonymisation-reactions.mjs';
 
 const A = process.argv.slice(2);
 const ECRIRE = A.includes('--ecrire');
@@ -47,7 +48,9 @@ for (const id of ids) {
   // Même admission quand la RELECTURE a rectifié une phrase dérivée par règle motivée (lib/fiche-acquis rectificationDerivee) : échéance passée, inconnue contredite.
   // Correction CIBLÉE rédigée (RM-20261218-03) : admise seulement si la version candidate ne diffère de la version publique QUE par les segments déclarés (intégrité).
   const CORRECTION = ((A.includes('--correction') || (GENEREE && rectificationDerivee(dossier.generation?.acquis))) && precedent && changementsFiche(precedent.d, dossier.d).inconnues_changees)
-    || (GENEREE && precedent && correctionsSeules(precedent.d, dossier.d, dossier.generation?.corrections));
+    || (GENEREE && precedent && correctionsSeules(precedent.d, dossier.d, dossier.generation?.corrections))
+    // Anonymisation d'acteur (30/12/2026) : admise seulement si la candidate ne diffère de la version publique QUE par les acteurs déclarés (dérivation stricte, intégrité).
+    || (GENEREE && precedent && anonymisationsSeules(precedent.d, dossier.d, dossier.generation?.anonymisations));
   if (precedent && !CORRECTION && !changementsFiche(precedent.d, dossier.d).substantiel) { console.log(`· ${id} : aucun changement substantiel depuis la version publique (reformulations seules) — rien à proposer`); continue; }
   const payload = payloadFiche({ c, dossier, precedent, sourcesNeon, nbEvenements: (evenements[id] || []).length, previewBase: PREVIEW, hubTitre: HUBS[dossier.hub], generation: GENEREE ? dossier.generation : null });
   const cle = `${cleDedupFiche(id)}|${hashDossier(dossier.d)}`;

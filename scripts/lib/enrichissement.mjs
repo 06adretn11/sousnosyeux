@@ -14,6 +14,7 @@ import { validerActeurs, compterPoints, CATEGORIE_DOCUMENT, fusionnerActeurs } f
 import { analyserDate } from './chronologie.mjs';
 import { validerCorrections, appliquerCorrections, dejaAppliquees } from './corrections-ciblees.mjs';
 import { validerRevision, appliquerRevision, integriteRevision, appliquerSuite } from './revision-redigee.mjs';
+import { OP_ANONYMISER, validerAnonymisations, appliquerAnonymisations, dejaAnonymisees } from './anonymisation-reactions.mjs';
 import { lignesMesures, RE_LIGNE_MESURE } from './fiche-composer.mjs';
 
 export const TYPES_ADMIS = Object.freeze(['rencontre', 'courrier']);
@@ -57,7 +58,21 @@ export function composerEnrichissement({ approuve, patch, statutCarte = null, so
     // Rejeu après approbation : la version approuvée porte déjà toutes les corrections ⇒ rien à proposer (idempotence), jamais une seconde application.
     if (dejaAppliquees(approuve.d, patch.corrections)) return { ok: true, refus: [], dossier: approuve.d, ajouts: [], corrections: [], base, apres: base };
   }
+  // ANONYMISATION D'ACTEUR (30/12/2026, lib/anonymisation-reactions.mjs) : rejeu sur une version qui la porte déjà ⇒ rien à proposer (idempotence).
+  const anonymiser = patch.revision?.[OP_ANONYMISER];
+  if (anonymiser !== undefined && dejaAnonymisees(approuve.d, anonymiser)) return { ok: true, refus: [], dossier: approuve.d, ajouts: [], anonymisations: [], base, apres: base };
   if (patch.base_hash !== base) return { ok: false, base, refus: [`la matière a été rédigée pour la version ${patch.base_hash ?? '?'}, la version approuvée est ${base} : à refaire à partir de la version approuvée`] };
+  if (anonymiser !== undefined) {
+    const autres = [...['deroule_ajouts', 'deroule_presse', 'inconnues', 'etat', 'acteurs_de_terrain', 'corrections'].filter((k) => patch[k] !== undefined),
+      ...Object.keys(patch.revision).filter((k) => k !== OP_ANONYMISER)];
+    if (autres.length) return { ok: false, base, refus: [`une matière d'anonymisation ne porte que ${OP_ANONYMISER} (V1) : retirer ${autres.join(', ')} ou les proposer séparément`] };
+    const r = validerAnonymisations(approuve.d, anonymiser, patch);
+    if (r.length) return { ok: false, base, refus: r };
+    const { dossier, detail, integre, residus } = appliquerAnonymisations(approuve.d, anonymiser);
+    if (!integre) return { ok: false, base, refus: ['intégrité : un contenu hors des acteurs visés a changé — refus (échec fermé)'] };
+    if (residus) return { ok: false, base, refus: [`le nom retiré figure encore ${residus} fois ailleurs dans le dossier : anonymisation incomplète, hors périmètre de cette opération (autre mécanisme)`] };
+    return { ok: true, refus: [], dossier, ajouts: [], anonymisations: detail, base, apres: hashDossier(dossier) };
+  }
   if (patch.corrections !== undefined) {
     const autres = ['deroule_ajouts', 'deroule_presse', 'inconnues', 'etat', 'acteurs_de_terrain'].filter((k) => patch[k] !== undefined);
     if (autres.length) return { ok: false, base, refus: [`une matière de correction ciblée ne porte que des corrections (V1) : retirer ${autres.join(', ')} ou les proposer séparément`] };

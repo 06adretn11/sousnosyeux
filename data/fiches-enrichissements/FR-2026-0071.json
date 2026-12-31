@@ -1,0 +1,16 @@
+{
+  "case_id": "FR-2026-0071",
+  "base_hash": "674389d6fa0843cb",
+  "redige_le": "2026-12-31",
+  "motif": "Anonymisation d’acteur (doctrine du 30/12/2026, GO d’Adrien) : nom de personne retiré de la désignation du locuteur, fonction et collectif conservés, citations, sources et dates inchangées.",
+  "revision": {
+    "anonymiser_reactions": [
+      {
+        "index": 0,
+        "empreinte_reaction": "dec91d06e109d252",
+        "acteur": "le président de l'amicale des anciens élèves",
+        "justification": "Doctrine du 30/12/2026 sur les personnes nommées : l’identité de cette personne n’est pas nécessaire à l’information ; fonction et collectif conservés tels que publiés, citations inchangées."
+      }
+    ]
+  }
+}

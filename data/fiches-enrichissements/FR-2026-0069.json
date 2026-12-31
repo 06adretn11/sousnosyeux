@@ -1,0 +1,34 @@
+{
+  "case_id": "FR-2026-0069",
+  "base_hash": "2eb8d4e2e5bc449b",
+  "redige_le": "2026-12-31",
+  "motif": "Anonymisation d’acteur (doctrine du 30/12/2026, GO d’Adrien) : nom de personne retiré de la désignation du locuteur, fonction et collectif conservés, citations, sources et dates inchangées.",
+  "revision": {
+    "anonymiser_reactions": [
+      {
+        "index": 0,
+        "empreinte_reaction": "8be554294c5abb41",
+        "acteur": "le porte-parole du collectif des victimes du collège et internat Saint-François Xavier",
+        "justification": "Doctrine du 30/12/2026 sur les personnes nommées : l’identité de cette personne n’est pas nécessaire à l’information ; fonction et collectif conservés tels que publiés, citations inchangées."
+      },
+      {
+        "index": 1,
+        "empreinte_reaction": "b3256b8305919e0c",
+        "acteur": "le porte-parole du collectif des victimes du collège et internat Saint-François Xavier",
+        "justification": "Doctrine du 30/12/2026 sur les personnes nommées : l’identité de cette personne n’est pas nécessaire à l’information ; fonction et collectif conservés tels que publiés, citations inchangées."
+      },
+      {
+        "index": 2,
+        "empreinte_reaction": "3df1e68aec06fa45",
+        "acteur": "le porte-parole du collectif de victimes",
+        "justification": "Doctrine du 30/12/2026 sur les personnes nommées : l’identité de cette personne n’est pas nécessaire à l’information ; fonction et collectif conservés tels que publiés, citations inchangées."
+      },
+      {
+        "index": 3,
+        "empreinte_reaction": "49d22ee7b5553204",
+        "acteur": "le porte-parole du collectif de victimes",
+        "justification": "Doctrine du 30/12/2026 sur les personnes nommées : l’identité de cette personne n’est pas nécessaire à l’information ; fonction et collectif conservés tels que publiés, citations inchangées."
+      }
+    ]
+  }
+}

@@ -339,6 +339,11 @@ export const ETAPES = [
     bloquant: true,
   },
   {
+    nom: 'Anonymisation de l’acteur d’une réaction (30/12/2026) — cible par index et empreinte de réaction, version vérifiée, dérivation stricte (aucune identité substituée), citations/dates/sources intactes, rejeu sans effet, admission, message sans l’ancien nom',
+    script: 'scripts/qa/test-anonymisation-reactions.mjs',
+    bloquant: true,
+  },
+  {
     nom: 'Acteur de terrain — bloc attribué, jamais un fait ni une source de l’affaire ; enrichissement rédigé appliqué à UNE version approuvée (refus si périmée) ; empreinte, message, rendu, workflow',
     script: 'scripts/qa/test-acteurs-terrain.mjs',
     bloquant: true,
