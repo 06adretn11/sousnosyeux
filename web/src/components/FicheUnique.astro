@@ -17,6 +17,7 @@ import ActeurTerrain from './ActeurTerrain.astro';
 import ActionsPubliques from './ActionsPubliques.astro';
 import { contributionsDe } from '../lib/contributions';
 import LienApresPlainte from './articles/LienApresPlainte.astro';
+import LienContexteParis from './LienContexteParis.astro';
 import { ficheDe, evenementsDe, fichePubliee, matiereFiche } from '../lib/fiche';
 import { libelleStatut, statutCat, statutCourant, libre } from '../lib/territoires';
 import { dateLongue } from '../lib/etat-wording';
@@ -117,6 +118,7 @@ const blocs = ['situation', reperes.length ? 'reperes' : null, deroule.length ? 
   )}
 
   <LienApresPlainte variante="fiche" />
+  <LienContexteParis affaire={c} dejaRelie={!!hub || dossiers.length > 0} />
 
   {reperes.length > 0 && (
     <section aria-label="Repères essentiels">

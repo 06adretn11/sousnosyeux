@@ -1,12 +1,17 @@
 ---
 // Copie d'un modèle de message : bouton [data-copier], texte [data-modele], retour .copie-ok. Rien n'est envoyé ni enregistré.
+// Plusieurs modèles peuvent coexister : chaque bouton copie le modèle du plus petit bloc qui les contient tous les deux, jamais le premier de la page.
 ---
 <script>
-  document.querySelector('[data-copier]')?.addEventListener('click', async () => {
-    const el = document.querySelector('[data-modele]') as HTMLElement | null;
-    const ok = document.querySelector('.copie-ok');
-    if (!el) return;
-    try { await navigator.clipboard.writeText(el.innerText); if (ok) ok.textContent = ' Message copié.'; }
+  document.querySelectorAll<HTMLElement>('[data-copier]').forEach((bouton) => bouton.addEventListener('click', async () => {
+    let bloc = bouton.parentElement;
+    while (bloc && !bloc.querySelector('[data-modele]')) bloc = bloc.parentElement;
+    const modeles = bloc?.querySelectorAll<HTMLElement>('[data-modele]');
+    const ok = bouton.parentElement?.querySelector('.copie-ok');
+    // Deux modèles dans le même bloc : ambigu, on ne copie rien plutôt que le mauvais texte.
+    const texte = modeles?.length === 1 ? modeles[0].innerText : ''; // vide aussi si le modèle est dans un volet fermé
+    if (!texte.trim()) { if (ok) ok.textContent = ' Copie impossible : sélectionnez le texte.'; return; }
+    try { await navigator.clipboard.writeText(texte); if (ok) ok.textContent = ' Message copié.'; }
     catch { if (ok) ok.textContent = ' Copie impossible : sélectionnez le texte.'; }
-  });
+  }));
 </script>

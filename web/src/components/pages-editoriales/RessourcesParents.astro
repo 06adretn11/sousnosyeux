@@ -7,6 +7,7 @@
 import AVerifier from './AVerifier.astro';
 import SuivreSNY from './SuivreSNY.astro';
 import CopierMessage from '../CopierMessage.astro';
+import OuvrirAncre from '../OuvrirAncre.astro';
 import LienApresPlainte from '../articles/LienApresPlainte.astro';
 import { publiable, lienPage } from '../../../../scripts/lib/pages-editoriales.mjs';
 import { dateLongue } from '../../lib/etat-wording';
@@ -62,6 +63,9 @@ const lien = (l: any) => (l.interne === 'paris' ? (lienParis ? { ...l, url: lien
       <p class="credit">{v.credit}</p>
     </article>
 
+    {/* Accès directs partagés : #cinq-questions et #rendez-vous. Les numéros d'urgence sont rappelés à l'arrivée (l'encadré de tête est alors hors écran). */}
+    <div id="cinq-questions" class="acces-direct">
+    <p class="note urgence-rappel">Urgence : {p.urgence.numeros.map((n: any, i: number) => <>{i > 0 && ' · '}<a href={`tel:${n.tel}`} aria-label={`Appeler le ${n.numero} — ${n.libelle}`}>{n.numero}</a></>)}</p>
     <div class="fiche-questions">
       <h3 class="sous">{p.themes.titre}</h3>
       <ol class="themes">
@@ -72,10 +76,11 @@ const lien = (l: any) => (l.interne === 'paris' ? (lienParis ? { ...l, url: lien
       <p class="note">{p.themes.limite}</p>
       <p class="note imprime-seul">{p.themes.pied_impression}</p>
     </div>
+    </div>
     {p.preparer?.imprimer_libelle && <p class="actions no-print"><button type="button" class="bouton sec" data-imprimer>{p.preparer.imprimer_libelle}</button></p>}
 
     {p.preparer?.modele_mail && (
-      <details class="repli no-print">
+      <details id="rendez-vous" class="repli no-print acces-direct">
         <summary>{p.preparer.modele_mail.titre}</summary>
         <div class="corps">
           <p class="note">{p.preparer.modele_mail.consigne}</p>
@@ -182,6 +187,7 @@ const lien = (l: any) => (l.interne === 'paris' ? (lienParis ? { ...l, url: lien
 </div>
 
 <CopierMessage />
+<OuvrirAncre />
 
 <script>
   // Impression de la seule fiche de questions.
@@ -212,7 +218,8 @@ const lien = (l: any) => (l.interne === 'paris' ? (lienParis ? { ...l, url: lien
   .parcours-btn:hover { background: var(--bg-card); }
   .parcours-btn .n { font: 700 1.1rem var(--mono); color: var(--red); }
   .parcours-txt { display: block; font-size: 0.82rem; color: #55555b; margin-top: 2px; }
-  .bloc { scroll-margin-top: 80px; }
+  .bloc, .acces-direct { scroll-margin-top: 80px; }
+  .urgence-rappel { margin: 1.2rem 0 -0.8rem; }
   .vedette { padding: 1.2rem 1.3rem; background: var(--bg-card); border: 1px solid var(--border); border-top: 4px solid var(--red); }
   .vedette.bd { border-top-color: var(--orange, #d97706); }
   .vedette h3 { font: 700 clamp(1.25rem, 3.5vw, 1.6rem)/1.15 var(--display); margin: 0.2rem 0 0.6rem; }

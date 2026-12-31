@@ -1,0 +1,14 @@
+---
+// Lien de contexte d'une fiche parisienne vers la page Paris (règle : scripts/lib/liens-contexte.mjs). N'affiche rien si la fiche a déjà un accès
+// territorial ou un dossier lié, si l'affaire est hors de Paris, ou si la page Paris n'est pas servie. Navigation seulement : aucun lien entre affaires.
+import { lienContexteParis } from '../../../scripts/lib/liens-contexte.mjs';
+import { lienPage } from '../../../scripts/lib/pages-editoriales.mjs';
+import paris from '../../../data/pages-editoriales/paris.json';
+interface Props { affaire: any; dejaRelie: boolean }
+const { affaire, dejaRelie } = Astro.props;
+const lien = lienContexteParis(affaire, { dejaRelie, page: lienPage('paris', paris), suivi: !!paris.suivi?.items?.length });
+---
+{lien && <p class="contexte-paris" data-contexte={lien.type}><a href={lien.href}>{lien.libelle}</a></p>}
+<style>
+  .contexte-paris { margin: -0.4rem 0 1rem; padding-left: 0.85rem; border-left: 3px solid var(--border); font-size: 0.92rem; line-height: 1.55; }
+</style>

@@ -11,6 +11,9 @@ import { dossierPublie } from '../../lib/dossiers';
 import { DOSSIERS_EDITORIAUX, cheminDossier } from '../../../../scripts/lib/qualification-hubs.mjs';
 import { lienPage } from '../../../../scripts/lib/pages-editoriales.mjs';
 import pageParents from '../../../../data/pages-editoriales/ressources-parents.json';
+import suitesDoc from '../../../../data/suites-semaine.json';
+import { editionServie } from '../../../../scripts/lib/suites-semaine.mjs';
+import { dateLongue } from '../../lib/etat-wording';
 
 const articles = articlesPublies();
 const ZONES: Record<string, string> = { paris: 'Paris' };
@@ -20,6 +23,8 @@ const dossiers = Object.keys(DOSSIERS_EDITORIAUX).filter(dossierPublie).map((s) 
   return { href: cheminDossier(s), titre: de.titre, perimetre: zone ? `Dossier local · ${zone}` : 'Dossier', question: `${de.chapo.split('. ')[0]}.` };
 });
 const parents = lienPage('ressources-parents', pageParents);
+// « Les suites de la semaine » : dernière édition ayant reçu un GO. En build de revue (SNY_DRAFTS), l'édition en attente est montrée et signalée.
+const suites = editionServie(suitesDoc, { brouillon: process.env.SNY_DRAFTS === '1' });
 ---
 
 <Layout title="Comprendre : articles et dossiers — sousnosyeux" description="Comprendre ce qui change pour les enfants accueillis en crèche, à l'école et sur le temps périscolaire : articles nationaux sur les textes officiels et dossiers locaux sur les réponses institutionnelles, avec leurs sources.">
@@ -27,6 +32,24 @@ const parents = lienPage('ressources-parents', pageParents);
     <p class="rubrique">Comprendre</p>
     <h1>Comprendre : articles et dossiers</h1>
     <p class="lede">Des lectures pour comprendre ce qui change après les affaires. Chacune indique son périmètre — national ou local — et la question qu’elle traite, avec ses sources.</p>
+
+    {suites && (
+      <section id="cette-semaine" class="suites" aria-labelledby="h-suites">
+        <h2 id="h-suites">Les suites de la semaine</h2>
+        {suites.statut !== 'publie' && <p class="callout" role="note">Version de revue : cette édition attend un GO éditorial.</p>}
+        <p class="q">Dernière revue : {dateLongue(suites.revue_le)}. Chaque changement porte sa propre date.</p>
+        <ul class="lectures">
+          {suites.items.map((x: any) => (
+            <li>
+              <span class="k">Mis à jour le {dateLongue(x.change_le)}</span>
+              <a href={x.lien.href}>{x.lien.libelle}</a>
+              <span class="q">{x.texte}</span>
+              <span class="q">Preuve : {x.sources.map((s: any, i: number) => <>{i > 0 && ' · '}<a class="src" href={s.url} target="_blank" rel="noopener noreferrer">{s.media}, {dateLongue(s.publie_le)}</a></>)}</span>
+            </li>
+          ))}
+        </ul>
+      </section>
+    )}
 
     <h2>Articles · national</h2>
     <ul class="lectures">
@@ -66,6 +89,8 @@ const parents = lienPage('ressources-parents', pageParents);
   .lectures a { font-weight: 700; font-size: 1rem; }
   .k { font-family: var(--mono); font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); }
   .q { color: #3d3d42; font-size: 0.88rem; }
+  .suites { scroll-margin-top: 80px; }
+  .lectures a.src { font-weight: 400; font-size: 0.85rem; }
   .parents h2 { margin-top: 0; border: 0; padding: 0; font-size: 1rem; }
   .pied { font-size: 0.8rem; color: var(--muted); }
 </style>
