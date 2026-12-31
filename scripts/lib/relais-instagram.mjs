@@ -18,7 +18,6 @@
 // =====================================================================
 import { composerEvenement, evaluerCandidat, controlerFraicheurMatiere, reservesTemps, horlogeDe, controlerPareFeu, esc, sha256, jsonCanonique, motifsPublics, cleBase, VALIDITE_PROPOSITION_H, RE_NON_NOTIFIEE, refermerExpirees, lectureEditoriale } from './relais-social.mjs';
 import { verifierPost, rendre, gardesNoms, ligneReservesAbregee } from './social-editorial.mjs';
-import { unEvenementActif, expireeNotifiee, decisionApresExpiration } from './relais-evenement.mjs';
 import { unEvenementActif, expireeNotifiee, decisionApresExpiration, libelleApport } from './relais-evenement.mjs';
 import { versInstagram, etablissementPublic } from './social-editorial.mjs';
 import { cleEvenement, ageJours, FENETRE_SOURCE_JOURS } from './diffusion-sociale.mjs';
