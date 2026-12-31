@@ -801,7 +801,7 @@ if (MUSE_INBOX) {
 }
 
 async function etapeMuseInbox() {
-  let museRattrapage = null;
+  let museRattrapage = null, museReprise = null, repriseSuite = null, joursReprise = [];
   const M = await import('./lib/muse-inbox.mjs');
   const S = await import('./lib/sources-suivies.mjs');
   const V = await import('./lib/veille-instagram.mjs');
@@ -838,7 +838,21 @@ async function etapeMuseInbox() {
         console.log(`  Archive Muse : rattrapage depuis le ${depuis} (${n} jours lus)${ecart > 31 ? ` — ATTENTION : ${ecart - 31} jour(s) au-delà de la borne de 31 jours ne sont pas relus` : ''}`);
       }
     }
-    jours = M.joursALire(maintenant, n);
+    // REPRISE des contributions (discovery_etat « muse:reprise:<date> » = premier jour non relu, puis « termine ») : seulement en mode actif et si « reprise_depuis » est posée.
+    // Par tranches de quelques jours d'archive et par passage : aucune borne d'ancienneté, aucun retraitement massif.
+    const { activation } = await import('./lib/contributions.mjs'); const { chargerActivation } = await import('./lib/contributions-disque.mjs');
+    const act = activation(chargerActivation()), rd = act.reprise_depuis;
+    if (rd && !DRY && !ONLY) {
+      const [c] = await sql`select valeur from discovery_etat where cle = ${`muse:reprise:${rd}`}`;
+      const t = M.trancheReprise({ depuis: rd, curseur: c?.valeur ?? null, jusqua: act.depuis });
+      if (t) { museReprise = rd; repriseSuite = t.suite; joursReprise = t.jours; console.log(`  Contributions : reprise du ${t.jours[0]} au ${t.jours.at(-1)} (${t.jours.length} jour(s) d’archive) ; suite : ${t.suite}`); }
+    }
+    jours = [...new Set([...M.joursALire(maintenant, n), ...joursReprise])];
+    // STOCK : l'archive privée conserve tout ; ici, on vérifie seulement qu'aucun jour n'y manque. Quel que soit le mode, rien n'est traité.
+    if (act.stock_depuis && !DRY) {
+      const noms = await M.listerArchive({ jeton: process.env.SNY_MUSE_INBOX_TOKEN }); const s = noms && M.etatStock({ depuis: act.stock_depuis, jusqua: new Date(Date.parse(maintenant) - 864e5).toISOString().slice(0, 10), fichiers: noms });
+      console.log(s ? `  Stock Muse depuis le ${act.stock_depuis} : ${s.presents}/${s.jours} jour(s) conservé(s)${s.manquants.length ? ` — MANQUANT(S) : ${s.manquants.slice(0, 5).join(', ')}` : ''}` : '  Stock Muse : non vérifié (archive non listée)');
+    }
     lire = (j) => M.lireDepotMuse({ jour: j, jeton: process.env.SNY_MUSE_INBOX_TOKEN });
   }
   const enregs = await M.lireFichiersMuse({ jours, lire, maintenant });
@@ -865,7 +879,7 @@ async function etapeMuseInbox() {
       const V = lu?.ok ? await import('./lib/veille-instagram.mjs') : null; const doc = V ? V.postVersDocument({ ...lu.post, url: p.matiere.permalien }) : null;
       if (doc?.ecarte) return null; // témoignage sensible : texte ni lu ni conservé
       const original = doc && String(lu.post.auteur ?? p.matiere.compte).toLowerCase() === p.matiere.compte && doc.corps;
-      return { texte: p.matiere.synthese, original: original || null, identite_verifiee: p.matiere.identite_verifiee, acteur_id: p.matiere.acteur_id };
+      return { texte: p.matiere.synthese, original: original || null, identite_verifiee: p.matiere.identite_verifiee, acteur_id: p.matiere.acteur_id, nom_acteur: p.matiere.nom_acteur, lecture: p.matiere.lecture };
     });
     return issue;
   };
@@ -878,14 +892,16 @@ async function etapeMuseInbox() {
   // Positions laissées de côté par le tri : examinées par le moteur éditorial. En simulation, seulement comptées (la piste n'est pas écrite).
   let rattrapables = 0; const mode = await modeContributions();
   const examinerContribution = mode === 'inactif' ? undefined : async (p, matiere) => {
-    try { const C = await import('./lib/contributions.mjs'); const oui = C.meriteUnePiste(C.instruire(p, { texte: matiere.synthese, identite_verifiee: matiere.identite_verifiee, acteur_id: matiere.acteur_id }, await contexteInstruction())); if (oui) rattrapables++; return oui && mode === 'actif'; }
+    try { const C = await import('./lib/contributions.mjs'); const oui = C.meriteUnePiste(C.instruire(p, { texte: matiere.synthese, identite_verifiee: matiere.identite_verifiee, acteur_id: matiere.acteur_id, nom_acteur: matiere.nom_acteur, lecture: matiere.lecture }, await contexteInstruction())); if (oui) rattrapables++; return oui && mode === 'actif'; }
     catch { return false; }
   };
-  const ports = M.portsNeon({ sql, publiques, holds: holdsPour('enrichissement'), fiches: fichesMuse, dossierDe: (id) => dossierFiche(id)?.d ?? null, memoire, lireOriginal, assurerArticle, enregistrerProposition, maintenant, ecrirePiste, signalerVeille, examinerContribution });
-  const ctx = { fiches: fichesMuse, parId: new Map(fichesMuse.map((f) => [f.case_id, f])), comptes: M.indexComptes(registre), dry: DRY, vusCycle: new Map(), maintenant };
+  let ports = M.portsNeon({ sql, publiques, holds: holdsPour('enrichissement'), fiches: fichesMuse, dossierDe: (id) => dossierFiche(id)?.d ?? null, memoire, lireOriginal, assurerArticle, enregistrerProposition, maintenant, ecrirePiste, signalerVeille, examinerContribution });
+  if (museReprise) ports = M.portsReprise(ports, memoire, new Set(enregs.filter((e) => joursReprise.includes(e.jour)).flatMap((e) => e.fichier?.publications ?? []).map((p) => p.permalien)));
+  const ctx = { fiches: fichesMuse, parId: new Map(fichesMuse.map((f) => [f.case_id, f])), comptes: M.indexComptes(registre, (await import('./lib/contributions-disque.mjs')).chargerIdentites(), maintenant.slice(0, 10)), dry: DRY, vusCycle: new Map(), maintenant };
   const signaux = await M.traiterFichiers({ enregs, ctx, ports });
   const R = M.rapportMuse({ enregs, signaux, dry: DRY });
   if (mode !== 'inactif') console.log(`  Contributions (${mode}) : ${rattrapables} position(s) générale(s) ${mode === 'actif' ? 'retenue(s) comme pistes' : 'seraient retenues comme pistes (rien écrit)'}`);
+  if (museReprise) console.log(`  Contributions : ${ports.relus.size} publication(s) relue(s) par la reprise`);
   // État du passage consigné une fois par jour (clé/valeur existante discovery_etat, Neon déjà réveillé par l'étape) : lu par le rapport du lundi.
   if (!DRY) {
     const jourEtat = new Date().toISOString().slice(0, 10);
@@ -900,6 +916,10 @@ async function etapeMuseInbox() {
     if (DRY || ONLY) return;
     try { R.memoire_ecriture = await memoire.ecrire(); }
     catch { console.error('  ! archive Muse : mémoire non écrite (publications relues au passage suivant)'); return; }
+    if (museReprise && M.rattrapageConsignable(R.etat)) {
+      try { await sql`insert into discovery_etat (cle, valeur) values (${`muse:reprise:${museReprise}`}, ${repriseSuite}) on conflict (cle) do update set valeur = excluded.valeur`; }
+      catch { console.error('  ! contributions : reprise non consignée (relue au passage suivant)'); }
+    }
     // Rattrapage consigné seulement sans INCIDENT TECHNIQUE (M.rattrapageConsignable) : un fichier en panne, une exception ou une piste non écrite le laisse ouvert.
     if (museRattrapage && M.rattrapageConsignable(R.etat)) {
       try { await sql`insert into discovery_etat (cle, valeur) values (${`muse:rattrapage:${museRattrapage}`}, ${new Date().toISOString().slice(0, 10)}) on conflict (cle) do nothing`; console.log(`  Archive Muse : rattrapage depuis le ${museRattrapage} consigné — fenêtre nominale dès le prochain passage`); }
@@ -917,13 +937,13 @@ async function etapeMuseInbox() {
 let ctxInstruction = null;
 async function contexteInstruction() { const D = await import('./lib/contributions-disque.mjs'); return (ctxInstruction ??= { referentiel: D.chargerReferentiel(), fiches: D.chargerFiches() }); }
 /** Mode de la filière « contributions » (data/contributions-activation.json). Hors du mode « actif », ce cycle n'écrit rien de nouveau. */
-async function modeContributions() { const C = await import('./lib/contributions.mjs'); const D = await import('./lib/contributions-disque.mjs'); return C.activation(D.chargerActivation()).mode; }
+async function modeContributions() { const C = await import('./lib/contributions.mjs'); const D = await import('./lib/contributions-disque.mjs'); return C.modeCollecte(C.activation(D.chargerActivation())); }
 /** Instruction hors ligne d'une piste (lib/contributions.mjs), mémorisée dans discovery_etat. Ne fait jamais échouer le cycle. */
 async function instruirePiste(p, matiereDe) {
   try {
     if (await modeContributions() !== 'actif') return;
     const C = await import('./lib/contributions.mjs'); const matiere = await matiereDe(); if (!matiere?.texte) return;
-    await C.memoriserInstruction(sql, C.instruire(p, matiere, await contexteInstruction()));
+    await C.memoriserSiAbsente(sql, C.instruire(p, matiere, await contexteInstruction()));
   } catch { console.error('  ! contribution : instruction impossible (reprise à la notification)'); }
 }
 

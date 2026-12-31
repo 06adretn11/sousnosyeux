@@ -194,13 +194,22 @@ export function dossierGeneree(id, dossiersDir = new URL('fiches-generees/', DAT
   return { hub: null, d: f.dossier, verifie_le: f.generation.genere_le, generation: f.generation, proposable: ['READY', 'A_REVOIR'].includes(f.generation.qualification) };
 }
 
+// POINTS CRITIQUES (PR 289) : points d'attention TOUJOURS conservés, en tête, hors de toute limite de nombre ou de longueur (résumé à 6 points ici,
+// paliers du message Telegram dans lib/discovery-messages). Clé = code ; valeur = début de texte qui les reconnaît quand le code a été perdu
+// (proposition ancienne). PR 295 (détecteur de noms) : ajouter `NOM_POSSIBLE: /^Nom de personne possible/` — rien d'autre à brancher pour la conservation.
+export const POINTS_CRITIQUES = { SITUATION_CONTRADICTOIRE: /^Statut affiché « / };
+export const estCritique = (a) => !!a && (Object.hasOwn(POINTS_CRITIQUES, a.code ?? '') || Object.values(POINTS_CRITIQUES).some((re) => re.test(a.texte || '')));
+
 /** Résumé de génération porté par la proposition : qualification, points d'attention, mesures — ce que l'humain doit savoir avant d'approuver. */
 export function resumeGeneration(g) {
+  const critiques = g.attention.filter(estCritique), reste = g.attention.filter((a) => !estCritique(a));
   return {
     qualification: g.qualification, contrat: g.contrat, modele: g.modele,
     sources_lues: g.sources.filter((s) => (s.acces === 'libre' || s.acces === 'partiel') && s.pertinence === 'CETTE_AFFAIRE').length, sources_total: g.sources.length,
     elements_ecartes: g.ecartes.length,
     ...(g.acquis ? { acquis: { conservees: g.acquis.conservees.length, references_ajoutees: g.acquis.references_ajoutees.length, retirees: g.acquis.retirees.length, non_relues: g.acquis.non_relues.length, inchange: g.acquis.inchange } } : {}),
-    attention: g.attention.filter((a) => a.niveau !== 'mineur').concat(g.attention.filter((a) => a.niveau === 'mineur')).slice(0, 6).map((a) => ({ niveau: a.niveau, texte: a.texte.slice(0, 360) })),
+    // Points critiques d'abord et tous gardés ; les autres (majeurs puis mineurs) complètent jusqu'à 6.
+    attention: [...critiques, ...[...reste.filter((a) => a.niveau !== 'mineur'), ...reste.filter((a) => a.niveau === 'mineur')].slice(0, Math.max(0, 6 - critiques.length))]
+      .map((a) => ({ niveau: a.niveau, ...(estCritique(a) && a.code ? { code: a.code } : {}), texte: a.texte.slice(0, 360) })),
   };
 }

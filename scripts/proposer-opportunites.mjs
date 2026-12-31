@@ -14,6 +14,7 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { resolve } from 'node:path';
 import * as M from './lib/muse-inbox.mjs';
 import { chargerRegistre } from './lib/sources-suivies.mjs';
+import { chargerIdentites } from './lib/contributions-disque.mjs';
 import * as V from './lib/veille-instagram.mjs';
 import { instruireOpportunites, themeDe, THEMES } from './lib/opportunites.mjs';
 import { relireSource } from './lib/instruction-neon.mjs';
@@ -25,7 +26,7 @@ const val = (k) => { const i = A.indexOf(k); return i >= 0 ? A[i + 1] : null; };
 const ECRIRE = A.includes('--ecrire');
 const ROOT = resolve(new URL('..', import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1'));
 const registreChemin = resolve(ROOT, 'data/associations-watchlist.json');
-const comptes = M.indexComptes(chargerRegistre(registreChemin));
+const comptes = M.indexComptes(chargerRegistre(registreChemin), chargerIdentites());
 const fiches = JSON.parse(readFileSync(resolve(ROOT, 'data/cases.json'), 'utf8')).cases;
 
 // 1. Fichiers Muse (lecture seule)

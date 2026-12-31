@@ -9,6 +9,7 @@
 // (lib/corrections-ciblees.mjs). V1 : une matière de correction ne porte QUE des corrections (jamais mêlées à des ajouts) ; une seule invalide ⇒ refus total.
 // =====================================================================
 import { hashDossier, urlsDe } from './fiche-page.mjs';
+import { situationContradictoire, alertesSituation } from './stade-judiciaire.mjs';
 import { validerActeurs, compterPoints, CATEGORIE_DOCUMENT, fusionnerActeurs } from './acteurs-terrain.mjs';
 import { analyserDate } from './chronologie.mjs';
 import { validerCorrections, appliquerCorrections, dejaAppliquees } from './corrections-ciblees.mjs';
@@ -39,6 +40,14 @@ const cleEtape = (e) => (e.date_nature === 'evenement' && analyserDate(e.date)?.
 
 // `etat` : la fiche REJOINT l'état déjà inscrit pour la carte (`statutCarte`, appliqué par une correction de données versionnée avec GO) — jamais l'inverse.
 // Un état de fiche différent de celui de la carte est refusé : l'enrichissement ne décide jamais d'un état.
+// Cohérence statut affiché ↔ décision actuelle (30/12/2026) sur le dossier PRODUIT : contradiction CERTAINE (bloc de nature opposée) ⇒ refus (échec fermé,
+// la QA web la bloquerait après approbation) ; contradiction PROBABLE ⇒ `attention` (point majeur du message d'approbation, scripts/enrichir-fiche.mjs).
+function finir(r, statutCarte) {
+  const certaines = situationContradictoire(r.dossier, { statut: statutCarte }).filter((x) => x.niveau === 'certaine');
+  if (certaines.length) return { ok: false, base: r.base, refus: certaines.map((x) => x.texte) };
+  return { ...r, attention: alertesSituation(r.dossier, { statut: statutCarte }) };
+}
+
 export function composerEnrichissement({ approuve, patch, statutCarte = null, sourcesAffaire = [] }) {
   const refus = [];
   if (!approuve?.d) return { ok: false, refus: ['aucun dossier approuvé pour cette affaire'] };
@@ -57,7 +66,7 @@ export function composerEnrichissement({ approuve, patch, statutCarte = null, so
     if (r.length) return { ok: false, base, refus: r };
     const { dossier, detail, integre } = appliquerCorrections(approuve.d, patch.corrections);
     if (!integre) return { ok: false, base, refus: ['intégrité : un contenu hors des segments corrigés a changé — refus (échec fermé)'] };
-    return { ok: true, refus: [], dossier, ajouts: [], corrections: detail, base, apres: hashDossier(dossier) };
+    return finir({ ok: true, refus: [], dossier, ajouts: [], corrections: detail, base, apres: hashDossier(dossier) }, statutCarte);
   }
 
   for (const [i, e] of (patch.deroule_ajouts || []).entries()) {
@@ -125,5 +134,5 @@ export function composerEnrichissement({ approuve, patch, statutCarte = null, so
   if (patch.revision !== undefined && Array.isArray(dossier.situation?.suite?.lignes)) {
     dossier.situation.suite.lignes = [...dossier.situation.suite.lignes.filter((l) => !RE_LIGNE_MESURE.test(l)), ...lignesMesures(dossier.deroule)];
   }
-  return { ok: true, refus: [], dossier, ajouts, base, apres: hashDossier(dossier), ...(revision ? { revision } : {}) };
+  return finir({ ok: true, refus: [], dossier, ajouts, base, apres: hashDossier(dossier), ...(revision ? { revision } : {}) }, statutCarte);
 }
