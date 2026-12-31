@@ -61,6 +61,24 @@ probable('statut « mise en examen », « un autre animateur a été condamné e
 aucune('co-prévenu relaxé, personne visée condamnée', fiche(CONDAMNE, 'Le co-prévenu a été relaxé. L’animateur a été condamné à trois ans.'));
 verifie('procédure ou personne distincte : jamais « certaine »', ['enquête', 'mise en examen'].every((s) => situationContradictoire(fiche(s, 'Un autre animateur a été condamné en 2019.')).every((r) => r.niveau === 'probable')));
 
+// ---- 4 bis. Formes ajoutées (PR 289, 31/12/2026) : « non coupable », peine sans « condamné », lignes d'état 2+ et lignes « suite » — avec contre-exemples ----
+const avecLignes = (f, { lignes = [], suite = [] }) => ({ ...f, etat_actuel: [...f.etat_actuel, ...lignes], situation: { ...f.situation, ...(suite.length ? { suite: { cat: 'blue', lignes: suite } } : {}) } });
+const N = 'Il a été renvoyé devant le tribunal correctionnel ; l’audience est fixée en mars.';
+probable('« déclaré non coupable » sous statut condamnation', fiche(CONDAMNE, 'Le tribunal l’a déclaré non coupable.'), 'DECISION_ACTUELLE');
+aucune('« n’a pas été déclaré coupable » (absence de condamnation rapportée)', fiche('procès', `${N} Il n’a pas été déclaré coupable à ce stade.`));
+probable('peine prononcée sans « condamné » (« 24 mois de prison avec sursis ») sous statut relaxe', fiche(RELAXE, 'Selon L’Est Républicain : 24 mois de prison avec sursis.'), 'DECISION_ACTUELLE');
+aucune('peine REQUISE (avant et après le verbe)', fiche('procès', `${N} Le parquet a requis deux ans de prison avec sursis. Trois ans d’emprisonnement ont été requis contre le second prévenu.`));
+aucune('peine ENCOURUE / prévue par la loi', fiche('mise en examen', 'Il a été mis en examen ; il encourt dix ans de prison. Les faits sont punis de sept ans d’emprisonnement.'));
+aucune('décision demandée, non prononcée (« la relaxe a été demandée »)', fiche('procès', 'Le jugement sera rendu le 12 mars ; la relaxe a été demandée par la défense.'));
+probable('ligne d’état 2 qui affirme une relaxe (statut condamnation)', avecLignes(fiche(CONDAMNE, 'Le tribunal l’a condamné.'), { lignes: ['La cour d’appel l’a relaxé le 3 mars.'] }), 'LIGNE_SECONDAIRE');
+probable('ligne « suite » qui affirme une relaxe (statut condamnation)', avecLignes(fiche(CONDAMNE, 'Le tribunal l’a condamné.'), { suite: ['La cour d’appel l’a relaxé le 3 mars.'] }), 'LIGNE_SECONDAIRE');
+aucune('ligne d’état 2 historique (« en première instance, il avait été relaxé »)', avecLignes(fiche(CONDAMNE, 'La cour d’appel l’a condamné.'), { lignes: ['En première instance, il avait été relaxé.'] }));
+aucune('ligne d’état 2 : décision ancienne puis appel, statut procès', avecLignes(fiche('procès', 'L’audience d’appel est fixée en mars.'), { lignes: ['Condamné en première instance, il a fait appel.'] }));
+aucune('ligne d’état 2 : autre prévenu (« le second animateur a été relaxé »)', avecLignes(fiche(CONDAMNE, 'Le tribunal l’a condamné.'), { lignes: ['Le second animateur a été relaxé.'] }));
+aucune('ligne d’état 2 : jugement partiel (« relaxé pour les autres faits ») — forme isolée pour décision', avecLignes(fiche(CONDAMNE, 'Le tribunal l’a condamné.'), { lignes: ['Il a été relaxé pour les autres faits poursuivis.'] }));
+aucune('ligne « suite » historique (« le classement de 2019 a été suivi de la reprise de l’enquête »)', avecLignes(fiche('enquête', 'Une information judiciaire est ouverte.'), { suite: ['Le classement sans suite de 2019 a été suivi de la reprise de l’enquête.'] }));
+probable('décision actuelle « condamné en première instance, il a fait appel » sous statut procès : décision antérieure, à vérifier', fiche('procès', 'Condamné en première instance, il a fait appel ; l’audience d’appel est fixée en mars.'), 'DECISION_ANTERIEURE_POSSIBLE');
+
 // ---- 5. Encadré incohérent : nature opposée = certaine ; bloc neutre sur une issue = probable (FR-2026-0024 : classement rapporté au conditionnel, bloc bleu voulu) ----
 certaine('alternative + bloc green', fiche(A, 'Procédure close après exécution d’une composition pénale.', { cat: 'green' }));
 certaine('relaxe + bloc red', fiche(RELAXE, 'Le tribunal a relaxé l’animateur.', { cat: 'red' }));
@@ -112,6 +130,7 @@ const code = (r) => r.attention.filter((a) => a.code === 'SITUATION_CONTRADICTOI
   const gen = (n, avecSit) => ({ qualification: 'A_REVOIR', contrat: 'enrichissement-redige-1', modele: null, sources: [], ecartes: [],
     attention: [...Array.from({ length: n }, (_, i) => ({ niveau: 'majeur', code: 'ENRICHISSEMENT_REDIGE', texte: `Point majeur n°${i + 1} ${L}` })), ...(avecSit ? alertesSituation(mute, { statut: A }) : [])],
     acquis: { conservees: [], references_ajoutees: [], retirees: Array.from({ length: 8 }, (_, i) => ({ texte: `Étape retirée ${i} ${L}`, motif: `motif ${L}` })), non_relues: [] } });
+  const autresMaj = (n) => Array.from({ length: n }, (_, i) => ({ niveau: 'majeur', code: 'ENRICHISSEMENT_REDIGE', texte: `Point majeur n°${i + 1} ${L}` }));
   const c0 = { case_id: 'FR-TEST-0001', etablissement: 'École Test', commune: 'Ville', statut_judiciaire: A, sources: [] };
   const rendu = (n, maj, avecSit) => messageDecision(payloadFiche({ c: c0, dossier: { hub: null, d: mute, verifie_le: '2026-12-30' }, precedent: maj ? { hub: null, d } : null, sourcesNeon: [], nbEvenements: 0, previewBase: null, generation: gen(n, avecSit) }), 'REVIEW');
   const vu = (m) => /À trancher : Statut affiché « alternative aux poursuites » ; « Ce que l’on ne sait pas » affirme une relaxe/.test(m);
@@ -120,6 +139,20 @@ const code = (r) => r.attention.filter((a) => a.code === 'SITUATION_CONTRADICTOI
   verifie('message rendu : point recalculé sur le dossier soumis même quand la génération ne le porte pas (producteur qui ne l’a pas calculé)', cas.filter((k) => !k.s).every((k) => vu(k.m)));
   verifie('message rendu : les points majeurs au-delà du palier sont comptés (« + N autre(s) point(s) à trancher »), jamais tus', /\+ \d+ autre\(s\) point\(s\) à trancher/.test(cas[4].m));
   verifie('payload : la limite à 6 points ne retire jamais SITUATION_CONTRADICTOIRE', payloadFiche({ c: c0, dossier: { hub: null, d: mute, verifie_le: '2026-12-30' }, sourcesNeon: [], nbEvenements: 0, previewBase: null, generation: gen(6, true) }).page.generation.attention.some((a) => a.code === 'SITUATION_CONTRADICTOIRE'));
+  // Liste des points CRITIQUES (lib/fiche-page POINTS_CRITIQUES) : un code ajouté (ex. NOM_POSSIBLE, PR 295) est gardé entier, en tête, au dernier palier.
+  {
+    const { POINTS_CRITIQUES } = await import('../lib/fiche-page.mjs');
+    POINTS_CRITIQUES.CODE_CRITIQUE_TEST = /^Point critique de test/;
+    const crit = { niveau: 'majeur', code: 'CODE_CRITIQUE_TEST', texte: `Point critique de test ${'y'.repeat(200)} fin.` };
+    const long = { ...mute, etat_actuel: mute.etat_actuel.map((l) => `${l} ${L.slice(0, 200)}`), inconnues: [...mute.inconnues, ...[1, 2, 3].map((i) => `Inconnue ${i} ${L}`)] };
+    const g = { ...gen(7, true), attention: [...gen(7, true).attention, crit] };
+    const m = messageDecision(payloadFiche({ c: c0, dossier: { hub: null, d: long, verifie_le: '2026-12-31' }, precedent: { hub: null, d }, sourcesNeon: [], nbEvenements: 0, previewBase: null, generation: g }), 'REVIEW');
+    const p = payloadFiche({ c: c0, dossier: { hub: null, d: mute, verifie_le: '2026-12-31' }, sourcesNeon: [], nbEvenements: 0, previewBase: null, generation: { ...g, attention: [...autresMaj(8), crit, ...alertesSituation(mute, { statut: A })] } });
+    delete POINTS_CRITIQUES.CODE_CRITIQUE_TEST;
+    verifie('points critiques : SITUATION et un code ajouté à POINTS_CRITIQUES restent entiers dans une mise à jour longue (7 autres points), message < 4096, autres comptés',
+      vu(m) && m.includes(crit.texte) && m.length < 4096 && /\+ \d+ autre\(s\) point\(s\) à trancher/.test(m) && m.indexOf('Point critique de test') < m.indexOf('Point majeur n°'), `${m.length}`);
+    verifie('points critiques : la limite à 6 du résumé de génération ne les retire jamais (8 autres points majeurs)', ['CODE_CRITIQUE_TEST', 'SITUATION_CONTRADICTOIRE'].every((k) => p.page.generation.attention.some((a) => a.code === k)) && p.page.generation.attention.length <= 6 + 2);
+  }
   verifie('message rendu : fiche conforme ⇒ aucun point SITUATION', !/Statut affiché « /.test(messageDecision(payloadFiche({ c: c0, dossier: { hub: null, d: x, verifie_le: '2026-12-30' }, sourcesNeon: [], nbEvenements: 0, previewBase: null, generation: gen(1, false) }), 'REVIEW')));
 }
 

@@ -13,7 +13,7 @@ import { moisFr } from './evenement-institutionnel.mjs';
 import { stadeCite, alertesSituation } from './stade-judiciaire.mjs';
 import { comparerEtablissements } from './rapprochement-garde.mjs';
 import { diffCourt } from './hub-maj.mjs';
-import { parImportance } from './fiche-page.mjs';
+import { parImportance, estCritique } from './fiche-page.mjs';
 const esc = (s) => String(s ?? '').replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[c]);
 const cut = (s, n) => (s.length > n ? s.slice(0, n - 1) + '…' : s);
 /** Coupe à une limite de MOTS (jamais « … le 9 novemb ») : pour les réserves et avertissements, dont la fin porte souvent ce qui est contesté. */
@@ -255,10 +255,11 @@ export function messagePublication(p) {
 // COHÉRENCE STATUT ↔ DÉCISION (contre-recette PR 289) : le point est RECALCULÉ ici sur le dossier soumis (payload.page.dossier), quel que soit le producteur
 // (generer-fiche, enrichir-fiche, script ponctuel, fichier retouché), et réuni à ceux de la génération. Il est listé EN PREMIER et n'est jamais retiré par
 // la réduction de longueur : c'est le seul signal d'une contradiction qui n'est plus bloquante.
-const EST_SITUATION = (a) => a?.code === 'SITUATION_CONTRADICTOIRE' || /^Statut affiché « /.test(a?.texte || '');
-function pointsSituation(x) {
+// Même traitement pour TOUT point critique de la génération (liste POINTS_CRITIQUES de lib/fiche-page : SITUATION_CONTRADICTOIRE, puis NOM_POSSIBLE avec la PR 295).
+// PR 295 : pour recalculer aussi NOM_POSSIBLE au rendu (producteur qui ne l'aurait pas calculé), l'ajouter à `recalc` ci-dessous, à côté d'alertesSituation.
+function pointsCritiques(x) {
   const recalc = x.dossier ? alertesSituation(x.dossier, { statut: x.statut_judiciaire }) : [];
-  const deGeneration = (x.generation?.attention || []).filter(EST_SITUATION).filter((a) => !recalc.some((r) => r.texte.slice(0, 300) === String(a.texte).slice(0, 300)));
+  const deGeneration = (x.generation?.attention || []).filter(estCritique).filter((a) => !recalc.some((r) => r.texte.slice(0, 300) === String(a.texte).slice(0, 300)));
   return [...recalc, ...deGeneration];
 }
 
@@ -266,7 +267,7 @@ function pointsSituation(x) {
 export function messageFiche(p) {
   const x = p.page;
   if (x.mise_a_jour) return messageFicheMiseAJour(p);
-  const situ = pointsSituation(x), autres = (x.generation?.attention || []).filter((a) => !EST_SITUATION(a));
+  const situ = pointsCritiques(x), autres = (x.generation?.attention || []).filter((a) => !estCritique(a));
   return [
     `📄 <b>FICHE INDIVIDUELLE À APPROUVER</b> · ${esc(x.case_id)}`,
     '',
@@ -300,7 +301,7 @@ function messageFicheMiseAJour(p) {
   const x = p.page, m = x.mise_a_jour;
   const quand = (e) => (e.date ? e.date : e.publie_le ? `date non écrite · paru le ${e.publie_le}` : 'date non établie');
   const plus = (l, n) => (l.length > n ? [`   (+ ${l.length - n} autre(s) : voir l’aperçu complet)`] : []);
-  const retirees = m.retirees || [], situ = pointsSituation(x), aTrancher = (x.generation?.attention || []).filter((a) => a.niveau === 'majeur' && !EST_SITUATION(a));
+  const retirees = m.retirees || [], situ = pointsCritiques(x), aTrancher = (x.generation?.attention || []).filter((a) => a.niveau === 'majeur' && !estCritique(a));
   const nonRelues = m.non_relues || [], refs = m.references_ajoutees || [], seco = m.devenues_secondaires || [];
   const effet = m.effet || {};
   // L'ESSENTIEL D'ABORD : la situation judiciaire de la version proposée (et ce qu'elle était), puis les ajouts classés par importance (décision, appel, audience… avant le contexte).
@@ -380,6 +381,9 @@ function messageFicheMiseAJour(p) {
     msg = construire(niveau);
     if (msg.length <= 3900) break;
   }
+  // Derniers recours (PR 289, 31/12/2026), seulement si le message serait REFUSÉ par Telegram (> 4096 : ni lu ni approuvable) : les points à trancher
+  // NON critiques sont comptés (« + N autre(s) point(s) à trancher : voir l'aperçu complet ») ; les points critiques restent entiers et en tête.
+  for (const att of [1, 0]) if (msg.length > 4096) msg = construire({ na: 0, ca: 60, att, ct: 50, cp: 120, cm: 80, ci: 90, resume: false });
   return msg;
 }
 
