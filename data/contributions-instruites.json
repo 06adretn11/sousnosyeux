@@ -665,7 +665,7 @@
       ],
       "discovery": null,
       "doublons": [],
-      "prochaine_action": "Adrien : décider de l’authentification du compte ; sans elle, rien n’est envoyé",
+      "prochaine_action": "compte authentifié par Adrien le 31/12/2026 ; pilote : REVIEW, puis VALIDATE",
       "lecture": {
         "couverture": "PARTIELLE",
         "manques": [
@@ -706,6 +706,97 @@
       "rattachements": [],
       "discovery": null,
       "doublons": []
+    },
+    {
+      "ref": "ddb1e4ac",
+      "auteur": "Centre Boris-Cyrulnik, OSE (@centre.boriscyrulnik_ose)",
+      "instruite_le": "2026-12-31",
+      "etat": "PROPOSITION_PRETE",
+      "motif": "activité propre d’un acteur authentifié, déjà présenté dans la page ; réintégrée par décision d’Adrien le 31/12/2026",
+      "identite_verifiee": true,
+      "pertinent": true,
+      "contenu": {
+        "titre": "Première année du Centre Boris-Cyrulnik",
+        "categorie": "PREVENTION",
+        "qualification": "DECLARE",
+        "acteur": {
+          "nom": "OSE"
+        },
+        "evenement_le": "2026-11-20",
+        "publie_le": "2026-12-16",
+        "texte": "Sur son compte Instagram, le Centre Boris-Cyrulnik, porté par l’OSE avec le soutien de la Ville de Paris, indique avoir été inauguré le 20 novembre 2026. Il déclare pour l’année plus de 3 000 appels reçus par sa cellule d’écoute, plus de 310 consultations et plus de 100 interventions dans des écoles.",
+        "precisions": [
+          "Ces chiffres sont ceux du centre. Un appel n’est ni un signalement ni une victime."
+        ],
+        "sources": [
+          {
+            "media": "Instagram — Centre Boris-Cyrulnik (OSE)",
+            "url": "https://www.instagram.com/p/Dg7oezkBxfC/",
+            "publie_le": "2026-12-16",
+            "nature": "acteur",
+            "compte": "centre.boriscyrulnik_ose"
+          },
+          {
+            "media": "Instagram — Centre Boris-Cyrulnik (OSE)",
+            "url": "https://www.instagram.com/reel/Dg-zf1hvM9F/",
+            "publie_le": "2026-12-15",
+            "nature": "acteur",
+            "compte": "centre.boriscyrulnik_ose"
+          }
+        ]
+      },
+      "refus": [],
+      "sensible": null,
+      "incertitudes": [
+        "chiffres déclarés par le centre, non vérifiés ailleurs",
+        "la page cite déjà un chiffre plus ancien d’appels (plus de 2 500) : à lire ensemble"
+      ],
+      "rattachements": [
+        {
+          "objet": "page:paris",
+          "url": "/territoires/paris/",
+          "titre": "Périscolaire à Paris : après les affaires, qu’est-ce qui change ?",
+          "section": {
+            "id": "collectifs/ose",
+            "titre": "OSE"
+          },
+          "statut": "VERIFIE",
+          "elements": [
+            {
+              "dimension": "territoire",
+              "valeur": "paris",
+              "force": "VERIFIABLE"
+            },
+            {
+              "dimension": "institution",
+              "valeur": "Ville de Paris",
+              "force": "VERIFIABLE"
+            },
+            {
+              "dimension": "acteur",
+              "valeur": "OSE, déjà présentée dans la page",
+              "force": "VERIFIABLE"
+            }
+          ],
+          "limites": [],
+          "deja_couvert": null,
+          "circuit": "modification de data/pages-editoriales, relue en PR : la fusion vaut GO"
+        }
+      ],
+      "discovery": null,
+      "doublons": [
+        "fb299806"
+      ],
+      "prochaine_action": "conservée pendant le pilote ; proposée seulement après une activation autorisée",
+      "lecture": {
+        "couverture": "PARTIELLE",
+        "manques": [
+          "visuels du carrousel",
+          "images de la vidéo"
+        ],
+        "necessaire": false,
+        "motif": "le texte ne reprend que les deux légendes, relues à la source le 31/12/2026"
+      }
     }
   ]
 }
