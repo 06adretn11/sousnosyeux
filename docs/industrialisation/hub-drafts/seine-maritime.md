@@ -5,8 +5,8 @@
 | | |
 |---|---|
 | Territoire | Seine-Maritime (département : Seine-Maritime) |
-| Généré le | 2026-12-31 |
-| Empreinte du dossier | `44d38aa2d2083395` |
+| Généré le | 2027-01-01 |
+| Empreinte du dossier | `3ebe53ebee3a3a15` |
 | Page à publier | `/territoires/seine-maritime/` — matière `data/hub-matiere/seine-maritime.json`, empreinte `bdbe12483e5183fa` (c’est elle que « PUBLIER LE HUB » autorise) |
 | Publiable en l’état | ❌ non — aucune page de Hub n’existe pour ce territoire ; la publication est un acte distinct |
 
@@ -15,7 +15,7 @@
 - **Périmètre** : 4 affaire(s) publique(s) dans 3 commune(s) — Rouen, Saint-Valéry-en-Caux, Saint-Aubin-lès-Elbeuf. Ce brouillon ne postule aucun lien entre les affaires : elles ne sont réunies que par le territoire.
 - **Structures et rôles** : lycée, collège, crèche, élémentaire · enseignant, autre, personnel de crèche, animateur périscolaire.
 - **Où en sont les affaires** : 3 × condamnation non définitive · 1 × enquête.
-- **Couverture** : 19 source(s) de presse, 14 média(s) distinct(s), publiées du 17/09/2025 au 07/12/2026.
+- **Couverture** : 22 source(s) de presse, 16 média(s) distinct(s), publiées du 17/09/2025 au 07/12/2026.
 - **Réponses publiques et mobilisations documentées** : 1 (voir ci-dessous).
 
 ## Les affaires du territoire
@@ -24,7 +24,7 @@
 |---|---|---|---|---|---|---|
 | `FR-2026-0041` | Lycée non nommé | Rouen | lycée · enseignant | condamnation non définitive | 2 | 04/12/2025 |
 | `FR-2026-0045` | Collège Jehan le Povremoyne | Saint-Valéry-en-Caux | collège · autre | condamnation non définitive | 4 | 17/09/2025 |
-| `FR-2026-0083` | Crèche Pierre de Lune | Rouen | crèche · personnel de crèche | enquête | 6 | 09/06/2026 |
+| `FR-2026-0083` | Crèche Pierre de Lune | Rouen | crèche · personnel de crèche | enquête | 9 | 05/12/2026 |
 | `FR-2026-0144` | école Marcel-Touchard | Saint-Aubin-lès-Elbeuf | élémentaire · animateur périscolaire | condamnation non définitive | 7 | 07/12/2026 |
 
 ## Chronologie du territoire
@@ -50,10 +50,10 @@ _Dates de publication des articles, pas dates des faits._
 
 - **09/2025** : Saint-Valéry-en-Caux (4 articles)
 - **12/2025** : Rouen (2 articles)
-- **05/2026** : Rouen (5 articles)
+- **05/2026** : Rouen (6 articles)
 - **06/2026** : Rouen (1 article)
 - **11/2026** : Saint-Aubin-lès-Elbeuf (6 articles)
-- **12/2026** : Saint-Aubin-lès-Elbeuf (1 article)
+- **12/2026** : Rouen (2 articles) · Saint-Aubin-lès-Elbeuf (1 article)
 
 ## Réponses publiques et mobilisations
 
@@ -74,11 +74,14 @@ _Dates de publication des articles, pas dates des faits._
 
 **`FR-2026-0083` — Crèche Pierre de Lune**
 - Le Parisien (22/05/2026) — https://www.leparisien.fr/faits-divers/rouen-des-agents-de-la-ville-suspendus-apres-des-soupcons-dagressions-sexuelles-dans-une-creche-une-enquete-ouverte-22-05-2026-2RVNT2J7BJFKJCCGXPHBSYKYVI.php
+- franceinfo (22/05/2026) — https://www.franceinfo.fr/societe/harcelement-sexuel/la-mairie-de-rouen-affirme-avoir-depose-trois-plaintes-contre-trois-agents-de-la-ville-soupconnes-d-agression-sexuelle-sur-mineurs-une-enquete-ouverte_8021639.html
 - BFMTV (23/05/2026) — https://www.bfmtv.com/normandie/une-enquete-ouverte-apres-un-signalement-pour-agression-sexuelle-sur-mineurs-dans-une-creche-de-rouen_AN-202605230256.html
 - Daily8 (23/05/2026) — https://www.daily8.com/fr/article/c45036d6e1af611608ad42b4618dbae2
 - Le Monde (23/05/2026) — https://www.lemonde.fr/societe/article/2026/05/23/rouen-une-enquete-ouverte-pour-soupcons-de-violences-sexuelles-dans-une-creche_6692355_3224.html
 - Sud Ouest (AFP) (23/05/2026) — https://www.sudouest.fr/politique/education/violences-sexuelles-dans-le-periscolaire-deux-hommes-et-une-femme-suspendus-dans-une-creche-et-une-ecole-maternelle-a-rouen-une-enquete-ouverte-29192669.php
 - Paris Normandie (09/06/2026) — https://www.paris-normandie.fr/id724129/article/2026-06-09/violences-sexuelles-dans-le-periscolaire-rouen-de-nouvelles-plaintes-deposees
+- ici (04/12/2026) — https://www.ici.fr/normandie/seine-maritime-76/rouen/apres-des-signalements-de-violences-sexuelles-les-conclusions-de-l-audit-dans-les-creches-et-ecoles-de-rouen-devoilees-2253159
+- France 3 Normandie (05/12/2026) — https://france3-regions.franceinfo.fr/normandie/seine-maritime/rouen/securiser-les-siestes-ne-pas-isoler-un-adulte-et-un-enfant-les-conclusions-d-un-audit-suite-aux-signalements-de-violences-sexuelles-a-rouen-3461330.html
 
 **`FR-2026-0144` — école Marcel-Touchard**
 - Actu.fr (06/11/2026) — https://actu.fr/normandie/saint-aubin-les-elbeuf_76561/tout-le-monde-est-sur-les-nerfs-des-parents-sexpriment-sur-lenquete-visant-un-animateur-dune-ecole-pres-de-rouen_65026144.html
@@ -113,6 +116,6 @@ _Dates de publication des articles, pas dates des faits._
 - [ ] Chaque affirmation relue sur la source citée
 - [ ] Aucune information interdite (nom, âge, nombre exact d’enfants, détail des faits)
 - [ ] L’apport territorial est réel (pas un simple cumul de fiches)
-- [ ] Approbation portant sur l’empreinte `44d38aa2d2083395`
+- [ ] Approbation portant sur l’empreinte `3ebe53ebee3a3a15`
 
 _Ce dossier est un brouillon. Une page de Hub n’existera qu’après ta validation explicite, sur cette empreinte._
