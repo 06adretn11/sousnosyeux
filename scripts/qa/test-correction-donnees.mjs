@@ -1,6 +1,8 @@
 // Garde-fous de la correction de données appliquée à Neon par la CI (sny-correction-donnees). Sans base ni réseau.
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import { spawnSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
 import { validerNom, confirmationValide, jugerInstruction, preparer, KINDS_019, attendus } from '../lib/correction-donnees.mjs';
 
 let n = 0; const t = (nom, f) => { f(); n++; console.log(`  ✓ ${nom}`); };
@@ -109,13 +111,27 @@ t('contrôles SQL d’état : lus seulement dans un fichier épinglé ; 040 en d
   assert.ok(r.includes('preparer(texte, nom)') && r.includes('attendus(texte, nom)') && r.includes('att.controleApres.map') && r.includes('controlesFaux(att.controleAvant)') && r.includes('controlesFaux(att.controleApres)'),
     'runner : contrôles AVANT, APRÈS dans la transaction, relecture après validation');
 });
-t('consolidation : plan par défaut ; écriture depuis main seulement, avec confirmation nominative, mandat daté et nombre de sources du plan ; une seule transaction', () => {
+t('consolidation : plan par défaut ; écriture et annulation depuis main seulement, sur le couple et son sens, un mandat daté et le plan validé ; transactions contrôlées', () => {
   const y = lire('.github/workflows/sny-correction-donnees.yml'), c = lire('scripts/consolider-doublon.mjs');
   const e = y.slice(y.indexOf('- name: Consolider'), y.indexOf('- name: Corriger'));
   assert.ok(e.indexOf('"$GITHUB_REF" != "refs/heads/main"') > e.indexOf('"$ECRIRE" = "true"') && e.indexOf('--ecrire') > e.indexOf('refs/heads/main'), 'écriture depuis main seulement');
-  for (const x of ['GO-CONSOLIDATION-${RETIRE}', '--sources-attendues N', '--mandat JJ/MM/AAAA', 'aDeplacer.length !== Number(ATTENDUES)']) assert.ok(c.includes(x), x);
-  const plan = c.indexOf('if (!ECRIRE) {'), ecr = [...c.matchAll(/sql`(?:update|insert)/g)].map((m) => m.index);
-  assert.ok(ecr.length === 6 && ecr.every((i) => i > plan && c.slice(i - 7, i) === 'E.push('), 'aucune écriture avant la fin du plan, aucune hors transaction');
-  assert.equal(c.split('sql.transaction(E)').length, 2);
+  assert.ok(e.includes('--annuler') && e.includes('--plan "$PLAN"'));
+  // Les refus d'arguments précèdent toute connexion : éprouvés en exécutant le script, sans base.
+  const lancer = (...a) => spawnSync(process.execPath, [fileURLToPath(new URL('../consolider-doublon.mjs', import.meta.url)), '--garde', 'FR-2026-0001', '--retire', 'FR-2026-0002', ...a], { encoding: 'utf8', env: { PATH: process.env.PATH, SystemRoot: process.env.SystemRoot } });
+  const motif = ['--motif', 'même établissement, mêmes faits, mêmes actes judiciaires datés'];
+  for (const a of [[], ['GO-CONSOLIDATION-FR-2026-0002'], ['GO-CONSOLIDATION-FR-2026-0001-VERS-FR-2026-0002'], ['GO-ANNULATION-FR-2026-0002-VERS-FR-2026-0001']]) {
+    const r = lancer(...motif, '--ecrire', '--mandat', '01/01/2027', ...(a.length ? ['--confirmation', a[0]] : []));
+    assert.equal(r.status, 2, String(a)); assert.match(r.stderr, /confirmation attendue GO-CONSOLIDATION-FR-2026-0002-VERS-FR-2026-0001/);
+  }
+  const ann = lancer('--annuler', '--ecrire', '--mandat', '01/01/2027', '--confirmation', 'GO-CONSOLIDATION-FR-2026-0002-VERS-FR-2026-0001');
+  assert.equal(ann.status, 2); assert.match(ann.stderr, /GO-ANNULATION-FR-2026-0002-VERS-FR-2026-0001/);
+  const sansMandat = lancer(...motif, '--ecrire', '--confirmation', 'GO-CONSOLIDATION-FR-2026-0002-VERS-FR-2026-0001');
+  assert.equal(sansMandat.status, 2); assert.match(sansMandat.stderr, /--mandat/);
+  // Le plan validé est exigé avant l'écriture ; aucune instruction d'écriture hors des deux transactions, chacune contrôlée avant et après.
+  assert.ok(c.indexOf("val('--plan') !== EMPREINTE") < c.lastIndexOf('await transaction(['));
+  assert.equal(c.split('await transaction([').length, 3); assert.ok(c.includes("isolationLevel: 'Serializable'"));
+  for (const bloc of c.split('await transaction([').slice(1)) { const corps = bloc.slice(0, bloc.indexOf('\n')  >= 0 ? bloc.search(/\n\s*\]\);/) : 0); assert.equal((corps.match(/etatDe\(/g) || []).length, 4, 'deux contrôles avant, deux après'); assert.ok(!/delete from/i.test(corps)); }
+  const hors = c.replace(/await transaction\(\[[\s\S]*?\n\s*\]\);/g, '').replace(/^const revue = .*$/m, '');
+  assert.ok(!/sql`(?:update|insert|delete)/.test(hors), 'aucune écriture hors transaction');
 });
 console.log(`\n  ${n} contrôles : OK`);

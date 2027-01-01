@@ -2,7 +2,8 @@
 # Déclenchement MANUEL uniquement (workflow_dispatch) : plan par défaut (aucune écriture), puis `ecrire` avec la confirmation « GO-NNN ».
 # Garde-fous dans scripts/lib/correction-donnees.mjs : INSERT/UPDATE gardés sur cases, sources, reviews ; jamais de DELETE, DROP, ALTER ; jamais publication_status.
 # Second usage, « consolidation d'un doublon » (saisie `retire` remplie) : scripts/consolider-doublon.mjs, plan par défaut ; l'écriture exige main, la confirmation
-# « GO-CONSOLIDATION-<affaire retirée> », la date du mandat et le nombre de sources du plan. Elle retire de la carte la fiche en double, sans rien supprimer.
+# « GO-CONSOLIDATION-<affaire retirée>-VERS-<affaire conservée> », la date du mandat et l'empreinte du plan validé. Elle retire de la carte la fiche en double, sans rien supprimer.
+# Retour arrière : même saisie avec `annuler` (plan par défaut) ; confirmation « GO-ANNULATION-<retirée>-VERS-<conservée> ». Les redirections d'adresse du dépôt se posent et se retirent par une PR.
 # Correction : ne publie RIEN : l'exposition publique reste la projection (sny-clics / sny-telegram → reconcilier-publication), qui exige un GO consigné et l'absence de HOLD.
 # Dépôt public ⇒ journaux publics : compteurs et champs publics de l'affaire seulement.
 name: sny-correction-donnees
@@ -19,7 +20,7 @@ on:
         required: false
         type: string
       confirmation:
-        description: 'Pour écrire : GO-NNN (numéro du fichier), ou GO-CONSOLIDATION-<affaire retirée>'
+        description: 'Pour écrire : GO-NNN (numéro du fichier), ou GO-CONSOLIDATION-<retirée>-VERS-<conservée>'
         required: false
         type: string
       ecrire:
@@ -42,10 +43,14 @@ on:
         description: 'Consolidation, pour écrire : date du GO (JJ/MM/AAAA)'
         required: false
         type: string
-      sources_attendues:
-        description: 'Consolidation, pour écrire : nombre de sources à réaffecter lu dans le plan'
+      plan:
+        description: 'Consolidation, pour écrire : empreinte du plan validé (16 caractères)'
         required: false
         type: string
+      annuler:
+        description: "Consolidation : retour à l'état d'avant"
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -70,7 +75,8 @@ jobs:
       GARDE: ${{ inputs.garde }}
       MOTIF: ${{ inputs.motif }}
       MANDAT: ${{ inputs.mandat }}
-      SOURCES_ATTENDUES: ${{ inputs.sources_attendues }}
+      PLAN: ${{ inputs.plan }}
+      ANNULER: ${{ inputs.annuler }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
@@ -83,10 +89,11 @@ jobs:
         if: env.RETIRE != ''
         run: |
           if [ -n "$FICHIER" ]; then echo "REFUS : une correction OU une consolidation, pas les deux"; exit 2; fi
-          set -- --garde "$GARDE" --retire "$RETIRE" --motif "$MOTIF"
+          set -- --garde "$GARDE" --retire "$RETIRE"
+          if [ "$ANNULER" = "true" ]; then set -- "$@" --annuler; else set -- "$@" --motif "$MOTIF" --plan "$PLAN"; fi
           if [ "$ECRIRE" = "true" ]; then
             if [ "$GITHUB_REF" != "refs/heads/main" ]; then echo "REFUS : écriture depuis main seulement"; exit 2; fi
-            set -- "$@" --ecrire --mandat "$MANDAT" --sources-attendues "$SOURCES_ATTENDUES" --confirmation "$CONFIRMATION"
+            set -- "$@" --ecrire --mandat "$MANDAT" --confirmation "$CONFIRMATION"
           fi
           node scripts/consolider-doublon.mjs "$@"
       - name: Corriger (plan, ou écriture si demandé)
