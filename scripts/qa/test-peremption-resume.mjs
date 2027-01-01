@@ -68,13 +68,21 @@ t('changement d’année : « le 8 décembre » sans année reste signalé en ja
 const PERIMEE = F.cas.find((c) => c.attendu).dossier, SAINE = F.cas.find((c) => !c.attendu && c.dossier?.situation?.decision).dossier;
 const autre = (d) => ({ ...d, situation: { ...d.situation, decision: { ...d.situation.decision, texte: 'Autre texte.' } } });
 const v = (id, avant, apres) => ({ le: `${J}T10:00:00Z`, id, avant, apres });
-t('mesure : juste, non signalée et ouverte distinguées ; fiche de conception et changement hors Situation/Suite ignorés', () => {
+t('mesure : suivie, non signalée et ouverte distinguées ; fiche de conception et changement hors Situation/Suite ignorés', () => {
   const r = mesurer({ aujourdhui: J, conception: { fiches: ['C'] }, versions: [v('A', PERIMEE, autre(PERIMEE)), v('B', SAINE, autre(SAINE)), v('C', PERIMEE, autre(PERIMEE)), v('D', PERIMEE, { ...PERIMEE, inconnues: ['x'], situation: { ...PERIMEE.situation, decision: Object.fromEntries(Object.entries(PERIMEE.situation.decision).reverse()) } })], servies: { E: PERIMEE, G: SAINE } });
-  assert.deepEqual([r.justes, r.non_signalees, r.ouvertes].map((l) => l.map((x) => x.id)), [['A'], ['B'], ['E']]);
+  assert.deepEqual([r.suivies, r.non_signalees, r.ouvertes].map((l) => l.map((x) => x.id)), [['A'], ['B'], ['E']]);
 });
 t('mesure : une fiche de conception ne redevient un cas qu’après une nouvelle version', () => {
   const m = (versions) => mesurer({ aujourdhui: J, conception: { fiches: ['C'] }, versions, servies: { C: PERIMEE } }).ouvertes.length;
   assert.equal(m([]), 0); assert.equal(m([v('C', SAINE, autre(SAINE))]), 1);
+});
+t('mesure : une modification après alerte n’est jamais une péremption confirmée ; seul un verdict de lecture l’est', () => {
+  const base = { aujourdhui: J, conception: { fiches: [] }, versions: [v('A', PERIMEE, autre(PERIMEE)), v('B', SAINE, autre(SAINE))], servies: { E: PERIMEE } };
+  assert.deepEqual(mesurer(base).bilan, { confirmees: 0, fausses: 0, ratees: 0, silences_justifies: 0, a_lire: 3 });
+  const lu = (A, B, E) => mesurer({ ...base, verdicts: { [`A|${J}`]: { verdict: A }, [`B|${J}`]: { verdict: B }, 'E|ouverte': { verdict: E } } }).bilan;
+  assert.deepEqual(lu('PEREMPTION', 'AUTRE', 'AUTRE'), { confirmees: 1, fausses: 1, ratees: 0, silences_justifies: 1, a_lire: 0 });
+  assert.deepEqual(lu('AUTRE', 'PEREMPTION', 'PEREMPTION'), { confirmees: 1, fausses: 1, ratees: 1, silences_justifies: 0, a_lire: 0 });
+  assert.equal(mesurer({ ...base, versions: [v('A', PERIMEE, SAINE)] }).suivies[0].levee, true); assert.equal(mesurer({ ...base, versions: [v('A', PERIMEE, { ...PERIMEE, situation: { ...PERIMEE.situation, suite: { ...PERIMEE.situation.suite, titre: 'Autre titre' } } })] }).suivies[0].levee, false);
 });
 t('étape du cycle : sans base, sans Telegram, non bloquante', () => {
   const y = readFileSync(new URL('../../.github/workflows/sny-cycle.yml', import.meta.url), 'utf8'), b3 = y.slice(y.indexOf('- name: B3.'), y.indexOf('# C-E tournent'));
