@@ -222,7 +222,8 @@ if (process.argv.includes('--generique')) {
       const memoireProc = p.rat === 'OK' && !structures.length ? await sql`select event_type::text event_type, event_date::text event_date, null::text event_period, libelle_public from case_events where case_id = ${p.case_id} and libelle_public is not null` : [];
       const insts = p.rat !== 'OK' ? []
         // Une PAROLE attribuée n'est jamais un événement `case_events` (aucune valeur d'énumération, aucune migration) : sa mémoire est `state_proposals.facts` (ACCEPT), lue par la matière validée.
-        : structures.length ? structures.filter((x) => x.portee !== 'territoire' && x.nature !== 'parole').map((x) => ({ ...x, ed: x.event_date || null }))
+        // Un fait NEUTRALISÉ (lib/matiere-validee) n'est jamais écrit ; il reste « structuré » pour ne pas retomber sur la re-détection depuis sa citation.
+        : structures.length ? structures.filter((x) => x.portee !== 'territoire' && x.nature !== 'parole' && !x.neutralise).map((x) => ({ ...x, ed: x.event_date || null }))
         : (() => {
           const cites = (Array.isArray(p.facts) ? p.facts : []).flatMap((x) => x?.evidence || []);
           // Mêmes faits que ceux montrés à l'éditeur (telegram-v0.decisionInstitutionnelle) : mesure institutionnelle + actes procéduraux sans changement de statut.
@@ -232,7 +233,7 @@ if (process.argv.includes('--generique')) {
           ];
         })();
       if (p.rat === 'OK' && structures.length && !insts.length) {
-        dire(`  ${p.k} | ${p.case_id} | ${structures.every((x) => x.nature === 'parole') ? 'ENRICHMENT paroles attribuées | AUCUNE ÉCRITURE case_events : parole conservée dans state_proposals.facts (matière validée → « Paroles et réactions »)' : 'ENRICHMENT institutionnel | PORTÉE TERRITORIALE : aucune écriture (matière conservée dans state_proposals.facts)'}`);
+        dire(`  ${p.k} | ${p.case_id} | ${structures.every((x) => x.neutralise) ? 'ENRICHMENT | FAIT NEUTRALISÉ : aucune écriture (décision ACCEPT, citation et source conservées dans state_proposals.facts)' : structures.every((x) => x.nature === 'parole') ? 'ENRICHMENT paroles attribuées | AUCUNE ÉCRITURE case_events : parole conservée dans state_proposals.facts (matière validée → « Paroles et réactions »)' : 'ENRICHMENT institutionnel | PORTÉE TERRITORIALE : aucune écriture (matière conservée dans state_proposals.facts)'}`);
         continue;
       }
       if (insts.length) {
