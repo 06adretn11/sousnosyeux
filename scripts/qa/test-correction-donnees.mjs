@@ -92,6 +92,17 @@ t('state_proposals : refusé hors fichier épinglé ; 040 épinglé admis (2 UPD
   assert.ok(preparer(t40.replace(/\n/g, '\r\n'), nom40).ok, 'fins de ligne CRLF (poste Windows) : même empreinte');
   assert.equal(jugerInstruction("update state_proposals p set facts = '[]'::jsonb where p.case_id = 'FR-2026-0151'").ok, false, 'non épinglé');
 });
+t('046 (POC-05) épinglé : 1 UPDATE de facts + 1 INSERT reviews, contrôles 1 avant / 2 après, ciblage par empreinte SHA-256 sans nom ; retouche ⇒ refusé', () => {
+  const nom = '046_poc_05_parole_anonymiser.sql';
+  const tx = lire(`supabase/migrations/${nom}`);
+  const ok = preparer(tx, nom);
+  assert.ok(ok.ok && ok.resume.update === 1 && ok.resume.insert === 1, JSON.stringify(ok.refus));
+  const a = attendus(tx, nom);
+  assert.ok(a.ok && a.controleAvant.length === 1 && a.controleApres.length === 2, JSON.stringify(a.refus));
+  assert.ok(/x\.n = 2 and x\.ok = 2/.test(a.controleAvant[0]), 'AVANT : exactement 2 faits à l’empreinte');
+  assert.ok(!preparer(tx.replace('une représentante', 'la représentante'), nom).ok, 'fichier retouché : refusé');
+  assert.ok(!preparer(tx, '047_autre.sql').ok, 'autre nom : refusé');
+});
 t('exception n° 3 : même épinglée, seul « set facts » sur UNE affaire et les seules propositions ACCEPT', () => {
   const o = { faitsAccept: true };
   assert.equal(jugerInstruction("update state_proposals p set facts = ('[]'::jsonb) where p.case_id = 'FR-2026-0151' and p.decision = 'ACCEPT'", o).ok, true);

@@ -67,8 +67,8 @@ const NOTABLE_ACTORS_KEYWORDS = [
   'rebecca royer',
   'laure beccuau',
   'beccuau',
-  // Porte-parole d'un collectif de familles (registre : data/associations-watchlist.json, id metooecole) — nom public, rôle public ; aucun parent.
-  'barka zerouali',
+  // Collectif de familles #MeTooÉcole (registre : data/associations-watchlist.json, id metooecole) — désigné par le collectif ; sa porte-parole n'est plus nommée (doctrine du 31/12/2026).
+  'metooecole',
 ];
 
 // Requêtes libres lancées indépendamment des affaires.
@@ -81,8 +81,8 @@ const CONTEXT_QUERIES = [
   '"Hannah Kopp" enfants Paris',
   '"Rebecca Royer" enfants Paris',
   // Collectif de familles #MeTooÉcole et sa porte-parole (testées le 23/11/2026 : 24 et 11 résultats) — graphie sans accent, la plus utilisée par la presse
-  '"MeTooEcole" périscolaire',
-  '"Barka Zerouali"',
+  // Collectif de familles #MeTooÉcole (testée le 23/11/2026 : 24 résultats) — graphie sans accent, la plus utilisée par la presse ; graphie « MeToo École » (BFMTV) à la place de la requête nominative retirée le 31/12/2026
+  '"MeToo École"',
   // Magistrature
   '"Laure Beccuau" mineurs',
   '"Laure Beccuau" périscolaire',
