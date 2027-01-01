@@ -32,8 +32,10 @@ export function mesurer({ versions, servies, aujourdhui, conception = CONCEPTION
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const RACINE = fileURLToPath(new URL('../..', import.meta.url)), DIR = 'data/hub-matiere';
   const git = (...a) => execFileSync('git', a, { cwd: RACINE, encoding: 'utf8', maxBuffer: 256 * 1024 * 1024, stdio: ['ignore', 'pipe', 'ignore'] });
-  if (git('rev-parse', '--is-shallow-repository').trim() === 'true') { console.error('historique Git incomplet (clone superficiel) : mesure impossible'); process.exit(2); }
   const i = process.argv.indexOf('--depuis'), depuis = i > 0 ? process.argv[i + 1] : CONCEPTION.le;
+  // Clone superficiel admis s'il remonte AVANT la période mesurée ; sinon des corrections manqueraient sans qu'on le voie.
+  const dates = git('log', '--first-parent', '--format=%cI').trim().split('\n').map(Date.parse);
+  if (git('rev-parse', '--is-shallow-repository').trim() === 'true' && !(Math.min(...dates) < Date.parse(depuis))) { console.error(`historique Git trop court pour mesurer depuis ${depuis}`); process.exit(2); }
   const a = (rev, f) => { try { return JSON.parse(git('show', `${rev}:${f}`)).dossiers ?? {}; } catch { return {}; } };
   const versions = git('log', '--first-parent', '--reverse', `--since=${depuis}`, '--format=%H %cI', '--', DIR).trim().split('\n').filter(Boolean).flatMap((l) => {
     const [h, le] = l.split(' ');
