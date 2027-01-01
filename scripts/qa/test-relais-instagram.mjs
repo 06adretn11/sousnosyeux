@@ -275,7 +275,7 @@ console.log('\nE. Proposition Telegram, GO Instagram et décisions');
   const msg = propositionsTg(w)[0], p = igProps(w)[0], ig = p.identite.canaux.instagram;
   verifie('1. le visuel EXACT est envoyé d’abord (image hébergée à l’URL qui sera donnée à Buffer), puis la proposition', w.photos.length === 1 && w.photos[0].url === ig.image.url && /empreinte/.test(w.photos[0].legende) && w.telegram.indexOf(msg) >= 0);
   verifie('2. la proposition porte la légende INTÉGRALE, l’affaire, l’événement, les sources, le lien SNY, les contrôles et l’empreinte de l’image', msg.texte.includes(ig.texte.replace(/&/g, '&amp;')) && /Source :/.test(msg.texte) && /Fiche SNY : https:\/\/sousnosyeux\.org\/affaires\/fr-2026-0146\//.test(msg.texte) && /Contrôles :/.test(msg.texte) && msg.texte.includes(ig.image.sha256.slice(0, 12)) && /1080×1350/.test(msg.texte));
-  verifie('3. exactement UN bouton : GO Instagram (l’absence de GO vaut refus : aucun bouton « Refuser »)', msg.markup.inline_keyboard.flat().length === 1 && /GO Instagram/.test(msg.markup.inline_keyboard[0][0].text) && !/Refuser/.test(JSON.stringify(msg.markup)) && msg.markup.inline_keyboard[0][0].callback_data === `sny:SG:I:${p.proposal_id.slice(0, 8)}`);
+  verifie('3. exactement UN bouton : GO Instagram (sans GO, rien n’est publié : aucun bouton « Refuser »)', msg.markup.inline_keyboard.flat().length === 1 && /GO Instagram/.test(msg.markup.inline_keyboard[0][0].text) && !/Refuser/.test(JSON.stringify(msg.markup)) && msg.markup.inline_keyboard[0][0].callback_data === `sny:SG:I:${p.proposal_id.slice(0, 8)}`);
   verifie('4. les boutons sont reconnus par le décodeur, par le garde du Worker, et un format voisin ne l’est pas', decoderCallback('sny:SG:I:0123abcd')?.action === 'I' && DATA_RE.test('sny:SG:I:0123abcd') && !DATA_RE.test('sny:SG:IX:0123abcd') && !DATA_RE.test('sny:SG:i:0123abcd') && decoderCallback('sny:SG:XF:0123abcd')?.action === 'XF');
   verifie('5. l’identité enregistrée porte événement, fiche approuvée, source, légende, spécification, EMPREINTE DU CONTENU et URL de l’image, canal Instagram', !!p.identite.fiche_hash && p.identite.canal === 'instagram' && !!ig.texte && !!ig.spec_hash && /^[0-9a-f]{64}$/.test(ig.image.sha256) && ig.image.url.startsWith('https://') && !!ig.empreinte && ig.gabarit === GABARIT_VISUEL && !!ig.source.url);
   verifie('6. la proposition ne porte que le canal Instagram (aucun texte X / Facebook)', p.canaux_proposes.join() === 'instagram' && p.texte_x === null && p.texte_facebook === null);
@@ -652,6 +652,18 @@ console.log('\nL. Changement de gabarit ig-v1 → sny-v2 (fusion PR 260) : compo
     const w = await base(); await expirer(w, 0, T(1)); const tard = new Date(now.getTime() + 8 * 24 * H); await passe(w, tard); await passe(w, new Date(tard.getTime() + 6e4));
     verifie('L7. ig-v1 expirée dont la source dépasse 7 jours : 1er passage et suivants → silence, jamais reproposée', igProps(w).length === 1 && w.creations() === 0 && (w.journal || []).some((l) => /SILENCE/.test(l) && /7 jours|récen|fraîch/i.test(l)), etat(w) + ' ' + (w.journal || []).filter((l) => /SILENCE/.test(l)).slice(-1));
   }
+  // Doctrine « un événement, une fenêtre » (arbitrage du 31/12), drapeau ACTIF : un changement de gabarit n'est pas un apport — aucune reproposition automatique
+  // après une expiration notifiée ; le GO devenu obsolète garde sa revalidation légitime (jamais de diffusion sous l'ancien GO).
+  {
+    const actif = (w, t) => cycleInstagram(deps(w, t, { compoMod: (c) => { c.unEvenement = true; } }));
+    const w = await base(); await expirer(w, 0, T(1)); await actif(w, T(2)); await actif(w, T(3));
+    verifie('L8. drapeau actif — ig-v1 expirée (notifiée) AVANT la fusion : changement de gabarit seul → AUCUNE reproposition sny-v2, aucun post', igProps(w).length === 1 && w.creations() === 0, etat(w));
+    const w3 = await base(); await actif(w3, T(1)); await expirer(w3, 0, T(2)); await actif(w3, T(3));
+    verifie('L9. drapeau actif — ig-v1 expirée APRÈS la fusion : même issue, aucune reproposition (l’instant de l’expiration est indifférent)', igProps(w3).length === 1 && w3.creations() === 0, etat(w3));
+    const w6 = await base(); await decisionIG(w6, 'I', 0, T(1)); await actif(w6, T(2)); await actif(w6, T(3)); const rejoue = await decisionIG(w6, 'I', 0, T(4)); await actif(w6, T(5));
+    verifie('L10. drapeau actif — GO devenu obsolète (gabarit changé) : jamais de diffusion sous l’ancien GO ; la revalidation légitime (une reproposition sans décision) est maintenue',
+      /^obsolete/.test(igProps(w6)[0].resolution ?? '') && igProps(w6).length === 2 && !igProps(w6)[1].decision && rejoue.issue !== 'enregistree' && w6.creations() === 0, etat(w6));
+  }
 }
 
 // =====================================================================
@@ -677,6 +689,97 @@ console.log('\nN. Détecteur de noms (31/12) : un GO déjà donné est RECONTRÔ
   // Texte alternatif ENREGISTRÉ (celui qui part chez Buffer) : recontrôlé tel quel, même pour une proposition antérieure à la fusion.
   const r = await recontroleVisuel({ c: {}, compo: {}, stock: { url: 'https://exemple.test/a.png', sha256: 'a', spec_hash: 'b', alt: 'Carte Sous nos yeux — Nouvelle affaire. Ville-Test : selon Média A, M. Vardoulec a été mis en examen.' }, imageDeps: null });
   verifie('N2. texte alternatif enregistré portant un nom « forte » → GO bloqué avant toute recomposition, motif masqué', /^bloque: texte alternatif validé : nom de personne possible \(forte confiance\) : M\. V\*\*\*/.test(r.motif ?? '') && !/Vardoulec/.test(r.motif), r.motif);
+}
+
+// =====================================================================
+console.log('\nV. Drapeau « un événement, une fenêtre » ACTIF (pré-fusion PR 294) : un ancien GO ne publie jamais une création modifiée (X, Facebook, Instagram) ; interactions avec gardes() noms');
+// =====================================================================
+{
+  const T = (min) => new Date(now.getTime() + min * 60e3);
+  // Fiche approuvée modifiée (version B) : empreinte approuvée et fiche servie recalculées sur B (cohérentes) — seule l'identité de la création change.
+  const ficheModifiee = (f) => (cp) => { const x = dossierFiche(NOUVELLE.id); const d = { ...x, d: f(JSON.parse(JSON.stringify(x.d))) }; const avant = cp.dossierFiche; cp.dossierFiche = (id) => (id === NOUVELLE.id ? d : avant(id)); cp.ev.fiches_approuvees[NOUVELLE.id] = { ...cp.ev.fiches_approuvees[NOUVELLE.id], hash: hashDossier(d.d) }; };
+  const actif = (...mods) => (cp) => { cp.unEvenement = true; for (const m of mods) m(cp); };
+  const passe = async (w, t, compoMod) => { await executerCycle(deps(w, t, { compoMod })); await cycleInstagram(deps(w, t, { compoMod })); };
+  const xf = (w) => w.props.filter((p) => !p.event_key.includes('#instagram:'));
+  const etat = (w) => JSON.stringify({ props: w.props.map((p) => [p.event_key.replace(KEY_NOUVELLE, ''), p.decision, p.resolution?.slice(0, 40) ?? null]), creations: w.creations() });
+  // Version B : la phrase d'état actuel est retravaillée (aucun nom, aucun fait nouveau) — la création recomposée (texte ou visuel) diffère sur chaque réseau.
+  const versionB = ficheModifiee((d) => { d.etat_actuel = (d.etat_actuel || []).map((s, i) => (i === 0 ? `${s} (rédaction retravaillée)` : s)); return d; });
+  {
+    // Témoin (le test n'est pas vacant) : même scénario SANS modification de la fiche → les GO publient la version A sur les 3 réseaux.
+    const w = prepare();
+    await passe(w, now, actif());
+    await enregistrerDecision({ port: w.port, action: 'XF', cle: xf(w)[0].proposal_id.slice(0, 8), now: T(1), actif: true });
+    await decisionIG(w, 'I', 0, T(1));
+    await passe(w, T(2), actif());
+    verifie('V0. témoin drapeau actif — GO sur A, fiche inchangée : un post par réseau (X, Facebook, Instagram)', ['x', 'facebook', 'instagram'].every((k) => w.creations(k) === 1), etat(w));
+  }
+  {
+    const w = prepare();
+    await passe(w, now, actif());
+    const pA = xf(w)[0], iA = igProps(w)[0];
+    // Création = texte + visuel (l'empreinte de chaque canal couvre les deux, G1b) : X peut garder son texte quand seul le visuel change.
+    const creation = (p, k) => (k === 'instagram' ? `${p?.identite?.canaux?.instagram?.texte}|${p?.identite?.canaux?.instagram?.image?.url ?? p?.identite?.image?.url}` : `${p?.[`texte_${k}`]}|${(k === 'x' ? p?.identite?.image_x?.url : null) ?? p?.identite?.image?.url}`);
+    const creaA = Object.fromEntries(['x', 'facebook', 'instagram'].map((k) => [k, creation(k === 'instagram' ? iA : pA, k)]));
+    const gXF = pA && (await enregistrerDecision({ port: w.port, action: 'XF', cle: pA.proposal_id.slice(0, 8), now: T(1), actif: true })).issue;
+    const gI = iA && (await decisionIG(w, 'I', 0, T(1))).issue;
+    await passe(w, T(2), actif(versionB));
+    const rA = w.props.find((p) => p.proposal_id === pA?.proposal_id)?.resolution ?? '', rI = w.props.find((p) => p.proposal_id === iA?.proposal_id)?.resolution ?? '';
+    verifie('V1. drapeau actif — GO X+Facebook et GO Instagram donnés sur la version A, fiche ré-approuvée en version B avant l’envoi : AUCUN post sur les 3 réseaux, les deux GO refermés « obsolète / bloque »',
+      gXF === 'enregistree' && gI === 'enregistree' && w.creations() === 0 && /^(obsolete|bloque)/.test(rA) && /^(obsolete|bloque)/.test(rI), `${gXF} ${gI} ${etat(w)}`);
+    const rejXF = await enregistrerDecision({ port: w.port, action: 'XF', cle: pA.proposal_id.slice(0, 8), now: T(3), actif: true });
+    const rejI = await decisionIG(w, 'I', 0, T(3));
+    await passe(w, T(4), actif(versionB));
+    verifie('V2. drapeau actif — l’ancien GO rejoué (X, Facebook, Instagram) est refusé et ne publie rien', rejXF.issue !== 'enregistree' && rejI.issue !== 'enregistree' && w.creations() === 0, `${rejXF.issue} ${rejI.issue} ${etat(w)}`);
+    await passe(w, T(30), actif(versionB)); await passe(w, T(31), actif(versionB));
+    const nouvXF = xf(w).filter((p) => p.proposal_id !== pA.proposal_id), nouvI = igProps(w).filter((p) => p.proposal_id !== iA.proposal_id);
+    verifie('V3. drapeau actif — la version B est reproposée (revalidation) SANS décision héritée sur chaque réseau ; aucun post sans nouveau GO',
+      nouvXF.length === 1 && nouvI.length === 1 && [...nouvXF, ...nouvI].every((p) => !p.decision && !(p.canaux_autorises || []).length) && w.creations() === 0, etat(w));
+    if (nouvXF.length === 1 && nouvI.length === 1) {
+      const pB = nouvXF[0], iB = nouvI[0];
+      await enregistrerDecision({ port: w.port, action: 'XF', cle: pB.proposal_id.slice(0, 8), now: T(40), actif: true });
+      await enregistrerDecision({ port: w.port, action: 'I', cle: iB.proposal_id.slice(0, 8), now: T(40), actif: true });
+      await passe(w, T(41), actif(versionB));
+      const post = (canal) => w.appelsBuffer.filter((a) => a.op === 'creerPost' && a.canal === canal).map((a) => `${a.texte}|${a.imageUrl}`);
+      const creaB = Object.fromEntries(['x', 'facebook', 'instagram'].map((k) => [k, creation(k === 'instagram' ? iB : pB, k)]));
+      verifie('V4. drapeau actif — GO donné sur B : un post par réseau, création EXACTE de B (texte + visuel, ≠ A) ; la création A n’est jamais publiée',
+        ['x', 'facebook', 'instagram'].every((k) => post(k).length === 1 && post(k)[0] === creaB[k] && creaB[k] !== creaA[k]) && w.creations() === 3,
+        JSON.stringify({ x: post('x').length, f: post('facebook').length, i: post('instagram').length, egB: ['x', 'facebook', 'instagram'].map((k) => post(k)[0] === creaB[k]), difA: ['x', 'facebook', 'instagram'].map((k) => creaB[k] !== creaA[k]) }));
+    }
+  }
+  // Interaction avec gardes() noms (PR 295), drapeau actif : mêmes mutations que N1 (nom inventé « forte »).
+  const injecte = (o) => (typeof o === 'string' ? o.replace(/^([^,]{3,80}), /, '$1, M. Vardoulec, ') : Array.isArray(o) ? o.map(injecte) : o && typeof o === 'object' ? Object.fromEntries(Object.entries(o).map(([k, v]) => [k, /url|hash|date|publie_le/.test(k) ? v : injecte(v)])) : o);
+  const avecNom = ficheModifiee((d) => injecte(d));
+  {
+    const w = prepare();
+    await passe(w, now, actif());
+    const pA = xf(w)[0];
+    await enregistrerDecision({ port: w.port, action: 'XF', cle: pA.proposal_id.slice(0, 8), now: T(1), actif: true });
+    await decisionIG(w, 'I', 0, T(1));
+    await passe(w, T(2), actif(avecNom)); await passe(w, T(30), actif(avecNom));
+    verifie('V5. drapeau actif + nom « forte » apparu après les GO : aucun post, aucune reproposition portant le nom, aucune valeur dans les messages (gardes() prime)',
+      w.creations() === 0 && !w.telegram.some((m) => /Vardoulec/.test(m.alerte ?? m.texte ?? '')) && !w.props.some((p) => /Vardoulec/.test(JSON.stringify(p))), etat(w));
+  }
+  {
+    // Après une expiration NOTIFIÉE : un APPORT réel (mesure datée du 13/11, source lue du 14/11) mais la matière porte un nom « forte » — le drapeau autoriserait la reproposition,
+    // gardes() l'interdit : aucune proposition, aucun nom envoyé.
+    const lu14 = { url: 'https://exemple.test/mesure-v6', media: 'Exemple', publie_le: '2026-11-14', acces: 'libre' };
+    const apport = ficheModifiee((d) => { d.deroule.push({ type: 'mesure_collectivite', date: '2026-11-13', texte: 'Selon Exemple, la ville a suspendu l’intervenant le 13 novembre.', source: lu14 }); return d; });
+    const apportNom = ficheModifiee((d) => { d.deroule.push({ type: 'mesure_collectivite', date: '2026-11-13', texte: 'Selon Exemple, la ville a suspendu l’intervenant le 13 novembre.', source: lu14 }); return injecte(d); });
+    const scenario = async (mod) => {
+      const w = prepare();
+      await passe(w, now, actif());
+      for (const p of w.props) p.created_at = now;   // le double horodate à l'heure réelle : on le ramène à l'heure simulée
+      await passe(w, new Date(now.getTime() + 49 * H), actif());
+      const n = w.props.length, tg = propositionsTg(w).length;
+      await passe(w, new Date(now.getTime() + 50 * H), actif(mod));
+      return { w, n, tg };
+    };
+    const temoin = await scenario(apport);
+    const s = await scenario(apportNom);
+    verifie('V6. témoin : expiration notifiée puis apport réel dans la fenêtre, sans nom → reproposition « #apport: » (X / Facebook)', temoin.w.props.some((p) => /#apport:[0-9a-f]{8}$/.test(p.event_key)), etat(temoin.w));
+    verifie('V7. même apport, matière portant un nom « forte » : AUCUNE proposition nouvelle sur les 3 réseaux, aucun nom envoyé, aucun post',
+      s.w.props.length === s.n && propositionsTg(s.w).length === s.tg && s.w.creations() === 0 && !s.w.telegram.some((m) => /Vardoulec/.test(m.alerte ?? m.texte ?? '')), etat(s.w));
+  }
 }
 
 console.log(ko ? `\n❌ ${ko} vérification(s) en échec` : '\n✅ relais Instagram : toutes les vérifications passent');

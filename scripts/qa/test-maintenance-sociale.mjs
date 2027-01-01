@@ -14,7 +14,7 @@ import { etablissementPublic, fonctionEditoriale, sourcesNommees, qualification,
 import { specPartagee, composerInstagram, specPaysage, texteAlternatif, cleEvenementDe, examinerInstagram, recontroleVisuel } from '../lib/relais-instagram.mjs';
 import { empreinteSpec, gabaritDe } from '../lib/instagram-visuel.mjs';
 import { contexteVisuel } from '../lib/instagram-visuel.mjs';
-import { lectureEditoriale } from '../lib/relais-social.mjs';
+import { lectureEditoriale, RESOLUTION_NON_NOTIFIEE } from '../lib/relais-social.mjs';
 import { accrocheSociale, sujetsDepuisMatiere, qualifierSujet, composerSujet, verifierComposition } from '../lib/apres-annonces.mjs';
 
 let echecs = 0, total = 0;
@@ -293,10 +293,22 @@ verifie('E8. la page publiée ne porte que les 7 accroches validées le 29/12, �
 
 console.log('F. Re-propositions après une composition améliorée (doubles : aucune base, aucun envoi)');
 // La VRAIE règle (examinerInstagram) sur la matière réelle : ce que la fusion peut reproposer, et ce qu'elle ne repropose jamais.
-const simuler = async (id, now, props, { publie = false } = {}) => {
+const simuler = async (id, now, props, { publie = false, mel = null, unEvenement = false, modDossier = null, modEv = null } = {}) => {
   // Candidat tel que la base le rend (horodatages FICTIFS postérieurs aux points de départ, affaire publiée) : seule la règle de reproposition est exercée.
-  const compo = compoA(now), c = { type: 'new_case', case_id: id, decouverte_at: new Date('2026-12-20T08:00:00Z'), cree_at: new Date('2026-12-20T09:00:00Z'),
-    fiche_approuvee_at: new Date('2026-12-21T09:00:00Z'), ps: 'publiée', retire: false }, base = cleEvenementDe(c);
+  // `mel` = premiere_mise_en_ligne_at, que la base FOURNIT en production (min(applied_at)) : sans lui, le silence obtenu est l'attente « non datée », pas la fraîcheur (30/12).
+  // `unEvenement` = drapeau de la doctrine « un événement, une fenêtre » (inactif par défaut en production).
+  const compo = { ...compoA(now), ...(unEvenement ? { unEvenement: true } : {}) }, c = { type: 'new_case', case_id: id, decouverte_at: new Date('2026-12-20T08:00:00Z'), cree_at: new Date('2026-12-20T09:00:00Z'),
+    fiche_approuvee_at: new Date('2026-12-21T09:00:00Z'), ps: 'publiée', retire: false, ...(mel ? { premiere_mise_en_ligne_at: mel } : {}) }, base = cleEvenementDe(c);
+  // `modDossier` : fiche APPROUVÉE modifiée (copie ; empreinte approuvée recalculée, comme après une nouvelle revue) — sert aux scénarios d'apport (31/12).
+  if (modDossier) {
+    const x = JSON.parse(JSON.stringify(compo.dossierFiche(id)));
+    modDossier(x.d);
+    const dfa = compo.dossierFiche;
+    compo.dossierFiche = (k, ...a) => (k === id ? x : dfa(k, ...a));
+    compo.ev = { ...compo.ev, fiches_approuvees: { ...compo.ev.fiches_approuvees, [id]: { hash: hashDossier(x.d) } } };
+  }
+  // `modEv` : événements validés (affaires) et informations validées (matiere) ajoutés à la projection (copie superficielle, jamais la donnée lue mutée).
+  if (modEv) compo.ev = modEv({ ...compo.ev });
   const port = { propositionsInstagramDeEvenement: async () => props.map((p) => ({ ...p, event_key: `${base}#instagram:${p.k ?? 'x'}` })), diffusionsDeAffaire: async () => [] };
   const d = { port, compo, activation: { t0: new Date('2026-11-13T12:38:56Z') }, holds: new Set(), ledger: { lire: async () => (publie ? { etat: 'verifie' } : null) },
     servi: () => true, ficheServie: async (x) => ({ status: 200, hash: compo.ev.fiches_approuvees?.[x]?.hash ?? null }) };
@@ -316,15 +328,97 @@ verifie('F3. la reproposition expire à son tour : jamais une deuxième fois à 
 verifie('F4. REFUS : jamais reproposé, quel que soit le nouveau contenu', (await simuler('FR-2026-0159', AUJ_AGDE, [ancien({ decision: 'REFUS', resolution: 'refus' })])).etat === 'ignore');
 verifie('F5. GO Instagram déjà donné : jamais reproposé (la publication suit son recontrôle)', (await simuler('FR-2026-0159', AUJ_AGDE, [ancien({ decision: 'GO_I' })])).etat === 'ignore');
 verifie('F6. déjà publié sur Instagram : jamais reproposé', (await simuler('FR-2026-0159', AUJ_AGDE, [], { publie: true })).etat === 'ignore');
-const r7 = await simuler('FR-2026-0157', AUJ, [ancien({ decision: 'EXPIREE', resolution: 'expiree' })]);
-verifie('F7. affaire NON fraîche (0157, source du 18/12) : aucune reproposition — pas de vague d’historique', r7.etat === 'silence' && /non récente|ancien/.test(r7.motif ?? ''), `${r7.etat} ${r7.motif ?? ''}`);
+// Mises en ligne RÉELLES (borne prouvée par git : première apparition dans cases.json) — la base les fournit en production.
+const MEL_0157 = '2026-12-21T12:19:28Z', MEL_0159 = '2026-12-28T09:28:46Z';
+const NON_DATEE = /non datée/;
+const r7 = await simuler('FR-2026-0157', AUJ, [ancien({ decision: 'EXPIREE', resolution: 'expiree' })], { mel: MEL_0157 });
+verifie('F7. affaire NON fraîche (0157, source du 18/12, mise en ligne le 21/12) : aucune reproposition — pour la bonne raison (fraîcheur, jamais l’attente « non datée »)', r7.etat === 'silence' && /non récente|non récent/.test(r7.motif ?? '') && !NON_DATEE.test(r7.motif ?? ''), `${r7.etat} ${r7.motif ?? ''}`);
+const r7b = await simuler('FR-2026-0157', '2026-12-26T12:00:00Z', [ancien({ decision: 'EXPIREE', resolution: 'expiree' })], { mel: MEL_0157, unEvenement: true });
+verifie('F7b. 0157 était une actualité à sa mise en ligne (source 18/12, en ligne le 21/12) : au 26/12, pas de seconde fenêtre « ajoutée sur SNY » (doctrine du 30/12)', r7b.etat === 'silence' && /fenêtre de l’événement figée/.test(r7b.motif ?? ''), `${r7b.etat} ${r7b.motif ?? ''}`);
+const r7t = await simuler('FR-2026-0157', '2026-12-26T12:00:00Z', [ancien({ decision: 'EXPIREE', resolution: 'expiree' })], { mel: MEL_0157 });
+verifie('F7c. témoin, drapeau INACTIF (règle actuelle) : la même situation rouvre une proposition par l’horloge de mise en ligne — le trou que la doctrine ferme', r7t.etat === 'ok' && !!r7t.ig?.comp?.ajout, `${r7t.etat} ${r7t.motif ?? ''}`);
 const r8 = await simuler('FR-2026-0159', AUJ_AGDE, [ancien({ decision: 'GO_I', resolution: 'obsolete: contenu modifié' })]);
 verifie('F8. GO devenu obsolète au recontrôle (texte ou visuel changé) : nouvelle proposition si l’affaire reste fraîche, jamais de publication silencieuse', r8.etat === 'ok', r8.etat);
-const r9 = await simuler('FR-2026-0157', AUJ, [ancien({ decision: 'GO_I', resolution: 'obsolete: contenu modifié' })]);
+const r9 = await simuler('FR-2026-0157', AUJ, [ancien({ decision: 'GO_I', resolution: 'obsolete: contenu modifié' })], { mel: MEL_0157 });
 verifie('F9. GO obsolète sur une affaire non fraîche (0157) : rien n’est publié ni reproposé', r9.etat === 'silence' && /non récente|ancien/.test(r9.motif ?? ''), `${r9.etat} ${r9.motif ?? ''}`);
-// F10 (30/12) : la même reproposition d'Agde, 10 jours après la source centrale (28/12) : la protection de fraîcheur joue aussi pour Agde (aucun rattrapage).
-const r10 = await simuler('FR-2026-0159', AUJ, [ancien({ decision: 'EXPIREE', resolution: 'expiree' })]);
-verifie('F10. Agde à J+10 de la source centrale : silence « non récente » — jamais de reproposition d’une actualité devenue trop ancienne', r10.etat === 'silence' && /non récente|ancien/.test(r10.motif ?? ''), `${r10.etat} ${r10.motif ?? ''}`);
+// F10 (30/12, corrigé) : la même reproposition d'Agde, 10 jours après la source centrale, AVEC l'horodatage de mise en ligne que la base fournit (28/12 09:28).
+// L'ancien double n'en fournissait pas : le silence obtenu était l'attente « non datée » — fausse garantie (rapport fraîcheur Agde, §3.3). Sous la doctrine du 30/12 :
+// Agde était une actualité à sa mise en ligne (Midi Libre du 23/12) ⇒ aucune seconde fenêtre « ajoutée sur SNY ».
+const r10 = await simuler('FR-2026-0159', AUJ, [ancien({ decision: 'EXPIREE', resolution: 'expiree' })], { mel: MEL_0159, unEvenement: true });
+verifie('F10. Agde à J+10 de la source centrale, mise en ligne datée : silence « non récente » (fenêtre figée) — jamais la réouverture par l’horloge de mise en ligne, jamais l’attente « non datée »', r10.etat === 'silence' && /non récente/.test(r10.motif ?? '') && /fenêtre de l’événement figée/.test(r10.motif ?? '') && !NON_DATEE.test(r10.motif ?? ''), `${r10.etat} ${r10.motif ?? ''}`);
+const r10t = await simuler('FR-2026-0159', AUJ, [ancien({ decision: 'EXPIREE', resolution: 'expiree' })], { mel: MEL_0159 });
+verifie('F10b. témoin, drapeau INACTIF (règle actuelle) : Agde est reproposée par l’horloge de mise en ligne (cas réel 44840291) — c’est ce que l’ancien F10 masquait', r10t.etat === 'ok' && !!r10t.ig?.comp?.ajout, `${r10t.etat} ${r10t.motif ?? ''}`);
+
+console.log('H. Doctrine « un événement, une fenêtre » (30/12) — Instagram, drapeau actif (doubles : aucune base, aucun envoi)');
+{
+  // Chronologie FICTIVE cohérente (mise en ligne le 23/12, Agde figée : ici 18/12 + Midi Libre 23/12, lues) — seule la règle de reproposition est exercée.
+  const N = '2026-12-24T15:00:00Z', MEL = '2026-12-23T10:00:00Z';
+  const exp = (created_at, cite = '2026-12-18', o = {}) => ancien({ decision: 'EXPIREE', resolution: 'expiree', telegram_message_id: 7, created_at, identite: { canaux: { instagram: { contenu: 'contenu-avant', source: { media: 'ici', publie_le: cite } } } }, ...o });
+  const h1 = await simuler('FR-2026-0159', N, [exp('2026-12-23T11:00:00Z')], { mel: MEL, unEvenement: true });
+  verifie('H1. expirée sans GO, changement RÉDACTIONNEL seulement (aucune source après la proposition) : aucune reproposition', h1.etat === 'silence' && /aucun apport documentaire substantiel/.test(h1.motif ?? ''), `${h1.etat} ${h1.motif ?? ''}`);
+  const h1t = await simuler('FR-2026-0159', N, [exp('2026-12-23T11:00:00Z')], { mel: MEL });
+  verifie('H1t. témoin drapeau inactif : la même correction rouvre une proposition (règle actuelle)', h1t.etat === 'ok', h1t.etat);
+  const h2 = await simuler('FR-2026-0159', N, [exp('2026-12-22T11:00:00Z')], { mel: MEL, unEvenement: true });
+  verifie('H2. APPORT substantiel (Midi Libre du 23/12, lue, publiée après la proposition du 22/12) dans la fenêtre (jusqu’au 25/12) : UNE reproposition, apport dit', h2.etat === 'ok' && h2.apport?.source?.media === 'Midi Libre' && /^2026-12-25/.test(h2.apport?.fin ?? ''), `${h2.etat} ${h2.motif ?? ''} ${JSON.stringify(h2.apport ?? null)}`);
+  const h3 = await simuler('FR-2026-0159', N, [exp('2026-12-22T11:00:00Z', '2026-12-16')], { mel: MEL, unEvenement: true });
+  verifie('H3. apport réel mais HORS de la fenêtre figée (première proposition sur une source du 16/12, close le 23/12) : silence', h3.etat === 'silence' && /hors de la fenêtre de l’événement/.test(h3.motif ?? ''), `${h3.etat} ${h3.motif ?? ''}`);
+  const h4 = await simuler('FR-2026-0159', N, [exp('2026-12-22T11:00:00Z'), exp('2026-12-24T10:00:00Z', '2026-12-18', { proposal_id: 'cccccccc-0', k: 'z' })], { mel: MEL, unEvenement: true });
+  verifie('H4. la reproposition sur apport expire à son tour : plus rien sans NOUVEL apport (aucune boucle)', h4.etat === 'silence' && /aucun apport/.test(h4.motif ?? ''), `${h4.etat} ${h4.motif ?? ''}`);
+  const h5 = await simuler('FR-2026-0159', N, [exp('2026-12-23T11:00:00Z', '2026-12-18', { resolution: RESOLUTION_NON_NOTIFIEE, telegram_message_id: null })], { mel: MEL, unEvenement: true });
+  verifie('H5. expiration NON notifiée (jamais vue) : reprise conservée, ce n’est pas une expiration au sens de la doctrine', h5.etat === 'ok', `${h5.etat} ${h5.motif ?? ''}`);
+  verifie('H6. REFUS et GO restent définitifs sous le drapeau', (await simuler('FR-2026-0159', N, [exp('2026-12-22T11:00:00Z', '2026-12-18', { decision: 'REFUS', resolution: 'refus' })], { mel: MEL, unEvenement: true })).etat === 'ignore'
+    && (await simuler('FR-2026-0159', N, [exp('2026-12-22T11:00:00Z', '2026-12-18', { decision: 'GO_I', resolution: null })], { mel: MEL, unEvenement: true })).etat === 'ignore');
+  // Cas RÉEL rejoué : 30/12 13:36:20Z, 969a53bd (créée le 28/12 ~11:05, Midi Libre 23/12) expirée et notifiée, mise en ligne le 28/12 09:28.
+  const agde = [exp('2026-12-28T11:05:00Z', '2026-12-23', { proposal_id: '969a53bd-0' })];
+  const hR = await simuler('FR-2026-0159', '2026-12-30T13:36:20Z', agde, { mel: MEL_0159, unEvenement: true });
+  verifie('H7. Agde réel (30/12 13:36:20Z) : 44840291 évitée — fenêtre figée (actualité à sa mise en ligne), aucune seconde fenêtre', hR.etat === 'silence' && /fenêtre de l’événement figée/.test(hR.motif ?? ''), `${hR.etat} ${hR.motif ?? ''}`);
+  const hRt = await simuler('FR-2026-0159', '2026-12-30T13:36:20Z', agde, { mel: MEL_0159 });
+  verifie('H7t. témoin drapeau inactif : le même passage produit la proposition réelle (44840291)', hRt.etat === 'ok', hRt.etat);
+
+  // APPORT = NOUVEL ÉLÉMENT APPROUVÉ (arbitrage d'Adrien du 31/12) — jamais une source de plus. Matière réelle d'Agde : le Midi Libre du 23/12 apporte une étape
+  // datée (suspension du 21/12, mesure conservatoire) et une parole nommée (DGS de la ville) ; il reprend aussi des faits connus (sources complémentaires, étape non datée).
+  const sansApport = (d) => { d.deroule = d.deroule.filter((e) => !(e.type === 'mesure_collectivite' && e.date === '2026-12-21')); d.reactions = []; };
+  const exp22 = [exp('2026-12-22T11:00:00Z')];
+  const MIDI = { media: 'Midi Libre', publie_le: '2026-12-23', acces: 'libre' };
+  verifie('H2b. l’apport d’Agde est un ÉLÉMENT (étape ou parole nouvelle du Midi Libre), pas la source seule', ['étape', 'parole'].includes(h2.apport?.source?.nature), JSON.stringify(h2.apport ?? null));
+  const h8 = await simuler('FR-2026-0159', N, exp22, { mel: MEL, unEvenement: true, modDossier: sansApport });
+  verifie('H8. NOUVELLE SOURCE SANS INFORMATION NOUVELLE (Midi Libre lu, publié après la proposition, mais seulement source complémentaire ou étape non datée d’un type connu) : silence', h8.etat === 'silence' && /aucun apport documentaire substantiel/.test(h8.motif ?? ''), `${h8.etat} ${h8.motif ?? ''}`);
+  const h9 = await simuler('FR-2026-0159', N, exp22, { mel: MEL, unEvenement: true, modDossier: (d) => { sansApport(d); d.deroule.push({ type: 'plainte', date: '2026-12-16', texte: 'Selon Le Figaro, une plainte a été déposée le 16 décembre.', source: { ...MIDI, media: 'Le Figaro', url: 'https://exemple.test/figaro-agde' } }); } });
+  verifie('H9. MÊME INFORMATION REPRISE PAR UN AUTRE MÉDIA (étape plainte du 16/12 resourcée le 23/12) : silence', h9.etat === 'silence' && /aucun apport/.test(h9.motif ?? ''), `${h9.etat} ${h9.motif ?? ''}`);
+  const h10 = await simuler('FR-2026-0159', N, exp22, { mel: MEL, unEvenement: true, modDossier: (d) => { sansApport(d); d.deroule[1].texte = d.deroule[1].texte.replace('présumés', 'présumés,'); d.faits = `${d.faits} `; } });
+  verifie('H10. FICHE CORRIGÉE après expiration (correction de texte, nouvelle empreinte approuvée) : silence', h10.etat === 'silence' && /aucun apport/.test(h10.motif ?? ''), `${h10.etat} ${h10.motif ?? ''}`);
+  const h11 = await simuler('FR-2026-0159', N, exp22, { mel: MEL, unEvenement: true, modDossier: (d) => { sansApport(d); d.deroule.push({ type: 'contexte', date: null, texte: 'Selon Midi Libre, la ville compte plusieurs éducateurs sportifs.', source: { ...MIDI, url: 'https://exemple.test/ml-contexte' } }); } });
+  verifie('H11. étape de CONTEXTE nouvelle (rappel de cadre) : jamais un apport', h11.etat === 'silence' && /aucun apport/.test(h11.motif ?? ''), `${h11.etat} ${h11.motif ?? ''}`);
+  const h12 = await simuler('FR-2026-0159', N, exp22, { mel: MEL, unEvenement: true, modDossier: (d) => { sansApport(d); d.deroule.push({ type: 'mesure_etat', date: '2026-12-22', texte: 'Selon Midi Libre, le rectorat a ouvert une enquête administrative le 22 décembre.', source: { ...MIDI, url: 'https://exemple.test/ml-rectorat' } }); } });
+  verifie('H12. NOUVEL ÉLÉMENT approuvé (réponse institutionnelle datée du 22/12, source lue du 23/12) dans la fenêtre : UNE reproposition, élément dit', h12.etat === 'ok' && h12.apport?.source?.type === 'mesure_etat', `${h12.etat} ${h12.motif ?? ''} ${JSON.stringify(h12.apport ?? null)}`);
+  const h13 = await simuler('FR-2026-0159', N, exp22, { mel: MEL, unEvenement: true, modDossier: (d) => { sansApport(d); d.deroule.push({ type: 'mesure_etat', date: '2026-12-22', texte: 'x', source: { ...MIDI, acces: 'partiel', url: 'https://exemple.test/ml-payant' } }); } });
+  verifie('H13. nouvel élément dont la source n’a PAS été lue (accès partiel) : pas un apport (échec fermé)', h13.etat === 'silence' && /aucun apport/.test(h13.motif ?? ''), `${h13.etat} ${h13.motif ?? ''}`);
+  const h14 = await simuler('FR-2026-0159', N, exp22, { mel: MEL, unEvenement: true, modDossier: (d) => { sansApport(d); d.deroule.push({ type: 'garde_a_vue', date: '2026-12-22', texte: 'Selon Midi Libre, l’éducateur a été placé en détention provisoire le 22 décembre.', source: { ...MIDI, url: 'https://exemple.test/ml-detention' } }); } });
+  const h15 = await simuler('FR-2026-0159', N, exp22, { mel: MEL, unEvenement: true, modDossier: (d) => { sansApport(d); d.reactions = [{ acteur: 'une mère d’enfant concerné', date: '2026-12-22', citations: [{ texte: 'Nous voulons des réponses' }], source: { ...MIDI, url: 'https://exemple.test/ml-parent' } }]; } });
+  verifie('H15. parole d’un parent d’enfant concerné (relayée sous sa propre clé « parole-… ») : nouvel événement, jamais un apport', h15.etat === 'silence' && /aucun apport/.test(h15.motif ?? ''), `${h15.etat} ${h15.motif ?? ''}`);
+  const h16 = await simuler('FR-2026-0159', N, exp22, { mel: MEL, unEvenement: true, modDossier: (d) => { sansApport(d); d.reactions = [{ acteur: 'le maire d’Agde', date: '2026-12-22', citations: [{ texte: 'Une enquête administrative est en cours' }], source: { ...MIDI, url: 'https://exemple.test/ml-maire' } }]; } });
+  verifie('H16. NOUVELLE PRISE DE PAROLE institutionnelle nommée (maire, 22/12, source lue du 23/12) : un apport, UNE reproposition dans la fenêtre', h16.etat === 'ok' && h16.apport?.source?.nature === 'parole', `${h16.etat} ${h16.motif ?? ''}`);
+  verifie('H14. ÉVÉNEMENT JUDICIAIRE DISTINCT (détention : acte relayé sous sa propre clé) : jamais un apport pour la nouvelle affaire expirée — c’est un nouvel événement, une seule sollicitation', h14.etat === 'silence' && /aucun apport/.test(h14.motif ?? ''), `${h14.etat} ${h14.motif ?? ''}`);
+
+  // REFORMULATION (contre-recette du 31/12) : un élément « nouveau » qui ne fait que redire un élément connu — même date, même type (ou même locuteur), autre texte,
+  // autre média, autre nature (étape de la fiche / événement validé / information validée) — n'est jamais un apport. Témoin : même locuteur, AUTRE date = apport.
+  const ICI22 = { media: 'ICI', publie_le: '2026-12-22', acces: 'libre' };
+  const maire = (date, texte, source) => ({ acteur: 'le maire d’Agde', date, citations: [{ texte }], source });
+  const paroleConnue = (d) => { sansApport(d); d.reactions = [maire('2026-12-22', 'Une enquête administrative est en cours', { ...ICI22, url: 'https://exemple.test/ici-maire' })]; };
+  const h17 = await simuler('FR-2026-0159', N, exp22, { mel: MEL, unEvenement: true, modDossier: (d) => { paroleConnue(d); d.reactions.push(maire('2026-12-22', 'Nous avons lancé une enquête interne', { ...MIDI, url: 'https://exemple.test/ml-maire-bis' })); } });
+  verifie('H17. PAROLE REFORMULÉE (même locuteur, même date, autre citation, autre média lu après la proposition) : reprise, jamais un apport', h17.etat === 'silence' && /aucun apport/.test(h17.motif ?? ''), `${h17.etat} ${h17.motif ?? ''}`);
+  const h18 = await simuler('FR-2026-0159', N, exp22, { mel: MEL, unEvenement: true, modDossier: paroleConnue,
+    modEv: (ev) => ({ ...ev, matiere: [...(ev.matiere || []), { case_id: 'FR-2026-0159', id: 'h18', nature: 'parole', acteur: 'le maire d’Agde', date: '2026-12-22', parole: { acteur: 'le maire d’Agde', citations: [{ texte: 'Une enquête interne a été lancée' }] }, source: { media: 'Le Figaro', url: 'https://exemple.test/figaro-maire', publie_le: '2026-12-23' } }] }) });
+  verifie('H18. la même parole revalidée comme INFORMATION (autre nature, autre texte, même locuteur et même date) : reprise, jamais un apport', h18.etat === 'silence' && /aucun apport/.test(h18.motif ?? ''), `${h18.etat} ${h18.motif ?? ''}`);
+  const etapeSuspension = (d) => { sansApport(d); d.deroule.push({ type: 'mesure_collectivite', date: '2026-12-21', texte: 'Selon la presse, la ville a suspendu l’éducateur le 21 décembre.', source: { ...ICI22, url: 'https://exemple.test/ici-suspension' } }); };
+  const h19 = await simuler('FR-2026-0159', N, exp22, { mel: MEL, unEvenement: true, modDossier: etapeSuspension,
+    modEv: (ev) => ({ ...ev, affaires: { ...ev.affaires, 'FR-2026-0159': [...(ev.affaires?.['FR-2026-0159'] || []), { event_id: 'h19', date: '2026-12-21', type: 'suspension', statut: null, libelle: 'Selon la presse, l’agent concerné a été suspendu de ses fonctions.', realisation: 'réalisée', source: { media: 'Le Figaro', url: 'https://exemple.test/figaro-suspension', publie_le: '2026-12-23' } }] } }) });
+  verifie('H19. la même mesure revalidée comme ÉVÉNEMENT (suspension du 21/12, déjà étape « mesure » de la fiche ; autre média lu après la proposition) : reprise, jamais un apport', h19.etat === 'silence' && /aucun apport/.test(h19.motif ?? ''), `${h19.etat} ${h19.motif ?? ''}`);
+  const h20 = await simuler('FR-2026-0159', N, exp22, { mel: MEL, unEvenement: true, modDossier: (d) => { etapeSuspension(d); d.deroule.push({ type: 'mesure_collectivite', date: null, texte: 'Selon la presse, l’éducateur a été suspendu.', source: { ...MIDI, media: 'Le Figaro', url: 'https://exemple.test/figaro-suspension-nd' } }); } });
+  verifie('H20. la même mesure redite SANS date par un autre média : reprise, jamais un apport', h20.etat === 'silence' && /aucun apport/.test(h20.motif ?? ''), `${h20.etat} ${h20.motif ?? ''}`);
+  const h21 = await simuler('FR-2026-0159', N, exp22, { mel: MEL, unEvenement: true, modDossier: (d) => { paroleConnue(d); d.reactions.push(maire('2026-12-23', 'Le conseil municipal sera saisi lundi', { ...MIDI, url: 'https://exemple.test/ml-maire-23' })); } });
+  verifie('H21. témoin : le même locuteur s’exprime à une AUTRE date (nouvelle prise de parole, source lue du 23/12) : un apport, UNE reproposition', h21.etat === 'ok' && h21.apport?.source?.nature === 'parole' && h21.apport?.source?.date === '2026-12-23', `${h21.etat} ${h21.motif ?? ''} ${JSON.stringify(h21.apport ?? null)}`);
+}
 
 console.log('G. Un ancien GO n’autorise jamais un nouveau visuel (recontrôle avant envoi)');
 {
