@@ -13,9 +13,9 @@
     "regle": "Tout passage à « pilote » ou « actif » demande le GO d’Adrien, nommé dans « go »."
   },
   "mode": "pilote",
-  "refs": ["fb55291f", "46c61fad"],
+  "refs": ["fb55291f", "46c61fad", "ddb1e4ac"],
   "jusqu_au": "2027-01-08",
-  "go": "Adrien Etienne, 31/12/2026 : pilote sur deux contributions et trois messages, jusqu’au 8 janvier 2027 inclus au plus tard",
+  "go": "Adrien Etienne, 31/12/2026 : pilote sur deux contributions et trois messages, jusqu’au 8 janvier 2027 inclus au plus tard ; ajout de ddb1e4ac pour tester REVIEW, effectif à la fusion de la PR par Adrien",
   "depuis": null,
   "stock_depuis": "2026-12-11",
   "stock_historique": false
