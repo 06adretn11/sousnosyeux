@@ -323,6 +323,7 @@ verifie('magasin du dépôt conforme (barrière du build)', P.defautsMagasin(cha
   verifie('une correction validée pour une seule destination ne change pas l’autre en silence', leve);
   const r = P.retirerDuMagasin(b, { id: k6.ref, motif: 'source supprimée', le: '2026-12-31' }); verifie('RETRAIT : plus servie nulle part, trace et motif conservés', P.pourDestination(r, 'page:paris').length === 0 && P.pourDestination(r, 'fiche:FR-2026-0151').length === 0 && P.defautsMagasin(r).length === 0);
   verifie('« à valider » jamais servi hors aperçu', P.pourDestination(mk({ statut: 'a_valider' }), 'page:paris').length === 0 && P.pourDestination(mk({ statut: 'a_valider' }), 'page:paris', { apercu: true }).length === 1);
+  verifie('« délibération » n’est pas le journal exclu ; « Libération » reste refusé', P.defautsContenu({ ...i6.contenu, texte: i6.contenu.texte + ' Selon la délibération du conseil.' }).length === 0 && ['Libération', 'liberation'].every((media) => P.defautsContenu({ ...i6.contenu, sources: [{ media, url: 'https://x.fr/a' }] }).includes('média exclu')));
   verifie('garde du build : nombre d’enfants, média exclu, « confirmé » sans source indépendante, http ⇒ refusés', [{ texte: i6.contenu.texte + ' Cela concerne 12 enfants.' }, { sources: [{ media: 'Mediapart', url: 'https://x.fr/a' }] }, { qualification: 'CONFIRME' }, { sources: [{ media: 'X', url: 'http://x.fr' }] }].every((x) => P.defautsContenu({ ...i6.contenu, ...x }).length > 0));
 }
 {

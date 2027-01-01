@@ -15,6 +15,7 @@ export function defautsEdition(e) {
   if (!jour(e?.revue_le)) d.push('revue_le absent ou invalide');
   if (e?.statut === 'publie' && !jour(e.go_le)) d.push('édition publiée sans go_le');
   const items = Array.isArray(e?.items) ? e.items : [];
+  if (e?.statut === 'publie' && items.some((x) => x.change_le_provisoire)) d.push('change_le encore provisoire : poser la date de mise en ligne sur la page liée');
   if (!items.length || items.length > MAX_ITEMS) d.push(`${items.length} changement(s) : 1 à ${MAX_ITEMS} attendus`);
   for (const [i, x] of items.entries()) {
     const n = `item ${i + 1}`;

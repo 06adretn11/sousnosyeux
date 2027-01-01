@@ -60,6 +60,7 @@ t('suites de la semaine : fichier conforme ; rien de servi sans GO ; ordre par d
   assert.deepEqual(editionServie({ editions: [pub] }).items.map((x) => x.change_le), ['2026-12-20', '2026-12-10']);
   assert.equal(editionServie({ editions: [{ ...pub, revue_le: '2026-12-28' }, { ...e, revue_le: '2027-01-04' }] }).revue_le, '2026-12-28', 'une édition en attente ne masque pas la dernière publiée');
   assert.throws(() => editionServie({ editions: [{ ...pub, go_le: null }] }), /go_le/);
+  assert.throws(() => editionServie({ editions: [{ ...pub, items: [{ ...pub.items[0], change_le_provisoire: true }] }] }), /provisoire/);
   const refuse = (x, re) => assert.ok(defautsEdition({ ...e, items: [{ ...it, ...x }] }).some((d) => re.test(d)), String(re));
   refuse({ nature: 'typographie' }, /substantiel/); refuse({ change_le: '2026-11-01' }, /avant le fait/); refuse({ lien: { href: 'https://x.fr', libelle: 'x' } }, /lien interne/); refuse({ sources: [] }, /aucune source/);
   assert.ok(defautsEdition({ ...e, items: [it, it, it, it] }).some((d) => /1 à 3/.test(d)));
