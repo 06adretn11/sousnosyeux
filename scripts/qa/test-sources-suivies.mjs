@@ -41,7 +41,7 @@ await t('registre de production : 26 entrées (15 du kit + 3 historiques conserv
 await t('acteurs du 23/11 : identité, rôle public, preuve du rattachement, canaux déclarés et ÉTAT RÉEL DE COLLECTE distincts ; aucun canal présenté comme collecté sans test', () => {
   const r = chargerRegistre(REG);
   const m = r.organismes.find((o) => o.id === 'metooecole'), k = r.organismes.find((o) => o.id === 'kopp-royer');
-  assert.equal(m.porte_parole[0].nom, 'Barka Zerouali'); assert.ok(m.porte_parole[0].preuves.length >= 2, 'rôle public prouvé par plusieurs sources');
+  assert.equal(m.porte_parole[0].nom, 'cofondatrice et porte-parole du collectif #MeTooEcole'); assert.ok(m.porte_parole[0].preuves.length >= 2, 'rôle public prouvé par plusieurs sources');
   assert.deepEqual(m.canaux.map((c) => c.type).sort(), ['facebook', 'instagram', 'petition_change_org', 'site', 'x']);
   for (const c of m.canaux) { assert.ok(c.etat && c.collecte, `canal ${c.type} : état et collecte renseignés`); if (c.type !== 'site') assert.match(c.collecte, /non testée/, `canal ${c.type} : jamais présenté comme collecté`); }
   assert.match(m.canaux.find((c) => c.type === 'site').collecte, /bloquée/, 'le site est protégé par un contrôle anti-robot : non contourné');

@@ -495,11 +495,11 @@
    "implication_source": "franceinfo (procès Alphonse-Baudin, mai 2026) ; BFMTV, 10/07/2026",
    "porte_parole": [
     {
-     "nom": "Barka Zerouali",
+     "nom": "cofondatrice et porte-parole du collectif #MeTooEcole",
      "role_public": "cofondatrice et porte-parole du collectif",
      "statut": "identifiée",
      "preuves": [
-      "BFMTV, 10/07/2026 : « Barka Zerouali, du collectif #MeToo École »",
+      "BFMTV, 10/07/2026 : « […], du collectif #MeToo École »",
       "Le Média (Journal des luttes) : « porte-parole du collectif MeTooEcole »",
       "franceinfo (mai 2026) : « Barka, cofondatrice de #MeTooEcole » (prénom seul)"
      ],
@@ -592,7 +592,7 @@
    "identite_preuves": [
     {
      "compte": "metooecole",
-     "preuve": "Pétition Change.org du collectif, lancée par « barka ZEROUALI (ASSOCIATION #METOOECOLE) » : « Instagram @metooecole / Facebook @metooecole »",
+     "preuve": "Pétition Change.org du collectif, lancée par « […] (ASSOCIATION #METOOECOLE) » : « Instagram @metooecole / Facebook @metooecole »",
      "url": "https://www.change.org/p/metooecole-parce-qu-aucun-enfant-ne-devrait-avoir-peur-d-aller-à-l-école",
      "lu_le": "2026-12-19"
     },

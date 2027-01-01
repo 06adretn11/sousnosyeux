@@ -49,6 +49,8 @@ export const CORRECTIONS_FAITS_ACCEPT = Object.freeze({
   '040_fr_2026_0151_parole_doublon.sql': '5573ce84b2524cf2f1178871d1bc320ae38a0331f921a4d5f3adea2028a383bc',
   // 31/12 : neutralisation d'un fait ACCEPT erroné (marqueur `neutralise`, décision intacte) — erreur confirmée par Adrien, plan soumis à son GO-046.
   '046_fr_2026_0151_neutraliser_fait_0c2ff2ca.sql': '0a035bd803d134b413dc6795fe6669f61cff726915e5816788dc75f3b802310f',
+  // 31/12, POC-05 : porte-parole de collectif désignée par sa fonction (accord d'Adrien pour préparer ; écriture sur GO-047 seulement).
+  '047_poc_05_parole_anonymiser.sql': '2ac951467d380c80705da90037719655510e2b65e3dd9eb4634fbdac28e00bd9',
 });
 export const empreinteMigration = (texte) => createHash('sha256').update(String(texte).replace(/\r\n/g, '\n'), 'utf8').digest('hex');
 export const correctionFaitsEpinglee = (nom, texte) => !!nom && Object.hasOwn(CORRECTIONS_FAITS_ACCEPT, nom) && CORRECTIONS_FAITS_ACCEPT[nom] === empreinteMigration(texte);

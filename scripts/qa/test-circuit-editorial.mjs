@@ -358,7 +358,7 @@ await t('fusion : rien d’approuvé n’est retiré ni réécrit ; acteur nouve
   assert.equal(approuve[0].groupes[0].points.length, 1, 'pur');
 });
 await t('une parole de collectif validée → bloc acteur valide (citation mot pour mot, document de l’acteur), jamais un fait', () => {
-  const f = FAITS.find((x) => x.parole?.acteur === 'Barka Zerouali');
+  const f = FAITS.find((x) => x.parole?.acteur === 'une représentante du collectif #MeToo École');
   const a = acteurDepuisFait(f, { presentation: 'Porte-parole d’un collectif de parents.' });
   assert.equal(a.sources.s1.categorie, 'document_acteur'); assert.ok(a.groupes[0].points.every((p) => /^« .* »$/.test(p.texte)));
   assert.deepEqual(validerActeurs([a]).filter((e) => !/presentation/.test(e)), []);

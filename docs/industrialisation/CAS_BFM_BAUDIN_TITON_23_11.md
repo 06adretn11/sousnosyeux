@@ -50,7 +50,7 @@ Statut : **présent** = déjà dans la fiche/mémoire ; **nouveau** = absent ; d
 | Passage | Auteur | Affaire | Date | Statut | Destination / traitement |
 |---|---|---|---|---|---|
 | Désaccord avec la relaxe (« erreur grave ») ; « Ces enfants méritent d'être crus. » (§3) | Me Hannah Kopp et Me Rebecca Royer, avocates de familles de Baudin (rattachement : franceinfo, Le Média ; l'article ne dit pas pour quelle école) | POC-05 | jour non indiqué (article du 10/07) | **nouveau** | **2 propositions** (une par déclaration), rattachées à Baudin par le registre des acteurs, `POSITION_ATTRIBUEE` ; la phrase qui contient le nombre d'enfants est écartée |
-| « Cette solidarité, on l'a retournée contre eux » ; victimisation secondaire (§7) | Barka Zerouali, du collectif #MeToo École (qualité telle qu'écrite) | POC-05 | jour non indiqué | **partiellement présent** : la fiche cite déjà, sans la nommer, la critique de la cofondatrice (franceinfo) ; le nom, la qualité et le propos sont nouveaux | **1 proposition**, `POSITION_ATTRIBUEE` |
+| « Cette solidarité, on l'a retournée contre eux » ; victimisation secondaire (§7) | une représentante (nom retiré le 31/12/2026), du collectif #MeToo École (qualité telle qu'écrite) | POC-05 | jour non indiqué | **partiellement présent** : la fiche cite déjà, sans la nommer, la critique de la cofondatrice (franceinfo) ; le nom, la qualité et le propos sont nouveaux | **1 proposition**, `POSITION_ATTRIBUEE` |
 | Mère d'un enfant qui a dénoncé des faits à Baudin, prénom suivi d'un astérisque (§6) : « Moi, je n'ai jamais reparlé à mon fils… On se sent trahis, ridiculisés… » | prénom d'emprunt à astérisque, « la maman de l'un des enfants ayant dénoncé des violences sexuelles » (qualité coupée avant le nom de la personne poursuivie) | POC-05 | jour non indiqué (colère exprimée lors du rassemblement du 9 juillet selon le chapô) | **nouveau** | **1 proposition**, anonymisation et qualité conservées, propos intégral conservé (force du propos préservée) |
 | Père d'une enfant plaignante, prénom à astérisque (§8) : « On est heureux qu'il y ait un appel, mais… l'appel ne concerne pas notre enfant » | prénom d'emprunt à astérisque, « père d'une enfant ayant porté plainte » | POC-05 | idem | **nouveau** (le caractère partiel de l'appel est déjà connu) | **1 proposition** |
 | Mère d'une élève de Titon (§10–§11) : « Alors qu'un casseur écope de dix mois de prison… » | prénom non modifié par le média, « maman d'une élève scolarisée à l'école Titon », « lors d'une prise de parole » (rassemblement évoqué par l'article) | **POC-09** | 9 juillet (rassemblement) : jour du propos non écrit | **nouveau** | **1 proposition**, rattachée à Titon par son contenu (l'école est nommée) |
@@ -69,7 +69,7 @@ Statut : **présent** = déjà dans la fiche/mémoire ; **nouveau** = absent ; d
 | Acteur | Rôle public | Preuve du rattachement | État |
 |---|---|---|---|
 | Collectif #MeToo École | collectif national de familles | franceinfo (famille(s) de Baudin) ; BFMTV (légende) | **déjà au registre** (site, 2 pages) ; **complété** (voir §6) |
-| Barka Zerouali | cofondatrice et porte-parole | BFMTV ; Le Média ; franceinfo (prénom seul) | **ajoutée** au registre |
+| porte-parole du collectif (nom retiré le 31/12/2026) | cofondatrice et porte-parole | BFMTV ; Le Média ; franceinfo (prénom seul) | **ajoutée** au registre |
 | Me Hannah Kopp, Me Rebecca Royer (cabinet Kopp & Royer) | avocates de familles de Baudin | **franceinfo** (« avocates qui représentent six des enfants d'Alphonse-Baudin ») et **Le Média** — pas BFMTV seul | **ajoutées** au registre ; déjà suivies par la presse |
 | Parquet de Paris | autorité de poursuite (appels) | article | institution, déjà suivie |
 | Parents anonymisés (prénoms à astérisque) | parents d'élèves | cités par le média | **retenus** : paroles attribuées avec l'anonymat du média ; **aucune** recherche d'identité ni de compte |
@@ -112,7 +112,7 @@ Registre unique : `data/associations-watchlist.json`. Trois niveaux distincts, j
 | Acteur / canal | Identifié | Canal vérifié | Collecte testée |
 |---|---|---|---|
 | #MeToo École (organisation) | oui (déjà au registre) | site : adresse déclarée ; **lecture bloquée par un contrôle anti-robot** (05/11 et 23/11), **non contourné** | recherche de presse : 24 résultats (nom sans accent), 4 (avec accent + « périscolaire ») ; **site : non** |
-| Barka Zerouali | oui (3 sources) | aucun compte recherché | recherche de presse sur le nom : 11 résultats |
+| porte-parole du collectif (nom retiré le 31/12/2026) | oui (3 sources) | aucun compte recherché | recherche de presse sur le nom : 11 résultats |
 | Comptes X, Instagram, Facebook déclarés par le collectif | — | **déclarés** (indiqués par Adrien le 23/11), adresses dérivées des comptes, **non ouvertes** | **non testée** — collecte sociale : chantier dédié, aucun connecteur ici |
 | Pétition et mises à jour Change.org | — | adresse retrouvée par recherche, non ouverte, aucune signature | **non testée** |
 | Me Kopp, Me Rebecca Royer | oui (rattachement : franceinfo + Le Média) | site professionnel (`kr-avocates.com`) ouvert : identité des deux avocates **confirmée**, **aucune** actualité ni réseau social | recherche de presse : 9 et 10 résultats |

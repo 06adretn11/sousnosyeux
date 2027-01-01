@@ -115,22 +115,22 @@
     "decided_at": "2026-11-23 21:33:10.808588+00"
   },
   {
-    "id": "355798771c64",
+    "id": "2481b7d216b4",
     "case_id": "POC-05",
     "nature": "parole",
     "mesure": "parole_attribuee",
-    "libelle": "Parole attribuée — Barka Zerouali, du collectif #MeToo École : « Ces parents ne se connaissaient pas et ont été réunis par le malheur, et cette solidarité, on l'a retournée contre eux »",
+    "libelle": "Parole attribuée — une représentante du collectif #MeToo École : « Ces parents ne se connaissaient pas et ont été réunis par le malheur, et cette solidarité, on l'a retournée contre eux »",
     "realisation": "inconnue",
     "portee": "établissement",
-    "acteur": "Barka Zerouali",
+    "acteur": "une représentante du collectif #MeToo École",
     "territoire": null,
     "canal": null,
     "date": null,
     "periode": null,
     "citation": "Ces parents ne se connaissaient pas et ont été réunis par le malheur, et cette solidarité, on l'a retournée contre eux",
     "parole": {
-      "acteur": "Barka Zerouali",
-      "qualite": "du collectif #MeToo École",
+      "acteur": "une représentante du collectif #MeToo École",
+      "qualite": null,
       "contexte": "propos rapportés par le média, locuteur et qualité tels qu’écrits.",
       "citations": [
         {
@@ -719,22 +719,22 @@
     "decided_at": "2026-11-27 09:41:21.347976+00"
   },
   {
-    "id": "8c85e9f2b50c",
+    "id": "177e0b0a6688",
     "case_id": "POC-05",
     "nature": "parole",
     "mesure": "parole_attribuee",
-    "libelle": "Parole attribuée — Barka Zerouali, cofondatrice du collectif #MeTooEcole : « Des parents ont dû rentrer chez eux et regarder leurs enfants dans les yeux, des enfants à qui on avait dit : 'Parle, on te protégera' »",
+    "libelle": "Parole attribuée — une cofondatrice du collectif #MeTooEcole : « Des parents ont dû rentrer chez eux et regarder leurs enfants dans les yeux, des enfants à qui on avait dit : 'Parle, on te protégera' »",
     "realisation": "inconnue",
     "portee": "établissement",
-    "acteur": "Barka Zerouali",
+    "acteur": "une cofondatrice du collectif #MeTooEcole",
     "territoire": null,
     "canal": null,
     "date": "2026-07-07",
     "periode": null,
     "citation": "Des parents ont dû rentrer chez eux et regarder leurs enfants dans les yeux, des enfants à qui on avait dit : 'Parle, on te protégera'",
     "parole": {
-      "acteur": "Barka Zerouali",
-      "qualite": "cofondatrice du collectif #MeTooEcole",
+      "acteur": "une cofondatrice du collectif #MeTooEcole",
+      "qualite": null,
       "contexte": "propos rapportés par le média, locuteur et qualité tels qu’écrits.",
       "citations": [
         {

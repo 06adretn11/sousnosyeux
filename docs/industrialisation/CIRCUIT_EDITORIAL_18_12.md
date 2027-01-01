@@ -89,7 +89,7 @@ Une information jugée non pertinente pour le dossier Paris n’est jamais rejet
 | Proposable | 8 (6 propositions) | Mobilisation RFI 21/03 · Rachida Dati (3 reprises : Sud Ouest ×2, CNEWS, 16/02) · Emmanuel Grégoire · parquet de Paris · Me Rebecca Royer (signalement non fait) · Me Arié Alimi (opacité de la municipalité) |
 | Déjà dans le dossier | 5 | Plan de formation ×3 (JDD, 20 Minutes, Le Parisien : sources et dates différentes, jamais fusionnées), information des familles (BFMTV), L’Enfant Bleu (source déjà citée) |
 | Fiche seulement | 10 | Paroles qui ne visent que leur affaire (dont l’autre propos de Me Royer et ceux de Me Cailliez), témoignages de parents, motivation judiciaire rapportée par un média, rassemblement propre à l’établissement |
-| Acteurs de terrain | 2 | Barka Zerouali (MeTooEcole) |
+| Acteurs de terrain | 2 | la cofondatrice (MeTooEcole) |
 | Attribution insuffisante | 8 | Locuteur non identifiable (« l’un d’entre eux », « les inspectrices », « l’avocate » sans nom, « le communiqué », « la plainte », « le conseil »…) |
 | Temporalité à vérifier | 2 | Période extraite postérieure à la publication |
 | Trop générique | 1 | « mesures de renforcement de l’encadrement », sans objet ni date |
@@ -115,7 +115,7 @@ Chaque passage est contextualisé : « dans un article consacré à l’affaire 
 
 | Compte | Décision | Preuve vérifiée |
 |---|---|---|
-| metooecole | vérifié | Pétition Change.org lancée par Barka Zerouali (porte-parole déjà au registre) : « Instagram @metooecole » |
+| metooecole | vérifié | Pétition Change.org lancée par la cofondatrice du collectif (porte-parole déjà au registre) : « Instagram @metooecole » |
 | mouv_enfants | vérifié | Podcast KIDS, 06/02/2026 : « contactez Mouv’Enfants ici https://www.instagram.com/mouv_enfants/ » ; présidence d’Arnaud Gallais établie par mouvenfants.fr/gouvernance |
 | enfantbleu_lyon | vérifié | Le site officiel enfantbleu-lyon.fr renvoie vers ce compte. Nouvel organisme, distinct de L’Enfant Bleu nationale |
 | arnaud_gallais | en attente | Seule source : une propriété Wikidata sans référence. Il est enregistré comme porte-parole de Mouv’Enfants : une fois vérifié, il comptera pour le même acteur que l’association |
