@@ -10,7 +10,7 @@ const lire = (f) => readFileSync(new URL(`../../${f}`, import.meta.url), 'utf8')
 
 t('correction d’une affaire DÉJÀ publique : la migration consigne « [Correction …] GO-NNN » et la projection ciblée existante la reprend (07/12, POC-10)', () => {
   const p = lire('scripts/publier-evolutions.mjs');
-  assert.ok(p.includes("where r.comment like '[Correction %' and r.decision = 'validé'") && p.includes('[...evol, ...att, ...corr]'));
+  assert.ok(p.includes("where (r.comment like '[Correction %' or r.comment like '[Réconciliation%') and r.decision = 'validé'") && p.includes('[...evol, ...att, ...corr]'));
   const m = preparer(lire('supabase/migrations/032_poc_10_projection_correction.sql'));
   assert.equal(m.ok, true, (m.refus || []).join(' | ')); assert.deepEqual(m.resume, { insert: 1, update: 0, schema: 0, lecture: 0 });
   assert.ok(lire('scripts/appliquer-correction.mjs').includes('/^(?:FR-\\d{4}-\\d{4}|POC-\\d{2}|PARIS-\\d{3})$/'), '--affaire accepte POC-NN');
