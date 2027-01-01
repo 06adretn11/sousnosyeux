@@ -2129,343 +2129,462 @@
       }
     },
     "FR-2026-0028": {
-      "etat_actuel": [
-        "Selon Le Parisien, qui cite la procureure de Villefranche-sur-Saône, le parent d'élève de Lucenay a été mis en examen le 31 janvier 2025 pour viols et agressions sexuelles sur mineurs de moins de 15 ans, entre autres chefs, et placé en détention provisoire ; une mise en examen supplétive a été réalisée le 10 avril 2026, visant des victimes supplémentaires."
-      ],
       "appel": false,
       "faits": "Selon Le Progrès, un parent d'élève de Lucenay est en détention provisoire depuis janvier 2025 pour des viols sur mineurs de moins de 15 ans ; il a été à nouveau mis en examen en avril 2026. Selon la procureure, l'homme a ciblé des garçons scolarisés dans la même école, de la maternelle à l'école élémentaire, notamment lors de soirées pyjamas organisées à son domicile.",
       "deroule": [
         {
           "date": "2024-12",
-          "date_nature": "approximative",
           "type": "garde_a_vue",
-          "acteur": null,
           "texte": "Selon Le Progrès, l'homme a été arrêté puis placé en garde à vue en décembre 2024.",
+          "acteur": null,
           "source": {
-            "media": "Le Progrès",
             "url": "https://www.leprogres.fr/faits-divers-justice/2026/04/30/127-videos-et-197-photos-34-mineurs-victimes-du-parent-predateur-de-lucenay",
-            "publie_le": "2026-04-30",
-            "acces": "libre"
-          }
+            "acces": "libre",
+            "media": "Le Progrès",
+            "publie_le": "2026-04-30"
+          },
+          "date_nature": "approximative"
         },
         {
           "date": "2025-01-27",
-          "date_nature": "evenement",
           "type": "enquete",
-          "acteur": "parquet de Villefranche-sur-Saône",
           "texte": "Selon Le Parisien, qui cite la procureure de Villefranche-sur-Saône, une information judiciaire a été ouverte le 27 janvier 2025 pour viols et agressions sexuelles sur mineurs de moins de 15 ans et corruption de mineurs.",
+          "acteur": "parquet de Villefranche-sur-Saône",
           "source": {
-            "media": "Le Parisien",
             "url": "https://www.leparisien.fr/faits-divers/un-pere-de-famille-mis-en-examen-pour-viols-et-agressions-sexuelles-sur-34-enfants-ages-de-2-a-9-ans-dans-le-rhone-30-04-2026-D4KKMNA3VZEURMLFBP7Q7HKAAI.php",
-            "publie_le": "2026-04-30",
-            "acces": "libre"
+            "acces": "libre",
+            "media": "Le Parisien",
+            "publie_le": "2026-04-30"
           },
+          "date_nature": "evenement",
           "sources_complementaires": [
             {
-              "media": "BFMTV",
               "url": "https://www.bfmtv.com/lyon/rhone-un-parent-d-eleve-en-detention-provisoire-pour-des-faits-de-viols-et-agressions-sexuelles-a-lucenay_AN-202503130373.html",
-              "publie_le": "2025-03-13",
-              "acces": "libre"
+              "acces": "libre",
+              "media": "BFMTV",
+              "publie_le": "2025-03-13"
             }
           ]
         },
         {
           "date": "2025-01-31",
-          "date_nature": "evenement",
           "type": "mise_en_examen",
-          "acteur": "juge d'instruction",
           "texte": "Selon Le Parisien, qui cite la procureure de Villefranche-sur-Saône, le parent d'élève a été présenté à un juge d'instruction le 31 janvier 2025 et mis en examen, entre autres pour viols et agressions sexuelles sur mineurs de moins de 15 ans.",
+          "acteur": "juge d'instruction",
           "source": {
-            "media": "Le Parisien",
             "url": "https://www.leparisien.fr/faits-divers/un-pere-de-famille-mis-en-examen-pour-viols-et-agressions-sexuelles-sur-34-enfants-ages-de-2-a-9-ans-dans-le-rhone-30-04-2026-D4KKMNA3VZEURMLFBP7Q7HKAAI.php",
-            "publie_le": "2026-04-30",
-            "acces": "libre"
+            "acces": "libre",
+            "media": "Le Parisien",
+            "publie_le": "2026-04-30"
           },
+          "date_nature": "evenement",
           "sources_complementaires": [
             {
-              "media": "Le Progrès",
               "url": "https://www.leprogres.fr/faits-divers-justice/2026/04/30/127-videos-et-197-photos-34-mineurs-victimes-du-parent-predateur-de-lucenay",
-              "publie_le": "2026-04-30",
-              "acces": "libre"
+              "acces": "libre",
+              "media": "Le Progrès",
+              "publie_le": "2026-04-30"
             },
             {
-              "media": "Le Dauphiné Libéré",
               "url": "https://www.ledauphine.com/faits-divers-justice/2026/04/29/un-homme-ecroue-pour-viols-sur-mineurs-aurait-fait-34-victimes-de-3-a-9-ans",
-              "publie_le": "2026-04-30",
-              "acces": "libre"
+              "acces": "libre",
+              "media": "Le Dauphiné Libéré",
+              "publie_le": "2026-04-30"
             }
           ]
         },
         {
           "date": "2025-01-31",
-          "date_nature": "evenement",
           "type": "fait_rapporte",
-          "acteur": "parquet de Villefranche-sur-Saône",
           "texte": "Selon le parquet de Villefranche-sur-Saône, un parent d'élève de l'école Robert Doisneau de Lucenay (Rhône) a été placé en détention provisoire le 31 janvier dernier pour des faits de viols et d'agressions sexuelles sur mineurs.",
+          "acteur": "parquet de Villefranche-sur-Saône",
           "source": {
-            "media": "BFMTV",
             "url": "https://www.bfmtv.com/lyon/rhone-un-parent-d-eleve-en-detention-provisoire-pour-des-faits-de-viols-et-agressions-sexuelles-a-lucenay_AN-202503130373.html",
-            "publie_le": "2025-03-13",
-            "acces": "libre"
+            "acces": "libre",
+            "media": "BFMTV",
+            "publie_le": "2025-03-13"
           },
+          "date_nature": "evenement",
           "sources_complementaires": [
             {
-              "media": "Le Dauphiné Libéré",
               "url": "https://www.ledauphine.com/faits-divers-justice/2025/03/13/un-parent-d-eleve-suspecte-de-viols-et-d-agressions-sexuelles-sur-plusieurs-enfants",
-              "publie_le": "2025-03-13",
-              "acces": "libre"
+              "acces": "libre",
+              "media": "Le Dauphiné Libéré",
+              "publie_le": "2025-03-13"
             }
           ]
         },
         {
           "date": "2025-03",
-          "date_nature": "approximative",
           "type": "mesure_etablissement",
-          "acteur": "école primaire de Lucenay",
           "texte": "Selon le parquet de Villefranche-sur-Saône, l'école primaire de Lucenay a accueilli une cellule de soutien et d'écoute déployée en mars 2025.",
+          "acteur": "école primaire de Lucenay",
           "source": {
-            "media": "Le Progrès",
             "url": "https://www.leprogres.fr/faits-divers-justice/2026/04/30/127-videos-et-197-photos-34-mineurs-victimes-du-parent-predateur-de-lucenay",
-            "publie_le": "2026-04-30",
-            "acces": "libre"
-          }
+            "acces": "libre",
+            "media": "Le Progrès",
+            "publie_le": "2026-04-30"
+          },
+          "date_nature": "approximative"
         },
         {
           "date": "2025-03",
-          "date_nature": "approximative",
           "type": "mesure_collectivite",
-          "acteur": "Unité d'accueil pédiatrique des enfants en danger (UAPED)",
           "texte": "Selon Le Progrès, dès mars 2025, les élèves ont pu bénéficier d'une prise en charge pluridisciplinaire grâce à l'UAPED, structure rattachée aux Hôpitaux Nord-Ouest de Villefranche-sur-Saône.",
+          "acteur": "Unité d'accueil pédiatrique des enfants en danger (UAPED)",
           "source": {
-            "media": "Le Progrès",
             "url": "https://www.leprogres.fr/faits-divers-justice/2026/04/30/127-videos-et-197-photos-34-mineurs-victimes-du-parent-predateur-de-lucenay",
-            "publie_le": "2026-04-30",
-            "acces": "libre"
-          }
+            "acces": "libre",
+            "media": "Le Progrès",
+            "publie_le": "2026-04-30"
+          },
+          "date_nature": "approximative"
         },
         {
           "date": "2026-04-10",
-          "date_nature": "evenement",
           "type": "mise_en_examen",
+          "texte": "Selon Le Parisien, qui cite la procureure de Villefranche-sur-Saône, une mise en examen supplétive a été réalisée le 10 avril 2026. Selon Le Progrès, elle vise des victimes supplémentaires.",
           "acteur": "juge d'instruction",
-          "texte": "Selon Le Parisien, qui cite la procureure de Villefranche-sur-Saône, une mise en examen supplétive a été réalisée le 10 avril 2026, après un réquisitoire supplétif du 4 février 2026. Selon Le Progrès, elle vise des victimes supplémentaires.",
           "source": {
-            "media": "Le Parisien",
             "url": "https://www.leparisien.fr/faits-divers/un-pere-de-famille-mis-en-examen-pour-viols-et-agressions-sexuelles-sur-34-enfants-ages-de-2-a-9-ans-dans-le-rhone-30-04-2026-D4KKMNA3VZEURMLFBP7Q7HKAAI.php",
-            "publie_le": "2026-04-30",
-            "acces": "libre"
+            "acces": "libre",
+            "media": "Le Parisien",
+            "publie_le": "2026-04-30"
           },
+          "date_nature": "evenement",
           "sources_complementaires": [
             {
-              "media": "Le Progrès",
               "url": "https://www.leprogres.fr/faits-divers-justice/2026/04/30/127-videos-et-197-photos-34-mineurs-victimes-du-parent-predateur-de-lucenay",
-              "publie_le": "2026-04-30",
-              "acces": "libre"
+              "acces": "libre",
+              "media": "Le Progrès",
+              "publie_le": "2026-04-30"
             }
           ]
         },
         {
           "date": null,
-          "date_nature": "article",
           "type": "plainte",
-          "acteur": null,
           "texte": "Selon Le Dauphiné Libéré, des plaintes avaient fini par être déposées après que certains enfants ont commencé à évoquer les agissements du mis en cause auprès de leurs parents.",
+          "acteur": null,
           "source": {
-            "media": "Le Dauphiné Libéré",
             "url": "https://www.ledauphine.com/faits-divers-justice/2026/04/29/un-homme-ecroue-pour-viols-sur-mineurs-aurait-fait-34-victimes-de-3-a-9-ans",
-            "publie_le": "2026-04-30",
-            "acces": "libre"
+            "acces": "libre",
+            "media": "Le Dauphiné Libéré",
+            "publie_le": "2026-04-30"
           },
+          "date_nature": "article",
           "sources_complementaires": [
             {
-              "media": "Le Progrès",
               "url": "https://www.leprogres.fr/faits-divers-justice/2026/04/30/127-videos-et-197-photos-34-mineurs-victimes-du-parent-predateur-de-lucenay",
-              "publie_le": "2026-04-30",
-              "acces": "libre"
+              "acces": "libre",
+              "media": "Le Progrès",
+              "publie_le": "2026-04-30"
             }
           ]
         },
         {
           "date": null,
-          "date_nature": "article",
           "type": "mesure_collectivite",
-          "acteur": "juge d'instruction",
           "texte": "Selon Le Progrès, l'association d'aide aux victimes Tandem a été saisie par le juge d'instruction pour accompagner les familles des victimes par ses psychologues et ses juristes et les orienter vers l'Uaped.",
+          "acteur": "juge d'instruction",
           "source": {
-            "media": "Le Progrès",
             "url": "https://www.leprogres.fr/faits-divers-justice/2026/04/30/127-videos-et-197-photos-34-mineurs-victimes-du-parent-predateur-de-lucenay",
-            "publie_le": "2026-04-30",
-            "acces": "libre"
-          }
+            "acces": "libre",
+            "media": "Le Progrès",
+            "publie_le": "2026-04-30"
+          },
+          "date_nature": "article"
         },
         {
           "date": null,
-          "date_nature": "article",
           "type": "mesure_etat",
-          "acteur": "parquet de Villefranche-sur-Saône",
           "texte": "Mesure annoncée, sans confirmation de sa réalisation dans les sources lues : le parquet de Villefranche-sur-Saône indique qu'une réunion d'information rassemblant les familles, la procureure et la juge d'instruction serait organisée « dans les prochaines semaines » (annonce du 30 avril 2026).",
+          "acteur": "parquet de Villefranche-sur-Saône",
           "source": {
-            "media": "Le Progrès",
             "url": "https://www.leprogres.fr/faits-divers-justice/2026/04/30/127-videos-et-197-photos-34-mineurs-victimes-du-parent-predateur-de-lucenay",
-            "publie_le": "2026-04-30",
-            "acces": "libre"
+            "acces": "libre",
+            "media": "Le Progrès",
+            "publie_le": "2026-04-30"
           },
+          "date_nature": "article",
           "sources_complementaires": [
             {
-              "media": "Le Dauphiné Libéré",
               "url": "https://www.ledauphine.com/faits-divers-justice/2026/04/29/un-homme-ecroue-pour-viols-sur-mineurs-aurait-fait-34-victimes-de-3-a-9-ans",
-              "publie_le": "2026-04-30",
-              "acces": "libre"
+              "acces": "libre",
+              "media": "Le Dauphiné Libéré",
+              "publie_le": "2026-04-30"
             }
           ]
         },
         {
           "date": null,
-          "date_nature": "article",
           "type": "communication_parquet",
-          "acteur": "parquet de Villefranche-sur-Saône",
           "texte": "Selon Le Progrès, les familles des victimes supplémentaires découvertes, qu'elles résident à Lucenay ou hors du Rhône, ont toutes été informées par le parquet de Villefranche-sur-Saône.",
+          "acteur": "parquet de Villefranche-sur-Saône",
           "source": {
-            "media": "Le Progrès",
             "url": "https://www.leprogres.fr/faits-divers-justice/2026/04/30/127-videos-et-197-photos-34-mineurs-victimes-du-parent-predateur-de-lucenay",
-            "publie_le": "2026-04-30",
-            "acces": "libre"
+            "acces": "libre",
+            "media": "Le Progrès",
+            "publie_le": "2026-04-30"
           },
+          "date_nature": "article",
           "sources_complementaires": [
             {
-              "media": "Le Dauphiné Libéré",
               "url": "https://www.ledauphine.com/faits-divers-justice/2025/03/13/un-parent-d-eleve-suspecte-de-viols-et-d-agressions-sexuelles-sur-plusieurs-enfants",
-              "publie_le": "2025-03-13",
-              "acces": "libre"
+              "acces": "libre",
+              "media": "Le Dauphiné Libéré",
+              "publie_le": "2025-03-13"
             }
           ]
+        },
+        {
+          "date": "2026-02-04",
+          "type": "communication_parquet",
+          "texte": "Selon Le Parisien, qui cite la procureure, le parquet a pris un réquisitoire supplétif le 4 février 2026. Selon RTL, il porte sur des viols, des agressions sexuelles et l'enregistrement et la détention d'images pornographiques de mineurs, avec des qualifications précisées enfant par enfant. Cet acte précède la mise en examen supplétive, réalisée le 10 avril.",
+          "acteur": "parquet de Villefranche-sur-Saône",
+          "source": {
+            "url": "https://www.leparisien.fr/faits-divers/un-pere-de-famille-mis-en-examen-pour-viols-et-agressions-sexuelles-sur-34-enfants-ages-de-2-a-9-ans-dans-le-rhone-30-04-2026-D4KKMNA3VZEURMLFBP7Q7HKAAI.php",
+            "acces": "libre",
+            "media": "Le Parisien",
+            "publie_le": "2026-04-30"
+          },
+          "date_nature": "evenement",
+          "sources_complementaires": [
+            {
+              "url": "https://www.rtl.fr/actu/justice-faits-divers/34-victimes-suspect-mis-en-examen-mode-operatoire-ce-que-l-on-sait-de-l-affaire-de-viols-et-d-agressions-sexuelles-sur-mineurs-dans-le-rhone-7900629665",
+              "acces": "libre",
+              "media": "RTL",
+              "publie_le": "2026-04-30"
+            }
+          ]
+        },
+        {
+          "date": "2026-04-29",
+          "type": "communication_parquet",
+          "texte": "Selon Le Figaro, le parquet de Villefranche-sur-Saône a indiqué le mercredi 29 avril 2026 que ce parent d'élève avait de nouveau été mis en examen le 10 avril.",
+          "acteur": "parquet de Villefranche-sur-Saône",
+          "source": {
+            "url": "https://www.lefigaro.fr/lyon/la-majorite-des-garcons-de-la-classe-ont-ete-touches-colere-froide-a-lucenay-apres-les-revelations-d-abus-sur-34-enfants-20260430",
+            "acces": "libre",
+            "media": "Le Figaro",
+            "publie_le": "2026-04-30"
+          },
+          "date_nature": "evenement"
+        },
+        {
+          "date": null,
+          "type": "communication_parquet",
+          "texte": "Selon BFMTV, qui cite le parquet de Villefranche-sur-Saône, les victimes ne sont pas forcément toutes scolarisées à l'école primaire de Lucenay ; les faits se seraient déroulés hors de l'école, dans le cadre privé.",
+          "acteur": "parquet de Villefranche-sur-Saône",
+          "source": {
+            "url": "https://www.bfmtv.com/lyon/rhone-un-parent-d-eleve-en-detention-provisoire-pour-des-faits-de-viols-et-agressions-sexuelles-a-lucenay_AN-202503130373.html",
+            "acces": "libre",
+            "media": "BFMTV",
+            "publie_le": "2025-03-13"
+          },
+          "date_nature": "article"
+        },
+        {
+          "date": null,
+          "type": "fait_rapporte",
+          "texte": "Selon France 24, les faits se seraient déroulés entre 2020 et 2024 à Lucenay.",
+          "acteur": null,
+          "source": {
+            "url": "https://www.france24.com/fr/france/20260430-un-homme-mis-en-examen-pour-viols-et-agressions-sexuelles-sur-34-enfants-pr%C3%A8s-de-lyon",
+            "acces": "libre",
+            "media": "France 24",
+            "publie_le": "2026-04-30"
+          },
+          "date_nature": "article"
+        },
+        {
+          "date": null,
+          "type": "enquete",
+          "texte": "Selon BFMTV, l'information judiciaire a été ouverte pour permettre de recenser l'intégralité des victimes et les investigations se poursuivent sur commission rogatoire.",
+          "acteur": null,
+          "source": {
+            "url": "https://www.bfmtv.com/lyon/rhone-un-parent-d-eleve-en-detention-provisoire-pour-des-faits-de-viols-et-agressions-sexuelles-a-lucenay_AN-202503130373.html",
+            "acces": "libre",
+            "media": "BFMTV",
+            "publie_le": "2025-03-13"
+          },
+          "date_nature": "article"
+        },
+        {
+          "date": null,
+          "type": "contexte",
+          "texte": "Selon RTL, la mise en examen du 31 janvier 2025 porte sur des viols, des agressions sexuelles, la corruption de mineurs et l'enregistrement et la détention d'images pornographiques de mineurs. Selon France 24, celle d'avril 2026 porte sur des viols et des agressions sexuelles sur mineurs de moins de 15 ans, et sur la fixation et la détention d'images de mineurs à caractère pornographique.",
+          "acteur": null,
+          "source": {
+            "url": "https://www.rtl.fr/actu/justice-faits-divers/34-victimes-suspect-mis-en-examen-mode-operatoire-ce-que-l-on-sait-de-l-affaire-de-viols-et-d-agressions-sexuelles-sur-mineurs-dans-le-rhone-7900629665",
+            "acces": "libre",
+            "media": "RTL",
+            "publie_le": "2026-04-30"
+          },
+          "date_nature": "article",
+          "sources_complementaires": [
+            {
+              "url": "https://www.france24.com/fr/france/20260430-un-homme-mis-en-examen-pour-viols-et-agressions-sexuelles-sur-34-enfants-pr%C3%A8s-de-lyon",
+              "acces": "libre",
+              "media": "France 24",
+              "publie_le": "2026-04-30"
+            }
+          ]
+        },
+        {
+          "date": null,
+          "type": "communication_parquet",
+          "texte": "Selon RTL, le parquet souligne que « les investigations se concentraient rapidement sur l'exploitation du matériel informatique saisi », afin d'identifier les mineurs concernés.",
+          "acteur": "parquet",
+          "source": {
+            "url": "https://www.rtl.fr/actu/justice-faits-divers/34-victimes-suspect-mis-en-examen-mode-operatoire-ce-que-l-on-sait-de-l-affaire-de-viols-et-d-agressions-sexuelles-sur-mineurs-dans-le-rhone-7900629665",
+            "acces": "libre",
+            "media": "RTL",
+            "publie_le": "2026-04-30"
+          },
+          "date_nature": "article"
+        },
+        {
+          "date": null,
+          "type": "contexte",
+          "texte": "Selon RTL, un parent d'enfant concerné a réagi devant l'école : « C'est quelque chose qui est effroyable ».",
+          "acteur": "un parent d'enfant concerné",
+          "source": {
+            "url": "https://www.rtl.fr/actu/justice-faits-divers/34-victimes-suspect-mis-en-examen-mode-operatoire-ce-que-l-on-sait-de-l-affaire-de-viols-et-d-agressions-sexuelles-sur-mineurs-dans-le-rhone-7900629665",
+            "acces": "libre",
+            "media": "RTL",
+            "publie_le": "2026-04-30"
+          },
+          "date_nature": "article"
         }
-      ],
-      "inconnues": [
-        "Aucun jugement sur le fond n'est rapporté par les sources lues : la suite de la procédure est inconnue.",
-        "Le dossier ne repose que sur 5 articles lus (Le Progrès, Le Dauphiné Libéré ×2, BFMTV, Le Parisien)."
       ],
       "synthese": {
         "decision": "Selon Le Parisien, qui cite la procureure de Villefranche-sur-Saône, le parent d'élève de Lucenay a été mis en examen le 31 janvier 2025 pour viols et agressions sexuelles sur mineurs de moins de 15 ans, entre autres chefs, et placé en détention provisoire ; une mise en examen supplétive a été réalisée le 10 avril 2026, visant des victimes supplémentaires."
       },
+      "inconnues": [
+        "Aucun jugement sur le fond n'est rapporté par les sources lues : la suite de la procédure est inconnue."
+      ],
       "reactions": [
         {
-          "paraphrase": "Contexte dans l’article (Le Progrès) : la procureure précise que cette mise en examen supplétive d'avril s'ajoute à celle de janvier 2025 et concerne des victimes supplémentaires.",
-          "acteur": "Laetitia Francart, procureure",
-          "qualite": "propos rapportés par Le Progrès",
           "date": "2026-04-30",
-          "date_nature": "article",
+          "acteur": "Laetitia Francart, procureure",
+          "etabli": "Établi : propos rapportés par Le Progrès. Une prise de parole n’établit pas son contenu.",
           "portee": "affaire",
-          "attribution": "POSITION_ATTRIBUEE",
+          "source": {
+            "url": "https://www.leprogres.fr/faits-divers-justice/2026/04/30/127-videos-et-197-photos-34-mineurs-victimes-du-parent-predateur-de-lucenay",
+            "acces": "libre",
+            "media": "Le Progrès",
+            "publie_le": "2026-04-30"
+          },
+          "qualite": "propos rapportés par Le Progrès",
           "a_propos": "la portée de la nouvelle mise en examen",
           "citations": [
             {
-              "texte": "vise des victimes supplémentaires",
-              "pour": "la portée de la nouvelle mise en examen"
+              "pour": "la portée de la nouvelle mise en examen",
+              "texte": "vise des victimes supplémentaires"
             }
           ],
-          "etabli": "Établi : propos rapportés par Le Progrès. Une prise de parole n’établit pas son contenu.",
-          "source": {
-            "media": "Le Progrès",
-            "url": "https://www.leprogres.fr/faits-divers-justice/2026/04/30/127-videos-et-197-photos-34-mineurs-victimes-du-parent-predateur-de-lucenay",
-            "publie_le": "2026-04-30",
-            "acces": "libre"
-          },
-          "validation": "POSITION_ATTRIBUEE"
+          "paraphrase": "Contexte dans l’article (Le Progrès) : la procureure précise que cette mise en examen supplétive d'avril s'ajoute à celle de janvier 2025 et concerne des victimes supplémentaires.",
+          "validation": "POSITION_ATTRIBUEE",
+          "attribution": "POSITION_ATTRIBUEE",
+          "date_nature": "article"
         },
         {
-          "paraphrase": "Contexte dans l’article (Le Progrès) : Tous les enfants n'ont « pas été victimes des mêmes faits », précise le parquet.",
-          "acteur": "Parquet de Villefranche-sur-Saône",
-          "qualite": "propos rapportés par Le Progrès",
           "date": "2026-04-30",
-          "date_nature": "article",
+          "acteur": "Parquet de Villefranche-sur-Saône",
+          "etabli": "Établi : propos rapportés par Le Progrès. Une prise de parole n’établit pas son contenu.",
           "portee": "affaire",
-          "attribution": "POSITION_ATTRIBUEE",
+          "source": {
+            "url": "https://www.leprogres.fr/faits-divers-justice/2026/04/30/127-videos-et-197-photos-34-mineurs-victimes-du-parent-predateur-de-lucenay",
+            "acces": "libre",
+            "media": "Le Progrès",
+            "publie_le": "2026-04-30"
+          },
+          "qualite": "propos rapportés par Le Progrès",
           "a_propos": "les faits subis par les enfants",
           "citations": [
             {
-              "texte": "pas été victimes des mêmes faits",
-              "pour": "les faits subis par les enfants"
+              "pour": "les faits subis par les enfants",
+              "texte": "pas été victimes des mêmes faits"
             }
           ],
-          "etabli": "Établi : propos rapportés par Le Progrès. Une prise de parole n’établit pas son contenu.",
-          "source": {
-            "media": "Le Progrès",
-            "url": "https://www.leprogres.fr/faits-divers-justice/2026/04/30/127-videos-et-197-photos-34-mineurs-victimes-du-parent-predateur-de-lucenay",
-            "publie_le": "2026-04-30",
-            "acces": "libre"
-          },
-          "validation": "POSITION_ATTRIBUEE"
+          "paraphrase": "Contexte dans l’article (Le Progrès) : Tous les enfants n'ont « pas été victimes des mêmes faits », précise le parquet.",
+          "validation": "POSITION_ATTRIBUEE",
+          "attribution": "POSITION_ATTRIBUEE",
+          "date_nature": "article"
         },
         {
-          "paraphrase": "Contexte dans l’article (Le Progrès) : Le parquet de Villefranche-sur-Saône indique qu'une réunion d'information serait organisée « dans les prochaines semaines » (annonce du 30 avril 2026), rassemblant les familles, la procureure et la juge d'instruction.",
-          "acteur": "Parquet de Villefranche-sur-Saône",
-          "qualite": "propos rapportés par Le Progrès",
           "date": "2026-04-30",
-          "date_nature": "article",
+          "acteur": "Parquet de Villefranche-sur-Saône",
+          "etabli": "Établi : propos rapportés par Le Progrès. Une prise de parole n’établit pas son contenu.",
           "portee": "affaire",
-          "attribution": "POSITION_ATTRIBUEE",
+          "source": {
+            "url": "https://www.leprogres.fr/faits-divers-justice/2026/04/30/127-videos-et-197-photos-34-mineurs-victimes-du-parent-predateur-de-lucenay",
+            "acces": "libre",
+            "media": "Le Progrès",
+            "publie_le": "2026-04-30"
+          },
+          "qualite": "propos rapportés par Le Progrès",
           "a_propos": "la réunion d'information à venir",
           "citations": [
             {
-              "texte": "dans les prochaines semaines",
-              "pour": "la réunion d'information à venir"
+              "pour": "la réunion d'information à venir",
+              "texte": "dans les prochaines semaines"
             }
           ],
-          "etabli": "Établi : propos rapportés par Le Progrès. Une prise de parole n’établit pas son contenu.",
-          "source": {
-            "media": "Le Progrès",
-            "url": "https://www.leprogres.fr/faits-divers-justice/2026/04/30/127-videos-et-197-photos-34-mineurs-victimes-du-parent-predateur-de-lucenay",
-            "publie_le": "2026-04-30",
-            "acces": "libre"
-          },
-          "validation": "POSITION_ATTRIBUEE"
+          "paraphrase": "Contexte dans l’article (Le Progrès) : Le parquet de Villefranche-sur-Saône indique qu'une réunion d'information serait organisée « dans les prochaines semaines » (annonce du 30 avril 2026), rassemblant les familles, la procureure et la juge d'instruction.",
+          "validation": "POSITION_ATTRIBUEE",
+          "attribution": "POSITION_ATTRIBUEE",
+          "date_nature": "article"
         },
         {
-          "acteur": "Laetitia Francart, procureure de la République de Villefranche-sur-Saône",
-          "qualite": "propos rapportés par Le Dauphiné Libéré",
           "date": "2026-04-30",
-          "date_nature": "article",
+          "acteur": "Laetitia Francart, procureure de la République de Villefranche-sur-Saône",
+          "etabli": "Établi : propos rapportés par Le Dauphiné Libéré. Une prise de parole n’établit pas son contenu.",
           "portee": "affaire",
-          "attribution": "POSITION_ATTRIBUEE",
+          "source": {
+            "url": "https://www.ledauphine.com/faits-divers-justice/2026/04/29/un-homme-ecroue-pour-viols-sur-mineurs-aurait-fait-34-victimes-de-3-a-9-ans",
+            "acces": "libre",
+            "media": "Le Dauphiné Libéré",
+            "publie_le": "2026-04-30"
+          },
+          "qualite": "propos rapportés par Le Dauphiné Libéré",
           "a_propos": "la nature des infractions subies par les mineurs",
           "citations": [
             {
-              "texte": "Tous les mineurs ne sont pas victimes des mêmes infractions",
-              "pour": "la nature des infractions subies par les mineurs"
+              "pour": "la nature des infractions subies par les mineurs",
+              "texte": "Tous les mineurs ne sont pas victimes des mêmes infractions"
             }
           ],
-          "etabli": "Établi : propos rapportés par Le Dauphiné Libéré. Une prise de parole n’établit pas son contenu.",
-          "source": {
-            "media": "Le Dauphiné Libéré",
-            "url": "https://www.ledauphine.com/faits-divers-justice/2026/04/29/un-homme-ecroue-pour-viols-sur-mineurs-aurait-fait-34-victimes-de-3-a-9-ans",
-            "publie_le": "2026-04-30",
-            "acces": "libre"
-          },
-          "validation": "POSITION_ATTRIBUEE"
+          "validation": "POSITION_ATTRIBUEE",
+          "attribution": "POSITION_ATTRIBUEE",
+          "date_nature": "article"
         }
       ],
-      "statut_affiche": "mise en examen",
       "situation": {
-        "decision": {
-          "label": "Situation judiciaire",
-          "titre": "Mise en examen, puis mise en examen supplétive",
-          "meta": "31 janvier 2025 · 10 avril 2026 · Juge d'instruction",
-          "cat": "blue",
-          "texte": "Selon Le Parisien, qui cite la procureure de Villefranche-sur-Saône, le parent d'élève de Lucenay a été mis en examen le 31 janvier 2025 pour viols et agressions sexuelles sur mineurs de moins de 15 ans, entre autres chefs, et placé en détention provisoire ; une mise en examen supplétive a été réalisée le 10 avril 2026, visant des victimes supplémentaires."
-        },
         "suite": {
+          "cat": "blue",
+          "meta": "dans les sources consultées",
           "label": "Suite",
           "titre": "Jugement sur le fond non documenté",
-          "meta": "dans les sources consultées",
-          "cat": "blue",
           "lignes": [
             "La personne mise en cause est présumée innocente.",
             "Mesure institutionnelle (distincte de la décision judiciaire) : selon le parquet de Villefranche-sur-Saône, l'école primaire de Lucenay a accueilli une cellule de soutien et d'écoute déployée en mars 2025.",
             "Mesure institutionnelle (distincte de la décision judiciaire) : selon Le Progrès, dès mars 2025, les élèves ont pu bénéficier d'une prise en charge pluridisciplinaire grâce à l'UAPED, structure rattachée aux Hôpitaux Nord-Ouest de Villefranche-sur-Saône."
           ]
+        },
+        "decision": {
+          "cat": "blue",
+          "meta": "31 janvier 2025 · 10 avril 2026 · Juge d'instruction",
+          "label": "Situation judiciaire",
+          "texte": "Selon Le Parisien, qui cite la procureure de Villefranche-sur-Saône, le parent d'élève de Lucenay a été mis en examen le 31 janvier 2025 pour viols et agressions sexuelles sur mineurs de moins de 15 ans, entre autres chefs, et placé en détention provisoire ; une mise en examen supplétive a été réalisée le 10 avril 2026, visant des victimes supplémentaires.",
+          "titre": "Mise en examen, puis mise en examen supplétive"
         }
-      }
+      },
+      "etat_actuel": [
+        "Selon Le Parisien, qui cite la procureure de Villefranche-sur-Saône, le parent d'élève de Lucenay a été mis en examen le 31 janvier 2025 pour viols et agressions sexuelles sur mineurs de moins de 15 ans, entre autres chefs, et placé en détention provisoire ; une mise en examen supplétive a été réalisée le 10 avril 2026, visant des victimes supplémentaires."
+      ],
+      "statut_affiche": "mise en examen"
     },
     "FR-2026-0012": {
       "appel": false,
@@ -20605,7 +20724,7 @@
         {
           "date": "2026-06-01",
           "type": "mesure_collectivite",
-          "texte": "Selon Paris Normandie, une cellule psychologique mise en place par la Ville en partenariat avec le Centre hospitalier du Rouvray, ouverte le lundi 1er juin pour cinq jours, a été prolongée jusqu'à la fin de la semaine pour recueillir les inquiétudes des familles.",
+          "texte": "Selon Paris Normandie, une cellule psychologique a été ouverte le lundi 1er juin 2026 par la Ville, avec le Centre hospitalier du Rouvray ; prévue pour cinq jours, elle avait été prolongée pour recueillir les inquiétudes des familles.",
           "acteur": "Ville de Rouen",
           "source": {
             "url": "https://www.paris-normandie.fr/id724129/article/2026-06-09/violences-sexuelles-dans-le-periscolaire-rouen-de-nouvelles-plaintes-deposees",
@@ -20631,7 +20750,7 @@
         {
           "date": "2026-06-09",
           "type": "mesure_collectivite",
-          "texte": "Selon Paris Normandie, les audits annoncés par la Ville suivent leur cours ; deux inspectrices des services de la Ville et une inspectrice extérieure sont présentes à l'école du Hameau des Brouettes et à la crèche Pierre de Lune, où elles doivent recevoir des parents.",
+          "texte": "Selon Paris Normandie, deux inspectrices des services de la Ville et une inspectrice extérieure étaient présentes le 9 juin 2026 à l'école du Hameau des Brouettes et à la crèche Pierre de Lune, dans le cadre des audits annoncés par la Ville.",
           "acteur": "Ville de Rouen",
           "source": {
             "url": "https://www.paris-normandie.fr/id724129/article/2026-06-09/violences-sexuelles-dans-le-periscolaire-rouen-de-nouvelles-plaintes-deposees",
@@ -20642,24 +20761,46 @@
           "date_nature": "evenement"
         },
         {
-          "date": "2026-06-09",
-          "type": "mesure_collectivite",
-          "texte": "Mesure annoncée, sans confirmation de sa réalisation dans les sources lues : selon Paris Normandie, les audits annoncés par la Ville suivent leur cours ; deux inspectrices des services de la Ville et une inspectrice extérieure sont présentes à l'école du Hameau des Brouettes et à la crèche Pierre de Lune.",
+          "date": null,
+          "type": "plainte",
+          "texte": "Selon la Ville de Rouen, citée par franceinfo, deux des plaintes visant des agents municipaux concernent la crèche municipale Pierre de Lune.",
           "acteur": "Ville de Rouen",
           "source": {
-            "url": "https://www.paris-normandie.fr/id724129/article/2026-06-09/violences-sexuelles-dans-le-periscolaire-rouen-de-nouvelles-plaintes-deposees",
+            "url": "https://www.franceinfo.fr/societe/harcelement-sexuel/la-mairie-de-rouen-affirme-avoir-depose-trois-plaintes-contre-trois-agents-de-la-ville-soupconnes-d-agression-sexuelle-sur-mineurs-une-enquete-ouverte_8021639.html",
             "acces": "libre",
-            "media": "Paris Normandie",
-            "publie_le": "2026-06-09"
+            "media": "franceinfo",
+            "publie_le": "2026-05-22"
           },
-          "date_nature": "evenement"
+          "date_nature": "article"
+        },
+        {
+          "date": null,
+          "type": "mesure_collectivite",
+          "texte": "Selon ici, l'audit lancé par la Ville a porté sur la crèche Pierre de Lune et l'école Hameau des Brouettes, puis a été étendu à 27 établissements municipaux. Le rapport formule des recommandations, notamment pour sécuriser les temps de sieste. Leur application n'est pas documentée par cet article.",
+          "acteur": "Ville de Rouen",
+          "source": {
+            "url": "https://www.ici.fr/normandie/seine-maritime-76/rouen/apres-des-signalements-de-violences-sexuelles-les-conclusions-de-l-audit-dans-les-creches-et-ecoles-de-rouen-devoilees-2253159",
+            "acces": "libre",
+            "media": "ici",
+            "publie_le": "2026-12-04"
+          },
+          "date_nature": "article",
+          "sources_complementaires": [
+            {
+              "url": "https://france3-regions.franceinfo.fr/normandie/seine-maritime/rouen/securiser-les-siestes-ne-pas-isoler-un-adulte-et-un-enfant-les-conclusions-d-un-audit-suite-aux-signalements-de-violences-sexuelles-a-rouen-3461330.html",
+              "acces": "libre",
+              "media": "France 3 Normandie",
+              "publie_le": "2026-12-05"
+            }
+          ]
         }
       ],
       "synthese": {
+        "ouvert": "Les deux personnes mises en cause sont présumées innocentes.",
         "decision": "Selon le parquet de Rouen, une enquête a été ouverte après un signalement pour agression sexuelle sur mineurs dans une crèche de Rouen, visant un homme et une femme."
       },
       "inconnues": [
-        "Le dossier ne repose que sur 4 articles lus (BFMTV, Daily8, Paris Normandie, Sud Ouest (AFP))."
+        "Les sources lues au 31 décembre 2026 ne disent pas où en est l'enquête judiciaire ouverte en mai : ni mise en examen, ni classement, ni jugement n'y sont rapportés."
       ],
       "reactions": [
         {
@@ -20712,13 +20853,13 @@
       "situation": {
         "suite": {
           "cat": "blue",
-          "meta": "dans les sources consultées",
+          "meta": "dans les sources lues au 31 décembre 2026",
           "label": "Suite",
-          "titre": "Issue de la procédure à documenter",
+          "titre": "Issue de la procédure non rapportée",
           "lignes": [
-            "La personne mise en cause est présumée innocente.",
+            "Les deux personnes mises en cause sont présumées innocentes.",
             "Mesure institutionnelle (distincte de la décision judiciaire) : selon une source citée par « Le Poulpe », les deux agents mis en cause dans l'affaire de la crèche ont été suspendus de leurs fonctions à titre conservatoire dans l'attente des résultats de l'enquête pénale.",
-            "Mesure institutionnelle (distincte de la décision judiciaire) : selon Paris Normandie, une cellule psychologique mise en place par la Ville en partenariat avec le Centre hospitalier du Rouvray, ouverte le lundi 1er juin pour cinq jours, a été prolongée jusqu'à la fin de la semaine pour recueillir les inquiétudes des familles."
+            "Mesure institutionnelle (distincte de la décision judiciaire) : selon Paris Normandie, une cellule psychologique a été ouverte le lundi 1er juin 2026 par la Ville, avec le Centre hospitalier du Rouvray ; prévue pour cinq jours, elle avait été prolongée pour recueillir les inquiétudes des familles."
           ]
         },
         "decision": {
@@ -20730,7 +20871,8 @@
         }
       },
       "etat_actuel": [
-        "Selon le parquet de Rouen, une enquête a été ouverte après un signalement pour agression sexuelle sur mineurs dans une crèche de Rouen, visant un homme et une femme."
+        "Selon le parquet de Rouen, une enquête a été ouverte après un signalement pour agression sexuelle sur mineurs dans une crèche de Rouen, visant un homme et une femme.",
+        "Les deux personnes mises en cause sont présumées innocentes."
       ],
       "statut_affiche": "enquête"
     },
