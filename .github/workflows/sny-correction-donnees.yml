@@ -1,7 +1,10 @@
 # SNY — applique à Neon une CORRECTION DE DONNÉES versionnée (supabase/migrations/NNN_xxx.sql), depuis la CI (TLS vérifié, jamais depuis un poste).
 # Déclenchement MANUEL uniquement (workflow_dispatch) : plan par défaut (aucune écriture), puis `ecrire` avec la confirmation « GO-NNN ».
 # Garde-fous dans scripts/lib/correction-donnees.mjs : INSERT/UPDATE gardés sur cases, sources, reviews ; jamais de DELETE, DROP, ALTER ; jamais publication_status.
-# Ne publie RIEN : l'exposition publique reste la projection (sny-clics / sny-telegram → reconcilier-publication), qui exige un GO consigné et l'absence de HOLD.
+# Second usage, « consolidation d'un doublon » (saisie `retire` remplie) : scripts/consolider-doublon.mjs, plan par défaut ; l'écriture exige main, la confirmation
+# « GO-CONSOLIDATION-<affaire retirée>-VERS-<affaire conservée> », la date du mandat et l'empreinte du plan validé. Elle retire de la carte la fiche en double, sans rien supprimer.
+# Retour arrière : même saisie avec `annuler` (plan par défaut) ; confirmation « GO-ANNULATION-<retirée>-VERS-<conservée> ». Les redirections d'adresse du dépôt se posent et se retirent par une PR.
+# Correction : ne publie RIEN : l'exposition publique reste la projection (sny-clics / sny-telegram → reconcilier-publication), qui exige un GO consigné et l'absence de HOLD.
 # Dépôt public ⇒ journaux publics : compteurs et champs publics de l'affaire seulement.
 name: sny-correction-donnees
 
@@ -9,19 +12,43 @@ on:
   workflow_dispatch:
     inputs:
       fichier:
-        description: 'Nom du fichier de supabase/migrations (NNN_description.sql), sans chemin'
-        required: true
+        description: 'Nom du fichier de supabase/migrations (NNN_description.sql), sans chemin — vide pour une consolidation'
+        required: false
         type: string
       affaire:
         description: "Affaire dont l'état est relevé avant/après (FR-AAAA-NNNN) — facultatif"
         required: false
         type: string
       confirmation:
-        description: 'Pour écrire : GO-NNN (numéro du fichier)'
+        description: 'Pour écrire : GO-NNN (numéro du fichier), ou GO-CONSOLIDATION-<retirée>-VERS-<conservée>'
         required: false
         type: string
       ecrire:
         description: 'Écrire (sinon : plan, lecture seule)'
+        type: boolean
+        default: false
+      retire:
+        description: 'Consolidation : affaire en double, à retirer'
+        required: false
+        type: string
+      garde:
+        description: 'Consolidation : affaire conservée'
+        required: false
+        type: string
+      motif:
+        description: "Consolidation : démonstration de l'identité (30 caractères ou plus ; journal public)"
+        required: false
+        type: string
+      mandat:
+        description: 'Consolidation, pour écrire : date du GO (JJ/MM/AAAA)'
+        required: false
+        type: string
+      plan:
+        description: 'Consolidation, pour écrire : empreinte du plan validé (16 caractères)'
+        required: false
+        type: string
+      annuler:
+        description: "Consolidation : retour à l'état d'avant"
         type: boolean
         default: false
 
@@ -44,6 +71,12 @@ jobs:
       AFFAIRE: ${{ inputs.affaire }}
       CONFIRMATION: ${{ inputs.confirmation }}
       ECRIRE: ${{ inputs.ecrire }}
+      RETIRE: ${{ inputs.retire }}
+      GARDE: ${{ inputs.garde }}
+      MOTIF: ${{ inputs.motif }}
+      MANDAT: ${{ inputs.mandat }}
+      PLAN: ${{ inputs.plan }}
+      ANNULER: ${{ inputs.annuler }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
@@ -52,7 +85,19 @@ jobs:
           cache: npm
       - run: npm ci --ignore-scripts
       # Les saisies ne sont JAMAIS interpolées dans une commande : variables d'environnement et liste d'arguments seulement ; le script revalide chaque valeur.
+      - name: Consolider un doublon (plan, ou écriture si demandé)
+        if: env.RETIRE != ''
+        run: |
+          if [ -n "$FICHIER" ]; then echo "REFUS : une correction OU une consolidation, pas les deux"; exit 2; fi
+          set -- --garde "$GARDE" --retire "$RETIRE"
+          if [ "$ANNULER" = "true" ]; then set -- "$@" --annuler; else set -- "$@" --motif "$MOTIF" --plan "$PLAN"; fi
+          if [ "$ECRIRE" = "true" ]; then
+            if [ "$GITHUB_REF" != "refs/heads/main" ]; then echo "REFUS : écriture depuis main seulement"; exit 2; fi
+            set -- "$@" --ecrire --mandat "$MANDAT" --confirmation "$CONFIRMATION"
+          fi
+          node scripts/consolider-doublon.mjs "$@"
       - name: Corriger (plan, ou écriture si demandé)
+        if: env.RETIRE == ''
         run: |
           set -- "$FICHIER"
           if [ -n "$AFFAIRE" ]; then set -- "$@" --affaire "$AFFAIRE"; fi
