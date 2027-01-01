@@ -34,7 +34,10 @@ export async function lireMatiereValidee(sql, { case_id = null, commune = null, 
       cross join lateral jsonb_array_elements(p.facts) as f(fait)
      where p.decision = 'ACCEPT' and f.fait ? 'libelle_public'
      order by p.decided_at, p.proposal_id`;
-  const items = rows.map((r) => ({
+  // Un fait NEUTRALISÉ (marqueur `neutralise` : { le, motif, par }, posé par une correction de données GO-NNN) reste en mémoire avec sa décision ACCEPT,
+  // sa citation et sa source, mais n'est plus une information validée : aucune surface (fiche, Hub, dossier, social, premières fiches) ne le reçoit.
+  // Les lecteurs d'ANTI-DOUBLON (faits connus du notifier, du cycle, de Muse) continuent de le voir : le même fait faux n'est jamais re-proposé.
+  const items = rows.filter((r) => !r.fait?.neutralise).map((r) => ({
     // Identité STABLE du fait (affaire + libellé fermé + jour ou période : deux rassemblements de jours différents sont deux faits) : ne change pas au rejeu, n'expose aucun identifiant interne.
     id: createHash('sha1').update(`${r.case_id}|${r.fait.libelle_public}|${r.fait.event_date ?? r.fait.event_period ?? ""}`).digest('hex').slice(0, 12),
     proposal_id: r.proposal_id, decided_at: r.decided_at, case_id: r.case_id, nature: r.fait.nature || 'mesure', mesure: r.fait.mesure, libelle: r.fait.libelle_public,

@@ -384,6 +384,11 @@ export const ETAPES = [
     bloquant: true,
   },
   {
+    nom: 'Neutralisation d’un fait ACCEPT erroné — décision conservée, exclu de toute surface (fiche, Hub, dossier, social, case_events, mise à jour de fiche), toujours connu de l’anti-doublon, écrit seulement par une correction épinglée',
+    script: 'scripts/qa/test-neutralisation-fait.mjs',
+    bloquant: true,
+  },
+  {
     nom: 'Pont fiche → carte — une fiche approuvée en avance sur la carte (décision citée) fait partir une proposition d’état applicable, ou une alerte ; jamais d’application, jamais de régénération à reculons',
     script: 'scripts/qa/test-pont-etat.mjs',
     bloquant: true,

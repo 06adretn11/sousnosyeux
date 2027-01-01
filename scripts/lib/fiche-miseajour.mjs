@@ -45,7 +45,9 @@ export function selectionnerMisesAJour({ lignes, publie, approuvee, holds, deja,
     // Exception documentaire (référentiel 05/12, E3/E4 ; cas Tarnos FR-2026-0115, remontée RM-20261123-01) : la RÉALISATION étayée d'une mesure institutionnelle que
     // la fiche servie présente encore comme « annoncée, sans confirmation » rend la fiche FAUSSE par le temps ; la matière seule ne la corrige pas (elle s'ajoute à côté
     // d'une phrase devenue inexacte). Elle déclenche donc une mise à jour, comme un événement de procédure.
-    if (!tousTypes && !(l.facts || []).some(faitJudiciaire) && !realiseUneAnnonce(l.facts, pub.d)) { ecarte('AUCUN_EVENEMENT_JUDICIAIRE'); continue; }
+    // Un fait NEUTRALISÉ (lib/matiere-validee) ne déclenche jamais une nouvelle version de fiche.
+    const faits = (l.facts || []).filter((f) => !f?.neutralise);
+    if (!tousTypes && !faits.some(faitJudiciaire) && !realiseUneAnnonce(faits, pub.d)) { ecarte('AUCUN_EVENEMENT_JUDICIAIRE'); continue; }
     if (!l.url) { ecarte('SOURCE_SANS_ADRESSE'); continue; }
     // D2 (05/12) : le média payant n'est plus un veto (paywall_veto = false) ; la lecture dira ce qui est accessible, rien au-delà.
     if (payantExclu(l.media)) { ecarte('SOURCE_PAYANTE'); continue; }
