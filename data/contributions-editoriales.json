@@ -99,10 +99,11 @@
       },
       "evenement_le": "2026-12-17",
       "publie_le": "2026-12-17",
-      "texte": "Selon la délibération publiée par la Ville, le conseil municipal a approuvé le 17 décembre 2026 un programme d’action de protection de l’enfance pour ses accueils périscolaires, ses accueils de loisirs et ses crèches. Il comporte cinq axes : procédures écrites, recrutement et formation, locaux et accès, lien avec l’Éducation nationale, pilotage et contrôle interne.",
+      "texte": "Programme approuvé. Selon la délibération publiée par la Ville, le conseil municipal a approuvé le 17 décembre 2026 un programme d’action de protection de l’enfance pour ses accueils périscolaires, ses accueils de loisirs et ses crèches. Il comporte cinq axes : procédures écrites, recrutement et formation, locaux et accès, lien avec l’Éducation nationale, pilotage et contrôle interne.",
       "precisions": [
-        "Il répond aux recommandations d’un audit interne de novembre 2026.",
-        "La délibération ne fixe pas de calendrier ; aucune source lue au 31 décembre 2026 n’établit la mise en œuvre."
+        "Mesures à mettre en place, selon le texte : notamment un protocole écrit unique, un registre des personnes extérieures sur chaque site et un référent protection de l’enfance par direction.",
+        "Pratiques que le texte prévoit de poursuivre ou de maintenir : notamment le contrôle renforcé des casiers judiciaires et la formation des personnels.",
+        "Mesures effectivement déployées : non établi. La délibération ne fixe pas de calendrier, et aucune source lue au 1er janvier 2027 ne montre la mise en place des mesures nouvelles."
       ],
       "sources": [
         {
@@ -115,14 +116,19 @@
       "destinations": [
         {
           "objet": "hub:seine-maritime",
-          "statut": "a_valider",
-          "version": "59cca65e"
+          "statut": "publie",
+          "version": "b5d41f26",
+          "valide_le": "2027-01-01"
         }
       ],
       "historique": [
         {
           "le": "2026-12-31",
           "quoi": "première version, à valider"
+        },
+        {
+          "le": "2027-01-01",
+          "quoi": "programme approuvé et mesures déployées distingués ; GO éditorial du 1er janvier 2027"
         }
       ]
     }
