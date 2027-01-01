@@ -87,6 +87,44 @@
           "quoi": "première version"
         }
       ]
+    },
+    {
+      "id": "514e9bbf",
+      "ref": "514e9bbf",
+      "titre": "Programme d’action de protection de l’enfance adopté par le conseil municipal de Rouen",
+      "categorie": "REPONSE_INSTITUTIONNELLE",
+      "qualification": "ANNONCE",
+      "acteur": {
+        "nom": "Conseil municipal de Rouen"
+      },
+      "evenement_le": "2026-12-17",
+      "publie_le": "2026-12-17",
+      "texte": "Selon la délibération publiée par la Ville, le conseil municipal a approuvé le 17 décembre 2026 un programme d’action de protection de l’enfance pour ses accueils périscolaires, ses accueils de loisirs et ses crèches. Il comporte cinq axes : procédures écrites, recrutement et formation, locaux et accès, lien avec l’Éducation nationale, pilotage et contrôle interne.",
+      "precisions": [
+        "Il répond aux recommandations d’un audit interne de novembre 2026.",
+        "La délibération ne fixe pas de calendrier ; aucune source lue au 31 décembre 2026 n’établit la mise en œuvre."
+      ],
+      "sources": [
+        {
+          "media": "Ville de Rouen, délibération 7-7",
+          "url": "https://rouen.fr/fr/deliberation/2026-12-17/7-7",
+          "publie_le": "2026-12-17",
+          "nature": "acteur"
+        }
+      ],
+      "destinations": [
+        {
+          "objet": "hub:seine-maritime",
+          "statut": "a_valider",
+          "version": "59cca65e"
+        }
+      ],
+      "historique": [
+        {
+          "le": "2026-12-31",
+          "quoi": "première version, à valider"
+        }
+      ]
     }
   ]
 }

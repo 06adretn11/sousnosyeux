@@ -25,7 +25,8 @@ export const QUALIFICATIONS = Object.freeze({
 export const STATUTS_DESTINATION = Object.freeze(['a_valider', 'publie', 'retire']);
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
 const OBJET = /^(?:fiche:[A-Z0-9-]{5,20}|hub:[a-z0-9-]+|page:[a-z0-9-]+|dossier:[a-z0-9-]+)$/;
-const EXCLUS = /mediapart|\blib[ée]ration\b/i;
+// Frontière de mot par lettres Unicode : \b coupe après un « é » et refusait toute « délibération » municipale.
+const EXCLUS = /mediapart|(?<!\p{L})lib[ée]ration(?!\p{L})/iu;
 const CIVILITE_NOM = /\b(?:Mme|Mlle|M\.|Mr|Madame|Monsieur)\s+[A-ZÉÈÀ][\p{L}'’-]{2,}/u;
 const NOM_INITIALE = /\b[A-ZÉÈ][a-zéèëï-]+\s+[A-ZÉÈ]\.(?![a-zA-Z])/;
 

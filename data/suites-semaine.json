@@ -4,5 +4,31 @@
     "circuit": "Une édition 'a_valider' n'est visible qu'en build de revue. Pour la publier : GO d'Adrien, puis statut 'publie' et go_le. Une à trois suites par édition, faits substantiels seulement.",
     "dates": "fait_le = date du fait ; publie_le = date de la source ; lu_le = lecture de la source ; revue_le = relecture de l'édition ; change_le = mise en ligne du changement sur la page liée. Jamais la date de génération du site."
   },
-  "editions": []
+  "editions": [
+    {
+      "statut": "a_valider",
+      "revue_le": "2026-12-31",
+      "items": [
+        {
+          "nature": "substantiel",
+          "fait_le": "2026-12-17",
+          "change_le": "2026-12-31",
+          "change_le_provisoire": true,
+          "texte": "Le conseil municipal de Rouen a approuvé le 17 décembre 2026 un programme de protection de l’enfance en cinq axes pour ses crèches et ses accueils périscolaires et de loisirs, après un audit de novembre. La délibération ne fixe pas de calendrier ; aucune source lue n’établit la mise en œuvre.",
+          "lien": {
+            "href": "/territoires/seine-maritime/",
+            "libelle": "Rouen adopte un programme de protection de l’enfance"
+          },
+          "sources": [
+            {
+              "media": "Ville de Rouen",
+              "url": "https://rouen.fr/fr/deliberation/2026-12-17/7-7",
+              "publie_le": "2026-12-17",
+              "lu_le": "2026-12-31"
+            }
+          ]
+        }
+      ]
+    }
+  ]
 }
