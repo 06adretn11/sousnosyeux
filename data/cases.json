@@ -7,7 +7,7 @@
     "source": "neon",
     "note": "Artefact COMPILÉ depuis Neon par scripts/project-public.mjs. Ne pas éditer à la main.",
     "projection": "public-whitelist-v0",
-    "generated_at": "2026-12-31"
+    "generated_at": "2027-01-01"
   },
   "cases": [
     {
@@ -281,6 +281,13 @@
           "is_primary": false
         },
         {
+          "url": "https://www.lejdd.fr/Societe/scandale-du-periscolaire-nouvelle-plainte-contre-des-responsables-parisiens-185787",
+          "media": "Le Journal du Dimanche",
+          "publication_date": "2026-10-11",
+          "source_type": "presse",
+          "is_primary": false
+        },
+        {
           "url": "https://www.lejdd.fr/Societe/periscolaire-a-paris-la-mairie-accusee-davoir-maintenu-un-animateur-malgre-une-plainte-pour-agressions-sexuelles-174609",
           "media": "Le Journal du Dimanche",
           "publication_date": "2026-05-23",
@@ -291,13 +298,6 @@
           "url": "https://www.lejdd.fr/Societe/violences-dans-le-periscolaire-parisien-16-personnes-en-garde-a-vue-pour-des-faits-commis-a-lecole-saint-dominique-174447",
           "media": "Le Journal du Dimanche",
           "publication_date": "2026-05-20",
-          "source_type": "presse",
-          "is_primary": false
-        },
-        {
-          "url": "https://www.lejdd.fr/Societe/scandale-du-periscolaire-nouvelle-plainte-contre-des-responsables-parisiens-185787",
-          "media": "Le Journal du Dimanche",
-          "publication_date": "2026-10-11",
           "source_type": "presse",
           "is_primary": false
         },
@@ -2367,6 +2367,13 @@
           "is_primary": false
         },
         {
+          "url": "https://france3-regions.franceinfo.fr/normandie/seine-maritime/rouen/securiser-les-siestes-ne-pas-isoler-un-adulte-et-un-enfant-les-conclusions-d-un-audit-suite-aux-signalements-de-violences-sexuelles-a-rouen-3461330.html",
+          "media": "France 3 Normandie",
+          "publication_date": "2026-12-05",
+          "source_type": "presse",
+          "is_primary": false
+        },
+        {
           "url": "https://www.lemonde.fr/societe/article/2026/05/23/rouen-une-enquete-ouverte-pour-soupcons-de-violences-sexuelles-dans-une-creche_6692355_3224.html",
           "media": "Le Monde",
           "publication_date": "2026-05-23",
@@ -2384,6 +2391,20 @@
           "url": "https://www.sudouest.fr/politique/education/violences-sexuelles-dans-le-periscolaire-deux-hommes-et-une-femme-suspendus-dans-une-creche-et-une-ecole-maternelle-a-rouen-une-enquete-ouverte-29192669.php",
           "media": "Sud Ouest (AFP)",
           "publication_date": "2026-05-23",
+          "source_type": "presse",
+          "is_primary": false
+        },
+        {
+          "url": "https://www.franceinfo.fr/societe/harcelement-sexuel/la-mairie-de-rouen-affirme-avoir-depose-trois-plaintes-contre-trois-agents-de-la-ville-soupconnes-d-agression-sexuelle-sur-mineurs-une-enquete-ouverte_8021639.html",
+          "media": "franceinfo",
+          "publication_date": "2026-05-22",
+          "source_type": "presse",
+          "is_primary": false
+        },
+        {
+          "url": "https://www.ici.fr/normandie/seine-maritime-76/rouen/apres-des-signalements-de-violences-sexuelles-les-conclusions-de-l-audit-dans-les-creches-et-ecoles-de-rouen-devoilees-2253159",
+          "media": "ici",
+          "publication_date": "2026-12-04",
           "source_type": "presse",
           "is_primary": false
         }
@@ -2542,16 +2563,16 @@
           "is_primary": false
         },
         {
-          "url": "https://www.sudouest.fr/landes/tarnos/violences-sexuelles-dans-le-centre-de-loisirs-de-tarnos-la-mairie-se-tient-au-cote-des-victimes-des-parents-et-des-agents-du-centre-de-loisirs-29872665.php",
+          "url": "https://www.sudouest.fr/faits-divers/faits-divers-dans-les-landes/violences-sexuelles-au-centre-de-loisirs-de-tarnos-les-auditions-de-101-responsables-legaux-et-36-mineurs-ont-ete-realisees-31459677.php",
           "media": "Sud Ouest",
-          "publication_date": "2026-07-09",
+          "publication_date": "2026-11-09",
           "source_type": "presse",
           "is_primary": false
         },
         {
-          "url": "https://www.sudouest.fr/faits-divers/faits-divers-dans-les-landes/violences-sexuelles-au-centre-de-loisirs-de-tarnos-les-auditions-de-101-responsables-legaux-et-36-mineurs-ont-ete-realisees-31459677.php",
+          "url": "https://www.sudouest.fr/landes/tarnos/violences-sexuelles-dans-le-centre-de-loisirs-de-tarnos-la-mairie-se-tient-au-cote-des-victimes-des-parents-et-des-agents-du-centre-de-loisirs-29872665.php",
           "media": "Sud Ouest",
-          "publication_date": "2026-11-09",
+          "publication_date": "2026-07-09",
           "source_type": "presse",
           "is_primary": false
         },
@@ -2563,14 +2584,14 @@
           "is_primary": false
         },
         {
-          "url": "https://www.ici.fr/emissions/l-info-d-ici-au-pays-basque/il-faut-que-les-choses-avancent-a-tarnos-la-mairie-lance-un-plan-d-action-pour-mieux-proteger-les-enfants-2629404",
+          "url": "https://www.ici.fr/emissions/l-invite-d-ici-matin-pays-basque/violences-sexuelles-au-centre-de-loisirs-de-tarnos-il-y-aura-un-avant-et-un-apres-assure-le-maire-marc-mabillet-8534796",
           "media": "ici",
           "publication_date": "2026-10-07",
           "source_type": "presse",
           "is_primary": false
         },
         {
-          "url": "https://www.ici.fr/emissions/l-invite-d-ici-matin-pays-basque/violences-sexuelles-au-centre-de-loisirs-de-tarnos-il-y-aura-un-avant-et-un-apres-assure-le-maire-marc-mabillet-8534796",
+          "url": "https://www.ici.fr/emissions/l-info-d-ici-au-pays-basque/il-faut-que-les-choses-avancent-a-tarnos-la-mairie-lance-un-plan-d-action-pour-mieux-proteger-les-enfants-2629404",
           "media": "ici",
           "publication_date": "2026-10-07",
           "source_type": "presse",
