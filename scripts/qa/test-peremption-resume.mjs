@@ -58,6 +58,12 @@ t('étape plus récente sans changement de situation : complément documentaire,
   assert.deepEqual(perimesResume(d, J).map((c) => c.code), ['COMPLEMENT_DOCUMENTAIRE']);
 });
 t('dossier sans résumé, vide ou incomplet : rien, sans erreur', () => { for (const d of [null, {}, { deroule: [] }, { situation: {}, deroule: [{}] }]) assert.deepEqual(perimesResume(d, J), []); });
+t('changement d’année : « le 8 décembre » sans année reste signalé en janvier ; « le 8 janvier » lu en décembre ou janvier reste à venir', () => {
+  const d = (jour) => fiche(`Selon le média, l'audience est fixée au ${jour}.`, [ECROU]);
+  for (const j of ['2026-12-31', '2027-01-01', '2027-02-15']) assert.deepEqual(alertes(d('8 décembre'), j), ['SYNTHESE_DEPASSEE'], j);
+  assert.deepEqual(alertes(d('8 janvier'), '2027-01-01'), []);
+  assert.deepEqual(alertes(d('8 janvier'), '2027-01-09'), ['SYNTHESE_DEPASSEE']);
+});
 // ---- Mesure sur cas indépendants (mesurer-peremption-resume.mjs) et étape du cycle ----
 const PERIMEE = F.cas.find((c) => c.attendu).dossier, SAINE = F.cas.find((c) => !c.attendu && c.dossier?.situation?.decision).dossier;
 const autre = (d) => ({ ...d, situation: { ...d.situation, decision: { ...d.situation.decision, texte: 'Autre texte.' } } });

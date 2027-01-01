@@ -134,7 +134,7 @@ jobs:
         env: { NEON_DATABASE_URL: '', OPENROUTER_API_KEY: '', TELEGRAM_BOT_TOKEN: '' }
         run: |
           node scripts/qa/check-corpus.mjs --simulation-resume
-          git fetch --quiet --shallow-since=2026-12-28 origin "$GITHUB_SHA"
+          git fetch --quiet --unshallow origin
           node scripts/qa/mesurer-peremption-resume.mjs
 
       # C-E tournent même si la veille ou la maintenance ont échoué : les clics en attente ne doivent pas attendre.
