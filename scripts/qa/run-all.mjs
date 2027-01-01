@@ -203,6 +203,11 @@ export const ETAPES = [
     bloquant: true,
   },
   {
+    nom: 'Courrier : émetteur, destinataire et état vérifiés ensemble — « courrier adressé aux parents » par une administration n’est jamais une lettre des parents (cas du 31/12)',
+    script: 'scripts/qa/test-emetteur-courrier.mjs',
+    bloquant: true,
+  },
+  {
     nom: 'Alternative aux poursuites — statut générique ni condamnation ni relaxe : carte, filtres, fiche, Hubs, méthodologie, migrations 038/039, matière Étuz',
     script: 'scripts/qa/test-alternative-poursuites.mjs',
     bloquant: true,

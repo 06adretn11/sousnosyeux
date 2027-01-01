@@ -232,12 +232,37 @@ const MOBILISATIONS = [
   // Mobilisation sans forme précise : ni rassemblement, ni pétition, ni lettre (voir `generique` plus bas). Libellé aussi large que la source, pas davantage.
   ['mobilisation', /\bmobilis\w+/, { annoncee: 'ont annoncé une mobilisation', realisee: 'se sont mobilisés' }],
   ['petition', /\bpetitions?\b/, { annoncee: 'ont annoncé une pétition', realisee: 'ont lancé une pétition' }],
-  ['lettre_ouverte', /\blettres? ouvertes?\b|\bcourrier\s+(?:au|a la|adresse)\b/, { annoncee: 'ont annoncé l’envoi d’une lettre', realisee: 'ont adressé une lettre aux autorités' }],
+  // Courrier : tournures de presse RÉELLES relevées dans le corpus (31/12/2026) — « courrier commun au maire », « courrier aux ministères », « lettre adressée au maire »,
+  // « ont signé une lettre ». Le déclencheur s'élargit, l'AUTEUR reste exigé écrit (auteursDuCourrier) : un courrier reçu ou adressé AUX parents ne devient jamais le leur.
+  ['lettre_ouverte', /\blettres? ouvertes?\b|\bcourriers?\s+(?:commun\s+)?(?:(?:aux?|a la|adresse\w*)\b|a l')|\blettres?\s+(?:commune\s+)?(?:adresse|envoye|signe)\w*|\b(?:signe|ecrit|adresse|envoye|redige)\w*\s+(?:une|un|leur)\s+(?:lettres?|courriers?)\b/, { annoncee: 'ont annoncé l’envoi d’une lettre', realisee: 'ont adressé une lettre aux autorités' }],
 ];
-const acteursCollectifs = (n) => {
-  const s = new Set([...n.matchAll(COLLECTIF)].map((m) => (/parent/.test(m[1]) ? 'parents' : /enseignant|professeur|personnel/.test(m[1]) ? 'enseignants' : 'collectif')));
-  return [...s];
-};
+// ÉMETTEUR ≠ DESTINATAIRE (cas réel du 31/12/2026 : « Dans un courrier adressé lundi aux parents, la direction des affaires scolaires de la Ville… » proposé comme
+// « des parents ont annoncé l'envoi d'une lettre »). Un collectif n'est l'auteur d'une mobilisation que s'il apparaît AILLEURS que comme destinataire (« aux parents »,
+// « à l'attention des familles »), récepteur (« les parents ont reçu ») ou appelé à agir (« invite les parents à… »).
+// Verbes d'APPEL conjugués seulement : « à la demande des parents », « à l'appel des parents » (noms) désignent au contraire les auteurs.
+const VERBE_APPEL = "(?<!la )(?<!l')\\b(?:demand(?:e|ent|ait|aient|er)|appell\\w*|invit(?:e|ent|ait|aient|er)|incit\\w*|encourag\\w*|exhort\\w*)";
+const POSITION_DESTINATAIRE = new RegExp(`(?:\\baux|\\bau|(?<![a-z])a\\s+(?:la|l'|les|des|tous\\s+les|toutes\\s+les|l'ensemble\\s+des)|\\bdestination\\s+(?:des|du)|\\battention\\s+(?:des|du)|\\baupres\\s+(?:des|du)|${VERBE_APPEL}\\s+(?:les|des|aux))\\s+(?:[a-z0-9'-]+\\s+)?$`);
+const POSITION_RECEPTEUR = /^[a-z' -]{0,40}?\b(?:ont|avaient|auraient)?\s*(?:recu\w*|recoiv\w*|recevr\w*|destinataires?)\b/;
+const estDestinataire = (n, i, lg) => POSITION_DESTINATAIRE.test(n.slice(Math.max(0, i - 60), i)) || POSITION_RECEPTEUR.test(n.slice(i + lg, i + lg + 60));
+const groupeCollectif = (m) => (/parent/.test(m[1]) ? 'parents' : /enseignant|professeur|personnel/.test(m[1]) ? 'enseignants' : 'collectif');
+const acteursCollectifs = (n) => [...new Set([...n.matchAll(COLLECTIF)].filter((m) => !estDestinataire(n, m.index, m[0].length)).map(groupeCollectif))];
+// COURRIER : l'auteur doit être ÉCRIT, pas déduit de la seule présence d'un collectif dans la phrase (« le directeur a envoyé un courrier à la direction diocésaine
+// et l'enseignant… » n'est pas une lettre d'enseignants). Auteur établi quand le collectif est le SUJET du verbe d'écriture (« les parents ont adressé un courrier »),
+// le COMPLÉMENT du courrier (« une lettre ouverte signée par des parents ») ou le sujet d'une phrase cadrée par le courrier (« Dans une lettre ouverte…, un collectif
+// de parents réclame… »). Appel à écrire (« demande aux parents d'écrire ») : auteur incertain. Sinon AUCUN libellé fermé n'est affirmé (l'article reste une source).
+const APPEL_A_ECRIRE = new RegExp(`${VERBE_APPEL}\\b[^.]{0,60}?(?:\\ba\\s+|\\bd'|\\bde\\s+)(?:ecrire|signer|envoyer|adresser|rediger)\\b`);
+const SUJET_DU_COURRIER = /^(?:\s*,?\s*qui)?\s+(?:[a-z'-]+\s+){0,3}?(?:(?:ont|a|avaient|avait|vont|va|comptent|veulent|souhaitent|ont\s+decide\s+d'|s'appretent\s+a)\s*)?(?:adress\w*|envo\w*|ecri\w*|redig\w*|sign(?:e|ee|es|ees|ent|er|era|eront)\b|publi(?:e|ee|es|ees|ent|er)\b|lanc\w*|transm\w*|remi(?:s|se|ses)\b)/;
+const COURRIER_DE = new RegExp(`\\b(?:lettres?|courriers?)\\s+(?:ouvertes?\\s+)?(?:(?:co-?)?signee?s?\\s+par|redigee?s?\\s+par|emanant\\s+d\\w*|de|des|du|d'un|d'une)\\s+(?:[a-z'-]+\\s+){0,2}?$`);
+const CADRE_COURRIER = /^(?:selon [^,]+,\s*)?dans (?:une|un|leur|sa|son|cette) (?:lettres?|courriers?)\b[^,]*,\s*(?:[a-z'-]+\s+){0,3}?$/;
+// « … », ont écrit, au début des vacances, des parents du 10e arrondissement dans une lettre adressée au maire : le collectif suivi de « dans une lettre » en est l'auteur.
+const AUTEUR_DANS_COURRIER = /^\s+(?:[a-z0-9'-]+\s+){0,3}?dans (?:une|un|leur|leurs) (?:lettres?|courriers?)\b/;
+const auteursDuCourrier = (n) => (APPEL_A_ECRIRE.test(n) ? [] : [...new Set([...n.matchAll(COLLECTIF)].filter((m) => !estDestinataire(n, m.index, m[0].length)
+  && (SUJET_DU_COURRIER.test(n.slice(m.index + m[0].length, m.index + m[0].length + 80)) || AUTEUR_DANS_COURRIER.test(n.slice(m.index + m[0].length, m.index + m[0].length + 80)) || COURRIER_DE.test(n.slice(Math.max(0, m.index - 80), m.index)) || CADRE_COURRIER.test(n.slice(0, m.index))))
+  .map(groupeCollectif))]);
+// Un courrier DÉJÀ envoyé (« ont adressé », « a été envoyée », « un courrier adressé lundi ») est réalisé ; sans ces marques, le doute reste « annoncée ».
+// « Dans un courrier commun au maire, huit collectifs demandent… » : le courrier dont on rapporte le contenu existe déjà (réalisé), sauf marque d'annonce (annonceFuture).
+const COURRIER_CADRE_EXISTANT = /^(?:selon [^,]+,\s*)?dans (?:une|un|leur|sa|son|cette) (?:lettres?|courriers?)\b[^,]*,/;
+const COURRIER_ACCOMPLI = /\b(?:a|ont|avait|avaient)\s+(?:ete\s+)?(?:adresse|envoye|ecrit|redige|publie|transmis|remis)\w*|\b(?:lettres?|courriers?)\s+(?:ouvertes?\s+)?(?:adresse|envoye|ecrit|redige|publie|transmis|remis)\w*/;
 const GN_ACTEURS = (a) => (a.includes('parents') && a.includes('enseignants') ? 'des parents et des enseignants' : a.includes('parents') ? 'des parents' : a.includes('enseignants') ? 'des enseignants et personnels' : 'un collectif ou une association');
 export function libelleMobilisation(mesure, realisation, acteurs) {
   const t = MOBILISATIONS.find(([m]) => m === mesure)?.[2];
@@ -315,15 +340,17 @@ export function extraireReactions(corps, { etablissement = '', anneeRef: anneeRe
   // Mobilisations collectives (parents, enseignants…) : un événement par type, acteur(s) COLLECTIF(S), jamais de parole citée.
   for (const phrase of phrases) {
     const n = norm(phrase);
-    const acteurs = acteursCollectifs(n);
-    if (!acteurs.length) continue;
+    const acteursPhrase = acteursCollectifs(n);
+    if (!acteursPhrase.length) continue;
     for (const [mesure, motif] of MOBILISATIONS) {
       if (!motif.test(n)) continue;
       // « mobilisation » générique : seulement si la phrase ne décrit pas une forme précise (rassemblement, pétition, lettre) — sinon c'est cette forme qui est rapportée.
       if (mesure === 'mobilisation' && MOBILISATIONS.some(([m, re]) => m !== 'mobilisation' && re.test(n))) continue;
+      const acteurs = mesure === 'lettre_ouverte' ? auteursDuCourrier(n) : acteursPhrase;
+      if (!acteurs.length) continue;   // courrier sans auteur collectif ÉCRIT : rien d'affirmé (revue humaine)
       // Un titre (« … parents et enseignants rassemblés à l'école ») et la phrase du corps rapportent le MÊME rassemblement : « réalisé » dès
       // qu'une phrase l'établit (participe passé ou verbe d'accomplissement) sans marque d'annonce ; sinon « annoncé » (doute = annoncé).
-      const passe = ACCOMPLI.test(n) || /\b(?:rassembl|reuni|mobilis)\w*s\b/.test(n) || (mesure === 'mobilisation' && MOBILISATION_ACCOMPLIE.test(n));
+      const passe = ACCOMPLI.test(n) || /\b(?:rassembl|reuni|mobilis)\w*s\b/.test(n) || (mesure === 'mobilisation' && MOBILISATION_ACCOMPLIE.test(n)) || (mesure === 'lettre_ouverte' && (COURRIER_ACCOMPLI.test(n) || COURRIER_CADRE_EXISTANT.test(n)));
       const realisation = passe && !annonceFuture(n) ? 'réalisée' : 'annoncée';
       const nomme = !!jetons.length && jetons.some((t) => n.includes(t));
       const multi = jetonsAutres.some((t) => n.includes(t));
