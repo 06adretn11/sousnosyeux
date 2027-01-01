@@ -281,16 +281,16 @@
           "is_primary": false
         },
         {
-          "url": "https://www.lejdd.fr/Societe/scandale-du-periscolaire-nouvelle-plainte-contre-des-responsables-parisiens-185787",
+          "url": "https://www.lejdd.fr/Societe/periscolaire-a-paris-la-mairie-accusee-davoir-maintenu-un-animateur-malgre-une-plainte-pour-agressions-sexuelles-174609",
           "media": "Le Journal du Dimanche",
-          "publication_date": "2026-10-11",
+          "publication_date": "2026-05-23",
           "source_type": "presse",
           "is_primary": false
         },
         {
-          "url": "https://www.lejdd.fr/Societe/periscolaire-a-paris-la-mairie-accusee-davoir-maintenu-un-animateur-malgre-une-plainte-pour-agressions-sexuelles-174609",
+          "url": "https://www.lejdd.fr/Societe/scandale-du-periscolaire-nouvelle-plainte-contre-des-responsables-parisiens-185787",
           "media": "Le Journal du Dimanche",
-          "publication_date": "2026-05-23",
+          "publication_date": "2026-10-11",
           "source_type": "presse",
           "is_primary": false
         },
@@ -934,6 +934,13 @@
           "is_primary": false
         },
         {
+          "url": "https://www.france24.com/fr/france/20260430-un-homme-mis-en-examen-pour-viols-et-agressions-sexuelles-sur-34-enfants-pr%C3%A8s-de-lyon",
+          "media": "France 24",
+          "publication_date": "2026-04-30",
+          "source_type": "presse",
+          "is_primary": false
+        },
+        {
           "url": "https://www.ledauphine.com/faits-divers-justice/2026/04/29/un-homme-ecroue-pour-viols-sur-mineurs-aurait-fait-34-victimes-de-3-a-9-ans",
           "media": "Le Dauphiné Libéré",
           "publication_date": "2026-04-30",
@@ -948,8 +955,22 @@
           "is_primary": false
         },
         {
+          "url": "https://www.lefigaro.fr/lyon/la-majorite-des-garcons-de-la-classe-ont-ete-touches-colere-froide-a-lucenay-apres-les-revelations-d-abus-sur-34-enfants-20260430",
+          "media": "Le Figaro",
+          "publication_date": "2026-04-30",
+          "source_type": "presse",
+          "is_primary": false
+        },
+        {
           "url": "https://www.leparisien.fr/faits-divers/un-pere-de-famille-mis-en-examen-pour-viols-et-agressions-sexuelles-sur-34-enfants-ages-de-2-a-9-ans-dans-le-rhone-30-04-2026-D4KKMNA3VZEURMLFBP7Q7HKAAI.php",
           "media": "Le Parisien",
+          "publication_date": "2026-04-30",
+          "source_type": "presse",
+          "is_primary": false
+        },
+        {
+          "url": "https://www.rtl.fr/actu/justice-faits-divers/34-victimes-suspect-mis-en-examen-mode-operatoire-ce-que-l-on-sait-de-l-affaire-de-viols-et-d-agressions-sexuelles-sur-mineurs-dans-le-rhone-7900629665",
+          "media": "RTL",
           "publication_date": "2026-04-30",
           "source_type": "presse",
           "is_primary": false
@@ -2556,16 +2577,16 @@
           "is_primary": false
         },
         {
-          "url": "https://www.sudouest.fr/landes/tarnos/soupcons-d-agressions-sexuelles-au-centre-de-loisirs-de-tarnos-la-ville-s-est-bien-constituee-partie-civile-30766778.php",
+          "url": "https://www.sudouest.fr/faits-divers/faits-divers-dans-les-landes/violences-sexuelles-au-centre-de-loisirs-de-tarnos-les-auditions-de-101-responsables-legaux-et-36-mineurs-ont-ete-realisees-31459677.php",
           "media": "Sud Ouest",
-          "publication_date": "2026-09-24",
+          "publication_date": "2026-11-09",
           "source_type": "presse",
           "is_primary": false
         },
         {
-          "url": "https://www.sudouest.fr/faits-divers/faits-divers-dans-les-landes/violences-sexuelles-au-centre-de-loisirs-de-tarnos-les-auditions-de-101-responsables-legaux-et-36-mineurs-ont-ete-realisees-31459677.php",
+          "url": "https://www.sudouest.fr/landes/tarnos/violences-sexuelles-dans-le-centre-de-loisirs-de-tarnos-la-mairie-se-tient-au-cote-des-victimes-des-parents-et-des-agents-du-centre-de-loisirs-29872665.php",
           "media": "Sud Ouest",
-          "publication_date": "2026-11-09",
+          "publication_date": "2026-07-09",
           "source_type": "presse",
           "is_primary": false
         },
@@ -2577,9 +2598,9 @@
           "is_primary": false
         },
         {
-          "url": "https://www.sudouest.fr/landes/tarnos/violences-sexuelles-dans-le-centre-de-loisirs-de-tarnos-la-mairie-se-tient-au-cote-des-victimes-des-parents-et-des-agents-du-centre-de-loisirs-29872665.php",
+          "url": "https://www.sudouest.fr/landes/tarnos/soupcons-d-agressions-sexuelles-au-centre-de-loisirs-de-tarnos-la-ville-s-est-bien-constituee-partie-civile-30766778.php",
           "media": "Sud Ouest",
-          "publication_date": "2026-07-09",
+          "publication_date": "2026-09-24",
           "source_type": "presse",
           "is_primary": false
         },
@@ -3704,16 +3725,16 @@
           "is_primary": false
         },
         {
-          "url": "https://www.lefigaro.fr/actualite-france/violences-sexuelles-dans-le-periscolaire-a-paris-plus-d-une-centaine-de-parents-se-rassemblent-pour-clamer-leur-colere-et-denoncer-la-culture-du-deni-20261218",
+          "url": "https://www.lefigaro.fr/actualite-france/periscolaire-a-paris-une-quinzaine-de-plaintes-notamment-pour-viols-deposees-dans-une-nouvelle-ecole-20261208",
           "media": "Le Figaro",
-          "publication_date": "2026-12-18",
+          "publication_date": "2026-12-08",
           "source_type": "presse",
           "is_primary": false
         },
         {
-          "url": "https://www.lefigaro.fr/actualite-france/periscolaire-a-paris-une-quinzaine-de-plaintes-notamment-pour-viols-deposees-dans-une-nouvelle-ecole-20261208",
+          "url": "https://www.lefigaro.fr/actualite-france/violences-sexuelles-dans-le-periscolaire-a-paris-plus-d-une-centaine-de-parents-se-rassemblent-pour-clamer-leur-colere-et-denoncer-la-culture-du-deni-20261218",
           "media": "Le Figaro",
-          "publication_date": "2026-12-08",
+          "publication_date": "2026-12-18",
           "source_type": "presse",
           "is_primary": false
         },
