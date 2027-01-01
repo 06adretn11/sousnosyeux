@@ -278,6 +278,8 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           SNY_INSTAGRAM_AMORCAGE: ${{ vars.SNY_INSTAGRAM_AMORCAGE }}
+          # Ligne G « un événement, une fenêtre » (référentiel, profil S) : variable absente ou ≠ 1 ⇒ règle antérieure.
+          SNY_SOCIAL_UN_EVENEMENT: ${{ vars.SNY_SOCIAL_UN_EVENEMENT }}
         run: node scripts/diffuser-social.mjs --ecrire
       # Jamais de perte silencieuse : le webhook a déjà répondu 200 à Telegram, qui ne rejouera pas ce clic.
       - name: Alerter si le traitement a échoué
