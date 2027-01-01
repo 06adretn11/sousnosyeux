@@ -751,3 +751,39 @@ Types : `apport_documentaire` · `fiche_perimee` · `erreur_factuelle_editoriale
 - action : [arbitrage 30/12] Consignée au registre des anomalies résiduelles, sans chantier : aucune correction à ce stade. À reprendre si une fiche publiée présente le cas, ou lors d'une prochaine évolution de ce contrôle (circuit alors : PR corrective + scénario au banc scripts/qa/test-banc-reference.mjs).
 - statut : qualifiee
 - mis_a_jour_le : 2026-12-30
+
+### RM-20270101-01 · Projection de la carte — ordre des sources de trois affaires inversé à chaque publication
+- emetteur : clôture de la maintenance sociale, 01/01/2027
+- recu_le : 2027-01-01
+- objet : composant:scripts/publier-evolutions.mjs
+- observation : Dans data/cases.json, l'ordre de deux sources de FR-2026-0005, FR-2026-0115 et FR-2026-0144 s'inverse à chaque commit « publication: évolution validée par l'éditeur », puis se rétablit au suivant (4 occurrences du 30/12 au 01/01). Aucune donnée ne change : mêmes URL et mêmes dates. C'est du bruit de commit, sans effet sur la carte ni sur les fiches. Probable tri instable à égalité de clé.
+- preuves : https://github.com/06adretn11/sousnosyeux/commit/36d5847a ; https://github.com/06adretn11/sousnosyeux/commit/7f2b5bc7
+- type : erreur_technique
+- regle : T4
+- action : [qualification automatique 2027-01-01] PR corrective + scénario au banc (scripts/qa/test-banc-reference.mjs) · — · suggestion de l’émetteur : Aucune correction à ce stade (passage en fonctionnement nominal, 01/01). À reprendre lors d'une prochaine évolution de la projection.
+- statut : qualifiee
+- mis_a_jour_le : 2027-01-01
+
+### RM-20270101-02 · Comparaison d'étapes — « 2 reformulées » annoncées pour FR-2026-0133 sans changement d'étape
+- emetteur : clôture de la maintenance sociale, 01/01/2027
+- recu_le : 2027-01-01
+- objet : composant:scripts/lib/fiche-acquis.mjs
+- observation : Pour la mise à jour de FR-2026-0133 (proposition 899e76c7, message Telegram n° 2600), le résumé de comparaison (comparerEtapes) annonce « 2 reformulées ». La relecture n'en montre aucune qui change le sens. Le message surestime donc le changement présenté à l'éditeur, sans effet sur la fiche approuvée et servie.
+- preuves : https://sousnosyeux.org/affaires/fr-2026-0133/ (page servie relue le 01/01/2027, empreinte 0e4f681e9e55ec19)
+- type : erreur_technique
+- regle : T4
+- action : [qualification automatique 2027-01-01] PR corrective + scénario au banc (scripts/qa/test-banc-reference.mjs) · — · suggestion de l’émetteur : Aucune correction à ce stade. À reprendre lors d'une prochaine évolution du message de mise à jour.
+- statut : qualifiee
+- mis_a_jour_le : 2027-01-01
+
+### RM-20270101-03 · Telegram — récapitulatif des demandes actives et renvoi unitaire d'une proposition
+- emetteur : clôture de la maintenance sociale, 01/01/2027
+- recu_le : 2027-01-01
+- objet : composant:.github/workflows/sny-reprise.yml
+- observation : Les demandes encore ouvertes sont anciennes (n° 1330 du 30/11, 1802 du 07/12, 2118 du 15/12), et rien ne les rappelle dans Telegram. Amélioration ergonomique proposée le 01/01 : deux saisies facultatives de sny-reprise, « recap » (liste des propositions actives : affaire, empreinte, date, n° de message) et « renvoyer=<clé> » (renvoi unitaire sécurisé). Environ 170 lignes, non développées. Non indispensable : les décisions restent possibles sur les messages d'origine.
+- preuves : https://github.com/06adretn11/sousnosyeux/blob/main/.github/workflows/sny-reprise.yml
+- type : decision_humaine_manquante
+- regle : F5
+- action : [qualification automatique 2027-01-01] PR corrective + scénario au banc (scripts/qa/test-banc-reference.mjs) · — · suggestion de l’émetteur : Consignée sans développement (arbitrage d'Adrien du 01/01 : fonctionnement nominal). À reprendre en revue ultérieure.
+- statut : qualifiee
+- mis_a_jour_le : 2027-01-01
