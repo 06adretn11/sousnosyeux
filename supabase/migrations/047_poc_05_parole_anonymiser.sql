@@ -1,5 +1,5 @@
 -- =====================================================================
--- 046 — POC-05 (école maternelle Alphonse-Baudin) : deux paroles validées d'une porte-parole de collectif, désignée par son nom complet.
+-- 047 — POC-05 (école maternelle Alphonse-Baudin) : deux paroles validées d'une porte-parole de collectif, désignée par son nom complet.
 -- Accord d'Adrien du 31/12/2026 pour préparer une correction ciblée par le circuit GO-NNN ; doctrine du 31/12 : un porte-parole de collectif
 -- se désigne par sa fonction et son collectif (une victime, ancienne victime ou proche est anonymisée ; aucune qualité de victime présentée comme établie).
 -- Empreinte détecteur du nom : 9efb4b03b8. Le nom n'est écrit nulle part dans ce fichier : les faits sont ciblés par l'empreinte SHA-256
@@ -16,7 +16,7 @@
 -- Effet de projection connu : l'identifiant public d'une information vaut sha1(affaire|libelle|date) ; les deux identifiants changent.
 --
 -- CIRCUIT : exception NOMINATIVE n° 3 de lib/correction-donnees.mjs — fichier admis seulement à son empreinte SHA-256 épinglée dans le code.
--- Appliquer : workflow sny-correction-donnees, affaire POC-05, plan puis écriture avec GO-046 ; jamais à la main.
+-- Appliquer : workflow sny-correction-donnees, affaire POC-05, plan puis écriture avec GO-047 ; jamais à la main.
 -- AVANT (refus sinon) : exactement 2 faits POC-05 ACCEPT portent l'empreinte, ce sont 2 paroles aux qualités ci-dessus, et le libellé de chacune
 --   contient « <locuteur>, <qualité> » avec une seule occurrence du locuteur.
 -- APRÈS (asserté DANS la transaction, puis relu) : aucun fait POC-05 ACCEPT ne porte l'empreinte ; 2 paroles portent les désignations, qualité nulle,
@@ -52,8 +52,8 @@ update state_proposals p
 
 insert into reviews (case_id, reviewed_by, decision, comment)
 select 'POC-05', 'Adrien (GO correction)', 'validé'::review_decision,
-       '[Correction 2026-12-31] GO-046 d''Adrien : porte-parole de collectif désignée par sa fonction et son collectif dans deux paroles validées (BFMTV et franceinfo du 09/07/2026), empreinte 9efb4b03b8'
- where not exists (select 1 from reviews where case_id = 'POC-05' and comment like '[Correction 2026-12-31] GO-046 %');
+       '[Correction 2026-12-31] GO-047 d''Adrien : porte-parole de collectif désignée par sa fonction et son collectif dans deux paroles validées (BFMTV et franceinfo du 09/07/2026), empreinte 9efb4b03b8'
+ where not exists (select 1 from reviews where case_id = 'POC-05' and comment like '[Correction 2026-12-31] GO-047 %');
 
 -- Après : au passage suivant de project-evenements, data/evenements.json et la page /affaires/poc-05/ montrent les deux désignations, sans nom.
 -- ROLLBACK (non exécuté) :
