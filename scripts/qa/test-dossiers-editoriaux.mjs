@@ -3,7 +3,7 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { qualification, accueilleAutomatiquement, dossiersPublies, DOSSIERS_EDITORIAUX } from '../lib/qualification-hubs.mjs';
-import { ecarts } from './check-hub-matiere-direct.mjs';
+import { ecarts, consolideVers } from './check-hub-matiere-direct.mjs';
 
 const lireJson = (p) => JSON.parse(fs.readFileSync(p, 'utf8'));
 const src = (p) => fs.readFileSync(p, 'utf8');
@@ -83,5 +83,25 @@ t('§3 quater : un dossier de fiche APPROUVÉE modifié ou retiré par une PR es
   assert.deepEqual(ecarts({ avant, apres, approuvees: { A: {}, B: {}, C: {}, D: {} } }).map((x) => `${x.id}:${x.nature}`), ['A:modifié', 'B:retiré']);
   assert.deepEqual(ecarts({ avant, apres: { ...avant }, approuvees: { A: {}, B: {} } }), []);
   assert.ok(src('.github/workflows/sny-qa-pr.yml').includes('check-hub-matiere-direct.mjs'), 'câblé dans le check de PR');
+});
+t('doublon consolidé : le retrait n’est admis que si l’affaire quitte la carte ET reçoit un alias vers une affaire restée publique, dans la même PR', () => {
+  const D = { hash: 'h', fichier: 'isoles.json' };
+  const P0 = { cases: ['FR-1', 'FR-2', 'FR-3'], redirections: {} };
+  const P1 = { cases: ['FR-2', 'FR-3'], redirections: { 'fr-1': 'fr-2' } };
+  const e = (publicAvant, publicApres, apres = { 'FR-2': D }) => ecarts({ avant: { 'FR-1': D, 'FR-2': D }, apres, approuvees: { 'FR-1': {}, 'FR-2': {} }, publicAvant, publicApres }).map((x) => `${x.id}:${x.nature}`);
+  const refuse = ['FR-1:retiré'];
+  assert.equal(consolideVers('FR-1', P0, P1), 'FR-2');
+  assert.deepEqual(e(P0, P1), [], 'consolidation complète : admise');
+  assert.deepEqual(e(null, null), refuse, 'sans état public : refusé');
+  assert.deepEqual(e(P0, { ...P1, redirections: {} }), refuse, 'hors carte mais sans alias');
+  assert.deepEqual(e(P0, { ...P1, cases: P0.cases }), refuse, 'alias présent mais affaire encore sur la carte');
+  assert.deepEqual(e(P0, { ...P1, redirections: { 'fr-1': 'fr-9' } }), refuse, 'alias vers une affaire inconnue');
+  assert.deepEqual(e(P0, { ...P1, redirections: { 'fr-1': 'fr-1' } }), refuse, 'alias vers elle-même');
+  assert.deepEqual(e(P0, { cases: ['FR-3'], redirections: { 'fr-1': 'fr-2' } }), refuse, 'affaire conservée retirée par la même PR');
+  assert.deepEqual(e({ ...P0, cases: ['FR-1', 'FR-3'] }, P1), refuse, 'affaire conservée non publique avant la PR');
+  assert.deepEqual(e({ ...P0, cases: ['FR-2', 'FR-3'] }, P1), refuse, 'affaire déjà absente de la carte avant la PR');
+  assert.deepEqual(e({ ...P0, redirections: P1.redirections }, P1), refuse, 'alias antérieur à la PR');
+  assert.deepEqual(e(P0, P1, { 'FR-1': { ...D, hash: 'x' }, 'FR-2': D }), ['FR-1:modifié'], 'une modification n’est jamais couverte');
+  assert.deepEqual(e(P0, P1, { 'FR-2': { ...D, hash: 'x' } }), ['FR-2:modifié'], 'le dossier de l’affaire conservée reste protégé');
 });
 console.log(`\n${n} contrôles dossiers éditoriaux : OK`);
