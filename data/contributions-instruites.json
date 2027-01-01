@@ -710,7 +710,7 @@
     {
       "ref": "ddb1e4ac",
       "auteur": "Centre Boris-Cyrulnik, OSE (@centre.boriscyrulnik_ose)",
-      "instruite_le": "2026-12-31",
+      "instruite_le": "2027-01-01",
       "etat": "PROPOSITION_PRETE",
       "motif": "activité propre d’un acteur authentifié, déjà présenté dans la page ; réintégrée par décision d’Adrien le 31/12/2026",
       "identite_verifiee": true,
@@ -722,9 +722,9 @@
         "acteur": {
           "nom": "OSE"
         },
-        "evenement_le": "2026-11-20",
+        "evenement_le": null,
         "publie_le": "2026-12-16",
-        "texte": "Sur son compte Instagram, le Centre Boris-Cyrulnik, porté par l’OSE avec le soutien de la Ville de Paris, indique avoir été inauguré le 20 novembre 2026. Il déclare pour l’année plus de 3 000 appels reçus par sa cellule d’écoute, plus de 310 consultations et plus de 100 interventions dans des écoles.",
+        "texte": "Sur son compte Instagram, le Centre Boris-Cyrulnik, porté par l’OSE avec le soutien de la Ville de Paris, déclare pour l’année plus de 3 000 appels reçus par sa cellule d’écoute, plus de 310 consultations et plus de 100 interventions dans des écoles. Il indique avoir été inauguré le 20 novembre 2026.",
         "precisions": [
           "Ces chiffres sont ceux du centre. Un appel n’est ni un signalement ni une victime."
         ],
@@ -749,7 +749,8 @@
       "sensible": null,
       "incertitudes": [
         "chiffres déclarés par le centre, non vérifiés ailleurs",
-        "la page cite déjà un chiffre plus ancien d’appels (plus de 2 500) : à lire ensemble"
+        "la page cite déjà un chiffre plus ancien d’appels (plus de 2 500) : à lire ensemble",
+        "la page mentionne déjà l’inauguration du 20 novembre : la seconde phrase la répète"
       ],
       "rattachements": [
         {
@@ -787,7 +788,7 @@
       "doublons": [
         "fb299806"
       ],
-      "prochaine_action": "conservée pendant le pilote ; proposée seulement après une activation autorisée",
+      "prochaine_action": "ajoutée au pilote pour tester REVIEW : garder la première phrase, puis VALIDATE sur la version corrigée",
       "lecture": {
         "couverture": "PARTIELLE",
         "manques": [

@@ -2,7 +2,7 @@
 
 But : tester les vrais boutons Telegram et toute la chaîne d'intégration sur **deux contributions**, avant l'activation générale.
 
-État au 30 décembre 2026 : préparé, **non activé**. Le fichier `data/contributions-activation.json` reste en `simulation`.
+État au 1er janvier 2027 : **actif** depuis le 31/12/2026, jusqu'au 08/01/2027 inclus. Premier passage conforme : 3 messages envoyés, puis validés par Adrien. REVIEW reste à tester : voir « Test complémentaire ».
 
 ## Périmètre
 
@@ -48,6 +48,25 @@ La PR d'activation ne change que `data/contributions-activation.json`. Durée : 
 | 9 | Session | Contrôler les pages, le rapport et la mémoire | Texte servi identique au texte validé |
 
 REJECT n'est pas demandé : il est vérifié sur des données isolées (`scripts/qa/test-contributions-editoriales.mjs`), jamais sur une contribution pertinente.
+
+## Test complémentaire : REVIEW (janvier 2027)
+
+`2031dee0` a été validé directement le 01/01/2027. Sa décision est enregistrée : REVIEW ne peut plus y être testé. Une troisième contribution est donc ajoutée, `ddb1e4ac` (Centre Boris-Cyrulnik, page Paris).
+
+**Correction réelle à faire** : la page mentionne déjà l'inauguration du 20 novembre. La seconde phrase la répète ; la première, avec les chiffres, suffit.
+
+**Fusion de la PR : après le passage du 02/01**, pour que le contrôle anti-doublons des trois premiers messages reste lisible.
+
+| Étape | Action | Résultat attendu |
+|---|---|---|
+| 1 | Premier cycle après la fusion | 1 message, clé `b8949cd3`. Les trois premiers ne repartent pas |
+| 2 | REVIEW | Un message liste les corrections possibles |
+| 3 | « ✂️ Garder la 1re phrase seule » | Un nouveau message, clé `00a17257`, sans la seconde phrase |
+| 4 | VALIDATE sur l'ancien message | « remplacée », aucune décision |
+| 5 | VALIDATE sur le nouveau | « Texte retenu ». Rien n'est publié |
+| 6 | Cycle suivant | 0 message du pilote |
+
+**Limite connue** : ce bouton raccourcit le texte mais garde les précisions, même si elles portent sur la phrase retirée. Sans effet ici, car la précision porte sur les chiffres. À corriger avant l'activation générale.
 
 ## Critères de réussite
 
