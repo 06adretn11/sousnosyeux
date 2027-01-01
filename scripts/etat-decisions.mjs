@@ -4,6 +4,7 @@
 //
 //   node scripts/etat-decisions.mjs                    # décisions envoyées depuis 14 jours + toutes celles en attente
 //   node scripts/etat-decisions.mjs --depuis 2026-10-01 [--json]
+//   node scripts/etat-decisions.mjs --fiches FR-2026-0137,POC-10   # propositions de FICHE de ces affaires : créée → envoyée → décidée → approuvée → dans le dépôt
 //
 // Quatre états, jamais confondus :
 //   EN ATTENTE   demande envoyée sur Telegram, aucun clic enregistré
@@ -26,6 +27,30 @@ const A = process.argv.slice(2);
 const JSONOUT = A.includes('--json');
 const depuis = A.includes('--depuis') ? A[A.indexOf('--depuis') + 1] : new Date(Date.now() - 14 * 864e5).toISOString().slice(0, 10);
 const { sql } = connecter();
+
+// Mode FICHES (31/12/2026) : les propositions de fiche ne portent ni commune ni affaire dans les colonnes lues plus bas ; elles s'identifient par payload.page.
+// Clés, empreintes, dates et numéros de message seulement (journal public) : jamais le commentaire ni l'identité de l'éditeur.
+if (A.includes('--fiches')) {
+  const { dossierFiche, hashDossier, empreintesApprouvees } = await import('./lib/fiche-page.mjs');
+  const ids = String(A[A.indexOf('--fiches') + 1] ?? '').split(',').map((x) => x.trim());
+  if (!ids.length || !ids.every((x) => /^(?:FR-\d{4}-\d{4}|PARIS-\d{3}|POC-\d{2})$/.test(x))) { console.error('usage : --fiches FR-AAAA-NNNN[,POC-NN…]'); process.exit(2); }
+  const publiees = JSON.parse(readFileSync(new URL('../data/evenements.json', import.meta.url), 'utf8')).fiches_approuvees;
+  const props = await sql`select p.proposal_id::text pid, p.payload->'page'->>'case_id' id, p.payload->'page'->>'hash' hash, p.payload->'page'->'mise_a_jour'->>'precedent_hash' base,
+      p.decision::text decision, p.decided_by, to_char(p.decided_at at time zone 'UTC', 'YYYY-MM-DD HH24:MI') le, to_char(p.created_at at time zone 'UTC', 'YYYY-MM-DD HH24:MI') cree,
+      d.message_id, to_char(d.sent_at at time zone 'UTC', 'YYYY-MM-DD HH24:MI') envoye, exists (select 1 from telegram_envois i where i.kind = 'info' and i.cle like '%' || p.proposal_id::text || '%') ecartee
+    from new_case_proposals p left join telegram_envois d on d.kind = 'decision' and d.cle = p.proposal_id::text
+   where p.payload->'page'->>'case_id' = any(${ids}) order by p.created_at`;
+  const revues = await sql`select case_id, reviewed_by, decision::text decision, comment from reviews where case_id = any(${ids}) and comment like '[Fiche approuvée %' order by reviewed_at`;
+  for (const id of ids) {
+    const f = dossierFiche(id), depot = f ? hashDossier(f.d) : null, ok = empreintesApprouvees(revues.filter((r) => r.case_id === id), id);
+    console.log(`\n${id} — dossier du dépôt ${depot ?? 'aucun'}${f?.hub ? ` (Hub ${f.hub})` : ''} · empreinte publiée ${publiees[id]?.hash ?? 'aucune'} · dernière approuvée ${ok.at(-1) ?? 'aucune'}${depot && ok.at(-1) && ok.at(-1) !== depot ? ' ⚠️ ÉCART approbation / dépôt' : ''}`);
+    for (const p of props.filter((x) => x.id === id)) {
+      const etat = p.decision ? `${estDecisionMachine(p.decided_by) ? 'décision MACHINE' : 'décision'} ${p.decision} le ${p.le}` : p.message_id ? 'OUVERTE, aucun clic' : p.ecartee ? 'jamais envoyée (écartée)' : 'jamais envoyée';
+      console.log(`   ${p.pid.slice(0, 8)} ${p.hash} (depuis ${p.base ?? '—'}) · créée ${p.cree} · ${p.message_id ? `message ${p.message_id} le ${p.envoye}` : 'aucun message'} · ${etat}${!p.decision && p.base && p.base !== depot ? ' · PÉRIMÉE' : ''}`);
+    }
+  }
+  process.exit(0);
+}
 
 const holds = holdsPour('etat');   // D3
 const casesJson = new URL('../data/cases.json', import.meta.url);

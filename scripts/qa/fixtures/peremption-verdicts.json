@@ -1,0 +1,13 @@
+{
+  "_meta": {
+    "role": "Verdicts de LECTURE sur l'alerte Situation/Suite (scripts/qa/mesurer-peremption-resume.mjs). Une modification n'est pas un verdict : seule une lecture de l'ancien texte l'est.",
+    "cle": "<affaire>|<jour de la modification>, ou <affaire>|ouverte",
+    "valeurs": "PEREMPTION : un bloc était réellement dépassé ; AUTRE : il ne l’était pas (accord, style, apport nouveau)"
+  },
+  "verdicts": {
+    "FR-2026-0083|2027-01-01": {
+      "verdict": "AUTRE",
+      "lu_le": "2027-01-01"
+    }
+  }
+}

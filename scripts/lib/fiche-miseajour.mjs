@@ -248,7 +248,9 @@ export function perimesResume(d, aujourdhui) {
     if (NON_SUIVIE.test(l)) continue;
     const m = l.match(ANNONCE_DATEE);
     if (m) {
-      const an = m[4] ?? (l.match(/\b20\d\d\b/)?.[0] ?? aujourdhui.slice(0, 4)), iso = `${an}-${String(MOIS_FR[m[3]]).padStart(2, '0')}-${m[2].padStart(2, '0')}`;
+      const ecrit = m[4] ?? l.match(/\b20\d\d\b/)?.[0], dateEn = (a) => `${a}-${String(MOIS_FR[m[3]]).padStart(2, '0')}-${m[2].padStart(2, '0')}`;
+      // Année non écrite : la plus proche d'aujourd'hui. « Le 8 décembre » lu en janvier est celui du mois dernier, pas dans onze mois (01/01/2027, alerte perdue).
+      const an = ecrit ?? String(Number(aujourdhui.slice(0, 4)) - ((new Date(dateEn(aujourdhui.slice(0, 4))) - new Date(aujourdhui)) > 183 * 864e5 ? 1 : 0)), iso = dateEn(an);
       // La même ligne rapporte déjà la suite (« programmé du 16 au 18 novembre… requis le 18 novembre, délibéré au 5 janvier ») : rien à signaler.
       const dejaSuivie = [...l.slice(m.index + m[0].length).matchAll(/\b(\d{1,2})(?:er)? (janvier|fevrier|mars|avril|mai|juin|juillet|aout|septembre|octobre|novembre|decembre)(?: (20\d\d))?/g)].some((x) => `${x[3] ?? an}-${String(MOIS_FR[x[2]]).padStart(2, '0')}-${x[1].padStart(2, '0')}` >= iso);
       if (!dejaSuivie && iso < aujourdhui && !(!m[4] && (new Date(aujourdhui) - new Date(iso)) > 300 * 864e5)) constats.push({ code: 'SYNTHESE_DEPASSEE', echeance: iso, entree: null });
