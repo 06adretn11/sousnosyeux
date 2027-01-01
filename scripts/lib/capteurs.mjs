@@ -80,6 +80,9 @@ export const STRUCTURES = [
   "famille d'accueil", 'assistant familial', 'institut medico-educatif', 'itep',
   'club sportif', 'entraineur', 'educateur sportif', 'moniteur', 'catechisme', 'aumonier',
   'scout', 'patronage',
+  // Accueil, placement, hébergement : « tout établissement assimilé accueillant des mineurs » (Méthodologie, §1). Désignés jusqu'ici par le seul mot « mineurs ».
+  "village d'enfants", "villages d'enfants", "maison d'enfants", "maisons d'enfants", 'foyer educatif', 'foyer pour mineurs', 'foyer pour enfants', 'pensionnat',
+  'centre educatif ferme', 'classe de decouverte', 'classe verte', 'classe de neige', 'sejour de vacances',
   'etablissement scolaire', 'enseignant', 'enseignante', 'educateur', 'educatrice',
   'auxiliaire de puericulture', 'puericultrice',
 ];
@@ -116,6 +119,7 @@ export const FAITS_GRAVES = [
   'maltraitance', 'maltraitances', 'sevices', 'violences sur', 'violence sur',
   // « violences sexuelles » n'était reconnu QUE par accident (la sous-chaîne « viol ») : on le nomme.
   'violences sexuelles', 'violence sexuelle',
+  'violences aggravees', // « jugés pour violences aggravées sur mineurs »
 ];
 
 /** Mentions de mineurs. */

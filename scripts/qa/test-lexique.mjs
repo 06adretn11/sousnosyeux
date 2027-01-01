@@ -9,7 +9,9 @@
 //
 // Usage : node scripts/qa/test-lexique.mjs
 // =====================================================================
+import { readFileSync } from 'node:fs';
 import { filtrer } from '../lib/capteurs.mjs';
+import { GRILLE, STRUCTURES, FAITS, COMPLEMENTS } from '../lib/discovery-presse.mjs';
 
 let ko = 0;
 const verifie = (nom, cond, detail = '') => {
@@ -45,6 +47,21 @@ verifie('« violences sexuelles » reconnu comme fait grave (R2)', filtrer({ tit
 verifie('« agression sexuelle » reconnu', filtrer({ title: 'agression sexuelle dans une crèche' }).faits.includes('agression sexuelle'));
 verifie('« violences » restent un fait (R1 avec structure)', filtrer({ title: 'Violences dans une école maternelle' }).decision === 'CANDIDATE');
 verifie('rejet inchangé : fait sans mineur ni structure', filtrer({ title: 'Une femme enceinte retrouvée morte' }).decision === 'REJECT');
+
+// ── 3. couverture : chaque type de structure du périmètre officiel a au moins une requête (30/12/2026, Riaumont jamais ramené) ──
+const schema = readFileSync(new URL('../../supabase/schema.sql', import.meta.url), 'utf8');
+const types = [...(/create type type_structure as enum \(([^)]*)\)/.exec(schema)?.[1] ?? '').matchAll(/'([^']+)'/g)].map((m) => m[1]);
+const TERME = { 'élémentaire': 'école primaire', autre: 'village d\'enfants' };
+verifie('types lus dans le schéma', types.length === 9, types.join());
+for (const t of types) verifie(`type « ${t} » recherché`, GRILLE.some((q) => q.includes(TERME[t] ?? t)));
+for (const t of ['colonie de vacances', "foyer de l'enfance", "aide sociale à l'enfance", 'IME', 'pensionnat']) verifie(`« ${t} » recherché`, GRILLE.some((q) => q.includes(t)));
+verifie('les 15 requêtes historiques sont conservées, en tête ; grille sans doublon, au plus 30 requêtes', STRUCTURES.length * FAITS.length === 15 && GRILLE.slice(0, 15).every((q, i) => q === `${STRUCTURES[Math.floor(i / 3)]} ${FAITS[i % 3]}`) && new Set(GRILLE).size === GRILLE.length && GRILLE.length <= 30, String(GRILLE.length));
+verifie('aucun nom de lieu ni d\'affaire dans les requêtes', !/riaumont|liévin|paris|bétharram/i.test(Object.values(COMPLEMENTS).flat().join(' ')));
+// Titres de presse réels (décembre 2026) et formes voisines : l'établissement est reconnu comme structure, pas seulement par « mineurs ».
+for (const t of ['Village d’enfants de Riaumont : six religieux jugés pour des violences', 'Un éducateur de la maison d’enfants suspendu après une plainte', 'Violences au pensionnat : une enquête ouverte', 'Un directeur de séjour de vacances condamné', 'Foyer éducatif : deux éducateurs mis en examen']) verifie(`structure reconnue : « ${t} »`, filtrer({ title: t }).regle === 'R1_STRUCTURE_x_FAIT', JSON.stringify(filtrer({ title: t })));
+verifie('« violences aggravées sur mineurs » sans structure nommée → CANDIDATE', filtrer({ title: 'Six religieux jugés pour violences aggravées sur mineurs' }).decision === 'CANDIDATE');
+// Périmètre inchangé : ces voisins restent dehors.
+for (const t of ['Un foyer d’incendie dans un village', 'Le foyer rural fête ses 50 ans', 'Un village vacances ouvre ses portes', 'Violences conjugales : un homme condamné']) verifie(`toujours rejeté : « ${t} »`, filtrer({ title: t }).decision === 'REJECT', JSON.stringify(filtrer({ title: t })));
 
 console.log(ko ? `\nLEXIQUE_FAILED — ${ko} échec(s)` : '\nLEXIQUE_OK');
 process.exit(ko ? 1 : 0);

@@ -25,7 +25,22 @@ export const FAITS = [
   'plaintes agressions sexuelles suspendu',
   'soupçons faits sexuels parents plaintes enquête',
 ];
-export const GRILLE = STRUCTURES.flatMap((s) => FAITS.map((f) => `${s} ${f}`));
+/**
+ * Catégories du périmètre officiel (type_structure, page Méthodologie) que la grille ci-dessus n'interrogeait pas. Le périmètre n'est PAS élargi : le filtre
+ * et la qualification les acceptaient déjà, mais aucune recherche ne les ramenait. Mesuré du 9 au 16/12/2026 : le procès de Riaumont (Liévin), rapporté par
+ * de nombreux médias, est absent des 15 requêtes historiques et présent dans celles-ci. Une seule requête par catégorie, pas de produit cartésien.
+ */
+export const COMPLEMENTS = Object.freeze({
+  'collège': ['collège professeur agression sexuelle élèves'],
+  'lycée': ['lycée professeur agression sexuelle élèves'],
+  'élémentaire': ['école primaire enseignant violences élèves procès'],
+  'internat': ['internat viol élèves', 'pensionnat institution religieuse violences mineurs procès'],
+  'accueil collectif et loisirs': ['colonie de vacances animateur agression sexuelle'],
+  'placement et hébergement': ["foyer de l'enfance éducateur violences mineurs", "aide sociale à l'enfance foyer violences sexuelles mineurs enquête", "village d'enfants violences mineurs procès"],
+  'établissement médico-social': ['IME violences enfants'],
+  'crèche privée': ['micro-crèche maltraitance enquête'],
+});
+export const GRILLE = [...STRUCTURES.flatMap((s) => FAITS.map((f) => `${s} ${f}`)), ...Object.values(COMPLEMENTS).flat()];
 
 const dec = (s) => s.replace(/<!\[CDATA\[|\]\]>/g, '').replace(/&amp;/g, '&').replace(/&quot;/g, '"')
   .replace(/&#39;/g, "'").replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
