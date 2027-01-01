@@ -6,14 +6,13 @@
   },
   "editions": [
     {
-      "statut": "a_valider",
-      "revue_le": "2026-12-31",
+      "statut": "publie",
+      "revue_le": "2027-01-01",
       "items": [
         {
           "nature": "substantiel",
           "fait_le": "2026-12-17",
-          "change_le": "2026-12-31",
-          "change_le_provisoire": true,
+          "change_le": "2027-01-01",
           "texte": "Le conseil municipal de Rouen a approuvé le 17 décembre 2026 un programme de protection de l’enfance en cinq axes pour ses crèches et ses accueils périscolaires et de loisirs, après un audit de novembre. C’est un programme approuvé : sa délibération ne fixe pas de calendrier, et aucune source lue n’établit le déploiement des mesures nouvelles.",
           "lien": {
             "href": "/territoires/seine-maritime/",
@@ -28,7 +27,8 @@
             }
           ]
         }
-      ]
+      ],
+      "go_le": "2027-01-01"
     }
   ]
 }
