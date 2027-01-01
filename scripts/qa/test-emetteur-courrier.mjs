@@ -28,6 +28,26 @@ console.log('\n  CAS RÉEL — matière de fiche (France Bleu, 08/01/2026) : un 
 const REEL_DIRECTEUR = 'Selon France Bleu, le directeur de l’époque a envoyé un courrier à la direction du diocèse et l’enseignant s’en est sorti avec une simple mise en garde.';
 t('aucune lettre attribuée à « des enseignants et personnels »', () => assert.deepEqual(lettres(REEL_DIRECTEUR), []));
 
+console.log('\n  CAS RÉELS POSITIFS — vrais courriers de parents ou de collectifs relevés dans le corpus (31/12/2026) : la correction ne supprime pas les lettres');
+t('ICI (FR-2026-0137) : des parents ont signé une lettre « qui sera envoyée » au rectorat → lettre de parents, ANNONCÉE', () => {
+  const [f] = lettres("Selon ICI, certains parents d'élèves ont signé une lettre qui sera envoyée au rectorat pour demander plus de transparence sur la situation.");
+  assert.ok(f, 'fait attendu'); assert.deepEqual(f.acteurs, ['parents']); assert.equal(f.realisation, 'annoncée');
+});
+t('variante : lettre signée « destinée » au rectorat → signée n’est pas envoyée : ANNONCÉE', () => assert.equal(lettres("Selon ICI, certains parents d'élèves ont signé une lettre destinée au rectorat pour demander plus de transparence.")[0]?.realisation, 'annoncée'));
+t('AFP (page Paris) : « Dans un courrier commun au maire, huit collectifs… demandent » → lettre de collectifs, RÉALISÉE (le courrier existe)', () => {
+  const [f] = lettres('Dans un courrier commun au maire, huit collectifs représentant une trentaine d’écoles demandent l’établissement des responsabilités et un plan d’action contrôlable.');
+  assert.ok(f, 'fait attendu'); assert.deepEqual(f.acteurs, ['collectif']); assert.equal(f.realisation, 'réalisée');
+});
+t('presse (parents du 10e) : « … », ont écrit des parents dans une lettre adressée au maire → lettre de parents, RÉALISÉE', () => {
+  const [f] = lettres('« Nos enfants ne sont pas mieux protégés aujourd’hui qu’hier », ont écrit, au début des vacances scolaires, des parents du 10e arrondissement dans une lettre adressée au maire et signée par plus de 2.600 personnes.');
+  assert.ok(f, 'fait attendu'); assert.deepEqual(f.acteurs, ['parents']); assert.equal(f.realisation, 'réalisée');
+});
+console.log('\n  CAS RÉELS NÉGATIFS — courriers adressés AUX parents (corpus du 31/12/2026)');
+t('Dauphiné (FR-2026-0151) : courrier de l’administration « envoyé aux parents » → aucune lettre', () => assert.deepEqual(lettres('Selon Le Dauphiné Libéré, un courrier de la direction des affaires scolaires de la Ville, envoyé le lundi 7 décembre aux parents, fait état de la suspension de neuf agents du périscolaire.'), []));
+t('FR-2026-0048 : la mairie « a adressé un courrier aux parents d’élèves » → aucune lettre', () => assert.deepEqual(lettres("La mairie a adressé un courrier aux parents d'élèves de l'école maternelle pour les informer des suspicions visant un animateur du centre de loisirs."), []));
+t('une ancienne directrice conteste « dans un courrier aux parents » → aucune lettre', () => assert.deepEqual(lettres("Une ancienne directrice du centre de loisirs conteste, dans un courrier du 28/05 aux parents de l'école, la régularité des visites des responsables de secteur."), []));
+t('« les associations d’usagers dénoncent… ; une élue a adressé un courrier à la SNCF » → aucune lettre d’association', () => assert.deepEqual(lettres('Alors que les associations d’usagers dénoncent une situation scandaleuse sur la ligne J, la présidente de région a adressé un courrier à la SNCF.'), []));
+
 console.log('\n  ÉMETTEUR / DESTINATAIRE');
 t('les parents écrivent à la mairie (courrier au maire) : des parents, auteurs', () => {
   const [f] = lettres('Les parents ont adressé un courrier au maire pour demander des explications sur le périscolaire.');
