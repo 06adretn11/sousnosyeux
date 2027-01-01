@@ -69,7 +69,7 @@ const PERIMEE = F.cas.find((c) => c.attendu).dossier, SAINE = F.cas.find((c) => 
 const autre = (d) => ({ ...d, situation: { ...d.situation, decision: { ...d.situation.decision, texte: 'Autre texte.' } } });
 const v = (id, avant, apres) => ({ le: `${J}T10:00:00Z`, id, avant, apres });
 t('mesure : juste, non signalée et ouverte distinguées ; fiche de conception et changement hors Situation/Suite ignorés', () => {
-  const r = mesurer({ aujourdhui: J, conception: { fiches: ['C'] }, versions: [v('A', PERIMEE, autre(PERIMEE)), v('B', SAINE, autre(SAINE)), v('C', PERIMEE, autre(PERIMEE)), v('D', PERIMEE, { ...PERIMEE, inconnues: ['x'] })], servies: { E: PERIMEE, G: SAINE } });
+  const r = mesurer({ aujourdhui: J, conception: { fiches: ['C'] }, versions: [v('A', PERIMEE, autre(PERIMEE)), v('B', SAINE, autre(SAINE)), v('C', PERIMEE, autre(PERIMEE)), v('D', PERIMEE, { ...PERIMEE, inconnues: ['x'], situation: { ...PERIMEE.situation, decision: Object.fromEntries(Object.entries(PERIMEE.situation.decision).reverse()) } })], servies: { E: PERIMEE, G: SAINE } });
   assert.deepEqual([r.justes, r.non_signalees, r.ouvertes].map((l) => l.map((x) => x.id)), [['A'], ['B'], ['E']]);
 });
 t('mesure : une fiche de conception ne redevient un cas qu’après une nouvelle version', () => {

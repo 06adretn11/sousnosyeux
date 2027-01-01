@@ -13,7 +13,8 @@ import { fileURLToPath } from 'node:url';
 import { perimesResume } from '../lib/fiche-miseajour.mjs';
 
 export const CONCEPTION = { le: '2026-12-31T11:00:00+01:00', fiches: ['POC-02', 'POC-03', 'POC-05', 'POC-07', 'POC-10', ...'0005 0012 0025 0030 0045 0055 0061 0115 0117 0133 0137 0139 0145 0146 0148 0149 0151 0154 0157'.split(' ').map((n) => `FR-2026-${n}`)] };
-const blocs = (d) => JSON.stringify([d?.situation?.decision ?? null, (d?.situation?.suite?.lignes ?? []).filter((l) => !/^Mesure /.test(l)), d?.situation?.suite?.titre ?? null]);
+// Champs lus un à un : l'ordre des clés change à chaque approbation (aller-retour par la base) sans qu'aucun texte change.
+const blocs = (d) => JSON.stringify([...['titre', 'meta', 'texte'].map((k) => d?.situation?.decision?.[k] ?? null),(d?.situation?.suite?.lignes ?? []).filter((l) => !/^Mesure /.test(l)), d?.situation?.suite?.titre ?? null]);
 const codes = (d, jour) => [...new Set(perimesResume(d, jour).map((c) => c.code).filter((c) => c !== 'COMPLEMENT_DOCUMENTAIRE'))];
 
 /** Pur. `versions` : [{ le, id, avant, apres }] dans l'ordre ; `servies` : { id: dossier } ; rend les cas indépendants classés. */
